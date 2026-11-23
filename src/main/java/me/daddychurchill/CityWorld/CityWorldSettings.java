@@ -165,6 +165,9 @@ public class CityWorldSettings {
     /** Cell a mod's biome must also win at the centre of; see {@code World.DEFAULT_MODDED_GRAIN}. */
     public int moddedBiomeGrain = CityWorldSettingsData.World.DEFAULT_MODDED_GRAIN;
 
+    /** The world's palette set ({@code world.paletteSet}, 7.4): tags under {@code cityworld:palette/set/<name>/}. */
+    public String paletteSet = "";
+
     /** Whether vanilla's biome features run on wild land. */
     public boolean vanillaDecoratesWild() {
         return wildDecoration != CityWorldSettingsData.WildDecoration.CITYWORLD;
@@ -727,6 +730,7 @@ public class CityWorldSettings {
         moddedBiomeShare = w.moddedBiomeShare();
         packPreset = w.packPreset();
         moddedBiomeGrain = w.moddedBiomeGrain();
+        paletteSet = w.paletteSet();
         treeStyle = w.treeStyle();
         spawnTrees = w.spawnTrees();
         subSurfaceStyle = w.subSurfaceStyle();
@@ -805,7 +809,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees, subSurfaceStyle, ruralnessLevel, maxBuildingFloors, broadcastSpecialPlaces,
                 java.util.List.copyOf(announcedLandmarks), useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, paletteSet);
         CityWorldSettingsData.Radius radius = new CityWorldSettingsData.Radius(
                 centerPointOfChunkRadiusX, centerPointOfChunkRadiusZ, constructChunkRadius, roadChunkRadius,
                 cityChunkRadius, buildOutsideRadius, minInbetweenChunkDistanceOfCities);

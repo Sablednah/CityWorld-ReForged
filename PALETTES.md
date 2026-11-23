@@ -180,6 +180,45 @@ theme every installed biome gets, start the game with `-Dcityworld.diagnostics=t
 A [schematic](Custom-Schematics) can be limited to biomes in the same words: `Biome: desert, badlands` in its
 `.yml`.
 
+### A look for one world type, and palettes by district (from 7.4)
+
+Two more places a part's palette can come from, for a mod or pack that adds **a world type with its own look**
+(the worked example is the CityWorld: Cyberpunk mod).
+
+**A palette set.** A world's settings entry names a set, and its buildings read that set's tags before any other:
+
+```json
+"world": { "paletteSet": "cyberpunk" }
+```
+
+`data/cityworld/tags/block/palette/set/cyberpunk/building/wall.json`:
+
+```json
+{ "replace": false, "values": ["mymod:dark_metal_panel", "minecraft:deepslate_bricks", "minecraft:gray_concrete"] }
+```
+
+Only worlds whose settings name the set read it, so a Modern world on the same install is untouched. Ship a
+world preset whose overworld is CityWorld's generator with your settings entry (copy
+`data/cityworld/worldgen/world_preset/city.json`, change `"settings"`, list it in
+`data/minecraft/tags/worldgen/world_preset/normal.json`) and the look arrives as a world type of its own. The name is
+lower-case letters, digits, `_`, `-` and `.`.
+
+**A district.** Any palette can also be given for one district, so the towers downtown and the houses at the edge
+are built differently: `palette/district/<district>/<part>` for every world, or
+`palette/set/<set>/district/<district>/<part>` inside a set. The districts are `highrise`, `midrise`, `lowrise`,
+`municipal`, `industrial`, `construction`, `neighborhood`, `farm`, `park`, `outland` and `nature`.
+
+`data/cityworld/tags/block/palette/set/cyberpunk/district/highrise/building/window.json`:
+
+```json
+{ "replace": false, "values": ["mymod:corporate_glass", "mymod:smoked_glass"] }
+```
+
+**The order a part is read in**, first filled tag wins: the world's set for the district, the world's set, the
+building's biome theme, the district, the style, the general palette. A world that names a set is a look of its
+own, so its set comes before a biome theme. Street parts (`street/*`) are one pick per world: they read the set,
+then the style, then the general palette. As with every palette, an empty part changes nothing.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They
@@ -1064,6 +1103,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 |---|---|---|
 | `build/*` | the building palettes by kind of block (`planks`, `wool`, `concrete`, `modern_stones`…) | [The palettes](#the-palettes) |
 | `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (28 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
+| `palette/set/<set>/<part>`, `palette/set/<set>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the set (`world.paletteSet`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |
 | `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |

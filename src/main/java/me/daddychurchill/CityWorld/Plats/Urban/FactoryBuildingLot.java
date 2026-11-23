@@ -220,13 +220,13 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 			Material smokestackMat = generator.materialProvider.deOre(generator.materialProvider
 					.itemsSelectMaterial_FactoryInsides.getRandomMaterial(chunkOdds, Material.CLAY), chunkOdds);
 			wallMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_WALL, chunkX, chunkZ, wallMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_WALL, "industrial", chunkX, chunkZ, wallMat);
 			officeMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_OFFICE, chunkX, chunkZ, officeMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_OFFICE, "industrial", chunkX, chunkZ, officeMat);
 			supportMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SUPPORT, chunkX, chunkZ, supportMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SUPPORT, "industrial", chunkX, chunkZ, supportMat);
 			smokestackMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SMOKESTACK, chunkX, chunkZ, smokestackMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SMOKESTACK, "industrial", chunkX, chunkZ, smokestackMat);
 			Material fluidMat = generator.materialProvider.itemsSelectMaterial_FactoryTanks.getRandomMaterial(chunkOdds,
 					Material.WATER);
 			// With fluids enabled, tanks hold CHEMICALS — the #cityworld:build/chemicals palette

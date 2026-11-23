@@ -130,6 +130,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         return this;
     }
     private final int moddedBiomeGrain; // likewise
+    private final String paletteSet; // a pack's: carried through untouched
 
     /** Cities in a vanilla world and their spacing, size and level range (settings "cities"). */
     private CityWorldSettingsData.Cities cities;
@@ -171,6 +172,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         this.moddedBiomeShare = initial.world().moddedBiomeShare();
         this.packPreset = initial.world().packPreset();
         this.moddedBiomeGrain = initial.world().moddedBiomeGrain();
+        this.paletteSet = initial.world().paletteSet();
 
         loadFrom(initial);
     }
@@ -647,7 +649,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees.value, subSurfaceStyle, ruralnessLevel.value, maxBuildingFloors,
                 broadcastSpecialPlaces, announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, paletteSet);
         CityWorldSettingsData.Overgrowth overgrowth = new CityWorldSettingsData.Overgrowth(
                 includeOvergrowth, overgrowthIntensity, capVines);
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic.value,
@@ -694,7 +696,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     new CityWorldSettingsData.World(world.treeStyle(), world.spawnTrees(), world.subSurfaceStyle(),
                             world.ruralnessLevel(), world.maxBuildingFloors(), world.broadcastSpecialPlaces(),
                             announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                            moddedBiomeShare, packPreset, moddedBiomeGrain),
+                            moddedBiomeShare, packPreset, moddedBiomeGrain, paletteSet),
                     radius, naming, mobs, defaults.overgrowth(), defaults.shops(), defaults.decay(), caves,
                     defaults.subways(), structures, cities, roads);
         }

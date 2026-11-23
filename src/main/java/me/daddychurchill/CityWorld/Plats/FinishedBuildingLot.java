@@ -159,7 +159,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 		// calculate the defaults
 		calculateOptions(context);
-		glassMaterial = Palettes.pick(platmap.generator, Palettes.Part.BUILDING_WINDOW, chunkX, chunkZ, glassMaterial);
+		glassMaterial = Palettes.pick(platmap.generator, Palettes.Part.BUILDING_WINDOW, Palettes.districtOf(platmap), chunkX, chunkZ,
+				glassMaterial);
 
 		wallsWE = new OutsideWEWallFactory(chunkOdds, buildingsDecay(platmap.generator));
 		wallsNS = new OutsideNSWallFactory(wallsWE);
@@ -204,11 +205,12 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	protected void applyPalettes(PlatMap platmap, Palettes.Part wall, Palettes.Part foundation, Palettes.Part floor,
 			Palettes.Part roof, Palettes.Part column) {
 		var generator = platmap.generator;
-		wallMaterial = Palettes.pick(generator, wall, chunkX, chunkZ, wallMaterial);
-		foundationMaterial = Palettes.pick(generator, foundation, chunkX, chunkZ, foundationMaterial);
-		ceilingMaterial = Palettes.pick(generator, floor, chunkX, chunkZ, ceilingMaterial);
-		roofMaterial = Palettes.pick(generator, roof, chunkX, chunkZ, roofMaterial);
-		columnMaterial = Palettes.pick(generator, column, chunkX, chunkZ, columnMaterial);
+		String district = Palettes.districtOf(platmap);
+		wallMaterial = Palettes.pick(generator, wall, district, chunkX, chunkZ, wallMaterial);
+		foundationMaterial = Palettes.pick(generator, foundation, district, chunkX, chunkZ, foundationMaterial);
+		ceilingMaterial = Palettes.pick(generator, floor, district, chunkX, chunkZ, ceilingMaterial);
+		roofMaterial = Palettes.pick(generator, roof, district, chunkX, chunkZ, roofMaterial);
+		columnMaterial = Palettes.pick(generator, column, district, chunkX, chunkZ, columnMaterial);
 	}
 
 	protected void calculateOptions(DataContext context) {

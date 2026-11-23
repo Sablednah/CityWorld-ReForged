@@ -5,6 +5,16 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.4.0 (unreleased)
+
+### Added
+
+- **A look for one world type: palette sets.** A world's settings can name a palette set (`world.paletteSet`), and
+  its buildings then read `#cityworld:palette/set/<name>/<part>` before every other palette. A mod or pack can ship
+  a world type with its own look and leave Modern as it is.
+- **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
+  or `palette/set/<set>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
+
 ## 7.3.1 (unreleased)
 
 ### Added

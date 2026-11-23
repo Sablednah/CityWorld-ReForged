@@ -1213,6 +1213,47 @@ public final class CityWorldSelfTest {
             }
         }
         report.put("palettes.checked", checked + " (all empty)");
+
+        // 7.4: a world's own palette set, and palettes by district. Shipped empty like the rest; the set's name is
+        // taken only when a tag path can carry it; a district reads as its context's family.
+        CityWorldGenerator gen = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        String before = gen.getSettings().paletteSet;
+        try {
+            if (me.daddychurchill.CityWorld.Support.Palettes.setOf(gen) != null)
+                fail("a world with no world.paletteSet reads a palette set");
+            for (String[] c : new String[][] { { "Cyberpunk", "cyberpunk" }, { " neon_city-2 ", "neon_city-2" },
+                    { "bad name!", null }, { "a/b", null }, { "", null } }) {
+                gen.getSettings().paletteSet = c[0];
+                String got = me.daddychurchill.CityWorld.Support.Palettes.setOf(gen);
+                if (!java.util.Objects.equals(got, c[1]))
+                    fail("world.paletteSet \"" + c[0] + "\" should read as " + c[1] + ", got " + got);
+            }
+            gen.getSettings().paletteSet = "selftest_set_nobody_ships";
+            int districts = 0;
+            for (var family : me.daddychurchill.CityWorld.Clipboard.PasteProvider.SchematicFamily.values()) {
+                String district = family.name().toLowerCase(java.util.Locale.ROOT);
+                for (var part : me.daddychurchill.CityWorld.Support.Palettes.Part.values()) {
+                    if (!me.daddychurchill.CityWorld.Support.Palettes.poolFor(gen, part, district, 3, -7).isEmpty())
+                        fail("palette " + part.path + " for district " + district + " is not empty as shipped");
+                    if (me.daddychurchill.CityWorld.Support.Palettes.pick(gen, part, district, 3, -7,
+                            me.daddychurchill.CityWorld.compat.Material.MOSSY_COBBLESTONE)
+                            != me.daddychurchill.CityWorld.compat.Material.MOSSY_COBBLESTONE)
+                        fail("an empty district palette " + district + "/" + part.path + " changed its block");
+                }
+                districts++;
+            }
+            if (me.daddychurchill.CityWorld.Support.Palettes.districtOf(null) != null)
+                fail("a missing platmap should have no district");
+            PlatMap centre = gen.getPlatMap(0, 0);
+            String named = me.daddychurchill.CityWorld.Support.Palettes.districtOf(centre);
+            if (named == null || !named.equals(centre.context.getSchematicFamily().name().toLowerCase(java.util.Locale.ROOT)))
+                fail("a planned platmap's district should be its context's family, got " + named);
+            report.put("palettes.districts", districts + " districts x "
+                    + me.daddychurchill.CityWorld.Support.Palettes.Part.values().length + " parts (all empty); "
+                    + "platmap 0,0 is " + named);
+        } finally {
+            gen.getSettings().paletteSet = before;
+        }
     }
 
     private void checkPermissionNodes() {

@@ -907,7 +907,8 @@ public record CityWorldSettingsData(
             double biomeScale,
             double moddedBiomeShare,
             String packPreset,
-            int moddedBiomeGrain) {
+            int moddedBiomeGrain,
+            String paletteSet) {
 
         /**
          * How far the temperature field leans warm, {@code 0.0} (unchanged) to about {@code 0.5}.
@@ -981,7 +982,8 @@ public record CityWorldSettingsData(
 
         public static final World DEFAULT = new World(TreeStyle.NORMAL, Odds.oddsLikely, SubSurfaceStyle.LAND, 0.0,
                 DEFAULT_MAX_BUILDING_FLOORS, false, DEFAULT_ANNOUNCED, true, WildDecoration.BOTH,
-                DEFAULT_CLIMATE_WARMTH, DEFAULT_BIOME_SCALE, DEFAULT_MODDED_SHARE, DEFAULT_PACK_PRESET, DEFAULT_MODDED_GRAIN);
+                DEFAULT_CLIMATE_WARMTH, DEFAULT_BIOME_SCALE, DEFAULT_MODDED_SHARE, DEFAULT_PACK_PRESET, DEFAULT_MODDED_GRAIN,
+                "");
 
         private static final Codec<TreeStyle> TREE_STYLE_CODEC = Codec.STRING.xmap(
                 s -> parseEnum(TreeStyle.class, s, TreeStyle.NORMAL), TreeStyle::name);
@@ -1008,7 +1010,10 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("moddedBiomeShare", DEFAULT_MODDED_SHARE)
                         .forGetter(World::moddedBiomeShare),
                 Codec.STRING.optionalFieldOf("packPreset", DEFAULT_PACK_PRESET).forGetter(World::packPreset),
-                Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain)
+                Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain),
+                // the world's own palette set: its buildings read #cityworld:palette/set/<name>/... first
+                // (Support/Palettes), so a mod's world type has a look of its own and leaves Modern's alone
+                Codec.STRING.optionalFieldOf("paletteSet", "").forGetter(World::paletteSet)
         ).apply(i, World::new));
     }
 
