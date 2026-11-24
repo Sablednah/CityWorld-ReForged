@@ -89,6 +89,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private final double oddsOfAnInteriorDoor = Odds.oddsExtremelyLikely;
 	//	protected double oddsOfAnExteriorDoor = Odds.oddsHalvedPrettyLikely;
 	protected Material columnMaterial;
+	/** A pack's course at each floor line ({@code palette/.../building/trim}); null without one: nothing drawn. */
+	protected Material trimMaterial;
 	private boolean forceNarrowInteriorMode = false;
 	private double differentInteriorModes = Odds.oddsUnlikely;
 	private Material interiorDoorMaterial;
@@ -211,6 +213,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		ceilingMaterial = Palettes.pick(generator, floor, district, chunkX, chunkZ, ceilingMaterial);
 		roofMaterial = Palettes.pick(generator, roof, district, chunkX, chunkZ, roofMaterial);
 		columnMaterial = Palettes.pick(generator, column, district, chunkX, chunkZ, columnMaterial);
+		trimMaterial = Palettes.pick(generator, Palettes.Part.BUILDING_TRIM, district, chunkX, chunkZ, null);
 	}
 
 	protected void calculateOptions(DataContext context) {
@@ -351,6 +354,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 //			stairStyle = relativebuilding.stairStyle; // commented out because different parts of the building can have different stair styles
 			interiorStyle = relativebuilding.interiorStyle;
 			columnMaterial = relativebuilding.columnMaterial;
+			trimMaterial = relativebuilding.trimMaterial;
 			wallsWE = relativebuilding.wallsWE;
 			wallsNS = relativebuilding.wallsNS;
 			wallsCurved = relativebuilding.wallsCurved;
@@ -557,6 +561,12 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				drawCeilings(generator, chunk, context, floorAt + aboveFloorHeight - 1, 1, localInsetCeilingNS,
 						localInsetCeilingWE, allowRounded, needOutsetEffect, false, ceilingMaterial, neighborFloors);
 			}
+
+			// a pack's trim: the floor line's outer course, drawn as the wall is (rounded corners and joined
+			// neighbours included), over the edge of the slab just laid
+			if (trimMaterial != null)
+				drawWallParts(generator, chunk, context, floorAt + aboveFloorHeight - 1, 1, localInsetWallNS,
+						localInsetWallWE, floor, allowRounded, false, false, trimMaterial, neighborFloors);
 
 			// one down, more to go
 			neighborFloors.decrement();

@@ -65,6 +65,7 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/building/roof` | their roofs |
 | `cityworld:palette/building/column` | their corner columns and trim |
 | `cityworld:palette/building/window` | their windows (a pane or pane-like block is drawn thin, a full block fills the opening) |
+| `cityworld:palette/building/trim` | from 7.4: a course round the outside at every floor line — a band of trim, or a strip of light. Nothing is drawn there unless a pack fills it. One pick per building. |
 | `cityworld:palette/government/wall`, `…/foundation`, `…/floor`, `…/roof`, `…/column` | city halls and other civic buildings (windows follow `building/window`) |
 | `cityworld:palette/house/wall`, `…/floor`, `…/ceiling`, `…/roof`, `…/window` | houses, the modern houses among them (`house/window` reaches shacks too) |
 | `cityworld:palette/shack/wall`, `…/floor`, `…/roof` | rural shacks and cabins |
@@ -117,7 +118,7 @@ the taiga of spruce and stone. Two things make a theme:
 
 1. **A theme file** that names the biomes it covers, in the registry `cityworld/palette_theme`:
    `data/<namespace>/cityworld/palette_theme/<theme>.json`. The file's name is the theme's name.
-2. **Per-part palettes under that name**: `cityworld:palette/biome/<theme>/<part>`, the same 28 parts as above
+2. **Per-part palettes under that name**: `cityworld:palette/biome/<theme>/<part>`, the same parts as above
    (`palette/biome/desert/building/wall`, `palette/biome/desert/house/roof`…).
 
 `data/mypack/cityworld/palette_theme/desert.json`
@@ -1109,7 +1110,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | Family | What the pool is for | Documented |
 |---|---|---|
 | `build/*` | the building palettes by kind of block (`planks`, `wool`, `concrete`, `modern_stones`…) | [The palettes](#the-palettes) |
-| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (28 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
+| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (29 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |

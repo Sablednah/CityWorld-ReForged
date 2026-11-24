@@ -37,6 +37,11 @@ public final class Palettes {
         /** Corner columns and trim. */
         BUILDING_COLUMN("building/column"),
         BUILDING_WINDOW("building/window"),
+        /**
+         * A course round the outside of the building at every floor line (7.4): a band of trim, or a strip of light.
+         * Nothing is drawn there unless a pack fills it — the floor's own edge shows, as it always did.
+         */
+        BUILDING_TRIM("building/trim"),
         /** City halls and other civic buildings. */
         GOVERNMENT_WALL("government/wall"),
         GOVERNMENT_FOUNDATION("government/foundation"),

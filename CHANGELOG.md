@@ -15,6 +15,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   as it is.
 - **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
   or `palette/look/<look>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
+- **A new palette part, `building/trim`:** a course round the outside of a building at every floor line. Nothing
+  is drawn there unless a pack fills it; filled with a light it is a strip of neon up the tower.
 - **Districts re-dealt: `cities.districtMix`.** A world type can say what each district becomes
   (`"farm": {"industrial": 2, "lowrise": 1}`): no farms and more industry, without touching where CityWorld puts
   its districts. On both lands.
