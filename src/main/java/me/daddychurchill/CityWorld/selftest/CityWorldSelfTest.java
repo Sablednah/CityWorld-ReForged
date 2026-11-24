@@ -1218,18 +1218,18 @@ public final class CityWorldSelfTest {
         // 7.4: a world's own palette set, and palettes by district. Shipped empty like the rest; the set's name is
         // taken only when a tag path can carry it; a district reads as its context's family.
         CityWorldGenerator gen = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
-        String before = gen.getSettings().paletteSet;
+        String before = gen.getSettings().look;
         try {
-            if (me.daddychurchill.CityWorld.Support.Palettes.setOf(gen) != null)
-                fail("a world with no world.paletteSet reads a palette set");
+            if (me.daddychurchill.CityWorld.Support.Palettes.lookOf(gen) != null)
+                fail("a world with no world.look reads a palette set");
             for (String[] c : new String[][] { { "Cyberpunk", "cyberpunk" }, { " neon_city-2 ", "neon_city-2" },
                     { "bad name!", null }, { "a/b", null }, { "", null } }) {
-                gen.getSettings().paletteSet = c[0];
-                String got = me.daddychurchill.CityWorld.Support.Palettes.setOf(gen);
+                gen.getSettings().look = c[0];
+                String got = me.daddychurchill.CityWorld.Support.Palettes.lookOf(gen);
                 if (!java.util.Objects.equals(got, c[1]))
-                    fail("world.paletteSet \"" + c[0] + "\" should read as " + c[1] + ", got " + got);
+                    fail("world.look \"" + c[0] + "\" should read as " + c[1] + ", got " + got);
             }
-            gen.getSettings().paletteSet = "selftest_set_nobody_ships";
+            gen.getSettings().look = "selftest_set_nobody_ships";
             int districts = 0;
             for (var family : me.daddychurchill.CityWorld.Clipboard.PasteProvider.SchematicFamily.values()) {
                 String district = family.name().toLowerCase(java.util.Locale.ROOT);
@@ -1253,7 +1253,7 @@ public final class CityWorldSelfTest {
                     + me.daddychurchill.CityWorld.Support.Palettes.Part.values().length + " parts (all empty); "
                     + "platmap 0,0 is " + named);
         } finally {
-            gen.getSettings().paletteSet = before;
+            gen.getSettings().look = before;
         }
     }
 

@@ -174,7 +174,7 @@ public final class SettingsDatapack {
         world.addProperty("moddedBiomeShare", w.moddedBiomeShare());
         world.addProperty("packPreset", w.packPreset());
         world.addProperty("moddedBiomeGrain", w.moddedBiomeGrain());
-        world.addProperty("paletteSet", w.paletteSet());
+        world.addProperty("look", w.look());
         root.add("world", world);
 
         CityWorldSettingsData.Radius rad = d.radius();

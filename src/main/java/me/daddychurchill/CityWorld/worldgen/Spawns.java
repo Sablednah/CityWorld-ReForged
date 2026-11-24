@@ -45,10 +45,11 @@ import net.minecraft.world.level.chunk.ProtoChunk;
  * form, its data included); where — {@code lots} (lot class names such as {@code ParkingLot}, or the lot kinds
  * {@code structure}, {@code road}, {@code roundabout}, {@code nature}), {@code districts} ({@code highrise},
  * {@code municipal}, {@code park} ... the district's building family), {@code styles} ({@code modern},
- * {@code apocalypse} ...), {@code places} (place names, {@link PlaceNames}), {@code environments} ({@code normal},
+ * {@code apocalypse} ... or a world's own {@code world.look}), {@code places} (place names, {@link PlaceNames}), {@code environments} ({@code normal},
  * {@code nether}, {@code the_end}) and {@code land} ({@code any}, {@code cityworld}, {@code vanilla}), each empty for
  * any; {@code at} ({@code outdoors}: on top of the ground or a roof; {@code indoors}: a floor with something over it;
- * {@code anywhere}); and how many: {@code odds} per chunk, then {@code count} to {@code count_max} of them. An entity
+ * {@code anywhere}; {@code driveway}; and from 7.4 {@code facade}, {@code alley}, {@code sidewalk}, {@code roof} —
+ * see {@link #placedSpots}); and how many: {@code odds} per chunk, then {@code count} to {@code count_max} of them. An entity
  * is kept (no despawning) unless {@code persistent} is false or its own data says otherwise.
  *
  * <p>Each file rolls on its own stream from the world seed, the chunk and its id, so adding or removing a file never
@@ -190,7 +191,7 @@ public final class Spawns {
             if (n <= 0)
                 continue;
             List<int[]> spots = new ArrayList<>(found.computeIfAbsent(s.at().toLowerCase(Locale.ROOT),
-                    at -> at.equals("driveway") ? drivewaySpots(generator, lot, chunk) : spots(generator, chunk, at)));
+                    at -> at.equals("driveway") ? drivewaySpots(generator, lot, chunk) : placedSpots(generator, lot, chunk, at)));
             for (int k = 0; k < n && !spots.isEmpty(); k++) {
                 int[] p = spots.remove(odds.getRandomInt(spots.size()));
                 place(generator, chunk, b, p[0], p[1], p[2], p.length > 3 ? p[3] : -1, odds);
@@ -210,8 +211,12 @@ public final class Spawns {
             if (family == null || !containsIgnoreCase(s.districts(), family.name()))
                 return false;
         }
-        if (!s.styles().isEmpty() && !containsIgnoreCase(s.styles(), generator.worldStyle.name()))
-            return false;
+        // a style, or the world's own look (settings world.look, 7.4): how a pack keeps a file to its world type
+        if (!s.styles().isEmpty() && !containsIgnoreCase(s.styles(), generator.worldStyle.name())) {
+            String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
+            if (look == null || !containsIgnoreCase(s.styles(), look))
+                return false;
+        }
         if (!s.environments().isEmpty() && !containsIgnoreCase(s.environments(), generator.worldEnvironment.name()))
             return false;
         boolean vanillaLand = generator.citySites != null;
@@ -261,6 +266,87 @@ public final class Spawns {
     }
 
     /**
+     * {@link #spots} plus the places a street is dressed from (7.4), each cell with the yaw that faces away from the
+     * wall it is against where there is one:
+     * <ul>
+     * <li>{@code facade} — an open-air cell against a building's outside wall, 3 to 6 blocks above the street (over
+     * the shopfronts, clear of heads); {@code facade:8-20} gives the band in blocks above the street;</li>
+     * <li>{@code alley} — an open-air cell at ground level against a building's wall, in the building's own lot: the
+     * gap between two buildings, where the bins go;</li>
+     * <li>{@code sidewalk} — a cell on the pavement of a road lot: stalls, kiosks, vendors;</li>
+     * <li>{@code roof} — an open-air cell at least 8 blocks above the street.</li>
+     * </ul>
+     * The wall must stand in the same chunk as the cell (a wall flush with its chunk's edge has its outside in the
+     * next chunk, which is not searched), and be a wall a thing can hang on: a full block, not glass.
+     */
+    static List<int[]> placedSpots(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, String at) {
+        String kind = at.toLowerCase(Locale.ROOT);
+        int street = generator.streetLevel;
+        if (kind.equals("roof")) {
+            List<int[]> out = new ArrayList<>();
+            for (int[] p : spots(generator, chunk, "outdoors"))
+                if (p[1] >= street + 8)
+                    out.add(p);
+            return out;
+        }
+        if (kind.equals("sidewalk")) {
+            List<int[]> out = new ArrayList<>();
+            if (lot.style == PlatLot.LotStyle.ROAD)
+                for (int[] p : spots(generator, chunk, "outdoors"))
+                    if (p[1] == street + 2) // the pavement stands one above the road
+                        out.add(p);
+            return out;
+        }
+        boolean alley = kind.equals("alley");
+        if (!alley && !kind.equals("facade") && !kind.startsWith("facade:"))
+            return spots(generator, chunk, at);
+        int from = alley ? 1 : 3, to = alley ? 2 : 6;
+        if (kind.startsWith("facade:")) {
+            try {
+                String[] band = kind.substring("facade:".length()).split("-");
+                from = Integer.parseInt(band[0].trim());
+                to = band.length > 1 ? Integer.parseInt(band[1].trim()) : from;
+            } catch (RuntimeException e) {
+                from = 3;
+                to = 6;
+            }
+        }
+        List<int[]> out = new ArrayList<>();
+        if (alley && (lot.style == PlatLot.LotStyle.ROAD || lot.style == PlatLot.LotStyle.NATURE))
+            return out;
+        from = Math.max(1, from);
+        to = Math.min(Math.max(from, to), generator.height - 2 - street);
+        int high = Math.min(generator.height - 2, street + 160);
+        // the yaw that faces away from a wall at (dx, dz): 0 south, 90 west, 180 north, 270 east
+        int[][] sides = { { -1, 0, 270 }, { 1, 0, 90 }, { 0, -1, 0 }, { 0, 1, 180 } };
+        me.daddychurchill.CityWorld.compat.BlockFace[] toward = { me.daddychurchill.CityWorld.compat.BlockFace.EAST,
+                me.daddychurchill.CityWorld.compat.BlockFace.WEST, me.daddychurchill.CityWorld.compat.BlockFace.SOUTH,
+                me.daddychurchill.CityWorld.compat.BlockFace.NORTH }; // the wall's face the cell is in front of
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int top = high;
+                while (top > street && chunk.isEmpty(x, top, z))
+                    top--;
+                for (int y = Math.max(street + from, top + 1); y <= street + to; y++) { // open air: nothing over it
+                    if (alley && !chunk.isSturdyTop(x, y - 1, z))
+                        continue;
+                    for (int k = 0; k < sides.length; k++) {
+                        int nx = x + sides[k][0], nz = z + sides[k][1];
+                        if (nx < 0 || nx > 15 || nz < 0 || nz > 15)
+                            continue;
+                        if (chunk.isWallBacking(nx, y, nz, toward[k])) {
+                            out.add(new int[] { x, y, z, sides[k][2] });
+                            break;
+                        }
+                    }
+                    if (alley)
+                        break; // the ground cell only
+                }
+            }
+        return out;
+    }
+
+    /**
      * The cells at a schematic's driveways ({@code at: driveway}): the build's edge row at each driveway and the
      * paving out to the road, each with the yaw that faces the road; nothing for a lot that is not a schematic.
      */
@@ -300,7 +386,13 @@ public final class Spawns {
         }
         {
             var cell = chunk.getActualBlock(x, y, z);
-            cell.setBlockData(b.state(), false);
+            BlockState state = b.state();
+            // a spot against a wall turns a block that has a horizontal facing to face away from it (a wall sign,
+            // a ladder, an air-conditioner): the file says which block, the wall says which way
+            if (yaw >= 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
+                state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                        net.minecraft.core.Direction.fromYRot(yaw));
+            cell.setBlockData(state, false);
             BlockState placed = cell.getBlockData(); // after any block substitute
             if (b.blockData() != null && placed.getBlock() instanceof EntityBlock eb) {
                 BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));

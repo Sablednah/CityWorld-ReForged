@@ -9,14 +9,19 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
-- **A look for one world type: palette sets.** A world's settings can name a palette set (`world.paletteSet`), and
-  its buildings then read `#cityworld:palette/set/<name>/<part>` before every other palette. A mod or pack can ship
-  a world type with its own look and leave Modern as it is.
+- **A look for one world type.** A world's settings can name its look (`world.look`), and its buildings then read
+  `#cityworld:palette/look/<name>/<part>` before every other palette; a spawn file that lists the name under
+  `styles` applies to that world type only. A mod or pack can ship a world type with its own look and leave Modern
+  as it is.
 - **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
-  or `palette/set/<set>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
+  or `palette/look/<look>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
 - **Districts re-dealt: `cities.districtMix`.** A world type can say what each district becomes
   (`"farm": {"industrial": 2, "lowrise": 1}`): no farms and more industry, without touching where CityWorld puts
   its districts. On both lands.
+- **Dressing the street: four more places a spawn file can put things** (`at`): `facade` (against a building's
+  outside wall above the shopfronts, or `facade:8-20` for a band of your own), `alley` (at the foot of a wall
+  between buildings), `sidewalk` (on a road's pavement) and `roof`. A block with a horizontal facing is turned to
+  face away from the wall it is against. Signs, air-conditioners, bins, stalls and aerials need nothing else.
 
 ## 7.3.1 (2026-11-24)
 

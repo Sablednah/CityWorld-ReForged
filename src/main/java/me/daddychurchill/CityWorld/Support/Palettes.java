@@ -12,8 +12,8 @@ import me.daddychurchill.CityWorld.compat.Material;
  * cityworld generates per part of the structure"), and the seam the owner's later city styles are meant to be built
  * from: a style is mostly a set of these.
  *
- * <p>A part reads, in order: the world's own palette set (7.4, {@code world.paletteSet}:
- * {@code palette/set/<set>/district/<district>/<part>} then {@code palette/set/<set>/<part>}), its biome theme's
+ * <p>A part reads, in order: the world's own look (7.4, {@code world.look}:
+ * {@code palette/look/<look>/district/<district>/<part>} then {@code palette/look/<look>/<part>}), its biome theme's
  * ({@code palette/biome/<theme>/<part>}, 7.3), its district's ({@code palette/district/<district>/<part>}, 7.4),
  * the style's ({@code palette/<style>/<part>}, e.g. {@code palette/apocalypse/building/wall}), then the general
  * {@code #cityworld:palette/<part>} — see {@link #poolFor(CityWorldGenerator, Part, String, int, int)}. <b>Every one ships empty</b>, and an empty part changes nothing: the call
@@ -116,8 +116,8 @@ public final class Palettes {
     /**
      * The palette for {@code part} at a chunk, the first of these a pack fills:
      * <ol>
-     * <li>the world's own palette set ({@code world.paletteSet}, 7.4), for the district then for any:
-     * {@code #cityworld:palette/set/<set>/district/<district>/<part>}, {@code #cityworld:palette/set/<set>/<part>}
+     * <li>the world's own look ({@code world.look}, 7.4), for the district then for any:
+     * {@code #cityworld:palette/look/<look>/district/<district>/<part>}, {@code #cityworld:palette/look/<look>/<part>}
      * — a world type that names a set is a look of its own, so it comes before a biome theme;</li>
      * <li>its biome theme's, {@code #cityworld:palette/biome/<theme>/<part>} ({@code worldgen/BiomeThemes}; 7.3);</li>
      * <li>the district's, {@code #cityworld:palette/district/<district>/<part>} (7.4);</li>
@@ -127,14 +127,14 @@ public final class Palettes {
      * Empty when none is filled: the caller keeps its own block.
      */
     public static List<Material> poolFor(CityWorldGenerator generator, Part part, String district, int x, int z) {
-        String set = setOf(generator);
-        if (set != null) {
+        String look = lookOf(generator);
+        if (look != null) {
             if (district != null) {
-                List<Material> own = resolve("set/" + set + "/district/" + district + "/" + part.path);
+                List<Material> own = resolve("look/" + look + "/district/" + district + "/" + part.path);
                 if (!own.isEmpty())
                     return own;
             }
-            List<Material> own = resolve("set/" + set + "/" + part.path);
+            List<Material> own = resolve("look/" + look + "/" + part.path);
             if (!own.isEmpty())
                 return own;
         }
@@ -164,11 +164,11 @@ public final class Palettes {
         return pool.get(odds.getRandomInt(pool.size()));
     }
 
-    /** The world's palette set's palette for {@code part}, else the style's own, else the general one, else empty. */
+    /** The world's look's palette for {@code part}, else the style's own, else the general one, else empty. */
     public static List<Material> poolFor(CityWorldGenerator generator, Part part) {
-        String set = setOf(generator);
-        if (set != null) {
-            List<Material> own = resolve("set/" + set + "/" + part.path);
+        String look = lookOf(generator);
+        if (look != null) {
+            List<Material> own = resolve("look/" + look + "/" + part.path);
             if (!own.isEmpty())
                 return own;
         }
@@ -181,13 +181,13 @@ public final class Palettes {
         return own.isEmpty() ? resolve(part.path) : own;
     }
 
-    /** The world's palette set (settings {@code world.paletteSet}), or null: unset, or not a name a tag can carry. */
-    public static String setOf(CityWorldGenerator generator) {
-        String set = generator.getSettings().paletteSet;
-        if (set == null || set.isBlank())
+    /** The world's look (settings {@code world.look}), or null: unset, or not a name a tag can carry. */
+    public static String lookOf(CityWorldGenerator generator) {
+        String look = generator.getSettings().look;
+        if (look == null || look.isBlank())
             return null;
-        set = set.trim().toLowerCase(Locale.ROOT);
-        return set.matches("[a-z0-9_.-]+") ? set : null;
+        look = look.trim().toLowerCase(Locale.ROOT);
+        return look.matches("[a-z0-9_.-]+") ? look : null;
     }
 
     private static List<Material> resolve(String path) {

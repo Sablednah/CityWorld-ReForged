@@ -924,7 +924,7 @@ public record CityWorldSettingsData(
             double moddedBiomeShare,
             String packPreset,
             int moddedBiomeGrain,
-            String paletteSet) {
+            String look) {
 
         /**
          * How far the temperature field leans warm, {@code 0.0} (unchanged) to about {@code 0.5}.
@@ -1027,9 +1027,9 @@ public record CityWorldSettingsData(
                         .forGetter(World::moddedBiomeShare),
                 Codec.STRING.optionalFieldOf("packPreset", DEFAULT_PACK_PRESET).forGetter(World::packPreset),
                 Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain),
-                // the world's own palette set: its buildings read #cityworld:palette/set/<name>/... first
+                // the world's own palette set: its buildings read #cityworld:palette/look/<name>/... first
                 // (Support/Palettes), so a mod's world type has a look of its own and leaves Modern's alone
-                Codec.STRING.optionalFieldOf("paletteSet", "").forGetter(World::paletteSet)
+                Codec.STRING.optionalFieldOf("look", "").forGetter(World::look)
         ).apply(i, World::new));
     }
 
