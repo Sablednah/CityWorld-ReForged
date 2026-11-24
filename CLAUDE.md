@@ -59,15 +59,25 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   shaped goes through PUBLIC CityWorld hooks; whatever is missing is added to CityWorld for every modder. Keep the
   obstacle log (PLAN.md section 8).** The research workspace (`research_notes/`, `reports/`) is excluded from git.
 - **Branch `hooks-7.4`** (worktree `../CityWorld-ReForged-worktrees/hooks-7.4`, local, 1.21.11 only so far, for
-  7.4): `world.look` (a world's look by name: `palette/look/<look>/<part>`, and spawn files list it under
-  `styles`), palettes by district (`palette/district/<d>/<part>`, `palette/look/<look>/district/<d>/<part>`; the
-  lot passes `Palettes.districtOf(platmap)` — never ask the generator from inside a pick, it would plan the
-  platmap being planned), `cities.districtMix` (`ShapeProvider.remix`, own dice), spawn `at` kinds `facade[:a-b]`,
-  `alley`, `sidewalk`, `roof` (`Spawns.placedSpots`; a block with a horizontal facing turns away from its wall).
-  Self-tests `checkPalettesShipEmpty` (districts/look), `checkDistrictMix` written, NOT yet run; not ported.
-  Measured with the mod (seed 8675309): mod blocks in buildings; farm 94 -> 0 and outland 45 -> 0 of 576 platmaps
-  with every un-named district unchanged; facade/alley/sidewalk/roof spawns land.
-  `-Dcityworld.probe=survey:schematics:12` prints districts per settings entry.
+  7.4; master `7.3.1` merged in). Every hook is documented in PALETTES/SCHEMATICS/CONFIGURATION + CHANGELOG 7.4.0:
+  `world.look` (a world's look by name: `palette/look/<look>/<part>`; spawn files list it under `styles`; a
+  schematic sidecar's `Look:` line), palettes by district (`palette/district/<d>/<part>`,
+  `palette/look/<look>/district/<d>/<part>`; the lot passes `Palettes.districtOf(platmap)` — never ask the
+  generator from inside a pick, it would plan the platmap being planned), `cities.districtMix`
+  (`ShapeProvider.remix`, own dice), part `building/trim` (a course at each floor line, `drawWallParts`), spawn
+  `at` kinds `facade[:a-b]`, `alley`, `sidewalk`, `market`, `roof` (`Spawns.placedSpots`/`marketRoll`: the market
+  roll is the STREET's, so files agree; a block with a horizontal facing turns away from its wall), a spawn
+  block's `[prop=*]` (any value each time), **schematics as datapack files**
+  (`data/<ns>/cityworld/schematics/<family>/` — LOWER-case family: Minecraft refuses a capital in a datapack
+  path; `SchematicLibrary.bindDatapack` at ServerAboutToStart through the resource manager).
+  Self-test PASS on the branch before the last three (plans unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`;
+  `checkDistrictMix` 34 of 256); the spawn/schematic additions are probe-measured with the mod, not self-tested;
+  nothing ported to the five lines. The branch's `run/` is set to the cyberpunk world type with the mod in
+  `run/mods` (move it out and set `level-type=cityworld\:city` for a self-test).
+  Measured with the mod (seed 8675309): farm 94 -> 0 and outland 45 -> 0 of 576 platmaps with every un-named
+  district unchanged; ~17,000 neon trim blocks; 381 signs, 500 air-conditioners, market streets; a datapack
+  schematic placed 6x in the Cyberpunk world and 0x in Modern. A dev client (`./gradlew runClient` in the mod's
+  repo, CityWorld's hooks jar in its `run/mods`) loads both with no model/texture errors.
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
   session), then PLAN.md's hook list (trim palette part, schematics from a mod jar, condition by district,
   furniture by look/district, shop kinds as data, spans between lots), and his new ideas (holographic blocks,
