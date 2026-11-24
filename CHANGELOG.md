@@ -24,6 +24,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   outside wall above the shopfronts, or `facade:8-20` for a band of your own), `alley` (at the foot of a wall
   between buildings), `sidewalk` (on a road's pavement) and `roof`. A block with a horizontal facing is turned to
   face away from the wall it is against. Signs, air-conditioners, bins, stalls and aerials need nothing else.
+- **A spawn file's block can leave a property open:** `"block": "mymod:neon_sign[design=*]"` places any of the
+  sign's designs, picked afresh each time.
 
 ## 7.3.1 (2026-11-24)
 

@@ -42,7 +42,7 @@ import net.minecraft.world.level.chunk.ProtoChunk;
  *
  * <p>A file names one of {@code entity} ({@code /summon} form: {@code "minecraft:villager{VillagerData:{...}}"}),
  * {@code vehicle} (a {@link Vehicles} kind: {@code car}, {@code fire_engine} ...) or {@code block} ({@code /setblock}
- * form, its data included); where — {@code lots} (lot class names such as {@code ParkingLot}, or the lot kinds
+ * form, its data included; from 7.4 a property written {@code name=*} takes any of its values, afresh each time); where — {@code lots} (lot class names such as {@code ParkingLot}, or the lot kinds
  * {@code structure}, {@code road}, {@code roundabout}, {@code nature}), {@code districts} ({@code highrise},
  * {@code municipal}, {@code park} ... the district's building family), {@code styles} ({@code modern},
  * {@code apocalypse} ... or a world's own {@code world.look}), {@code places} (place names, {@link PlaceNames}), {@code environments} ({@code normal},
@@ -92,7 +92,7 @@ public final class Spawns {
 
     /** A file, read: its id (the stream's salt), the entity's id and data or the block, already parsed. */
     record Bound(String id, Spawn spawn, String entityId, CompoundTag entityData, BlockState state,
-            CompoundTag blockData) {
+            CompoundTag blockData, List<String> anyOf) {
     }
 
     private static volatile List<Bound> bound = List.of();
@@ -115,6 +115,7 @@ public final class Spawns {
                     String entityId = null;
                     CompoundTag entityData = null, blockData = null;
                     BlockState state = null;
+                    List<String> anyOf = new ArrayList<>();
                     if (s.entity().isPresent()) {
                         String text = s.entity().get().trim();
                         int brace = text.indexOf('{');
@@ -130,14 +131,27 @@ public final class Spawns {
                         }
                         entityData = brace < 0 ? new CompoundTag() : parseCompound(text.substring(brace));
                     } else if (s.block().isPresent()) {
-                        var parsed = BlockStateParser.parseForBlock(blockLookup, s.block().get(), true);
+                        // name=* (7.4): any of that property's values, picked afresh for each one placed — a sign
+                        // block with eight designs is one file, not eight. Taken out before vanilla's parser, which
+                        // has no such form, and checked against the block once it is known.
+                        String text = s.block().get();
+                        java.util.regex.Matcher star = java.util.regex.Pattern.compile("([a-z0-9_]+)\\s*=\\s*\\*\\s*,?")
+                                .matcher(text);
+                        while (star.find())
+                            anyOf.add(star.group(1));
+                        if (!anyOf.isEmpty())
+                            text = star.replaceAll("").replaceAll(",\\s*]", "]").replace("[]", "");
+                        var parsed = BlockStateParser.parseForBlock(blockLookup, text, true);
                         state = parsed.blockState();
                         blockData = parsed.nbt();
+                        for (String name : anyOf)
+                            if (state.getBlock().getStateDefinition().getProperty(name) == null)
+                                throw new IllegalArgumentException("block " + text + " has no property '" + name + "'");
                     } else if (s.vehicle().isEmpty()) {
                         problems.add(id + ": names no entity, vehicle or block");
                         continue;
                     }
-                    out.add(new Bound(id, s, entityId, entityData, state, blockData));
+                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf)));
                 } catch (Exception ex) {
                     problems.add(id + ": " + ex.getMessage());
                 }
@@ -387,6 +401,8 @@ public final class Spawns {
         {
             var cell = chunk.getActualBlock(x, y, z);
             BlockState state = b.state();
+            for (String name : b.anyOf())
+                state = anyValue(state, state.getBlock().getStateDefinition().getProperty(name), odds);
             // a spot against a wall turns a block that has a horizontal facing to face away from it (a wall sign,
             // a ladder, an air-conditioner): the file says which block, the wall says which way
             if (yaw >= 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
@@ -407,6 +423,14 @@ public final class Spawns {
                 }
             }
         }
+    }
+
+    private static <T extends Comparable<T>> BlockState anyValue(BlockState state,
+            net.minecraft.world.level.block.state.properties.Property<T> property, Odds odds) {
+        if (property == null)
+            return state;
+        List<T> values = new ArrayList<>(property.getPossibleValues());
+        return values.isEmpty() ? state : state.setValue(property, values.get(odds.getRandomInt(values.size())));
     }
 
     /**

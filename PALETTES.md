@@ -807,6 +807,8 @@ places and styles you choose. CityWorld ships none, so a world without your pack
   act on a spawn (Minecraft Comes Alive converting villagers) do not see it.
 - `odds` is per matching chunk: a district has a hundred, so `0.25` on `structure` lots is dozens. A block keeps the
   `facing` you write; it is not turned to a wall.
+- One file for a block that comes in many forms (7.4): write a property as `*` and each one placed takes any of
+  its values. `"block": "mymod:neon_sign[design=*]"` is every design of the sign.
 - A lit sign over the shopfronts of the poorer districts, for one world type (7.4):
   `{ "block": "mymod:neon_sign", "styles": ["cyberpunk"], "districts": ["midrise", "lowrise"], "at": "facade", "odds": 0.5, "count": 1, "count_max": 3 }`
 - Bins in the alleys: `{ "block": "mymod:dumpster", "districts": ["lowrise", "industrial"], "at": "alley", "odds": 0.6 }`;
