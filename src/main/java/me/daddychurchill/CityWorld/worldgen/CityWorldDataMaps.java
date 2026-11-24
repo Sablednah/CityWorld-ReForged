@@ -522,7 +522,11 @@ public final class CityWorldDataMaps {
             me.daddychurchill.CityWorld.compat.Environment realm, boolean lightsOn) {
         if (!lightsOn)
             state = unlit(state);
-        Substitute swap = state.getBlock().builtInRegistryHolder().getData(SUBSTITUTE);
+        // the look's own swap first (cityworld:look_swap, 7.4: only in worlds that name the look), then the pack's
+        Substitute swap = LookSwaps.swapFor(me.daddychurchill.CityWorld.Support.MaterialTags.currentLook(),
+                state.getBlock());
+        if (swap == null || !swap.appliesIn(realm))
+            swap = state.getBlock().builtInRegistryHolder().getData(SUBSTITUTE);
         if (swap == null || !swap.appliesIn(realm))
             return state;
         Block with = swap.pick(pos);

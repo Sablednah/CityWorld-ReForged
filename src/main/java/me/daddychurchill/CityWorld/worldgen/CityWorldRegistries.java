@@ -86,5 +86,7 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(PoleSigns.POLE_SIGNS, PoleSigns.SignSet.CODEC);
         // palettes by biome: one file per theme, naming its biomes (BiomeThemes)
         event.dataPackRegistry(BiomeThemes.THEMES, BiomeThemes.Theme.CODEC);
+        // block swaps for one look (LookSwaps)
+        event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
     }
 }

@@ -42,6 +42,11 @@ public final class Palettes {
          * Nothing is drawn there unless a pack fills it — the floor's own edge shows, as it always did.
          */
         BUILDING_TRIM("building/trim"),
+        /**
+         * The thin posts a building stands at its stepped corners and raises as its roof aerial (7.4): spruce fence
+         * and cobblestone wall unless a pack fills it.
+         */
+        BUILDING_POST("building/post"),
         /** City halls and other civic buildings. */
         GOVERNMENT_WALL("government/wall"),
         GOVERNMENT_FOUNDATION("government/foundation"),

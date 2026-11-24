@@ -218,7 +218,47 @@ public final class MaterialTags {
     public static List<Material> resolve(TagKey<Block> tag) {
         if (tag == null)
             return List.of();
+        // a world with a look of its own (settings world.look, 7.4) reads that look's copy of any pool first:
+        // #cityworld:look/<look>/<the pool's path> — fences, doors, street lamps, furniture, crops, the lot
+        String look = LOOK.get();
+        if (look != null && tag.location().getNamespace().equals("cityworld")
+                && !tag.location().getPath().startsWith("look/")) {
+            List<Material> own = CACHE.computeIfAbsent(key("cityworld:look/" + look + "/" + tag.location().getPath()),
+                    MaterialTags::load);
+            if (!own.isEmpty())
+                return own;
+        }
         return CACHE.computeIfAbsent(tag, MaterialTags::load);
+    }
+
+    /**
+     * The look of the world this thread is planning or drawing for, or null. Pools are asked for from all over the
+     * drawing code with no generator in hand, so the world's look rides on the thread: set where a platmap is
+     * planned and where a chunk is drawn ({@link #enterLook}), and put back after.
+     */
+    private static final ThreadLocal<String> LOOK = new ThreadLocal<>();
+
+    /** The look of the world this thread is planning or drawing for, or null. */
+    public static String currentLook() {
+        return LOOK.get();
+    }
+
+    /** Sets this thread's look for the work that follows and answers the one it had, for {@link #exitLook}. */
+    public static String enterLook(me.daddychurchill.CityWorld.CityWorldGenerator generator) {
+        String before = LOOK.get();
+        String look = generator == null ? null : Palettes.lookOf(generator);
+        if (look == null)
+            LOOK.remove();
+        else
+            LOOK.set(look);
+        return before;
+    }
+
+    public static void exitLook(String before) {
+        if (before == null)
+            LOOK.remove();
+        else
+            LOOK.set(before);
     }
 
     /**
@@ -329,7 +369,7 @@ public final class MaterialTags {
 
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
-            if (path.startsWith("palette/")) {
+            if (path.startsWith("palette/") || path.startsWith("look/")) {
                 // per-part palettes ship empty and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")
                     || OPTIONAL_POOLS.contains(path)) {

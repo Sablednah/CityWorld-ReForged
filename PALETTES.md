@@ -66,6 +66,7 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/building/column` | their corner columns and trim |
 | `cityworld:palette/building/window` | their windows (a pane or pane-like block is drawn thin, a full block fills the opening) |
 | `cityworld:palette/building/trim` | from 7.4: a course round the outside at every floor line — a band of trim, or a strip of light. Nothing is drawn there unless a pack fills it. One pick per building. |
+| `cityworld:palette/building/post` | from 7.4: the thin posts at a building's stepped corners and its roof aerial (spruce fence and cobblestone wall otherwise). One pick per building. |
 | `cityworld:palette/government/wall`, `…/foundation`, `…/floor`, `…/roof`, `…/column` | city halls and other civic buildings (windows follow `building/window`) |
 | `cityworld:palette/house/wall`, `…/floor`, `…/ceiling`, `…/roof`, `…/window` | houses, the modern houses among them (`house/window` reaches shacks too) |
 | `cityworld:palette/shack/wall`, `…/floor`, `…/roof` | rural shacks and cabins |
@@ -204,6 +205,28 @@ world preset whose overworld is CityWorld's generator with your settings entry (
 `data/minecraft/tags/worldgen/world_preset/normal.json`) and the look arrives as a world type of its own. The name is
 lower-case letters, digits, `_`, `-` and `.`. The same name keeps a [spawn](#putting-anything-in-the-city-spawns-from-70)
 file to that world type: list it under the file's `styles`.
+
+**Every other pool, for the look.** A world that names a look also reads that look's copy of any block pool
+before the shared one: `data/cityworld/tags/block/look/<look>/<the pool's path>.json`. So
+`look/cyberpunk/fittings/fence` is that world's fences, `look/cyberpunk/light/street_lamp` its street lamps,
+`look/cyberpunk/furniture/chair` its chairs, and so on for every pool on this page (`fittings/*`, `light/*`,
+`furniture/*`, `decor/*`, `farm/*`, `build/*`). An empty or missing copy falls back to the shared pool, so a
+look only names what it changes.
+
+**Block swaps, for the look.** The [`cityworld:substitute`](#block-substitutes) data map swaps a block in every
+world; a `look_swap` file swaps it only in worlds that name the look. It is the catch-all: CityWorld stands many
+small things from a block it names itself (a sign's post, an aerial, a pit prop), and a look that wants no wood
+says so once. `data/<namespace>/cityworld/look_swap/<any name>.json`:
+
+```json
+{ "look": "cyberpunk",
+  "swaps": { "minecraft:spruce_fence": "mymod:steel_post",
+             "minecraft:oak_fence": [ { "block": "mymod:steel_post", "weight": 3 }, { "block": "mymod:rusty_post" } ] } }
+```
+
+A value is a block id or a weighted list, as a substitute's `with`; properties both blocks share carry over, so a
+fence swapped for another fence stays joined up. Several files may name one look. A look's swap wins over the
+shared substitute for the same block.
 
 **A district.** Any palette can also be given for one district, so the towers downtown and the houses at the edge
 are built differently: `palette/district/<district>/<part>` for every world, or
@@ -1094,6 +1117,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/vehicle` | a parked vehicle (Immersive Vehicles or Ultimate Car Mod) | [Parked vehicles](#parked-vehicles-immersive-vehicles), [Ultimate Car Mod](#ultimate-car-mod-from-70) |
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
 | `cityworld/spawn` | anything placed by lot, district, place, style or schematic | [Spawns](#putting-anything-in-the-city-spawns-from-70) |
+| `cityworld/look_swap` | block swaps for the worlds of one look (`world.look`): a look's own substitutes | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `cityworld/palette_theme` | a biome theme: the biomes whose buildings read `palette/biome/<theme>/<part>` | [Palettes by biome](#palettes-by-biome-from-73) |
 | `spawn_pool_world/<name>.json` (Cobblemon's registry, any namespace) | Pokémon spawns keyed on CityWorld's `markers` (`cityworld:city`, `cityworld:sewer`, `cityworld:district/<family>`…) | [Cobblemon](#cobblemon-what-the-city-tells-its-spawner-from-71) |
 | `cityworld/npcs/gym_leader_<type>.json`, `cityworld/dialogues/gym_leader.json` (Cobblemon's registries) | the eight gym leaders' NPC classes and their challenge dialogue; override to change names, parties or words | [Cobblemon](#cobblemon-what-the-city-tells-its-spawner-from-71) |
@@ -1119,7 +1143,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | Family | What the pool is for | Documented |
 |---|---|---|
 | `build/*` | the building palettes by kind of block (`planks`, `wool`, `concrete`, `modern_stones`…) | [The palettes](#the-palettes) |
-| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (29 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
+| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (30 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |

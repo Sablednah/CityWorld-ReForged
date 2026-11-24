@@ -91,6 +91,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	protected Material columnMaterial;
 	/** A pack's course at each floor line ({@code palette/.../building/trim}); null without one: nothing drawn. */
 	protected Material trimMaterial;
+	/** A pack's corner posts and roof aerial ({@code palette/.../building/post}); null without one: the usual. */
+	protected Material postMaterial;
 	private boolean forceNarrowInteriorMode = false;
 	private double differentInteriorModes = Odds.oddsUnlikely;
 	private Material interiorDoorMaterial;
@@ -214,6 +216,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		roofMaterial = Palettes.pick(generator, roof, district, chunkX, chunkZ, roofMaterial);
 		columnMaterial = Palettes.pick(generator, column, district, chunkX, chunkZ, columnMaterial);
 		trimMaterial = Palettes.pick(generator, Palettes.Part.BUILDING_TRIM, district, chunkX, chunkZ, null);
+		postMaterial = Palettes.pick(generator, Palettes.Part.BUILDING_POST, district, chunkX, chunkZ, null);
 	}
 
 	protected void calculateOptions(DataContext context) {
@@ -355,6 +358,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			interiorStyle = relativebuilding.interiorStyle;
 			columnMaterial = relativebuilding.columnMaterial;
 			trimMaterial = relativebuilding.trimMaterial;
+			postMaterial = relativebuilding.postMaterial;
 			wallsWE = relativebuilding.wallsWE;
 			wallsNS = relativebuilding.wallsNS;
 			wallsCurved = relativebuilding.wallsCurved;
@@ -877,10 +881,10 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		case EMPTY:
 			break;
 		case WOODCOLUMN:
-			blocks.setBlocks(x, y1, y2, z, Material.SPRUCE_FENCE);
+			blocks.setBlocks(x, y1, y2, z, postMaterial != null ? postMaterial : Material.SPRUCE_FENCE);
 			break;
 		case STONECOLUMN:
-			blocks.setBlocks(x, y1, y2, z, Material.COBBLESTONE_WALL);
+			blocks.setBlocks(x, y1, y2, z, postMaterial != null ? postMaterial : Material.COBBLESTONE_WALL);
 			break;
 		case FILLED:
 		default:
@@ -2692,7 +2696,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		if (chunkOdds.flipCoin()) {
 			int y2 = y + 8 + chunkOdds.getRandomInt(8);
 			chunk.setBlocks(x, y, y + 3, z, antennaBase);
-			chunk.setBlocks(x, y + 2, y2, z, antenna);
+			chunk.setBlocks(x, y + 2, y2, z, postMaterial != null ? postMaterial : antenna);
 			if (y2 >= navLightY) {
 				navLightX = x;
 				navLightY = y2 - 1;

@@ -63,6 +63,8 @@ public abstract class ShapeProvider extends Provider {
 	}
 
 	public void populateLots(CityWorldGenerator generator, PlatMap platmap) {
+		// lots pick from pools as they are made: the world's look rides on the planning thread too
+		String look = me.daddychurchill.CityWorld.Support.MaterialTags.enterLook(generator);
 		try {
 			allocateContexts(generator);
 
@@ -92,6 +94,8 @@ public abstract class ShapeProvider extends Provider {
 			}		} catch (Exception e) {
 			generator.reportException("ShapeProvider.populateLots FAILED", e);
 
+		} finally {
+			me.daddychurchill.CityWorld.Support.MaterialTags.exitLook(look);
 		}
 	}
 

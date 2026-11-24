@@ -133,7 +133,7 @@ Apocalypse office walls in weathered brick, every style's roads in blackstone:
 { "values": [ "minecraft:blackstone" ] }
 ```
 
-The 29 parts (`building/wall`, `house/roof`, `shack/floor`, `factory/smokestack`, `street/sidewalk`…) are listed
+The 30 parts (`building/wall`, `house/roof`, `shack/floor`, `factory/smokestack`, `street/sidewalk`…) are listed
 under [Per-part palettes](Building-Palettes#per-part-palettes-from-614). A tag has no weights: for "mostly A, some
 B" add a weighted substitute (example 3) on top.
 
