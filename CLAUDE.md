@@ -78,6 +78,8 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   district unchanged; ~17,000 neon trim blocks; 381 signs, 500 air-conditioners, market streets; a datapack
   schematic placed 6x in the Cyberpunk world and 0x in Modern. A dev client (`./gradlew runClient` in the mod's
   repo, CityWorld's hooks jar in its `run/mods`) loads both with no model/texture errors.
+- **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
+  `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
   session), then PLAN.md's hook list (trim palette part, schematics from a mod jar, condition by district,
   furniture by look/district, shop kinds as data, spans between lots), and his new ideas (holographic blocks,
@@ -1296,6 +1298,10 @@ export PATH="$JAVA_HOME/bin:$PATH"
   (2) a "wall" for art/sconces/shelves is `isWallBacking` (full cube, sturdy, not glass, not pooled),
   checked behind EVERY cell of a wide piece, and blocks go before entities (a painting is invisible to
   `isEmpty`, so a chandelier chain went through one).
+- **⚠ Every release triggers the release announcer** (owner, 2026-11-24: GitHub ran its half-hourly schedule only
+  every 7–11 hours): after the GitHub release, `gh workflow run announce.yml -R Sablednah/release-announcer -f
+  repo=Sablednah/CityWorld-ReForged -f tag=<tag> -f dry_run=false`, for the `v*` tag and each add-on tag. The
+  schedule is the backstop; an announced release is skipped.
 - **⚠ Every release updates the wiki: `scripts/gen-wiki.sh --push`** (owner, 2026-10-26: *"fold 'update the wiki'
   into the rollout process"*). The wiki is GENERATED from `CURSEFORGE-CONFIGURATION.md`, `CURSEFORGE-COMMANDS.md`,
   `PALETTES.md`, `LOOT.md`, `BIOMES.md` (biome mods and biome datapacks, 6.11) and `NODES.md`. It had gone a month and fifteen releases stale, with no loot page and
