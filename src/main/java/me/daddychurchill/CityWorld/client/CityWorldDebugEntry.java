@@ -85,7 +85,12 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
                     themeKey = chunkKey;
                     lastTheme = context.paletteThemeAt(pos.getX() >> 4, pos.getZ() >> 4);
                 }
-                if (lastTheme != null)
+                // the world's own look (settings world.look) is read before a biome theme: say which is in charge
+                String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(context);
+                if (look != null)
+                    displayer.addLine("[CityWorld] look " + look + (lastTheme != null
+                            ? "  (biome theme " + lastTheme + " comes after it)" : ""));
+                else if (lastTheme != null)
                     displayer.addLine("[CityWorld] palette theme " + lastTheme);
             }
             // Two lines, not one: the single combined line ran past the width of the F3 overlay.

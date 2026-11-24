@@ -126,6 +126,14 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 		return InteriorStyle.EMPTY;
 	}
 
+	/** A factory's shell is its own (a hall, a fenced yard, tanks): only the kind built as a building takes trim. */
+	@Override
+	protected void drawTrim(CityWorldGenerator generator, InitialBlocks chunk, DataContext context, int y, int insetNS,
+			int insetWE, int floor, boolean allowRounded, Surroundings heights) {
+		if (wallStyle == WallStyle.BUILDING)
+			super.drawTrim(generator, chunk, context, y, insetNS, insetWE, floor, allowRounded, heights);
+	}
+
 	@Override
 	protected void drawExteriorParts(CityWorldGenerator generator, InitialBlocks byteChunk, DataContext context, int y1,
 			int height, int insetNS, int insetWE, int floor, boolean onTopFloor, boolean inMiddleSection,

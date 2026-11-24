@@ -400,7 +400,10 @@ public final class Spawns {
                         int nx = x + sides[k][0], nz = z + sides[k][1];
                         if (nx < 0 || nx > 15 || nz < 0 || nz > 15)
                             continue;
-                        if (chunk.isWallBacking(nx, y, nz, toward[k])) {
+                        // a wall, not a thing that happens to be a block: a street lamp's head took an
+                        // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
+                        if (chunk.isWallBacking(nx, y, nz, toward[k]) && (chunk.isWallBacking(nx, y + 1, nz, toward[k])
+                                || chunk.isWallBacking(nx, y - 1, nz, toward[k]))) {
                             out.add(new int[] { x, y, z, sides[k][2] });
                             break;
                         }

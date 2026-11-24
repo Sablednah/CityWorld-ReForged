@@ -565,8 +565,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			// a pack's trim: the floor line's outer course, drawn as the wall is (rounded corners and joined
 			// neighbours included), over the edge of the slab just laid
 			if (trimMaterial != null)
-				drawWallParts(generator, chunk, context, floorAt + aboveFloorHeight - 1, 1, localInsetWallNS,
-						localInsetWallWE, floor, allowRounded, false, false, trimMaterial, neighborFloors);
+				drawTrim(generator, chunk, context, floorAt + aboveFloorHeight - 1, localInsetWallNS, localInsetWallWE,
+						floor, allowRounded, neighborFloors);
 
 			// one down, more to go
 			neighborFloors.decrement();
@@ -575,6 +575,18 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	
 		// stacked metal fences (a bay railing, a yard fence) get their bottom/top parts; see InitialBlocks
 		chunk.stackFenceParts(Math.max(0, generator.streetLevel - 8), Math.min(chunk.height, generator.streetLevel + 8 + height * aboveFloorHeight + 16));
+	}
+
+	/**
+	 * A pack's trim course at one floor line ({@code palette/.../building/trim}): where this kind of building has
+	 * its wall, and only where it has one. A kind that draws its own shell overrides this with it — a civic
+	 * building standing alone is a stepped plinth with no walls, and its trim hung in the air as three rings
+	 * (owner's screenshot, 2026-11-24).
+	 */
+	protected void drawTrim(CityWorldGenerator generator, InitialBlocks chunk, DataContext context, int y, int insetNS,
+			int insetWE, int floor, boolean allowRounded, Surroundings heights) {
+		drawWallParts(generator, chunk, context, y, 1, insetNS, insetWE, floor, allowRounded, false, false,
+				trimMaterial, heights);
 	}
 
 	protected void drawExteriorParts(CityWorldGenerator generator, InitialBlocks byteChunk, DataContext context, int y1,

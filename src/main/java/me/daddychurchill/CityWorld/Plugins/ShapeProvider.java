@@ -127,9 +127,15 @@ public abstract class ShapeProvider extends Provider {
 		}
 		if (total <= 0)
 			return dealt;
+		// the roll belongs to a square of districtGrain platmaps a side (1: to the platmap alone), and to the
+		// district being re-dealt, so a quarter of the city turns together
+		int grain = Math.max(1, generator.getSettings().cities.districtGrain());
+		long cellX = Math.floorDiv(Math.floorDiv(platmap.originX, PlatMap.Width), grain);
+		long cellZ = Math.floorDiv(Math.floorDiv(platmap.originZ, PlatMap.Width), grain);
 		long h = generator.getWorldSeed() ^ 0x6D69785F64697374L; // "mix_dist"
-		h ^= platmap.originX * 0xC2B2AE3D27D4EB4FL;
-		h ^= platmap.originZ * 0x165667B19E3779F9L;
+		h ^= cellX * 0xC2B2AE3D27D4EB4FL;
+		h ^= cellZ * 0x165667B19E3779F9L;
+		h ^= dealt.getSchematicFamily().ordinal() * 0x9E3779B97F4A7C15L;
 		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
 		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
 		int roll = new Odds(h ^ (h >>> 31)).getRandomInt(total);
