@@ -65,7 +65,7 @@ public final class Spawns {
     public record Spawn(Optional<String> requiresMod, Optional<String> entity, Optional<String> vehicle,
             Optional<String> block, List<String> lots, List<String> schematics, List<String> districts,
             List<String> styles, List<String> places, List<String> environments, String land, String at,
-            double odds, int count, int countMax, boolean persistent, int row) {
+            double odds, int count, int countMax, boolean persistent, int row, int stack) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -88,17 +88,24 @@ public final class Spawns {
                 Codec.intRange(0, 64).optionalFieldOf("count_max", 0).forGetter(Spawn::countMax),
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
-                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1)));
+                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1)));
 
-        public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS,
-                        Codec.intRange(1, 16).optionalFieldOf("row", 1))
-                .xmap(p -> p.getFirst().withRow(p.getSecond()),
-                        sp -> com.mojang.datafixers.util.Pair.of(sp, sp.row()))
+        /** The fields past the sixteenth: how many side by side, and how many rows high. */
+        private record Layout(int row, int stack) {
+            static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                    Codec.intRange(1, 16).optionalFieldOf("row", 1).forGetter(Layout::row),
+                    Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack))
+                    .apply(i, Layout::new));
+        }
+
+        public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
+                .xmap(p -> p.getFirst().withLayout(p.getSecond().row(), p.getSecond().stack()),
+                        sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack())))
                 .codec();
 
-        Spawn withRow(int row) {
+        Spawn withLayout(int row, int stack) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
-                    environments, land, at, odds, count, countMax, persistent, row);
+                    environments, land, at, odds, count, countMax, persistent, row, stack);
         }
     }
 
@@ -495,9 +502,24 @@ public final class Spawns {
                     break;
                 cells.add(new int[] { cx, cz });
             }
+            // a stack (7.4): the row again above it, as many rows as "stack" asks while each is wholly free (a sign
+            // board two high); a two-high block's rows are two apart
+            int step = tall ? 2 : 1, rows = 1;
+            for (int r = 1; r < Math.max(1, b.spawn().stack()); r++) {
+                int ry = y + r * step;
+                boolean free = ry + step - 1 < chunk.height;
+                for (int[] c : cells)
+                    for (int t = 0; free && t < step; t++)
+                        free = chunk.isEmpty(c[0], ry + t, c[1]);
+                if (!free)
+                    break;
+                rows++;
+            }
             boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+            for (int r = 0; r < rows; r++)
             for (int k = 0; k < cells.size(); k++) {
+                int yr = y + r * step;
                 BlockState one = state;
                 // a block that pairs like a chest (a chest, a double dumpster) is joined two by two, as a player's
                 // second chest joins the first: the left half is the one whose partner is clockwise of its facing
@@ -515,12 +537,27 @@ public final class Spawns {
                 if (tall)
                     one = one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
                             net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
-                setOne(chunk, proto, b, cells.get(k)[0], y, cells.get(k)[1], one, lift);
+                setOne(chunk, proto, b, cells.get(k)[0], yr, cells.get(k)[1], one, lift);
                 // a two-high block (a door, a tall flower, a tall vending machine) gets its top half too
                 if (tall)
-                    setOne(chunk, proto, b, cells.get(k)[0], y + 1, cells.get(k)[1],
+                    setOne(chunk, proto, b, cells.get(k)[0], yr + 1, cells.get(k)[1],
                             one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
                                     net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), lift);
+            }
+            // then each placed block takes its shape from its neighbours, as one a player places does: fences and
+            // panes join, a block that connects to its own kind (a sign board of several) sees the others. Not for
+            // a chest-like pair, whose halves were set above and which vanilla does not join from two singles.
+            if (!chestLike && (cells.size() > 1 || rows > 1)) {
+                var level = chunk.getWorld();
+                for (int r = 0; r < rows; r++)
+                    for (int[] c : cells)
+                        for (int t = 0; t < step; t++) {
+                            BlockPos pos = new BlockPos(chunk.getBlockX(c[0]), y + r * step + t + lift, chunk.getBlockZ(c[1]));
+                            BlockState here = level.getBlockState(pos);
+                            BlockState shaped = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(here, level, pos);
+                            if (shaped != here && !shaped.isAir())
+                                level.setBlock(pos, shaped, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                        }
             }
         }
     }
