@@ -153,7 +153,7 @@ public abstract class DataContext {
 		if (mapsSchematics == null) {
 			List<Clipboard> fits = new ArrayList<>();
 			for (Clipboard clip : SchematicLibrary.family(schematicFamily))
-				if (clip.chunkX <= schematicMaxX && clip.chunkZ <= schematicMaxZ)
+				if (clip.chunkX <= schematicMaxX && clip.chunkZ <= schematicMaxZ && clip.fitsWorld(generator))
 					fits.add(clip);
 			// Biggest first: a 4×4 (the midwich school) has ONE road-free site in a platmap, the centre block
 			// between the road lines, and any 2×2 that rolled before it (five of them in Lowrise, each far

@@ -1095,6 +1095,10 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `spawn_pool_world/<name>.json` (Cobblemon's registry, any namespace) | Pokémon spawns keyed on CityWorld's `markers` (`cityworld:city`, `cityworld:sewer`, `cityworld:district/<family>`…) | [Cobblemon](#cobblemon-what-the-city-tells-its-spawner-from-71) |
 | `cityworld/npcs/gym_leader_<type>.json`, `cityworld/dialogues/gym_leader.json` (Cobblemon's registries) | the eight gym leaders' NPC classes and their challenge dialogue; override to change names, parties or words | [Cobblemon](#cobblemon-what-the-city-tells-its-spawner-from-71) |
 
+**Schematics** (from 7.4) — `data/<namespace>/cityworld/schematics/<family>/<name>.schem` (or `.nbt`,
+`.litematic`, `.schematic`) with an optional `.yml` sidecar beside it: buildings shipped by a mod or datapack, the
+family folder in lower case. See [Custom Schematics](Custom-Schematics).
+
 **Data maps** — `data/cityworld/data_maps/<kind>/<name>.json` (always the `cityworld` namespace; a pack's file
 merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 

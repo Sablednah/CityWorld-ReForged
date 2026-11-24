@@ -73,6 +73,24 @@ public final class Clipboard {
     public final me.daddychurchill.CityWorld.worldgen.BiomeMatch biomes;
 
     /**
+     * The worlds this build belongs to, from its .yml's {@code Look:} line (7.4): style names ({@code modern},
+     * {@code apocalypse} ...) and looks ({@code world.look}). Empty: every world. How a mod's world type keeps its
+     * buildings to itself.
+     */
+    public final java.util.List<String> looks;
+
+    /** Whether this build may appear in this world, by its {@code Look:} line. */
+    public boolean fitsWorld(me.daddychurchill.CityWorld.CityWorldGenerator generator) {
+        if (looks.isEmpty())
+            return true;
+        String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
+        for (String name : looks)
+            if (name.equalsIgnoreCase(generator.worldStyle.name()) || name.equalsIgnoreCase(look))
+                return true;
+        return false;
+    }
+
+    /**
      * {@code Ocean: true} in the {@code .yml} — an offshore build (rig, ship, lighthouse) that sits
      * <em>on</em> deep open water at the surface, on its own legs/hull, with no foundation: it places
      * only in genuinely deep water and the mod does nothing to the terrain, just drops the build in.
@@ -124,6 +142,7 @@ public final class Clipboard {
         this.flipableZ = meta.flipableZ;
         this.oddsOfAppearance = meta.oddsOfAppearance;
         this.biomes = meta.biomes;
+        this.looks = java.util.List.copyOf(meta.looks);
         this.decayable = meta.decayable;
         this.pristineChance = meta.pristineChance;
         this.broadcastLocation = meta.broadcastLocation;
@@ -449,6 +468,7 @@ public final class Clipboard {
         double oddsOfAppearance = 0.1;
         me.daddychurchill.CityWorld.worldgen.BiomeMatch biomes = me.daddychurchill.CityWorld.worldgen.BiomeMatch.ANY;
         String biomeText = "";
+        java.util.List<String> looks = new java.util.ArrayList<>();
         boolean decayable = true;
         double pristineChance = -1.0; // < 0 = use the world's oddsOfPristineBuilding
         boolean broadcastLocation = false;
@@ -516,6 +536,11 @@ public final class Clipboard {
                                 // (a comment here is a '#' standing alone or followed by a space); lines add up
                                 m.biomeText += " " + line.substring(c + 1).split("\\s#(\\s|$)", 2)[0];
                                 m.biomes = me.daddychurchill.CityWorld.worldgen.BiomeMatch.parse(m.biomeText);
+                            }
+                            case "Look", "Looks", "Style", "Styles" -> {
+                                for (String name : val.replace("[", "").replace("]", "").split("[,\\s]+"))
+                                    if (!name.isBlank())
+                                        m.looks.add(name.trim().replace("\"", "").replace("'", ""));
                             }
                             case "Driveway", "Driveways" -> m.addDriveways(val);
                             default -> { /* ignore unknown keys */ }

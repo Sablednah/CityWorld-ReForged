@@ -29,6 +29,21 @@ a PC, a Create workshop or a Farmer's Delight kitchen all work, because a schema
 CityWorld creates the folder, with a `README.txt` in it, the first time it runs. The path is the same on every
 Minecraft version and both loaders.
 
+## Shipping buildings in a mod or a datapack (from 7.4)
+
+The config folder is for a player's own install. A **mod or datapack** ships schematics as datapack files:
+
+```
+data/<your namespace>/cityworld/schematics/<family>/<name>.schem        (or .nbt, .litematic, .schematic)
+data/<your namespace>/cityworld/schematics/<family>/<name>.schem.yml    (the sidecar, optional)
+```
+
+The family folder is the same list as below, **in lower case** here (`midrise`, not `Midrise`): Minecraft refuses a
+datapack path with a capital in it, and says so in the log ("Invalid path in datapack"). Everything else is the
+same: the sidecar's lines, the formats, the fit-outs. The log line `SchematicLibrary: +N schematics from datapacks`
+confirms they were found, and `-Dcityworld.probe=survey:schematics:12` counts how often each was placed. Give a
+building `Look:` in its sidecar to keep it to your own world type.
+
 ## The family folders: which district a building appears in
 
 The folder name decides where the building can land. Capitals don't matter (`Lowrise`, `lowrise`). A building
@@ -80,6 +95,7 @@ The sidecar is a plain text file with the building's own name plus `.yml`: `poke
 | `Anchor` | `false` | With `Ocean`: run each leg down to the sea floor. |
 | `Loot` | — | A loot table for every container in it, e.g. `Loot: mypack:chests/pokecenter`. Without it, see [Loot](#loot-and-what-is-inside). |
 | `Biome` | — | The biomes this building belongs to; it then appears **only** where its site stands in one of them (without the line it appears in every biome, as always). A list with commas: a word covers every biome with it in its name, from any mod (`Biome: desert, badlands`), a full id one biome (`minecraft:snowy_taiga`), `#` a biome tag (`"#minecraft:is_jungle"`, in quotes), a `!` in front takes biomes back out (`Biome: forest, !dark`). Several lines add up. The biome is the one at the centre of the building's footprint; on vanilla land, the one at the centre of its city. Same list as a [biome palette theme](Building-Palettes#palettes-by-biome-from-73). |
+| `Look` | — | From 7.4. The worlds this building belongs to: style names (`modern`, `apocalypse` ...) or a world type's own look (`world.look`), separated by commas. It then appears **only** in those worlds. Without the line it appears in every world, as before. How a mod's world type keeps its buildings to itself: `Look: cyberpunk`. |
 | `Driveway` | — | Where the build's own ground meets its edge for vehicles (a car park, a forecourt, a drive): a side, then the blocks along that edge, e.g. `Driveway: south 16-22`. CityWorld turns and sites the build so that a driveway meets one of the district's roads wherever its roads allow (a build without one lands anywhere it fits, facing any way); the road there surfaces its sidewalk like the road — with a slab ramp at the kerb when the build's drive is floored at the pavement's height, or the sidewalk cut down to the road when the drive is at road level (its floor sunk by `GroundLevelY`) — and CityWorld paves from the build's edge out to the road. Several on one line with commas (`north 2-6, north 9-13, west`) or on more lines; a side alone opens its whole edge. Counted in the schematic as built (before any turning or mirroring), from the west end of a north or south edge and the north end of an east or west one, starting at 0. |
 
 ```yaml

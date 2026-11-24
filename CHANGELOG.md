@@ -24,6 +24,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   outside wall above the shopfronts, or `facade:8-20` for a band of your own), `alley` (at the foot of a wall
   between buildings), `sidewalk` (on a road's pavement) and `roof`. A block with a horizontal facing is turned to
   face away from the wall it is against. Signs, air-conditioners, bins, stalls and aerials need nothing else.
+- **Buildings in a mod or a datapack.** Schematics can now be shipped as datapack files
+  (`data/<namespace>/cityworld/schematics/<family>/<name>.schem`, sidecar beside it), not only dropped in the
+  config folder; and a sidecar's new `Look:` line keeps a building to named styles or to one world type.
 - **A spawn file's block can leave a property open:** `"block": "mymod:neon_sign[design=*]"` places any of the
   sign's designs, picked afresh each time.
 

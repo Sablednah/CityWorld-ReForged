@@ -51,6 +51,15 @@ public final class CityWorldServerEvents {
 
     /** Bind any reserved sites (CityWorldAPI.reserveSite) and the zoo catalog to a level as it loads, before it
      *  plans a chunk. */
+    /**
+     * Schematics shipped as datapack files (a mod's jar, a world's datapack) are read off the server before it makes
+     * its levels: a new world picks its spawn, and so may plan, before the first level-load event.
+     */
+    @SubscribeEvent
+    public static void onServerAboutToStartSchematics(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+        me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.bindDatapack(event.getServer().getResourceManager());
+    }
+
     @SubscribeEvent
     public static void onLevelLoad(net.neoforged.neoforge.event.level.LevelEvent.Load event) {
         if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
