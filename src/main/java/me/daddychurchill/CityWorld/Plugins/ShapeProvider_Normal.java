@@ -513,6 +513,23 @@ public class ShapeProvider_Normal extends ShapeProvider {
 	}
 
 	@Override
+	public DataContext districtNamed(String name) {
+		return switch (name) {
+			case "highrise" -> highriseContext;
+			case "midrise" -> midriseContext;
+			case "lowrise" -> lowriseContext;
+			case "municipal" -> municipalContext;
+			case "industrial" -> industrialContext;
+			case "construction" -> constructionContext;
+			case "neighborhood" -> neighborhoodContext;
+			case "farm" -> farmContext;
+			case "park" -> parkContext;
+			case "outland" -> outlandContext;
+			default -> super.districtNamed(name);
+		};
+	}
+
+	@Override
 	public boolean supportsSubways() {
 		return true;
 	}

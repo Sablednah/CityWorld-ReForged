@@ -14,6 +14,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   a world type with its own look and leave Modern as it is.
 - **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
   or `palette/set/<set>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
+- **Districts re-dealt: `cities.districtMix`.** A world type can say what each district becomes
+  (`"farm": {"industrial": 2, "lowrise": 1}`): no farms and more industry, without touching where CityWorld puts
+  its districts. On both lands.
 
 ## 7.3.1 (2026-11-24)
 

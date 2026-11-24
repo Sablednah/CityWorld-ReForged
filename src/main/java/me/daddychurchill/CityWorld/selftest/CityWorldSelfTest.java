@@ -254,6 +254,7 @@ public final class CityWorldSelfTest {
             checkBundledSchematics();
             checkWeightedSubstitutes();
             checkPalettesShipEmpty();
+            checkDistrictMix();
             checkBiomeThemes(server);
             checkOceans(server);
             checkHighways();
@@ -1254,6 +1255,49 @@ public final class CityWorldSelfTest {
         } finally {
             gen.getSettings().paletteSet = before;
         }
+    }
+
+    /**
+     * {@code cities.districtMix} (7.4): a world type re-deals districts ("farm": {"industrial": 1}). Two generators on
+     * one seed, one with the mix: every farm platmap becomes industrial, and no other platmap changes district —
+     * the re-deal rolls on its own dice.
+     */
+    private void checkDistrictMix() {
+        CityWorldGenerator plain = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        CityWorldGenerator mixed = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        mixed.getSettings().cities = mixed.getSettings().cities.withDistrictMix(
+                Map.of("farm", Map.of("industrial", 1), "outland", Map.of("lowrise", 3, "no_such_district", 5)));
+        int farms = 0, moved = 0, platmaps = 0;
+        List<String> wrong = new ArrayList<>();
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                String was = plain.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width).context.getClass().getSimpleName();
+                String now = mixed.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width).context.getClass().getSimpleName();
+                platmaps++;
+                if (was.equals("FarmContext")) {
+                    farms++;
+                    if (!now.equals("IndustrialContext"))
+                        wrong.add("farm at " + px + "," + pz + " became " + now);
+                } else if (was.equals("OutlandContext")) {
+                    if (!now.equals("LowriseContext"))
+                        wrong.add("outland at " + px + "," + pz + " became " + now + " (an unknown name must be skipped)");
+                } else if (!was.equals(now)) {
+                    wrong.add(was + " at " + px + "," + pz + " became " + now + " though the mix does not name it");
+                }
+                if (!was.equals(now))
+                    moved++;
+            }
+        report.put("districtMix", farms + " farm districts of " + platmaps + " re-dealt as industry; " + moved
+                + " platmaps changed in all");
+        if (farms == 0)
+            fail("the district-mix check found no farm district to re-deal in " + platmaps + " platmaps");
+        for (String w : wrong.subList(0, Math.min(5, wrong.size())))
+            fail("cities.districtMix: " + w);
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
+        var back = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, mixed.getSettings().cities).result()
+                .flatMap(j -> codec.parse(com.mojang.serialization.JsonOps.INSTANCE, j).result()).orElse(null);
+        if (back == null || !back.districtMix().equals(mixed.getSettings().cities.districtMix()))
+            fail("cities.districtMix did not survive its codec");
     }
 
     private void checkPermissionNodes() {
