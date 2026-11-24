@@ -48,7 +48,8 @@ import net.minecraft.world.level.chunk.ProtoChunk;
  * {@code apocalypse} ... or a world's own {@code world.look}), {@code places} (place names, {@link PlaceNames}), {@code environments} ({@code normal},
  * {@code nether}, {@code the_end}) and {@code land} ({@code any}, {@code cityworld}, {@code vanilla}), each empty for
  * any; {@code at} ({@code outdoors}: on top of the ground or a roof; {@code indoors}: a floor with something over it;
- * {@code anywhere}; {@code driveway}; and from 7.4 {@code facade}, {@code alley}, {@code sidewalk}, {@code roof} —
+ * {@code anywhere}; {@code driveway}; and from 7.4 {@code facade}, {@code alley}, {@code sidewalk}, {@code market},
+ * {@code roof} —
  * see {@link #placedSpots}); and how many: {@code odds} per chunk, then {@code count} to {@code count_max} of them. An entity
  * is kept (no despawning) unless {@code persistent} is false or its own data says otherwise.
  *
@@ -199,7 +200,12 @@ public final class Spawns {
             }
             Odds odds = new Odds(generator.getWorldSeed() ^ ((long) chunk.sectionX * 341873128712L)
                     ^ ((long) chunk.sectionZ * 132897987541L) ^ ((long) b.id().hashCode() << 20));
-            if (!odds.playOdds(s.odds()))
+            if (s.at().equalsIgnoreCase("market")) {
+                // a market is a whole street: the roll is the street's, and the same for every file (see marketRoll)
+                double roll = marketRoll(generator, lot, chunk.sectionX, chunk.sectionZ);
+                if (roll < 0 || roll >= s.odds())
+                    continue;
+            } else if (!odds.playOdds(s.odds()))
                 continue;
             int n = s.countMax() > s.count() ? s.count() + odds.getRandomInt(s.countMax() - s.count() + 1) : s.count();
             if (n <= 0)
@@ -280,6 +286,30 @@ public final class Spawns {
     }
 
     /**
+     * {@code at: market} (7.4): a number in [0, 1) for the street this road chunk belongs to — the run of road between
+     * two junctions — or -1 when the chunk is a junction or no road. A file dresses the street when the number is
+     * under its {@code odds}, so {@code odds} is the share of streets that are markets; and since the number is the
+     * street's alone, every file agrees which streets those are (a file with lower odds dresses some of the same
+     * ones, never others). Roads run on platmap lines 2 and 7, five chunks apart.
+     */
+    static double marketRoll(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
+        if (lot.style != PlatLot.LotStyle.ROAD)
+            return -1;
+        int lx = Math.floorMod(chunkX, PlatMap.Width), lz = Math.floorMod(chunkZ, PlatMap.Width);
+        boolean onNS = lx == 2 || lx == 7, onWE = lz == 2 || lz == 7;
+        if (onNS == onWE)
+            return -1; // a junction (or a road off the grid): left to the traffic
+        long a = onWE ? chunkZ : chunkX, along = Math.floorDiv((onWE ? chunkX : chunkZ) - 3, 5); // junction to junction
+        long h = generator.getWorldSeed() ^ 0x6D61726B65745F73L ^ (onWE ? 0x5745L : 0x4E53L); // "market_s"
+        h ^= a * 0xC2B2AE3D27D4EB4FL;
+        h ^= along * 0x165667B19E3779F9L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /**
      * {@link #spots} plus the places a street is dressed from (7.4), each cell with the yaw that faces away from the
      * wall it is against where there is one:
      * <ul>
@@ -288,6 +318,8 @@ public final class Spawns {
      * <li>{@code alley} — an open-air cell at ground level against a building's wall, in the building's own lot: the
      * gap between two buildings, where the bins go;</li>
      * <li>{@code sidewalk} — a cell on the pavement of a road lot: stalls, kiosks, vendors;</li>
+     * <li>{@code market} — a cell on the roadway of a street that is a market ({@link #marketRoll}): the file's
+     * {@code odds} is the share of streets, and {@code count} is per chunk of such a street;</li>
      * <li>{@code roof} — an open-air cell at least 8 blocks above the street.</li>
      * </ul>
      * The wall must stand in the same chunk as the cell (a wall flush with its chunk's edge has its outside in the
@@ -301,6 +333,26 @@ public final class Spawns {
             for (int[] p : spots(generator, chunk, "outdoors"))
                 if (p[1] >= street + 8)
                     out.add(p);
+            return out;
+        }
+        if (kind.equals("market")) {
+            List<int[]> out = new ArrayList<>();
+            if (lot.style == PlatLot.LotStyle.ROAD) {
+                // which way the street runs, as marketRoll reads it; the stalls line both sides of the roadway and
+                // face the middle, where a lane four wide is left to walk down
+                boolean alongX = Math.floorMod(chunk.sectionZ, PlatMap.Width) == 2
+                        || Math.floorMod(chunk.sectionZ, PlatMap.Width) == 7;
+                for (int[] p : spots(generator, chunk, "outdoors")) {
+                    if (p[1] != street + 1) // the roadway itself
+                        continue;
+                    int across = alongX ? p[2] : p[0];
+                    if (across >= 6 && across <= 9)
+                        continue;
+                    // yaw: 0 south, 90 west, 180 north, 270 east
+                    int yaw = alongX ? (across < 8 ? 0 : 180) : (across < 8 ? 270 : 90);
+                    out.add(new int[] { p[0], p[1], p[2], yaw });
+                }
+            }
             return out;
         }
         if (kind.equals("sidewalk")) {

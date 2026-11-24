@@ -796,7 +796,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | `environments` | any | `normal`, `nether`, `the_end`. |
 | `land` | `any` | `cityworld` (CityWorld's own land) or `vanilla` (cities in a vanilla world). |
 | `at` | `outdoors` | `outdoors`: on the top of the ground, a roof or a road. `indoors`: on a floor with anything over it within 16 blocks (rooms, basements, car park decks — and the ground under a tree). `anywhere`. Feet and head clear, a solid top underfoot, from 48 below the street to 160 above it (deep vault levels are out of reach). `driveway`: on a schematic's driveway (its `Driveway:` cells and the paving out to the road), facing the road — a car on the condo's forecourt. |
-| `at` (from 7.4) | | `facade`: an open-air cell against a building's outside wall, 3 to 6 blocks above the street (above the shopfronts and clear of heads); `facade:8-20` names the band yourself, in blocks above the street. `alley`: at ground level against a building's wall, in the building's own lot (the gap between two buildings). `sidewalk`: on the pavement of a road. `roof`: open air at least 8 blocks above the street. A block with a horizontal `facing` is turned to face away from the wall it is against, so one file serves all four sides. The wall must be in the same chunk as the cell and be a full, solid block (not glass). |
+| `at` (from 7.4) | | `facade`: an open-air cell against a building's outside wall, 3 to 6 blocks above the street (above the shopfronts and clear of heads); `facade:8-20` names the band yourself, in blocks above the street. `alley`: at ground level against a building's wall, in the building's own lot (the gap between two buildings). `sidewalk`: on the pavement of a road. `market`: on the roadway of a street that is a market — here `odds` is the share of streets (junction to junction) that are markets and `count` is per chunk of one; every `market` file agrees which streets those are, so stalls, crates and cooking fires from different files share them, the stalls line both sides facing the middle, and a lane is left to walk down. `roof`: open air at least 8 blocks above the street. A block with a horizontal `facing` is turned to face away from the wall it is against, so one file serves all four sides. The wall must be in the same chunk as the cell and be a full, solid block (not glass). |
 | `odds` | `1.0` | The chance per chunk that matches. |
 | `count`, `count_max` | `1`, `0` | How many when it does: `count`, or `count` to `count_max`. |
 | `persistent` | `true` | Entities never despawn (`PersistenceRequired`), unless `false` or their data says otherwise. |
@@ -814,6 +814,9 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 - Bins in the alleys: `{ "block": "mymod:dumpster", "districts": ["lowrise", "industrial"], "at": "alley", "odds": 0.6 }`;
   a stall on the pavement: `{ "block": "mymod:noodle_stall", "at": "sidewalk", "odds": 0.25 }`;
   aerials: `{ "block": "minecraft:lightning_rod", "at": "roof", "odds": 0.5, "count": 1, "count_max": 3 }`.
+- A market on one street in five of the poorer districts (7.4): two files with the same `odds` share the streets —
+  `{ "block": "mymod:market_stall", "districts": ["lowrise", "midrise"], "at": "market", "odds": 0.2, "count": 3, "count_max": 6 }`
+  and `{ "block": "mymod:crate_stack", "districts": ["lowrise", "midrise"], "at": "market", "odds": 0.2, "count": 1, "count_max": 3 }`.
 - A car outside a particular build: `{ "vehicle": "car", "schematics": ["Condo"], "at": "driveway" }` — one per
   condo, on its forecourt, nose to the road.
 - Each file rolls on its own stream from the world seed, the chunk and the file's id: adding or removing a file
