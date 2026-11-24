@@ -31,6 +31,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 
@@ -64,11 +65,12 @@ public final class Spawns {
     public record Spawn(Optional<String> requiresMod, Optional<String> entity, Optional<String> vehicle,
             Optional<String> block, List<String> lots, List<String> schematics, List<String> districts,
             List<String> styles, List<String> places, List<String> environments, String land, String at,
-            double odds, int count, int countMax, boolean persistent) {
+            double odds, int count, int countMax, boolean persistent, int row) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
-        public static final Codec<Spawn> CODEC = RecordCodecBuilder.create(i -> i.group(
+        /** The first sixteen fields (a record codec's limit); {@code row} rides beside them in {@link #CODEC}. */
+        private static final com.mojang.serialization.MapCodec<Spawn> FIELDS = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(Spawn::requiresMod),
                 Codec.STRING.optionalFieldOf("entity").forGetter(Spawn::entity),
                 Codec.STRING.optionalFieldOf("vehicle").forGetter(Spawn::vehicle),
@@ -85,7 +87,19 @@ public final class Spawns {
                 Codec.intRange(0, 64).optionalFieldOf("count", 1).forGetter(Spawn::count),
                 Codec.intRange(0, 64).optionalFieldOf("count_max", 0).forGetter(Spawn::countMax),
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
-                .apply(i, Spawn::new));
+                .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
+                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1)));
+
+        public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS,
+                        Codec.intRange(1, 16).optionalFieldOf("row", 1))
+                .xmap(p -> p.getFirst().withRow(p.getSecond()),
+                        sp -> com.mojang.datafixers.util.Pair.of(sp, sp.row()))
+                .codec();
+
+        Spawn withRow(int row) {
+            return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
+                    environments, land, at, odds, count, countMax, persistent, row);
+        }
     }
 
     public static final ResourceKey<Registry<Spawn>> SPAWNS = ResourceKey
@@ -454,7 +468,8 @@ public final class Spawns {
             return;
         }
         {
-            var cell = chunk.getActualBlock(x, y, z);
+            if (!chunk.isEmpty(x, y, z))
+                return; // another file's block got here first
             BlockState state = b.state();
             for (String name : b.anyOf())
                 state = anyValue(state, state.getBlock().getStateDefinition().getProperty(name), odds);
@@ -463,19 +478,68 @@ public final class Spawns {
             if (yaw >= 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
                 state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
                         net.minecraft.core.Direction.fromYRot(yaw));
-            cell.setBlockData(state, false);
-            BlockState placed = cell.getBlockData(); // after any block substitute
-            if (b.blockData() != null && placed.getBlock() instanceof EntityBlock eb) {
-                BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));
-                var be = eb.newBlockEntity(pos, placed);
-                if (be != null) {
-                    CompoundTag tag = b.blockData().copy();
-                    tag.putString("id", String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())));
-                    tag.putInt("x", pos.getX());
-                    tag.putInt("y", pos.getY());
-                    tag.putInt("z", pos.getZ());
-                    proto.setBlockEntityNbt(tag);
+            // a row (7.4): "row": n stands up to n of them side by side, the first at the spot and the rest along
+            // the wall (or along x where a spot has no wall), as far as the cells are free and stand on something
+            var face = yaw >= 0 ? net.minecraft.core.Direction.fromYRot(yaw) : net.minecraft.core.Direction.SOUTH;
+            var along = face.getClockWise();
+            boolean tall = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
+            List<int[]> cells = new ArrayList<>();
+            for (int k = 0; k < Math.max(1, b.spawn().row()); k++) {
+                int cx = x + along.getStepX() * k, cz = z + along.getStepZ() * k;
+                if (cx < 0 || cx > 15 || cz < 0 || cz > 15 || !chunk.isEmpty(cx, y, cz)
+                        || (tall && (y + 1 >= chunk.height || !chunk.isEmpty(cx, y + 1, cz))))
+                    break;
+                // the rest of a row stands where the first does: on a floor, or against a wall behind it
+                if (k > 0 && !chunk.isSturdyTop(cx, y - 1, cz)
+                        && chunk.isEmpty(cx - face.getStepX(), y, cz - face.getStepZ()))
+                    break;
+                cells.add(new int[] { cx, cz });
+            }
+            boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
+                    && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+            for (int k = 0; k < cells.size(); k++) {
+                BlockState one = state;
+                // a block that pairs like a chest (a chest, a double dumpster) is joined two by two, as a player's
+                // second chest joins the first: the left half is the one whose partner is clockwise of its facing
+                if (chestLike) {
+                    var type = k % 2 == 0
+                            ? (k + 1 < cells.size() && along == one.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise()
+                                    ? net.minecraft.world.level.block.state.properties.ChestType.LEFT
+                                    : k + 1 < cells.size() ? net.minecraft.world.level.block.state.properties.ChestType.RIGHT
+                                    : net.minecraft.world.level.block.state.properties.ChestType.SINGLE)
+                            : (along == one.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise()
+                                    ? net.minecraft.world.level.block.state.properties.ChestType.RIGHT
+                                    : net.minecraft.world.level.block.state.properties.ChestType.LEFT);
+                    one = one.setValue(BlockStateProperties.CHEST_TYPE, type);
                 }
+                if (tall)
+                    one = one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                            net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+                setOne(chunk, proto, b, cells.get(k)[0], y, cells.get(k)[1], one, lift);
+                // a two-high block (a door, a tall flower, a tall vending machine) gets its top half too
+                if (tall)
+                    setOne(chunk, proto, b, cells.get(k)[0], y + 1, cells.get(k)[1],
+                            one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), lift);
+            }
+        }
+    }
+
+    private static void setOne(RealBlocks chunk, ProtoChunk proto, Bound b, int x, int y, int z, BlockState state,
+            int lift) {
+        var cell = chunk.getActualBlock(x, y, z);
+        cell.setBlockData(state, false);
+        BlockState placed = cell.getBlockData(); // after any block substitute
+        if (b.blockData() != null && placed.getBlock() instanceof EntityBlock eb) {
+            BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));
+            var be = eb.newBlockEntity(pos, placed);
+            if (be != null) {
+                CompoundTag tag = b.blockData().copy();
+                tag.putString("id", String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())));
+                tag.putInt("x", pos.getX());
+                tag.putInt("y", pos.getY());
+                tag.putInt("z", pos.getZ());
+                proto.setBlockEntityNbt(tag);
             }
         }
     }

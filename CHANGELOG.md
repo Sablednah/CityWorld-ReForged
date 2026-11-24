@@ -17,6 +17,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   shared pool, for every block pool there is: fences, doors, street lamps, furniture, decoration, crops.
 - **Block swaps for a look** (registry `cityworld:look_swap`): like the substitute data map, but only in worlds
   that name the look. The catch-all for a look that wants, say, no wood anywhere.
+- **Spawn files: `row`, and two-high blocks.** `"row": n` stands blocks side by side along a wall; chest-like
+  blocks pair up (a double chest, a double dumpster); a door or anything else with a lower and upper half is placed
+  whole. A spawned block no longer lands on a cell another file has already filled.
 - **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
   or `palette/look/<look>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
 - **A new palette part, `building/trim`:** a course round the outside of a building at every floor line. Nothing
