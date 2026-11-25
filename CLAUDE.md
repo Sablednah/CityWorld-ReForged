@@ -78,6 +78,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   district unchanged; ~17,000 neon trim blocks; 381 signs, 500 air-conditioners, market streets; a datapack
   schematic placed 6x in the Cyberpunk world and 0x in Modern. A dev client (`./gradlew runClient` in the mod's
   repo, CityWorld's hooks jar in its `run/mods`) loads both with no model/texture errors.
+- **Overnight 2026-11-24/25 (owner's bedtime list, "press on with everything really")**, hooks-7.4 `98c51860`
+  `5a409ec2` + mod `5d40360` `c47e998`, all local: more look-wide hooks (`#cityworld:look/<look>/<pool>` for every
+  pool, `cityworld:look_swap`, palette parts `building/post` and `street/pedestrian`, spawn `row`/`stack`/`lift`/
+  `run: across`, spot kind `gap`, chest pairs + two-high blocks + a neighbour-shape pass), `cities.marketStreets`
+  (paved pedestrian streets, stalls along the kerbs), `cities.districtRuin` (a district's ruin chance in a standing
+  world; district on the thread: `Palettes.drawingDistrict`), RoadKit `<surface>_half_broken_line` (two blocks make
+  a centre line), facade/alley spots read a wall in the neighbouring chunk. The mod's road is now its asphalt
+  kit via the look's `fittings/road` pool (**a `street/surface` palette sets a road kit aside**). Probe-measured,
+  dev client clean, NOT self-tested and not seen in game; the owner's instance still has `DEPLOYED-hooks74-9ab8f6e0`
+  (his game held the jars all night): deploy both jars when it is closed.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
