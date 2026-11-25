@@ -80,7 +80,9 @@ public final class Palettes {
         /** Placed as given: the default is a stone slab, so a full block raises the pavement a half step. */
         STREET_SIDEWALK("street/sidewalk"),
         /** A pedestrian market street's paving (7.4, {@code cities.marketStreets}): the sidewalk's own unless filled. */
-        STREET_PEDESTRIAN("street/pedestrian");
+        STREET_PEDESTRIAN("street/pedestrian"),
+        /** A bridge's deck (7.4): a slab, single and double by turns up the ramps; birch slabs unless filled. */
+        STREET_BRIDGE("street/bridge");
 
         public final String path;
 

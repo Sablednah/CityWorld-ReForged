@@ -43,8 +43,12 @@ public class RoadLot extends ConnectedLot {
 	private final static Material tunnelTileMaterial = Material.SANDSTONE;
 	private final static Material tunnelCeilingMaterial = Material.GLASS;
 
-	private final static Material bridgePavement1Material = Material.BIRCH_SLAB;
-	private final static Material bridgePavement2Material = Material.BIRCH_SLAB;
+	private final static Material bridgeDeckMaterial = Material.BIRCH_SLAB;
+	/**
+	 * A bridge's deck (7.4, palette part street/bridge): a slab, laid single and double by turns up the ramps so
+	 * they climb in half steps. A pick that is not a slab is left out: whole blocks would make the ramp a stair.
+	 */
+	private Material bridgeDeck = bridgeDeckMaterial;
 	private final static Material bridgeSidewalk1Material = Material.STONE_SLAB;
 	private final static Material bridgeSidewalk2Material = Material.STONE_SLAB;
 	protected final static Material bridgeEdgeMaterial = Material.SMOOTH_STONE;
@@ -84,6 +88,10 @@ public class RoadLot extends ConnectedLot {
 				platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(0, Material.WHITE_TERRACOTTA));
 		linesMat = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
 				platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK));
+		Material deck = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_BRIDGE, bridgeDeckMaterial);
+		if (deck.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE))
+			bridgeDeck = deck;
 		// paved sidewalk is 2, read in PlatLot
 		dirtroadMat = platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(3,
 				Material.GRASS_PATH);
@@ -186,6 +194,17 @@ public class RoadLot extends ConnectedLot {
 		// moved to other chunk generator
 	}
 
+	/**
+	 * Whether this road chunk is a bridge (its deck or one of its ramps) rather than a street: the test
+	 * generateActualBlocks makes before it draws one. A bridge has no pavement, kerb or shopfront to dress.
+	 */
+	public boolean isBridge(CityWorldGenerator generator, int chunkX, int chunkZ) {
+		boolean culvert = generator.shapeProvider.riverCrossesStreetAt(chunkX, chunkZ)
+				&& !generator.shapeProvider.riverMostlyAt(chunkX, chunkZ)
+				&& !generator.shapeProvider.seaBeneathAt(chunkX, chunkZ);
+		return !culvert && HeightInfo.getHeightsFast(generator, chunkX << 4, chunkZ << 4).isSea();
+	}
+
 	private void placeEWBridgeCap(AbstractBlocks chunk, int x, int baseY, int topY) {
 		chunk.setBlocks(x, x + 2, baseY, topY, 0, 16, retainingWallMaterial);
 	}
@@ -210,7 +229,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgePavement1Material);
+		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgeDeck);
 	}
 
 	private void placeEWBridgePartAE(AbstractBlocks chunk, int x, int baseY) {
@@ -235,7 +254,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgePavement1Material);
+		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgeDeck);
 	}
 
 	private void placeEWBridgePartAW(AbstractBlocks chunk, int x, int baseY) {
@@ -260,7 +279,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgePavement1Material);
+		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgeDeck);
 	}
 
 	private void placeEWBridgePartBE(AbstractBlocks chunk, int x, int baseY) {
@@ -284,7 +303,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgePavement2Material, SlabType.DOUBLE);
+		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgeDeck, SlabType.DOUBLE);
 	}
 
 	private void placeEWBridgePartBW(AbstractBlocks chunk, int x, int baseY) {
@@ -308,7 +327,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgePavement2Material, SlabType.DOUBLE);
+		chunk.setBlocks(x, x + 2, baseY, baseY + 1, 3, 13, bridgeDeck, SlabType.DOUBLE);
 	}
 
 	private static final Material bridgeFootingMaterial = Material.OBSIDIAN;
@@ -379,7 +398,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgePavement1Material);
+		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgeDeck);
 	}
 
 	private void placeNSBridgePartAN(AbstractBlocks chunk, int z, int baseY) {
@@ -404,7 +423,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgePavement1Material);
+		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgeDeck);
 	}
 
 	private void placeNSBridgePartAS(AbstractBlocks chunk, int z, int baseY) {
@@ -429,7 +448,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgePavement1Material);
+		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgeDeck);
 	}
 
 	private void placeNSBridgePartBN(AbstractBlocks chunk, int z, int baseY) {
@@ -453,7 +472,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgePavement2Material, SlabType.DOUBLE);
+		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgeDeck, SlabType.DOUBLE);
 	}
 
 	private void placeNSBridgePartBS(AbstractBlocks chunk, int z, int baseY) {
@@ -477,7 +496,7 @@ public class RoadLot extends ConnectedLot {
 		}
 
 		// pavement
-		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgePavement2Material, SlabType.DOUBLE);
+		chunk.setBlocks(3, 13, baseY, baseY + 1, z, z + 2, bridgeDeck, SlabType.DOUBLE);
 	}
 
 	private void placeNBridgeColumns(CityWorldGenerator generator, AbstractBlocks chunk, int baseY) {

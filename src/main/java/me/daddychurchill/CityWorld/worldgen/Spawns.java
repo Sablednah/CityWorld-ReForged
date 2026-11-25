@@ -67,7 +67,7 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread) {
+            int fan, int spread, int per) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,13 +91,14 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
-                Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread) {
+                Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread,
+                int per) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                    Codec.intRange(1, 16).optionalFieldOf("row", 1).forGetter(Layout::row),
+                    Codec.intRange(1, 24).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
                     Codec.intRange(0, 64).optionalFieldOf("lift", 0).forGetter(Layout::lift),
                     Codec.STRING.optionalFieldOf("run", "along").forGetter(Layout::run),
@@ -106,7 +107,8 @@ public final class Spawns {
                     Codec.STRING.optionalFieldOf("structure_top").forGetter(Layout::structureTop),
                     Codec.intRange(0, 64).optionalFieldOf("every", 0).forGetter(Layout::every),
                     Codec.intRange(1, 8).optionalFieldOf("fan", 1).forGetter(Layout::fan),
-                    Codec.intRange(0, 12).optionalFieldOf("spread", 0).forGetter(Layout::spread))
+                    Codec.intRange(0, 12).optionalFieldOf("spread", 0).forGetter(Layout::spread),
+                    Codec.intRange(0, 256).optionalFieldOf("per", 0).forGetter(Layout::per))
                     .apply(i, Layout::new));
         }
 
@@ -114,13 +116,13 @@ public final class Spawns {
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread())))
+                                sp.spread(), sp.per())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
-                    l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread());
+                    l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per());
         }
     }
 
@@ -229,6 +231,7 @@ public final class Spawns {
             return;
         String place = null;
         java.util.Map<String, List<int[]>> found = new java.util.HashMap<>(); // the cells, read once per kind of spot
+        Scan scan = new Scan(); // and the chunk's walls, read once for every band of them
         for (Bound b : list) {
             Spawn s = b.spawn();
             if (!matches(generator, platmap, lot, s))
@@ -246,13 +249,33 @@ public final class Spawns {
                 double roll = marketRoll(generator, lot, chunk.sectionX, chunk.sectionZ);
                 if (roll < 0 || roll >= s.odds())
                     continue;
+            } else if (s.per() > 0 && s.at().toLowerCase(Locale.ROOT).startsWith("facade")) {
+                // "per" (7.4): the odds and the count are for each "per" blocks of the band's height, so a tower's
+                // wall is dressed to its top as its first storeys are (a count for the whole chunk thins with height)
+                int from = generator.streetLevel + band(s.at().toLowerCase(Locale.ROOT))[0];
+                java.util.Map<Integer, List<int[]>> slices = new java.util.TreeMap<>();
+                for (int[] p : found.computeIfAbsent(s.at().toLowerCase(Locale.ROOT),
+                        at -> placedSpots(generator, lot, chunk, at, scan)))
+                    slices.computeIfAbsent((p[1] - from) / s.per(), k -> new ArrayList<>()).add(p);
+                for (List<int[]> slice : slices.values()) {
+                    if (!odds.playOdds(s.odds()))
+                        continue;
+                    int n = s.countMax() > s.count() ? s.count() + odds.getRandomInt(s.countMax() - s.count() + 1)
+                            : s.count();
+                    for (int k = 0; k < n && !slice.isEmpty(); k++) {
+                        int[] p = slice.remove(odds.getRandomInt(slice.size()));
+                        place(generator, chunk, b, p[0], p[1], p[2], p[3], odds);
+                    }
+                }
+                continue;
             } else if (!odds.playOdds(s.odds()))
                 continue;
             int n = s.countMax() > s.count() ? s.count() + odds.getRandomInt(s.countMax() - s.count() + 1) : s.count();
             if (n <= 0)
                 continue;
             List<int[]> spots = new ArrayList<>(found.computeIfAbsent(s.at().toLowerCase(Locale.ROOT),
-                    at -> at.equals("driveway") ? drivewaySpots(generator, lot, chunk) : placedSpots(generator, lot, chunk, at)));
+                    at -> at.equals("driveway") ? drivewaySpots(generator, lot, chunk)
+                            : placedSpots(generator, lot, chunk, at, scan)));
             for (int k = 0; k < n && !spots.isEmpty(); k++) {
                 int[] p = spots.remove(odds.getRandomInt(spots.size()));
                 place(generator, chunk, b, p[0], p[1], p[2], p.length > 3 ? p[3] : -1, odds);
@@ -391,6 +414,129 @@ public final class Spawns {
      * next chunk, which is not searched), and be a wall a thing can hang on: a full block, not glass.
      */
     static List<int[]> placedSpots(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, String at) {
+        return placedSpots(generator, lot, chunk, at, new Scan());
+    }
+
+    /**
+     * One chunk's reading, made once and shared by every file placed in it: the top of each column (this chunk's and
+     * the ring of columns round it), the cells against its walls, and whether it is a bridge.
+     */
+    static final class Scan {
+        private final int[] tops = new int[18 * 18];
+        private final int[] ceilings = new int[9];
+        private List<int[]> walls;
+        private Boolean bridge;
+
+        Scan() {
+            java.util.Arrays.fill(tops, Integer.MIN_VALUE);
+            java.util.Arrays.fill(ceilings, Integer.MIN_VALUE);
+        }
+    }
+
+    /** The highest cell that can hold a block in the chunk a column stands in: its top filled section. */
+    private static int ceiling(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int z) {
+        int dx = x < 0 ? -1 : x > 15 ? 1 : 0, dz = z < 0 ? -1 : z > 15 ? 1 : 0, i = (dx + 1) * 3 + dz + 1;
+        if (scan.ceilings[i] == Integer.MIN_VALUE) {
+            int high = generator.height - 2;
+            try {
+                var access = chunk.getWorld().getChunk(chunk.sectionX + dx, chunk.sectionZ + dz);
+                int index = access.getHighestFilledSectionIndex();
+                if (index >= 0)
+                    high = Math.min(high, (access.getSectionYFromSectionIndex(index) << 4) + 15
+                            - ShiftedRegion.shiftOf(chunk.getWorld()));
+                else
+                    high = generator.streetLevel;
+            } catch (RuntimeException e) {
+                // a chunk that cannot be read: look from the top
+            }
+            scan.ceilings[i] = high;
+        }
+        return scan.ceilings[i];
+    }
+
+    /** The highest block of a column (x and z from -1 to 16), never below the street. */
+    private static int top(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int z) {
+        int i = (x + 1) * 18 + z + 1;
+        if (scan.tops[i] == Integer.MIN_VALUE) {
+            int top = Math.max(generator.streetLevel, ceiling(generator, chunk, scan, x, z));
+            while (top > generator.streetLevel && chunk.isEmpty(x, top, z))
+                top--;
+            scan.tops[i] = top;
+        }
+        return scan.tops[i];
+    }
+
+    /**
+     * Every open-air cell against a wall, at any height: x, y, z and the yaw that faces away from the wall. A wall is
+     * two cells of backing, one on the other, and the lower of them above the pavement: a kerb, a planter or a
+     * park's low wall is not one (a junction box stood in a roundabout and girders round a park, owner 2026-11-25).
+     */
+    private static List<int[]> walls(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Scan scan) {
+        if (scan.walls != null)
+            return scan.walls;
+        int street = generator.streetLevel, high = generator.height - 2;
+        // the yaw that faces away from a wall at (dx, dz): 0 south, 90 west, 180 north, 270 east
+        int[][] sides = { { -1, 0, 270 }, { 1, 0, 90 }, { 0, -1, 0 }, { 0, 1, 180 } };
+        me.daddychurchill.CityWorld.compat.BlockFace[] toward = { me.daddychurchill.CityWorld.compat.BlockFace.EAST,
+                me.daddychurchill.CityWorld.compat.BlockFace.WEST, me.daddychurchill.CityWorld.compat.BlockFace.SOUTH,
+                me.daddychurchill.CityWorld.compat.BlockFace.NORTH }; // the wall's face the cell is in front of
+        List<int[]> out = new ArrayList<>();
+        int[] beside = new int[4];
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int top = top(generator, chunk, scan, x, z), limit = Integer.MIN_VALUE;
+                for (int k = 0; k < sides.length; k++) {
+                    // the wall may stand in the next chunk: a building flush with its chunk's edge has its outside
+                    // here (decoration reads one chunk round; the walls there came from the noise pass, so the
+                    // answer does not depend on which chunk was decorated first)
+                    int nx = x + sides[k][0], nz = z + sides[k][1];
+                    // on a road the walls are the buildings beside it, in the next chunk: anything standing in
+                    // the road chunk itself is a statue, a booth or a sign
+                    beside[k] = lot.style == PlatLot.LotStyle.ROAD && nx >= 0 && nx <= 15 && nz >= 0 && nz <= 15
+                            ? Integer.MIN_VALUE : top(generator, chunk, scan, nx, nz);
+                    limit = Math.max(limit, beside[k]);
+                }
+                for (int y = Math.max(street + 1, top + 1); y <= Math.min(limit, high); y++) // open air: nothing over it
+                    for (int k = 0; k < sides.length; k++) {
+                        if (beside[k] < y)
+                            continue;
+                        int nx = x + sides[k][0], nz = z + sides[k][1];
+                        // a wall, not a thing that happens to be a block: a street lamp's head took an
+                        // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
+                        if (chunk.isWallBacking(nx, y, nz, toward[k]) && ((beside[k] > y && chunk.isWallBacking(nx, y + 1, nz, toward[k]))
+                                || (y - 1 > street + 1 && chunk.isWallBacking(nx, y - 1, nz, toward[k])))) {
+                            out.add(new int[] { x, y, z, sides[k][2] });
+                            break;
+                        }
+                    }
+            }
+        return scan.walls = out;
+    }
+
+    /** A facade band in blocks above the street, {from, to}: 3 to 6, or as {@code facade:a-b} (or {@code facade:a}) says. */
+    private static int[] band(String kind) {
+        int from = 3, to = 6;
+        if (kind.startsWith("facade:"))
+            try {
+                String[] band = kind.substring("facade:".length()).split("-");
+                from = Integer.parseInt(band[0].trim());
+                to = band.length > 1 ? Integer.parseInt(band[1].trim()) : from;
+            } catch (RuntimeException e) {
+                from = 3;
+                to = 6;
+            }
+        from = Math.max(1, from);
+        return new int[] { from, Math.max(from, to) };
+    }
+
+    private static boolean bridge(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Scan scan) {
+        if (scan.bridge == null)
+            scan.bridge = lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot road
+                    && road.isBridge(generator, chunk.sectionX, chunk.sectionZ);
+        return scan.bridge;
+    }
+
+    static List<int[]> placedSpots(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, String at, Scan scan) {
         String kind = at.toLowerCase(Locale.ROOT);
         int street = generator.streetLevel;
         // a roundabout's middle is a monument, not a building: nothing is hung on it or stood round it
@@ -418,12 +564,13 @@ public final class Spawns {
                     widest = 4;
                 }
             List<int[]> out = new ArrayList<>();
-            for (int[] p : placedSpots(generator, lot, chunk, "alley")) {
+            for (int[] p : placedSpots(generator, lot, chunk, "alley", scan)) {
                 var dir = net.minecraft.core.Direction.fromYRot(p[3]);
                 for (int d = 1; d <= widest; d++) {
+                    // (the facing wall may stand in the next chunk: an alley along a chunk's edge is the commonest
+                    // gap there is, and its far wall came from the noise pass, so the answer is the same whichever
+                    // chunk is decorated first)
                     int x = p[0] + dir.getStepX() * d, z = p[2] + dir.getStepZ() * d;
-                    if (x < 0 || x > 15 || z < 0 || z > 15)
-                        break;
                     if (!chunk.isEmpty(x, p[1], z)) {
                         if (chunk.isWallBacking(x, p[1], z, me.daddychurchill.CityWorld.compat.BlockFace.valueOf(dir.getOpposite().name()))
                                 && chunk.isWallBacking(x, p[1] + 1, z, me.daddychurchill.CityWorld.compat.BlockFace.valueOf(dir.getOpposite().name())))
@@ -436,7 +583,7 @@ public final class Spawns {
         }
         if (kind.equals("market")) {
             List<int[]> out = new ArrayList<>();
-            if (lot.style == PlatLot.LotStyle.ROAD) {
+            if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan)) {
                 // which way the street runs, as marketRoll reads it; the stalls line both sides of the roadway and
                 // face the middle, where a lane four wide is left to walk down
                 boolean alongX = Math.floorMod(chunk.sectionZ, PlatMap.Width) == 2
@@ -470,7 +617,8 @@ public final class Spawns {
         }
         if (kind.equals("sidewalk")) {
             List<int[]> out = new ArrayList<>();
-            if (lot.style == PlatLot.LotStyle.ROAD)
+            // (a bridge has no pavement: its ramp passes this level, and a bin stood on it, owner 2026-11-25)
+            if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan))
                 for (int[] p : spots(generator, chunk, "outdoors"))
                     if (p[1] == street + 2) // the pavement stands one above the road
                         out.add(p);
@@ -479,57 +627,22 @@ public final class Spawns {
         boolean alley = kind.equals("alley");
         if (!alley && !kind.equals("facade") && !kind.startsWith("facade:"))
             return spots(generator, chunk, at);
-        int from = alley ? 1 : 3, to = alley ? 2 : 6;
-        if (kind.startsWith("facade:")) {
-            try {
-                String[] band = kind.substring("facade:".length()).split("-");
-                from = Integer.parseInt(band[0].trim());
-                to = band.length > 1 ? Integer.parseInt(band[1].trim()) : from;
-            } catch (RuntimeException e) {
-                from = 3;
-                to = 6;
-            }
-        }
         List<int[]> out = new ArrayList<>();
-        if (alley && (lot.style == PlatLot.LotStyle.ROAD || lot.style == PlatLot.LotStyle.NATURE))
+        if (lot.style == PlatLot.LotStyle.ROAD && (alley || bridge(generator, lot, chunk, scan)))
             return out;
-        from = Math.max(1, from);
-        to = Math.min(Math.max(from, to), generator.height - 2 - street);
-        int high = Math.min(generator.height - 2, street + 160);
-        // the yaw that faces away from a wall at (dx, dz): 0 south, 90 west, 180 north, 270 east
-        int[][] sides = { { -1, 0, 270 }, { 1, 0, 90 }, { 0, -1, 0 }, { 0, 1, 180 } };
-        me.daddychurchill.CityWorld.compat.BlockFace[] toward = { me.daddychurchill.CityWorld.compat.BlockFace.EAST,
-                me.daddychurchill.CityWorld.compat.BlockFace.WEST, me.daddychurchill.CityWorld.compat.BlockFace.SOUTH,
-                me.daddychurchill.CityWorld.compat.BlockFace.NORTH }; // the wall's face the cell is in front of
-        for (int x = 0; x < 16; x++)
-            for (int z = 0; z < 16; z++) {
-                int top = high;
-                while (top > street && chunk.isEmpty(x, top, z))
-                    top--;
-                for (int y = Math.max(street + from, top + 1); y <= street + to; y++) { // open air: nothing over it
-                    if (alley && !chunk.isSturdyTop(x, y - 1, z))
-                        continue;
-                    for (int k = 0; k < sides.length; k++) {
-                        // the wall may stand in the next chunk: a building flush with its chunk's edge has its outside
-                        // here (decoration reads one chunk round; the walls there came from the noise pass, so the
-                        // answer does not depend on which chunk was decorated first)
-                        int nx = x + sides[k][0], nz = z + sides[k][1];
-                        // on a road the walls are the buildings beside it, in the next chunk: anything standing in
-                        // the road chunk itself is a statue, a booth or a sign
-                        if (lot.style == PlatLot.LotStyle.ROAD && nx >= 0 && nx <= 15 && nz >= 0 && nz <= 15)
-                            continue;
-                        // a wall, not a thing that happens to be a block: a street lamp's head took an
-                        // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
-                        if (chunk.isWallBacking(nx, y, nz, toward[k]) && (chunk.isWallBacking(nx, y + 1, nz, toward[k])
-                                || chunk.isWallBacking(nx, y - 1, nz, toward[k]))) {
-                            out.add(new int[] { x, y, z, sides[k][2] });
-                            break;
-                        }
-                    }
-                    if (alley)
-                        break; // the ground cell only
-                }
-            }
+        if (alley) {
+            // the ground cell only, in the building's own lot
+            if (lot.style != PlatLot.LotStyle.NATURE)
+                for (int[] p : walls(generator, lot, chunk, scan))
+                    if (p[1] <= street + 2 && p[1] == top(generator, chunk, scan, p[0], p[2]) + 1
+                            && chunk.isSturdyTop(p[0], p[1] - 1, p[2]))
+                        out.add(p);
+            return out;
+        }
+        int[] band = band(kind);
+        for (int[] p : walls(generator, lot, chunk, scan))
+            if (p[1] >= street + band[0] && p[1] <= street + band[1])
+                out.add(p);
         return out;
     }
 
@@ -606,7 +719,10 @@ public final class Spawns {
             // "drape": the far end on this same wall, along it and up or down (a cable slung between two brackets on
             // one building). "fan" spans from the one bracket, "spread" lets each far end stand off square.
             if (("span".equalsIgnoreCase(b.spawn().run()) || "drape".equalsIgnoreCase(b.spawn().run())) && yaw >= 0) {
-                span(chunk, proto, b, state, x, y, z, face, lift, odds);
+                // a far end stands no lower than the file's band begins (or, off a floor, two below the first):
+                // a wire hung at head height is in the way (owner, 2026-11-25: "all overhead")
+                int floor = wallMounted ? generator.streetLevel + band(b.spawn().at().toLowerCase(Locale.ROOT))[0] : y - 2;
+                span(chunk, proto, b, state, x, y, z, face, lift, odds, floor);
                 return;
             }
             var along = across ? face : face.getClockWise();
@@ -615,9 +731,12 @@ public final class Spawns {
             boolean anchored = false; // a row run across must end against something, or it is not placed
             for (int k = 0; k < Math.max(1, b.spawn().row()); k++) {
                 int cx = x + along.getStepX() * k, cz = z + along.getStepZ() * k;
-                if (cx < 0 || cx > 15 || cz < 0 || cz > 15) {
-                    // a row run across may end against the next chunk's wall: a cable across a street drawn from
-                    // the road's chunk meets the building beyond its edge (decoration reads one chunk round)
+                // a row run across may end against the next chunk's wall: a cable across a street drawn from
+                // the road's chunk meets the building beyond its edge (decoration reads one chunk round). That
+                // wall is often set back a few cells from the edge, so the row may run up to four cells into the
+                // next chunk to reach it (as a feature writes past its own chunk's edge).
+                boolean outside = cx < 0 || cx > 15 || cz < 0 || cz > 15;
+                if (outside && !(across && k > 0 && cx >= -4 && cx <= 19 && cz >= -4 && cz <= 19)) {
                     anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
                 }
@@ -638,7 +757,14 @@ public final class Spawns {
                     break;
                 cells.add(new int[] { cx, cz });
             }
-            if (across && !anchored)
+            // a row run across that used its whole length ends against whatever stands past its last cell: a beam
+            // sixteen long across a street sixteen wide never looked at the far wall, so none was ever placed
+            if (across && !anchored && cells.size() == Math.max(1, b.spawn().row())) {
+                int k = cells.size();
+                anchored = !chunk.isEmpty(x + along.getStepX() * k, y, z + along.getStepZ() * k);
+            }
+            // and begins against one: lifted over a low wall it would start in the air
+            if (across && (!anchored || chunk.isEmpty(x - face.getStepX(), y, z - face.getStepZ())))
                 return;
             // a stack (7.4): the row again above it, as many rows as "stack" asks while each is wholly free (a sign
             // board two high); a two-high block's rows are two apart
@@ -646,9 +772,13 @@ public final class Spawns {
             for (int r = 1; r < Math.max(1, b.spawn().stack()); r++) {
                 int ry = y + r * step;
                 boolean free = ry + step - 1 < chunk.height;
+                // on a wall (facade) each row needs the wall behind it, as each cell of a row does: girders six
+                // high stood against a park's wall two high (owner's screenshot, 2026-11-25)
                 for (int[] c : cells)
                     for (int t = 0; free && t < step; t++)
-                        free = chunk.isEmpty(c[0], ry + t, c[1]);
+                        free = chunk.isEmpty(c[0], ry + t, c[1]) && (across || !wallMounted
+                                || chunk.isWallBacking(c[0] - face.getStepX(), ry + t, c[1] - face.getStepZ(),
+                                        me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())));
                 if (!free)
                     break;
                 rows++;
@@ -731,7 +861,7 @@ public final class Spawns {
      * bracket is placed where it falls in this chunk, facing back along its wire (or out from this same wall).
      */
     private static void span(RealBlocks chunk, ProtoChunk proto, Bound b, BlockState state, int x, int y, int z,
-            net.minecraft.core.Direction face, int lift, Odds odds) {
+            net.minecraft.core.Direction face, int lift, Odds odds, int floor) {
         if (!chunk.isWallBacking(x - face.getStepX(), y, z - face.getStepZ(),
                 me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
             return;
@@ -750,7 +880,7 @@ public final class Spawns {
                     continue;
                 for (int dy = -Math.max(1, spread); dy <= Math.max(1, spread); dy++) {
                     int fx = x + side.getStepX() * d, fy = y + dy, fz = z + side.getStepZ() * d;
-                    if (fx < -16 || fx > 31 || fz < -16 || fz > 31 || fy < 1 || fy >= chunk.height - 1)
+                    if (fx < -16 || fx > 31 || fz < -16 || fz > 31 || fy < floor || fy >= chunk.height - 1)
                         continue;
                     if (chunk.isEmpty(fx, fy, fz) && chunk.isWallBacking(fx - face.getStepX(), fy, fz - face.getStepZ(), wall)
                             && clear(chunk, x, y, z, fx, fy, fz))
@@ -777,7 +907,7 @@ public final class Spawns {
                 int fx = ox + face.getStepX() * (k - 1), fz = oz + face.getStepZ() * (k - 1);
                 for (int dy = -high; dy <= high; dy++) {
                     int fy = y + dy;
-                    if (fy > 0 && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
+                    if (fy >= floor && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
                             && chunk.isWallBacking(fx + face.getStepX(), fy, fz + face.getStepZ(), toward)
                             && clear(chunk, x, y, z, fx, fy, fz))
                         ends.add(new int[] { fx - x, dy, fz - z, face.getOpposite().get2DDataValue() });
@@ -848,7 +978,9 @@ public final class Spawns {
         var cell = chunk.getActualBlock(x, y, z);
         cell.setBlockData(state, false);
         BlockState placed = cell.getBlockData(); // after any block substitute
-        if ((b.blockData() != null || extra != null) && placed.getBlock() instanceof EntityBlock eb) {
+        // (a block entity belongs to the chunk it stands in: a row's cells past this chunk's edge get none)
+        if ((b.blockData() != null || extra != null) && x >= 0 && x <= 15 && z >= 0 && z <= 15
+                && placed.getBlock() instanceof EntityBlock eb) {
             BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));
             var be = eb.newBlockEntity(pos, placed);
             if (be != null) {

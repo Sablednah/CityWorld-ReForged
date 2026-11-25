@@ -9,6 +9,13 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **A wall dressed to its top** (`per`): a spawn file's odds and count for each so many blocks of a `facade`
+  band, and a band may run past any roof. The chunk's walls are read once for every file (they were read again
+  for each band).
+- **Palette part `street/bridge`:** a bridge's deck and ramps, a slab.
+- **Girders and cables reach the far wall:** a row run `across` may go four cells into the next chunk to a
+  wall set back from its edge (`row` up to 24), a `gap`'s far wall may stand in the next chunk, and a
+  `structure` piece may overhang the next chunk by four cells (a fire escape over the pavement).
 - **More wires from a span** (`fan`, `spread`, `run: drape`): several spans from one block to far ends close
   together, at an angle across a street, or slung along the same wall; `cityworld_spans` lists every far end.
 - **Spawn files stand things on slabs:** a bottom slab counts as a floor, and is made whole under what stands on
@@ -66,6 +73,13 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   config folder; and a sidecar's new `Look:` line keeps a building to named styles or to one world type.
 - **A spawn file's block can leave a property open:** `"block": "mymod:neon_sign[design=*]"` places any of the
   sign's designs, picked afresh each time.
+
+### Fixed (in 7.4's own additions, before release)
+
+- A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
+  looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
+  `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
+  `sidewalk`, `market` or `facade` spawn.
 
 ## 7.3.1 (2026-11-24)
 

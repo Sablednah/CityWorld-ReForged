@@ -29,13 +29,19 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  *
  * <p>A template is built as if against a wall on its south side (+z), facing north, and is turned to face away from
  * the spot's wall, sliding along the wall to where most pieces fit. Its anchor is the template's cell (0, 0, depth-1):
- * the bottom west corner of the back row. Only the cells it fills count: each must be open air in this chunk, and
- * each in its back row must have a block behind it. Its air and structure voids are not placed.</p>
+ * the bottom west corner of the back row. Only the cells it fills count: each must be open air (in this chunk, or up
+ * to four cells past its edge), and
+ * two thirds of those in its back row must have a block behind them (a piece with nothing in its back row hangs
+ * from the pieces above it). Its air and structure voids are not placed, so a piece taller than {@code every} runs
+ * up into the open cells of the one above it.</p>
  */
 final class SpawnStructures {
 
     private SpawnStructures() {
     }
+
+    /** How far past its chunk's edge a piece may reach. */
+    private static final int OVERHANG = 4;
 
     private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -172,8 +178,11 @@ final class SpawnStructures {
         int back = anchor.getZ(), backRow = 0, backedRow = 0;
         for (Cell cell : cells(t)) {
             BlockPos at = StructureTemplate.calculateRelativePosition(settings, cell.pos()).offset(origin);
-            if (at.getX() < 0 || at.getX() > 15 || at.getZ() < 0 || at.getZ() > 15 || at.getY() < 1
-                    || at.getY() >= chunk.height - 1)
+            // a piece may overhang the next chunk by up to four cells (a feature writes past its own chunk too):
+            // most buildings stand a block in from their chunk's edge, so a fire escape two deep hangs over the
+            // pavement next door, as a real one does. Kept inside the chunk it fitted almost nowhere.
+            if (at.getX() < -OVERHANG || at.getX() > 15 + OVERHANG || at.getZ() < -OVERHANG || at.getZ() > 15 + OVERHANG
+                    || at.getY() < 1 || at.getY() >= chunk.height - 1)
                 return false;
             if (!chunk.isEmpty(at.getX(), at.getY(), at.getZ()))
                 return false;
@@ -187,7 +196,8 @@ final class SpawnStructures {
             }
         }
         // the rest of the back row bolts across what is there: a window, a broken one, a narrower wall
-        return backRow > 0 && backedRow * 3 >= backRow * 2;
+        // (a piece with nothing in its back row hangs from the pieces above it: a drop ladder under a landing)
+        return backRow == 0 || backedRow * 3 >= backRow * 2;
 
     }
 }
