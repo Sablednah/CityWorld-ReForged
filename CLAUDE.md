@@ -88,6 +88,19 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   kit via the look's `fittings/road` pool (**a `street/surface` palette sets a road kit aside**). Probe-measured,
   dev client clean, NOT self-tested and not seen in game; the owner's instance still has `DEPLOYED-hooks74-9ab8f6e0`
   (his game held the jars all night): deploy both jars when it is closed.
+- **2026-11-25 (two looks by the owner, all local): hooks-7.4 `80512990`, mod `7468e66`, both in his instance
+  (`DEPLOYED-hooks74-80512990`).** Hooks added: spawn `structure`/`structure_bottom`/`structure_top`/`every`
+  (templates stacked up a wall; a piece may overhang the next chunk by four cells and one with an empty back row
+  hangs), slabs as floors, `fan`/`spread`/`run: drape`, **`per`** (a facade file's odds and count for each so many
+  blocks of the band; `Spawns.Scan` reads a chunk's walls once), palette part `street/bridge` (a slab),
+  `RoadLot.isBridge` (no sidewalk/market/facade spawn on one), a row `across` may run four cells into the next
+  chunk (`row` to 24) and a `gap`'s far wall may be next door. **A wall is two cells of backing with the lower above
+  the pavement** (a kerb counted: a junction box in a roundabout, girders round a park). Mod: fire escapes with
+  edge rails (`GrateBlock`, `RailStairBlock`) and a drop ladder, bins with inventories, metal fence gates, the wall
+  kit (ducts, vents, dishes, aerials), wire bundles. Measured by probe (seed 8675309, 17x17 chunks): 88 stair
+  flights, wall kit to 114 above the street, no wire lower than 6. Not seen in game by this session: the rails'
+  and handrails' models, the gates. Tools in the scratchpad `tools/` (heights.py, plan.py, beamfit.py) are worth
+  moving to `scripts/` if used again. Still on his list: food trucks and static kiosks in markets.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
