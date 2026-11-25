@@ -9,6 +9,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Spawn files stand things on slabs:** a bottom slab counts as a floor, and is made whole under what stands on
+  it; a slab market paving is laid whole along the kerbs, where the stalls stand.
 - **Spawn files place structure templates** (`structure`, `structure_bottom`, `structure_top`, `every`): pieces
   stacked up a wall while it lasts — a fire escape from the alley to the roof, a piece per floor.
 - **A look for one world type.** A world's settings can name its look (`world.look`), and its buildings then read

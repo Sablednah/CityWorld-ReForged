@@ -291,8 +291,16 @@ public final class Spawns {
         return false;
     }
 
+    /** A slab on the bottom half of its cell: a floor to stand a thing on, once it is made whole (see place). */
+    static boolean bottomSlab(RealBlocks chunk, int x, int y, int z) {
+        BlockState state = chunk.getActualBlock(x, y, z).getBlockData();
+        return state.hasProperty(BlockStateProperties.SLAB_TYPE)
+                && state.getValue(BlockStateProperties.SLAB_TYPE) == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM;
+    }
+
     /**
-     * The cells a thing may stand in, in a fixed order: feet and head clear, a sturdy top underfoot. Outdoors is the
+     * The cells a thing may stand in, in a fixed order: feet and head clear, a sturdy top underfoot (or a bottom
+     * slab, which the thing then makes whole: it would float half a block over a slab). Outdoors is the
      * first such cell down each column (ground, a roof, a road); indoors any with something within 16 blocks over it.
      */
     static List<int[]> spots(CityWorldGenerator generator, RealBlocks chunk, String at) {
@@ -305,12 +313,13 @@ public final class Spawns {
                 int top = high;
                 while (top > low && chunk.isEmpty(x, top, z))
                     top--;
-                if (outdoors && top > low && top + 2 < high && chunk.isSturdyTop(x, top, z))
+                if (outdoors && top > low && top + 2 < high && (chunk.isSturdyTop(x, top, z) || bottomSlab(chunk, x, top, z)))
                     out.add(new int[] { x, top + 1, z });
                 if (!indoors)
                     continue;
                 for (int y = low + 1; y < top - 1; y++) {
-                    if (!chunk.isEmpty(x, y, z) || !chunk.isEmpty(x, y + 1, z) || !chunk.isSturdyTop(x, y - 1, z))
+                    if (!chunk.isEmpty(x, y, z) || !chunk.isEmpty(x, y + 1, z)
+                            || !(chunk.isSturdyTop(x, y - 1, z) || bottomSlab(chunk, x, y - 1, z)))
                         continue;
                     for (int up = y + 2; up < Math.min(top + 1, y + 17); up++)
                         if (!chunk.isEmpty(x, up, z)) {
@@ -640,6 +649,14 @@ public final class Spawns {
             }
             boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+            // a thing stood on a bottom slab (a slab pavement) would float half a block: the slab under it is made
+            // whole, a step up under the thing alone
+            if (lift == 0 && step >= 0)
+                for (int[] c : cells)
+                    if (bottomSlab(chunk, c[0], y - 1, c[1]))
+                        chunk.getActualBlock(c[0], y - 1, c[1]).setBlockData(chunk.getActualBlock(c[0], y - 1, c[1])
+                                .getBlockData().setValue(BlockStateProperties.SLAB_TYPE,
+                                        net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), false);
             for (int r = 0; r < rows; r++)
             for (int k = 0; k < cells.size(); k++) {
                 int yr = y + r * step;

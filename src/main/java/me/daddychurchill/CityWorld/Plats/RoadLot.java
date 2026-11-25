@@ -1094,10 +1094,19 @@ public class RoadLot extends ConnectedLot {
 				Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
 						me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_PEDESTRIAN, pavementSidewalk);
 				boolean alongX = roads.toWest() && roads.toEast();
+				// a slab paving is laid whole in the two rows along each kerb, where the stalls stand and their
+				// customers with them, a step up from the walk down the middle
+				boolean slab = paving.getBlockState()
+						.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE);
 				for (int a = 0; a < chunk.width; a++)
 					for (int b = sidewalkWidth; b < chunk.width - sidewalkWidth; b++) {
 						int x = alongX ? a : b, z = alongX ? b : a;
-						chunk.setBlock(x, sidewalkLevel, z, paving); // over a kerb lip too
+						boolean stallRow = b < sidewalkWidth + 2 || b >= chunk.width - sidewalkWidth - 2;
+						if (stallRow && slab)
+							chunk.setBlocks(x, x + 1, sidewalkLevel, z, z + 1, paving,
+									net.minecraft.world.level.block.state.properties.SlabType.DOUBLE);
+						else
+							chunk.setBlock(x, sidewalkLevel, z, paving); // over a kerb lip too
 					}
 			}
 
