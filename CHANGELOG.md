@@ -17,6 +17,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   shared pool, for every block pool there is: fences, doors, street lamps, furniture, decoration, crops.
 - **Block swaps for a look** (registry `cityworld:look_swap`): like the substitute data map, but only in worlds
   that name the look. The catch-all for a look that wants, say, no wood anywhere.
+- **Facade and alley spots see a wall in the next chunk**, so a building flush with its chunk's edge is dressed
+  on that side too.
 - **Spawn files: `gap`, `lift` and `run`.** `at: gap` is the narrow slot between two buildings; `lift` raises a
   placement above its spot; `run: across` lays a row away from the wall until it meets something (a cable from wall
   to wall).
