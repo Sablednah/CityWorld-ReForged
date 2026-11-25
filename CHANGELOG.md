@@ -9,6 +9,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Spawn files place structure templates** (`structure`, `structure_bottom`, `structure_top`, `every`): pieces
+  stacked up a wall while it lasts — a fire escape from the alley to the roof, a piece per floor.
 - **A look for one world type.** A world's settings can name its look (`world.look`), and its buildings then read
   `#cityworld:palette/look/<name>/<part>` before every other palette; a spawn file that lists the name under
   `styles` applies to that world type only. A mod or pack can ship a world type with its own look and leave Modern

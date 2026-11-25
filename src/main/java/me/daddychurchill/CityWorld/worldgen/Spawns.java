@@ -65,7 +65,8 @@ public final class Spawns {
     public record Spawn(Optional<String> requiresMod, Optional<String> entity, Optional<String> vehicle,
             Optional<String> block, List<String> lots, List<String> schematics, List<String> districts,
             List<String> styles, List<String> places, List<String> environments, String land, String at,
-            double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run) {
+            double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
+            Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -88,26 +89,34 @@ public final class Spawns {
                 Codec.intRange(0, 64).optionalFieldOf("count_max", 0).forGetter(Spawn::countMax),
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
-                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along")));
+                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
+                                Optional.empty(), Optional.empty(), 0)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
-        private record Layout(int row, int stack, int lift, String run) {
+        private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
+                Optional<String> structureBottom, Optional<String> structureTop, int every) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 16).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
                     Codec.intRange(0, 64).optionalFieldOf("lift", 0).forGetter(Layout::lift),
-                    Codec.STRING.optionalFieldOf("run", "along").forGetter(Layout::run))
+                    Codec.STRING.optionalFieldOf("run", "along").forGetter(Layout::run),
+                    Codec.STRING.optionalFieldOf("structure").forGetter(Layout::structure),
+                    Codec.STRING.optionalFieldOf("structure_bottom").forGetter(Layout::structureBottom),
+                    Codec.STRING.optionalFieldOf("structure_top").forGetter(Layout::structureTop),
+                    Codec.intRange(0, 64).optionalFieldOf("every", 0).forGetter(Layout::every))
                     .apply(i, Layout::new));
         }
 
         public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
-                        sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run())))
+                        sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
+                                sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
-                    environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run());
+                    environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
+                    l.structure(), l.structureBottom(), l.structureTop(), l.every());
         }
     }
 
@@ -171,8 +180,13 @@ public final class Spawns {
                         for (String name : anyOf)
                             if (state.getBlock().getStateDefinition().getProperty(name) == null)
                                 throw new IllegalArgumentException("block " + text + " has no property '" + name + "'");
+                    } else if (s.structure().isPresent()) {
+                        for (String t : java.util.stream.Stream.of(s.structure(), s.structureBottom(), s.structureTop())
+                                .flatMap(Optional::stream).toList())
+                            if (Identifier.tryParse(t) == null)
+                                throw new IllegalArgumentException("'" + t + "' is not a structure id");
                     } else if (s.vehicle().isEmpty()) {
-                        problems.add(id + ": names no entity, vehicle or block");
+                        problems.add(id + ": names no entity, vehicle, block or structure");
                         continue;
                     }
                     out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf)));
@@ -540,6 +554,11 @@ public final class Spawns {
         if (!(access instanceof ProtoChunk proto) || access instanceof ImposterProtoChunk)
             return;
         int lift = ShiftedRegion.shiftOf(chunk.getWorld()); // a city drawn below its level (vanilla land) stands lifted
+        if (b.spawn().structure().isPresent()) {
+            if (yaw >= 0)
+                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, yaw, lift, odds);
+            return;
+        }
         if (b.state() == null) {
             placeEntity(chunk, b.entityId(), b.entityData(), x, y, z, heading, b.spawn().persistent());
             return;
