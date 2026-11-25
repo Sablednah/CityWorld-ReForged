@@ -114,10 +114,12 @@ public class PlatMap {
 
 			// do what we came here for (the world's look on the thread: see MaterialTags.enterLook)
 			String look = MaterialTags.enterLook(generator);
+			String district = Palettes.enterDistrict(Palettes.districtOf(this));
 			try {
 				platlot.generateChunk(generator, this, chunk, biomes, context, platX, platZ);
 			} finally {
 				MaterialTags.exitLook(look);
+				Palettes.exitDistrict(district);
 			}
 		}
 	}
@@ -132,12 +134,14 @@ public class PlatMap {
 
 			// do what we came here for
 			String look = MaterialTags.enterLook(generator);
+			String district = Palettes.enterDistrict(Palettes.districtOf(this));
 			try {
 				platlot.generateBlocks(generator, this, chunk, context, platX, platZ);
 				// last, once the lot (and any subclass after it) has drawn everything: what a pack places here
 				me.daddychurchill.CityWorld.worldgen.Spawns.apply(generator, this, platlot, chunk);
 			} finally {
 				MaterialTags.exitLook(look);
+				Palettes.exitDistrict(district);
 			}
 		}
 	}

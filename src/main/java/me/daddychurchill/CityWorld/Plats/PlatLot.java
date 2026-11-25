@@ -15,6 +15,7 @@ import me.daddychurchill.CityWorld.Support.AbstractBlocks;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
 import me.daddychurchill.CityWorld.Support.Odds;
+import me.daddychurchill.CityWorld.Support.Palettes;
 import me.daddychurchill.CityWorld.compat.EntityType;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -1515,8 +1516,25 @@ public abstract class PlatLot {
 	 * agrees — it is wholly pristine or wholly decayed, never half-and-half.
 	 */
 	public boolean buildingsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedBuildings)
-			return false;
+		if (!generator.getSettings().includeDecayedBuildings) {
+			// a world that keeps its buildings can still lose one now and then in a district that names a chance
+			// (cities.districtRuin, 7.4): rolled once per building, like the pristine roll; only while a chunk is
+			// being drawn, when the district is known
+			var ruin = generator.getSettings().cities.districtRuin();
+			if (ruin.isEmpty())
+				return false;
+			if (decayThisLot == null) {
+				String district = Palettes.drawingDistrict();
+				if (district == null)
+					return false;
+				double odds = ruin.getOrDefault(district, 0.0);
+				long key = getConnectedKey();
+				if (key == -1L)
+					key = chunkX * 341873128712L + chunkZ * 132897987541L;
+				decayThisLot = odds > 0.0 && new Odds(generator.getWorldSeed() ^ (key * 0x2545F4914F6CDD1DL)).playOdds(odds);
+			}
+			return decayThisLot;
+		}
 		if (decayThisLot == null) {
 			double pristine = generator.getSettings().oddsOfPristineBuilding;
 			long key = getConnectedKey();

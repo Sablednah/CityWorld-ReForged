@@ -22,6 +22,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
  * a pack that wants another mod's road adds its surface to the tag and gets whatever pieces that mod names the same
  * way — a missing piece simply is not drawn.
  *
+ * <p><b>A centre line in two halves</b> (7.4): a surface whose mod has {@code <surface>_half_broken_line} (or
+ * {@code <surface>_half_line} for a solid one) gets its centre line from two of them, one each side of the road's
+ * middle, each turned ({@code facing}) to put its stripe on the side that meets the other: two quarter-block
+ * stripes making one half-block line (the cyberpunk mod's road). Tried before the one-block {@code _broken_line}.
+ *
  * <p><b>Ultimate Car Mod</b> ({@code car:asphalt}) keeps its markings as thin "paint" blocks in the cell ABOVE the
  * road ({@code car:line_middle}, {@code car:arrow_zebras}…, each turned by {@code facing}), has no manhole or kerb
  * lip, and its signs are text: a {@code car:sign} on a {@code car:sign_post} with the words in its block entity. The
@@ -31,6 +36,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class RoadKit {
 
     public final Material surface, brokenLine, crosswalk, manhole, kerb, rod;
+    /** The half of a centre line, its stripe on the side its facing names (null: none). */
+    public final Material halfLine;
     /** Markings are paint blocks over the surface, and signs are text (Ultimate Car Mod). */
     public final boolean paint;
     private final Material textSignBlock;
@@ -50,12 +57,15 @@ public final class RoadKit {
             this.kerb = null;
             this.rod = piece("car:sign_post");
             this.textSignBlock = piece("car:sign");
+            this.halfLine = null;
             // Macaw's Roads alongside: its picture signs where it has one (a limit, STOP), text for the rest
             this.signNamespace = piece("mcwroads:roadsign_rod") != null ? "mcwroads" : "car";
             this.pictureRod = piece(signNamespace + ":roadsign_rod");
         } else {
             // the edge-dashed line, not the "center" one: that stripe sits 3-6 px from one edge of its block, and a
             // one-column line on a twelve-wide road can only sit on the centre when the stripe hugs the column's edge
+            Material half = piece(id + "_half_broken_line");
+            this.halfLine = half != null ? half : piece(id + "_half_line");
             this.brokenLine = piece(id + "_broken_line");
             this.crosswalk = piece(id + "_crosswalk");
             this.manhole = piece(id + "_manhole");
@@ -73,6 +83,17 @@ public final class RoadKit {
      * west on an east-west road), a paint dash over the surface (its dashes run with the road) otherwise.
      */
     public void line(RealBlocks chunk, int x, int y, int z, boolean roadRunsNS) {
+        if (halfLine != null) {
+            // two halves, column/row 7 and 8, their stripes on the 7|8 edge that runs down the middle
+            if (roadRunsNS) {
+                chunk.setBlockState(x, y, z, halfLine.withFacing(BlockFace.EAST));
+                chunk.setBlockState(x + 1, y, z, halfLine.withFacing(BlockFace.WEST));
+            } else {
+                chunk.setBlockState(x, y, z, halfLine.withFacing(BlockFace.SOUTH));
+                chunk.setBlockState(x, y, z + 1, halfLine.withFacing(BlockFace.NORTH));
+            }
+            return;
+        }
         if (brokenLine == null)
             return;
         if (paint) {
@@ -94,6 +115,11 @@ public final class RoadKit {
             chunk.setBlockState(x, y + 1, z, crosswalk.withFacing(roadRunsNS ? BlockFace.EAST : BlockFace.NORTH));
         } else
             chunk.setBlockState(x, y, z, crosswalk.withFacing(roadRunsNS ? BlockFace.NORTH : BlockFace.EAST));
+    }
+
+    /** Whether the kit draws a centre line at all (a one-block dashed line, or two halves). */
+    public boolean hasLine() {
+        return halfLine != null || brokenLine != null;
     }
 
     /** Whether the kit's signs are text on a post (Ultimate Car Mod) rather than pictures by name. */

@@ -17,6 +17,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   shared pool, for every block pool there is: fences, doors, street lamps, furniture, decoration, crops.
 - **Block swaps for a look** (registry `cityworld:look_swap`): like the substitute data map, but only in worlds
   that name the look. The catch-all for a look that wants, say, no wood anywhere.
+- **Spawn files: `gap`, `lift` and `run`.** `at: gap` is the narrow slot between two buildings; `lift` raises a
+  placement above its spot; `run: across` lays a row away from the wall until it meets something (a cable from wall
+  to wall).
+- **Pedestrian market streets: `cities.marketStreets`.** That share of streets is paved over at the sidewalk's level
+  (palette part `street/pedestrian`, the sidewalk's paving otherwise) and a `market` file's stalls stand in a row
+  along each kerb, facing the middle.
+- **Ruins by district: `cities.districtRuin`.** In a world whose buildings stand, the chance a building of a
+  district is a ruin anyway (`"lowrise": 0.05`).
+- **A road's centre line in two halves.** A road mod surface with `<surface>_half_broken_line` (or `_half_line`)
+  draws its centre line from two of them, stripes meeting in the middle.
 - **Spawn files: `row`, `stack`, and two-high blocks.** `"row": n` stands blocks side by side along a wall and
   `"stack": n` repeats the row upward; placed blocks join up as a player's do; chest-like
   blocks pair up (a double chest, a double dumpster); a door or anything else with a lower and upper half is placed

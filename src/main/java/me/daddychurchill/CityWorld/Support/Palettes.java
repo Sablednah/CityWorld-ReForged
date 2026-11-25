@@ -75,7 +75,9 @@ public final class Palettes {
         STREET_SURFACE("street/surface"),
         STREET_LINES("street/lines"),
         /** Placed as given: the default is a stone slab, so a full block raises the pavement a half step. */
-        STREET_SIDEWALK("street/sidewalk");
+        STREET_SIDEWALK("street/sidewalk"),
+        /** A pedestrian market street's paving (7.4, {@code cities.marketStreets}): the sidewalk's own unless filled. */
+        STREET_PEDESTRIAN("street/pedestrian");
 
         public final String path;
 
@@ -112,6 +114,27 @@ public final class Palettes {
      * no context yet. Read off the platmap a lot was handed: never asked of the generator, which would plan the
      * platmap being planned.
      */
+    /** The district of the platmap this thread is drawing, or null (set round drawing a chunk: PlatMap). */
+    private static final ThreadLocal<String> DRAWING = new ThreadLocal<>();
+
+    public static String drawingDistrict() {
+        return DRAWING.get();
+    }
+
+    /** Sets the district being drawn and answers the one before, for {@link #exitDistrict}. */
+    public static String enterDistrict(String district) {
+        String before = DRAWING.get();
+        if (district == null)
+            DRAWING.remove();
+        else
+            DRAWING.set(district);
+        return before;
+    }
+
+    public static void exitDistrict(String before) {
+        enterDistrict(before);
+    }
+
     public static String districtOf(me.daddychurchill.CityWorld.Support.PlatMap platmap) {
         if (platmap == null || platmap.context == null)
             return null;

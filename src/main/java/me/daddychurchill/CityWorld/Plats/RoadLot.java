@@ -1064,7 +1064,7 @@ public class RoadLot extends ConnectedLot {
 				// off so it runs on unbroken from chunk to chunk; junctions keep their crosswalks instead. After the second
 				// paving of the crosswalk arms just above, which would wipe the dashes at each end
 				if (roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast()) {
-					if (kit != null && kit.brokenLine != null) {
+					if (kit != null && kit.hasLine()) {
 						// the mod's edge-dashed line in column 7, its stripe on the column's east edge (facing south turns
 						// the texture's west-edge stripe to the east), so it lies on the road's centre line between 7 and 8
 						for (int z = 0; z < chunk.width; z++)
@@ -1075,7 +1075,7 @@ public class RoadLot extends ConnectedLot {
 						for (int z = 0; z < chunk.width; z += 4)
 							chunk.setBlocks(7, 9, pavementLevel, z, z + 2, linesMat);
 				} else if (roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth()) {
-					if (kit != null && kit.brokenLine != null) {
+					if (kit != null && kit.hasLine()) {
 						for (int x = 0; x < chunk.width; x++) // stripe on row 7's south edge: the centre line
 							kit.line(chunk, x, pavementLevel, 7, false);
 						if (kit.manhole != null && chunkOdds.playOdds(0.33))
@@ -1084,6 +1084,21 @@ public class RoadLot extends ConnectedLot {
 						for (int x = 0; x < chunk.width; x += 4)
 							chunk.setBlocks(x, x + 2, pavementLevel, 7, 9, linesMat);
 				}
+			}
+
+			// a pedestrian market street (cities.marketStreets, 7.4): the roadway paved over at the sidewalk's level from
+			// one side to the other, covering its lines and kerbs, so the street is one floor for the stalls and the
+			// cars stop at its junctions
+			if (inACity && !roundaboutRoad && !doingTunnel && sidewalkLevel == pavementLevel + 1
+					&& me.daddychurchill.CityWorld.worldgen.Spawns.pedestrianStreet(generator, this, chunkX, chunkZ)) {
+				Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
+						me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_PEDESTRIAN, pavementSidewalk);
+				boolean alongX = roads.toWest() && roads.toEast();
+				for (int a = 0; a < chunk.width; a++)
+					for (int b = sidewalkWidth; b < chunk.width - sidewalkWidth; b++) {
+						int x = alongX ? a : b, z = alongX ? b : a;
+						chunk.setBlock(x, sidewalkLevel, z, paving); // over a kerb lip too
+					}
 			}
 
 			// decay please

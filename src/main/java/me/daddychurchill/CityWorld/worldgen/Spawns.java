@@ -65,7 +65,7 @@ public final class Spawns {
     public record Spawn(Optional<String> requiresMod, Optional<String> entity, Optional<String> vehicle,
             Optional<String> block, List<String> lots, List<String> schematics, List<String> districts,
             List<String> styles, List<String> places, List<String> environments, String land, String at,
-            double odds, int count, int countMax, boolean persistent, int row, int stack) {
+            double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -88,24 +88,26 @@ public final class Spawns {
                 Codec.intRange(0, 64).optionalFieldOf("count_max", 0).forGetter(Spawn::countMax),
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
-                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1)));
+                        new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along")));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
-        private record Layout(int row, int stack) {
+        private record Layout(int row, int stack, int lift, String run) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 16).optionalFieldOf("row", 1).forGetter(Layout::row),
-                    Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack))
+                    Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
+                    Codec.intRange(0, 64).optionalFieldOf("lift", 0).forGetter(Layout::lift),
+                    Codec.STRING.optionalFieldOf("run", "along").forGetter(Layout::run))
                     .apply(i, Layout::new));
         }
 
         public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
-                .xmap(p -> p.getFirst().withLayout(p.getSecond().row(), p.getSecond().stack()),
-                        sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack())))
+                .xmap(p -> p.getFirst().withLayout(p.getSecond()),
+                        sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run())))
                 .codec();
 
-        Spawn withLayout(int row, int stack) {
+        Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
-                    environments, land, at, odds, count, countMax, persistent, row, stack);
+                    environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run());
         }
     }
 
@@ -313,6 +315,19 @@ public final class Spawns {
      * street's alone, every file agrees which streets those are (a file with lower odds dresses some of the same
      * ones, never others). Roads run on platmap lines 2 and 7, five chunks apart.
      */
+    /**
+     * Whether this road chunk is on a pedestrian market street ({@code cities.marketStreets}, 7.4): the street's
+     * market roll is under the setting. Such a street is paved at the sidewalk's level (RoadLot), so a market file
+     * whose {@code odds} is no more than the setting dresses only streets with no traffic.
+     */
+    public static boolean pedestrianStreet(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
+        double share = generator.getSettings().cities.marketStreets();
+        if (share <= 0.0)
+            return false;
+        double roll = marketRoll(generator, lot, chunkX, chunkZ);
+        return roll >= 0 && roll < share;
+    }
+
     static double marketRoll(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
         if (lot.style != PlatLot.LotStyle.ROAD)
             return -1;
@@ -339,7 +354,9 @@ public final class Spawns {
      * <li>{@code alley} — an open-air cell at ground level against a building's wall, in the building's own lot: the
      * gap between two buildings, where the bins go;</li>
      * <li>{@code sidewalk} — a cell on the pavement of a road lot: stalls, kiosks, vendors;</li>
-     * <li>{@code market} — a cell on the roadway of a street that is a market ({@link #marketRoll}): the file's
+     * <li>{@code gap} — an {@code alley} cell with another wall facing it at most 4 cells across (or {@code gap:n}): the
+ * narrow slot between two buildings;</li>
+ * <li>{@code market} — a cell on the roadway of a street that is a market ({@link #marketRoll}): the file's
      * {@code odds} is the share of streets, and {@code count} is per chunk of such a street;</li>
      * <li>{@code roof} — an open-air cell at least 8 blocks above the street.</li>
      * </ul>
@@ -356,6 +373,34 @@ public final class Spawns {
                     out.add(p);
             return out;
         }
+        if (kind.equals("gap") || kind.startsWith("gap:")) {
+            // an alley cell with another building's wall facing it across a narrow slot: the gap between two buildings
+            // that is not a road (owner, 2026-11-24: "perfect alleyways for rubbish, dumpsters, bins"); gap:n is the
+            // widest slot (4 by default)
+            int widest = 4;
+            if (kind.startsWith("gap:"))
+                try {
+                    widest = Math.max(1, Integer.parseInt(kind.substring(4).trim()));
+                } catch (RuntimeException e) {
+                    widest = 4;
+                }
+            List<int[]> out = new ArrayList<>();
+            for (int[] p : placedSpots(generator, lot, chunk, "alley")) {
+                var dir = net.minecraft.core.Direction.fromYRot(p[3]);
+                for (int d = 1; d <= widest; d++) {
+                    int x = p[0] + dir.getStepX() * d, z = p[2] + dir.getStepZ() * d;
+                    if (x < 0 || x > 15 || z < 0 || z > 15)
+                        break;
+                    if (!chunk.isEmpty(x, p[1], z)) {
+                        if (chunk.isWallBacking(x, p[1], z, me.daddychurchill.CityWorld.compat.BlockFace.valueOf(dir.getOpposite().name()))
+                                && chunk.isWallBacking(x, p[1] + 1, z, me.daddychurchill.CityWorld.compat.BlockFace.valueOf(dir.getOpposite().name())))
+                            out.add(p);
+                        break;
+                    }
+                }
+            }
+            return out;
+        }
         if (kind.equals("market")) {
             List<int[]> out = new ArrayList<>();
             if (lot.style == PlatLot.LotStyle.ROAD) {
@@ -363,6 +408,20 @@ public final class Spawns {
                 // face the middle, where a lane four wide is left to walk down
                 boolean alongX = Math.floorMod(chunk.sectionZ, PlatMap.Width) == 2
                         || Math.floorMod(chunk.sectionZ, PlatMap.Width) == 7;
+                if (pedestrianStreet(generator, lot, chunk.sectionX, chunk.sectionZ)) {
+                    // a paved market street: two rows of stalls, one along each kerb, facing the middle (the
+                    // roadway runs 3 to 12 across; the sidewalks either side stay clear for the shopfronts)
+                    for (int[] p : spots(generator, chunk, "outdoors")) {
+                        if (p[1] != street + 2)
+                            continue;
+                        int across = alongX ? p[2] : p[0];
+                        if (across != 3 && across != 12)
+                            continue;
+                        int yaw = alongX ? (across < 8 ? 0 : 180) : (across < 8 ? 270 : 90);
+                        out.add(new int[] { p[0], p[1], p[2], yaw });
+                    }
+                    return out;
+                }
                 for (int[] p : spots(generator, chunk, "outdoors")) {
                     if (p[1] != street + 1) // the roadway itself
                         continue;
@@ -475,6 +534,11 @@ public final class Spawns {
             return;
         }
         {
+            // "lift": the placement that many blocks above its spot, where every cell between is clear
+            for (int up = 1; up <= b.spawn().lift(); up++)
+                if (y + up >= chunk.height - 1 || !chunk.isEmpty(x, y + up, z))
+                    return;
+            y += b.spawn().lift();
             if (!chunk.isEmpty(x, y, z))
                 return; // another file's block got here first
             BlockState state = b.state();
@@ -488,20 +552,30 @@ public final class Spawns {
             // a row (7.4): "row": n stands up to n of them side by side, the first at the spot and the rest along
             // the wall (or along x where a spot has no wall), as far as the cells are free and stand on something
             var face = yaw >= 0 ? net.minecraft.core.Direction.fromYRot(yaw) : net.minecraft.core.Direction.SOUTH;
-            var along = face.getClockWise();
+            // "run": which way a row goes. along (the wall, the default); across (away from the wall, out over the
+            // gap or street in front of it, stopping at the first thing in the way: a cable from wall to wall)
+            boolean across = "across".equalsIgnoreCase(b.spawn().run());
+            var along = across ? face : face.getClockWise();
             boolean tall = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
             List<int[]> cells = new ArrayList<>();
+            boolean anchored = false; // a row run across must end against something, or it is not placed
             for (int k = 0; k < Math.max(1, b.spawn().row()); k++) {
                 int cx = x + along.getStepX() * k, cz = z + along.getStepZ() * k;
-                if (cx < 0 || cx > 15 || cz < 0 || cz > 15 || !chunk.isEmpty(cx, y, cz)
-                        || (tall && (y + 1 >= chunk.height || !chunk.isEmpty(cx, y + 1, cz))))
+                if (cx < 0 || cx > 15 || cz < 0 || cz > 15)
                     break;
-                // the rest of a row stands where the first does: on a floor, or against a wall behind it
-                if (k > 0 && !chunk.isSturdyTop(cx, y - 1, cz)
+                if (!chunk.isEmpty(cx, y, cz) || (tall && (y + 1 >= chunk.height || !chunk.isEmpty(cx, y + 1, cz)))) {
+                    anchored = k > 0;
+                    break;
+                }
+                // the rest of a row stands where the first does: on a floor, or against a wall behind it (a row
+                // run across hangs in the air, as a cable does)
+                if (k > 0 && !across && !chunk.isSturdyTop(cx, y - 1, cz)
                         && chunk.isEmpty(cx - face.getStepX(), y, cz - face.getStepZ()))
                     break;
                 cells.add(new int[] { cx, cz });
             }
+            if (across && !anchored)
+                return;
             // a stack (7.4): the row again above it, as many rows as "stack" asks while each is wholly free (a sign
             // board two high); a two-high block's rows are two apart
             int step = tall ? 2 : 1, rows = 1;
