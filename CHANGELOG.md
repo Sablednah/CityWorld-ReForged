@@ -9,6 +9,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **More wires from a span** (`fan`, `spread`, `run: drape`): several spans from one block to far ends close
+  together, at an angle across a street, or slung along the same wall; `cityworld_spans` lists every far end.
 - **Spawn files stand things on slabs:** a bottom slab counts as a floor, and is made whole under what stands on
   it; a slab market paving is laid whole along the kerbs, where the stalls stand.
 - **Spawn files place structure templates** (`structure`, `structure_bottom`, `structure_top`, `every`): pieces

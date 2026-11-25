@@ -66,7 +66,8 @@ public final class Spawns {
             Optional<String> block, List<String> lots, List<String> schematics, List<String> districts,
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
-            Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every) {
+            Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
+            int fan, int spread) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -90,11 +91,11 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
-                Optional<String> structureBottom, Optional<String> structureTop, int every) {
+                Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 16).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
@@ -103,20 +104,23 @@ public final class Spawns {
                     Codec.STRING.optionalFieldOf("structure").forGetter(Layout::structure),
                     Codec.STRING.optionalFieldOf("structure_bottom").forGetter(Layout::structureBottom),
                     Codec.STRING.optionalFieldOf("structure_top").forGetter(Layout::structureTop),
-                    Codec.intRange(0, 64).optionalFieldOf("every", 0).forGetter(Layout::every))
+                    Codec.intRange(0, 64).optionalFieldOf("every", 0).forGetter(Layout::every),
+                    Codec.intRange(1, 8).optionalFieldOf("fan", 1).forGetter(Layout::fan),
+                    Codec.intRange(0, 12).optionalFieldOf("spread", 0).forGetter(Layout::spread))
                     .apply(i, Layout::new));
         }
 
         public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
-                                sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every())))
+                                sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
+                                sp.spread())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
-                    l.structure(), l.structureBottom(), l.structureTop(), l.every());
+                    l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread());
         }
     }
 
@@ -599,7 +603,9 @@ public final class Spawns {
             // offset from the first to the second written into the first's block entity as "cityworld_span" (an int
             // array dx, dy, dz): a mod's renderer draws what hangs between (a cable, a string of lights, a banner).
             // The far end may sit up to two blocks higher or lower, so a street of them is not ruled straight.
-            if ("span".equalsIgnoreCase(b.spawn().run()) && yaw >= 0) {
+            // "drape": the far end on this same wall, along it and up or down (a cable slung between two brackets on
+            // one building). "fan" spans from the one bracket, "spread" lets each far end stand off square.
+            if (("span".equalsIgnoreCase(b.spawn().run()) || "drape".equalsIgnoreCase(b.spawn().run())) && yaw >= 0) {
                 span(chunk, proto, b, state, x, y, z, face, lift, odds);
                 return;
             }
@@ -716,45 +722,120 @@ public final class Spawns {
         }
     }
 
-    /** The far end of a span: the first wall across from (x, y, z), its cell, and the far cell's height (see place). */
+    /**
+     * The far ends of a span (see place): up to {@code fan} free cells with a wall behind them, across the gap or
+     * street ({@code run: span}: the first wall straight out from this one, or up to {@code spread} cells to either
+     * side of straight) or on this same wall ({@code run: drape}: three or more cells along it, up to {@code row}, and
+     * up to {@code spread} up or down), each with a clear line to it. The first bracket's block entity gets
+     * {@code cityworld_span} (the first far end) and {@code cityworld_spans} (every one, three ints each); a far
+     * bracket is placed where it falls in this chunk, facing back along its wire (or out from this same wall).
+     */
     private static void span(RealBlocks chunk, ProtoChunk proto, Bound b, BlockState state, int x, int y, int z,
             net.minecraft.core.Direction face, int lift, Odds odds) {
-        var toward = me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.getOpposite().name());
+        if (!chunk.isWallBacking(x - face.getStepX(), y, z - face.getStepZ(),
+                me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
+            return;
+        boolean drape = "drape".equalsIgnoreCase(b.spawn().run());
+        int spread = b.spawn().spread(), fan = Math.max(1, b.spawn().fan());
+        var side = face.getClockWise();
         // the far wall may stand in the next chunk (a street's far side, a building set back): decoration reads one
         // chunk round, so the span may reach up to 16 cells past the edge; its far block is placed only when it
         // falls in this chunk, and the span is written either way (a renderer draws the far end at the wall)
-        int reach = Math.min(24, Math.max(3, b.spawn().row() <= 1 ? 24 : b.spawn().row()));
-        int k = 1;
-        for (; k <= reach; k++) {
-            int cx = x + face.getStepX() * k, cz = z + face.getStepZ() * k;
-            if (cx < -16 || cx > 31 || cz < -16 || cz > 31)
-                return;
-            if (!chunk.isEmpty(cx, y, cz))
-                break;
+        int reach = Math.min(24, Math.max(3, b.spawn().row() <= 1 ? (drape ? 8 : 24) : b.spawn().row()));
+        List<int[]> ends = new ArrayList<>(); // dx, dy, dz, and the far bracket's facing (its 2D data value)
+        if (drape) {
+            var wall = me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name());
+            for (int d = -reach; d <= reach; d++) {
+                if (Math.abs(d) < 3)
+                    continue;
+                for (int dy = -Math.max(1, spread); dy <= Math.max(1, spread); dy++) {
+                    int fx = x + side.getStepX() * d, fy = y + dy, fz = z + side.getStepZ() * d;
+                    if (fx < -16 || fx > 31 || fz < -16 || fz > 31 || fy < 1 || fy >= chunk.height - 1)
+                        continue;
+                    if (chunk.isEmpty(fx, fy, fz) && chunk.isWallBacking(fx - face.getStepX(), fy, fz - face.getStepZ(), wall)
+                            && clear(chunk, x, y, z, fx, fy, fz))
+                        ends.add(new int[] { fx - x, dy, fz - z, face.get2DDataValue() });
+                }
+            }
+        } else {
+            var toward = me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.getOpposite().name());
+            int high = 2 + spread;
+            for (int sd = -spread; sd <= spread; sd++) {
+                int ox = x + side.getStepX() * sd, oz = z + side.getStepZ() * sd;
+                int k = 1;
+                for (; k <= reach; k++) {
+                    int cx = ox + face.getStepX() * k, cz = oz + face.getStepZ() * k;
+                    if (cx < -16 || cx > 31 || cz < -16 || cz > 31) {
+                        k = reach + 1;
+                        break;
+                    }
+                    if (!chunk.isEmpty(cx, y, cz))
+                        break;
+                }
+                if (k > reach || k < 3)
+                    continue; // nothing within reach, or too close to be worth a span
+                int fx = ox + face.getStepX() * (k - 1), fz = oz + face.getStepZ() * (k - 1);
+                for (int dy = -high; dy <= high; dy++) {
+                    int fy = y + dy;
+                    if (fy > 0 && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
+                            && chunk.isWallBacking(fx + face.getStepX(), fy, fz + face.getStepZ(), toward)
+                            && clear(chunk, x, y, z, fx, fy, fz))
+                        ends.add(new int[] { fx - x, dy, fz - z, face.getOpposite().get2DDataValue() });
+                }
+            }
         }
-        if (k > reach || k < 3)
-            return; // nothing within reach, or too close to be worth a span
-        int fx = x + face.getStepX() * (k - 1), fz = z + face.getStepZ() * (k - 1);
-        int[] drops = { 0, 1, -1, 2, -2 };
-        int start = odds.getRandomInt(drops.length), dy = Integer.MIN_VALUE;
-        for (int i = 0; i < drops.length && dy == Integer.MIN_VALUE; i++) {
-            int d = drops[(start + i) % drops.length], fy = y + d;
-            if (fy > 0 && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
-                    && chunk.isWallBacking(fx + face.getStepX(), fy, fz + face.getStepZ(), toward))
-                dy = d;
-        }
-        if (dy == Integer.MIN_VALUE || !chunk.isWallBacking(x - face.getStepX(), y, z - face.getStepZ(),
-                me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
+        if (ends.isEmpty())
             return;
+        // the first at random, the others nearest it: a fan from one bracket is a bundle, not a spray
+        int[] first = ends.get(odds.getRandomInt(ends.size()));
+        ends.sort(java.util.Comparator.comparingInt(e -> (e[0] - first[0]) * (e[0] - first[0])
+                + (e[1] - first[1]) * (e[1] - first[1]) + (e[2] - first[2]) * (e[2] - first[2])));
+        List<int[]> picked = new ArrayList<>();
+        for (int[] e : ends) {
+            if (picked.size() >= fan)
+                break;
+            // a bundle's ends a cell apart at least (two cables to one far bracket would draw as one)
+            boolean apart = true;
+            for (int[] p : picked)
+                if (p[0] == e[0] && p[1] == e[1] && p[2] == e[2])
+                    apart = false;
+            if (apart && (picked.isEmpty() || odds.getRandomInt(3) != 0))
+                picked.add(e);
+        }
+        int[] all = new int[picked.size() * 3];
+        for (int i = 0; i < picked.size(); i++) {
+            all[i * 3] = picked.get(i)[0];
+            all[i * 3 + 1] = picked.get(i)[1];
+            all[i * 3 + 2] = picked.get(i)[2];
+        }
         CompoundTag spanTag = new CompoundTag();
-        spanTag.putIntArray("cityworld_span", new int[] { fx - x, dy, fz - z });
+        spanTag.putIntArray("cityworld_span", new int[] { all[0], all[1], all[2] });
+        spanTag.putIntArray("cityworld_spans", all);
         setOne(chunk, proto, b, x, y, z, state, lift, spanTag);
-        if (fx < 0 || fx > 15 || fz < 0 || fz > 15)
-            return; // the far end is past this chunk: the span says where, and nothing is written there
-        BlockState far = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
-                ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, face.getOpposite())
-                : state;
-        setOne(chunk, proto, b, fx, y + dy, fz, far, lift);
+        for (int[] e : picked) {
+            int fx = x + e[0], fz = z + e[2];
+            if (fx < 0 || fx > 15 || fz < 0 || fz > 15 || !chunk.isEmpty(fx, y + e[1], fz))
+                continue; // the far end is past this chunk: the span says where, and nothing is written there
+            BlockState far = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                    ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.from2DDataValue(e[3]))
+                    : state;
+            setOne(chunk, proto, b, fx, y + e[1], fz, far, lift);
+        }
+    }
+
+    /** Nothing solid on the straight line between two cells (their own cells aside): room for a wire. */
+    private static boolean clear(RealBlocks chunk, int x0, int y0, int z0, int x1, int y1, int z1) {
+        int n = 2 * Math.max(Math.abs(x1 - x0), Math.max(Math.abs(y1 - y0), Math.abs(z1 - z0)));
+        for (int i = 1; i < n; i++) {
+            double t = i / (double) n;
+            int cx = (int) Math.floor(x0 + 0.5 + (x1 - x0) * t), cy = (int) Math.floor(y0 + 0.5 + (y1 - y0) * t),
+                    cz = (int) Math.floor(z0 + 0.5 + (z1 - z0) * t);
+            if ((cx == x0 && cy == y0 && cz == z0) || (cx == x1 && cy == y1 && cz == z1))
+                continue;
+            if (cx < -16 || cx > 31 || cz < -16 || cz > 31 || !chunk.isEmpty(cx, cy, cz))
+                return false;
+        }
+        return true;
     }
 
     private static void setOne(RealBlocks chunk, ProtoChunk proto, Bound b, int x, int y, int z, BlockState state,
