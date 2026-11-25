@@ -366,8 +366,14 @@ public final class Spawns {
     static List<int[]> placedSpots(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, String at) {
         String kind = at.toLowerCase(Locale.ROOT);
         int street = generator.streetLevel;
+        // a roundabout's middle is a monument, not a building: nothing is hung on it or stood round it
+        if (lot.style == PlatLot.LotStyle.ROUNDABOUT && !kind.equals("outdoors") && !kind.equals("indoors")
+                && !kind.equals("anywhere"))
+            return new ArrayList<>();
         if (kind.equals("roof")) {
             List<int[]> out = new ArrayList<>();
+            if (lot.style == PlatLot.LotStyle.ROAD)
+                return out; // a road's "roof" is a lamp's head or a sign's top
             for (int[] p : spots(generator, chunk, "outdoors"))
                 if (p[1] >= street + 8)
                     out.add(p);
@@ -481,6 +487,10 @@ public final class Spawns {
                         // here (decoration reads one chunk round; the walls there came from the noise pass, so the
                         // answer does not depend on which chunk was decorated first)
                         int nx = x + sides[k][0], nz = z + sides[k][1];
+                        // on a road the walls are the buildings beside it, in the next chunk: anything standing in
+                        // the road chunk itself is a statue, a booth or a sign
+                        if (lot.style == PlatLot.LotStyle.ROAD && nx >= 0 && nx <= 15 && nz >= 0 && nz <= 15)
+                            continue;
                         // a wall, not a thing that happens to be a block: a street lamp's head took an
                         // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
                         if (chunk.isWallBacking(nx, y, nz, toward[k]) && (chunk.isWallBacking(nx, y + 1, nz, toward[k])
@@ -556,21 +566,40 @@ public final class Spawns {
             // "run": which way a row goes. along (the wall, the default); across (away from the wall, out over the
             // gap or street in front of it, stopping at the first thing in the way: a cable from wall to wall)
             boolean across = "across".equalsIgnoreCase(b.spawn().run());
+            boolean wallMounted = b.spawn().at().toLowerCase(java.util.Locale.ROOT).startsWith("facade");
+            // "span" (7.4): one block on this wall and one on the wall facing it across the gap or street, and the
+            // offset from the first to the second written into the first's block entity as "cityworld_span" (an int
+            // array dx, dy, dz): a mod's renderer draws what hangs between (a cable, a string of lights, a banner).
+            // The far end may sit up to two blocks higher or lower, so a street of them is not ruled straight.
+            if ("span".equalsIgnoreCase(b.spawn().run()) && yaw >= 0) {
+                span(chunk, proto, b, state, x, y, z, face, lift, odds);
+                return;
+            }
             var along = across ? face : face.getClockWise();
             boolean tall = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
             List<int[]> cells = new ArrayList<>();
             boolean anchored = false; // a row run across must end against something, or it is not placed
             for (int k = 0; k < Math.max(1, b.spawn().row()); k++) {
                 int cx = x + along.getStepX() * k, cz = z + along.getStepZ() * k;
-                if (cx < 0 || cx > 15 || cz < 0 || cz > 15)
+                if (cx < 0 || cx > 15 || cz < 0 || cz > 15) {
+                    // a row run across may end against the next chunk's wall: a cable across a street drawn from
+                    // the road's chunk meets the building beyond its edge (decoration reads one chunk round)
+                    anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
+                }
                 if (!chunk.isEmpty(cx, y, cz) || (tall && (y + 1 >= chunk.height || !chunk.isEmpty(cx, y + 1, cz)))) {
                     anchored = k > 0;
                     break;
                 }
                 // the rest of a row stands where the first does: on a floor, or against a wall behind it (a row
                 // run across hangs in the air, as a cable does)
-                if (k > 0 && !across && !chunk.isSturdyTop(cx, y - 1, cz)
+                // a row on a wall (facade) needs the wall behind every cell: a row of pipes went on along a stall's
+                // front because the paving under it counted as a floor (owner's screenshot, 2026-11-25)
+                if (k > 0 && !across && wallMounted) {
+                    if (!chunk.isWallBacking(cx - face.getStepX(), y, cz - face.getStepZ(),
+                            me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
+                        break;
+                } else if (k > 0 && !across && !chunk.isSturdyTop(cx, y - 1, cz)
                         && chunk.isEmpty(cx - face.getStepX(), y, cz - face.getStepZ()))
                     break;
                 cells.add(new int[] { cx, cz });
@@ -622,31 +651,93 @@ public final class Spawns {
             // then each placed block takes its shape from its neighbours, as one a player places does: fences and
             // panes join, a block that connects to its own kind (a sign board of several) sees the others. Not for
             // a chest-like pair, whose halves were set above and which vanilla does not join from two singles.
-            if (!chestLike && (cells.size() > 1 || rows > 1)) {
+            if (!chestLike) {
                 var level = chunk.getWorld();
+                java.util.Set<BlockPos> placed = new java.util.HashSet<>();
                 for (int r = 0; r < rows; r++)
                     for (int[] c : cells)
-                        for (int t = 0; t < step; t++) {
-                            BlockPos pos = new BlockPos(chunk.getBlockX(c[0]), y + r * step + t + lift, chunk.getBlockZ(c[1]));
-                            BlockState here = level.getBlockState(pos);
-                            BlockState shaped = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(here, level, pos);
-                            if (shaped != here && !shaped.isAir())
-                                level.setBlock(pos, shaped, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-                        }
+                        for (int t = 0; t < step; t++)
+                            placed.add(new BlockPos(chunk.getBlockX(c[0]), y + r * step + t + lift, chunk.getBlockZ(c[1])));
+                // the placed blocks, and then the same kind of block already standing beside them in this chunk (a
+                // duct riser laid by another file meets this run and both make the T), as a player's placing does
+                java.util.Set<BlockPos> touch = new java.util.LinkedHashSet<>(placed);
+                var kind = state.getBlock();
+                for (BlockPos pos : placed)
+                    for (var d : net.minecraft.core.Direction.values()) {
+                        BlockPos n = pos.relative(d);
+                        if ((n.getX() >> 4) == chunk.sectionX && (n.getZ() >> 4) == chunk.sectionZ
+                                && level.getBlockState(n).is(kind))
+                            touch.add(n);
+                    }
+                if (placed.size() > 1 || touch.size() > placed.size())
+                    for (BlockPos pos : touch) {
+                        BlockState here = level.getBlockState(pos);
+                        BlockState shaped = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(here, level, pos);
+                        if (shaped != here && !shaped.isAir())
+                            level.setBlock(pos, shaped, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                    }
             }
         }
     }
 
+    /** The far end of a span: the first wall across from (x, y, z), its cell, and the far cell's height (see place). */
+    private static void span(RealBlocks chunk, ProtoChunk proto, Bound b, BlockState state, int x, int y, int z,
+            net.minecraft.core.Direction face, int lift, Odds odds) {
+        var toward = me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.getOpposite().name());
+        // the far wall may stand in the next chunk (a street's far side, a building set back): decoration reads one
+        // chunk round, so the span may reach up to 16 cells past the edge; its far block is placed only when it
+        // falls in this chunk, and the span is written either way (a renderer draws the far end at the wall)
+        int reach = Math.min(24, Math.max(3, b.spawn().row() <= 1 ? 24 : b.spawn().row()));
+        int k = 1;
+        for (; k <= reach; k++) {
+            int cx = x + face.getStepX() * k, cz = z + face.getStepZ() * k;
+            if (cx < -16 || cx > 31 || cz < -16 || cz > 31)
+                return;
+            if (!chunk.isEmpty(cx, y, cz))
+                break;
+        }
+        if (k > reach || k < 3)
+            return; // nothing within reach, or too close to be worth a span
+        int fx = x + face.getStepX() * (k - 1), fz = z + face.getStepZ() * (k - 1);
+        int[] drops = { 0, 1, -1, 2, -2 };
+        int start = odds.getRandomInt(drops.length), dy = Integer.MIN_VALUE;
+        for (int i = 0; i < drops.length && dy == Integer.MIN_VALUE; i++) {
+            int d = drops[(start + i) % drops.length], fy = y + d;
+            if (fy > 0 && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
+                    && chunk.isWallBacking(fx + face.getStepX(), fy, fz + face.getStepZ(), toward))
+                dy = d;
+        }
+        if (dy == Integer.MIN_VALUE || !chunk.isWallBacking(x - face.getStepX(), y, z - face.getStepZ(),
+                me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
+            return;
+        CompoundTag spanTag = new CompoundTag();
+        spanTag.putIntArray("cityworld_span", new int[] { fx - x, dy, fz - z });
+        setOne(chunk, proto, b, x, y, z, state, lift, spanTag);
+        if (fx < 0 || fx > 15 || fz < 0 || fz > 15)
+            return; // the far end is past this chunk: the span says where, and nothing is written there
+        BlockState far = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, face.getOpposite())
+                : state;
+        setOne(chunk, proto, b, fx, y + dy, fz, far, lift);
+    }
+
     private static void setOne(RealBlocks chunk, ProtoChunk proto, Bound b, int x, int y, int z, BlockState state,
             int lift) {
+        setOne(chunk, proto, b, x, y, z, state, lift, null);
+    }
+
+    private static void setOne(RealBlocks chunk, ProtoChunk proto, Bound b, int x, int y, int z, BlockState state,
+            int lift, CompoundTag extra) {
         var cell = chunk.getActualBlock(x, y, z);
         cell.setBlockData(state, false);
         BlockState placed = cell.getBlockData(); // after any block substitute
-        if (b.blockData() != null && placed.getBlock() instanceof EntityBlock eb) {
+        if ((b.blockData() != null || extra != null) && placed.getBlock() instanceof EntityBlock eb) {
             BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));
             var be = eb.newBlockEntity(pos, placed);
             if (be != null) {
-                CompoundTag tag = b.blockData().copy();
+                CompoundTag tag = b.blockData() != null ? b.blockData().copy() : new CompoundTag();
+                if (extra != null)
+                    tag.merge(extra);
                 tag.putString("id", String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())));
                 tag.putInt("x", pos.getX());
                 tag.putInt("y", pos.getY());

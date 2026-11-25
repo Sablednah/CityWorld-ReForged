@@ -21,7 +21,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   on that side too.
 - **Spawn files: `gap`, `lift` and `run`.** `at: gap` is the narrow slot between two buildings; `lift` raises a
   placement above its spot; `run: across` lays a row away from the wall until it meets something (a cable from wall
-  to wall).
+  to wall); `run: span` places a block on each of two facing walls and tells the first where the second is
+  (`cityworld_span` in its block entity), for a mod to draw a slung cable between.
+- **Street dressing keeps off monuments:** nothing is hung on a roundabout's statue or a road's booth, and a row of
+  wall pieces needs a wall behind every one. A quay's derrick has palette parts `quay/crane_mast` and `quay/crane_arm`.
 - **Pedestrian market streets: `cities.marketStreets`.** That share of streets is paved over at the sidewalk's level
   (palette part `street/pedestrian`, the sidewalk's paving otherwise) and a `market` file's stalls stand in a row
   along each kerb, facing the middle.

@@ -75,6 +75,7 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/street/surface` | paved roads — **one pick for the whole world**, so every road matches. Filling it also sets aside a road mod's asphalt and markings (Macaw's Roads); to keep those, point `#cityworld:fittings/road` instead |
 | `cityworld:palette/street/lines` | the lines painted on them (one pick per world) |
 | `cityworld:palette/street/sidewalk` | pavements (one pick per world); placed as given, and the default is a **slab**, so a full block raises the pavement half a step |
+| `cityworld:palette/quay/crane_mast`, `quay/crane_arm` | from 7.4: a loading quay's derrick, its mast (spruce log) and its arm over the water (spruce planks) |
 | `cityworld:palette/street/pedestrian` | from 7.4: the paving of a pedestrian market street (`cities.marketStreets`), laid over the whole roadway at the pavement's level; the pavement's own block when empty |
 
 Stairs, slabs and doors that CityWorld derives from a building's wall follow a replaced wall where the block has
@@ -826,7 +827,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | `row` | `1` | From 7.4, blocks only: stand up to this many side by side, the first at the spot and the rest along its wall, as far as the cells are free. Placed blocks then take their shape from each other, as a player's do (fences join, a block that connects to its own kind sees the rest). A block that pairs like a chest (vanilla's `type` single/left/right) is joined two by two, so `"row": 2` makes a double chest. Any two-high block (a door, a tall flower, anything with vanilla's `half` lower/upper) is always stood with its top half, and skipped where there is no room for it. |
 | `stack` | `1` | From 7.4, blocks only: the row again above itself, up to this many rows, while each row is wholly free: `"row": 3, "stack": 2` is a sign board three wide and two high. |
 | `lift` | `0` | From 7.4: the block that many cells above its spot, where every cell between is clear: a cable across an alley six blocks up is `"at": "gap", "lift": 6`. |
-| `run` | `along` | From 7.4: which way a `row` goes. `along` the wall; `across`, away from the wall over the gap or street in front of it, until it meets something (a cable from wall to wall). A row run across that meets nothing is not placed. |
+| `run` | `along` | From 7.4: which way a `row` goes. `along` the wall; `across`, away from the wall over the gap or street in front of it, until it meets something (a cable from wall to wall; from a road's chunk it may meet the building beyond the chunk's edge). A row run across that meets nothing is not placed. `span`: one block on this wall and one on the wall facing it (within `row` cells, 24 if unset; at least 2 between; the far one up to two blocks higher or lower, facing back), and the first one's block entity gets `cityworld_span`, an int array of the offset to the far cell (dx, dy, dz). The far wall may stand in the next chunk (across a street); then the far block is not placed, and the span still says where the far end is, so a renderer should draw its own fixing there. Nothing is placed between: a mod's block entity renderer draws the cable, garland or banner. |
 | `persistent` | `true` | Entities never despawn (`PersistenceRequired`), unless `false` or their data says otherwise. |
 
 - Things are written into the chunk as it generates, the way a saved chunk holds them: an entity is loaded from
@@ -1148,7 +1149,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | Family | What the pool is for | Documented |
 |---|---|---|
 | `build/*` | the building palettes by kind of block (`planks`, `wool`, `concrete`, `modern_stones`…) | [The palettes](#the-palettes) |
-| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (31 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
+| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (33 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |

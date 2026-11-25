@@ -47,6 +47,9 @@ public final class Palettes {
          * and cobblestone wall unless a pack fills it.
          */
         BUILDING_POST("building/post"),
+        /** A loading quay's derrick (7.4): its mast, and its arm out over the water. Spruce unless filled. */
+        QUAY_CRANE_MAST("quay/crane_mast"),
+        QUAY_CRANE_ARM("quay/crane_arm"),
         /** City halls and other civic buildings. */
         GOVERNMENT_WALL("government/wall"),
         GOVERNMENT_FOUNDATION("government/foundation"),
