@@ -761,6 +761,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setWallSign(int x, int y, int z, Material sign, BlockFace facing, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		setActualBlock(x, y, z, withDirection(stateOf(sign), facing));
 		setSignText(getActualBlock(x, y, z), lines);
 	}
@@ -770,6 +771,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setSignPost(int x, int y, int z, Material sign, BlockFace rotation, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		BlockState state = stateOf(sign);
 		Direction direction = rotation.toDirection();
 		if (direction != null && direction.getAxis().isHorizontal())

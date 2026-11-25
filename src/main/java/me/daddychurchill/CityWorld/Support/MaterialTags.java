@@ -191,6 +191,10 @@ public final class MaterialTags {
      *  one per dye). The sign on the wall outside is the same block's wall form, found by name
      *  ({@code red_hanging_canvas_sign} → {@code red_wall_hanging_canvas_sign}). Ships empty. */
     public static final TagKey<Block> FITTINGS_SHOP_SIGN = key("cityworld:fittings/shop_sign");
+    /** Every sign CityWorld writes (street names, plaques, station boards): a standing sign, its wall form by name. */
+    public static final TagKey<Block> FITTINGS_SIGN = key("cityworld:fittings/sign");
+    /** Every hanging sign CityWorld writes (shops, mine mouths, the vault): its wall form by name. */
+    public static final TagKey<Block> FITTINGS_HANGING_SIGN = key("cityworld:fittings/hanging_sign");
 
     /** Stackable street-lamp posts: one block id placed four high, the mod deriving base/middle/top
      *  from the stack ({@code RoadLot.generateLightPost}). Ships empty: the fence-and-glowstone post is
@@ -314,6 +318,45 @@ public final class MaterialTags {
         if (at < 0)
             return null;
         Material wall = Material.of(id.getNamespace() + ":" + path.substring(0, at) + "wall_" + path.substring(at));
+        return wall == Material.AIR ? null : wall;
+    }
+
+    /**
+     * The sign to write in place of {@code sign} (7.4): when {@code fittings/sign} (standing and wall signs) or
+     * {@code fittings/hanging_sign} (hanging signs) holds anything, one of its blocks picked by position, in the same
+     * form as {@code sign} — a wall sign's {@code wall_} form is found by name. A sign already in the pool, a pool
+     * with nothing, or a pool block with no wall form leaves {@code sign} as it is. No random draw: a lot's dice
+     * do not move.
+     */
+    public static Material signFor(Material sign, int x, int y, int z) {
+        Block block = sign.getBlock();
+        boolean hanging = block instanceof net.minecraft.world.level.block.CeilingHangingSignBlock
+                || block instanceof net.minecraft.world.level.block.WallHangingSignBlock;
+        boolean wall = block instanceof net.minecraft.world.level.block.WallSignBlock
+                || block instanceof net.minecraft.world.level.block.WallHangingSignBlock;
+        if (!(block instanceof net.minecraft.world.level.block.SignBlock))
+            return sign;
+        List<Material> pool = resolve(hanging ? FITTINGS_HANGING_SIGN : FITTINGS_SIGN);
+        if (pool.isEmpty())
+            return sign;
+        for (Material m : pool)
+            if (m == sign || (wall && (hanging ? wallHangingSign(m) : wallSign(m)) == sign))
+                return sign;
+        int h = (x * 73428767) ^ (y * 912931) ^ (z * 1283713);
+        Material pick = pool.get(Math.floorMod(h ^ (h >>> 13), pool.size()));
+        if (!wall)
+            return pick;
+        Material onWall = hanging ? wallHangingSign(pick) : wallSign(pick);
+        return onWall == null ? sign : onWall;
+    }
+
+    /** A standing sign's wall form by name ({@code x_sign} → {@code x_wall_sign}), or null. */
+    public static Material wallSign(Material standing) {
+        var id = BuiltInRegistries.BLOCK.getKey(standing.getBlock());
+        String path = id.getPath();
+        if (!path.endsWith("sign"))
+            return null;
+        Material wall = Material.of(id.getNamespace() + ":" + path.substring(0, path.length() - 4) + "wall_sign");
         return wall == Material.AIR ? null : wall;
     }
 
