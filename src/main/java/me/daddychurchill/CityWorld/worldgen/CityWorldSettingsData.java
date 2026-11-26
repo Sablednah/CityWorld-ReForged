@@ -939,7 +939,17 @@ public record CityWorldSettingsData(
             double moddedBiomeShare,
             String packPreset,
             int moddedBiomeGrain,
-            String look) {
+            String look,
+            String schematics) {
+
+        /**
+         * Which schematics a world builds with (7.4), while {@code features.includeSchematics} is on:
+         * {@code all} (CityWorld's bundled ones and yours, among its own buildings: as ever), {@code own} (only
+         * yours — the config folder's and any datapack's — among its own buildings), {@code only} (only yours and
+         * nothing else in the city: CityWorld builds none of its own buildings there, and your schematics are laid
+         * again and again until no lot is left that one fits).
+         */
+        public static final String DEFAULT_SCHEMATICS = "all";
 
         /**
          * How far the temperature field leans warm, {@code 0.0} (unchanged) to about {@code 0.5}.
@@ -1014,7 +1024,7 @@ public record CityWorldSettingsData(
         public static final World DEFAULT = new World(TreeStyle.NORMAL, Odds.oddsLikely, SubSurfaceStyle.LAND, 0.0,
                 DEFAULT_MAX_BUILDING_FLOORS, false, DEFAULT_ANNOUNCED, true, WildDecoration.BOTH,
                 DEFAULT_CLIMATE_WARMTH, DEFAULT_BIOME_SCALE, DEFAULT_MODDED_SHARE, DEFAULT_PACK_PRESET, DEFAULT_MODDED_GRAIN,
-                "");
+                "", DEFAULT_SCHEMATICS);
 
         private static final Codec<TreeStyle> TREE_STYLE_CODEC = Codec.STRING.xmap(
                 s -> parseEnum(TreeStyle.class, s, TreeStyle.NORMAL), TreeStyle::name);
@@ -1044,7 +1054,8 @@ public record CityWorldSettingsData(
                 Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain),
                 // the world's own palette set: its buildings read #cityworld:palette/look/<name>/... first
                 // (Support/Palettes), so a mod's world type has a look of its own and leaves Modern's alone
-                Codec.STRING.optionalFieldOf("look", "").forGetter(World::look)
+                Codec.STRING.optionalFieldOf("look", "").forGetter(World::look),
+                Codec.STRING.optionalFieldOf("schematics", DEFAULT_SCHEMATICS).forGetter(World::schematics)
         ).apply(i, World::new));
     }
 

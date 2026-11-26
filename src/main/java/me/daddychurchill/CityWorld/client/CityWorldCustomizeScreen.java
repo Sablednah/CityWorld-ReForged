@@ -108,6 +108,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private java.util.List<String> announcedLandmarks; // server-owner config: carried through, no widget
     /** Shown only when TerraBlender is installed; otherwise carried through untouched. */
     private boolean useModdedBiomes;
+    private String schematics = CityWorldSettingsData.World.DEFAULT_SCHEMATICS;
     private CityWorldSettingsData.WildDecoration wildDecoration;
     private double climateWarmth;
     private double biomeScale;
@@ -173,6 +174,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         this.packPreset = initial.world().packPreset();
         this.moddedBiomeGrain = initial.world().moddedBiomeGrain();
         this.look = initial.world().look();
+        this.schematics = initial.world().schematics();
 
         loadFrom(initial);
     }
@@ -495,7 +497,26 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Industrial sectors", includeIndustrialSectors, v -> includeIndustrialSectors = v));
         pair(row, onOff("Airborne structures", includeAirborneStructures, v -> includeAirborneStructures = v));
         pair(row, onOff("Building interiors", includeBuildingInteriors, v -> includeBuildingInteriors = v));
-        pair(row, onOff("Schematics", includeSchematics, v -> includeSchematics = v));
+        // one choice for the switch and for which schematics (7.4): off; CityWorld's and yours; yours only; yours
+        // and nothing else in the city
+        String[] schematicChoices = { "off", "all", "own", "only" };
+        String schematicChoice = !includeSchematics ? "off"
+                : java.util.Arrays.asList(schematicChoices).contains(schematics) ? schematics : "all";
+        CycleButton<String> schematicButton = cycle("Schematics", schematicChoices, schematicChoice,
+                v -> Component.literal(switch (v) {
+                    case "off" -> "Off";
+                    case "own" -> "Mine only";
+                    case "only" -> "Mine, nothing else";
+                    default -> "All";
+                }), v -> {
+                    includeSchematics = !v.equals("off");
+                    if (includeSchematics)
+                        schematics = v;
+                });
+        schematicButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "All: CityWorld's bundled buildings and yours (config/cityworld/schematics). Mine only: yours, among "
+                        + "CityWorld's own buildings. Mine, nothing else: a city of roads and your schematics alone.")));
+        pair(row, schematicButton);
         pair(row, onOff("Named roads", includeNamedRoads, v -> includeNamedRoads = v));
         pair(row, onOff("Subways", includeSubways, v -> includeSubways = v));
         pair(row, onOff("Malls", includeMalls, v -> includeMalls = v));
@@ -649,7 +670,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees.value, subSurfaceStyle, ruralnessLevel.value, maxBuildingFloors,
                 broadcastSpecialPlaces, announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain, look);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics);
         CityWorldSettingsData.Overgrowth overgrowth = new CityWorldSettingsData.Overgrowth(
                 includeOvergrowth, overgrowthIntensity, capVines);
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic.value,
@@ -696,7 +717,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     new CityWorldSettingsData.World(world.treeStyle(), world.spawnTrees(), world.subSurfaceStyle(),
                             world.ruralnessLevel(), world.maxBuildingFloors(), world.broadcastSpecialPlaces(),
                             announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                            moddedBiomeShare, packPreset, moddedBiomeGrain, look),
+                            moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics),
                     radius, naming, mobs, defaults.overgrowth(), defaults.shops(), defaults.decay(), caves,
                     defaults.subways(), structures, cities, roads);
         }

@@ -75,6 +75,28 @@ public final class ClipboardList implements Iterable<Clipboard> {
 	}
 
 	/** The first single-chunk clip whose appearance odds come up, or {@code null} — for spot fills. */
+	/**
+	 * Lays the clips again and again until none fits anywhere: a district built from schematics alone. While there
+	 * is room each rolls its odds a turn (never under one in four), so a likelier build is laid more often; when
+	 * two turns have placed nothing, every clip is tried outright until a whole round places none. Every place a
+	 * build could stand is looked at ({@link PlatMap#placeClipScanning}). On a stream of this list's own.
+	 */
+	public void fill(CityWorldGenerator generator, PlatMap platmap) {
+		Odds odds = new Odds(platmap.getOddsGenerator().getRandomLong() ^ 0xF111A11CL);
+		int idle = 0;
+		for (int turn = 0; turn < 200; turn++) {
+			boolean any = false;
+			for (Clipboard clip : list)
+				if ((idle >= 2 || odds.playOdds(Math.max(clip.oddsOfAppearance, 0.25)))
+						&& platmap.placeClipScanning(generator, odds, clip))
+					any = true;
+			if (any)
+				idle = Math.min(idle, 2); // once every clip is being tried outright, it stays that way
+			else if (++idle > 2)
+				break;
+		}
+	}
+
 	public Clipboard getSingleLot(CityWorldGenerator generator, PlatMap platmap, Odds odds, int placeX, int placeZ) {
 		for (Clipboard clip : list) {
 			if (clip.chunkX == 1 && clip.chunkZ == 1 && platmap.footprintInBiome(generator, clip, placeX, placeZ, 1, 1)

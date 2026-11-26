@@ -143,6 +143,34 @@ You want a Pokémon Center to turn up in most towns, and a gym now and then.
 Odds of `0.3` in two districts give roughly one Center for every two or three city squares. If they come up too
 often or too rarely, change the number. It only affects land that hasn't been generated yet.
 
+## A city of only your own buildings (from 7.4)
+
+By default your schematics join CityWorld's: its bundled classic buildings, and the buildings it generates itself.
+The **Schematics** button on the Customize screen (when you create the world) now has four positions:
+
+| Schematics | In a settings datapack | What the city is built from |
+|---|---|---|
+| Off | `"features": { "includeSchematics": false }` | CityWorld's generated buildings only |
+| All | `"world": { "schematics": "all" }` | generated buildings, CityWorld's bundled schematics and yours (as before) |
+| Mine only | `"world": { "schematics": "own" }` | generated buildings and **your** schematics; the bundled ones are left out |
+| Mine, nothing else | `"world": { "schematics": "only" }` | roads and **your schematics alone** |
+
+("Yours" is everything in the `config/cityworld/schematics` folder and anything a datapack or a mod ships; the
+datapack lines also need `"includeSchematics": true`.)
+
+With **Mine, nothing else** CityWorld builds none of its own buildings anywhere: no offices, shops, houses, malls,
+stations, farmsteads or wild outposts. Each district is filled from its own family folder instead, your builds laid
+again and again (each as often as its `OddsOfAppearance` says, compared with the others) until no lot is left that
+one of them fits. So:
+
+- **Give every district something.** A district whose family folder is empty stays open ground. The city has
+  `Highrise`, `Midrise`, `Lowrise`, `Neighborhood`, `Municipal`, `Industrial`, `Construction`, `Park` and `Farm`
+  districts; a copy of a building may go in several folders.
+- **Have a small one.** Between the roads a district has blocks four chunks by four and strips two chunks wide.
+  One-chunk and two-by-two builds fill what the big ones leave; with only large builds there are gaps.
+- Roads, roundabouts, street lamps, sewers and the wild are still CityWorld's. The Customize screen and the
+  settings switch each of those off separately (`includeSewers`, `includeMines`, `includeBunkers`…).
+
 ## Good to know
 
 - **Schematics must be switched on for the world.** They are on in the **Modern** (the default CityWorld

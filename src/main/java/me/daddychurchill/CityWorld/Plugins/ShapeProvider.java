@@ -80,8 +80,14 @@ public abstract class ShapeProvider extends Provider {
 				// yet, see below
 				platmap.validateRoads();
 
-				// place the buildings
-				if (generator.getSettings().includeBuildings) {
+				// place the buildings: the player's schematics and nothing else (settings world.schematics "only",
+				// 7.4), or the district's own with any schematics among them
+				if (generator.getSettings().includeSchematics && generator.getSettings().schematicsOnly()) {
+					if (platmap.context != natureContext) {
+						platmap.context.fillWithSchematics(generator, platmap);
+						platmap.context.validateMap(generator, platmap);
+					}
+				} else if (generator.getSettings().includeBuildings) {
 
 					// recalculate the context based on the "natural-ness" of the platmap
 //					platmap.context = getContext(platmap);

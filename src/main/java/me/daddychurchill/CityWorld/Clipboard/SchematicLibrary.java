@@ -368,9 +368,17 @@ public final class SchematicLibrary {
 
     /** Load all clipboards in a family (for worldgen selection); failures are skipped. */
     public static List<Clipboard> family(SchematicFamily family) {
+        return family(family, false);
+    }
+
+    /**
+     * As {@link #family(SchematicFamily)}; with {@code ownOnly} CityWorld's bundled schematics are left out, and
+     * what is left is the player's (the config folder) and any datapack's (settings world.schematics, 7.4).
+     */
+    public static List<Clipboard> family(SchematicFamily family, boolean ownOnly) {
         List<Clipboard> out = new ArrayList<>();
         for (Entry e : index())
-            if (e.family == family) {
+            if (e.family == family && (!ownOnly || e.external || e.data != null)) {
                 Clipboard clip = cached(e);
                 if (clip != null)
                     out.add(clip);

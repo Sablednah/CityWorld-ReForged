@@ -139,6 +139,16 @@ public abstract class DataContext {
 			clips.populate(generator, platmap, maxPlacements);
 	}
 
+	/**
+	 * A district of the player's schematics and nothing else (settings world.schematics "only", 7.4): in place of
+	 * this district's own buildings, its family's schematics are laid until no lot is left that one fits.
+	 */
+	public void fillWithSchematics(CityWorldGenerator generator, PlatMap platmap) {
+		ClipboardList clips = getSchematics(generator);
+		if (clips != null && !clips.isEmpty())
+			clips.fill(generator, platmap);
+	}
+
 	Clipboard getSingleSchematic(CityWorldGenerator generator, PlatMap platmap, Odds odds, int x, int z) {
 		if (!generator.getSettings().includeSchematics)
 			return null;
@@ -152,7 +162,7 @@ public abstract class DataContext {
 	private ClipboardList getSchematics(CityWorldGenerator generator) {
 		if (mapsSchematics == null) {
 			List<Clipboard> fits = new ArrayList<>();
-			for (Clipboard clip : SchematicLibrary.family(schematicFamily))
+			for (Clipboard clip : SchematicLibrary.family(schematicFamily, generator.getSettings().ownSchematics()))
 				if (clip.chunkX <= schematicMaxX && clip.chunkZ <= schematicMaxZ && clip.fitsWorld(generator))
 					fits.add(clip);
 			// Biggest first: a 4×4 (the midwich school) has ONE road-free site in a platmap, the centre block

@@ -91,6 +91,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Less open sea.** `cities.oceans.seas` (1 by default: as ever) keeps less of the ordinary seas and lakes of
   CityWorld's own land: the shallows fill in to buildable ground and the deeper water stays.
 
+- **A city of only your own buildings.** `world.schematics` (and the Schematics button on the Customize screen,
+  now Off / All / Mine only / Mine, nothing else): `own` leaves CityWorld's bundled schematics out; `only` builds
+  none of CityWorld's own buildings either, and fills every district from your schematics.
+
 ### Fixed (in 7.4's own additions, before release)
 
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not

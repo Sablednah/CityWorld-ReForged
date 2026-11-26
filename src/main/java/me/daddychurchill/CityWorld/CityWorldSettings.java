@@ -167,6 +167,18 @@ public class CityWorldSettings {
 
     /** The world's palette set ({@code world.look}, 7.4): tags under {@code cityworld:palette/look/<name>/}. */
     public String look = "";
+    /** Which schematics this world builds with: {@code all}, {@code own} or {@code only} (settings world.schematics). */
+    public String schematics = CityWorldSettingsData.World.DEFAULT_SCHEMATICS;
+
+    /** Only the player's and datapacks' schematics: CityWorld's bundled ones are left out. */
+    public boolean ownSchematics() {
+        return "own".equalsIgnoreCase(schematics) || schematicsOnly();
+    }
+
+    /** Only those, and nothing else in the city: no buildings of CityWorld's own, the lots filled from the schematics. */
+    public boolean schematicsOnly() {
+        return "only".equalsIgnoreCase(schematics);
+    }
 
     /** Whether vanilla's biome features run on wild land. */
     public boolean vanillaDecoratesWild() {
@@ -731,6 +743,11 @@ public class CityWorldSettings {
         packPreset = w.packPreset();
         moddedBiomeGrain = w.moddedBiomeGrain();
         look = w.look();
+        schematics = w.schematics();
+        // "only": a city of the player's schematics alone, so none of CityWorld's own buildings anywhere (the
+        // malls, stations, farmsteads and wild outposts that setting gates go with them)
+        if (includeSchematics && schematicsOnly())
+            includeBuildings = false;
         treeStyle = w.treeStyle();
         spawnTrees = w.spawnTrees();
         subSurfaceStyle = w.subSurfaceStyle();
@@ -809,7 +826,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees, subSurfaceStyle, ruralnessLevel, maxBuildingFloors, broadcastSpecialPlaces,
                 java.util.List.copyOf(announcedLandmarks), useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain, look);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics);
         CityWorldSettingsData.Radius radius = new CityWorldSettingsData.Radius(
                 centerPointOfChunkRadiusX, centerPointOfChunkRadiusZ, constructChunkRadius, roadChunkRadius,
                 cityChunkRadius, buildOutsideRadius, minInbetweenChunkDistanceOfCities);
