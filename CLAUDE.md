@@ -137,6 +137,13 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `PlatMap.placeClipScanning`); the Customize **Schematics** button is now Off / All / Mine only / Mine, nothing
   else (not seen on screen). World's codec is now at the 16-field cap. Self-test PASS, plans unchanged. Draft
   reply for the owner to post: session scratchpad `replies/curseforge-own-schematics.md` (it promises 7.4).
+- **Same afternoon: hooks-7.4 `616e34b2` (a cell walled in on four sides within four cells is a shaft, not a
+  facade: wall kit hung inside a factory chimney), mod `41c052f`, both in his instance
+  (`DEPLOYED-hooks74-616e34b2`).** Mod: `light_truss` grows stubs to members that run into it, stall counters in
+  pieces (back and front corners, one tiling goods board), kiosk corner roofs, truck names on both roof edges,
+  neon signs with a `failing` state (about one in eight), a sleek highrise (four new clean blocks, no wall kit),
+  shopping alleys full of rubbish. The hooks commit was probed, not self-tested (it only narrows facade spots).
+  Test rigs in the dev client: `setblock ... strict` for a two-high block's first half (see the session's shots).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
