@@ -434,7 +434,9 @@ world reads the same settings entry from the jar and has cities already planned 
 left as it was made; write `true` or `false` and that is obeyed in any world. A world's age is the `"made_with"`
 number in its generator, which the world presets and Customize write (`73` from 7.3; `7` for 7.0 to 7.2). **A pack
 that ships its own world preset or dimension file** carries the number it was written with: change it to `73` to
-give new worlds these defaults, or leave it and set the two switches outright. `/cityexport` writes both answers as
+give new worlds these defaults, or leave it and set the two switches outright. From 7.4 the number is `74`, and a
+world with `74` or more also plans [building kinds](Building-Kinds) (the fire and police stations, and a pack's
+own); a world with less never does, so its half-built districts stay as they were planned. `/cityexport` writes both answers as
 the world it is run in resolves them.
 
 Ids are sets (`data/<namespace>/worldgen/structure_set/`), not single structures. An id whose mod is not installed

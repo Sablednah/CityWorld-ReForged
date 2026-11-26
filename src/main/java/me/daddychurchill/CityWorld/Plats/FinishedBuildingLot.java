@@ -38,7 +38,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	protected Material wallMaterial;
 	protected Material foundationMaterial;
 	protected Material ceilingMaterial;
-	private Material glassMaterial;
+	protected Material glassMaterial;
 	private Material stairMaterial;
 	private Material stairPlatformMaterial;
 	private Material stairWallMaterial;
@@ -52,11 +52,11 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private MaterialFactory wallsNSAlt;
 	private MaterialFactory wallsCurvedAlt;
 
-	private enum WallStyle {
+	protected enum WallStyle {
 		SAME, ALTFLOORS, ALTINDENT, RANDOM, PENTHOUSE
 	}
 
-	private WallStyle wallStyle;
+	protected WallStyle wallStyle;
 
 	private MaterialFactory wallsInterior;
 
@@ -96,7 +96,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private boolean forceNarrowInteriorMode = false;
 	private double differentInteriorModes = Odds.oddsUnlikely;
 	private Material interiorDoorMaterial;
-	private Material exteriorDoorMaterial;
+	protected Material exteriorDoorMaterial;
 	/** A garage door for the street bay of an industrial building (see {@link #garageDoorPool}); null = a door. */
 	protected Material garageDoorMaterial;
 	private int garageDoorHeight = 3;
@@ -129,7 +129,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private int outsetEffectDivisor;
 
 	protected int firstFloorHeight;
-	private int otherFloorHeight;
+	protected int otherFloorHeight;
 
 	@Override
 	public PlatLot validateLot(PlatMap platmap, int platX, int platZ) {
@@ -179,6 +179,22 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 		// final validation
 		validateOptions();
+	}
+
+	/** The outside walls' rhythm, given rather than rolled (a building kind's): the main bays and the alternate. */
+	protected void setWallFactories(MaterialFactory main, MaterialFactory alt) {
+		wallsWE = main;
+		wallsNS = new OutsideNSWallFactory(wallsWE);
+		wallsCurved = new CurvedWallFactory(wallsWE);
+		wallsWEAlt = alt;
+		wallsNSAlt = new OutsideNSWallFactory(wallsWEAlt);
+		wallsCurvedAlt = new CurvedWallFactory(wallsWEAlt);
+		wallStyle = pickWallStyle();
+	}
+
+	/** The stair block this building's flights are made of. */
+	protected Material stairBlock() {
+		return stairMaterial;
 	}
 
 	protected void loadMaterials(PlatMap platmap) {
@@ -415,6 +431,25 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		return generator.streetLevel + firstFloorHeight + (height * aboveFloorHeight);
 	}
 
+	/**
+	 * The y of the {@code n}th floor's first open cell (its slab is the cell below), {@code n} = the floor count for
+	 * the roof. As it always was: the floor height in force times the floor, which is right while every floor is
+	 * one height or the building is one floor. A kind with a tall ground floor under others answers for itself
+	 * ({@code DataBuildingLot}).
+	 */
+	protected int levelY(CityWorldGenerator generator, int n) {
+		return generator.streetLevel + aboveFloorHeight * n + 2;
+	}
+
+	/** Cells a subclass keeps clear of rooms and furniture on this floor, claimed after the stairwell's. */
+	protected void claimExtra(int floor) {
+	}
+
+	/** What stocks an occupied building's basement: crates and shelves, unless a kind says otherwise. */
+	protected RoomProvider basementRooms(int floor) {
+		return basementStorage;
+	}
+
 	private static final int minimumInset = 0;
 	private static final int maximumInset = 2;
 
@@ -502,7 +537,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// above ground
 		aboveFloorHeight = firstFloorHeight;
 		for (int floor = 0; floor < height; floor++) {
-			int floorAt = generator.streetLevel + aboveFloorHeight * floor + 2;
+			int floorAt = levelY(generator, floor);
 			boolean onTopFloor = floor == height - 1;
 			boolean inMiddleSection = floor >= insetInsetMidAt && floor < insetInsetHighAt;
 			allowRounded = allowRounded && neighborFloors.isRoundable();
@@ -559,7 +594,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			if (onTopFloor) {
 				drawCeilings(generator, chunk, context, floorAt + aboveFloorHeight - 1, 1, localInsetCeilingNS,
 						localInsetCeilingWE, allowRounded, needOutsetEffect, true, ceilingMaterial, neighborFloors);
-				drawRoof(generator, chunk, context, generator.streetLevel + aboveFloorHeight * (floor + 1) + 2,
+				drawRoof(generator, chunk, context, levelY(generator, floor + 1),
 						localInsetWallNS, localInsetWallWE, floor, allowRounded, roofMaterial, neighborFloors);
 			} else {
 				drawCeilings(generator, chunk, context, floorAt + aboveFloorHeight - 1, 1, localInsetCeilingNS,
@@ -986,7 +1021,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			// would be lying.
 			if (!"Vacant".equals(getInteriorDescription())) {
 				claimStairs(chunk, basementFloorHeight, needStairsDown ? stairLocation : StairWell.NONE);
-				sweepBareFloor(generator, chunk, basementStorage, -1 - floor, floorAt, basementFloorHeight, 0, 0,
+				sweepBareFloor(generator, chunk, basementRooms(floor), -1 - floor, floorAt, basementFloorHeight, 0, 0,
 						wallMaterial, wallMaterial, neighborFloors);
 			}
 		}
@@ -994,7 +1029,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// now the above ground floors
 		aboveFloorHeight = firstFloorHeight;
 		for (int floor = 0; floor < height; floor++) {
-			int floorAt = generator.streetLevel + aboveFloorHeight * floor + 2;
+			int floorAt = levelY(generator, floor);
 //			allowRounded = allowRounded && neighborFloors.isRoundable();
 //			stairLocation = getStairWellLocation(allowRounded, neighborFloors);
 //			if (!needStairsUp || floor == height - 1)
@@ -1065,7 +1100,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			drawNavLight(chunk, context);
 
 			// add more stuff on top?
-			drawRoof(generator, chunk, context, generator.streetLevel + aboveFloorHeight * height + 2, localInsetWallNS,
+			drawRoof(generator, chunk, context, levelY(generator, height), localInsetWallNS,
 					localInsetWallWE, height, false, allowRounded, roofMaterial, neighborFloors, roofStyle,
 					roofFeature);
 
@@ -1131,6 +1166,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		List<int[]> atria = atriumCorners(heights);
 		for (int[] at : atria) // the corner room it replaces, walls and all
 			claimRect(at[0] == 1 ? 11 : 0, at[1] == 1 ? 11 : 0, at[0] == 1 ? 15 : 4, at[1] == 1 ? 15 : 4);
+		claimExtra(floor);
 
 		// calculate initial door state
 		DoorStyle drawInteriorDoors = DoorStyle.NONE;
@@ -2986,6 +3022,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private void skybridge(CityWorldGenerator generator, RealBlocks chunk, PlatLot neighbour, BlockFace toward,
 			int pairX, int pairZ) {
 		if (!(neighbour instanceof FinishedBuildingLot other) || other.getConnectedKey() == getConnectedKey())
+			return;
+		// floors of two heights (a kind's tall ground floor): the shared-floor sum below does not hold
+		if (firstFloorHeight != otherFloorHeight || other.firstFloorHeight != other.otherFloorHeight)
 			return;
 		me.daddychurchill.CityWorld.CityWorldSettings settings = generator.getSettings();
 		if (other.height < settings.skybridgeMinFloors)

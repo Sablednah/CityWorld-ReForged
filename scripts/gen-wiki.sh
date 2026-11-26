@@ -62,6 +62,8 @@ emit PALETTES.md                 "Building-Palettes" \
     "> Which blocks build the cities, and how to add your own mod's. Source: \`PALETTES.md\`."
 emit SCHEMATICS.md               "Custom-Schematics" \
     "> Add your own buildings to the cities: the folders, the sidecar, and a worked example. Source: \`SCHEMATICS.md\`."
+emit BUILDINGS.md                "Building-Kinds" \
+    "> A kind of building from one data file: where it goes, its floors, walls, roof, palette and rooms. The fire and police stations are two. Source: \`BUILDINGS.md\`."
 emit LOOT.md                     "Loot-Tables" \
     "> What CityWorld's chests hold, how to change it, and every table. Source: \`LOOT.md\`."
 emit BIOMES.md                   "Biome-Mods" \
@@ -101,6 +103,9 @@ MinecraftForge on 1.20.1.
   fittings, zoos, schematic fit-outs, vehicles, road signs and `cityworld:spawn`.
 - **[Custom Schematics](Custom-Schematics)** — add your own buildings: build it, save it, drop it in the folder for
   the district it belongs in (the folder names, the sidecar's odds and depth, a worked example, loot).
+- **[Building Kinds](Building-Kinds)** — a kind of building from one data file (from 7.4): where it goes and how
+  often, floors, walls, windows, roof, materials, rooms and loot. The fire station and police station are two; a
+  pack changes them, removes them, or adds its own towers, shops and stations.
 - **[Loot Tables](Loot-Tables)** — what the cities' chests hold, how a modpack adds its own items, and every
   table CityWorld uses.
 - **[Biome Mods](Biome-Mods)** — Biomes O' Plenty, Terralith, Regions Unexplored and friends: which kinds work on

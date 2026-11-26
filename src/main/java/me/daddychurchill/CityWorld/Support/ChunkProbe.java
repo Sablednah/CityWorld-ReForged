@@ -267,6 +267,18 @@ public final class ChunkProbe {
                                     return new int[] { platmap.originX + x, platmap.originZ + z };
                                 continue;
                             }
+                            // find:building:fire_station — a building of a kind from data (worldgen/BuildingCatalog)
+                            if (lotClass.startsWith("building:")) {
+                                if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
+                                        && (data.entry().id().equalsIgnoreCase(lotClass.substring(9))
+                                                || data.entry().path().equalsIgnoreCase(lotClass.substring(9)))) {
+                                    CityWorldMod.LOGGER.warn("PROBE: building {} at chunk {}, {} ({})", data.entry().id(),
+                                            platmap.originX + x, platmap.originZ + z,
+                                            me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap));
+                                    return new int[] { platmap.originX + x, platmap.originZ + z };
+                                }
+                                continue;
+                            }
                             if (lot != null && (lot.getClass().getSimpleName().equals(lotClass)
                                     || lotClass.startsWith("schematic:") // find:schematic:winchester — a placed schematic by name
                                             && lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot clip
@@ -1594,6 +1606,40 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("survey:highways")) {
                 surveyHighways(level);
+                return;
+            }
+            if (spec.startsWith("survey:buildings")) {
+                // -Dcityworld.probe=survey:buildings[:platmaps]: every building kind from data the plan places over
+                // a square of platmaps, against the platmaps of each district; the nearest few of each, for a look.
+                int r = spec.length() > "survey:buildings:".length() ? Integer.parseInt(spec.substring("survey:buildings:".length())) : 20;
+                var g = (me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator();
+                var ctx = g.getContext(level);
+                java.util.TreeMap<String, Integer> byKind = new java.util.TreeMap<>(), platmapsByDistrict = new java.util.TreeMap<>();
+                java.util.TreeMap<String, java.util.List<String>> where = new java.util.TreeMap<>();
+                for (int ring = 0; ring < r; ring++)
+                    for (int px = -ring; px <= ring; px++)
+                        for (int pz = -ring; pz <= ring; pz++) {
+                            if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
+                                continue;
+                            var map = ctx.getPlatMap(px * 10, pz * 10);
+                            platmapsByDistrict.merge(String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map)), 1, Integer::sum);
+                            for (int dx = 0; dx < 10; dx++)
+                                for (int dz = 0; dz < 10; dz++)
+                                    if (map.getLot(dx, dz) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot d) {
+                                        String id = d.entry().id();
+                                        byKind.merge(id, 1, Integer::sum);
+                                        var list = where.computeIfAbsent(id, k -> new java.util.ArrayList<>());
+                                        if (list.size() < 8)
+                                            list.add((map.originX + dx) + "," + (map.originZ + dz) + " " + d.describe() + " in "
+                                                    + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                                    }
+                        }
+                CityWorldMod.LOGGER.warn("SURVEY buildings over {}x{} platmaps (kinds on: {}) — platmaps by district: {}", 2 * r - 1,
+                        2 * r - 1, ctx.buildingKinds, platmapsByDistrict);
+                CityWorldMod.LOGGER.warn("SURVEY buildings: chunks by kind {}", byKind);
+                for (var e : where.entrySet())
+                    for (String at : e.getValue())
+                        CityWorldMod.LOGGER.warn("SURVEY buildings: {} at chunk {}", e.getKey(), at);
                 return;
             }
             if (spec.startsWith("survey:schematics")) {

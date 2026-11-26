@@ -289,7 +289,10 @@ public final class Spawns {
 
     private static boolean matches(CityWorldGenerator generator, PlatMap platmap, PlatLot lot, Spawn s) {
         if (!s.lots().isEmpty() && !containsIgnoreCase(s.lots(), lot.getClass().getSimpleName())
-                && !(lot.style != null && containsIgnoreCase(s.lots(), lot.style.name())))
+                && !(lot.style != null && containsIgnoreCase(s.lots(), lot.style.name()))
+                // a building kind by its id: "cityworld:fire_station" (worldgen/BuildingCatalog)
+                && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
+                        && containsIgnoreCase(s.lots(), data.entry().id())))
             return false;
         if (!s.schematics().isEmpty() && !(lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot cl
                 && containsIgnoreCase(s.schematics(), cl.getClip().name)))

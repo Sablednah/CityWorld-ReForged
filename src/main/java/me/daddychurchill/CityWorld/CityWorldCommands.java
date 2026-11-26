@@ -81,10 +81,19 @@ public final class CityWorldCommands {
     private static final java.util.List<String> LOT_KINDS = java.util.List.of(
             "zoo", "biodome", "saucer", "airship", "balloon", "blimp", "fishpond", "cornershop", "castle",
             "oilplatform", "radiotower", "watertower", "monument", "library", "museum", "campground",
-            "mineentrance", "bunker", "farm", "park", "mall", "subwaystation");
+            "mineentrance", "bunker", "farm", "park", "mall", "subwaystation", "hospital");
+
+    /** {@link #LOT_KINDS} and every building kind from data: the fire and police stations, and a pack's own. */
+    private static java.util.List<String> lotKinds() {
+        java.util.List<String> kinds = new java.util.ArrayList<>(LOT_KINDS);
+        for (var kind : me.daddychurchill.CityWorld.worldgen.BuildingCatalog.all())
+            if (!kinds.contains(kind.path()))
+                kinds.add(kind.path());
+        return kinds;
+    }
 
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_LOTKINDS =
-            (ctx, builder) -> SharedSuggestionProvider.suggest(LOT_KINDS, builder);
+            (ctx, builder) -> SharedSuggestionProvider.suggest(lotKinds(), builder);
 
     /** The streets of the platmap the player is standing in: almost always planned already, so offering
      *  them costs next to nothing per keystroke. Streets further out are still found by typing the name. */
@@ -581,7 +590,7 @@ public final class CityWorldCommands {
     private static int listLotKinds(CommandContext<CommandSourceStack> ctx) {
         ctx.getSource().sendSuccess(() -> Component.literal(
                 "Findable lot kinds (any lot's type also works as a substring): "
-                        + String.join(", ", LOT_KINDS)), false);
+                        + String.join(", ", lotKinds())), false);
         return 1;
     }
 
@@ -761,13 +770,18 @@ public final class CityWorldCommands {
                 PlatLot lot = pm.getLot(x, z);
                 if (lot == null)
                     continue;
-                if (!lot.getClass().getSimpleName().toLowerCase(Locale.ROOT).contains(kind))
+                // a building kind from data answers to its id ("fire_station", "firestation"), not its class
+                String data = lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot d
+                        ? d.entry().path().toLowerCase(Locale.ROOT) : null;
+                if (data != null ? !(data.contains(kind) || data.replace("_", "").contains(kind))
+                        : !lot.getClass().getSimpleName().toLowerCase(Locale.ROOT).contains(kind))
                     continue;
                 int wx = lot.getChunkX() * 16 + 8;
                 int wz = lot.getChunkZ() * 16 + 8;
                 double dist = Math.hypot(wx - playerX, wz - playerZ);
                 if (best == null || dist < best.dist())
-                    best = new Found(prettyLotName(lot.getClass().getSimpleName()), lot.style.name(), wx, wz,
+                    best = new Found(data != null ? lot.getInteriorDescription()
+                            : prettyLotName(lot.getClass().getSimpleName()), lot.style.name(), wx, wz,
                             dist, compass(wx - playerX, wz - playerZ));
             }
         return best;

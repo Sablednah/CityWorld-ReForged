@@ -86,6 +86,8 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(PoleSigns.POLE_SIGNS, PoleSigns.SignSet.CODEC);
         // palettes by biome: one file per theme, naming its biomes (BiomeThemes)
         event.dataPackRegistry(BiomeThemes.THEMES, BiomeThemes.Theme.CODEC);
+        // kinds of building (BuildingCatalog): the fire and police stations CityWorld ships, and a pack's own
+        event.dataPackRegistry(BuildingCatalog.BUILDINGS, BuildingCatalog.Kind.CODEC);
         // block swaps for one look (LookSwaps)
         event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
     }

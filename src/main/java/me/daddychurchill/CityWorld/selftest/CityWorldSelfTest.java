@@ -255,6 +255,7 @@ public final class CityWorldSelfTest {
             checkWeightedSubstitutes();
             checkPalettesShipEmpty();
             checkDistrictMix();
+            checkBuildingKinds();
             checkBiomeThemes(server);
             checkOceans(server);
             checkHighways();
@@ -1254,6 +1255,91 @@ public final class CityWorldSelfTest {
                     + "platmap 0,0 is " + named);
         } finally {
             gen.getSettings().look = before;
+        }
+    }
+
+    /**
+     * Building kinds from data (7.4, {@code worldgen/BuildingCatalog}): the two CityWorld ships are bound and their
+     * files name nothing unknown; a world made with 7.4 plans both, each facing the road it was sited on; a world
+     * made before plans none; and an infill kind given the whole of a district's picks takes them.
+     */
+    private void checkBuildingKinds() {
+        for (String id : new String[] { "cityworld:fire_station", "cityworld:police_station" }) {
+            var entry = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(id);
+            if (entry == null) {
+                fail("building kind " + id + " is not bound (data/cityworld/cityworld/building)");
+                return;
+            }
+            for (String problem : me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot.problems(id, entry.kind()))
+                fail("building kind " + problem);
+        }
+        CityWorldGenerator before = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        CityWorldGenerator now = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        now.buildingKinds = true;
+        java.util.TreeMap<String, Integer> planned = new java.util.TreeMap<>();
+        int offRoad = 0, inOld = 0;
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                PlatMap old = before.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                PlatMap map = now.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                for (int x = 0; x < PlatMap.Width; x++)
+                    for (int z = 0; z < PlatMap.Width; z++) {
+                        if (old.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot)
+                            inOld++;
+                        if (map.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot lot) {
+                            planned.merge(lot.entry().id(), 1, Integer::sum);
+                            var front = lot.front();
+                            if (front == null || !map.isExistingRoad(x + front.getModX(), z + front.getModZ()))
+                                offRoad++;
+                        }
+                    }
+            }
+        report.put("buildingKinds", planned + " chunks over 256 platmaps");
+        if (planned.getOrDefault("cityworld:fire_station", 0) == 0 || planned.getOrDefault("cityworld:police_station", 0) == 0)
+            fail("a world made with 7.4 planned " + planned + " over 256 platmaps: a fire station and a police station were expected");
+        if (offRoad > 0)
+            fail(offRoad + " station chunks do not face a road");
+        if (inOld > 0)
+            fail("a world made before 7.4 planned " + inOld + " chunks of building kinds: its districts must stay as they were");
+
+        // an infill kind with the whole of midrise's picks
+        var kind = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.Kind.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"title\": \"Test tower\", \"districts\": [\"midrise\"], "
+                        + "\"placement\": {\"kind\": \"infill\", \"odds\": 1.0, \"floods\": true, \"beside_road\": false}, "
+                        + "\"floors\": {\"above\": [3, 5]}, \"interior\": {\"floors\": [\"cityworld:flats\"]}}"))
+                .result().orElse(null);
+        if (kind == null) {
+            fail("a minimal building kind did not parse");
+            return;
+        }
+        Runnable restore = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.bindForTest(Map.of("selftest:tower", kind));
+        try {
+            CityWorldGenerator test = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+            test.buildingKinds = true;
+            int towers = 0, others = 0, elsewhere = 0;
+            for (int px = -8; px < 8; px++)
+                for (int pz = -8; pz < 8; pz++) {
+                    PlatMap map = test.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                    boolean midrise = map.context.getClass().getSimpleName().equals("MidriseContext");
+                    for (int x = 0; x < PlatMap.Width; x++)
+                        for (int z = 0; z < PlatMap.Width; z++) {
+                            var lot = map.getLot(x, z);
+                            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot) {
+                                if (midrise)
+                                    towers++;
+                                else
+                                    elsewhere++;
+                            } else if (midrise && lot instanceof me.daddychurchill.CityWorld.Plats.Urban.OfficeBuildingLot)
+                                others++;
+                        }
+                }
+            report.put("buildingKinds.infill", towers + " chunks of the test tower in midrise, " + others + " offices left");
+            if (towers == 0 || others > 0)
+                fail("an infill kind with all of midrise's picks planned " + towers + " chunks and left " + others + " offices");
+            if (elsewhere > 0)
+                fail("an infill kind for midrise planned " + elsewhere + " chunks in other districts");
+        } finally {
+            restore.run();
         }
     }
 

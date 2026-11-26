@@ -1,0 +1,97 @@
+{
+  "title": "Police station",
+  "name": "{place} Police Station",
+  "districts": [
+    "municipal",
+    "highrise",
+    "midrise",
+    "lowrise",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "placement": {
+    "kind": "site",
+    "odds": 0.15,
+    "width": [
+      1,
+      2
+    ]
+  },
+  "floors": {
+    "above": [
+      2,
+      4
+    ],
+    "ground_height": 5
+  },
+  "walls": {
+    "across": [
+      "wg",
+      "wgg"
+    ],
+    "up": [
+      "band",
+      "sill"
+    ]
+  },
+  "roof": {
+    "styles": [
+      "flat",
+      "edged"
+    ],
+    "features": [
+      "antennas",
+      "conditioners",
+      "helipad"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:light_gray_concrete",
+      "minecraft:smooth_stone",
+      "minecraft:white_concrete",
+      "minecraft:stone_bricks"
+    ],
+    "trim": [
+      "minecraft:blue_concrete"
+    ],
+    "roof": [
+      "minecraft:smooth_stone",
+      "minecraft:gray_concrete"
+    ],
+    "floor": [
+      "minecraft:smooth_stone",
+      "minecraft:polished_andesite"
+    ],
+    "foundation": [
+      "minecraft:smooth_stone",
+      "minecraft:polished_andesite"
+    ],
+    "door": [
+      "minecraft:dark_oak_door",
+      "minecraft:spruce_door"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:police_front",
+      "options": {
+        "accent": "minecraft:blue_concrete"
+      }
+    },
+    "ground": [
+      "cityworld:civic_offices"
+    ],
+    "floors": [
+      "cityworld:civic_offices",
+      "cityworld:cubicles"
+    ],
+    "top": [
+      "cityworld:cells"
+    ]
+  },
+  "loot": "cityworld:chests/police_station"
+}

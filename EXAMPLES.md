@@ -172,6 +172,28 @@ Every key is on [Custom Schematics](Custom-Schematics#the-sidecar-odds-depth-and
 every schematic it indexed at startup (`SchematicLibrary: indexed …`); `/cityschem mybank` pastes it by hand;
 `/cityfind "First National"` finds a placed one.
 
+### Or describe it instead of building it (from 7.4)
+
+A building CityWorld should **draw** (a kind of tower, a station, a block of flats) is one JSON file, a
+[building kind](Building-Kinds). This makes one midrise building in five a glass apartment tower of twelve to
+twenty floors:
+
+```json
+// data/mypack/cityworld/building/glass_flats.json
+{
+  "title": "Glass apartments",
+  "districts": ["midrise"],
+  "placement": { "kind": "infill", "odds": 0.2, "floods": true },
+  "floors": { "above": [12, 20] },
+  "walls": { "flat": true, "across": ["glass"], "up": ["band"] },
+  "palette": { "wall": ["minecraft:white_concrete"], "window": ["minecraft:light_blue_stained_glass"] },
+  "interior": { "ground": ["cityworld:lounges"], "floors": ["cityworld:flats"] }
+}
+```
+
+Kinds are planned in worlds made with 7.4 or later. The fire station and police station CityWorld ships are kinds
+too: the same page shows how to change or remove them.
+
 ## 6. Change what is inside a building you did not make
 
 A **fit-out** swaps blocks and hangs item frames inside any schematic, yours or CityWorld's, without a new file.

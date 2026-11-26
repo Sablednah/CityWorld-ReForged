@@ -9,6 +9,21 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Fire stations and police stations.** New worlds get both, here and there in the built-up districts. A fire
+  station has engine bays open to the street with the kerb dropped in front, an engine in each (built of blocks,
+  or a real one where a vehicle mod's pack has a `fire_engine`), lockers and an alarm bell, a watch's quarters
+  upstairs and a hose tower on the roof. A police station has double doors between blue lamps, a waiting room
+  and counter, two cells behind bars, an evidence chest and a weapon rack, offices above and holding cells on the
+  top floor. Each carries its place's name on its front and its own loot (`chests/fire_station`,
+  `chests/police_station`). `/cityfind lot fire_station` and `police_station` find them. Worlds made before 7.4
+  are left as they were planned.
+- **Building kinds: a building from one data file** (`cityworld:building`, the new wiki page *Building Kinds*).
+  A datapack or mod describes a kind of building (which districts, how often, floors and their heights, walls,
+  window rhythm, roof, a palette for any part, what furnishes each floor, loot, a name) and CityWorld builds it
+  as it builds its own, sited beside a road or as a share of a district's ordinary buildings. The two stations
+  are kinds: a pack changes them, switches them off, or adds its own. Spawn files target a kind by id.
+- **`/cityfind lot` suggests more:** `hospital`, and every building kind.
+
 - **A wall dressed to its top** (`per`): a spawn file's odds and count for each so many blocks of a `facade`
   band, and a band may run past any roof. The chunk's walls are read once for every file (they were read again
   for each band).

@@ -81,6 +81,11 @@ public abstract class DataContext {
 	private final int absoluteMaximumFloorsBelow;
 	protected final int absoluteMaximumFloorsAbove;
 
+	/** The most storeys (of the usual four blocks) this world's height allows over the street. */
+	public int absoluteMaximumFloors() {
+		return absoluteMaximumFloorsAbove;
+	}
+
 	protected double oddsOfUnfinishedBuildings = Odds.oddsNeverGoingToHappen;
 
 	protected DataContext(CityWorldGenerator generator) {

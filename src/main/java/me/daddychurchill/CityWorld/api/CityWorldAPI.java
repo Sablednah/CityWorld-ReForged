@@ -273,6 +273,10 @@ public final class CityWorldAPI {
             var clip = me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get(name);
             out.add(new Findable("building:" + name.toLowerCase(Locale.ROOT), "building", clip == null ? name : clip.title));
         }
+        // kinds of building from data (7.4) are places too: a fire station, a police station, a pack's own
+        for (var kind : me.daddychurchill.CityWorld.worldgen.BuildingCatalog.all())
+            if (PLACES.stream().noneMatch(p -> p.key().equals(kind.path())))
+                out.add(new Findable("place:" + kind.path(), "place", kind.kind().title()));
         return out;
     }
 
@@ -299,6 +303,9 @@ public final class CityWorldAPI {
             for (Place p : PLACES)
                 if (p.key().equals(k))
                     wanted = (pm, lot) -> placeMatches(p, lot);
+            if (wanted == null && me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(k) != null)
+                wanted = (pm, lot) -> lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
+                        && (data.entry().id().equals(k) || data.entry().path().equals(k));
         } else if (key.startsWith("shop:")) {
             for (ShopTrade t : ShopTrade.values())
                 if (t.name().equalsIgnoreCase(key.substring(5)))
@@ -307,6 +314,10 @@ public final class CityWorldAPI {
             for (var family : DISTRICTS.keySet())
                 if (family.name().equalsIgnoreCase(key.substring(9)))
                     wanted = (pm, lot) -> pm.context.getSchematicFamily() == family;
+        } else if (key.startsWith("kind:")) {
+            String kind = key.substring(5);
+            wanted = (pm, lot) -> lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
+                    && (data.entry().id().equals(kind) || data.entry().path().equals(kind));
         } else if (key.startsWith("building:")) {
             String name = key.substring(9);
             wanted = (pm, lot) -> lot instanceof ClipboardLot clip && clip.getClip().name.equalsIgnoreCase(name);

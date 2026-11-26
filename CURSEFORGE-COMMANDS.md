@@ -64,7 +64,9 @@ name a landmark announcement shows works:
 
 For the generated set-pieces that aren't schematics (a zoo is a whole generated enclosure, not a pasted
 building). `<kind>` is one word, matched as part of the lot's type, so any lot works (`office`,
-`warehouse`, `hospital`); `/cityfind lots` lists the ones worth hunting for:
+`warehouse`, `hospital`); `/cityfind lots` lists the ones worth hunting for, and from 7.4 that list and the
+command's suggestions include `hospital` and every [building kind](Building-Kinds): `fire_station`,
+`police_station`, and any a pack adds:
 
 ```
 /cityfind lots
