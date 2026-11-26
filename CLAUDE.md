@@ -102,7 +102,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   and handrails' models, the gates. Tools in the scratchpad `tools/` (heights.py, plan.py, beamfit.py) are worth
   moving to `scripts/` if used again. Still on his list: food trucks and static kiosks in markets.
 - **Overnight 2026-11-25/26 (owner's third look + "plow on through the list"), all local: hooks-7.4 `e2aa9aa3`,
-  mod `34904cc`.** Self-test PASS on the branch at `4f397e33` (plans unchanged: MODERN `c4b95b7c`, APOCALYPSE
+  mod `6e36b3e`.** Self-test PASS on the branch at `4f397e33` (plans unchanged: MODERN `c4b95b7c`, APOCALYPSE
   `fd6df8c0`; the one commit after it only narrows `roof` spots); nothing ported to the five lines. Hooks added (PALETTES + CHANGELOG 7.4.0): a bridge's pavements from `street/sidewalk`, palette
   part `street/bridge_rail`, its centre line and kerbs from pieces found by the deck's name
   (`<deck>_half_broken_line`, `<deck>_kerb`; a deck with neither is untouched), pools `fittings/crane_hook`,
@@ -115,7 +115,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   built-in animations, GIFs/stills in `config/cityworld_cyberpunk/billboards/` or a resource pack, and video
   through WATERMeDIA 3.x when installed: one optional class, compile-only), **failing neon + a "Steady lights"
   client option** (a resource pack inside the jar laid on top while it is on), **kiosks** and **food trucks**
-  (templates stood by 5.23). **Seen in game this time:** `../CityWorld-Cyberpunk/devtools/shotmod` drives a dev
+  (templates stood by 5.23), **festoon lights** (`festoon_bracket`: the cable span with bulbs). **Seen in game this time:** `../CityWorld-Cyberpunk/devtools/shotmod` drives a dev
   client and saves screenshots (memory `verify-on-a-real-client.md`); every item above was looked at that way,
   video included. **Owner to decide:** WATERMeDIA's licence is source-available non-commercial, not
   GPL-compatible (PLAN.md 6c). The branch's `run/` is back on the cyberpunk world type with the mod in `run/mods`.
