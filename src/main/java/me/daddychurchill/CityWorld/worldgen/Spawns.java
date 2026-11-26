@@ -335,7 +335,7 @@ public final class Spawns {
     static List<int[]> spots(CityWorldGenerator generator, RealBlocks chunk, String at) {
         boolean outdoors = !"indoors".equalsIgnoreCase(at), indoors = !"outdoors".equalsIgnoreCase(at);
         int low = generator.streetLevel - 48; // below the world, cells read as void air: nothing to stand on
-        int high = Math.min(generator.height - 2, generator.streetLevel + 160);
+        int high = worldTop(chunk) - 1;
         List<int[]> out = new ArrayList<>();
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
@@ -439,7 +439,7 @@ public final class Spawns {
     private static int ceiling(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int z) {
         int dx = x < 0 ? -1 : x > 15 ? 1 : 0, dz = z < 0 ? -1 : z > 15 ? 1 : 0, i = (dx + 1) * 3 + dz + 1;
         if (scan.ceilings[i] == Integer.MIN_VALUE) {
-            int high = generator.height - 2;
+            int high = worldTop(chunk) - 1;
             try {
                 var access = chunk.getWorld().getChunk(chunk.sectionX + dx, chunk.sectionZ + dz);
                 int index = access.getHighestFilledSectionIndex();
@@ -476,7 +476,7 @@ public final class Spawns {
     private static List<int[]> walls(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Scan scan) {
         if (scan.walls != null)
             return scan.walls;
-        int street = generator.streetLevel, high = generator.height - 2;
+        int street = generator.streetLevel, high = worldTop(chunk) - 1;
         // the yaw that faces away from a wall at (dx, dz): 0 south, 90 west, 180 north, 270 east
         int[][] sides = { { -1, 0, 270 }, { 1, 0, 90 }, { 0, -1, 0 }, { 0, 1, 180 } };
         me.daddychurchill.CityWorld.compat.BlockFace[] toward = { me.daddychurchill.CityWorld.compat.BlockFace.EAST,
@@ -519,6 +519,14 @@ public final class Spawns {
                     }
             }
         return scan.walls = out;
+    }
+
+    /**
+     * The highest cell a spawn may fill: the world's own top, not the 256 the generator's old terrain ceiling
+     * stood at (a tower sixty floors high stands past it, and its top third went undressed: owner, 2026-11-26).
+     */
+    static int worldTop(RealBlocks chunk) {
+        return chunk.getWorld().getMaxY() - ShiftedRegion.shiftOf(chunk.getWorld()) - 1;
     }
 
     /**
@@ -708,7 +716,7 @@ public final class Spawns {
         List<int[]> out = new ArrayList<>();
         if (!(lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot cl))
             return out;
-        int low = generator.streetLevel - 48, high = Math.min(generator.height - 2, generator.streetLevel + 160);
+        int low = generator.streetLevel - 48, high = worldTop(chunk) - 1;
         for (int[] c : cl.drivewayStands(generator)) {
             int x = c[0], z = c[1], top = high;
             while (top > low && chunk.isEmpty(x, top, z))
@@ -751,7 +759,7 @@ public final class Spawns {
         {
             // "lift": the placement that many blocks above its spot, where every cell between is clear
             for (int up = 1; up <= b.spawn().lift(); up++)
-                if (y + up >= chunk.height - 1 || !chunk.isEmpty(x, y + up, z))
+                if (y + up >= worldTop(chunk) || !chunk.isEmpty(x, y + up, z))
                     return;
             y += b.spawn().lift();
             if (!chunk.isEmpty(x, y, z))
@@ -799,7 +807,7 @@ public final class Spawns {
                     anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
                 }
-                if (!chunk.isEmpty(cx, y, cz) || (tall && (y + 1 >= chunk.height || !chunk.isEmpty(cx, y + 1, cz)))) {
+                if (!chunk.isEmpty(cx, y, cz) || (tall && (y + 1 > worldTop(chunk) || !chunk.isEmpty(cx, y + 1, cz)))) {
                     anchored = k > 0;
                     break;
                 }
@@ -830,7 +838,7 @@ public final class Spawns {
             int step = tall ? 2 : 1, rows = 1;
             for (int r = 1; r < Math.max(1, b.spawn().stack()); r++) {
                 int ry = y + r * step;
-                boolean free = ry + step - 1 < chunk.height;
+                boolean free = ry + step - 1 <= worldTop(chunk);
                 // on a wall (facade) each row needs the wall behind it, as each cell of a row does: girders six
                 // high stood against a park's wall two high (owner's screenshot, 2026-11-25)
                 for (int[] c : cells)
@@ -943,7 +951,7 @@ public final class Spawns {
                     continue;
                 for (int dy = -Math.max(1, spread); dy <= Math.max(1, spread); dy++) {
                     int fx = x + side.getStepX() * d, fy = y + dy, fz = z + side.getStepZ() * d;
-                    if (fx < -16 || fx > 31 || fz < -16 || fz > 31 || fy < floor || fy >= chunk.height - 1)
+                    if (fx < -16 || fx > 31 || fz < -16 || fz > 31 || fy < floor || fy >= worldTop(chunk))
                         continue;
                     if (chunk.isEmpty(fx, fy, fz) && chunk.isWallBacking(fx - face.getStepX(), fy, fz - face.getStepZ(), wall)
                             && clear(chunk, x, y, z, fx, fy, fz))
@@ -970,7 +978,7 @@ public final class Spawns {
                 int fx = ox + face.getStepX() * (k - 1), fz = oz + face.getStepZ() * (k - 1);
                 for (int dy = -high; dy <= high; dy++) {
                     int fy = y + dy;
-                    if (fy >= floor && fy < chunk.height - 1 && chunk.isEmpty(fx, fy, fz)
+                    if (fy >= floor && fy < worldTop(chunk) && chunk.isEmpty(fx, fy, fz)
                             && chunk.isWallBacking(fx + face.getStepX(), fy, fz + face.getStepZ(), toward)
                             && clear(chunk, x, y, z, fx, fy, fz))
                         ends.add(new int[] { fx - x, dy, fz - z, face.getOpposite().get2DDataValue() });

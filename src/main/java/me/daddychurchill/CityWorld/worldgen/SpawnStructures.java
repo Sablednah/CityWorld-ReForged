@@ -213,7 +213,7 @@ final class SpawnStructures {
             // most buildings stand a block in from their chunk's edge, so a fire escape two deep hangs over the
             // pavement next door, as a real one does. Kept inside the chunk it fitted almost nowhere.
             if (at.getX() < -OVERHANG || at.getX() > 15 + OVERHANG || at.getZ() < -OVERHANG || at.getZ() > 15 + OVERHANG
-                    || at.getY() < 1 || at.getY() >= chunk.height - 1)
+                    || at.getY() < 1 || at.getY() >= Spawns.worldTop(chunk))
                 return false;
             if (!chunk.isEmpty(at.getX(), at.getY(), at.getZ()))
                 return false;
