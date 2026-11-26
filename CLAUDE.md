@@ -144,7 +144,29 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   neon signs with a `failing` state (about one in eight), a sleek highrise (four new clean blocks, no wall kit),
   shopping alleys full of rubbish. The hooks commit was probed, not self-tested (it only narrows facade spots).
   Test rigs in the dev client: `setblock ... strict` for a two-high block's first half (see the session's shots).
-- **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
+- **Same evening (owner: "can we go for level 2. I'd like to roll out fire and police stations with next
+  release, so as well as all the API stuff, regular city users get something too"): BUILDING KINDS, hooks-7.4
+  `8ebb10b9`, mod `854931c`.** Registry `cityworld:building` (`worldgen/BuildingCatalog`), lot
+  `Plats/Urban/DataBuildingLot extends FinishedBuildingLot`, format and field list in **`BUILDINGS.md`** (new wiki
+  page Building-Kinds, emit line added). A kind is placed as a `site` (claimed beside a road before backfill, own
+  dice per kind) or `infill` (a share of the district's picks: one roll from the platmap's dice only while an
+  infill kind is in the running). Shipped as data: `fire_station` (hall `cityworld:engine_bay`, block-built
+  engines unless a vehicle pack has a `fire_engine`, `roadOpening` drops the kerb, roof extra
+  `cityworld:hose_tower`) and `police_station` (hall `cityworld:police_front`), loot `chests/fire_station` and
+  `chests/police_station`. **Gated on `made_with` >= 74 (`MADE_WITH` is now 74; the thirteen presets and the
+  mod's are stamped 74)** through `CityWorldGenerator.buildingKinds`, which a plan-only generator leaves off: the
+  plan hashes did not move (MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`). `/cityfind lot` suggests `hospital` and
+  every kind; `CityWorldAPI.findables` lists kinds as `place:<name>` (a new group failed `checkFindables` and
+  would have been unknown to the Compass). Probes `survey:buildings[:platmaps]`, `find:building:<id>`; self-test
+  `checkBuildingKinds`. Measured (seed 8675309, Modern, 31x31 platmaps): 32 fire and 43 police chunks at odds
+  0.15. Seen in the dev client: both stations inside and out, the mod's corporate spire and executive
+  apartments (floors of 5 over a ground floor of 8). An Apocalypse station probed clean. **Not built:** kinds in
+  neighbourhoods and farms (not `UrbanContext`), a police yard with cars, a Customize toggle, the five lines.
+  `BUILDING-DATAPACKS-PLAN.md` carries a status box on what differs from the plan. Memory
+  `cityworld-building-kinds.md`. Self-test PASS on `8ebb10b9`; both jars in his instance
+  (`DEPLOYED-hooks74-8ebb10b9`). The owner needs a NEW world to see stations.
+- **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
+  building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
   session), then PLAN.md's hook list (trim palette part, schematics from a mod jar, condition by district,
