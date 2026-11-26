@@ -170,7 +170,8 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   pieces on one tower's west face -> 0), and a kind with `walls.flat` draws no outset ledges (they were what the
   kit hung on). `ucm_fire_engine` (Ultimate Car Mod's transporter in red, kind `fire_engine`; Immersive
   Vehicles' official fire truck already had the kind: neither seen in a bay, no vehicle mod in the dev bed). Mod:
-  rare highrise decor back on his word (3 units, 1 grille, 4 dishes in one district).
+  rare highrise decor back on his word (3 units, 1 grille, 4 dishes in one district). Self-test PASS on
+  `89409002`, plans unchanged.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
