@@ -100,7 +100,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
-  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall. Spawn files
+  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall. Nor does the inside of a chimney or
+  light well. Spawn files
   dress walls and roofs to the world's own top (they stopped at y 254, and a roof spot at 160 above the street).
 
 ## 7.3.1 (2026-11-24)

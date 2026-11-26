@@ -525,7 +525,10 @@ public final class Spawns {
                                 && !standsAlone(chunk, nx, y + 1, nz, x, z))
                                 || (y - 1 > street + 1 && backing(chunk, nx, y - 1, nz, toward[k], windows)
                                         && !standsAlone(chunk, nx, y - 1, nz, x, z))) {
-                            out.add(new int[] { x, y, z, sides[k][2] });
+                            // ...and the cell is outside it: the inside of a chimney, a flue or a light well is
+                            // walled in on all four sides (fans and vents hung inside a smokestack, owner 2026-11-26)
+                            if (!walledIn(chunk, x, y, z))
+                                out.add(new int[] { x, y, z, sides[k][2] });
                             break;
                         }
                     }
@@ -541,6 +544,18 @@ public final class Spawns {
      */
     static int worldTop(RealBlocks chunk) {
         return chunk.getWorld().getMaxY() - ShiftedRegion.shiftOf(chunk.getWorld()) - 1;
+    }
+
+    /** Whether an open cell has something within four cells of it on all four sides: the inside of a shaft. */
+    private static boolean walledIn(RealBlocks chunk, int x, int y, int z) {
+        for (int[] d : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+            boolean met = false;
+            for (int k = 1; k <= 4 && !met; k++)
+                met = !chunk.isEmpty(x + d[0] * k, y, z + d[1] * k);
+            if (!met)
+                return false;
+        }
+        return true;
     }
 
     /**
