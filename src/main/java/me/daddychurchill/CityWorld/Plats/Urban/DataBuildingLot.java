@@ -294,6 +294,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
         if (walls.flat().orElse(false)) {
             insetCeilingWE = insetWallWE;
             insetCeilingNS = insetWallNS;
+            outsetEffects = false; // and no ledge blocks at the floor lines: flat is flat
         }
         walls.rounded().ifPresent(r -> rounded = r);
         CornerWallStyle corner = pick(CornerWallStyle.class, walls.corners(), dice);

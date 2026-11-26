@@ -10,8 +10,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 ### Added
 
 - **Fire stations and police stations.** New worlds get both, here and there in the built-up districts. A fire
-  station has engine bays open to the street with the kerb dropped in front, an engine in each (built of blocks,
-  or a real one where a vehicle mod's pack has a `fire_engine`), lockers and an alarm bell, a watch's quarters
+  station has engine bays open to the street with the kerb dropped in front, an engine in each (Immersive
+  Vehicles' fire truck or Ultimate Car Mod's red transporter where either mod is installed, else one built of
+  blocks), lockers and an alarm bell, a watch's quarters
   upstairs and a hose tower on the roof. A police station has double doors between blue lamps, a waiting room
   and counter, two cells behind bars, an evidence chest and a weapon rack, offices above and holding cells on the
   top floor. Each carries its place's name on its front and its own loot (`chests/fire_station`,
@@ -115,7 +116,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
-  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall. Nor does the inside of a chimney or
+  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall. Nor does a wall in the next chunk when that chunk is another district's:
+  each district's files dress its own buildings. Nor does the inside of a chimney or
   light well. Spawn files
   dress walls and roofs to the world's own top (they stopped at y 254, and a roof spot at 160 above the street).
 

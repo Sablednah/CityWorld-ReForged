@@ -433,6 +433,7 @@ public final class Spawns {
         private final int[] ceilings = new int[9];
         private List<int[]> walls, wallsAndWindows;
         private Boolean bridge;
+        private final Boolean[] foreign = new Boolean[4];
 
         Scan() {
             java.util.Arrays.fill(tops, Integer.MIN_VALUE);
@@ -482,6 +483,22 @@ public final class Spawns {
         return walls(generator, lot, chunk, scan, false);
     }
 
+    /**
+     * Whether the chunk on one side belongs to another district. Its buildings are dressed by its own district's
+     * files, from its own chunks: a street on a district's edge hung the next district's wall with its own kit
+     * (ducts and cables on a clean tower's ledges, owner 2026-11-26).
+     */
+    private static boolean foreign(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int side, int dx, int dz) {
+        if (scan.foreign[side] == null) {
+            String here = me.daddychurchill.CityWorld.Support.Palettes
+                    .districtOf(generator.getPlatMap(chunk.sectionX, chunk.sectionZ));
+            String there = me.daddychurchill.CityWorld.Support.Palettes
+                    .districtOf(generator.getPlatMap(chunk.sectionX + dx, chunk.sectionZ + dz));
+            scan.foreign[side] = here != null && there != null && !here.equals(there);
+        }
+        return scan.foreign[side];
+    }
+
     /** A wall behind a cell: full and solid, or (for a file that says {@code windows}) a pane of its glass. */
     private static boolean backing(RealBlocks chunk, int x, int y, int z, me.daddychurchill.CityWorld.compat.BlockFace face,
             boolean windows) {
@@ -518,6 +535,10 @@ public final class Spawns {
                         if (beside[k] < y)
                             continue;
                         int nx = x + sides[k][0], nz = z + sides[k][1];
+                        // the next chunk's wall, in another district: that district's own files dress it
+                        if ((nx < 0 || nx > 15 || nz < 0 || nz > 15)
+                                && foreign(generator, chunk, scan, k, sides[k][0], sides[k][1]))
+                            continue;
                         // a wall, not a thing that happens to be a block: a street lamp's head took an
                         // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
                         // ...and neither of them a post: a crane's mast, a pole and a pylon stand alone, a wall has

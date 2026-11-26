@@ -720,7 +720,7 @@ slabs, road paint and signs, fuel. CityWorld uses all of it, without a vehicle p
   on Macaw's rod), and the text signs carry only the town's name, coming and going. The mod has no manhole or kerb
   lip, so there are none; the highway's own signs (MOTORWAY, TUNNEL, STEEP ASCENT) still want Macaw's Roads or an
   Immersive Vehicles sign pack.
-- **Cars.** Four vehicle files ship (`ucm_sport`, `ucm_suv`, `ucm_wood`, kind `car`; `ucm_transporter`, kind
+- **Cars.** Five vehicle files ship (`ucm_sport`, `ucm_suv`, `ucm_wood`, kind `car`; `ucm_fire_engine`, the transporter in red, kind `fire_engine`: a fire station's bays; `ucm_transporter`, kind
   `truck`) and park wherever Immersive Vehicles' cars do — car parks, kerbs, `cityworld:spawn` files — under the
   same `roads.vehicles` numbers. A car is its parts, so a file lists them by slot; `{paint}` in a part's id takes
   one of the file's `paints` (`car:{paint}_sport_body` with `red`, `blue`…; the wooden cars' paints are their
