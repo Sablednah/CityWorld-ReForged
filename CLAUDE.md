@@ -119,6 +119,17 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   client and saves screenshots (memory `verify-on-a-real-client.md`); every item above was looked at that way,
   video included. **Owner to decide:** WATERMeDIA's licence is source-available non-commercial, not
   GPL-compatible (PLAN.md 6c). The branch's `run/` is back on the cyberpunk world type with the mod in `run/mods`.
+- **2026-11-26 morning (owner playing and sending notes), all local: hooks-7.4 `3246e9a1`, mod `95be37c`, both
+  in his instance (`DEPLOYED-hooks74-3246e9a1`, with WATERMeDIA 3.0.2 + binaries and a sample clip: video works
+  there).** Hooks: a **`shopping` district** (`Context/ShoppingContext`, `SchematicFamily.SHOPPING` LAST in the
+  enum; dealt only by `cities.districtMix`), **`cities.oceans.seas`** (raises the sea bed: 1 = as ever; measured
+  15% -> 5% ordinary sea at 0.8; `ShapeProvider_Normal.naturalY(.., lift)`), spawn **`windows`** (glass counts as
+  wall for that file) and the spawn code's top is the world's (`Spawns.worldTop`; it stopped at y 254 / roofs at
+  street+160), probes `survey:seas` and `find:district:<name>`. Mod: a 4x2x2.5 food truck (16 cells, models reach
+  across), stall counters and kiosk bars that turn corners, tea/eats kiosks never alone, whole-object item icons
+  (`miniature`), glitching billboards, flickering festoons, a `light_truss` frame behind roof boards, the
+  shopping district as a square of screens. A self-test was started on `3246e9a1` after the deploy: read
+  `build/selftest/1.21.11.json` there (plans must still be MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
