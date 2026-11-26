@@ -34,6 +34,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * two thirds of those in its back row must have a block behind them (a piece with nothing in its back row hangs
  * from the pieces above it). Its air and structure voids are not placed, so a piece taller than {@code every} runs
  * up into the open cells of the one above it.</p>
+ *
+ * <p><b>Standing</b> (7.4): at a spot that is not a wall's ({@code market}, {@code sidewalk}, {@code roof},
+ * {@code outdoors}…) the template stands on the ground instead: one piece, its front (north, -z) turned to the
+ * spot's heading (a market stall's faces the street's middle, a pavement's the road), every filled cell open air
+ * and every cell of its bottom layer on a floor. {@code stack}, {@code every} and the bottom and top pieces are a
+ * wall's and are not read.</p>
  */
 final class SpawnStructures {
 
@@ -46,6 +52,16 @@ final class SpawnStructures {
     private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     static void stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds) {
+        stackUp(chunk, spawn, x, y, z, yaw, lift, odds, false);
+    }
+
+    /**
+     * {@code standing}: the piece stands on the ground at a spot that is not a wall's (a market street, a pavement, a
+     * roof): one piece, turned to the spot's heading, every filled cell open air and every cell of its bottom layer
+     * on something to stand on. A kiosk, a parked truck, a stall with a corner in it.
+     */
+    static void stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds,
+            boolean standing) {
         if (!(chunk.getWorld() instanceof WorldGenRegion region))
             return;
         Optional<StructureTemplate> middle = template(region, spawn.structure().get());
@@ -54,7 +70,7 @@ final class SpawnStructures {
         StructureTemplate mid = middle.get();
         StructureTemplate bottom = spawn.structureBottom().flatMap(t -> template(region, t)).orElse(mid);
         StructureTemplate top = spawn.structureTop().flatMap(t -> template(region, t)).orElse(mid);
-        boolean ends = spawn.structureBottom().isPresent() || spawn.structureTop().isPresent();
+        boolean ends = !standing && (spawn.structureBottom().isPresent() || spawn.structureTop().isPresent());
         int every = spawn.every() > 0 ? spawn.every() : Math.max(1, mid.getSize().getY());
         Direction face = Direction.fromYRot(yaw);
         Rotation rotation = switch (face) {
@@ -66,13 +82,13 @@ final class SpawnStructures {
         // how many pieces stand, each fitting where it goes (the bottom one first, the middle one above it; the top
         // one is checked where it lands). The spot may be anywhere along the wall the piece covers: it
         // slides along the wall (from a random start) to the first place where the most pieces stand
-        int cap = Math.max(1, spawn.stack());
+        int cap = standing ? 1 : Math.max(1, spawn.stack());
         Direction along = rotation.rotate(Direction.EAST);
         int width = mid.getSize().getX(), start = odds.getRandomInt(Math.max(1, width)), best = 0, bestShift = 0;
         for (int i = 0; i < width; i++) {
             int shift = (start + i) % width, sx = x - along.getStepX() * shift, sz = z - along.getStepZ() * shift;
             int n = 0;
-            while (n < cap && fits(chunk, n == 0 && ends ? bottom : mid, rotation, face, sx, y + n * every, sz))
+            while (n < cap && fits(chunk, n == 0 && ends ? bottom : mid, rotation, face, sx, y + n * every, sz, standing))
                 n++;
             if (n > best) {
                 best = n;
@@ -91,7 +107,7 @@ final class SpawnStructures {
         if (ends) {
             pieces.set(0, bottom);
             // the top piece where the last middle one fitted; if it does not, one level lower
-            while (pieces.size() >= 2 && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z))
+            while (pieces.size() >= 2 && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z, false))
                 pieces.remove(pieces.size() - 1);
             if (pieces.size() < 2)
                 return;
@@ -103,6 +119,21 @@ final class SpawnStructures {
             BlockPos anchor = anchor(t);
             BlockPos spot = new BlockPos(chunk.getBlockX(x), y + k * every + lift, chunk.getBlockZ(z));
             StructurePlaceSettings settings = settings(rotation, anchor);
+            if (standing && lift == 0) {
+                // stood on a slab pavement it would float half a block: the slabs under it are made whole
+                BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
+                for (Cell cell : cells(t)) {
+                    if (cell.pos().getY() != 0)
+                        continue;
+                    BlockPos at = StructureTemplate.calculateRelativePosition(settings, cell.pos()).offset(origin);
+                    if (Spawns.bottomSlab(chunk, at.getX(), at.getY() - 1, at.getZ())) {
+                        var under = chunk.getActualBlock(at.getX(), at.getY() - 1, at.getZ());
+                        under.setBlockData(under.getBlockData().setValue(
+                                net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE,
+                                net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), false);
+                    }
+                }
+            }
             t.placeInWorld((ServerLevelAccessor) region, spot.subtract(anchor), spot.subtract(anchor), settings, random,
                     Block.UPDATE_CLIENTS);
         }
@@ -171,7 +202,7 @@ final class SpawnStructures {
      * one that hangs off the wall (a block with a facing, not stairs: a ladder) does.
      */
     private static boolean fits(RealBlocks chunk, StructureTemplate t, Rotation rotation, Direction face, int x, int y,
-            int z) {
+            int z, boolean standing) {
         BlockPos anchor = anchor(t);
         StructurePlaceSettings settings = settings(rotation, anchor);
         BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
@@ -186,7 +217,12 @@ final class SpawnStructures {
                 return false;
             if (!chunk.isEmpty(at.getX(), at.getY(), at.getZ()))
                 return false;
-            if (cell.pos().getZ() == back) {
+            if (standing) {
+                // a standing piece needs its floor, not a wall: something to stand on under its bottom layer
+                if (cell.pos().getY() == 0 && !chunk.isSturdyTop(at.getX(), at.getY() - 1, at.getZ())
+                        && !Spawns.bottomSlab(chunk, at.getX(), at.getY() - 1, at.getZ()))
+                    return false;
+            } else if (cell.pos().getZ() == back) {
                 backRow++;
                 boolean backed = !chunk.isEmpty(at.getX() - face.getStepX(), at.getY(), at.getZ() - face.getStepZ());
                 if (backed)
@@ -197,7 +233,7 @@ final class SpawnStructures {
         }
         // the rest of the back row bolts across what is there: a window, a broken one, a narrower wall
         // (a piece with nothing in its back row hangs from the pieces above it: a drop ladder under a landing)
-        return backRow == 0 || backedRow * 3 >= backRow * 2;
+        return standing || backRow == 0 || backedRow * 3 >= backRow * 2;
 
     }
 }

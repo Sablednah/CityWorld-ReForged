@@ -49,10 +49,21 @@ public class RoadLot extends ConnectedLot {
 	 * they climb in half steps. A pick that is not a slab is left out: whole blocks would make the ramp a stair.
 	 */
 	private Material bridgeDeck = bridgeDeckMaterial;
-	private final static Material bridgeSidewalk1Material = Material.STONE_SLAB;
-	private final static Material bridgeSidewalk2Material = Material.STONE_SLAB;
+	/**
+	 * A bridge's pavements (7.4): the world's sidewalk (palette part street/sidewalk) when that is a slab, stone
+	 * slabs otherwise; laid double, and one more on the half steps of a ramp.
+	 */
+	private Material bridgeSidewalk1Material = Material.STONE_SLAB;
+	private Material bridgeSidewalk2Material = Material.STONE_SLAB;
 	protected final static Material bridgeEdgeMaterial = Material.SMOOTH_STONE;
-	private final static Material bridgeRailMaterial = Material.SPRUCE_FENCE;
+	/** A bridge's rail (7.4, palette part street/bridge_rail): spruce fence unless filled. */
+	private Material bridgeRailMaterial = Material.SPRUCE_FENCE;
+	/**
+	 * The deck's own marked pieces (7.4), found from the deck slab's id by name as the road kit finds a road's:
+	 * {@code <deck>_half_broken_line} (or {@code _half_line}), a slab with half a centre line on the side its
+	 * facing names, and {@code <deck>_kerb}, a slab with a kerb's lip on the side its facing names. Null: none.
+	 */
+	private Material bridgeLine, bridgeKerb;
 
 	private final Material pavementMat;
 	private final Material linesMat;
@@ -92,6 +103,19 @@ public class RoadLot extends ConnectedLot {
 				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_BRIDGE, bridgeDeckMaterial);
 		if (deck.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE))
 			bridgeDeck = deck;
+		if (pavementSidewalk.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE)) {
+			bridgeSidewalk1Material = pavementSidewalk;
+			bridgeSidewalk2Material = pavementSidewalk;
+		}
+		bridgeRailMaterial = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_BRIDGE_RAIL, bridgeRailMaterial);
+		if (bridgeDeck.getBlock() != null) {
+			String deckId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bridgeDeck.getBlock()).toString();
+			bridgeLine = pieceOrNull(deckId + "_half_broken_line");
+			if (bridgeLine == null)
+				bridgeLine = pieceOrNull(deckId + "_half_line");
+			bridgeKerb = pieceOrNull(deckId + "_kerb");
+		}
 		// paved sidewalk is 2, read in PlatLot
 		dirtroadMat = platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(3,
 				Material.GRASS_PATH);
@@ -192,6 +216,60 @@ public class RoadLot extends ConnectedLot {
 	protected void generateActualChunk(CityWorldGenerator generator, PlatMap platmap, InitialBlocks chunk,
 			BiomeGrid biomes, DataContext context, int platX, int platZ) {
 		// moved to other chunk generator
+	}
+
+	private static Material pieceOrNull(String id) {
+		Material m = Material.of(id);
+		return m == null || m == Material.AIR ? null : m;
+	}
+
+	/**
+	 * A bridge's centre line and kerbs (7.4), after its deck is laid: the street's own carried over the water
+	 * (owner, 2026-11-25). The deck is read back column by column, so every span and ramp is dressed alike. On a
+	 * half-slab stretch the two middle slabs become the deck's line piece and the slab beside each pavement its
+	 * kerb piece; on a ramp's whole-block step the line is the road kit's own block (or the deck piece laid
+	 * double, when it is a slab) and the kerb the kit's lip in the cell above. A piece nobody supplies is not drawn.
+	 */
+	private void dressBridge(RealBlocks chunk, boolean alongX, int lowY, int highY) {
+		if (!inACity || (bridgeLine == null && bridgeKerb == null && kit == null))
+			return;
+		var slabType = net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE;
+		// across the deck: the kerb slabs at 3 and 12 (the pavements are 1-2 and 13-14), the line at 7 and 8;
+		// each with the way its mark faces (a kerb toward its pavement, a half line toward the middle)
+		int[] across = { 3, 7, 8, 12 };
+		BlockFace[] faces = alongX ? new BlockFace[] { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.NORTH, BlockFace.SOUTH }
+				: new BlockFace[] { BlockFace.WEST, BlockFace.EAST, BlockFace.WEST, BlockFace.EAST };
+		for (int along = 0; along < chunk.width; along++)
+			for (int k = 0; k < across.length; k++) {
+				int x = alongX ? along : across[k], z = alongX ? across[k] : along;
+				boolean line = k == 1 || k == 2;
+				for (int y = highY; y >= lowY; y--) {
+					net.minecraft.world.level.block.state.BlockState state = chunk.getActualBlock(x, y, z).getBlockData();
+					if (state.isAir())
+						continue;
+					if (state.getBlock() != bridgeDeck.getBlock() || !state.hasProperty(slabType))
+						break; // a cap, a pavement, a lamp: not deck
+					boolean whole = state.getValue(slabType) == SlabType.DOUBLE;
+					if (line) {
+						if (!whole && bridgeLine != null)
+							chunk.setBlockState(x, y, z, bridgeLine.withFacing(faces[k]));
+						else if (whole && bridgeLine != null && bridgeLine.getBlockState().hasProperty(slabType))
+							chunk.setBlockState(x, y, z, bridgeLine.withFacing(faces[k]).setValue(slabType, SlabType.DOUBLE));
+						else if (whole && kit != null && kit.halfLine != null)
+							chunk.setBlockState(x, y, z, kit.halfLine.withFacing(faces[k]));
+					} else {
+						// only against a pavement: the bridges outside a city have none
+						int sx = x + faces[k].getModX(), sz = z + faces[k].getModZ();
+						if (!whole && bridgeKerb != null && !chunk.isEmpty(sx, y, sz))
+							chunk.setBlockState(x, y, z, bridgeKerb.withFacing(faces[k]));
+						else if (whole && kit != null && kit.kerb != null && chunk.isEmpty(x, y + 1, z)
+								&& !chunk.isEmpty(sx, y + 1, sz))
+							chunk.setBlockState(x, y + 1, z,
+									Material.withProperty(kit.kerb.withFacing(faces[k]), "shape", "straight"));
+					}
+					break;
+				}
+			}
 	}
 
 	/**
@@ -859,6 +937,12 @@ public class RoadLot extends ConnectedLot {
 					}
 				}
 			}
+
+			// the street's centre line and kerbs, carried over the bridge (7.4)
+			if (roads.toWest() && roads.toEast())
+				dressBridge(chunk, true, pavementLevel, pavementLevel + 6);
+			else if (roads.toNorth() && roads.toSouth())
+				dressBridge(chunk, false, pavementLevel, pavementLevel + 6);
 
 			// not a happy place?
 			if (roadsDecay(generator))

@@ -503,14 +503,35 @@ public final class Spawns {
                         int nx = x + sides[k][0], nz = z + sides[k][1];
                         // a wall, not a thing that happens to be a block: a street lamp's head took an
                         // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
-                        if (chunk.isWallBacking(nx, y, nz, toward[k]) && ((beside[k] > y && chunk.isWallBacking(nx, y + 1, nz, toward[k]))
-                                || (y - 1 > street + 1 && chunk.isWallBacking(nx, y - 1, nz, toward[k])))) {
+                        // ...and neither of them a post: a crane's mast, a pole and a pylon stand alone, a wall has
+                        // something beside it (vent boxes hung off a quay's derrick, owner 2026-11-25)
+                        if (!chunk.isWallBacking(nx, y, nz, toward[k]) || standsAlone(chunk, nx, y, nz, x, z))
+                            continue;
+                        if ((beside[k] > y && chunk.isWallBacking(nx, y + 1, nz, toward[k])
+                                && !standsAlone(chunk, nx, y + 1, nz, x, z))
+                                || (y - 1 > street + 1 && chunk.isWallBacking(nx, y - 1, nz, toward[k])
+                                        && !standsAlone(chunk, nx, y - 1, nz, x, z))) {
                             out.add(new int[] { x, y, z, sides[k][2] });
                             break;
                         }
                     }
             }
         return scan.walls = out;
+    }
+
+    /**
+     * Whether a block is a post's: nothing beside it on its own level, any of the eight ways (the column that holds
+     * the cell being dressed, at {@code fromX, fromZ}, aside: that is open air by the time this is asked).
+     */
+    private static boolean standsAlone(RealBlocks chunk, int x, int y, int z, int fromX, int fromZ) {
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx == 0 && dz == 0) || (x + dx == fromX && z + dz == fromZ))
+                    continue;
+                if (!chunk.isEmpty(x + dx, y, z + dz))
+                    return false;
+            }
+        return true;
     }
 
     /** A facade band in blocks above the street, {from, to}: 3 to 6, or as {@code facade:a-b} (or {@code facade:a}) says. */
@@ -543,12 +564,20 @@ public final class Spawns {
         if (lot.style == PlatLot.LotStyle.ROUNDABOUT && !kind.equals("outdoors") && !kind.equals("indoors")
                 && !kind.equals("anywhere"))
             return new ArrayList<>();
-        if (kind.equals("roof")) {
+        if (kind.equals("roof") || kind.startsWith("roof:")) {
+            // roof:n (7.4) is a roof at least n blocks over the street (8 without it): a tall building's alone
+            int least = 8;
+            if (kind.startsWith("roof:"))
+                try {
+                    least = Math.max(1, Integer.parseInt(kind.substring(5).trim()));
+                } catch (RuntimeException e) {
+                    least = 8;
+                }
             List<int[]> out = new ArrayList<>();
             if (lot.style == PlatLot.LotStyle.ROAD)
                 return out; // a road's "roof" is a lamp's head or a sign's top
             for (int[] p : spots(generator, chunk, "outdoors"))
-                if (p[1] >= street + 8)
+                if (p[1] >= street + least)
                     out.add(p);
             return out;
         }
@@ -620,8 +649,11 @@ public final class Spawns {
             // (a bridge has no pavement: its ramp passes this level, and a bin stood on it, owner 2026-11-25)
             if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan))
                 for (int[] p : spots(generator, chunk, "outdoors"))
-                    if (p[1] == street + 2) // the pavement stands one above the road
-                        out.add(p);
+                    if (p[1] == street + 2) { // the pavement stands one above the road
+                        // facing the road (7.4): a bin's front, a kiosk's hatch and a row of anything along the kerb
+                        int yaw = kerbYaw(chunk, p[0], p[2], street);
+                        out.add(yaw < 0 ? p : new int[] { p[0], p[1], p[2], yaw });
+                    }
             return out;
         }
         boolean alley = kind.equals("alley");
@@ -644,6 +676,22 @@ public final class Spawns {
             if (p[1] >= street + band[0] && p[1] <= street + band[1])
                 out.add(p);
         return out;
+    }
+
+    /**
+     * The heading from a pavement cell to its road (0 south, 90 west, 180 north, 270 east), or -1 where the cell is
+     * on neither side strip (the middle of a paved street). A cell in a corner square looks for the roadway, a
+     * level lower, each way.
+     */
+    private static int kerbYaw(RealBlocks chunk, int x, int z, int street) {
+        boolean sideX = x < 3 || x > 12, sideZ = z < 3 || z > 12;
+        int toX = x < 8 ? 270 : 90, toZ = z < 8 ? 0 : 180;
+        if (sideX && sideZ) {
+            // (one cell past the kerb's own: a road kit's lip stands in the first road cell)
+            boolean roadX = chunk.isEmpty(x < 8 ? 4 : 11, street + 1, z), roadZ = chunk.isEmpty(x, street + 1, z < 8 ? 4 : 11);
+            return roadX == roadZ ? (((x + z) & 1) == 0 ? toX : toZ) : roadX ? toX : toZ;
+        }
+        return sideX ? toX : sideZ ? toZ : -1;
     }
 
     /**
@@ -681,7 +729,12 @@ public final class Spawns {
             return;
         int lift = ShiftedRegion.shiftOf(chunk.getWorld()); // a city drawn below its level (vanilla land) stands lifted
         if (b.spawn().structure().isPresent()) {
-            if (yaw >= 0)
+            // against a wall it is stacked up it; anywhere else it stands on the ground, turned to the spot's heading
+            String where = b.spawn().at().toLowerCase(Locale.ROOT);
+            boolean wall = where.startsWith("facade") || where.equals("alley") || where.startsWith("gap");
+            if (!wall)
+                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, heading, lift, odds, true);
+            else if (yaw >= 0)
                 SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, yaw, lift, odds);
             return;
         }

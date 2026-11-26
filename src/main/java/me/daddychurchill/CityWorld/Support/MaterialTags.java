@@ -204,6 +204,18 @@ public final class MaterialTags {
     public static final TagKey<Block> LIGHT_TIKI = key("cityworld:light/tiki");
     /** One-block garden lights on the gate posts of a park entrance. Ships empty. */
     public static final TagKey<Block> LIGHT_GARDEN = key("cityworld:light/garden");
+    /**
+     * A warning light (7.4): the lamp on a construction crane's head (a torch without one) and at the tip of a
+     * roof's tallest mast (an end rod without one). Ships empty.
+     */
+    public static final TagKey<Block> LIGHT_WARNING = key("cityworld:light/warning");
+    /**
+     * What hangs from a crane (7.4): one pick for each crane. A quay's derrick hangs a lantern without one; a
+     * construction crane hangs nothing. Ships empty.
+     */
+    public static final TagKey<Block> FITTINGS_CRANE_HOOK = key("cityworld:fittings/crane_hook");
+    /** The line a crane's hook hangs by (7.4): an iron chain unless filled (a derrick's fence with no hook pool). */
+    public static final TagKey<Block> FITTINGS_CRANE_LINE = key("cityworld:fittings/crane_line");
 
     /** A block tag key from a namespaced id, e.g. {@code "minecraft:planks"} or {@code "c:stones"}. */
     public static TagKey<Block> key(String id) {

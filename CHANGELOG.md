@@ -74,12 +74,22 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **A spawn file's block can leave a property open:** `"block": "mymod:neon_sign[design=*]"` places any of the
   sign's designs, picked afresh each time.
 
+- **Bridges carry the street over.** A bridge's pavements are the world's sidewalk slabs, its rails a palette part
+  of their own (`street/bridge_rail`), and its centre line and kerbs come from two pieces found from the deck
+  slab's id by name (`<deck>_half_broken_line`, `<deck>_kerb`), as a road kit's are from its surface.
+- **Cranes for a look.** Pools `fittings/crane_hook` (what hangs from a quay's derrick and a construction crane:
+  one pick a crane), `fittings/crane_line` (the line it hangs by) and `light/warning` (the lamp on a construction
+  crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
+- **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
+  `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
+  `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road.
+
 ### Fixed (in 7.4's own additions, before release)
 
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
-  `sidewalk`, `market` or `facade` spawn.
+  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall.
 
 ## 7.3.1 (2026-11-24)
 

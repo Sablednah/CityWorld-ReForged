@@ -455,8 +455,14 @@ public class QuaysideLot extends IsolatedLot {
 					}
 					int hx = x + dx * 2, hz = z + dz * 2;
 					if (hx >= 0 && hz >= 0 && hx <= 15 && hz <= 15) {
-						chunk.setBlock(hx, deck + 6, hz, Material.SPRUCE_FENCE);
-						chunk.setBlock(hx, deck + 5, hz, lantern);
+						// what hangs from it: a look's hook on its line (pools fittings/crane_hook and
+						// fittings/crane_line, 7.4), a lantern on a fence post without them
+						Material hook = me.daddychurchill.CityWorld.Support.MaterialTags.pick(
+								me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_CRANE_HOOK, odds, lantern);
+						chunk.setBlock(hx, deck + 6, hz, me.daddychurchill.CityWorld.Support.MaterialTags.pick(
+								me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_CRANE_LINE, odds,
+								hook == lantern ? Material.SPRUCE_FENCE : Material.IRON_CHAIN));
+						chunk.setBlock(hx, deck + 5, hz, hook);
 					}
 				}
 			}

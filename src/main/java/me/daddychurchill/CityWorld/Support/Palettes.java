@@ -82,7 +82,9 @@ public final class Palettes {
         /** A pedestrian market street's paving (7.4, {@code cities.marketStreets}): the sidewalk's own unless filled. */
         STREET_PEDESTRIAN("street/pedestrian"),
         /** A bridge's deck (7.4): a slab, single and double by turns up the ramps; birch slabs unless filled. */
-        STREET_BRIDGE("street/bridge");
+        STREET_BRIDGE("street/bridge"),
+        /** A bridge's rail (7.4): a fence or bars along each edge; spruce fence unless filled. */
+        STREET_BRIDGE_RAIL("street/bridge_rail");
 
         public final String path;
 

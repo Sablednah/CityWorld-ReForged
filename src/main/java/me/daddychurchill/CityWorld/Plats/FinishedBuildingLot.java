@@ -2708,7 +2708,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	private void drawNavLight(RealBlocks chunk, DataContext context) {
 		if (navLightY > 0)
 //			chunk.setTorch(navLightX, navLightY, navLightZ, context.torchMat, BadMagic.Torch.FLOOR);
-			chunk.setBlock(navLightX, navLightY, navLightZ, Material.END_ROD);
+			// a look's warning light at the tip of the tallest mast (pool light/warning, 7.4), an end rod without one
+			chunk.setBlock(navLightX, navLightY, navLightZ, me.daddychurchill.CityWorld.Support.MaterialTags
+					.pick(me.daddychurchill.CityWorld.Support.MaterialTags.LIGHT_WARNING, chunkOdds, Material.END_ROD));
 	}
 
 	private void drawConditioner(InitialBlocks chunk, int x, int y, int z) {
