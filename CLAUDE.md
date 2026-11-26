@@ -130,6 +130,13 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   (`miniature`), glitching billboards, flickering festoons, a `light_truss` frame behind roof boards, the
   shopping district as a square of screens. Self-test PASS on `3246e9a1` (plans unchanged: MODERN `c4b95b7c`,
   APOCALYPSE `fd6df8c0`); nothing ported to the five lines.
+- **Same day, from a CurseForge comment ("a mode that only uses players' own custom schematics"): hooks-7.4
+  `728462dd`, in his instance (`DEPLOYED-hooks74-728462dd`).** `world.schematics` = `all` | `own` (bundled left
+  out: `SchematicLibrary.family(family, ownOnly)`) | `only` (no generated buildings anywhere: `includeBuildings`
+  forced off at load; each city district filled from its family folder by `ClipboardList.fill` +
+  `PlatMap.placeClipScanning`); the Customize **Schematics** button is now Off / All / Mine only / Mine, nothing
+  else (not seen on screen). World's codec is now at the 16-field cap. Self-test PASS, plans unchanged. Draft
+  reply for the owner to post: session scratchpad `replies/curseforge-own-schematics.md` (it promises 7.4).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
