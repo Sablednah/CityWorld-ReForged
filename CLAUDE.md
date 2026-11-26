@@ -128,8 +128,8 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   street+160), probes `survey:seas` and `find:district:<name>`. Mod: a 4x2x2.5 food truck (16 cells, models reach
   across), stall counters and kiosk bars that turn corners, tea/eats kiosks never alone, whole-object item icons
   (`miniature`), glitching billboards, flickering festoons, a `light_truss` frame behind roof boards, the
-  shopping district as a square of screens. A self-test was started on `3246e9a1` after the deploy: read
-  `build/selftest/1.21.11.json` there (plans must still be MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`).
+  shopping district as a square of screens. Self-test PASS on `3246e9a1` (plans unchanged: MODERN `c4b95b7c`,
+  APOCALYPSE `fd6df8c0`); nothing ported to the five lines.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (read
   `BUILDING-DATAPACKS-PLAN.md` first).
 - Next: the owner's first look at the world type in a client (nothing of the mod has been seen in game by this
