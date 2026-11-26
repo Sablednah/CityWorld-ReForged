@@ -578,8 +578,12 @@ public final class Spawns {
             List<int[]> out = new ArrayList<>();
             if (lot.style == PlatLot.LotStyle.ROAD)
                 return out; // a road's "roof" is a lamp's head or a sign's top
+            // a roof, not the top of a beam, a crane's arm or a parapet: what it stands on runs both ways (a dish
+            // stood on a quay derrick's arm)
             for (int[] p : spots(generator, chunk, "outdoors"))
-                if (p[1] >= street + least)
+                if (p[1] >= street + least
+                        && (!chunk.isEmpty(p[0] - 1, p[1] - 1, p[2]) || !chunk.isEmpty(p[0] + 1, p[1] - 1, p[2]))
+                        && (!chunk.isEmpty(p[0], p[1] - 1, p[2] - 1) || !chunk.isEmpty(p[0], p[1] - 1, p[2] + 1)))
                     out.add(p);
             return out;
         }
