@@ -163,8 +163,14 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   apartments (floors of 5 over a ground floor of 8). An Apocalypse station probed clean. **Not built:** kinds in
   neighbourhoods and farms (not `UrbanContext`), a police yard with cars, a Customize toggle, the five lines.
   `BUILDING-DATAPACKS-PLAN.md` carries a status box on what differs from the plan. Memory
-  `cityworld-building-kinds.md`. Self-test PASS on `8ebb10b9`; both jars in his instance
-  (`DEPLOYED-hooks74-8ebb10b9`). The owner needs a NEW world to see stations.
+  `cityworld-building-kinds.md`. Self-test PASS on `8ebb10b9`. The owner needs a NEW world to see stations.
+- **Then (same evening): hooks-7.4 `89409002`, mod `414efc4` (+ a PLAN.md commit), both in his instance
+  (`DEPLOYED-hooks74-89409002`).** The clean highrise tower wore ducts and cables on a district seam:
+  `Spawns.walls` now skips a wall in the next chunk when that chunk is another district's (`Scan.foreign`; 105
+  pieces on one tower's west face -> 0), and a kind with `walls.flat` draws no outset ledges (they were what the
+  kit hung on). `ucm_fire_engine` (Ultimate Car Mod's transporter in red, kind `fire_engine`; Immersive
+  Vehicles' official fire truck already had the kind: neither seen in a bay, no vehicle mod in the dev bed). Mod:
+  rare highrise decor back on his word (3 units, 1 grille, 4 dishes in one district).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
