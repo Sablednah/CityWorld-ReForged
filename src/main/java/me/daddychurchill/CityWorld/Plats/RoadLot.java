@@ -231,7 +231,9 @@ public class RoadLot extends ConnectedLot {
 	 * double, when it is a slab) and the kerb the kit's lip in the cell above. A piece nobody supplies is not drawn.
 	 */
 	private void dressBridge(RealBlocks chunk, boolean alongX, int lowY, int highY) {
-		if (!inACity || (bridgeLine == null && bridgeKerb == null && kit == null))
+		// (a deck with no pieces of its own is left as it was: a road kit's line and lip alone would mark only the
+		// ramps' whole steps)
+		if (!inACity || (bridgeLine == null && bridgeKerb == null))
 			return;
 		var slabType = net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE;
 		// across the deck: the kerb slabs at 3 and 12 (the pavements are 1-2 and 13-14), the line at 7 and 8;
@@ -255,14 +257,14 @@ public class RoadLot extends ConnectedLot {
 							chunk.setBlockState(x, y, z, bridgeLine.withFacing(faces[k]));
 						else if (whole && bridgeLine != null && bridgeLine.getBlockState().hasProperty(slabType))
 							chunk.setBlockState(x, y, z, bridgeLine.withFacing(faces[k]).setValue(slabType, SlabType.DOUBLE));
-						else if (whole && kit != null && kit.halfLine != null)
+						else if (whole && bridgeLine != null && kit != null && kit.halfLine != null)
 							chunk.setBlockState(x, y, z, kit.halfLine.withFacing(faces[k]));
 					} else {
 						// only against a pavement: the bridges outside a city have none
 						int sx = x + faces[k].getModX(), sz = z + faces[k].getModZ();
 						if (!whole && bridgeKerb != null && !chunk.isEmpty(sx, y, sz))
 							chunk.setBlockState(x, y, z, bridgeKerb.withFacing(faces[k]));
-						else if (whole && kit != null && kit.kerb != null && chunk.isEmpty(x, y + 1, z)
+						else if (whole && bridgeKerb != null && kit != null && kit.kerb != null && chunk.isEmpty(x, y + 1, z)
 								&& !chunk.isEmpty(sx, y + 1, sz))
 							chunk.setBlockState(x, y + 1, z,
 									Material.withProperty(kit.kerb.withFacing(faces[k]), "shape", "straight"));
