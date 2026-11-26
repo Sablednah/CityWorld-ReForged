@@ -616,9 +616,9 @@ public record CityWorldSettingsData(
         }
     }
 
-    public record Oceans(boolean enabled, int size, double rarity, int depth, double shelf, double rigs) {
+    public record Oceans(boolean enabled, int size, double rarity, int depth, double shelf, double rigs, double seas) {
 
-        public static final Oceans DEFAULT = new Oceans(true, 6000, 0.5, 30, 0.1, 0.0625);
+        public static final Oceans DEFAULT = new Oceans(true, 6000, 0.5, 30, 0.1, 0.0625, 1.0);
         public static final Oceans OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Oceans> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -629,11 +629,15 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.01, 0.5).optionalFieldOf("shelf", 0.1).forGetter(Oceans::shelf),
                 // the share of the sites in a deep ocean that get an oil rig (one site in about two platmaps): every
                 // one did, and an ocean is hundreds of platmaps
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("rigs", 0.0625).forGetter(Oceans::rigs)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("rigs", 0.0625).forGetter(Oceans::rigs),
+                // 7.4: how much of the ordinary seas and lakes of CityWorld's own land is kept (1: all of it, as
+                // ever). Under 1 the sea bed is raised, so the shallows fill in to buildable land and only the
+                // deeper water stays: narrower seas, more city, still somewhere for a bridge
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("seas", 1.0).forGetter(Oceans::seas)
         ).apply(i, Oceans::new));
 
         public Oceans withEnabled(boolean v) {
-            return new Oceans(v, size, rarity, depth, shelf, rigs);
+            return new Oceans(v, size, rarity, depth, shelf, rigs, seas);
         }
     }
 

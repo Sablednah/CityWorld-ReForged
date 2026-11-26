@@ -83,7 +83,13 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
   `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
   `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road. `whole` lays all of
-  a row and stack or none of it.
+  a row and stack or none of it. `windows` lets a wall file cover glass.
+
+- **A shopping district.** `shopping`: a mid-rise quarter where three buildings in four are stores. CityWorld
+  deals none itself; a world type's `cities.districtMix` turns a share of another district into one, and its
+  palettes, spawn files and schematics (family `shopping`) dress it.
+- **Less open sea.** `cities.oceans.seas` (1 by default: as ever) keeps less of the ordinary seas and lakes of
+  CityWorld's own land: the shallows fill in to buildable ground and the deeper water stays.
 
 ### Fixed (in 7.4's own additions, before release)
 

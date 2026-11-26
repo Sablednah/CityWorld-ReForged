@@ -234,7 +234,7 @@ shared substitute for the same block.
 
 **A district.** Any palette can also be given for one district, so the towers downtown and the houses at the edge
 are built differently: `palette/district/<district>/<part>` for every world, or
-`palette/look/<look>/district/<district>/<part>` inside a look. The districts are `highrise`, `midrise`, `lowrise`,
+`palette/look/<look>/district/<district>/<part>` inside a look. The districts are `highrise`, `midrise`, `lowrise`, `shopping` (dealt only by `cities.districtMix`),
 `municipal`, `industrial`, `construction`, `neighborhood`, `farm`, `park`, `outland` and `nature`.
 
 `data/cityworld/tags/block/palette/look/cyberpunk/district/highrise/building/window.json`:
@@ -822,7 +822,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | `requires_mod` | | The file is ignored unless this mod is installed. An entity whose namespace is not installed is ignored too. |
 | `lots` | any | Lot class names, exactly (a subclass does not match its parent): shops `StoreBuildingLot`, `CornerShopLot`, `MallLot`; offices and towers `OfficeBuildingLot`, `FinishedBuildingLot`; `HospitalLot`, `MuseumBuildingLot`, `PlazaLot`, `ParkingLot`, `SubwayStationLot`, `RoadLot`, `HouseLot`, `FarmLot`, `ParkLot`, ... — F3 shows the one you stand in. Or the lot kinds `structure` (any building), `road`, `roundabout`, `nature`. |
 | `schematics` | any | Schematic names (the file name without its extension: `Condo`, `chayats-bank`, your own). Only a schematic lot matches. |
-| `districts` | any | The district's building family: `highrise`, `midrise`, `lowrise`, `industrial`, `municipal`, `construction`, `neighborhood`, `farm`, `park`, `roundabout`, `nature`, `outland`, `astral`. |
+| `districts` | any | The district's building family: `highrise`, `midrise`, `lowrise`, `shopping` (7.4, only where `cities.districtMix` deals one), `industrial`, `municipal`, `construction`, `neighborhood`, `farm`, `park`, `roundabout`, `nature`, `outland`, `astral`. |
 | `styles` | any | World styles: `modern`, `apocalypse`, `classic`, `destroyed`, ... From 7.4 a world type's own `world.look` name counts as a style here: `"styles": ["cyberpunk"]` keeps a file to that world type. |
 | `places` | any | Place names ([naming](CURSEFORGE-CONFIGURATION.md): a vanilla-land city's name, or a CityWorld district's; F3 shows it. `"District 12"` needs `naming.placeFormat` `"District {n}"`). |
 | `environments` | any | `normal`, `nether`, `the_end`. |
@@ -841,6 +841,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | (standing on a slab) | | From 7.4: a block stood on a bottom slab (a slab pavement, a slab roof) makes that slab whole under it, so it does not float half a block; a bottom slab's top counts as a floor for every outdoor and indoor spot. |
 | `per` | `0` | From 7.4, with a `facade` band: the `odds` and the `count` are for each `per` blocks of the band's height, not for the chunk, so a tower's wall is dressed to its top as its first storeys are: `"at": "facade:4-250", "per": 24, "count": 1, "count_max": 2` is one or two for every 24 blocks of wall. Without it a count is spread over the whole band and thins as the band grows. |
 | `whole` | `false` | From 7.4: all of the `row` and every row of the `stack`, or nothing. Without it a row or a stack is laid as far as it fits (three pipes where six were asked for); with it a screen of panels four by two is never a strip of three. |
+| `windows` | `false` | From 7.4, for a `facade` file: a window counts as wall behind it. Without it a row or a stack stops at glass (a sign is not hung across a window); with it a screen covers a glass tower's windows. |
 | `structure` | — | From 7.4, in place of `block`/`entity`/`vehicle`: a structure template (`data/<ns>/structure/<path>.nbt`, as a jigsaw piece's) stacked up the spot's wall, a piece every `every` blocks for as long as it fits, up to `stack` pieces (so a fire escape climbs a building and stops at its roof). The template is drawn as if against a wall on its south side, its anchor the cell (0, 0, depth−1) — the bottom west corner of the back row — and it turns with the wall. The piece slides along the wall to where most of it stands. A piece fits where every cell it fills is open air (in this chunk, or up to four cells past its edge: most buildings stand a block in from their chunk's edge, so a piece two deep hangs over the pavement next door), two thirds of the filled cells of its back row have a block behind them (a window counts), and every block in the back row with a `facing` other than stairs (a ladder) has one. A piece with nothing in its back row hangs from the pieces above it. Its air and structure voids are not placed, so a piece taller than `every` runs up into the open cells of the next. **At a spot that is not a wall's** (`market`, `sidewalk`, `roof`, `outdoors`…) the template **stands on the ground** instead: one piece, its front (north) turned to the spot's heading (the street's middle in a market, the road from a pavement), every filled cell open air and every cell of its bottom layer on a floor; a slab under it is made whole. A kiosk, a parked truck, a stall with a corner in it. Blocks that join their neighbours join as the piece lands. |
 | `structure_bottom`, `structure_top` | — | From 7.4: the first and last pieces of a `structure` stack (a ladder down to the ground, a last landing). Name both and the stack needs at least two pieces; the top one stands where the last middle piece would, or one level lower. |
 | `every` | the template's height | From 7.4: how far apart the pieces of a `structure` stack are. |
@@ -885,7 +886,7 @@ ask for. The markers:
 | `cityworld:underground` | below the surface anywhere (the mines, caves, basements) |
 | `cityworld:sewer` | underground beneath a road (with `cityworld:underground`) |
 | `cityworld:subway` | underground in a chunk the subway runs through |
-| `cityworld:district/<family>` | always: `highrise`, `midrise`, `lowrise`, `industrial`, `municipal`, `neighborhood`, `park`, `farm`, `construction`, `roundabout`, `nature`, `outland`, `astral` |
+| `cityworld:district/<family>` | always: `highrise`, `midrise`, `lowrise`, `shopping` (7.4), `industrial`, `municipal`, `neighborhood`, `park`, `farm`, `construction`, `roundabout`, `nature`, `outland`, `astral` |
 | `cityworld:lot/<kind>` | always: the lot's class without `Lot`, lower case (`road`, `storebuilding`, `hospital`, `vault`, `pokecenter`, `gym`…) |
 | `cityworld:shop/<trade>` | a shop chunk: `butcher`, `bookshop`, `pokemart`… |
 

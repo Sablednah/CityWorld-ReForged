@@ -233,6 +233,23 @@ public final class ChunkProbe {
                     }
             return null;
         }
+        if (lotClass.startsWith("district:")) {
+            // find:district:shopping — the nearest platmap dealt that district; answers its centre chunk
+            String district = lotClass.substring(9);
+            for (int ring = 0; ring <= 40; ring++)
+                for (int px = -ring; px <= ring; px++)
+                    for (int pz = -ring; pz <= ring; pz++) {
+                        if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
+                            continue;
+                        PlatMap platmap = context.getPlatMap(px * width, pz * width);
+                        if (district.equals(me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap))) {
+                            CityWorldMod.LOGGER.warn("PROBE: district {} — platmap at chunk {}, {}", district, platmap.originX,
+                                    platmap.originZ);
+                            return new int[] { platmap.originX + width / 2, platmap.originZ + width / 2 };
+                        }
+                    }
+            return null;
+        }
         for (int ring = 0; ring <= 20; ring++)
             for (int px = -ring; px <= ring; px++)
                 for (int pz = -ring; pz <= ring; pz++) {
@@ -1516,6 +1533,34 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("find:chasm")) {
                 findChasm(level);
+                return;
+            }
+            if (spec.startsWith("survey:seas")) {
+                // -Dcityworld.probe=survey:seas[:blocks]: the share of CityWorld's own land that is under water for
+                // a run of cities.oceans.seas values, read from the terrain's height function over a square that many
+                // blocks each way (4096), every 16th column. Nothing generated; rivers and the deep oceans aside.
+                int r = spec.length() > "survey:seas:".length() ? Integer.parseInt(spec.substring("survey:seas:".length())) : 4096;
+                var g = (me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator();
+                var ctx = g.getContext(level);
+                if (!(ctx.shapeProvider instanceof me.daddychurchill.CityWorld.Plugins.ShapeProvider_Normal n)) {
+                    CityWorldMod.LOGGER.warn("SURVEY seas: not CityWorld's own land");
+                    return;
+                }
+                double[] values = { 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0 };
+                int sea = ctx.seaLevel;
+                StringBuilder out = new StringBuilder();
+                for (double v : values) {
+                    long wet = 0, all = 0;
+                    double lift = n.seaLiftFor(v);
+                    for (int x = -r; x < r; x += 16)
+                        for (int z = -r; z < r; z += 16) {
+                            all++;
+                            if (n.naturalY(ctx, x, z, lift) < sea)
+                                wet++;
+                        }
+                    out.append(String.format(java.util.Locale.ROOT, " %.1f=%.1f%%", v, 100.0 * wet / all));
+                }
+                CityWorldMod.LOGGER.warn("SURVEY seas (water share by cities.oceans.seas, {} blocks each way):{}", r, out);
                 return;
             }
             if (spec.startsWith("survey:rigs")) {
