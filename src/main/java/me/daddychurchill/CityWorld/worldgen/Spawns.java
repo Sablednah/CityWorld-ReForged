@@ -67,7 +67,7 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread, int per) {
+            int fan, int spread, int per, boolean whole) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,12 +91,12 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0, 0)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
                 Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread,
-                int per) {
+                int per, boolean whole) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 24).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
@@ -108,7 +108,8 @@ public final class Spawns {
                     Codec.intRange(0, 64).optionalFieldOf("every", 0).forGetter(Layout::every),
                     Codec.intRange(1, 8).optionalFieldOf("fan", 1).forGetter(Layout::fan),
                     Codec.intRange(0, 12).optionalFieldOf("spread", 0).forGetter(Layout::spread),
-                    Codec.intRange(0, 256).optionalFieldOf("per", 0).forGetter(Layout::per))
+                    Codec.intRange(0, 256).optionalFieldOf("per", 0).forGetter(Layout::per),
+                    Codec.BOOL.optionalFieldOf("whole", false).forGetter(Layout::whole))
                     .apply(i, Layout::new));
         }
 
@@ -116,13 +117,14 @@ public final class Spawns {
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread(), sp.per())))
+                                sp.spread(), sp.per(), sp.whole())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
-                    l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per());
+                    l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
+                    l.whole());
         }
     }
 
@@ -836,6 +838,10 @@ public final class Spawns {
                     break;
                 rows++;
             }
+            // "whole" (7.4): all of the row and every row of the stack, or nothing: a screen of panels four by two is
+            // not a strip of three, nor one panel alone
+            if (b.spawn().whole() && (cells.size() < Math.max(1, b.spawn().row()) || rows < Math.max(1, b.spawn().stack())))
+                return;
             boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
             // a thing stood on a bottom slab (a slab pavement) would float half a block: the slab under it is made

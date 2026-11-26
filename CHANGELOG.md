@@ -82,7 +82,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
 - **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
   `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
-  `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road.
+  `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road. `whole` lays all of
+  a row and stack or none of it.
 
 ### Fixed (in 7.4's own additions, before release)
 
