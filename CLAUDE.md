@@ -205,7 +205,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   mod's client code: the session scratchpad `mcsrc/` (unzipped from `build/moddev/artifacts/*-sources.jar`).
   Not built: a market in a roundabout's middle, spans' other half, the pyramid as a kind, real textures.
 - **2026-11-27 (owner's look at the overnight build, then a list of finds "for when you're done"), all local:
-  hooks-7.4 `25b6e745`, mod `372ab55`, both in his instance (`DEPLOYED-hooks74-25b6e745`); master `fe27c4e8` (scripts).**
+  hooks-7.4 `84b58b08`, mod `8320622` (his instance has `DEPLOYED-hooks74-25b6e745` + mod `372ab55`; the newer pair goes in when his game closes: scratchpad `deploy_when_closed.sh`); master `fe27c4e8` (scripts).**
   **His task list is an artifact now: https://claude.ai/artifact/7EdV6Qxyp1Q7tZo7a2yjDy** (sections and tasks are
   rows in its database: `ArtifactData` on collections `sections`, `tasks` {section, order, what, how, tag
   ready|todo|doing|wait|parked} and `checks` {state ok|problem, note}; he ticks Works/Problem and leaves notes
@@ -218,7 +218,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `mc1.20.1` `126a0c9b` with the church, the other four lines not yet) and the Sponge v3 block-entity `Data`
   unwrap (signs in a v3 `.schem` were blank on every line); **Lamb of God Church** bundled (Lowrise, Municipal,
   Neighborhood; cut to a chunk with `scripts/schem_cut.py`), taco church retired; **statues from skins**
-  (`Clipboard/SkinStatues`: a 64x64 skin PNG in `cityworld/statues/` (none shipped yet) or
+  (`Clipboard/SkinStatues`: a 64x64 skin PNG in `cityworld/statues/` (two shipped: `sablednah`, in place of his hand-built statue, and `echurchill`; fetched once from Mojang by name on his word) or
   `config/cityworld/statues/` is a `statue_<name>` Roundabout + Park schematic, nearest of 89 blocks from
   `cityworld/statue_palette.json`, nothing fetched; a fit-out's `schematic` may end in `*`; the eight hand-built
   player statues filled with black wool by `scripts/schem_fill.py`); **wraps** (`worldgen/Wraps`, registry
@@ -237,8 +237,10 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   every solid one) and glide handling, holograms in the block's own colours, the player statue as a
   Roundabout/Park schematic (`player_statue`), **a profile with an id AND a name is complete to the game and
   wears a default skin: send the id alone**, wrap files for trees/boulevards/art, rats that nose in rubbish.
-  **Waiting on the owner:** the old statue players' Minecraft names or skin PNGs (then their schematics retire,
-  Carasamara's stays). Not driven by this session: the hover car (the shot rig cannot hold a key). `/cityschem`
+  **Waiting on the owner:** the old statue players' REAL account names or skin PNGs: Joster, Judgement, Knife,
+  Richard and Spiritwind are accounts today whose skins are nothing like the statues (other people now: NOT
+  used), L88t and Carasamara have no account; their hand-built schematics stay. The mod's figure statues take
+  names from its `statuePlayers` option (Sablednah, echurchill). Not driven by this session: the hover car (the shot rig cannot hold a key). `/cityschem`
   from the shot rig pasted nothing and said nothing (not chased: the probe's `find:schematic:` is the test).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
