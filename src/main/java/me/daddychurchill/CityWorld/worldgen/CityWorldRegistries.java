@@ -88,6 +88,8 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(BiomeThemes.THEMES, BiomeThemes.Theme.CODEC);
         // kinds of building (BuildingCatalog): the fire and police stations CityWorld ships, and a pack's own
         event.dataPackRegistry(BuildingCatalog.BUILDINGS, BuildingCatalog.Kind.CODEC);
+        // kinds of shop (ShopKinds): a trade under another name, counter, stock and keeper
+        event.dataPackRegistry(ShopKinds.KINDS, ShopKinds.Kind.CODEC);
         // block swaps for one look (LookSwaps)
         event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
     }

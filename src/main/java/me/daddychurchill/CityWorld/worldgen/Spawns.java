@@ -293,7 +293,9 @@ public final class Spawns {
                 && !(lot.style != null && containsIgnoreCase(s.lots(), lot.style.name()))
                 // a building kind by its id: "cityworld:fire_station" (worldgen/BuildingCatalog)
                 && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
-                        && containsIgnoreCase(s.lots(), data.entry().id())))
+                        && containsIgnoreCase(s.lots(), data.entry().id()))
+                && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square
+                        && containsIgnoreCase(s.lots(), square.entry().id())))
             return false;
         if (!s.schematics().isEmpty() && !(lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot cl
                 && containsIgnoreCase(s.schematics(), cl.getClip().name)))
@@ -387,6 +389,9 @@ public final class Spawns {
     }
 
     static double marketRoll(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
+        // a square from a building kind (cityworld:square) is a market wherever it is: every market file dresses it
+        if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot)
+            return 0;
         if (lot.style != PlatLot.LotStyle.ROAD)
             return -1;
         int lx = Math.floorMod(chunkX, PlatMap.Width), lz = Math.floorMod(chunkZ, PlatMap.Width);
@@ -686,6 +691,22 @@ public final class Spawns {
         }
         if (kind.equals("market")) {
             List<int[]> out = new ArrayList<>();
+            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square) {
+                // a square: two rows of stalls facing each other across it, running along its road, the way a
+                // paved market street's do, and a third row down the middle of a square, back to the road
+                boolean alongX = square.front() == me.daddychurchill.CityWorld.compat.BlockFace.NORTH
+                        || square.front() == me.daddychurchill.CityWorld.compat.BlockFace.SOUTH;
+                for (int[] p : spots(generator, chunk, "outdoors")) {
+                    if (p[1] != street + 2)
+                        continue;
+                    int across = alongX ? p[2] : p[0];
+                    if (across != 2 && across != 13)
+                        continue;
+                    int yaw = alongX ? (across < 8 ? 0 : 180) : (across < 8 ? 270 : 90);
+                    out.add(new int[] { p[0], p[1], p[2], yaw });
+                }
+                return out;
+            }
             if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan)) {
                 // which way the street runs, as marketRoll reads it; the stalls line both sides of the roadway and
                 // face the middle, where a lane four wide is left to walk down

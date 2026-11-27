@@ -237,8 +237,26 @@ public final class MaterialTags {
         // a world with a look of its own (settings world.look, 7.4) reads that look's copy of any pool first:
         // #cityworld:look/<look>/<the pool's path> — fences, doors, street lamps, furniture, crops, the lot
         String look = LOOK.get();
-        if (look != null && tag.location().getNamespace().equals("cityworld")
-                && !tag.location().getPath().startsWith("look/")) {
+        boolean shared = tag.location().getNamespace().equals("cityworld") && !tag.location().getPath().startsWith("look/")
+                && !tag.location().getPath().startsWith("district/");
+        // ...and, while a chunk is being drawn, the copy for the district it stands in (7.4): the look's own
+        // (#cityworld:look/<look>/district/<district>/<pool>), then any world's
+        // (#cityworld:district/<district>/<pool>). Steel desks in the sprawl and glass ones in the towers.
+        String district = shared ? Palettes.drawingDistrict() : null;
+        if (district != null) {
+            if (look != null) {
+                List<Material> own = CACHE.computeIfAbsent(
+                        key("cityworld:look/" + look + "/district/" + district + "/" + tag.location().getPath()),
+                        MaterialTags::load);
+                if (!own.isEmpty())
+                    return own;
+            }
+            List<Material> own = CACHE.computeIfAbsent(key("cityworld:district/" + district + "/" + tag.location().getPath()),
+                    MaterialTags::load);
+            if (!own.isEmpty())
+                return own;
+        }
+        if (look != null && shared) {
             List<Material> own = CACHE.computeIfAbsent(key("cityworld:look/" + look + "/" + tag.location().getPath()),
                     MaterialTags::load);
             if (!own.isEmpty())
@@ -424,7 +442,7 @@ public final class MaterialTags {
 
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
-            if (path.startsWith("palette/") || path.startsWith("look/")) {
+            if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")) {
                 // per-part palettes ship empty and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")
                     || OPTIONAL_POOLS.contains(path)) {

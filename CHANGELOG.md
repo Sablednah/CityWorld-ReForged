@@ -96,6 +96,17 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Cranes for a look.** Pools `fittings/crane_hook` (what hangs from a quay's derrick and a construction crane:
   one pick a crane), `fittings/crane_line` (the line it hangs by) and `light/warning` (the lamp on a construction
   crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
+- **A square from a building kind.** `"type": "cityworld:square"`: an open paved lot beside a road in place of a
+  building, which every `market` spawn file dresses as it does a market street.
+- **Kinds of shop.** `cityworld:shop_kind`: a file makes some or all of a trade's shops a kind of its own, with
+  its name on the sign, its own counter block, wares, stock table and keeper, by look, style and district. A
+  street doc is an apothecary; the API and the Compass still see the trade.
+- **A schematic stood as your block.** A fit-out file's `wrap` pastes a schematic with every block replaced by
+  a block of the pack's, whose block entity is told the block it stands in for (`cityworld_wrapped`): a statue
+  as a hologram, by odds and by look.
+- **Pools by district.** Any block pool has a copy for a district, read while a chunk there is drawn:
+  `look/<look>/district/<district>/<pool>` in a world that names the look, `district/<district>/<pool>` in any
+  world. Furniture, fittings, lights and decoration can differ between the towers and the sprawl.
 - **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
   `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
   `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road. `whole` lays all of

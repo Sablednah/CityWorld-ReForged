@@ -54,6 +54,7 @@ One midrise building in five is now an apartment block of six to ten floors. Eve
 
 | Field | Default | What it does |
 |---|---|---|
+| `type` | `cityworld:tower` | What is drawn: a building (`cityworld:tower`, everything on this page), or an open square (`cityworld:square`, [below](#a-square-instead-of-a-building)). |
 | `title` | required | What the building is called: on F3, in `/cityinfo`, in `/cityfind`. |
 | `districts` | required | The districts it may stand in: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `park`, `shopping`. (Kinds are placed in the built-up districts; not yet among the houses of `neighborhood` or on farms.) |
 | `styles` | every style | World styles it appears in, by name: `modern`, `apocalypse`, `classic`… |
@@ -196,6 +197,29 @@ A **hall** is a ground floor with a plan of its own, drawn facing the road the b
 A building with a hall is a plain box one block in from its lot's edge, one chunk deep and `placement.width`
 chunks wide, with its own stairs against the back wall at its left end. Its `ground_height` may be up to 9. A hall
 needs `"kind": "site"` placement with `beside_road` (the default), so it knows which way to face.
+
+## A square instead of a building
+
+`"type": "cityworld:square"` makes the kind an open square: a lot beside a road, paved at the pavement's level
+from edge to edge, with nothing built on it. It reads `title`, `districts`, `styles`, `looks`, `requires_mod`,
+`placement` (a `site`; `width` chunks along the road) and `palette.floor` (its paving; without one the world's
+`street/pedestrian` palette, then the pavement's own). Everything else in the file is ignored.
+
+What stands on a square is a spawn file's business. Its `market` spots are two rows of cells facing each other
+across the square, running along its road, exactly as on a paved market street, and a square counts as a market
+for every market file whatever the file's `odds`: the stalls, kiosks and trucks a pack already stands down its
+market streets fill its squares. A file can also name the kind in `lots` (`"lots": ["yourmod:market_square"]`)
+with `"at": "outdoors"` for things only a square has: a fountain, a stage, a statue.
+
+```json
+{
+  "type": "cityworld:square",
+  "title": "Market square",
+  "districts": ["midrise", "lowrise", "shopping"],
+  "placement": { "kind": "site", "odds": 0.35, "width": [1, 2] },
+  "palette": { "floor": ["minecraft:polished_andesite"] }
+}
+```
 
 ## The fire station, whole
 

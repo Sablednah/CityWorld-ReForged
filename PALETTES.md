@@ -217,6 +217,15 @@ before the shared one: `data/cityworld/tags/block/look/<look>/<the pool's path>.
 `furniture/*`, `decor/*`, `farm/*`, `build/*`). An empty or missing copy falls back to the shared pool, so a
 look only names what it changes.
 
+**And for a district.** While a chunk is being drawn, a pool is read first from the copy for the district the chunk
+stands in: `data/cityworld/tags/block/look/<look>/district/<district>/<the pool's path>.json` in a world that names
+the look, then `data/cityworld/tags/block/district/<district>/<the pool's path>.json` in any world, then the look's
+copy, then the shared pool. So `look/cyberpunk/district/highrise/furniture/desk` is the desks of that world's
+towers and `look/cyberpunk/district/lowrise/furniture/desk` those of its sprawl. The district names are the
+palettes' (below). A copy may name the pool it stands in for (`"#cityworld:decor/floor"`) to add to it rather
+than replace it. A pool a lot picks while it is being planned (its fence, its door) has no district yet and reads
+the look's copy.
+
 **Block swaps, for the look.** The [`cityworld:substitute`](#block-substitutes) data map swaps a block in every
 world; a `look_swap` file swaps it only in worlds that name the look. It is the catch-all: CityWorld stands many
 small things from a block it names itself (a sign's post, an aerial, a pit prop), and a look that wants no wood
@@ -658,6 +667,51 @@ are facings: CityWorld turns the building to fit its lot and turns the fit-out w
 - **`requires_mod`** on the file or on any line skips it when that mod is not installed. A block or item that
   does not parse is skipped and named once in the log. Files apply in id order; for a cell two files both swap, the
   later file wins.
+- **`wrap`** (from 7.4) — the whole building stood as a block of yours: `"wrap": { "block": "yourmod:hologram",
+  "odds": 0.5, "looks": ["cyberpunk"], "from_layer": 1 }`. Every block of the schematic from `from_layer` up
+  (counted from its ground layer; 1 leaves the plinth's foot and the paving real) is placed as `block`, which must
+  have a block entity, and that block entity is handed the block it stands in for under `cityworld_wrapped`, in
+  the form a block state is saved in (`{Name:"minecraft:stone_bricks",Properties:{...}}`), already turned as the
+  building is. What your block does with it is yours: draw it as a hologram, a ghost, a scaffold. `odds` is the
+  share of placements wrapped (one roll for each, by where it stands, so every chunk of it agrees); `looks` keeps
+  it to worlds that name one of those looks (`world.look`); a later file's `wrap` replaces an earlier one's.
+  CityWorld does not know what the wrapper is: the file may be nothing but `schematic` and `wrap`.
+
+### Kinds of shop (from 7.4)
+
+CityWorld deals every shop one of its fifteen trades (newsagent, greengrocer, fishmonger, butcher, apothecary,
+bookshop, cartographer, fletcher, builders_merchant, armourer, toolsmith, weaponsmith, cobbler, draper, and
+pokemart with Cobblemon). A **shop kind** is a shop of one of those trades under another name, from a file at
+`data/<ns>/cityworld/shop_kind/<name>.json`:
+
+```json
+{
+  "trade": "apothecary",
+  "name": "Street Doc",
+  "counter": "minecraft:brewing_stand",
+  "mat": "minecraft:red_carpet",
+  "wares": ["yourmod:medical_locker"],
+  "loot": "yourmod:chests/shop_street_doc",
+  "profession": "minecraft:cleric",
+  "share": 1.0,
+  "looks": ["cyberpunk"]
+}
+```
+
+| Field | Default | What it does |
+|---|---|---|
+| `trade` | — | The trade this is a kind of. The shop stays that trade to the API, the Compass and `/cityfind`. |
+| `name` | — | What its signs say in place of the trade's name ("Patel & Sons / Street Doc"). |
+| `counter` | the trade's job block | The block the shopkeeper stands at: an id, or `#a_tag` (one of it by where the shop stands). |
+| `mat` | the trade's carpet | The mat in front of the counter. |
+| `wares` | a pot or a barrel | Blocks to stand beside the counter (ids or `#tags`), faced as the counter is. |
+| `loot` | `cityworld:chests/shop_<trade>` | The table the shop's stock rolls. |
+| `profession` | the trade's | The villager profession behind the counter. |
+| `share` | `1.0` | How many of that trade's shops become this kind. Several kinds of one trade lay their shares end to end in id order; what is left over stays the plain trade. One number from the world's seed and the shop's chunk, so a world's shops are the same every time. |
+| `looks`, `styles`, `districts` | any | Keep the kind to worlds that name one of those looks (`world.look`), to those world styles, to those districts. |
+| `requires_mod` | — | Leave the file out unless that mod is loaded. |
+
+Ships empty: a world with no file draws no number and its shops are what they were.
 
 ### Parked vehicles (Immersive Vehicles)
 
@@ -1137,6 +1191,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 |---|---|---|
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
+| `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |
 | `cityworld/zoo/animal`, `cityworld/zoo/habitat` | a zoo resident and its pen's look | [Zoos](#zoos) |
 | `cityworld/vehicle` | a parked vehicle (Immersive Vehicles or Ultimate Car Mod) | [Parked vehicles](#parked-vehicles-immersive-vehicles), [Ultimate Car Mod](#ultimate-car-mod-from-70) |
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
@@ -1171,6 +1226,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (33 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
+| `look/<look>/<pool>`, `look/<look>/district/<district>/<pool>`, `district/<district>/<pool>` | a copy of ANY pool on this page for a world that names the look, and for one district of it or of any world (read while a chunk there is drawn) | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |
 | `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |
 | `fittings/*` | doors (`door`, `interior_door`, `store_door`, `industrial_door`, `garage_door`), `trapdoor`, `window`, `roof`, `stairs`, `railing`, fences (`fence`, `farm_fence`, `gate`, `site_fence`, `site_wire`), `sign`, `hanging_sign`, `shop_sign`, `crane_hook`, `crane_line`, `atm`, `healing_machine`, `pc`, `pasture` (Cobblemon) and `atm_base` (the block an ATM stands on), and the road kit `road`, `path`, `track`, `skybridge`, `rope_bridge`, and the subway's track `rail`, `rail_booster`, `rail_ruined`, `rail_buffer_stop`, `rail_stop`, the electric line's `rail_electric`, `rail_electric_booster`, `rail_electric_buffer_stop`, `rail_electric_stop` and its `rail_battery` (Railcraft) | [Fittings](#fittings) |

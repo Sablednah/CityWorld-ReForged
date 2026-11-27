@@ -283,7 +283,7 @@ public final class Clipboard {
                 .setMirror(mirror)
                 .setIgnoreEntities(true)
                 .addProcessor(substitutes(level))
-                .addProcessor(fitOut());
+                .addProcessor(fitOut(level, nwX, nwZ));
         template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
     }
 
@@ -331,7 +331,7 @@ public final class Clipboard {
                 .setIgnoreEntities(true)
                 .setBoundingBox(chunkBox)
                 .addProcessor(substitutes(level))
-                .addProcessor(fitOut());
+                .addProcessor(fitOut(level, nwX, nwZ));
         template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
     }
 
@@ -376,10 +376,16 @@ public final class Clipboard {
      * position becomes the pack's. Placement turns it with the rest of the building, since the processor sees the
      * stored position and state; the stored block's own data (a dispenser's contents) goes with it.
      */
-    private net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor fitOut() {
+    private net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor fitOut(ServerLevelAccessor level,
+            int nwX, int nwZ) {
         var fitOut = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name);
         var swaps = fitOut.blocks();
         var data = fitOut.data();
+        // "wrap" (7.4): this placement stood as the pack's wrapper blocks, each told the block it stands in for. One
+        // decision for the whole building, by where its corner stands, so every chunk of it agrees.
+        var wrap = fitOut.wrap() != null && fitOut.wrap().applies(level.getLevel().getSeed(), String.valueOf(name), nwX, nwZ,
+                me.daddychurchill.CityWorld.Support.MaterialTags.currentLook()) ? fitOut.wrap() : null;
+        int wrapFrom = wrap == null ? 0 : groundLevelY + wrap.fromLayer();
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
             @Override
             public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
@@ -388,6 +394,17 @@ public final class Clipboard {
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
                     StructurePlaceSettings settings) {
                 var swapped = swaps.isEmpty() ? null : swaps.get(raw.pos());
+                if (wrap != null && raw.pos().getY() >= wrapFrom) {
+                    var stood = swapped != null ? swapped : info.state();
+                    if (stood.isAir() || stood.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID))
+                        return info;
+                    // as placed: vanilla turns the wrapper's own state, not what is written in its data
+                    var turned = stood.mirror(settings.getMirror()).rotate(settings.getRotation());
+                    CompoundTag told = new CompoundTag();
+                    told.put("cityworld_wrapped", net.minecraft.nbt.NbtUtils.writeBlockState(turned));
+                    return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                            info.pos(), wrap.state(), told);
+                }
                 if (swapped == null)
                     return info;
                 var own = data.get(raw.pos());

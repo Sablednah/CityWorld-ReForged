@@ -256,6 +256,7 @@ public final class CityWorldSelfTest {
             checkPalettesShipEmpty();
             checkDistrictMix();
             checkBuildingKinds();
+            checkShopKinds();
             checkBiomeThemes(server);
             checkOceans(server);
             checkHighways();
@@ -1263,6 +1264,46 @@ public final class CityWorldSelfTest {
      * files name nothing unknown; a world made with 7.4 plans both, each facing the road it was sited on; a world
      * made before plans none; and an infill kind given the whole of a district's picks takes them.
      */
+    /**
+     * Shop kinds (cityworld:shop_kind, 7.4): none ship, so no shop is anything but its trade; with a test kind
+     * bound, its share of that trade's shops takes it, the same ones each time, and no other trade does.
+     */
+    private void checkShopKinds() {
+        if (me.daddychurchill.CityWorld.worldgen.ShopKinds.count() != 0)
+            fail("shop kinds: " + me.daddychurchill.CityWorld.worldgen.ShopKinds.count() + " bound, but CityWorld ships none");
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        var apothecary = me.daddychurchill.CityWorld.api.ShopTrade.APOTHECARY;
+        if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, 3, 4) != null)
+            fail("shop kinds: a kind was picked with none bound");
+        var test = new me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind("apothecary", "Street Doc", java.util.Optional.empty(),
+                java.util.Optional.empty(), java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), 0.4,
+                java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Optional.empty());
+        Runnable restore = me.daddychurchill.CityWorld.worldgen.ShopKinds.bindForTest(java.util.Map.of("selftest:street_doc", test));
+        try {
+            int taken = 0, again = 0, other = 0, n = 0;
+            for (int x = -40; x < 40; x++)
+                for (int z = -40; z < 40; z++) {
+                    n++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, x, z) != null)
+                        taken++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, x, z) != null)
+                        again++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator,
+                            me.daddychurchill.CityWorld.api.ShopTrade.BUTCHER, x, z) != null)
+                        other++;
+                }
+            report.put("shopKinds.share", taken + " of " + n + " at 0.4");
+            if (taken != again)
+                fail("shop kinds: the same chunk answered differently twice (" + taken + " then " + again + ")");
+            if (other != 0)
+                fail("shop kinds: a kind of apothecary was dealt to " + other + " butchers");
+            if (taken < n * 0.35 || taken > n * 0.45)
+                fail("shop kinds: a share of 0.4 took " + taken + " of " + n);
+        } finally {
+            restore.run();
+        }
+    }
+
     private void checkBuildingKinds() {
         for (String id : new String[] { "cityworld:fire_station", "cityworld:police_station" }) {
             var entry = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(id);

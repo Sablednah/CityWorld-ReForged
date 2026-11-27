@@ -77,12 +77,46 @@ public final class SchematicFitOuts {
                 .apply(i, FrameLine::new));
     }
 
-    public record FitOut(String schematic, Optional<String> requiresMod, List<BlockLine> blocks, List<FrameLine> frames) {
+    /**
+     * {@code wrap} (7.4): the schematic pasted with every block above its ground layer replaced by {@code block}, a
+     * block of the pack's with a block entity, which is handed the block it stands in for (as placed, turned with
+     * the building) under {@code cityworld_wrapped}, in the form {@code /setblock} writes a block state's data:
+     * {@code {Name:"minecraft:stone_bricks",Properties:{...}}}. What the wrapper does with it is the pack's affair:
+     * a hologram of the statue, a ghost of the house, scaffolding round it. {@code odds} is the share of placements
+     * that are wrapped (one roll a placement, by where it stands), {@code looks} the worlds it applies in (any, when
+     * empty: {@code world.look}), {@code from_layer} the first layer wrapped, counted up from the ground layer
+     * (1: the plinth's top and the paving stay real).
+     */
+    public record Wrap(String block, double odds, List<String> looks, int fromLayer) {
+        public static final Codec<Wrap> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("block").forGetter(Wrap::block),
+                Codec.doubleRange(0, 1).optionalFieldOf("odds", 1.0).forGetter(Wrap::odds),
+                Codec.STRING.listOf().optionalFieldOf("looks", List.of()).forGetter(Wrap::looks),
+                Codec.intRange(-64, 320).optionalFieldOf("from_layer", 1).forGetter(Wrap::fromLayer))
+                .apply(i, Wrap::new));
+    }
+
+    /** A wrap, resolved: the wrapper's state, and the file's terms. */
+    public record Wrapper(BlockState state, double odds, List<String> looks, int fromLayer) {
+        /** Whether a placement with its north-west corner here, in a world of this seed and look, is wrapped. */
+        public boolean applies(long worldSeed, String schematic, int nwX, int nwZ, String look) {
+            if (!looks.isEmpty() && (look == null || !looks.contains(look)))
+                return false;
+            if (odds >= 1)
+                return true;
+            long seed = worldSeed ^ (schematic.hashCode() * 0x9E3779B97F4A7C15L) ^ (nwX * 341873128712L) ^ (nwZ * 132897987541L);
+            return new java.util.Random(seed).nextDouble() < odds;
+        }
+    }
+
+    public record FitOut(String schematic, Optional<String> requiresMod, List<BlockLine> blocks, List<FrameLine> frames,
+            Optional<Wrap> wrap) {
         public static final Codec<FitOut> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("schematic").forGetter(FitOut::schematic),
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(FitOut::requiresMod),
                 BlockLine.CODEC.listOf().optionalFieldOf("blocks", List.of()).forGetter(FitOut::blocks),
-                FrameLine.CODEC.listOf().optionalFieldOf("frames", List.of()).forGetter(FitOut::frames))
+                FrameLine.CODEC.listOf().optionalFieldOf("frames", List.of()).forGetter(FitOut::frames),
+                Wrap.CODEC.optionalFieldOf("wrap").forGetter(FitOut::wrap))
                 .apply(i, FitOut::new));
     }
 
@@ -94,8 +128,13 @@ public final class SchematicFitOuts {
     }
 
     /** One schematic's fit-out, resolved: block states by stored position, and frames. */
-    public record Resolved(Map<BlockPos, BlockState> blocks, List<Frame> frames, Map<BlockPos, Data> data) {
-        public static final Resolved NONE = new Resolved(Map.of(), List.of(), Map.of());
+    public record Resolved(Map<BlockPos, BlockState> blocks, List<Frame> frames, Map<BlockPos, Data> data,
+            Wrapper wrap) {
+        public static final Resolved NONE = new Resolved(Map.of(), List.of(), Map.of(), null);
+
+        public Resolved(Map<BlockPos, BlockState> blocks, List<Frame> frames, Map<BlockPos, Data> data) {
+            this(blocks, frames, data, null);
+        }
     }
 
     private static volatile Map<String, Resolved> bySchematic = Map.of();
@@ -109,6 +148,7 @@ public final class SchematicFitOuts {
             Map<String, Map<BlockPos, BlockState>> blocks = new HashMap<>();
             Map<String, List<Frame>> frames = new HashMap<>();
             Map<String, Map<BlockPos, Data>> data = new HashMap<>();
+            Map<String, Wrapper> wraps = new HashMap<>();
             int skipped = 0;
             for (Map.Entry<ResourceKey<FitOut>, FitOut> e : files) {
                 List<String> problems = new ArrayList<>();
@@ -120,6 +160,8 @@ public final class SchematicFitOuts {
                 theirs.putAll(r.blocks());
                 theirData.putAll(r.data());
                 frames.computeIfAbsent(name, k -> new ArrayList<>()).addAll(r.frames());
+                if (r.wrap() != null)
+                    wraps.put(name, r.wrap()); // a later file's wrap is the one
                 skipped += e.getValue().blocks().size() + e.getValue().frames().size() - r.blocks().size() - r.frames().size();
                 for (String problem : problems)
                     if (WARNED.add(e.getKey().identifier() + " " + problem)) // once a game, not once per level
@@ -127,9 +169,9 @@ public final class SchematicFitOuts {
             }
             Map<String, Resolved> resolved = new HashMap<>();
             for (String name : blocks.keySet())
-                if (!blocks.get(name).isEmpty() || !frames.get(name).isEmpty())
+                if (!blocks.get(name).isEmpty() || !frames.get(name).isEmpty() || wraps.containsKey(name))
                     resolved.put(name, new Resolved(Map.copyOf(blocks.get(name)), List.copyOf(frames.get(name)),
-                            Map.copyOf(data.get(name))));
+                            Map.copyOf(data.get(name)), wraps.get(name)));
             bySchematic = Map.copyOf(resolved);
             if (!files.isEmpty() && WARNED.add("summary " + files.size() + " " + resolved.size() + " " + skipped))
                 CityWorldMod.LOGGER.info("CityWorld fit-outs: {} file(s) for {} schematic(s), {} line(s) skipped",
@@ -177,7 +219,20 @@ public final class SchematicFitOuts {
                 problems.add("item '" + fr.item() + "' at " + fr.pos().toShortString() + ": " + ex.getMessage());
             }
         }
-        return new Resolved(Map.copyOf(blocks), List.copyOf(frames), Map.copyOf(data));
+        Wrapper wrapper = null;
+        if (f.wrap().isPresent()) {
+            Wrap w = f.wrap().get();
+            try {
+                BlockState state = BlockStateParser.parseForBlock(blockLookup, w.block(), false).blockState();
+                if (state.hasBlockEntity())
+                    wrapper = new Wrapper(state, w.odds(), List.copyOf(w.looks()), w.fromLayer());
+                else
+                    problems.add("wrap block '" + w.block() + "' has no block entity to hand the wrapped block to");
+            } catch (Exception ex) {
+                problems.add("wrap block '" + w.block() + "': " + ex.getMessage());
+            }
+        }
+        return new Resolved(Map.copyOf(blocks), List.copyOf(frames), Map.copyOf(data), wrapper);
     }
 
     private static boolean loaded(Optional<String> mod) {

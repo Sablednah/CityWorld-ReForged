@@ -191,6 +191,9 @@ public final class BuildingCatalog {
     public static final ResourceKey<Registry<Kind>> BUILDINGS = ResourceKey
             .createRegistryKey(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "building"));
 
+    /** The type of a kind that is no building: an open paved square (Plats/Urban/SquareLot). */
+    public static final String SQUARE = "cityworld:square";
+
     private static volatile List<Entry> kinds = List.of();
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -208,11 +211,17 @@ public final class BuildingCatalog {
                 if (!k.requiresMod().map(m -> net.neoforged.fml.ModList.get().isLoaded(m)).orElse(true)
                         || k.placement().odds() <= 0)
                     continue;
-                if (!"cityworld:tower".equals(k.type())) {
+                boolean square = SQUARE.equals(k.type());
+                if (!"cityworld:tower".equals(k.type()) && !square) {
                     notes.add(id + ": unknown type " + k.type());
                     continue;
                 }
-                notes.addAll(DataBuildingLot.problems(id, k));
+                if (square && !k.placement().site()) {
+                    notes.add(id + ": a square is placed as a site, not as infill");
+                    continue;
+                }
+                if (!square)
+                    notes.addAll(DataBuildingLot.problems(id, k));
                 kept.add(new Entry(id, k));
             }
             kinds = List.copyOf(kept);
@@ -336,6 +345,12 @@ public final class BuildingCatalog {
     }
 
     private static void claim(PlatMap platmap, Entry e, int x, int z, int rx, int rz, int w, BlockFace front) {
+        if (SQUARE.equals(e.kind().type())) {
+            for (int i = 0; i < w; i++)
+                platmap.setLot(x + rx * i, z + rz * i, new me.daddychurchill.CityWorld.Plats.Urban.SquareLot(platmap,
+                        platmap.originX + x + rx * i, platmap.originZ + z + rz * i, e, front));
+            return;
+        }
         DataBuildingLot first = null;
         for (int i = 0; i < w; i++) {
             int cx = x + rx * i, cz = z + rz * i;

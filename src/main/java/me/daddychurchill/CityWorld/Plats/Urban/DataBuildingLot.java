@@ -224,7 +224,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
     }
 
     /** A palette list's blocks: ids, and {@code #tags} in full. Sorted as written; a missing block is left out. */
-    private static List<Material> pool(List<String> names) {
+    static List<Material> pool(List<String> names) {
         List<Material> out = new ArrayList<>();
         for (String name : names) {
             if (name.startsWith("#"))
