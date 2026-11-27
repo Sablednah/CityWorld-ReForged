@@ -38,7 +38,8 @@ final class StandIns {
     private StandIns() {
     }
 
-    private record Rule(String before, String after, String toBefore, String toAfter, boolean wild, List<String> keep,
+    private record Rule(String before, String after, String toBefore, String toAfter, boolean wild, boolean toWild,
+            List<String> keep,
             Map<String, String> set, boolean dropData) {
         /** The id this rule turns {@code name} into, or null when it is not this rule's. */
         String apply(String name) {
@@ -46,7 +47,8 @@ final class StandIns {
                 return name.equals(before) ? toBefore : null;
             if (name.length() < before.length() + after.length() || !name.startsWith(before) || !name.endsWith(after))
                 return null;
-            return toBefore + name.substring(before.length(), name.length() - after.length()) + toAfter;
+            // a "to" with no * is the whole answer (every copper trapdoor is an iron one)
+            return toWild ? toBefore + name.substring(before.length(), name.length() - after.length()) + toAfter : toBefore;
         }
     }
 
@@ -79,7 +81,7 @@ final class StandIns {
                             set.put(s.getKey(), s.getValue().getAsString());
                     out.add(new Rule(star < 0 ? from : from.substring(0, star), star < 0 ? "" : from.substring(star + 1),
                             toStar < 0 ? to : to.substring(0, toStar), toStar < 0 ? "" : to.substring(toStar + 1), star >= 0,
-                            keep, set, r.has("drop_data") && r.get("drop_data").getAsBoolean()));
+                            toStar >= 0, keep, set, r.has("drop_data") && r.get("drop_data").getAsBoolean()));
                 }
             }
         } catch (Exception e) {
