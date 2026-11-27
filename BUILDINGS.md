@@ -191,7 +191,7 @@ A **hall** is a ground floor with a plan of its own, drawn facing the road the b
 | Hall | What it is | Options |
 |---|---|---|
 | `cityworld:engine_bay` | Two engine bays a chunk, open to the street under a band of colour, the kerb dropped in front of them; an engine in each; lockers, a water butt and an anvil along the back; an alarm bell. | `accent`: the band's and the engines' block. `vehicle`: the kind of [parked vehicle](Building-Palettes#parked-vehicles-immersive-vehicles) to stand in the bays (default `fire_engine`); CityWorld ships two: Immersive Vehicles' official pack's fire truck, and Ultimate Car Mod's transporter in red. While no installed vehicle mod has one of that kind, each bay gets an engine built of blocks. |
-| `cityworld:police_front` | Double doors under the name between two blue lamps, a waiting room, a counter, two cells behind bars (one lever opens both), an evidence chest and a rack of weapons; desks in the rest, from the `ground` furnishers. | `accent`: the doorway's block. |
+| `cityworld:police_front` | Double doors under the name between two blue lamps, a waiting room, a counter with the way through at its left end, two cells behind bars (one lever opens both; walled on their far side too where the station is two chunks wide), an evidence chest and a rack of weapons; desks in the rest, from the `ground` furnishers. | `accent`: the doorway's block. |
 
 A building with a hall is a plain box one block in from its lot's edge, one chunk deep and `placement.width`
 chunks wide, with its own stairs against the back wall at its left end. Its `ground_height` may be up to 9. A hall

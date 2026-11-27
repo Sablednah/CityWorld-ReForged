@@ -60,13 +60,13 @@ final class SpawnStructures {
      * roof): one piece, turned to the spot's heading, every filled cell open air and every cell of its bottom layer
      * on something to stand on. A kiosk, a parked truck, a stall with a corner in it.
      */
-    static void stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds,
+    static boolean stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds,
             boolean standing) {
         if (!(chunk.getWorld() instanceof WorldGenRegion region))
-            return;
+            return false;
         Optional<StructureTemplate> middle = template(region, spawn.structure().get());
         if (middle.isEmpty())
-            return;
+            return false;
         StructureTemplate mid = middle.get();
         StructureTemplate bottom = spawn.structureBottom().flatMap(t -> template(region, t)).orElse(mid);
         StructureTemplate top = spawn.structureTop().flatMap(t -> template(region, t)).orElse(mid);
@@ -88,7 +88,8 @@ final class SpawnStructures {
         for (int i = 0; i < width; i++) {
             int shift = (start + i) % width, sx = x - along.getStepX() * shift, sz = z - along.getStepZ() * shift;
             int n = 0;
-            while (n < cap && fits(chunk, n == 0 && ends ? bottom : mid, rotation, face, sx, y + n * every, sz, standing))
+            while (n < cap && fits(chunk, n == 0 && ends ? bottom : mid, rotation, face, sx, y + n * every, sz, standing,
+                    spawn.view()))
                 n++;
             if (n > best) {
                 best = n;
@@ -101,16 +102,17 @@ final class SpawnStructures {
         for (int k = 0; k < best; k++)
             pieces.add(mid);
         if (ends && pieces.size() < 2)
-            return;
+            return false;
         if (pieces.isEmpty())
-            return;
+            return false;
         if (ends) {
             pieces.set(0, bottom);
             // the top piece where the last middle one fitted; if it does not, one level lower
-            while (pieces.size() >= 2 && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z, false))
+            while (pieces.size() >= 2
+                    && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z, false, spawn.view()))
                 pieces.remove(pieces.size() - 1);
             if (pieces.size() < 2)
-                return;
+                return false;
             pieces.set(pieces.size() - 1, top);
         }
         RandomSource random = RandomSource.create(odds.getRandomLong());
@@ -137,6 +139,7 @@ final class SpawnStructures {
             t.placeInWorld((ServerLevelAccessor) region, spot.subtract(anchor), spot.subtract(anchor), settings, random,
                     Block.UPDATE_CLIENTS);
         }
+        return true;
     }
 
     private static Optional<StructureTemplate> template(WorldGenRegion region, String id) {
@@ -202,7 +205,7 @@ final class SpawnStructures {
      * one that hangs off the wall (a block with a facing, not stairs: a ladder) does.
      */
     private static boolean fits(RealBlocks chunk, StructureTemplate t, Rotation rotation, Direction face, int x, int y,
-            int z, boolean standing) {
+            int z, boolean standing, int view) {
         BlockPos anchor = anchor(t);
         StructurePlaceSettings settings = settings(rotation, anchor);
         BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
@@ -216,6 +219,9 @@ final class SpawnStructures {
                     || at.getY() < 1 || at.getY() >= Spawns.worldTop(chunk))
                 return false;
             if (!chunk.isEmpty(at.getX(), at.getY(), at.getZ()))
+                return false;
+            // "view": every cell of the piece's front row looks out on open air (a board's panels, not its legs)
+            if (view > 0 && cell.pos().getZ() == 0 && !Spawns.clearView(chunk, at.getX(), at.getY(), at.getZ(), face, view))
                 return false;
             if (standing) {
                 // a standing piece needs its floor, not a wall: something to stand on under its bottom layer

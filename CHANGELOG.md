@@ -99,7 +99,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
   `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
   `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road. `whole` lays all of
-  a row and stack or none of it. `windows` lets a wall file cover glass.
+  a row and stack or none of it. `windows` lets a wall file cover glass. `view` asks for open air in front: a
+  screen is not hung facing a wall across a gap, and a board stood on a roof turns to a side with a view.
 
 - **A shopping district.** `shopping`: a mid-rise quarter where three buildings in four are stores. CityWorld
   deals none itself; a world type's `cities.districtMix` turns a share of another district into one, and its

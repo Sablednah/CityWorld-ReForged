@@ -67,7 +67,7 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread, int per, boolean whole, boolean windows) {
+            int fan, int spread, int per, boolean whole, boolean windows, int view) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,12 +91,12 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
                 Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread,
-                int per, boolean whole, boolean windows) {
+                int per, boolean whole, boolean windows, int view) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 24).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
@@ -110,7 +110,8 @@ public final class Spawns {
                     Codec.intRange(0, 12).optionalFieldOf("spread", 0).forGetter(Layout::spread),
                     Codec.intRange(0, 256).optionalFieldOf("per", 0).forGetter(Layout::per),
                     Codec.BOOL.optionalFieldOf("whole", false).forGetter(Layout::whole),
-                    Codec.BOOL.optionalFieldOf("windows", false).forGetter(Layout::windows))
+                    Codec.BOOL.optionalFieldOf("windows", false).forGetter(Layout::windows),
+                    Codec.intRange(0, 16).optionalFieldOf("view", 0).forGetter(Layout::view))
                     .apply(i, Layout::new));
         }
 
@@ -118,14 +119,14 @@ public final class Spawns {
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread(), sp.per(), sp.whole(), sp.windows())))
+                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
                     l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
-                    l.whole(), l.windows());
+                    l.whole(), l.windows(), l.view());
         }
     }
 
@@ -786,6 +787,23 @@ public final class Spawns {
         return out;
     }
 
+    /**
+     * {@code view} (7.4): whether that many cells straight out from a cell, the way it faces, are open air. A screen
+     * hung in a gap two cells wide showed its picture to the next building's wall, and one stood on a roof to the
+     * roof's own stair box (owner, 2026-11-26: "a lot of billboards face towards a wall"). Cells past what
+     * decoration may read (a chunk each way) count as open.
+     */
+    static boolean clearView(RealBlocks chunk, int x, int y, int z, net.minecraft.core.Direction face, int view) {
+        for (int k = 1; k <= view; k++) {
+            int cx = x + face.getStepX() * k, cz = z + face.getStepZ() * k;
+            if (cx < -16 || cx > 31 || cz < -16 || cz > 31)
+                return true;
+            if (!chunk.isEmpty(cx, y, cz))
+                return false;
+        }
+        return true;
+    }
+
     /** {@code yaw} is the facing (Minecraft's: 0 south, 90 west, 180 north, 270 east), or -1 for any. */
     private static void place(CityWorldGenerator generator, RealBlocks chunk, Bound b, int x, int y, int z, int yaw,
             Odds odds) {
@@ -805,7 +823,14 @@ public final class Spawns {
             // against a wall it is stacked up it; anywhere else it stands on the ground, turned to the spot's heading
             String where = b.spawn().at().toLowerCase(Locale.ROOT);
             boolean wall = where.startsWith("facade") || where.equals("alley") || where.startsWith("gap");
-            if (!wall)
+            if (!wall && yaw < 0 && b.spawn().view() > 0) {
+                // a spot with no heading of its own (a roof), and a file that wants a view: the first way round
+                // from a random one that gives it one, and nowhere if none does
+                for (int turn = 0; turn < 4; turn++)
+                    if (SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, (heading + turn * 90) % 360,
+                            lift, odds, true))
+                        break;
+            } else if (!wall)
                 SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, heading, lift, odds, true);
             else if (yaw >= 0)
                 SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, yaw, lift, odds);
@@ -913,6 +938,12 @@ public final class Spawns {
             // not a strip of three, nor one panel alone
             if (b.spawn().whole() && (cells.size() < Math.max(1, b.spawn().row()) || rows < Math.max(1, b.spawn().stack())))
                 return;
+            // "view" (7.4): open air in front of it, read at the four corners of what is placed
+            if (b.spawn().view() > 0 && yaw >= 0 && !across && !cells.isEmpty())
+                for (int[] c : new int[][] { cells.get(0), cells.get(cells.size() - 1) })
+                    for (int vy : new int[] { y, y + (rows - 1) * step })
+                        if (!clearView(chunk, c[0], vy, c[1], face, b.spawn().view()))
+                            return;
             boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
             // a thing stood on a bottom slab (a slab pavement) would float half a block: the slab under it is made

@@ -786,19 +786,26 @@ public class DataBuildingLot extends FinishedBuildingLot {
             }
         }
         if (generator.getSettings().includeBuildingInteriors && part == 0) {
-            // the waiting room, and the counter across it with a way through at the right
+            // the waiting room, and the counter across it from the cells' wall, with the way through at its left
+            // end. (It ran from the left wall and left its gap at the right, in front of the cells' own wall: the
+            // back of the station, and the stairs with it, could not be reached.)
             for (int v = 3; v <= 5; v++)
                 chunk.setStair(f.x(2, v), y0, f.z(2, v), Material.SPRUCE_STAIRS, f.face(BlockFace.WEST));
-            for (int u = 2; u <= 11; u++)
+            for (int u = 4; u <= 13; u++)
                 chunk.setBlock(f.x(u, 6), y0, f.z(u, 6), u % 4 == 1 ? Material.LECTERN : Material.POLISHED_ANDESITE,
                         f.face(BlockFace.NORTH));
             claim(f, 2, 2, 13, 6);
             // two cells along the right wall: bars and an iron door each (one lever on the wall between them opens
-            // both), a bed and a bucket inside
+            // both), a bed and a bucket inside. Where the station carries on to the right the cells get a wall of
+            // their own on that side: the building's is a chunk away.
             int top = y0 + wallHigh;
-            for (int u = 10; u <= 13; u++)
+            boolean open = rightWall() != 14;
+            for (int u = 10; u <= (open ? 14 : 13); u++)
                 for (int v : new int[] { 7, 10 })
                     chunk.setBlocks(f.x(u, v), y0, top, f.z(u, v), materialWall);
+            if (open)
+                for (int v = 8; v <= 13; v++)
+                    chunk.setBlocks(f.x(14, v), y0, top, f.z(14, v), materialWall);
             for (int[] cell : new int[][] { { 8, 9, 9 }, { 11, 13, 11 } }) {
                 for (int v = cell[0]; v <= cell[1]; v++)
                     chunk.setBlocks(f.x(10, v), y0, top, f.z(10, v), Material.IRON_BARS);
@@ -809,7 +816,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
                 chunk.setBlock(f.x(13, cell[1]), y0, f.z(13, cell[1]), Material.CAULDRON);
             }
             chunk.setBlock(f.x(9, 10), y0 + 1, f.z(9, 10), LEVER, f.face(BlockFace.WEST), "face", "wall");
-            claim(f, 9, 7, 13, 13);
+            claim(f, 9, 7, open ? 14 : 13, 13);
             // evidence and the rack, on the left wall behind the counter
             chunk.setBlock(f.x(2, 8), y0, f.z(2, 8), Material.CHEST, f.face(BlockFace.EAST));
             chunk.setBlock(f.x(2, 9), y0, f.z(2, 9), Material.BARREL, f.face(BlockFace.EAST), "open", "false");
