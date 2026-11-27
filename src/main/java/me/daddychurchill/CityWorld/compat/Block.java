@@ -129,6 +129,10 @@ public final class Block {
         state = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(state, pos, realm(),
                 me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.lightsOn(level));
         me.daddychurchill.CityWorld.Support.ChunkProbe.watch(pos, state);
+        // a thing being drawn as a pack's block (worldgen/Wraps: a tree as a hologram): the wrapper, told this block
+        BlockState wrapper = me.daddychurchill.CityWorld.worldgen.Wraps.wrapping();
+        if (wrapper != null && me.daddychurchill.CityWorld.worldgen.Wraps.place(level, pos, wrapper, state, NO_PHYSICS))
+            return;
         level.setBlock(pos, state, applyPhysics ? WITH_PHYSICS : NO_PHYSICS);
 
         if (applyPhysics) {

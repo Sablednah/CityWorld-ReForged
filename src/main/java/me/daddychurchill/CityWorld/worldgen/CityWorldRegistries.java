@@ -90,6 +90,8 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(BuildingCatalog.BUILDINGS, BuildingCatalog.Kind.CODEC);
         // kinds of shop (ShopKinds): a trade under another name, counter, stock and keeper
         event.dataPackRegistry(ShopKinds.KINDS, ShopKinds.Kind.CODEC);
+        // things CityWorld draws, stood as a pack's block (Wraps): a tree or a sculpture as a hologram
+        event.dataPackRegistry(Wraps.WRAPS, Wraps.Wrap.CODEC);
         // block swaps for one look (LookSwaps)
         event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
     }

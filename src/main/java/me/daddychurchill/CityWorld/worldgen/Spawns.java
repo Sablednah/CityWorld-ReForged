@@ -397,6 +397,37 @@ public final class Spawns {
         return roll >= 0 && roll < share;
     }
 
+    /**
+     * A street's number: the same for every road chunk between two junctions of the road grid, another for the next
+     * street. {@code Long.MIN_VALUE} for a junction, or a road off the grid.
+     */
+    public static long streetKey(int chunkX, int chunkZ) {
+        int lx = Math.floorMod(chunkX, PlatMap.Width), lz = Math.floorMod(chunkZ, PlatMap.Width);
+        boolean onNS = lx == 2 || lx == 7, onWE = lz == 2 || lz == 7;
+        if (onNS == onWE)
+            return Long.MIN_VALUE;
+        long a = onWE ? chunkZ : chunkX, along = Math.floorDiv((onWE ? chunkX : chunkZ) - 3, 5);
+        return (a * 0xC2B2AE3D27D4EB4FL) ^ (along * 0x165667B19E3779F9L) ^ (onWE ? 0x5745L : 0x4E53L);
+    }
+
+    /**
+     * Whether this road chunk is on a boulevard ({@code cities.boulevards}, 7.4): a street with a row of trees down
+     * each pavement. One roll a street, its own; a pedestrian market street is never one, nor any street of a world
+     * made before 7.4.
+     */
+    public static boolean boulevard(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
+        double share = generator.getSettings().cities.boulevards();
+        long key = streetKey(chunkX, chunkZ);
+        if (share <= 0.0 || !generator.buildingKinds || key == Long.MIN_VALUE || lot.style != PlatLot.LotStyle.ROAD
+                || pedestrianStreet(generator, lot, chunkX, chunkZ))
+            return false;
+        long h = generator.getWorldSeed() ^ 0x626F756C65766172L ^ key; // "boulevar"
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return (h >>> 11) * 0x1.0p-53 < share;
+    }
+
     static double marketRoll(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
         // a square from a building kind (cityworld:square) is a market wherever it is: every market file dresses it
         if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot)

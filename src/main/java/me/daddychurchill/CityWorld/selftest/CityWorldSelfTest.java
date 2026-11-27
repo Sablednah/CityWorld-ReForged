@@ -257,6 +257,8 @@ public final class CityWorldSelfTest {
             checkDistrictMix();
             checkBuildingKinds();
             checkShopKinds();
+            checkSkinStatues();
+            checkWrapsAndBoulevards();
             checkBiomeThemes(server);
             checkOceans(server);
             checkHighways();
@@ -1268,6 +1270,65 @@ public final class CityWorldSelfTest {
      * Shop kinds (cityworld:shop_kind, 7.4): none ship, so no shop is anything but its trade; with a test kind
      * bound, its share of that trade's shops takes it, the same ones each time, and no other trade does.
      */
+    /**
+     * Statues from skins (7.4): one built from a picture painted in the check reads back as a schematic of the right
+     * size with the right blocks in the right places; and none is read here, since CityWorld ships none yet and a
+     * skin in this checkout's config folder would add statues to the plan every other check measures.
+     */
+    private void checkSkinStatues() {
+        String wrong = me.daddychurchill.CityWorld.Clipboard.SkinStatues.selfCheck();
+        int read = me.daddychurchill.CityWorld.Clipboard.SkinStatues.count();
+        report.put("statues.skins", read + " skin(s) read; a painted one " + (wrong == null ? "builds as it should" : wrong));
+        if (wrong != null)
+            fail("skin statues: " + wrong);
+        if (read != 0)
+            fail("skin statues: " + read + " skin(s) are read here (config/cityworld/statues): the plan is not the shipped one");
+    }
+
+    /**
+     * Wraps and boulevards (7.4): CityWorld ships no wrap file (so nothing it draws is ever stood as another block),
+     * a street's number is one for every chunk of the street and another for the next, a junction has none, and
+     * about a tenth of streets are boulevards in a world made with 7.4 and none in an older one.
+     */
+    private void checkWrapsAndBoulevards() {
+        if (me.daddychurchill.CityWorld.worldgen.Wraps.count() != 0)
+            fail("wraps: " + me.daddychurchill.CityWorld.worldgen.Wraps.count() + " bound, but CityWorld ships none");
+        long a = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(3, 2), b = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(6, 2),
+                c = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(8, 2), d = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 4);
+        if (a != b || a == c || a == d || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 2) != Long.MIN_VALUE
+                || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(4, 4) != Long.MIN_VALUE)
+            fail("boulevards: a street's number is not one a street (" + a + ", " + b + ", " + c + ", " + d + ")");
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        PlatLot road = null; // any road lot of the plan: the roll asks a lot only whether it is a road
+        for (int px = -5; px <= 5 && road == null; px++)
+            for (int pz = -5; pz <= 5 && road == null; pz++) {
+                PlatMap map = generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                for (int x = 0; x < PlatMap.Width && road == null; x++)
+                    for (int z = 0; z < PlatMap.Width && road == null; z++)
+                        if (map.getLot(x, z) != null && map.getLot(x, z).style == PlatLot.LotStyle.ROAD)
+                            road = map.getLot(x, z);
+            }
+        if (road == null) {
+            fail("boulevards: no road lot in 121 platmaps");
+            return;
+        }
+        int streets = 0, lined = 0, old = 0;
+        for (int x = -200; x < 200; x += 5)
+            for (int z = -198; z < 200; z += 5) { // (3 + 5i, 2 + 5j): one chunk of each east-west street
+                streets++;
+                generator.buildingKinds = false;
+                if (me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, road, x + 3, z))
+                    old++;
+                generator.buildingKinds = true;
+                if (me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, road, x + 3, z))
+                    lined++;
+            }
+        report.put("boulevards.share", lined + " of " + streets + " streets at cities.boulevards "
+                + generator.getSettings().cities.boulevards() + "; " + old + " in a world made before 7.4");
+        if (old != 0 || lined < streets * 0.05 || lined > streets * 0.16)
+            fail("boulevards: " + lined + " of " + streets + " streets, " + old + " in an older world");
+    }
+
     private void checkShopKinds() {
         if (me.daddychurchill.CityWorld.worldgen.ShopKinds.count() != 0)
             fail("shop kinds: " + me.daddychurchill.CityWorld.worldgen.ShopKinds.count() + " bound, but CityWorld ships none");

@@ -335,8 +335,16 @@ public class RoundaboutCenterLot extends IsolatedLot {
 		// if we have not placed something in the center... place a "ART!" like thingy
 		if (somethingInTheCenter && !generator.getSettings().includeDecayedRoads) {
 
-			generateArt(chunk, chunkOdds, 6, ySurface, 6, baseMaterial);
+			generateArt(generator, chunk, chunkOdds, 6, ySurface, 6, baseMaterial);
 		}
+	}
+
+	/** The art, as a pack's block where a wrap file says so (worldgen/Wraps, target {@code art}: a sculpture of light). */
+	public static void generateArt(CityWorldGenerator generator, SupportBlocks chunk, Odds odds, int atX, int atY, int atZ,
+			Material base) {
+		me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator, me.daddychurchill.CityWorld.worldgen.Wraps.ART,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(atX), atY, chunk.getBlockZ(atZ)),
+				() -> generateArt(chunk, odds, atX, atY, atZ, base));
 	}
 
 	public static void generateArt(SupportBlocks chunk, Odds odds, int atX, int atY, int atZ, Material base) {

@@ -58,6 +58,9 @@ public final class InitialBlocks extends AbstractBlocks {
         state = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(state, pos, realm,
                 lightsOn || me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.hasOwnPower());
         ChunkProbe.watch(pos, state);
+        BlockState wrapper = me.daddychurchill.CityWorld.worldgen.Wraps.wrapping();
+        if (wrapper != null && me.daddychurchill.CityWorld.worldgen.Wraps.place(chunkData, pos, wrapper, state))
+            return;
         chunkData.setBlockState(pos, state);
     }
 

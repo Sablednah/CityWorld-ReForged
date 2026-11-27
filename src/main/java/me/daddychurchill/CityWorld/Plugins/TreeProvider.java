@@ -126,7 +126,31 @@ public abstract class TreeProvider {
 
 	public final void generateMiniTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
 			TreeType treeType) {
-		generateMiniTree(generator, chunk, x, y, z, treeType, true);
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.TREE,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(x), y, chunk.getBlockZ(z)),
+				() -> generateMiniTree(generator, chunk, x, y, z, treeType, true));
+	}
+
+	/**
+	 * A tree of a boulevard (cities.boulevards, 7.4): a small one, and {@code street} is its street's number, so a
+	 * pack's {@code street_tree} wrap takes every tree of a street or none of them.
+	 */
+	public final void generateStreetTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
+			TreeType treeType, long street) {
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.STREET_TREE, street,
+				() -> generateMiniTree(generator, chunk, x, y, z, treeType, true));
+	}
+
+	/**
+	 * Draws a tree, as a pack's block where a wrap file says so (worldgen/Wraps: a hologram of a tree), with the
+	 * file's block under it in place of the soil.
+	 */
+	private void wrapped(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z, String target, long key,
+			Runnable draw) {
+		net.minecraft.world.level.block.state.BlockState under = me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator,
+				target, key, draw);
+		if (under != null && !chunk.isEmpty(x, y - 1, z))
+			chunk.getActualBlock(x, y - 1, z).setBlockData(under);
 	}
 
 	private void generateMiniTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
@@ -344,7 +368,9 @@ public abstract class TreeProvider {
 
 	public final void generateNormalTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
 			TreeType treeType) {
-		generateNormalTree(generator, chunk, x, y, z, treeType, true);
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.TREE,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(x), y, chunk.getBlockZ(z)),
+				() -> generateNormalTree(generator, chunk, x, y, z, treeType, true));
 	}
 
 	private void generateNormalTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,

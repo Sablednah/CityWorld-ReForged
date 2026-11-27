@@ -1324,6 +1324,10 @@ public class RoadLot extends ConnectedLot {
 				if (inACity)
 					parkStreetVehicle(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
+				// a boulevard's trees, two to a pavement in every chunk of its street (cities.boulevards, 7.4)
+				if (inACity)
+					plantBoulevard(generator, chunk, roads, sidewalkLevel);
+
 				// half as likely in the middle of the road
 				generateEntities(generator, chunk, sidewalkLevel);
 			}
@@ -2301,6 +2305,34 @@ public class RoadLot extends ConnectedLot {
 				^ 0x50415248L); // its own stream: the vehicle's picks shift nothing else in the chunk
 		me.daddychurchill.CityWorld.worldgen.Vehicles.park(chunk.getWorld(), "car", chunk.getBlockX(0) + (ns ? kerb : along),
 				sidewalkLevel, chunk.getBlockZ(0) + (ns ? along : kerb), heading, settings.vehicleFuelFor(car), car);
+	}
+
+	/**
+	 * A boulevard (owner, 2026-11-27: "tree lined boulevards might be something good for regular CW too"): where this
+	 * chunk's street is one, a small tree at two places along each pavement, in a square of soil let into it. A tree
+	 * is left out where its place is taken (a lamp post, a sign, a dropped kerb) or roofed over (a tunnel). Every
+	 * tree of a street goes to the tree provider under the street's number, so a pack's {@code street_tree} wrap
+	 * (worldgen/Wraps) takes them all or none.
+	 */
+	private void plantBoulevard(CityWorldGenerator generator, RealBlocks chunk, SurroundingRoads roads, int sidewalkLevel) {
+		boolean ns = roads.toNorth() && roads.toSouth(), ew = roads.toWest() && roads.toEast();
+		if (roundaboutRoad || roads.getNeighborCount() != 2 || !(ns || ew)
+				|| !me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, this, chunk.sectionX, chunk.sectionZ))
+			return;
+		long street = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(chunk.sectionX, chunk.sectionZ);
+		me.daddychurchill.CityWorld.compat.TreeType kind = (street >>> 7 & 1) == 0
+				? me.daddychurchill.CityWorld.compat.TreeType.BIG_TREE : me.daddychurchill.CityWorld.compat.TreeType.TALL_BIRCH;
+		for (int across : new int[] { 1, chunk.width - 2 })
+			for (int along : new int[] { 4, 11 }) {
+				int x = ns ? across : along, z = ns ? along : across;
+				boolean clear = !chunk.isEmpty(x, sidewalkLevel, z);
+				for (int up = 1; up <= 7 && clear; up++)
+					clear = chunk.isEmpty(x, sidewalkLevel + up, z);
+				if (!clear)
+					continue;
+				chunk.setBlock(x, sidewalkLevel, z, Material.DIRT);
+				generator.treeProvider.generateStreetTree(generator, chunk, x, sidewalkLevel + 1, z, kind, street);
+			}
 	}
 
 	/** The platmap's street-parked vehicles: {platX, platZ, side} each, from the plan and the seed alone. */

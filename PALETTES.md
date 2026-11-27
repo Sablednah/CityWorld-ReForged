@@ -625,7 +625,7 @@ fence — a fence, iron bars, a glass pane. The sign, the gate's place and the p
 ### Schematic fit-outs
 
 A pack can change what is inside a schematic building without shipping a new schematic: swap blocks and hang item
-frames. Each file is `data/<ns>/cityworld/schematic_fitout/<name>.json` and names the `schematic` it fits out — the
+frames. Each file is `data/<ns>/cityworld/schematic_fitout/<name>.json` and names the `schematic` it fits out (from 7.4 a name ending in `*` is every schematic whose name starts so: `statue_*` is every statue built from a skin; a file that names a schematic exactly wins over one that matches it by its start) — the
 file name without its extension, so `winchester` covers every family's copy. This is ZARP's Winchester, with
 Phoenix's slot machine in place of the fruit machine and a loaded shotgun over the bar:
 
@@ -1200,6 +1200,27 @@ builds the same city. Two consequences worth knowing:
   generates**. The terrain stays put; the materials shift.
 - Already-generated chunks never change. Palette edits show up in new land only.
 
+## Things as a block of yours (wraps, from 7.4)
+
+A schematic fit-out's `wrap` stands a whole schematic as a block of yours. A **wrap file** does the same for things
+CityWorld draws itself: `data/<ns>/cityworld/wrap/<name>.json`.
+
+```json
+{ "target": "tree", "block": "yourmod:hologram", "odds": 0.3, "under": "yourmod:projector",
+  "looks": ["yourlook"], "districts": ["park", "highrise"] }
+```
+
+| Field | What it does |
+|---|---|
+| `target` | `tree`: a tree CityWorld plants (a park's, a garden's), one roll a tree. `street_tree`: the trees of a boulevard (`cities.boulevards`), one roll a street, so a street's trees are all wrapped or none. `art`: the sculpture of a plaza or a roundabout, and what stands on a monument's base, one roll each. |
+| `block` | Your block. Every block of the thing is placed as it; if it has a block entity, that is handed the block it stands in for under `cityworld_wrapped`, as `/setblock` writes a block state (`{Name:"minecraft:oak_log",Properties:{axis:"y"}}`). |
+| `odds` | The share wrapped, `0`–`1` (default `1`). The roll comes from the seed and where the thing stands. |
+| `under` | A block to put under the thing in place of what it stood on (a projector under a tree of light). Trees only. |
+| `looks`, `styles`, `districts` | Where it applies: world looks (`world.look`), world styles, districts. Each empty list is "any". |
+
+Files are read in id order and the first that fits and whose roll comes up is the one. CityWorld ships none, and
+with none an untouched world draws exactly what it drew.
+
 ## Everything a datapack can touch — the reference
 
 Every CityWorld surface a datapack or mod jar can change, in one place. Paths are for 1.21 and newer; on 1.20.1
@@ -1211,6 +1232,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | Registry | What an entry is | Documented |
 |---|---|---|
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
+| `cityworld/wrap` | a tree, a boulevard's trees or a piece of plaza art stood as a block of yours (from 7.4): a hologram of it | [Things as a block of yours](#things-as-a-block-of-yours-wraps-from-74) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
 | `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |
 | `cityworld/zoo/animal`, `cityworld/zoo/habitat` | a zoo resident and its pen's look | [Zoos](#zoos) |

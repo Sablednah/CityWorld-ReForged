@@ -18,6 +18,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   top floor. Each carries its place's name on its front and its own loot (`chests/fire_station`,
   `chests/police_station`). `/cityfind lot fire_station` and `police_station` find them. Worlds made before 7.4
   are left as they were planned.
+- **Statues from skins.** A player's skin dropped in `config/cityworld/statues/` as `<name>.png` becomes a statue
+  of them in roundabouts and parks: a block for each pixel, in the nearest of ninety common blocks, 32 tall on a
+  stone plinth, solid inside. Nothing is downloaded; the wiki's *Custom Schematics* page has the details. The
+  hand-built player statues are filled in (they were hollow shells). A fit-out file may name a family of
+  schematics by the start of their name (`"schematic": "statue_*"`).
+- **Boulevards.** In a world made with 7.4, one city street in ten is lined with small trees, two to a chunk
+  down each pavement (`cities.boulevards`, `0` for none).
+- **Wraps** (`cityworld:wrap`): a datapack file stands a tree, a boulevard's trees or a piece of plaza art as a
+  block of the pack's own, which is told the block it stands in for: a park with some of its trees as holograms.
 - **Places of worship.** About one built-up district in ten has a church (a pitched roof and a steeple with a
   bell, pews and an altar), a synagogue (a reading platform and an ark), a mosque (a dome and a minaret, prayer
   rugs and a niche) or a temple (tiered eaves, cushions, a bell and an altar): one of the four, never two in a
