@@ -1272,17 +1272,28 @@ public final class CityWorldSelfTest {
      */
     /**
      * Statues from skins (7.4): one built from a picture painted in the check reads back as a schematic of the right
-     * size with the right blocks in the right places; and none is read here, since CityWorld ships none yet and a
-     * skin in this checkout's config folder would add statues to the plan every other check measures.
+     * size with the right blocks in the right places; CityWorld's own two are read and each loads as a Roundabout
+     * schematic; and none comes from this checkout's config folder, where a skin would add statues to the plan every
+     * other check measures.
      */
     private void checkSkinStatues() {
         String wrong = me.daddychurchill.CityWorld.Clipboard.SkinStatues.selfCheck();
-        int read = me.daddychurchill.CityWorld.Clipboard.SkinStatues.count();
-        report.put("statues.skins", read + " skin(s) read; a painted one " + (wrong == null ? "builds as it should" : wrong));
+        int[] read = me.daddychurchill.CityWorld.Clipboard.SkinStatues.count();
+        report.put("statues.skins", read[0] + " of CityWorld's own, " + read[1] + " from the config folder; a painted one "
+                + (wrong == null ? "builds as it should" : wrong));
         if (wrong != null)
             fail("skin statues: " + wrong);
-        if (read != 0)
-            fail("skin statues: " + read + " skin(s) are read here (config/cityworld/statues): the plan is not the shipped one");
+        if (read[0] != 2)
+            fail("skin statues: " + read[0] + " of CityWorld's own skins were read, not 2");
+        for (String name : new String[] { "statue_sablednah", "statue_echurchill" }) {
+            var clip = me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get(name);
+            if (clip == null || clip.sizeY != 35)
+                fail("skin statues: " + name + (clip == null ? " did not load" : " is " + clip.sizeY + " tall"));
+        }
+        if (me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get("sablednah") != null)
+            fail("skin statues: the hand-built sablednah still stands beside the one from his skin");
+        if (read[1] != 0)
+            fail("skin statues: " + read[1] + " skin(s) are read from config/cityworld/statues: the plan is not the shipped one");
     }
 
     /**

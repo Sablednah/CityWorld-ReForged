@@ -157,8 +157,9 @@ statues do, in roundabouts and parks of new chunks, about as often as one of the
 - **Its sidecar**, if you want one, is `statue_<name>.yml` beside the picture, with any of the keys below
   (`OddsOfAppearance`, `Title`, `Biome`…). Without one it is as rare as CityWorld's own statues (`0.02`) and
   titled *Statue of <Name>*.
-- A skin named like one of CityWorld's own Roundabout or Park statues (`sablednah.png`) takes that statue's
-  place.
+- CityWorld carries two of its own: `statue_sablednah` (in place of the hand-built statue of him) and
+  `statue_echurchill`, Ed Churchill, who wrote CityWorld. A skin of yours named like one of CityWorld's
+  Roundabout or Park statues (`joster.png`) takes that statue's place.
 - Nothing is downloaded. The picture is a file on the server, so the same seed builds the same statue for
   everyone who has it, and a statue is only ever of someone whose skin you put there.
 

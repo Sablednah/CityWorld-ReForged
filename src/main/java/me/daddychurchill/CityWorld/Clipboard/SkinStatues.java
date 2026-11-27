@@ -40,7 +40,7 @@ import net.neoforged.fml.loading.FMLPaths;
  * block nearest colour match (excluding rare blocks ...). We can then retire the schematics".
  *
  * <p>A skin is a {@code .png} as Minecraft saves one (64 by 64, or the old 64 by 32), named for the player:
- * CityWorld's own in {@code /cityworld/statues/} (listed in its {@code index.txt}), a server's in {@code
+ * CityWorld's own in {@code /cityworld/statues/} (listed in its {@code index.txt}: Sablednah and Ed Churchill), a server's in {@code
  * config/cityworld/statues/}. Each becomes a schematic named {@code statue_<name>} in the Roundabout and Park
  * families, as the hand-built statues were, so everything that works on a schematic works on it: turning, decay,
  * fit-outs, finds. A skin with the name of a bundled Roundabout or Park schematic takes that schematic's place.
@@ -251,7 +251,13 @@ public final class SkinStatues {
         boolean slim = !old && (skin.getRGB(54, 20) >>> 24) == 0;
         int arm = slim ? 3 : 4;
         List<Part> parts = new ArrayList<>();
-        parts.add(new Part(4, 24, 4, 8, 8, 8, 0, 0, 32, 0, false));                              // head
+        // (a hat's layer painted solid from edge to edge is no hat: an old skin saved without transparency, which
+        // the game also reads as bare-headed)
+        boolean hat = false;
+        for (int x = 32; x < 64 && !hat; x++)
+            for (int y = 0; y < 16 && !hat; y++)
+                hat = (skin.getRGB(x, y) >>> 24) < 128;
+        parts.add(new Part(4, 24, 4, 8, 8, 8, 0, 0, hat ? 32 : -1, 0, false));                   // head
         parts.add(new Part(4, 12, 6, 8, 12, 4, 16, 16, old ? -1 : 16, 32, false));                // body
         parts.add(new Part(12, 12, 6, arm, 12, 4, 40, 16, old ? -1 : 40, 32, false));             // right arm
         parts.add(new Part(8, 0, 6, 4, 12, 4, 0, 16, old ? -1 : 0, 32, false));                   // right leg
@@ -319,9 +325,15 @@ public final class SkinStatues {
         return out.toByteArray();
     }
 
-    /** How many skins are read here: CityWorld's own and the folder's. */
-    public static int count() {
-        return skins().size();
+    /** How many skins are read here: {CityWorld's own, the config folder's}. */
+    public static int[] count() {
+        int own = 0, folder = 0;
+        for (Skin skin : skins())
+            if (skin.bundled())
+                own++;
+            else
+                folder++;
+        return new int[] { own, folder };
     }
 
     /**

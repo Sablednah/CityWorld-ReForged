@@ -20,7 +20,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   are left as they were planned.
 - **Statues from skins.** A player's skin dropped in `config/cityworld/statues/` as `<name>.png` becomes a statue
   of them in roundabouts and parks: a block for each pixel, in the nearest of ninety common blocks, 32 tall on a
-  stone plinth, solid inside. Nothing is downloaded; the wiki's *Custom Schematics* page has the details. The
+  stone plinth, solid inside. Nothing is downloaded; the wiki's *Custom Schematics* page has the details. Two
+  come with CityWorld: Sablednah (in place of his hand-built statue) and Ed Churchill, who wrote CityWorld. The
   hand-built player statues are filled in (they were hollow shells). A fit-out file may name a family of
   schematics by the start of their name (`"schematic": "statue_*"`).
 - **Boulevards.** In a world made with 7.4, one city street in ten is lined with small trees, two to a chunk
