@@ -2290,9 +2290,13 @@ public class RoadLot extends ConnectedLot {
 		double kerb = low ? sidewalkWidth + 1.5 : chunk.width - sidewalkWidth - 1.5, along = chunk.width / 2.0;
 		int kx = (int) Math.floor(ns ? kerb : along), kz = (int) Math.floor(ns ? along : kerb);
 		for (int dx = -1; dx <= 1; dx++) // the lane must be clear and paved (a hole in a decayed road, a planter)
-			for (int dz = -2; dz <= 2; dz++)
-				if (!chunk.isEmpty(kx + dx, sidewalkLevel, kz + dz) || chunk.isEmpty(kx + dx, sidewalkLevel - 1, kz + dz))
+			for (int dz = -2; dz <= 2; dz++) {
+				// (a road kit's kerb lip lies in the lane's outer cell and is no obstacle: with one, no vehicle was
+				// ever parked at a kerb; owner 2026-11-27)
+				boolean lip = kit != null && kit.kerb != null && chunk.isType(kx + dx, sidewalkLevel, kz + dz, kit.kerb);
+				if ((!lip && !chunk.isEmpty(kx + dx, sidewalkLevel, kz + dz)) || chunk.isEmpty(kx + dx, sidewalkLevel - 1, kz + dz))
 					return;
+			}
 		Odds car = new Odds(generator.getWorldSeed() ^ ((long) chunk.getOriginX() << 32) ^ (chunk.getOriginZ() & 0xffffffffL)
 				^ 0x50415248L); // its own stream: the vehicle's picks shift nothing else in the chunk
 		me.daddychurchill.CityWorld.worldgen.Vehicles.park(chunk.getWorld(), "car", chunk.getBlockX(0) + (ns ? kerb : along),

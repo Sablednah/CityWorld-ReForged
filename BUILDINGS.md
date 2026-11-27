@@ -88,6 +88,7 @@ of: a kind of tower, a kind of shop.
 | `width` | `1` | A site: how many chunks wide it is along its road, `[min, max]`. It is always one chunk deep. |
 | `beside_road` | `true` | It must front a road. A site faces that road; an infill pick that does not front one is left to the district. |
 | `floods` | `false` | Infill: spread over neighbouring lots the way an ordinary building does, so it can be several chunks big. |
+| `group` | none | A site: a name several kinds share. A district rolls once for the whole group (at the highest `odds` among its members) and stands one of them, picked by their `odds` as weights: CityWorld's four places of worship are `cityworld:worship`, so a district has a church or a mosque, never both. |
 
 Each site kind rolls on dice of its own, so adding a kind never moves another kind's sites. Each district rolls
 once for all its infill kinds together; while a district has no infill kind, it plans exactly as it did without
@@ -114,6 +115,7 @@ any.
 | `across` | The windows' rhythm along a wall, one is picked: `wg` (wall, glass), `wgg`, `wggg`, `wwg`, `wwgg`, `glass` (all glass), `random`. |
 | `up` | The windows' rhythm up one storey, one is picked: `glass` (floor to ceiling), `sill` (a course of wall below), `band` (a course below and above), `solid` (no windows). |
 | `pattern` | How a building's two wall rhythms take turns: `same`, `alt_floors`, `alt_indent`, `random`, `penthouse`. |
+| `dressed` | `false`: the district's [spawn files](Building-Palettes#putting-anything-in-the-city-spawns-from-70) leave it alone, walls, roof and rooms (no signs, wall kit or roof clutter on a church). A file that names the kind in its `lots` still places there. |
 
 A glass tower is `"across": ["glass"], "up": ["glass"], "flat": true`.
 
@@ -123,7 +125,7 @@ A glass tower is `"across": ["glass"], "up": ["glass"], "flat": true`.
 |---|---|
 | `styles` | One is picked: `flat`, `edged` (a parapet), `peak`, `peaks`, `duplos`, `box_tops`, `boxed`, `tent_northsouth`, `tent_westeast`, `inset_box`, `inset_boxes`, `raised_box`, `raised_boxes`, `outset_box`, `inset_ridgebox`, `inset_ridgeboxes`. |
 | `features` | One is picked: `plain`, `antennas`, `conditioners`, `tile`, `skylight`, `skypeak`, `altpeak`, `altpeak2`, `skylight_ns`, `skylight_we`, `skylight_box`, `skylight_tiny`, `skylight_checkers`, `skylight_cross`, `helipad`. |
-| `extras` | Things stood on the roof, all of them: `cityworld:hose_tower` (a fire station's drying tower). Use a flat or edged roof under one. |
+| `extras` | Things stood on the roof, all of them, built of the kind's `wall` and `roof` blocks (stairs and slabs are found from the block's name): `cityworld:hose_tower` (a fire station's drying tower), `cityworld:gable` (a pitched roof, its ridge running back from the road), `cityworld:steeple` (a bell tower over the door), `cityworld:dome`, `cityworld:minaret` (a slim tower with a gallery at a front corner), `cityworld:tiered_roof` (wide eaves turned up at the corners, a smaller storey set back on them). Use a flat or edged roof under one. |
 
 ### `palette`
 
@@ -194,8 +196,11 @@ A **hall** is a ground floor with a plan of its own, drawn facing the road the b
 | `cityworld:engine_bay` | Two engine bays a chunk, open to the street under a band of colour, the kerb dropped in front of them; an engine in each; lockers, a water butt and an anvil along the back; an alarm bell. | `accent`: the band's and the engines' block. `vehicle`: the kind of [parked vehicle](Building-Palettes#parked-vehicles-immersive-vehicles) to stand in the bays (default `fire_engine`); CityWorld ships two: Immersive Vehicles' official pack's fire truck, and Ultimate Car Mod's transporter in red. While no installed vehicle mod has one of that kind, each bay gets an engine built of blocks. |
 | `cityworld:police_front` | Double doors under the name between two blue lamps, a waiting room, a counter with the way through at its left end, two cells behind bars (one lever opens both; walled on their far side too where the station is two chunks wide), an evidence chest and a rack of weapons; desks in the rest, from the `ground` furnishers. | `accent`: the doorway's block. |
 
+| `cityworld:worship` | A place of worship's one room, behind double doors under its name. `style` picks it: `church` (pews either side of an aisle, a dais with an altar, candles and a lectern, a tall window over it), `synagogue` (benches round a reading platform, an ark of books between pillars on the far wall, a lamp over it), `mosque` (a floor of prayer rugs, a tiled niche in the far wall with a stepped pulpit beside it, barrels for shoes by the door) or `temple` (cushions in rows, a bell by the door, a tiered altar with candles under an image). | `style`. `accent`: the doorway and the focal wall. `carpet`: the aisle. `seat`: a stairs block. `dais`: the platform's block. `niche` (mosque), `image` (temple), `altar` (church): that one block. |
+
 A building with a hall is a plain box one block in from its lot's edge, one chunk deep and `placement.width`
-chunks wide, with its own stairs against the back wall at its left end. Its `ground_height` may be up to 9. A hall
+chunks wide, with its own stairs against the back wall at its left end. Its `ground_height` may be up to 9, or
+up to 12 where it has no floor above (`"above": [1, 1]`). A hall
 needs `"kind": "site"` placement with `beside_road` (the default), so it knows which way to face.
 
 ## A square instead of a building
@@ -257,6 +262,18 @@ This is the file CityWorld ships (`data/cityworld/cityworld/building/fire_statio
   "loot": "cityworld:chests/fire_station"
 }
 ```
+
+## Places of worship
+
+Four kinds share the group `cityworld:worship`: `church` (brick or stone under a pitched roof, a steeple with a
+bell), `synagogue` (sandstone, flat-roofed), `mosque` (white under a dome, a minaret at one corner) and `temple`
+(red walls under tiered eaves). About one district in ten of the municipal, lowrise, midrise and shopping
+districts has one of the four, each as likely as the next; each is one chunk, one tall room, kept plain
+(`walls.dressed` false) and carries its place's name over its doors. Their containers roll
+`cityworld:chests/worship`. `/cityfind lot church` (or `synagogue`, `mosque`, `temple`) finds one.
+
+To leave one out, ship its file with `"placement": { "odds": 0 }`; to make one commoner than the others, raise its
+`odds` (the group's chance is its highest member's). A fifth faith is a fifth file with the same `group`.
 
 ## Changing or removing CityWorld's stations
 

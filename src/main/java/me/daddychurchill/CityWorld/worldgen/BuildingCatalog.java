@@ -63,17 +63,23 @@ public final class BuildingCatalog {
      * Where and how often. {@code kind} {@code site}: {@code odds} is the chance a district (a platmap of one of its
      * districts) gets it, {@code count} how many then, {@code width} how many chunks it runs along its road.
      * {@code infill}: {@code odds} is its share of the district's building picks, and {@code floods} lets it spread
-     * over neighbouring lots as an ordinary building does.
+     * over neighbouring lots as an ordinary building does. {@code group} (sites): kinds that name the same group are
+     * one choice. A district rolls once for the group, at the highest {@code odds} among the members that may stand
+     * there, and stands one of them, each member's own {@code odds} its weight: a place of worship is a church, a
+     * synagogue, a mosque or a temple, never two of them in a district.
      */
-    public record Placement(String kind, double odds, Span count, Span width, boolean besideRoad, boolean floods) {
-        public static final Placement DEFAULT = new Placement("site", 0.1, new Span(1, 1), new Span(1, 1), true, false);
+    public record Placement(String kind, double odds, Span count, Span width, boolean besideRoad, boolean floods,
+            Optional<String> group) {
+        public static final Placement DEFAULT = new Placement("site", 0.1, new Span(1, 1), new Span(1, 1), true, false,
+                Optional.empty());
         public static final Codec<Placement> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("kind", "site").forGetter(Placement::kind),
                 Codec.DOUBLE.optionalFieldOf("odds", 0.1).forGetter(Placement::odds),
                 Span.CODEC.optionalFieldOf("count", new Span(1, 1)).forGetter(Placement::count),
                 Span.CODEC.optionalFieldOf("width", new Span(1, 1)).forGetter(Placement::width),
                 Codec.BOOL.optionalFieldOf("beside_road", true).forGetter(Placement::besideRoad),
-                Codec.BOOL.optionalFieldOf("floods", false).forGetter(Placement::floods))
+                Codec.BOOL.optionalFieldOf("floods", false).forGetter(Placement::floods),
+                Codec.STRING.optionalFieldOf("group").forGetter(Placement::group))
                 .apply(i, Placement::new));
 
         public boolean site() {
@@ -97,12 +103,14 @@ public final class BuildingCatalog {
      * them ({@code flat}; unset or false lets them run past, the ribbed look), {@code rounded} corners, and three
      * lists a building picks one of: {@code corners}, {@code taper} (how the tower steps as it rises),
      * {@code pattern} (how the wall's two rhythms alternate), and the windows' rhythm {@code across} a wall and
-     * {@code up} a storey. Anything unset is the district's own roll.
+     * {@code up} a storey. Anything unset is the district's own roll. {@code dressed: false} keeps the district's
+     * spawn files off it (signs, wall kit, roof clutter): only a file that names the kind in its {@code lots}
+     * places anything on or in it.
      */
     public record Walls(Optional<Span> inset, Optional<Boolean> flat, Optional<Boolean> rounded, List<String> corners,
-            List<String> taper, List<String> pattern, List<String> across, List<String> up) {
+            List<String> taper, List<String> pattern, List<String> across, List<String> up, boolean dressed) {
         public static final Walls DEFAULT = new Walls(Optional.empty(), Optional.empty(), Optional.empty(), List.of(),
-                List.of(), List.of(), List.of(), List.of());
+                List.of(), List.of(), List.of(), List.of(), true);
         public static final Codec<Walls> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Span.CODEC.optionalFieldOf("inset").forGetter(Walls::inset),
                 Codec.BOOL.optionalFieldOf("flat").forGetter(Walls::flat),
@@ -111,7 +119,8 @@ public final class BuildingCatalog {
                 Codec.STRING.listOf().optionalFieldOf("taper", List.of()).forGetter(Walls::taper),
                 Codec.STRING.listOf().optionalFieldOf("pattern", List.of()).forGetter(Walls::pattern),
                 Codec.STRING.listOf().optionalFieldOf("across", List.of()).forGetter(Walls::across),
-                Codec.STRING.listOf().optionalFieldOf("up", List.of()).forGetter(Walls::up))
+                Codec.STRING.listOf().optionalFieldOf("up", List.of()).forGetter(Walls::up),
+                Codec.BOOL.optionalFieldOf("dressed", true).forGetter(Walls::dressed))
                 .apply(i, Walls::new));
     }
 
@@ -304,9 +313,37 @@ public final class BuildingCatalog {
     public static void placeSites(CityWorldGenerator generator, PlatMap platmap) {
         if (!generator.buildingKinds || kinds.isEmpty() || !generator.getSettings().includeBuildings)
             return;
+        // kinds in a group: one roll for the group, then one member by weight (its dice are the group's own)
+        java.util.Map<String, List<Entry>> groups = new java.util.TreeMap<>();
+        for (Entry e : kinds)
+            if (e.kind().placement().site() && e.kind().placement().group().isPresent() && eligible(generator, platmap, e.kind()))
+                groups.computeIfAbsent(e.kind().placement().group().get(), g -> new ArrayList<>()).add(e);
+        for (var group : groups.entrySet()) {
+            List<Entry> members = group.getValue();
+            double most = 0, total = 0;
+            for (Entry e : members) {
+                most = Math.max(most, e.kind().placement().odds());
+                total += e.kind().placement().odds();
+            }
+            Odds odds = new Odds(salt(generator, platmap, "group:" + group.getKey()));
+            if (!odds.playOdds(most))
+                continue;
+            double pick = odds.getRandomDouble() * total;
+            Entry chosen = members.get(members.size() - 1);
+            for (Entry e : members) {
+                pick -= e.kind().placement().odds();
+                if (pick < 0) {
+                    chosen = e;
+                    break;
+                }
+            }
+            int count = chosen.kind().placement().count().roll(odds);
+            for (int n = 0; n < count; n++)
+                placeSite(generator, platmap, chosen, odds);
+        }
         for (Entry e : kinds) {
             Kind k = e.kind();
-            if (!k.placement().site() || !eligible(generator, platmap, k))
+            if (!k.placement().site() || k.placement().group().isPresent() || !eligible(generator, platmap, k))
                 continue;
             Odds odds = new Odds(salt(generator, platmap, e.id()));
             if (!odds.playOdds(k.placement().odds()))

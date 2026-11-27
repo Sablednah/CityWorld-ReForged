@@ -297,6 +297,9 @@ public final class Spawns {
                 && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square
                         && containsIgnoreCase(s.lots(), square.entry().id())))
             return false;
+        // a kind that keeps itself plain (walls.dressed false: a place of worship) takes only the files that name it
+        if (undressed(lot) && !containsIgnoreCase(s.lots(), ((me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot) lot).entry().id()))
+            return false;
         if (!s.schematics().isEmpty() && !(lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot cl
                 && containsIgnoreCase(s.schematics(), cl.getClip().name)))
             return false;
@@ -319,6 +322,12 @@ public final class Spawns {
             case "vanilla" -> vanillaLand;
             default -> true;
         };
+    }
+
+    /** Whether a lot is a building kind that says {@code walls.dressed: false}. */
+    private static boolean undressed(PlatLot lot) {
+        return lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
+                && !data.entry().kind().walls().dressed();
     }
 
     private static boolean containsIgnoreCase(List<String> list, String value) {
@@ -500,7 +509,16 @@ public final class Spawns {
                     .districtOf(generator.getPlatMap(chunk.sectionX, chunk.sectionZ));
             String there = me.daddychurchill.CityWorld.Support.Palettes
                     .districtOf(generator.getPlatMap(chunk.sectionX + dx, chunk.sectionZ + dz));
-            scan.foreign[side] = here != null && there != null && !here.equals(there);
+            boolean other = here != null && there != null && !here.equals(there);
+            if (!other)
+                try {
+                    // ...or a building that keeps itself plain: the street beside it hangs nothing on its wall
+                    PlatMap map = generator.getPlatMap(chunk.sectionX + dx, chunk.sectionZ + dz);
+                    other = map != null && undressed(map.getMapLot(chunk.sectionX + dx, chunk.sectionZ + dz));
+                } catch (RuntimeException e) {
+                    other = false;
+                }
+            scan.foreign[side] = other;
         }
         return scan.foreign[side];
     }
@@ -540,21 +558,7 @@ public final class Spawns {
                     for (int k = 0; k < sides.length; k++) {
                         if (beside[k] < y)
                             continue;
-                        int nx = x + sides[k][0], nz = z + sides[k][1];
-                        // the next chunk's wall, in another district: that district's own files dress it
-                        if ((nx < 0 || nx > 15 || nz < 0 || nz > 15)
-                                && foreign(generator, chunk, scan, k, sides[k][0], sides[k][1]))
-                            continue;
-                        // a wall, not a thing that happens to be a block: a street lamp's head took an
-                        // air-conditioner and a sign (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
-                        // ...and neither of them a post: a crane's mast, a pole and a pylon stand alone, a wall has
-                        // something beside it (vent boxes hung off a quay's derrick, owner 2026-11-25)
-                        if (!backing(chunk, nx, y, nz, toward[k], windows) || standsAlone(chunk, nx, y, nz, x, z))
-                            continue;
-                        if ((beside[k] > y && backing(chunk, nx, y + 1, nz, toward[k], windows)
-                                && !standsAlone(chunk, nx, y + 1, nz, x, z))
-                                || (y - 1 > street + 1 && backing(chunk, nx, y - 1, nz, toward[k], windows)
-                                        && !standsAlone(chunk, nx, y - 1, nz, x, z))) {
+                        if (faces(generator, chunk, scan, x, y, z, k, sides, toward, beside[k], windows, street)) {
                             // ...and the cell is outside it: the inside of a chimney, a flue or a light well is
                             // walled in on all four sides (fans and vents hung inside a smokestack, owner 2026-11-26)
                             if (!walledIn(chunk, x, y, z))
@@ -562,10 +566,76 @@ public final class Spawns {
                             break;
                         }
                     }
+                // ...and the cells in the lee of the floors above: a building that thins as it drops has its lower
+                // wall under an overhang, and went bare from there to the pavement (a megabuilding's lower twenty
+                // blocks, owner 2026-11-27). Open sky within LEE cells straight out from the wall, and nothing in
+                // the column for CLEAR cells below: the band between two ledges of a wall that goes in and out stays
+                // as it was (only its ridges dressed: "is good").
+                for (int k = 0; k < sides.length && top > street + 1; k++) {
+                    if (beside[k] <= street + 1)
+                        continue;
+                    int open = Integer.MAX_VALUE;
+                    for (int d = 1; d <= LEE; d++) {
+                        int cx = x - sides[k][0] * d, cz = z - sides[k][1] * d;
+                        if (cx < -1 || cx > 16 || cz < -1 || cz > 16)
+                            break;
+                        open = Math.min(open, top(generator, chunk, scan, cx, cz));
+                    }
+                    if (open >= top - 1)
+                        continue;
+                    for (int y = Math.max(street + 1, open + 1); y < top && y <= Math.min(beside[k], high); y++) {
+                        if (!chunk.isEmpty(x, y, z) || !inLee(generator, chunk, scan, x, y, z, sides[k])
+                                || !clearBelow(chunk, x, y, z, street)
+                                || !faces(generator, chunk, scan, x, y, z, k, sides, toward, beside[k], windows, street))
+                            continue;
+                        out.add(new int[] { x, y, z, sides[k][2] });
+                    }
+                }
             }
         if (windows)
             return scan.wallsAndWindows = out;
         return scan.walls = out;
+    }
+
+    /** How far under an overhang a wall is still an outside wall, and how much clear air a cell there has below it. */
+    private static final int LEE = 3, CLEAR = 8;
+
+    /** Whether a cell has a wall on one side: two cells of backing, one on the other, neither of them a post's. */
+    private static boolean faces(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int y, int z, int k,
+            int[][] sides, me.daddychurchill.CityWorld.compat.BlockFace[] toward, int beside, boolean windows, int street) {
+        int nx = x + sides[k][0], nz = z + sides[k][1];
+        // the next chunk's wall, in another district: that district's own files dress it
+        if ((nx < 0 || nx > 15 || nz < 0 || nz > 15) && foreign(generator, chunk, scan, k, sides[k][0], sides[k][1]))
+            return false;
+        // a wall, not a thing that happens to be a block: a street lamp's head took an air-conditioner and a sign
+        // (owner's screenshot, 2026-11-24). Two cells of it, one on the other.
+        // ...and neither of them a post: a crane's mast, a pole and a pylon stand alone, a wall has something
+        // beside it (vent boxes hung off a quay's derrick, owner 2026-11-25)
+        if (!backing(chunk, nx, y, nz, toward[k], windows) || standsAlone(chunk, nx, y, nz, x, z))
+            return false;
+        return (beside > y && backing(chunk, nx, y + 1, nz, toward[k], windows) && !standsAlone(chunk, nx, y + 1, nz, x, z))
+                || (y - 1 > street + 1 && backing(chunk, nx, y - 1, nz, toward[k], windows)
+                        && !standsAlone(chunk, nx, y - 1, nz, x, z));
+    }
+
+    /** Whether a covered cell has open sky within {@link #LEE} cells straight out from its wall, nothing between. */
+    private static boolean inLee(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int y, int z, int[] side) {
+        for (int d = 1; d <= LEE; d++) {
+            int cx = x - side[0] * d, cz = z - side[1] * d;
+            if (cx < -1 || cx > 16 || cz < -1 || cz > 16 || !chunk.isEmpty(cx, y, cz))
+                return false;
+            if (top(generator, chunk, scan, cx, cz) < y)
+                return true;
+        }
+        return false;
+    }
+
+    /** Whether nothing stands in a cell's column for {@link #CLEAR} cells below it, or down to the pavement. */
+    private static boolean clearBelow(RealBlocks chunk, int x, int y, int z, int street) {
+        for (int below = y - 1; below >= y - CLEAR && below > street + 1; below--)
+            if (!chunk.isEmpty(x, below, z))
+                return false;
+        return true;
     }
 
     /**
@@ -651,6 +721,10 @@ public final class Spawns {
             List<int[]> out = new ArrayList<>();
             if (lot.style == PlatLot.LotStyle.ROAD)
                 return out; // a road's "roof" is a lamp's head or a sign's top
+            // ...and a multi-storey car park's is its top deck, where cars park (dishes and units stood in the
+            // bays, owner 2026-11-27)
+            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.MultiStoreyCarParkLot)
+                return out;
             // a roof, not the top of a beam, a crane's arm or a parapet: what it stands on runs both ways (a dish
             // stood on a quay derrick's arm)
             for (int[] p : spots(generator, chunk, "outdoors"))

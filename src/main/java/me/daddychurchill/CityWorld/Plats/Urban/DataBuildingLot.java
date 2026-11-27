@@ -53,13 +53,24 @@ public class DataBuildingLot extends FinishedBuildingLot {
 
     public static DataBuildingLot of(PlatMap platmap, int chunkX, int chunkZ, Entry entry, BlockFace front, int part,
             int parts) {
+        // Put back what was there, not cleared: a lot's constructor can ask about a neighbouring platmap, which is
+        // then planned on this thread and makes lots of its own through here. Cleared on the way out, the outer
+        // lot's kind was gone when its superclass asked for it, and its whole district failed to plan
+        // ("populateLots FAILED", found by a survey 2026-11-27).
+        Entry outer = MAKING.get();
+        PlatMap outerIn = MAKING_IN.get();
         MAKING.set(entry);
         MAKING_IN.set(platmap);
         try {
             return new DataBuildingLot(platmap, chunkX, chunkZ, entry, front, part, parts);
         } finally {
-            MAKING.remove();
-            MAKING_IN.remove();
+            if (outer == null) {
+                MAKING.remove();
+                MAKING_IN.remove();
+            } else {
+                MAKING.set(outer);
+                MAKING_IN.set(outerIn);
+            }
         }
     }
 
@@ -166,8 +177,9 @@ public class DataBuildingLot extends FinishedBuildingLot {
         return ROOMS.keySet();
     }
 
-    private static final List<String> HALLS = List.of("cityworld:engine_bay", "cityworld:police_front");
-    private static final List<String> EXTRAS = List.of("cityworld:hose_tower");
+    private static final List<String> HALLS = List.of("cityworld:engine_bay", "cityworld:police_front", "cityworld:worship");
+    private static final List<String> EXTRAS = List.of("cityworld:hose_tower", "cityworld:gable", "cityworld:steeple",
+            "cityworld:dome", "cityworld:minaret", "cityworld:tiered_roof");
     private static final List<String> PARTS = List.of("wall", "foundation", "floor", "roof", "column", "trim", "post",
             "window", "door");
 
@@ -280,7 +292,9 @@ public class DataBuildingLot extends FinishedBuildingLot {
 
         super.calculateOptions(context);
 
-        firstFloorHeight = Math.min(hall ? 9 : 12, k.floors().groundHeight().orElse(floorHeight));
+        // (a hall under upper floors is at most nine high: its flights run along one wall; a hall that is the whole
+        // building, a place of worship, may be twelve)
+        firstFloorHeight = Math.min(hall && height > 1 ? 9 : 12, k.floors().groundHeight().orElse(floorHeight));
         otherFloorHeight = floorHeight;
         var walls = k.walls();
         walls.inset().ifPresent(span -> {
@@ -574,6 +588,8 @@ public class DataBuildingLot extends FinishedBuildingLot {
             withForkedDice(() -> {
                 if (hall.type().equals("cityworld:engine_bay"))
                     drawEngineBay(generator, chunk, frame, hall, floorAt, floorHeight);
+                else if (hall.type().equals("cityworld:worship"))
+                    drawWorship(generator, chunk, frame, hall, floorAt, floorHeight);
                 else
                     drawPoliceFront(generator, chunk, frame, hall, rooms, floorAt, floorHeight, insetNS, insetWE,
                             materialWall, materialGlass, heights);
@@ -858,8 +874,291 @@ public class DataBuildingLot extends FinishedBuildingLot {
         super.drawRoof(generator, chunk, context, y1, insetNS, insetWE, floor, allowRounded, outsetEffect, material,
                 heights, thisStyle, thisFeature);
         Frame f = drawing != null ? drawing : new Frame(BlockFace.NORTH);
-        if (kind().roof().extras().contains("cityworld:hose_tower") && part == parts - 1)
+        List<String> extras = kind().roof().extras();
+        if (extras.contains("cityworld:hose_tower") && part == parts - 1)
             drawHoseTower(chunk, f, y1);
+        // the roofs of a place of worship: each stands on one chunk's own roof
+        if (extras.contains("cityworld:gable"))
+            drawGable(chunk, f, y1);
+        if (extras.contains("cityworld:tiered_roof"))
+            drawTieredRoof(chunk, f, y1);
+        if (extras.contains("cityworld:dome"))
+            drawDome(chunk, f, y1);
+        if (extras.contains("cityworld:steeple") && part == 0)
+            drawSteeple(chunk, f, y1);
+        if (extras.contains("cityworld:minaret") && part == parts - 1)
+            drawMinaret(chunk, f, y1);
+    }
+
+    // ---- places of worship -------------------------------------------------------------------------------
+
+    /** The stairs (or the slab) made of the same stuff as a block, by its name; null when there is none. */
+    private static Material shapeOf(Material block, String shape) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.getBlock());
+        String path = id.getPath();
+        for (String stem : new String[] { path, path.endsWith("s") ? path.substring(0, path.length() - 1) : null,
+                path.replace("_planks", ""), path.replace("_block", "") }) {
+            if (stem == null)
+                continue;
+            Material found = Material.of(id.getNamespace() + ":" + stem + "_" + shape);
+            if (found != null && found.getBlock() != net.minecraft.world.level.block.Blocks.AIR)
+                return found;
+        }
+        return null;
+    }
+
+    private static final Material CANDLE = Material.of("minecraft:candle");
+
+    /**
+     * A place of worship's one room, by the hall's {@code style}: {@code church} (pews either side of an aisle, a
+     * dais with an altar and a lectern under a tall window), {@code synagogue} (benches round a reading platform,
+     * an ark between pillars on the far wall with a lamp over it), {@code mosque} (a floor of prayer rugs in rows,
+     * a niche in the far wall and a stepped pulpit beside it, shelves for shoes by the door) or {@code temple}
+     * (cushions in rows, a bell by the door, a tiered altar with offerings). Options: {@code accent} (the doorway
+     * and the focal wall), {@code carpet}, {@code seat} (a stairs block), {@code dais}.
+     */
+    private void drawWorship(CityWorldGenerator generator, RealBlocks chunk, Frame f, Hall hall, int y0, int wallHigh) {
+        String style = hall.option("style", "church").toLowerCase(java.util.Locale.ROOT);
+        Material accent = option(hall, "accent", wallMaterial);
+        Material carpet = option(hall, "carpet", Material.RED_CARPET);
+        Material seat = option(hall, "seat", Material.SPRUCE_STAIRS);
+        Material dais = option(hall, "dais", Material.POLISHED_ANDESITE);
+        Material daisStairs = shapeOf(dais, "stairs"), daisSlab = shapeOf(dais, "slab");
+        if (part == 0) {
+            // the way in: double doors in a frame of the accent, the name over them
+            for (int u = 6; u <= 9; u++)
+                chunk.setBlocks(f.x(u, 1), y0, y0 + Math.min(4, wallHigh), f.z(u, 1), accent);
+            chunk.setDoubleDoor(Math.min(f.x(7, 1), f.x(8, 1)), y0, Math.min(f.z(7, 1), f.z(8, 1)), exteriorDoorMaterial,
+                    f.face(BlockFace.NORTH));
+            drawName(generator, chunk, f, 7, y0 + 2);
+        }
+        claim(f, 0, 2, 15, 13);
+        if (!generator.getSettings().includeBuildingInteriors || part != 0)
+            return;
+        // the aisle, from the door to the far end
+        for (int v = 2; v <= 10; v++)
+            for (int u = 7; u <= 8; u++)
+                chunk.setBlock(f.x(u, v), y0, f.z(u, v), carpet);
+        switch (style) {
+        case "mosque" -> {
+            // rugs in rows across the floor, facing the far wall; nothing to sit on
+            for (int v = 3; v <= 11; v++)
+                for (int u = 2; u <= 13; u++)
+                    if (u < 7 || u > 8)
+                        chunk.setBlock(f.x(u, v), y0, f.z(u, v), v % 2 == 1 ? carpet : Material.WHITE_CARPET);
+            // the niche that marks the way to face: an arch of the accent on the far wall, tiled within
+            Material tile = option(hall, "niche", Material.CYAN_GLAZED_TERRACOTTA);
+            for (int y = y0; y < y0 + 3; y++) {
+                chunk.setBlock(f.x(6, 13), y, f.z(6, 13), accent);
+                chunk.setBlock(f.x(9, 13), y, f.z(9, 13), accent);
+                for (int u = 7; u <= 8; u++)
+                    chunk.setBlock(f.x(u, 14), y, f.z(u, 14), tile);
+            }
+            for (int u = 6; u <= 9; u++)
+                chunk.setBlock(f.x(u, 13), y0 + 3, f.z(u, 13), accent);
+            // the pulpit beside it: three steps up to a seat
+            if (daisStairs != null)
+                for (int i = 0; i < 3; i++) {
+                    chunk.setBlocks(f.x(10 + i, 13), y0, y0 + i, f.z(10 + i, 13), dais);
+                    chunk.setStair(f.x(10 + i, 13), y0 + i, f.z(10 + i, 13), daisStairs, f.face(BlockFace.EAST));
+                }
+            // shoes come off at the door
+            for (int u : new int[] { 2, 3, 12, 13 })
+                chunk.setBlock(f.x(u, 2), y0, f.z(u, 2), Material.BARREL, f.face(BlockFace.SOUTH), "open", "false");
+            chunk.setBlock(f.x(2, 13), y0, f.z(2, 13), Material.CHEST, f.face(BlockFace.NORTH));
+        }
+        case "temple" -> {
+            // cushions in rows, a bell to ring on the way in
+            for (int v = 4; v <= 10; v += 2)
+                for (int u : new int[] { 3, 5, 10, 12 })
+                    chunk.setBlock(f.x(u, v), y0, f.z(u, v), Material.ORANGE_CARPET);
+            chunk.setBlock(f.x(5, 2), y0, f.z(5, 2), Material.BELL, f.face(BlockFace.NORTH), "attachment", "floor");
+            // the altar: three tiers against the far wall, an image of gold at the top, lights and offerings below
+            Material image = option(hall, "image", Material.GOLD_BLOCK);
+            for (int u = 4; u <= 11; u++)
+                chunk.setBlock(f.x(u, 12), y0, f.z(u, 12), daisSlab != null ? daisSlab : dais);
+            for (int u = 5; u <= 10; u++)
+                chunk.setBlock(f.x(u, 13), y0, f.z(u, 13), dais);
+            for (int u = 7; u <= 8; u++) {
+                chunk.setBlock(f.x(u, 13), y0 + 1, f.z(u, 13), dais);
+                chunk.setBlock(f.x(u, 13), y0 + 2, f.z(u, 13), image);
+            }
+            for (int u : new int[] { 5, 6, 9, 10 })
+                chunk.setBlock(f.x(u, 13), y0 + 1, f.z(u, 13), CANDLE, f.face(BlockFace.NORTH), "candles",
+                        u == 5 || u == 10 ? "2" : "4", "lit", "true");
+            chunk.setBlock(f.x(2, 13), y0, f.z(2, 13), Material.CHEST, f.face(BlockFace.NORTH));
+            chunk.setBlock(f.x(13, 13), y0, f.z(13, 13), Material.BARREL, f.face(BlockFace.NORTH), "open", "false");
+        }
+        case "synagogue" -> {
+            // the reading platform in the middle of the room, a desk on it, a step up at either end
+            for (int u = 6; u <= 9; u++)
+                for (int v = 6; v <= 7; v++)
+                    chunk.setBlock(f.x(u, v), y0, f.z(u, v), dais);
+            if (daisSlab != null)
+                for (int u = 7; u <= 8; u++) {
+                    chunk.setBlock(f.x(u, 5), y0, f.z(u, 5), daisSlab);
+                    chunk.setBlock(f.x(u, 8), y0, f.z(u, 8), daisSlab);
+                }
+            chunk.setBlock(f.x(7, 7), y0 + 1, f.z(7, 7), Material.LECTERN, f.face(BlockFace.NORTH));
+            // benches: rows before and behind it, and along both walls beside it, all looking in
+            for (int v : new int[] { 3, 4, 9, 10 })
+                for (int u = 2; u <= 13; u++)
+                    if (u <= 5 || u >= 10)
+                        chunk.setStair(f.x(u, v), y0, f.z(u, v), seat, f.face(BlockFace.NORTH));
+            for (int v = 6; v <= 7; v++) {
+                chunk.setStair(f.x(2, v), y0, f.z(2, v), seat, f.face(BlockFace.WEST));
+                chunk.setStair(f.x(13, v), y0, f.z(13, v), seat, f.face(BlockFace.EAST));
+            }
+            // the ark on the far wall: a cabinet between two pillars, up a step, a lamp kept burning over it
+            for (int u = 5; u <= 10; u++)
+                chunk.setBlock(f.x(u, 13), y0, f.z(u, 13), dais);
+            if (daisSlab != null)
+                for (int u = 5; u <= 10; u++)
+                    chunk.setBlock(f.x(u, 12), y0, f.z(u, 12), daisSlab);
+            for (int y = y0 + 1; y <= y0 + 3; y++) {
+                chunk.setBlock(f.x(6, 13), y, f.z(6, 13), accent);
+                chunk.setBlock(f.x(9, 13), y, f.z(9, 13), accent);
+            }
+            for (int u = 7; u <= 8; u++) {
+                chunk.setBlock(f.x(u, 13), y0 + 1, f.z(u, 13), Material.BOOKSHELF);
+                chunk.setBlock(f.x(u, 13), y0 + 2, f.z(u, 13), Material.BOOKSHELF);
+                chunk.setBlock(f.x(u, 13), y0 + 3, f.z(u, 13), accent);
+            }
+            chunk.setBlock(f.x(7, 13), y0 + 4, f.z(7, 13), Material.SOUL_LANTERN);
+            chunk.setBlock(f.x(2, 13), y0, f.z(2, 13), Material.CHEST, f.face(BlockFace.NORTH));
+        }
+        default -> {
+            // a church: pews either side of the aisle, backs to the door
+            for (int v = 4; v <= 10; v += 2)
+                for (int u = 2; u <= 13; u++)
+                    if (u <= 5 || u >= 10)
+                        chunk.setStair(f.x(u, v), y0, f.z(u, v), seat, f.face(BlockFace.NORTH));
+            // the dais across the far end, a step up; the altar on it with its candles, a lectern to one side
+            for (int u = 3; u <= 12; u++) {
+                if (daisSlab != null)
+                    chunk.setBlock(f.x(u, 11), y0, f.z(u, 11), daisSlab);
+                for (int v = 12; v <= 13; v++)
+                    chunk.setBlock(f.x(u, v), y0, f.z(u, v), dais);
+            }
+            Material altar = option(hall, "altar", Material.QUARTZ_BLOCK);
+            for (int u = 7; u <= 8; u++) {
+                chunk.setBlock(f.x(u, 13), y0 + 1, f.z(u, 13), altar);
+                chunk.setBlock(f.x(u, 13), y0 + 2, f.z(u, 13), CANDLE, f.face(BlockFace.NORTH), "candles", "3", "lit", "true");
+            }
+            chunk.setBlock(f.x(4, 12), y0 + 1, f.z(4, 12), Material.LECTERN, f.face(BlockFace.NORTH));
+            chunk.setBlock(f.x(12, 13), y0 + 1, f.z(12, 13), Material.CHEST, f.face(BlockFace.NORTH));
+            // the east window: glass in the far wall over the altar, from above head height almost to the roof
+            for (int u = 7; u <= 8; u++)
+                for (int y = y0 + 3; y < y0 + wallHigh - 2; y++)
+                    chunk.setBlock(f.x(u, 14), y, f.z(u, 14), glassMaterial);
+        }
+        }
+    }
+
+    /**
+     * A pitched roof over the whole chunk's part, its ridge running back from the road: the roof's own stairs up
+     * both sides to meet at the top, the gable ends filled with the wall.
+     */
+    private void drawGable(RealBlocks chunk, Frame f, int y1) {
+        Material stairs = shapeOf(roofMaterial, "stairs");
+        for (int i = 0; i <= 6; i++) {
+            for (int v = 1; v <= 14; v++)
+                for (boolean left : new boolean[] { true, false }) {
+                    int u = left ? 1 + i : 14 - i;
+                    int x = f.x(u, v), z = f.z(u, v);
+                    if (stairs != null)
+                        chunk.setStair(x, y1 + i, z, stairs, f.face(left ? BlockFace.EAST : BlockFace.WEST));
+                    else
+                        chunk.setBlock(x, y1 + i, z, roofMaterial);
+                    if ((v == 1 || v == 14) && i > 0)
+                        chunk.setBlocks(x, y1, y1 + i, z, wallMaterial);
+                }
+        }
+    }
+
+    /** A tower over the door, astride the ridge: a belfry open on four sides with a bell in it, under a pointed cap. */
+    private void drawSteeple(RealBlocks chunk, Frame f, int y1) {
+        int tall = 11;
+        for (int u = 6; u <= 9; u++)
+            for (int v = 1; v <= 4; v++) {
+                int x = f.x(u, v), z = f.z(u, v);
+                boolean ring = u == 6 || u == 9 || v == 1 || v == 4;
+                boolean corner = (u == 6 || u == 9) && (v == 1 || v == 4);
+                if (ring) {
+                    chunk.setBlocks(x, y1, y1 + tall, z, wallMaterial);
+                    if (!corner)
+                        chunk.setBlocks(x, y1 + tall - 3, y1 + tall, z, Material.AIR); // the belfry's openings
+                } else
+                    chunk.setBlocks(x, y1, y1 + tall, z, Material.AIR);
+                chunk.setBlock(x, y1 + tall, z, roofMaterial);
+                if (!ring) {
+                    chunk.setBlocks(x, y1 + tall + 1, y1 + tall + 4, z, roofMaterial);
+                    chunk.setBlock(x, y1 + tall - 4, z, wallMaterial); // the belfry's floor
+                }
+            }
+        chunk.setBlock(f.x(7, 2), y1 + tall - 1, f.z(7, 2), Material.BELL, f.face(BlockFace.NORTH), "attachment", "ceiling");
+        chunk.setBlock(f.x(7, 2), y1 + tall + 4, f.z(7, 2), Material.LIGHTNING_ROD);
+    }
+
+    /** A dome over the middle of the roof, of the roof's own block: a shell twelve across and six high. */
+    private void drawDome(RealBlocks chunk, Frame f, int y1) {
+        for (int u = 1; u <= 14; u++)
+            for (int v = 1; v <= 14; v++)
+                for (int h = 0; h <= 6; h++) {
+                    double du = u - 7.5, dv = v - 7.5, d = Math.sqrt(du * du + dv * dv + h * h);
+                    if (d > 5.3 && d <= 6.4)
+                        chunk.setBlock(f.x(u, v), y1 + h, f.z(u, v), roofMaterial);
+                }
+    }
+
+    /** A slim tower at a front corner: a gallery near its top, a pointed cap and a finial. */
+    private void drawMinaret(RealBlocks chunk, Frame f, int y1) {
+        int tall = 14;
+        Material slab = shapeOf(wallMaterial, "slab");
+        for (int u = 12; u <= 14; u++)
+            for (int v = 1; v <= 3; v++) {
+                int x = f.x(u, v), z = f.z(u, v);
+                chunk.setBlocks(x, y1, y1 + tall, z, u == 13 && v == 2 ? Material.AIR : wallMaterial);
+                chunk.setBlock(x, y1 + tall, z, roofMaterial);
+            }
+        for (int u = 11; u <= 15; u++)
+            for (int v = 0; v <= 4; v++)
+                if (u == 11 || u == 15 || v == 0 || v == 4)
+                    chunk.setBlock(f.x(u, v), y1 + tall - 4, f.z(u, v), slab != null ? slab : wallMaterial);
+        chunk.setBlock(f.x(13, 2), y1 + tall + 1, f.z(13, 2), roofMaterial);
+        chunk.setBlock(f.x(13, 2), y1 + tall + 2, f.z(13, 2), Material.LIGHTNING_ROD);
+    }
+
+    /**
+     * A temple's roof: wide eaves round the roof's edge, turned up at the corners, a smaller storey set back on it
+     * under eaves of its own, and a cap.
+     */
+    private void drawTieredRoof(RealBlocks chunk, Frame f, int y1) {
+        Material slab = shapeOf(roofMaterial, "slab");
+        Material eave = slab != null ? slab : roofMaterial;
+        for (int u = 0; u <= 15; u++)
+            for (int v = 0; v <= 15; v++) {
+                int x = f.x(u, v), z = f.z(u, v);
+                boolean edge = u == 0 || u == 15 || v == 0 || v == 15, corner = (u == 0 || u == 15) && (v == 0 || v == 15);
+                if (edge) {
+                    chunk.setBlock(x, y1, z, corner ? roofMaterial : eave);
+                    if (corner)
+                        chunk.setBlock(x, y1 + 1, z, eave);
+                }
+                boolean upper = u >= 4 && u <= 11 && v >= 4 && v <= 11;
+                if (upper && (u == 4 || u == 11 || v == 4 || v == 11))
+                    chunk.setBlocks(x, y1, y1 + 4, z, wallMaterial);
+                if (u >= 3 && u <= 12 && v >= 3 && v <= 12) {
+                    boolean tip = (u == 3 || u == 12) && (v == 3 || v == 12);
+                    chunk.setBlock(x, y1 + 4, z, tip ? roofMaterial : eave);
+                    if (tip)
+                        chunk.setBlock(x, y1 + 5, z, eave);
+                }
+                if (u >= 6 && u <= 9 && v >= 6 && v <= 9)
+                    chunk.setBlock(x, y1 + 5, z, roofMaterial);
+                if (u >= 7 && u <= 8 && v >= 7 && v <= 8)
+                    chunk.setBlock(x, y1 + 6, z, roofMaterial);
+            }
     }
 
     /** A hose-drying tower at the back of the roof: three square and seven high, louvred near its top, capped. */

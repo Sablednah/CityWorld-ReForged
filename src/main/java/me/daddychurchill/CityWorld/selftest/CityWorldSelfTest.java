@@ -1305,7 +1305,8 @@ public final class CityWorldSelfTest {
     }
 
     private void checkBuildingKinds() {
-        for (String id : new String[] { "cityworld:fire_station", "cityworld:police_station" }) {
+        for (String id : new String[] { "cityworld:fire_station", "cityworld:police_station", "cityworld:church",
+                "cityworld:synagogue", "cityworld:mosque", "cityworld:temple" }) {
             var entry = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(id);
             if (entry == null) {
                 fail("building kind " + id + " is not bound (data/cityworld/cityworld/building)");
@@ -1318,24 +1319,36 @@ public final class CityWorldSelfTest {
         CityWorldGenerator now = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
         now.buildingKinds = true;
         java.util.TreeMap<String, Integer> planned = new java.util.TreeMap<>();
-        int offRoad = 0, inOld = 0;
+        int offRoad = 0, inOld = 0, twoFaiths = 0;
+        java.util.Set<String> worship = java.util.Set.of("cityworld:church", "cityworld:synagogue", "cityworld:mosque",
+                "cityworld:temple");
         for (int px = -8; px < 8; px++)
             for (int pz = -8; pz < 8; pz++) {
                 PlatMap old = before.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
                 PlatMap map = now.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                java.util.Set<String> here = new java.util.HashSet<>();
                 for (int x = 0; x < PlatMap.Width; x++)
                     for (int z = 0; z < PlatMap.Width; z++) {
                         if (old.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot)
                             inOld++;
                         if (map.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot lot) {
                             planned.merge(lot.entry().id(), 1, Integer::sum);
+                            if (worship.contains(lot.entry().id()))
+                                here.add(lot.entry().id());
                             var front = lot.front();
                             if (front == null || !map.isExistingRoad(x + front.getModX(), z + front.getModZ()))
                                 offRoad++;
                         }
                     }
+                if (here.size() > 1)
+                    twoFaiths++;
             }
         report.put("buildingKinds", planned + " chunks over 256 platmaps");
+        // the four places of worship share a group: a district stands one of them at most, and each turns up somewhere
+        if (twoFaiths > 0)
+            fail(twoFaiths + " districts stand two places of worship: kinds in one group are one choice");
+        if (worship.stream().noneMatch(planned::containsKey))
+            fail("no place of worship planned over 256 platmaps: " + planned);
         if (planned.getOrDefault("cityworld:fire_station", 0) == 0 || planned.getOrDefault("cityworld:police_station", 0) == 0)
             fail("a world made with 7.4 planned " + planned + " over 256 platmaps: a fire station and a police station were expected");
         if (offRoad > 0)

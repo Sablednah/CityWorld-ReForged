@@ -18,6 +18,11 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   top floor. Each carries its place's name on its front and its own loot (`chests/fire_station`,
   `chests/police_station`). `/cityfind lot fire_station` and `police_station` find them. Worlds made before 7.4
   are left as they were planned.
+- **Places of worship.** About one built-up district in ten has a church (a pitched roof and a steeple with a
+  bell, pews and an altar), a synagogue (a reading platform and an ark), a mosque (a dome and a minaret, prayer
+  rugs and a niche) or a temple (tiered eaves, cushions, a bell and an altar): one of the four, never two in a
+  district. Each is a data file like the stations, with its own loot (`chests/worship`); `/cityfind lot church`
+  and the rest find them. The bundled **Lamb of God Church** schematic replaces the old taco church.
 - **Building kinds: a building from one data file** (`cityworld:building`, the new wiki page *Building Kinds*).
   A datapack or mod describes a kind of building (which districts, how often, floors and their heights, walls,
   window rhythm, roof, a palette for any part, what furnishes each floor, loot, a name) and CityWorld builds it
@@ -132,6 +137,12 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Fixed (in 7.4's own additions, before release)
 
+- A building that thins as it drops (its upper floors standing out over the lower) had its lower walls left bare
+  by `facade` spawn files: a wall up to three cells in under the floors above is an outside wall, where nothing
+  stands in the eight cells below. The band between two ledges of a wall that goes in and out is as it was. A
+  multi-storey car park's top deck is no `roof`.
+- With a road kit that has a kerb piece (Macaw's `sidewalk_step`, or a pack's own), no vehicle was ever parked at a
+  kerb: the kerb's lip lay in the lane the parking check wants clear. The lip no longer counts.
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
