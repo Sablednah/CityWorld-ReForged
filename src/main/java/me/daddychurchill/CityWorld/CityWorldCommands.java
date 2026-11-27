@@ -771,8 +771,8 @@ public final class CityWorldCommands {
                 if (lot == null)
                     continue;
                 // a building kind from data answers to its id ("fire_station", "firestation"), not its class
-                String data = lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot d
-                        ? d.entry().path().toLowerCase(Locale.ROOT) : null;
+                var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                String data = kindOf != null ? kindOf.path().toLowerCase(Locale.ROOT) : null;
                 if (data != null ? !(data.contains(kind) || data.replace("_", "").contains(kind))
                         : !lot.getClass().getSimpleName().toLowerCase(Locale.ROOT).contains(kind))
                     continue;

@@ -194,6 +194,15 @@ public final class BuildingCatalog {
     /** The type of a kind that is no building: an open paved square (Plats/Urban/SquareLot). */
     public static final String SQUARE = "cityworld:square";
 
+    /** The kind a lot was planned from (a building's, a square's), or null for any other lot. */
+    public static Entry entryOf(PlatLot lot) {
+        if (lot instanceof DataBuildingLot data)
+            return data.entry();
+        if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square)
+            return square.entry();
+        return null;
+    }
+
     private static volatile List<Entry> kinds = List.of();
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 

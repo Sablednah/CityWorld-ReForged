@@ -269,10 +269,10 @@ public final class ChunkProbe {
                             }
                             // find:building:fire_station — a building of a kind from data (worldgen/BuildingCatalog)
                             if (lotClass.startsWith("building:")) {
-                                if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
-                                        && (data.entry().id().equalsIgnoreCase(lotClass.substring(9))
-                                                || data.entry().path().equalsIgnoreCase(lotClass.substring(9)))) {
-                                    CityWorldMod.LOGGER.warn("PROBE: building {} at chunk {}, {} ({})", data.entry().id(),
+                                var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                                if (kindOf != null && (kindOf.id().equalsIgnoreCase(lotClass.substring(9))
+                                        || kindOf.path().equalsIgnoreCase(lotClass.substring(9)))) {
+                                    CityWorldMod.LOGGER.warn("PROBE: building {} at chunk {}, {} ({})", kindOf.id(),
                                             platmap.originX + x, platmap.originZ + z,
                                             me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap));
                                     return new int[] { platmap.originX + x, platmap.originZ + z };

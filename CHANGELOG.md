@@ -96,6 +96,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Cranes for a look.** Pools `fittings/crane_hook` (what hangs from a quay's derrick and a construction crane:
   one pick a crane), `fittings/crane_line` (the line it hangs by) and `light/warning` (the lamp on a construction
   crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
+- **Any mod's own vehicles.** A `cityworld:vehicle` file whose `vehicle` is an entity type parks that entity
+  (with its `data`, painted from `paints`) wherever CityWorld parks that kind: car parks, kerbs, engine bays.
 - **A square from a building kind.** `"type": "cityworld:square"`: an open paved lot beside a road in place of a
   building, which every `market` spawn file dresses as it does a market street.
 - **Kinds of shop.** `cityworld:shop_kind`: a file makes some or all of a trade's shops a kind of its own, with

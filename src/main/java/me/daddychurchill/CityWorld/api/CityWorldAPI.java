@@ -304,8 +304,10 @@ public final class CityWorldAPI {
                 if (p.key().equals(k))
                     wanted = (pm, lot) -> placeMatches(p, lot);
             if (wanted == null && me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(k) != null)
-                wanted = (pm, lot) -> lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
-                        && (data.entry().id().equals(k) || data.entry().path().equals(k));
+                wanted = (pm, lot) -> {
+                    var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                    return kindOf != null && (kindOf.id().equals(k) || kindOf.path().equals(k));
+                };
         } else if (key.startsWith("shop:")) {
             for (ShopTrade t : ShopTrade.values())
                 if (t.name().equalsIgnoreCase(key.substring(5)))
@@ -316,8 +318,10 @@ public final class CityWorldAPI {
                     wanted = (pm, lot) -> pm.context.getSchematicFamily() == family;
         } else if (key.startsWith("kind:")) {
             String kind = key.substring(5);
-            wanted = (pm, lot) -> lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
-                    && (data.entry().id().equals(kind) || data.entry().path().equals(kind));
+            wanted = (pm, lot) -> {
+                var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                return kindOf != null && (kindOf.id().equals(kind) || kindOf.path().equals(kind));
+            };
         } else if (key.startsWith("building:")) {
             String name = key.substring(9);
             wanted = (pm, lot) -> lot instanceof ClipboardLot clip && clip.getClip().name.equalsIgnoreCase(name);

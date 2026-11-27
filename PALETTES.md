@@ -805,6 +805,27 @@ slabs, road paint and signs, fuel. CityWorld uses all of it, without a vehicle p
   `cityworld:schematic_fitout` — the same positions as the Immersive Vehicles pumps; with both mods installed the
   UCM ones win there (fit-outs apply in id order).
 
+### Any mod's own vehicles (from 7.4)
+
+The same registry parks a vehicle that is simply an entity of your mod's: a file at
+`data/<ns>/cityworld/vehicle/<name>.json` whose `vehicle` is the entity type's id.
+
+```json
+{
+  "vehicle": "yourmod:hover_car",
+  "kind": "car",
+  "paints": ["red", "white", "black"],
+  "data": "{Paint:\"{paint}\",PersistenceRequired:1b}"
+}
+```
+
+CityWorld parks it wherever it parks that `kind` (`car` in car parks and at the kerb, `truck`, `fire_engine` in a
+fire station's bays, or any kind a spawn file's `vehicle` names): the entity is written into the chunk at the
+spot, turned to the spot's heading, with `data` (its NBT as `/summon` takes it; `{paint}` becomes one of `paints`)
+laid over it. Nothing else in the file is read. With such a file present the car parks fill whether or not
+Immersive Vehicles or Ultimate Car Mod is installed; with several mods' cars of one kind, each spot takes one of
+them by the seed.
+
 ### Road signs on Immersive Vehicles' poles (from 7.0)
 
 With Immersive Vehicles and its Official Signs pack (`osip`) or the Official Content Pack, a city's road signs stand
