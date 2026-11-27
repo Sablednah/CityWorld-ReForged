@@ -84,7 +84,17 @@ public final class Palettes {
         /** A bridge's deck (7.4): a slab, single and double by turns up the ramps; birch slabs unless filled. */
         STREET_BRIDGE("street/bridge"),
         /** A bridge's rail (7.4): a fence or bars along each edge; spruce fence unless filled. */
-        STREET_BRIDGE_RAIL("street/bridge_rail");
+        STREET_BRIDGE_RAIL("street/bridge_rail"),
+        /** A greenhouse over a crop field (7.4, cities.lots.greenhouses): white concrete, glass and sea lanterns unless filled. */
+        FARM_GREENHOUSE_FRAME("farm/greenhouse_frame"),
+        FARM_GREENHOUSE_GLASS("farm/greenhouse_glass"),
+        FARM_GREENHOUSE_LIGHT("farm/greenhouse_light"),
+        /** The bed every tilled field is laid in, in place of farmland (7.4): a pack's own soil, or none at all. */
+        FARM_SOIL("farm/soil"),
+        /** A zen garden (7.4, cities.lots.zenGardens): its raked ground (sand), the rake's lines (smooth sandstone), its rocks (mossy cobblestone). */
+        PARK_ZEN_GROUND("park/zen_ground"),
+        PARK_ZEN_RAKE("park/zen_rake"),
+        PARK_ZEN_ROCK("park/zen_rock");
 
         public final String path;
 

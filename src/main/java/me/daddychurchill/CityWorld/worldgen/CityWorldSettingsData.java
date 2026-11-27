@@ -469,22 +469,39 @@ public record CityWorldSettingsData(
      * or re-levels its cities beneath chunks already generated. Applies to the modern-family and classic styles;
      * a style that IS a terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it.
      */
+    /**
+     * Kinds of lot within a district, each the share of its lots that are that kind (7.4, in worlds made with it):
+     * {@code greenhouses}, the crop fields that stand under glass (Plats/Rural/FarmLot), and {@code zenGardens},
+     * the park chunks laid out as a garden of raked sand and rocks (Plats/Urban/ParkLot); and {@code verticalFarms},
+     * the share of those glasshouses that are racks of beds, one above another. A group of its own so
+     * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
+     */
+    public record Lots(double greenhouses, double zenGardens, double verticalFarms) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25);
+        public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
+                // of the fields under glass whose crop stays low: the share that are racks, three to five beds high
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("verticalFarms", 0.25).forGetter(Lots::verticalFarms))
+                .apply(i, Lots::new));
+    }
+
     public record Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
             double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
             java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
-            java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards) {
+            java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots) {
 
         /**
          * {@code rivers} (CityWorld's own terrain, {@code worldgen/RiverNetwork}) defaults OFF so a world saved before
          * rivers existed never grows one that stops dead at the chunks it already has; the presets turn it on.
          */
         public static final Cities DEFAULT = new Cities(false, 2048, 3, 1, 40, 0.35, 0.75, false, Oceans.DEFAULT,
-                Highways.DEFAULT, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1);
+                Highways.DEFAULT, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1, Lots.DEFAULT);
 
         public Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
                 double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways) {
             this(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans,
-                    highways, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1);
+                    highways, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1, Lots.DEFAULT);
         }
 
         public Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
@@ -520,49 +537,51 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("marketStreets", 0.0).forGetter(Cities::marketStreets),
                 // the share of streets (junction to junction) that are boulevards: a row of small trees down each
                 // pavement (7.4, in worlds made with it; Spawns.boulevard picks which; a market street is never one)
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards),
+                // kinds of lot within a district, each a share (7.4): fields under glass, parks as zen gardens
+                Lots.CODEC.optionalFieldOf("lots", Lots.DEFAULT).forGetter(Cities::lots)
         ).apply(i, Cities::new));
 
         public Cities withVanillaTerrain(boolean v) {
-            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withSpacing(int v) {
-            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withDistricts(int v) {
-            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withDistrictsVariance(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withRivers(boolean v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withLevelRange(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withMaxWater(double v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange,
-                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withDistrictMix(java.util.Map<String, java.util.Map<String, Integer>> v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers,
-                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards);
+                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withHighways(Highways v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withOceans(Oceans v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
     }
 

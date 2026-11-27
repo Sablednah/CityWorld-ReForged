@@ -24,6 +24,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   come with CityWorld: Sablednah (in place of his hand-built statue) and Ed Churchill, who wrote CityWorld. The
   hand-built player statues are filled in (they were hollow shells). A fit-out file may name a family of
   schematics by the start of their name (`"schematic": "statue_*"`).
+- **Greenhouses and zen gardens.** In a world made with 7.4 a tenth of crop fields stand under glass, the whole
+  field one house (`cities.lots.greenhouses`), and about one park chunk in sixteen is a zen garden: raked sand
+  and rocks, moss and bamboo, a blossom tree, a pond, a stone lantern (`cities.lots.zenGardens`). Six palette
+  parts (`farm/greenhouse_*`, `park/zen_*`) let a pack choose their blocks. A quarter of the glasshouses of
+  low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`).
+  Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland.
+- **`/cityfind` and `/cwlocate` answers are links.** The coordinates are green and clickable, as vanilla's
+  `/locate` shows them: a click puts the command that goes there in the chat box.
+- **Paintings by look.** A pack's paintings replace the game's on CityWorld's walls: painting-variant tag
+  `cityworld:paintings`, or `cityworld:look/<look>/paintings` for a world of one look.
 - **Boulevards.** In a world made with 7.4, one city street in ten is lined with small trees, two to a chunk
   down each pavement (`cities.boulevards`, `0` for none).
 - **Wraps** (`cityworld:wrap`): a datapack file stands a tree, a boulevard's trees or a piece of plaza art as a

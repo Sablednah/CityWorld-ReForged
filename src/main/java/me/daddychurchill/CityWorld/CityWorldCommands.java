@@ -331,10 +331,10 @@ public final class CityWorldCommands {
 
         BlockPos at = found.getFirst();
         double dist = Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ());
-        player.sendSystemMessage(Component.literal("Nearest " + name + " at x=" + at.getX() + " z=" + at.getZ()
-                + "  (" + Math.round(dist) + " blocks "
+        player.sendSystemMessage(found("Nearest " + name + " at ", at.getX(), at.getZ(),
+                "  (" + Math.round(dist) + " blocks "
                 + compass(at.getX() - player.getX(), at.getZ() - player.getZ()) + ")"
-                + mark(player, name, at.getX(), at.getZ())));
+                + mark(player, name, at.getX(), at.getZ()), "/cwlocate structure tp " + name));
 
         if (teleport) {
             // Force the target chunk so the heightmap is real before reading it — the position comes back
@@ -400,6 +400,21 @@ public final class CityWorldCommands {
                 "Pasted '" + clip.name + "' [" + clip.family + "] (" + clip.sizeX + "x" + clip.sizeY + "x"
                         + clip.sizeZ + ") at " + at.getX() + ", " + at.getY() + ", " + at.getZ()), true);
         return 1;
+    }
+
+    /**
+     * A find's answer, its coordinates as vanilla's {@code /locate} shows them: green, in square brackets, and a
+     * click puts the command that goes there in the chat box (the find's own {@code tp} form, which lands on the
+     * ground; a bare {@code /tp} to x and z would put the player inside whatever stands there).
+     */
+    private static Component found(String before, int x, int z, String after, String command) {
+        Component coordinates = net.minecraft.network.chat.ComponentUtils.wrapInSquareBrackets(
+                Component.literal("x=" + x + " z=" + z)).withStyle(style -> style
+                        .withColor(net.minecraft.ChatFormatting.GREEN)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand(command))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+                                Component.translatable("chat.coordinates.tooltip"))));
+        return Component.literal(before).append(coordinates).append(Component.literal(after));
     }
 
     private static int listSchematics(CommandContext<CommandSourceStack> ctx) {
@@ -514,9 +529,9 @@ public final class CityWorldCommands {
                             + "in the time budget — try again from closer, or it may be rarer/further out)."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest '" + best.name() + "' [" + best.family()
-                        + "] at x=" + best.x() + " z=" + best.z() + "  (" + Math.round(best.dist())
-                        + " blocks " + best.compass() + ")" + mark(player, best.name(), best.x(), best.z())));
+                player.sendSystemMessage(found("Nearest '" + best.name() + "' [" + best.family() + "] at ", best.x(),
+                        best.z(), "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
+                                + mark(player, best.name(), best.x(), best.z()), "/cityfind tp " + query));
                 if (teleport) {
                     // force the target chunk to generate so the heightmap is real, then drop onto it
                     level.getChunk(best.x() >> 4, best.z() >> 4);
@@ -627,9 +642,9 @@ public final class CityWorldCommands {
                             + "from closer). /cityfind lots lists the well-known kinds."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest " + best.name() + " [" + best.family()
-                        + "] at x=" + best.x() + " z=" + best.z() + "  (" + Math.round(best.dist())
-                        + " blocks " + best.compass() + ")" + mark(player, best.name(), best.x(), best.z())));
+                player.sendSystemMessage(found("Nearest " + best.name() + " [" + best.family() + "] at ", best.x(),
+                        best.z(), "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
+                                + mark(player, best.name(), best.x(), best.z()), "/cityfind lot tp " + kind));
                 if (teleport) {
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
@@ -664,9 +679,10 @@ public final class CityWorldCommands {
                             + 6 * sites.cell() + " blocks."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest city at x=" + site.centreX() + " z=" + site.centreZ()
-                        + ", streets at y=" + (site.level() + 1) + "  (" + Math.round(Math.hypot(site.centreX() - playerX,
-                                site.centreZ() - playerZ)) + " blocks away, " + site.districts() + " districts across)"));
+                player.sendSystemMessage(found("Nearest city at ", site.centreX(), site.centreZ(),
+                        ", streets at y=" + (site.level() + 1) + "  (" + Math.round(Math.hypot(site.centreX() - playerX,
+                                site.centreZ() - playerZ)) + " blocks away, " + site.districts() + " districts across)",
+                        "/cityfind city tp"));
                 if (teleport) {
                     level.getChunk(site.centreX() >> 4, site.centreZ() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, site.centreX(), site.centreZ());
@@ -716,8 +732,9 @@ public final class CityWorldCommands {
                     player.sendSystemMessage(Component.literal("Found no river within 1536 blocks (is Rivers on?)."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest river at x=" + at[0] + " z=" + at[2] + ", water at y="
-                        + at[1] + "  (" + Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ())) + " blocks away)"));
+                player.sendSystemMessage(found("Nearest river at ", at[0], at[2], ", water at y="
+                        + at[1] + "  (" + Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ())) + " blocks away)",
+                        "/cityfind river tp"));
                 if (teleport) {
                     level.getChunk(at[0] >> 4, at[2] >> 4);
                     player.teleportTo(level, at[0] + 0.5, at[1] + 1, at[2] + 0.5, Set.<Relative>of(),
@@ -827,9 +844,9 @@ public final class CityWorldCommands {
                             + (reachedRing[0] * PlatMap.Width * 16) + " blocks."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest " + best.name() + " at x=" + best.x() + " z="
-                        + best.z() + "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                        + mark(player, best.name(), best.x(), best.z())));
+                player.sendSystemMessage(found("Nearest " + best.name() + " at ", best.x(), best.z(),
+                        "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
+                                + mark(player, best.name(), best.x(), best.z()), "/cityfind street tp " + query));
                 if (teleport) {
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
@@ -923,9 +940,9 @@ public final class CityWorldCommands {
                             + (LOCATE_MAX_CHUNK_RINGS * 16) + " blocks."));
                     return;
                 }
-                player.sendSystemMessage(Component.literal("Nearest '" + best.name() + "' at x=" + best.x() + " z="
-                        + best.z() + "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                        + mark(player, best.name(), best.x(), best.z())));
+                player.sendSystemMessage(found("Nearest '" + best.name() + "' at ", best.x(), best.z(),
+                        "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
+                                + mark(player, best.name(), best.x(), best.z()), "/cwlocate " + query + " tp"));
                 if (teleport) {
                     // force the target chunk to generate so the heightmap is real, then drop onto it
                     level.getChunk(best.x() >> 4, best.z() >> 4);

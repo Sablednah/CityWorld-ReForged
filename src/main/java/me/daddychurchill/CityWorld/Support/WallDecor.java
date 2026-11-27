@@ -52,6 +52,36 @@ public final class WallDecor {
         return true;
     }
 
+    /**
+     * The 1x1 paintings CityWorld hangs here: the world's look's own (7.4: painting-variant tag {@code
+     * cityworld:look/<look>/paintings}), else a pack's for any world ({@code cityworld:paintings}), else every
+     * painting a player could place. The first of the three that holds a 1x1 painting is the whole choice, so a
+     * pack's pictures replace the game's and are not mixed in with them.
+     */
+    public static java.util.List<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>> paintings(
+            ServerLevelAccessor server) {
+        var registry = server.getLevel().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT);
+        var tags = new java.util.ArrayList<net.minecraft.tags.TagKey<net.minecraft.world.entity.decoration.painting.PaintingVariant>>();
+        String look = MaterialTags.currentLook();
+        if (look != null)
+            tags.add(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.PAINTING_VARIANT,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("cityworld", "look/" + look + "/paintings")));
+        tags.add(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.PAINTING_VARIANT,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("cityworld", "paintings")));
+        tags.add(net.minecraft.tags.PaintingVariantTags.PLACEABLE);
+        var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>>();
+        for (var tag : tags) {
+            registry.getTagOrEmpty(tag).forEach(holder -> {
+                if (holder.value().width() == 1 && holder.value().height() == 1)
+                    variants.add(holder);
+            });
+            if (!variants.isEmpty())
+                break;
+        }
+        return variants;
+    }
+
     /** A 1x1 painting (the only size whose space this checks), on the wall toward {@code wallSide}. */
     public static boolean painting(RealBlocks chunk, Odds odds, int x, int y, int z, BlockFace wallSide) {
         if (!backed(chunk, x, y, z, wallSide))
@@ -60,14 +90,7 @@ public final class WallDecor {
         Direction out = wallSide.getOppositeFace().toDirection();
         if (server == null || out == null)
             return false;
-        var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>>();
-        server.getLevel().registryAccess()
-                .lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                .getTagOrEmpty(net.minecraft.tags.PaintingVariantTags.PLACEABLE)
-                .forEach(holder -> {
-                    if (holder.value().width() == 1 && holder.value().height() == 1)
-                        variants.add(holder);
-                });
+        var variants = paintings(server);
         if (variants.isEmpty())
             return false;
         var painting = new net.minecraft.world.entity.decoration.painting.Painting(server.getLevel(),

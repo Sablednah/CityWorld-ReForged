@@ -78,6 +78,13 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/quay/crane_mast`, `quay/crane_arm` | from 7.4: a loading quay's derrick, its mast (spruce log) and its arm over the water (spruce planks) |
 | `cityworld:palette/street/bridge` | from 7.4: a bridge's deck and ramps (one pick per world; birch slabs when empty). A **slab**: the ramps climb in half steps, single and double by turns. A block that is not a slab is ignored. Its pavements are the world's `street/sidewalk` when that is a slab. **Its centre line and kerbs are found from the deck's id by name**, as a road kit's are from its surface: `<deck>_half_broken_line` (or `_half_line`), a slab with half a line on the side its `facing` names (with a slab `type`, it is laid double on a ramp's whole step; without, the road kit's own half line goes there), and `<deck>_kerb`, a slab with the kerb's lip on the side its `facing` names (on a whole step the road kit's `sidewalk_step` stands in the cell above). A piece nobody supplies is not drawn. |
 | `cityworld:palette/street/bridge_rail` | from 7.4: the rail along each edge of a bridge (one pick per world; spruce fence when empty): a fence, bars or a wall |
+| `cityworld:palette/farm/greenhouse_frame` | from 7.4: the posts, sills, eaves and gutters of a greenhouse over a crop field (`cities.lots.greenhouses`; white concrete when empty), one pick a field |
+| `cityworld:palette/farm/greenhouse_glass` | its walls and roof (glass when empty) |
+| `cityworld:palette/farm/greenhouse_light` | the lamp under each ridge (sea lantern when empty) |
+| `cityworld:palette/farm/soil` | from 7.4: the bed every tilled field is laid in, in place of farmland, one pick a field: a mod's own soil or a hydroponic tray. The block must let crops stand on it (NeoForge's `canSustainPlant`), or the first block update uproots them |
+| `cityworld:palette/park/zen_ground` | from 7.4: a zen garden's raked ground (`cities.lots.zenGardens`; sand when empty) |
+| `cityworld:palette/park/zen_rake` | the rake's lines in it, flush with the ground (smooth sandstone when empty) |
+| `cityworld:palette/park/zen_rock` | its rocks and its pond's rim (mossy cobblestone when empty) |
 | `cityworld:palette/street/pedestrian` | from 7.4: the paving of a pedestrian market street (`cities.marketStreets`), laid over the whole roadway at the pavement's level; the pavement's own block when empty. A slab is laid whole (`type=double`) in the two rows along each kerb, where the stalls and their customers stand, a step up from the walk down the middle |
 
 Stairs, slabs and doors that CityWorld derives from a building's wall follow a replaced wall where the block has
@@ -1232,6 +1239,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | Registry | What an entry is | Documented |
 |---|---|---|
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
+| `tags/painting_variant/paintings`, `tags/painting_variant/look/<look>/paintings` (namespace `cityworld`) | from 7.4: the one-block paintings CityWorld hangs, in place of the game's (the look's tag first, then the general one, then every placeable painting) | this row |
 | `cityworld/wrap` | a tree, a boulevard's trees or a piece of plaza art stood as a block of yours (from 7.4): a hologram of it | [Things as a block of yours](#things-as-a-block-of-yours-wraps-from-74) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
 | `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |
@@ -1266,7 +1274,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | Family | What the pool is for | Documented |
 |---|---|---|
 | `build/*` | the building palettes by kind of block (`planks`, `wool`, `concrete`, `modern_stones`…) | [The palettes](#the-palettes) |
-| `palette/<part>`, `palette/<style>/<part>` | one part of a building or street (33 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
+| `palette/<part>`, `palette/<style>/<part>` | one part of a building, a street, a greenhouse or a zen garden (41 parts), optionally for one style | [Per-part palettes](#per-part-palettes-from-614) |
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `look/<look>/<pool>`, `look/<look>/district/<district>/<pool>`, `district/<district>/<pool>` | a copy of ANY pool on this page for a world that names the look, and for one district of it or of any world (read while a chunk there is drawn) | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |

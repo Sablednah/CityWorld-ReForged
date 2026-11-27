@@ -236,17 +236,29 @@ public class FarmLot extends ConnectedLot {
 
 	protected void generateActualBlocks(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk,
 			DataContext context, int platX, int platZ) {
-		int cropY = generator.streetLevel + 1;
+		int ground = generator.streetLevel + 1;
 
-		Material fallowMaterial = generator.shapeProvider.findAtmosphereMaterialAt(generator, cropY - 1);
+		Material fallowMaterial = generator.shapeProvider.findAtmosphereMaterialAt(generator, ground - 1);
 		boolean fallowField = fallowMaterial != Material.AIR;
 
-		soil = fieldSoil();
+		soil = fieldSoil(generator, platmap);
+		// a vertical farm (cities.lots.verticalFarms, 7.4) is the same field several times over, one above another
+		int tiers = tiersOf(generator, ground);
+		for (int tier = 0; tier < tiers; tier++) {
+			if (tier > 0)
+				drawDeck(generator, platmap, chunk, ground + tier * TIER - 2);
+			drawCrop(generator, platmap, chunk, context, ground + tier * TIER, fallowMaterial, fallowField);
+		}
+		finishField(generator, platmap, chunk, ground, platX, platZ, tiers);
+	}
+
+	/** One bed of the field's crop, at {@code cropY}: the ground's, or a rack's in a vertical farm. */
+	private void drawCrop(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, DataContext context, int cropY,
+			Material fallowMaterial, boolean fallowField) {
 		// a flooded field of a crop that stands in water (rice), in place of the crop this field would have grown
 		Material paddy = fallowField ? null : paddyCrop(generator);
 		if (paddy != null) {
 			paddyField(chunk, cropY, paddy);
-			finishField(generator, chunk, cropY);
 			return;
 		}
 
@@ -343,7 +355,7 @@ public class FarmLot extends ConnectedLot {
 			case PUMPKIN:
 			case EDIBLE_PLANTS:
 				if (generator.getSettings().includeAbovegroundFluids)
-					plowField(chunk, cropY, Material.FARMLAND, waterMaterial, 3);
+					plowField(chunk, cropY, soil, waterMaterial, 3);
 				else
 					fallowField = true;
 				break;
@@ -582,11 +594,15 @@ public class FarmLot extends ConnectedLot {
 			}
 		}
 
-		finishField(generator, chunk, cropY);
 	}
 
 	/** What every field ends with, whatever grew in it: the farmer's composter, and the decay if the world has it. */
-	private void finishField(CityWorldGenerator generator, RealBlocks chunk, int cropY) {
+	private void finishField(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
+			int platZ, int tiers) {
+		// a field under glass (cities.lots.greenhouses, 7.4): the whole field's roll, so its chunks agree
+		if (underGlass(generator, cropY))
+			drawGreenhouse(generator, platmap, chunk, cropY, platX, platZ, tiers);
+
 		// a composter at the field edge — the farmer's workstation, so a wandering villager can take up
 		// the profession. MODERN job-block dressing, gated with shops; skipped in decayed/nether farms.
 		if (generator.getSettings().includeShops && generator.worldEnvironment != Environment.NETHER
@@ -595,6 +611,140 @@ public class FarmLot extends ConnectedLot {
 
 		if (generator.getSettings().includeDecayedNature)
 			destroyLot(generator, cropY - 3, cropY + 3);
+	}
+
+	/**
+	 * Whether this field stands under glass: a share of the fields of low crops ({@code cities.lots.greenhouses}),
+	 * in a world made with 7.4. Never a paddock, a haystack, an orchard or a field left fallow.
+	 */
+	private boolean underGlass(CityWorldGenerator generator, int cropY) {
+		double share = generator.getSettings().cities.lots().greenhouses();
+		if (share <= 0.0 || !generator.buildingKinds
+				|| generator.shapeProvider.findAtmosphereMaterialAt(generator, cropY - 1) != Material.AIR)
+			return false;
+		switch (cropType) {
+		case FALLOW:
+		case PADDOCK:
+		case HAYSTACK:
+		case HOTAIR_BALLOON:
+		case COCOA:
+		case OAK_TREE:
+		case PINE_TREE:
+		case BIRCH_TREE:
+		case JUNGLE_TREE:
+		case SWAMP_TREE:
+		case ACACIA_TREE:
+			return false;
+		default:
+			return fieldRoll(7, 10000) < share * 10000;
+		}
+	}
+
+	/** A rack's height in a vertical farm: its deck, its bed, its crop and two of air for the lamps' light. */
+	private static final int TIER = 5;
+
+	/**
+	 * How many beds this field has, one above another: one, or three to five in a vertical farm (owner,
+	 * 2026-11-27: "stacked vertical farming units"), a share of the fields under glass
+	 * ({@code cities.lots.verticalFarms}) whose crop stays low: grain, roots, gourds, mushrooms, a paddy.
+	 */
+	private int tiersOf(CityWorldGenerator generator, int cropY) {
+		double share = generator.getSettings().cities.lots().verticalFarms();
+		if (share <= 0.0 || !underGlass(generator, cropY))
+			return 1;
+		switch (cropType) {
+		case WHEAT:
+		case CARROT:
+		case POTATO:
+		case BEETROOT:
+		case MELON:
+		case PUMPKIN:
+		case BROWN_MUSHROOM:
+		case RED_MUSHROOM:
+		case NETHERWART:
+		case EDIBLE_PLANTS:
+			return fieldRoll(8, 10000) < share * 10000 ? 3 + fieldRoll(9, 3) : 1;
+		default:
+			return 1;
+		}
+	}
+
+	/**
+	 * A rack's deck in a vertical farm: the greenhouse's frame from edge to edge under the bed, a lamp let into it
+	 * every fourth cell each way to light the bed below.
+	 */
+	private void drawDeck(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int y) {
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		int key = (int) getConnectedKey();
+		Material frame = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_FRAME, district, key, 0, Material.WHITE_CONCRETE);
+		Material light = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_LIGHT, district, key, 0, Material.SEA_LANTERN);
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				chunk.setBlock(x, y, z, x % 4 == 2 && z % 4 == 2 ? light : frame);
+	}
+
+	/**
+	 * A greenhouse over this chunk of the field (owner, 2026-11-27: "rows of factory processed crops in glass
+	 * greenhouse"): a wall of glass between posts along every edge the field ends at, a door in the middle of each,
+	 * and a roof of glass in two spans a chunk, their ridges running with the crop rows, a gutter in each valley and
+	 * a lamp under each ridge. Chunks of one field join into one house: the spans are a chunk's half, so they meet.
+	 * Its frame, glass and lamps are palette parts ({@code farm/greenhouse_*}), by district.
+	 */
+	private void drawGreenhouse(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
+			int platZ, int tiers) {
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		int key = (int) getConnectedKey(); // one pick a field
+		Material frame = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_FRAME, district, key, 0, Material.WHITE_CONCRETE);
+		Material glass = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_GLASS, district, key, 0, Material.GLASS);
+		Material light = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_LIGHT, district, key, 0, Material.SEA_LANTERN);
+		me.daddychurchill.CityWorld.Support.SurroundingLots near = new me.daddychurchill.CityWorld.Support.SurroundingLots(
+				platmap, platX, platZ);
+		int eaves = cropY + 5 + (tiers - 1) * TIER; // a vertical farm's house stands over all its racks
+		// the roof: across the rows, eight cells a span
+		for (int a = 0; a < 16; a++) {
+			int t = a % 8, rise = Math.min(t, 7 - t);
+			for (int l = 0; l < 16; l++) {
+				int x = directionNorthSouth ? a : l, z = directionNorthSouth ? l : a;
+				chunk.setBlock(x, eaves + 1 + rise, z, rise == 0 ? frame : glass);
+				if (t == 3 && l % 4 == 2)
+					chunk.setBlock(x, eaves + rise, z, light);
+			}
+		}
+		// posts under the valleys, eight apart each way
+		for (int a = 0; a < 16; a += 8)
+			for (int l = 0; l < 16; l += 8)
+				chunk.setBlocks(directionNorthSouth ? a : l, cropY, eaves + 1, directionNorthSouth ? l : a, frame);
+		// the walls, where the field ends
+		boolean[] ends = { !near.toNorth(), !near.toSouth(), !near.toWest(), !near.toEast() };
+		for (int side = 0; side < 4; side++) {
+			if (!ends[side])
+				continue;
+			boolean alongX = side < 2; // a north or south wall runs along x
+			boolean gable = alongX == directionNorthSouth; // it crosses the ridges
+			for (int i = 0; i < 16; i++) {
+				int x = alongX ? i : (side == 2 ? 0 : 15), z = alongX ? (side == 0 ? 0 : 15) : i;
+				boolean post = i % 4 == 0 || i == 15, door = i == 7 || i == 8;
+				chunk.setBlocks(x, cropY, eaves + 1, z, post ? frame : glass);
+				if (!post) {
+					chunk.setBlock(x, cropY, z, frame);
+					chunk.setBlock(x, eaves, z, frame);
+				}
+				if (door) {
+					chunk.setBlocks(x, cropY, cropY + 2, z, Material.AIR);
+					chunk.setBlock(x, cropY + 2, z, frame);
+				}
+				if (gable) {
+					int t = i % 8, rise = Math.min(t, 7 - t);
+					if (rise > 0)
+						chunk.setBlocks(x, eaves + 1, eaves + 1 + rise, z, glass);
+				}
+			}
+		}
 	}
 
 	/** The tilled soil of this field: farmland, or what {@link #fieldSoil} chose. Set as drawing begins. */
@@ -617,7 +767,13 @@ public class FarmLot extends ConnectedLot {
 	 * Farmland, or for one field in three a soil from {@code #cityworld:farm/soil} (Farmer's Delight's rich soil
 	 * farmland). The pool is empty without such a mod, and then nothing is rolled.
 	 */
-	private Material fieldSoil() {
+	private Material fieldSoil(CityWorldGenerator generator, PlatMap platmap) {
+		// a pack's own bed for every field (palette part farm/soil, 7.4: a hydroponic mat), one pick a field
+		Material bed = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_SOIL,
+				me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap), (int) getConnectedKey(), 0, null);
+		if (bed != null)
+			return bed;
 		java.util.List<Material> pool = MaterialTags.resolve(MaterialTags.FARM_SOIL);
 		if (pool.isEmpty() || fieldRoll(1, 3) != 0)
 			return Material.FARMLAND;

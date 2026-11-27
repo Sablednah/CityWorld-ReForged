@@ -276,14 +276,7 @@ public final class Furniture {
         // the wall and the air cell ourselves; construct directly and only ever hang 1x1 pieces,
         // which is exactly the space we checked.
         if (odds.flipCoin()) {
-            var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>>();
-            server.getLevel().registryAccess()
-                    .lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                    .getTagOrEmpty(net.minecraft.tags.PaintingVariantTags.PLACEABLE)
-                    .forEach(holder -> {
-                        if (holder.value().width() == 1 && holder.value().height() == 1)
-                            variants.add(holder);
-                    });
+            var variants = WallDecor.paintings(server);
             if (variants.isEmpty())
                 return false;
             var painting = new net.minecraft.world.entity.decoration.painting.Painting(server.getLevel(), pos, dir,
