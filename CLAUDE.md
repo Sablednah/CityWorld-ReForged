@@ -172,6 +172,17 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   Vehicles' official fire truck already had the kind: neither seen in a bay, no vehicle mod in the dev bed). Mod:
   rare highrise decor back on his word (3 units, 1 grille, 4 dishes in one district). Self-test PASS on
   `89409002`, plans unchanged.
+- **Late that night (owner's look at `89409002`): hooks-7.4 `3e37c573`, mod `1e0ceec`, both in his instance
+  (`DEPLOYED-hooks74-3e37c573`).** Read from his SAVE (`saves/New World (152)`, `scripts/region_slice.py`): the
+  police station's counter left its gap in front of the cells' wall, so the back and the stairs were sealed off,
+  and a two-chunk station left the cells open on the far side: counter now runs from the cells' wall (gap at the
+  left), cells get their own wall where `rightWall() != 14`. New hook: spawn **`view`** (cells of open air in
+  front; a standing `structure` with no heading turns to a side that has it; `Spawns.clearView`), from "a lot of
+  billboards face towards a wall": 71 of 204 screens had something within 8 cells, 8 of 173 after. Mod: stall
+  canopy z-fight at an L's inner elbow (east/west overhang strips a hair lower), truss stub UVs turned, **failing
+  signs were 1 in 56 when counted, not the "1 in 8" written down** (now a failing twin of every sign file at a
+  fifth of its odds: 1 in 5.7), highrise wall kit x3. Self-test of `3e37c573` was started after the deploy: see
+  the next note for its result.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
