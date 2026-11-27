@@ -233,7 +233,13 @@ public final class Clipboard {
         HolderGetter<Block> blocks = BuiltInRegistries.BLOCK;
         // Parse the .yml first: keepAir decides whether the reader drops the schematic's air blocks.
         Meta meta = yml != null ? Meta.parse(yml) : new Meta();
-        StructureTemplate template = readTemplate(fileName, data, blocks, meta.keepAir);
+        StandIns.READING.set(name);
+        StructureTemplate template;
+        try {
+            template = readTemplate(fileName, data, blocks, meta.keepAir);
+        } finally {
+            StandIns.READING.remove();
+        }
         return new Clipboard(name, family, template, meta);
     }
 

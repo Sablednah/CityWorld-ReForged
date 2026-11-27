@@ -80,6 +80,8 @@ public final class Templates {
                 tag = structureTag;
             }
         }
+        // a block this game does not have (a schematic from a newer Minecraft): its stand-in, and a line in the log
+        tag = StandIns.apply(tag, dataVersion, blocks);
         if (!keepAir)
             stripAir(tag);
         StructureTemplate template = new StructureTemplate();

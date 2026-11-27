@@ -179,7 +179,7 @@ X/Z.
 
 Pastes one of the bundled schematic buildings with its corner at your feet, whether or not the world
 generates schematics itself. Names are the schematic **file names**, case insensitive
-(`liberty`, `taco_church`, `gas_stop`, `chayats-bank` …); `/cityschem list` prints them all:
+(`liberty`, `lamb_of_god_church`, `gas_stop`, `chayats-bank` …); `/cityschem list` prints them all:
 
 ```
 /cityschem list

@@ -173,6 +173,14 @@ one of them fits. So:
 
 ## Good to know
 
+- **A building drawn in a newer Minecraft works in an older one** (from 7.4). Minecraft can bring an old
+  building up to date but not a new one down: a block the game does not have used to load as air, silently. Now
+  each such block is swapped for the nearest the game has (pale oak for birch, a shelf for an open trapdoor, tuff
+  bricks for stone bricks, copper doors and trapdoors for iron, wildflowers for pink petals, and so on), a sign
+  keeps its words, and the log says once, for that building, what was swapped and what had no stand-in and was
+  left out. Nothing changes in a game that has every block: draw in the newest version you like, and the same
+  file serves every version.
+
 - **Schematics must be switched on for the world.** They are on in the **Modern** (the default CityWorld
   type) and **Apocalypse** presets and off in the other styles. Turn them on with **Schematics** in the
   Customize screen when you create the world, or in a settings datapack: `"features": { "includeSchematics": true }`

@@ -96,6 +96,11 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Cranes for a look.** Pools `fittings/crane_hook` (what hangs from a quay's derrick and a construction crane:
   one pick a crane), `fittings/crane_line` (the line it hangs by) and `light/warning` (the lamp on a construction
   crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
+- **A newer game's schematic in an older game.** A block the game does not have is swapped for the nearest it
+  has instead of loading as air (rules in the jar's `cityworld/schematic_standins.json`), signs keep their words,
+  and the log says once what was swapped and what was left out. A game that has every block is untouched.
+- **The Lamb of God church** replaces `taco_church`: one chunk, turned to its road, in lowrise, municipal and
+  suburban districts.
 - **Any mod's own vehicles.** A `cityworld:vehicle` file whose `vehicle` is an entity type parks that entity
   (with its `data`, painted from `paints`) wherever CityWorld parks that kind: car parks, kerbs, engine bays.
 - **A square from a building kind.** `"type": "cityworld:square"`: an open paved lot beside a road in place of a
