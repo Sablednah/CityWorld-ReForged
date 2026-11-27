@@ -181,8 +181,29 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   billboards face towards a wall": 71 of 204 screens had something within 8 cells, 8 of 173 after. Mod: stall
   canopy z-fight at an L's inner elbow (east/west overhang strips a hair lower), truss stub UVs turned, **failing
   signs were 1 in 56 when counted, not the "1 in 8" written down** (now a failing twin of every sign file at a
-  fifth of its odds: 1 in 5.7), highrise wall kit x3. Self-test of `3e37c573` was started after the deploy: see
-  the next note for its result.
+  fifth of its odds: 1 in 5.7), highrise wall kit x3. Self-test PASS on `3e37c573`, plans unchanged.
+- **Overnight 2026-11-26/27 (owner: "plow through that list of cyberpunk tasks over night"): hooks-7.4 `085b505d`,
+  mod `bebe22b`, both in his instance (`DEPLOYED-hooks74-085b505d`). Self-test PASS on `085b505d` (plans
+  unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`, CLASSIC `5be00684`; `shopKinds.share` 2544 of 6400 at 0.4).**
+  Five hooks, each in PALETTES/BUILDINGS + CHANGELOG 7.4.0: **pools by district** (`MaterialTags.resolve` reads
+  `look/<look>/district/<d>/<pool>`, then `district/<d>/<pool>`, while a chunk is drawn: `Palettes.drawingDistrict`),
+  a fit-out file's **`wrap`** (`SchematicFitOuts.Wrapper`; the schematic pasted as a pack's block, whose block
+  entity is told `cityworld_wrapped`, one decision a placement by its NW corner), **`cityworld:shop_kind`**
+  (`worldgen/ShopKinds`: a trade under another name; applied in `Support/ShopFitter` from one seed+chunk number,
+  never the lot's dice; the `ShopTrade` enum and the API are untouched; self-test `checkShopKinds`), a building
+  kind of **`"type": "cityworld:square"`** (`Plats/Urban/SquareLot`; `Spawns.marketRoll` answers 0 for it, so
+  every market file dresses it; `BuildingCatalog.entryOf(lot)` for find/probe/commands), and **any mod's own
+  vehicle** (`Vehicles.Vehicle.data`, `isEntity()`: a vehicle file whose `vehicle` is an entity type; the registry
+  no longer needs IV or UCM to be read). Mod (PLAN.md 6d): fourteen pieces of furniture in two tiers by district,
+  the hologram block + plate + recipe (CityWorld's statue schematics as holograms six in ten), a cable spool,
+  eight shop kinds, a market square, a megabuilding (a `site` kind along its road), rats, statue plinths that
+  stand a vanilla **mannequin** of someone who has played (profile by UUID from `playerdata`: the client finds
+  the skin, the mod fetches nothing), a hover car ridden like a horse, a furnished pyramid. Every one seen in the
+  dev client except the spool's two clicks and DRIVING the car (the shot script cannot hold a key). **⚠ With a
+  vehicle file for a real entity present, car parks draw NO block-built cars (`ParkingLot`: real vehicles are few,
+  the other bays empty): the mod's settings raise `roads.vehicles` to 3/0.6.** Decompiled 1.21.11 sources for the
+  mod's client code: the session scratchpad `mcsrc/` (unzipped from `build/moddev/artifacts/*-sources.jar`).
+  Not built: a market in a roundabout's middle, spans' other half, the pyramid as a kind, real textures.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
