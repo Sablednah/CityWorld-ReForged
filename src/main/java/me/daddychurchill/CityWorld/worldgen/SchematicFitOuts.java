@@ -269,9 +269,28 @@ public final class SchematicFitOuts {
         return nbt;
     }
 
-    /** The fit-out for a schematic by its name, or {@link Resolved#NONE}. */
+    /**
+     * The fit-out for a schematic by its name, or {@link Resolved#NONE}. A file whose {@code schematic} ends in
+     * {@code *} is for every schematic whose name starts so ({@code statue_*}: every statue built from a skin),
+     * where no file names the schematic itself; the longest such start wins.
+     */
     public static Resolved forSchematic(String name) {
-        return name == null ? Resolved.NONE : bySchematic.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), Resolved.NONE);
+        if (name == null)
+            return Resolved.NONE;
+        String key = name.toLowerCase(java.util.Locale.ROOT);
+        Resolved exact = bySchematic.get(key);
+        if (exact != null)
+            return exact;
+        Resolved found = Resolved.NONE;
+        int longest = -1;
+        for (Map.Entry<String, Resolved> e : bySchematic.entrySet()) {
+            String pattern = e.getKey();
+            if (pattern.endsWith("*") && pattern.length() - 1 > longest && key.startsWith(pattern.substring(0, pattern.length() - 1))) {
+                found = e.getValue();
+                longest = pattern.length() - 1;
+            }
+        }
+        return found;
     }
 
     /** How many schematics have a fit-out (the self-test reports it). */

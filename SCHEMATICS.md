@@ -143,6 +143,28 @@ You want a Pokémon Center to turn up in most towns, and a gym now and then.
 Odds of `0.3` in two districts give roughly one Center for every two or three city squares. If they come up too
 often or too rarely, change the number. It only affects land that hasn't been generated yet.
 
+## A statue of a player, from their skin (from 7.4)
+
+Put a player's skin in `config/cityworld/statues/` as `<name>.png` and CityWorld builds a statue of it: one block
+for each pixel of the skin, 32 blocks tall on a round stone plinth, in the nearest of some ninety common blocks
+(wool, concrete, terracotta, planks, worked stone; nothing rare), solid inside. It stands where the hand-built
+statues do, in roundabouts and parks of new chunks, about as often as one of them.
+
+- **The picture** is the skin file Minecraft itself uses: 64 by 64 pixels (the old 64 by 32 works too), the one
+  you upload at minecraft.net or download from a skin site. Its second layer (a hat, a jacket) is built where it
+  is painted. A slim skin's arms come out three blocks wide.
+- **Its name** is `statue_<name>`: `/cityschem statue_<name>` pastes one, `/cityfind statue_<name>` finds one.
+- **Its sidecar**, if you want one, is `statue_<name>.yml` beside the picture, with any of the keys below
+  (`OddsOfAppearance`, `Title`, `Biome`…). Without one it is as rare as CityWorld's own statues (`0.02`) and
+  titled *Statue of <Name>*.
+- A skin named like one of CityWorld's own Roundabout or Park statues (`sablednah.png`) takes that statue's
+  place.
+- Nothing is downloaded. The picture is a file on the server, so the same seed builds the same statue for
+  everyone who has it, and a statue is only ever of someone whose skin you put there.
+
+A pack reaches every one of them at once with a fit-out whose `schematic` is `statue_*`
+([Building Palettes](Building-Palettes#schematic-fit-outs)): that is how a pack stands them as holograms.
+
 ## A city of only your own buildings (from 7.4)
 
 By default your schematics join CityWorld's: its bundled classic buildings, and the buildings it generates itself.
