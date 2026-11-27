@@ -204,6 +204,42 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   the other bays empty): the mod's settings raise `roads.vehicles` to 3/0.6.** Decompiled 1.21.11 sources for the
   mod's client code: the session scratchpad `mcsrc/` (unzipped from `build/moddev/artifacts/*-sources.jar`).
   Not built: a market in a roundabout's middle, spans' other half, the pyramid as a kind, real textures.
+- **2026-11-27 (owner's look at the overnight build, then a list of finds "for when you're done"), all local:
+  hooks-7.4 `25b6e745`, mod `372ab55`, both in his instance (`DEPLOYED-hooks74-25b6e745`); master `fe27c4e8` (scripts).**
+  **His task list is an artifact now: https://claude.ai/artifact/7EdV6Qxyp1Q7tZo7a2yjDy** (sections and tasks are
+  rows in its database: `ArtifactData` on collections `sections`, `tasks` {section, order, what, how, tag
+  ready|todo|doing|wait|parked} and `checks` {state ok|problem, note}; he ticks Works/Problem and leaves notes
+  there: READ `checks` at the start of a session, retag a task `ready` when it is in his instance).
+  CityWorld (each in BUILDINGS/PALETTES/SCHEMATICS/CONFIGURATION + CHANGELOG 7.4.0):
+  **places of worship** (`church`, `synagogue`, `mosque`, `temple`: four kinds in one `placement.group`, hall
+  `cityworld:worship`, roof extras gable/steeple/dome/minaret/tiered_roof, loot `chests/worship`,
+  `walls.dressed: false` keeps spawn files off a kind); **schematic stand-ins** (`Clipboard/StandIns`,
+  `cityworld/schematic_standins.json`: a newer game's blocks swapped on an older game, one log line; ALSO ON
+  `mc1.20.1` `126a0c9b` with the church, the other four lines not yet) and the Sponge v3 block-entity `Data`
+  unwrap (signs in a v3 `.schem` were blank on every line); **Lamb of God Church** bundled (Lowrise, Municipal,
+  Neighborhood; cut to a chunk with `scripts/schem_cut.py`), taco church retired; **statues from skins**
+  (`Clipboard/SkinStatues`: a 64x64 skin PNG in `cityworld/statues/` (none shipped yet) or
+  `config/cityworld/statues/` is a `statue_<name>` Roundabout + Park schematic, nearest of 89 blocks from
+  `cityworld/statue_palette.json`, nothing fetched; a fit-out's `schematic` may end in `*`; the eight hand-built
+  player statues filled with black wool by `scripts/schem_fill.py`); **wraps** (`worldgen/Wraps`, registry
+  `cityworld:wrap`: targets `tree`, `street_tree`, `art`; a thread-local at BOTH block seams, `compat/Block` and
+  `InitialBlocks.put`); **boulevards** (`cities.boulevards` 0.1, worlds made with 7.4 only:
+  `Spawns.streetKey`/`boulevard`, `RoadLot.plantBoulevard`); a `facade` wall may lie three cells under an
+  overhang (his megabuilding widens as it rises: 1 -> 83 pieces below the step on his own chunk, read from his
+  save and regenerated with his seed); a multi-storey car park's top deck is no `roof`; **no vehicle ever parked
+  at a kerb with a road kit that has a kerb piece** (the lip lay in the lane the check wants clear). Trap: a nested
+  `DataBuildingLot.of` cleared the thread-locals its caller was inside (`populateLots FAILED`, the platmap built as
+  nature): save and restore. Self-test PASS on the final head (plans unchanged: MODERN `c4b95b7c`, APOCALYPSE
+  `fd6df8c0`, CLASSIC `5be00684`); **keep `run/config/cityworld/statues/` empty for a self-test**
+  (`checkSkinStatues` fails with a skin there: it adds statues to the plan). Mod (PLAN.md 6e): tables and desks
+  flush-topped, computers as their own blocks (`furniture/computer`, `decor/desk`), a hover car the size of a car
+  with a hollow glazed cabin (glass as a translucent render layer of its own: translucent models are drawn after
+  every solid one) and glide handling, holograms in the block's own colours, the player statue as a
+  Roundabout/Park schematic (`player_statue`), **a profile with an id AND a name is complete to the game and
+  wears a default skin: send the id alone**, wrap files for trees/boulevards/art, rats that nose in rubbish.
+  **Waiting on the owner:** the old statue players' Minecraft names or skin PNGs (then their schematics retire,
+  Carasamara's stays). Not driven by this session: the hover car (the shot rig cannot hold a key). `/cityschem`
+  from the shot rig pasted nothing and said nothing (not chased: the probe's `find:schematic:` is the test).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
