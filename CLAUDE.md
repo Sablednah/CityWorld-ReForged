@@ -183,7 +183,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   signs were 1 in 56 when counted, not the "1 in 8" written down** (now a failing twin of every sign file at a
   fifth of its odds: 1 in 5.7), highrise wall kit x3. Self-test PASS on `3e37c573`, plans unchanged.
 - **Overnight 2026-11-26/27 (owner: "plow through that list of cyberpunk tasks over night"): hooks-7.4 `085b505d`,
-  mod `d6168fc`, both in his instance (`DEPLOYED-hooks74-085b505d`). Self-test PASS on `085b505d` (plans
+  mod `7912f62`, both in his instance (`DEPLOYED-hooks74-085b505d`). Self-test PASS on `085b505d` (plans
   unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`, CLASSIC `5be00684`; `shopKinds.share` 2544 of 6400 at 0.4).**
   Five hooks, each in PALETTES/BUILDINGS + CHANGELOG 7.4.0: **pools by district** (`MaterialTags.resolve` reads
   `look/<look>/district/<d>/<pool>`, then `district/<d>/<pool>`, while a chunk is drawn: `Palettes.drawingDistrict`),
@@ -198,7 +198,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   the hologram block + plate + recipe (CityWorld's statue schematics as holograms six in ten), a cable spool,
   eight shop kinds, a market square, a megabuilding (a `site` kind along its road), rats, statue plinths that
   stand a vanilla **mannequin** of someone who has played (profile by UUID from `playerdata`: the client finds
-  the skin, the mod fetches nothing), a hover car ridden like a horse, a furnished pyramid, holographic trees (templates with block-entity data). Every one seen in the
+  the skin, the mod fetches nothing), a hover car ridden like a horse, a furnished pyramid, holographic trees (templates with block-entity data), and holographic statues (the mod's own `holo_figure` entity: a render state that IS an `AvatarRenderState` goes to the game's player renderer whatever made it). Every one seen in the
   dev client except the spool's two clicks and DRIVING the car (the shot script cannot hold a key). **⚠ With a
   vehicle file for a real entity present, car parks draw NO block-built cars (`ParkingLot`: real vehicles are few,
   the other bays empty): the mod's settings raise `roads.vehicles` to 3/0.6.** Decompiled 1.21.11 sources for the
