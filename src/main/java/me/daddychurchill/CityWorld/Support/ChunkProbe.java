@@ -1645,6 +1645,14 @@ public final class ChunkProbe {
                 CityWorldMod.LOGGER.warn("SURVEY buildings over {}x{} platmaps (kinds on: {}) — platmaps by district: {}", 2 * r - 1,
                         2 * r - 1, ctx.buildingKinds, platmapsByDistrict);
                 CityWorldMod.LOGGER.warn("SURVEY buildings: chunks by kind {}", byKind);
+                // the districts as a map, a row of platmaps a line (north first), for choosing where to measure
+                for (int pz = -Math.min(r - 1, 6); pz <= Math.min(r - 1, 6); pz++) {
+                    StringBuilder row = new StringBuilder();
+                    for (int px = -Math.min(r - 1, 6); px <= Math.min(r - 1, 6); px++)
+                        row.append(String.format("%-13s", me.daddychurchill.CityWorld.Support.Palettes
+                                .districtOf(ctx.getPlatMap(px * 10, pz * 10))));
+                    CityWorldMod.LOGGER.warn("SURVEY districts pz {}: {}", String.format("%3d", pz), row);
+                }
                 for (var e : where.entrySet())
                     for (String at : e.getValue())
                         CityWorldMod.LOGGER.warn("SURVEY buildings: {} at chunk {}", e.getKey(), at);
