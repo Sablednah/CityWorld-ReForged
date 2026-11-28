@@ -205,7 +205,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   mod's client code: the session scratchpad `mcsrc/` (unzipped from `build/moddev/artifacts/*-sources.jar`).
   Not built: a market in a roundabout's middle, spans' other half, the pyramid as a kind, real textures.
 - **2026-11-27 (owner's look at the overnight build, then a list of finds "for when you're done"), all local:
-  hooks-7.4 `84b58b08`, mod `8320622` (his instance has `DEPLOYED-hooks74-25b6e745` + mod `372ab55`; the newer pair goes in when his game closes: scratchpad `deploy_when_closed.sh`); master `fe27c4e8` (scripts).**
+  hooks-7.4 `84b58b08`, mod `8320622` (superseded the same night: see the next entry); master `fe27c4e8` (scripts).**
   **His task list is an artifact now: https://claude.ai/artifact/7EdV6Qxyp1Q7tZo7a2yjDy** (sections and tasks are
   rows in its database: `ArtifactData` on collections `sections`, `tasks` {section, order, what, how, tag
   ready|todo|doing|wait|parked} and `checks` {state ok|problem, note}; he ticks Works/Problem and leaves notes
@@ -242,6 +242,51 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   used), L88t and Carasamara have no account; their hand-built schematics stay. The mod's figure statues take
   names from its `statuePlayers` option (Sablednah, echurchill). Not driven by this session: the hover car (the shot rig cannot hold a key). `/cityschem`
   from the shot rig pasted nothing and said nothing (not chased: the probe's `find:schematic:` is the test).
+- **Evening 2026-11-27 and overnight to the 28th (owner: district mix, hydroponics, zen gardens, "lots filled in
+  ... work on that overnight - and also these parked items"), all local: hooks-7.4 `e910bd50`, mod `6978297`,
+  both in his instance (`DEPLOYED-hooks74-e910bd50`).** Self-test PASS on the final head (240 checks; plans unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`, CLASSIC `5be00684`; `buildingKinds.pyramid` 33 over 256 platmaps).
+  CityWorld (each in BUILDINGS/PALETTES/SCHEMATICS/CONFIGURATION/COMMANDS + CHANGELOG 7.4.0):
+  **`cities.lots`** (a nested record, `cities` is at the 16-field cap: `greenhouses` 0.1, `zenGardens` 0.06,
+  `verticalFarms` 0.25, `marketRoundabouts` 0; palette parts `farm/greenhouse_frame|glass|light`, `farm/soil`,
+  `park/zen_ground|rake|rock`); paintings by look (`cityworld:look/<look>/paintings` painting-variant tags,
+  `WallDecor.paintings`); **`/cityfind` answers are clickable** (`CityWorldCommands.found`, not seen on screen);
+  a boulevard's trees by `TreeProvider.drawStreetTree` (persistent leaves, trunk 3 to 5, a species by the
+  street); `dropKerbs` clears a kit's kerb lip in the corner columns; sidecar **`NoLoot:`** (`Clipboard.keepsEmpty`);
+  `Rooms/CellRoom` (bars across the front only, walls down the sides, a wall of its own behind where the floor
+  is open: an upper floor's rooms have no walls); a taller fire engine; F3 names a shop kind;
+  **`#cityworld:fittings/park_bench`** (a stairs-like block for a park's seats);
+  **a market in a roundabout's middle** (`RoundaboutCenterLot.marketAt`/`isMarket`, `Spawns.marketIsland`,
+  lots name `RoundaboutMarket`; **`placedSpots` returns nothing for a ROUNDABOUT lot except `market` on a market
+  island**: that guard is why it first got no stalls); **spot kind `overstreet[:a-b]`** (`Spawns.wallBeyond`: the
+  ROAD's chunk sees both walls of a street, each up to `REACH` 4 cells past its edge, and draws the girder or
+  strings the span; **a building's own chunk cannot see the far side of a street**, so `facade` spans from a
+  road lot worked only for a wall flush with the chunk's edge); `Spawns.setOne` hands a block entity past the
+  chunk's edge to the chunk there (`getWorld().getChunk(pos).setBlockEntityNbt`), a span's far bracket likewise;
+  **`"type": "cityworld:pyramid"`** (`Plats/Urban/PyramidLot extends ConcreteLot`: a square of chunks from
+  `placement.width` 2 to 4, never under the kind's least; every chunk draws its part from the building's own
+  dice (seed, kind id, the square's first chunk); stairs in a walled passage up the middle, flights in two lanes
+  by turns; rooms in chunk-local slots 1/5/9/13 so none crosses a seam; `BuildingCatalog.freeSquare`/
+  `claimSquare`, `entryOf`; self-test `buildingKinds.pyramid`); and **`compat/Block.setBlockData` removes the old
+  block entity when a block with one replaces another kind that has one** (a region does not: a cabinet whose
+  loot was set, then drawn over by a chiseled bookshelf, logged "Failed to create block entity").
+  Mod (PLAN.md 6e/6f, hooks 5.38 to 5.43): district mix re-dealt (midrise 30%), hydroponic glasshouses and
+  vertical farms on `wet_roots`, zen gardens, 20 paintings, rat sounds, more cables and truss in industry;
+  **sitting** (`entity/SeatEntity`: **an entity type with `noSave()` cannot be mounted**, `Entity.startRiding`
+  refuses it), sofas that turn corners (`SofaBlock`, a stair's `shape`), `metal_bench` (a `StairBlock`),
+  cabinets in three colours and lockers as storage (`StorageBlock`, the bin's block entity through
+  `BlockEntityTypeAddBlocksEvent`; CityWorld gives each a loot table as it does any furniture mod's storage),
+  statues that cannot be hurt or `/kill`ed while on their plinth (tag `cityworld_cyberpunk.statue` +
+  `LivingIncomingDamageEvent`; **Jade still shows their health: its provider hides only ArmorStand and Creaking,
+  so that needs Jade's plugin API, not done**), `seamless_glass` + pane (`ambientocclusion: false` or every
+  block's outline shows), `banner_bracket` (cloth on a cable, the cable renderer), `corporate_pyramid` as a kind
+  (the schematic and `scripts/gen_pyramid.py` retired), half the roundabouts markets. `devtools/shotmod` gained
+  `use`, `hold <key> on|off`, `camera`, `where`, `screen keep|close`: **the hover car was DRIVEN with it**, and
+  sitting and a cabinet's doors tested. Seen in the dev client: all of the above except the statue's glass top in
+  the world (the template was read: a diamond of twelve) and the clickable coordinates. Measured (seed 8675309,
+  21 by 21 chunks): banner brackets 2 to 44, festoons 10 to 96, cable brackets 1,380 to 1,961; 15 pyramids over
+  101 highrise platmaps at odds 0.25, all three chunks square, eight tiers. **Trap met again:** a
+  `pgrep -f` whose pattern is in its own command line killed the shell that ran it (kill by cwd, as the recipe
+  says). His task list rows are retagged `ready`.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
