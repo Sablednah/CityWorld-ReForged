@@ -302,6 +302,27 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   second, no Gradle build); the table is PLAN.md 6g. `overstreet` at unchanged odds strung 6.5 times the street
   cables (151 to 987 outside industry): **a hook that makes a placement succeed more often is a density change;
   measure the files that use it before shipping.**
+- **2026-11-28 evening (a CurseForge comment in Chinese: the city is a ghost town even with villagers at
+  maximum), all local: hooks-7.4 `05ed3e09`, waiting to go into his instance when his game closes (scratchpad
+  `deploy_when_closed.sh`; the stamp will read `DEPLOYED-hooks74-05ed3e09`); mod `32cef03` (rig only).**
+  **"Beings" never worked on a street:** `SpawnProvider.spawnGoodOrBad` asked for the spot itself to be solid,
+  and `spawnEntity` then for the same spot to be empty (the original plugin reads the same). Measured on 961
+  chunks of Modern city, villagers saved with the chunks (scratchpad `tools/people.py` on a probe's `region` +
+  `entities`): 33 at the default, 48 at Always; with the test put right 145 and 273. Built on his word ("yes to
+  both - and then set defaults so it's a little bit more than now at the half level", "move [witches] from
+  villager to baddie"): the fix; **`spawns.residents`** (`streets` 0.25 tries a road chunk, `floors` 1/64 a floor
+  of a building's chunk: `FinishedBuildingLot.spawnFloorResidents`, towers had nobody; `places` 0.5, the chance a
+  workplace's one spot is tried, by position, no dice); Customize **People on streets / People indoors** (None,
+  Few, Some, Many, Busy, Crowded); the goodies' witch is a villager. Defaults give 42 on that ground; Always +
+  Crowded + Crowded 1,170. **Customize regrouped** (his "getting a bit muddled"): World, Terrain, Features, Decay
+  and light, Spawns, Treasures and a new **Mod support** (Cobblemon, ATMs, train mods, vehicles, bridges, modded
+  biomes, each with a tooltip naming its mod); the same 86 controls under the same labels (locks and the
+  vanilla-land greying go by label). Seen on a client: `devtools/shotmod` now takes a script whose first line
+  is `customize <world type path> <shots> <scroll>` (title menu, Create New World, that type's Customize,
+  screenshots while scrolling; run the dev client WITHOUT `-PquickPlay`: scratchpad `shots-menu.sh`). Self-test
+  PASS on the resident code (plans unchanged); the regrouping compiled after it. The reply he posted (Chinese +
+  English, a two-file datapack for 7.3.1) promises these for 7.4: scratchpad `replies/curseforge-villagers.md`.
+  Nothing ported to the five lines.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
