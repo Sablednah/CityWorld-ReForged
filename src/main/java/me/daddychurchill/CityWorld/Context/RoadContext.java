@@ -59,6 +59,11 @@ public class RoadContext extends UrbanContext {
 
 		// Ask for a single-chunk ROUNDABOUT clip (a statue); fall back to the generated centre. The
 		// odds/facing draw from the lot's own deterministic dice so the choice is seed-stable.
+		// a market in the middle of it (cities.lots.marketRoundabouts, 7.4): by the roundabout's place alone, and
+		// before anything is rolled, so a world that asks for none plans what it planned
+		if (RoundaboutCenterLot.marketAt(generator, platmap.originX + x, platmap.originZ + z))
+			return new RoundaboutCenterLot(platmap, platmap.originX + x, platmap.originZ + z, true);
+
 		Odds odds = platmap.getChunkOddsGenerator(platmap.originX + x, platmap.originZ + z);
 		Clipboard clip = getSingleSchematic(generator, platmap, odds, x, z);
 		if (clip != null) {

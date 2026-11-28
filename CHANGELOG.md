@@ -30,6 +30,21 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   parts (`farm/greenhouse_*`, `park/zen_*`) let a pack choose their blocks. A quarter of the glasshouses of
   low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`).
   Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland.
+- **Pyramids as building kinds.** `"type": "cityworld:pyramid"` in a building kind file is a stepped pyramid over
+  a square of chunks, two to four a side: tiers from the kind's palette with terraces between, stairs up the
+  middle, each tier furnished, lit and looted as a floor of any building, double doors on its road. See
+  Building-Kinds.
+- **A market in a roundabout's middle** (`cities.lots.marketRoundabouts`, off as shipped): the island paved flat
+  with no statue, and `market` spots round its edge for a pack's stalls. Spawn files can name it
+  (`"lots": ["RoundaboutMarket"]`).
+- **Across a street from wall to wall.** Spawn spot kind `overstreet`: a street with a building either side, each
+  up to four cells back from the road's chunk. The road's chunk draws the girder (`run: across`) or strings the
+  wire (`run: span`), so it no longer matters that neither wall is flush with a chunk's edge. A span's bracket
+  and a row's block entities may now stand just past the chunk that draws them.
+- **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden
+  stairs a park uses for seats.
+- **`NoLoot` in a schematic's sidecar**: containers that stay as built (`NoLoot: "*_shelf"`, or `all`). The
+  bundled church's cross of shelves is no longer stocked.
 - **`/cityfind` and `/cwlocate` answers are links.** The coordinates are green and clickable, as vanilla's
   `/locate` shows them: a click puts the command that goes there in the chat box.
 - **Paintings by look.** A pack's paintings replace the game's on CityWorld's walls: painting-variant tag
@@ -156,6 +171,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   none of CityWorld's own buildings either, and fills every district from your schematics.
 
 ### Fixed (in 7.4's own additions, before release)
+
+- A boulevard's trees: persistent leaves (a tree of five leaves lost them), a trunk of three to five under a
+  crown that grows with it, a species by the street, a block nearer the kerb and a block either way along.
+- A road kit's kerb lip was left standing in the corner columns where a driveway or a schematic's drive dropped
+  the kerb.
+- Holding cells: bars across the front only (they did not join round a cell's sides); the police front's bars
+  join.
+- A fire engine stands a block taller.
+- F3 and `/cityinfo` name a shop by its shop kind where one applies.
 
 - A building that thins as it drops (its upper floors standing out over the lower) had its lower walls left bare
   by `facade` spawn files: a wall up to three cells in under the floors above is an outside wall, where nothing

@@ -1467,6 +1467,70 @@ public final class CityWorldSelfTest {
         } finally {
             restore.run();
         }
+
+        // a pyramid ("cityworld:pyramid"): a square of chunks three a side or nothing at all, one building, its
+        // front on a road; and a roundabout's middle is a market only where a world asks for some
+        var pyramid = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.Kind.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"type\": \"cityworld:pyramid\", \"title\": \"Test pyramid\", "
+                        + "\"districts\": [\"highrise\", \"midrise\", \"lowrise\"], "
+                        + "\"placement\": {\"kind\": \"site\", \"odds\": 1.0, \"width\": 3}}"))
+                .result().orElse(null);
+        if (pyramid == null) {
+            fail("a minimal pyramid kind did not parse");
+            return;
+        }
+        restore = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.bindForTest(Map.of("selftest:pyramid", pyramid));
+        try {
+            CityWorldGenerator test = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+            test.buildingKinds = true;
+            java.util.Map<Long, int[]> boxes = new java.util.HashMap<>(); // by building: its chunks, and their bounds
+            int sideways = 0, markets = 0, roundabouts = 0;
+            for (int px = -8; px < 8; px++)
+                for (int pz = -8; pz < 8; pz++) {
+                    PlatMap map = test.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                    for (int x = 0; x < PlatMap.Width; x++)
+                        for (int z = 0; z < PlatMap.Width; z++) {
+                            var lot = map.getLot(x, z);
+                            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.RoundaboutCenterLot round) {
+                                roundabouts++;
+                                if (round.isMarket())
+                                    markets++;
+                            }
+                            if (!(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot part))
+                                continue;
+                            int cx = map.originX + x, cz = map.originZ + z;
+                            int[] box = boxes.computeIfAbsent(part.getConnectedKey(),
+                                    k -> new int[] { 0, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, 0 });
+                            box[0]++;
+                            box[1] = Math.min(box[1], cx);
+                            box[2] = Math.max(box[2], cx);
+                            box[3] = Math.min(box[3], cz);
+                            box[4] = Math.max(box[4], cz);
+                            var front = part.front();
+                            if (map.isExistingRoad(x + front.getModX(), z + front.getModZ()))
+                                box[5]++;
+                        }
+                }
+            int wrong = 0;
+            for (int[] box : boxes.values()) {
+                if (box[0] != 9 || box[2] - box[1] != 2 || box[4] - box[3] != 2)
+                    wrong++;
+                if (box[5] != 3)
+                    sideways++;
+            }
+            report.put("buildingKinds.pyramid", boxes.size() + " pyramids over 256 platmaps, each 3x3; " + markets + " of "
+                    + roundabouts + " roundabouts hold a market as shipped");
+            if (boxes.isEmpty())
+                fail("a pyramid kind at odds 1 in three districts planned none over 256 platmaps");
+            if (wrong > 0)
+                fail(wrong + " of " + boxes.size() + " pyramids are not a square of nine chunks");
+            if (sideways > 0)
+                fail(sideways + " of " + boxes.size() + " pyramids do not have one whole side on a road");
+            if (markets > 0)
+                fail(markets + " roundabouts hold a market in a world that asks for none (cities.lots.marketRoundabouts)");
+        } finally {
+            restore.run();
+        }
     }
 
     /**

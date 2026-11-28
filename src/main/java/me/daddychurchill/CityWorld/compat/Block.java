@@ -133,6 +133,19 @@ public final class Block {
         BlockState wrapper = me.daddychurchill.CityWorld.worldgen.Wraps.wrapping();
         if (wrapper != null && me.daddychurchill.CityWorld.worldgen.Wraps.place(level, pos, wrapper, state, NO_PHYSICS))
             return;
+        // one block with a block entity drawn over another of a different kind: the old block's entity goes with it.
+        // A region writing to a chunk still being made drops an entity only for a block that has none, so a
+        // cabinet whose loot had been set and which a bookshelf then replaced left its entity under the shelf
+        // ("Failed to create block entity" when the chunk was finished).
+        if (state.hasBlockEntity()) {
+            BlockState old = level.getBlockState(pos);
+            if (old.hasBlockEntity() && old.getBlock() != state.getBlock())
+                try {
+                    level.getChunk(pos).removeBlockEntity(pos);
+                } catch (RuntimeException e) {
+                    // a chunk that will not say: the write goes on as it always did
+                }
+        }
         level.setBlock(pos, state, applyPhysics ? WITH_PHYSICS : NO_PHYSICS);
 
         if (applyPhysics) {

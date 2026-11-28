@@ -900,6 +900,11 @@ public class ParkLot extends ConnectedLot {
 
 		Trees trees = new Trees(chunkOdds);
 		Material stairs = trees.getRandomWoodStairs();
+		// a pack's own bench in place of the stairs that stand for one (7.4, #cityworld:fittings/park_bench: a
+		// stairs-like block, so it turns the corners the stairs do); by the chunk, no roll taken
+		java.util.List<Material> benches = MaterialTags.resolve(MaterialTags.FITTINGS_PARK_BENCH);
+		if (!benches.isEmpty())
+			stairs = benches.get(Math.floorMod(chunk.sectionX * 31 + chunk.sectionZ, benches.size()));
 
 		int benchStart = chunkOdds.getRandomInt(3, 3);
 		if (chunkOdds.flipCoin())

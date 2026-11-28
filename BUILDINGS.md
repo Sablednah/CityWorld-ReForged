@@ -54,7 +54,7 @@ One midrise building in five is now an apartment block of six to ten floors. Eve
 
 | Field | Default | What it does |
 |---|---|---|
-| `type` | `cityworld:tower` | What is drawn: a building (`cityworld:tower`, everything on this page), or an open square (`cityworld:square`, [below](#a-square-instead-of-a-building)). |
+| `type` | `cityworld:tower` | What is drawn: a building (`cityworld:tower`, everything on this page), an open square (`cityworld:square`, [below](#a-square-instead-of-a-building)), or a stepped pyramid over a square of chunks (`cityworld:pyramid`, [below](#a-pyramid)). |
 | `title` | required | What the building is called: on F3, in `/cityinfo`, in `/cityfind`. |
 | `districts` | required | The districts it may stand in: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `park`, `shopping`. (Kinds are placed in the built-up districts; not yet among the houses of `neighborhood` or on farms.) |
 | `styles` | every style | World styles it appears in, by name: `modern`, `apocalypse`, `classic`… |
@@ -226,6 +226,43 @@ with `"at": "outdoors"` for things only a square has: a fountain, a stage, a sta
 }
 ```
 
+## A pyramid
+
+`"type": "cityworld:pyramid"` makes the kind a stepped pyramid: one building over a square of chunks, each storey a
+tier standing in from the one below it, so its roofs are terraces. It is a `site`, like a square, and it stands
+with one whole side on a road.
+
+| Field | What it does here |
+|---|---|
+| `placement.width` | The side of its square in chunks, 2 to 4: a number or `[min, max]`. It is as deep as it is wide. Where the width rolled does not fit in the district a narrower one is tried, down to the least the kind allows: `"width": 3` is three chunks square or no pyramid. A district's blocks are four chunks square between its roads, so 4 fits rarely. |
+| `placement.odds`, `count`, `beside_road` | As for any site. |
+| `floors.height` | The height of each tier, 4 to 8. |
+| `floors.above` | How many tiers, a number or `[min, max]`. Left out, as many as fit: the top tier keeps room for the stairs (eight tiers on three chunks at a height of 5 and a step of 2). |
+| `walls.inset` | How far each tier steps in from the one below, 1 to 3 (2 if left out). The lowest stands three blocks in from the plot's edge, on paving. |
+| `walls.dressed` | `false` keeps the district's spawn files off it. |
+| `palette` | `wall` (the walls, and the piers every fourth cell), `window` (the glass between them), `floor` (every tier's floor), `foundation` (the ground floor), `roof` (the terraces and the top), `trim` (the edge of each terrace, and a slit two cells wide up the middle of every face: a light block makes the pyramid's lines glow), `post` (the mast on top), `door`, and `stairs` (a stairs block; left out, the wall block's own stairs by name, then stone brick). |
+| `interior` | `ground`, `floors` and `top` as for a tower: each tier is an open floor of that furnisher's rooms. `hall`, `basement` and `layout` are not read. |
+| `title`, `name`, `districts`, `styles`, `looks`, `requires_mod`, `loot`, `ruins` | As for a tower. |
+
+Inside, stairs climb the middle in a walled passage two cells wide, one flight a tier, there and back; double doors
+stand in the middle of the side on the road; lights hang over the aisles; every container takes the kind's `loot`.
+`/cityfind lot <kind>` finds it and F3 names it, as for any kind.
+
+```json
+{
+  "type": "cityworld:pyramid",
+  "title": "Ziggurat",
+  "name": "{place} Ziggurat",
+  "districts": ["highrise"],
+  "placement": { "kind": "site", "odds": 0.2, "width": 3 },
+  "floors": { "height": 5 },
+  "walls": { "inset": 2 },
+  "palette": { "wall": ["minecraft:polished_deepslate"], "window": ["minecraft:tinted_glass"],
+               "trim": ["minecraft:sea_lantern"], "stairs": ["minecraft:polished_deepslate_stairs"] },
+  "interior": { "ground": ["cityworld:lounges"], "floors": ["cityworld:offices"], "top": ["cityworld:lounges"] }
+}
+```
+
 ## The fire station, whole
 
 This is the file CityWorld ships (`data/cityworld/cityworld/building/fire_station.json`):
@@ -307,4 +344,5 @@ on `cityworld` in its `mods.toml`); a datapack in a world's `datapacks` folder a
 - Stand outside a built-up district, or be more than one chunk deep when it has a hall.
 - Change roads, terrain, or how ruin and overgrowth work.
 
-For a building with a shape of its own, build it and ship it as a [schematic](Custom-Schematics).
+For a building with a shape of its own, build it and ship it as a [schematic](Custom-Schematics). (Three shapes
+have code: the tower, the square and the pyramid.)

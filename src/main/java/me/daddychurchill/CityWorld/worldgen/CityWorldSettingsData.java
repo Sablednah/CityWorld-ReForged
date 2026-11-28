@@ -476,13 +476,16 @@ public record CityWorldSettingsData(
      * the share of those glasshouses that are racks of beds, one above another. A group of its own so
      * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
      */
-    public record Lots(double greenhouses, double zenGardens, double verticalFarms) {
-        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25);
+    public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
                 // of the fields under glass whose crop stays low: the share that are racks, three to five beds high
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("verticalFarms", 0.25).forGetter(Lots::verticalFarms))
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("verticalFarms", 0.25).forGetter(Lots::verticalFarms),
+                // of the roundabouts: the share whose middle is a paved island for a market's stalls, no statue
+                // (Plats/Urban/RoundaboutCenterLot; spawn files with at "market" dress it). Off unless a pack asks.
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("marketRoundabouts", 0.0).forGetter(Lots::marketRoundabouts))
                 .apply(i, Lots::new));
     }
 

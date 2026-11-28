@@ -1632,6 +1632,14 @@ public final class ChunkProbe {
                                         if (list.size() < 8)
                                             list.add((map.originX + dx) + "," + (map.originZ + dz) + " " + d.describe() + " in "
                                                     + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                                    } else if (map.getLot(dx, dz) instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot d) {
+                                        String id = d.entry().id();
+                                        byKind.merge(id, 1, Integer::sum);
+                                        var list = where.computeIfAbsent(id, k -> new java.util.ArrayList<>());
+                                        if (d.describe().contains("chunk 1,1 of")) // one line a pyramid, widest first
+                                            list.add((d.describe().contains("of 2x2") ? "~" : "") + (map.originX + dx) + ","
+                                                    + (map.originZ + dz) + " " + d.describe() + " in "
+                                                    + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
                                     }
                         }
                 CityWorldMod.LOGGER.warn("SURVEY buildings over {}x{} platmaps (kinds on: {}) — platmaps by district: {}", 2 * r - 1,

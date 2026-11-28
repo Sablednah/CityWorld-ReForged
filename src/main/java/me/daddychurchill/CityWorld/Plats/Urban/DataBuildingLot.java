@@ -432,6 +432,15 @@ public class DataBuildingLot extends FinishedBuildingLot {
         return pattern.contains("{place}") ? pattern.replace("{place}", PlaceNames.at(generator, chunkX, chunkZ)) : pattern;
     }
 
+    /** One of the named furnishers for a floor of a building (a pyramid's tier), by the building's id; null for none. */
+    static RoomProvider rooms(List<String> names, String id, int floor) {
+        List<RoomProvider> found = new ArrayList<>();
+        for (String name : names)
+            if (ROOMS.containsKey(name))
+                found.add(ROOMS.get(name));
+        return found.isEmpty() ? null : found.get(Math.floorMod(id.hashCode() + floor * 31, found.size()));
+    }
+
     private RoomProvider rooms(List<String> names, int floor) {
         List<RoomProvider> found = new ArrayList<>();
         for (String name : names)

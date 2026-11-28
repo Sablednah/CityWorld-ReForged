@@ -7,8 +7,9 @@ import me.daddychurchill.CityWorld.compat.BlockFace;
 import me.daddychurchill.CityWorld.compat.Material;
 
 /**
- * A holding cell: iron bars on the three open sides of the room with an iron door in the front, a bed along the
- * middle. The door has no lever of its own: a cell is opened by whoever brings one (or breaks in).
+ * A holding cell: iron bars across the front with an iron door in the middle of them, the building's wall down
+ * both sides and behind, a bed along the middle. The door has no lever of its own: a cell is opened by whoever
+ * brings one (or breaks in).
  */
 public class CellRoom extends FilledRoom {
 
@@ -19,24 +20,19 @@ public class CellRoom extends FilledRoom {
 	public void drawFixture(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int floor, int x, int y, int z,
 			int width, int height, int depth, BlockFace sideWithWall, Material materialWall, Material materialGlass) {
 		int x2 = x + width - 1, z2 = z + depth - 1, mx = x + width / 2, mz = z + depth / 2;
-		// bars across the front, the door in the middle of them; the building's own wall between one cell and the
-		// next; nothing along the back, which is the room's wall. (They were bars all round, each a post on its
-		// own: owner, 2026-11-27, "cell bars don't connect, and it struggles upstairs".)
+		// bars across the front, the door in the middle of them; the building's own wall down both sides, from
+		// the front to the back; and behind the bed's head the room's wall, or one of the cell's own where the
+		// floor is open there (an upper floor's rooms have no walls between them). They were bars all round, each
+		// a post on its own: owner, 2026-11-27, "cell bars don't connect, and it struggles upstairs".
 		for (int cx = x; cx <= x2; cx++)
 			for (int cz = z; cz <= z2; cz++) {
-				boolean atWall = switch (sideWithWall) {
-				case SOUTH -> cz == z2;
-				case WEST -> cx == x;
-				case EAST -> cx == x2;
-				default -> cz == z;
-				};
 				boolean front = switch (sideWithWall) {
 				case SOUTH -> cz == z;
 				case WEST -> cx == x2;
 				case EAST -> cx == x;
 				default -> cz == z2;
 				};
-				boolean side = !front && !atWall && (sideWithWall == BlockFace.WEST || sideWithWall == BlockFace.EAST
+				boolean side = !front && (sideWithWall == BlockFace.WEST || sideWithWall == BlockFace.EAST
 						? cz == z || cz == z2 : cx == x || cx == x2);
 				if (!chunk.isEmpty(cx, y, cz))
 					continue;
@@ -45,6 +41,13 @@ public class CellRoom extends FilledRoom {
 				else if (side)
 					chunk.setBlocks(cx, y, y + height, cz, materialWall);
 			}
+		// the cell behind the bed's head, outside the room: walled where nothing stands there
+		int bx = sideWithWall == BlockFace.WEST ? x - 1 : sideWithWall == BlockFace.EAST ? x2 + 1 : mx;
+		int bz = sideWithWall == BlockFace.SOUTH ? z2 + 1 : sideWithWall == BlockFace.NORTH ? z - 1 : mz;
+		if (sideWithWall != BlockFace.WEST && sideWithWall != BlockFace.EAST && sideWithWall != BlockFace.SOUTH)
+			bz = z - 1; // (any other answer is treated as north, as the switch below does)
+		if (bx >= 0 && bx <= 15 && bz >= 0 && bz <= 15 && chunk.isEmpty(bx, y, bz) && chunk.isEmpty(bx, y + 1, bz))
+			chunk.setBlocks(bx, y, y + height, bz, materialWall);
 		switch (sideWithWall) {
 		case SOUTH -> {
 			chunk.setBed(mx, y, z2, mx, mz, Material.GRAY_BED);

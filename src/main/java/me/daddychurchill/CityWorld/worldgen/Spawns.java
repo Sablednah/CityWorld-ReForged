@@ -295,10 +295,14 @@ public final class Spawns {
                 && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
                         && containsIgnoreCase(s.lots(), data.entry().id()))
                 && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square
-                        && containsIgnoreCase(s.lots(), square.entry().id())))
+                        && containsIgnoreCase(s.lots(), square.entry().id()))
+                && !(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot pyramid
+                        && containsIgnoreCase(s.lots(), pyramid.entry().id()))
+                // a roundabout with a market in its middle, by a name of its own
+                && !(marketIsland(lot) && containsIgnoreCase(s.lots(), "RoundaboutMarket")))
             return false;
         // a kind that keeps itself plain (walls.dressed false: a place of worship) takes only the files that name it
-        if (undressed(lot) && !containsIgnoreCase(s.lots(), ((me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot) lot).entry().id()))
+        if (undressed(lot) && !containsIgnoreCase(s.lots(), BuildingCatalog.entryOf(lot).id()))
             return false;
         if (!s.schematics().isEmpty() && !(lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot cl
                 && containsIgnoreCase(s.schematics(), cl.getClip().name)))
@@ -324,10 +328,16 @@ public final class Spawns {
         };
     }
 
+    /** Whether a lot is the middle of a roundabout that holds a market ({@code cities.lots.marketRoundabouts}). */
+    static boolean marketIsland(PlatLot lot) {
+        return lot instanceof me.daddychurchill.CityWorld.Plats.Urban.RoundaboutCenterLot round && round.isMarket();
+    }
+
     /** Whether a lot is a building kind that says {@code walls.dressed: false}. */
     private static boolean undressed(PlatLot lot) {
-        return lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot data
-                && !data.entry().kind().walls().dressed();
+        return (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot)
+                && !BuildingCatalog.entryOf(lot).kind().walls().dressed();
     }
 
     private static boolean containsIgnoreCase(List<String> list, String value) {
@@ -430,7 +440,7 @@ public final class Spawns {
 
     static double marketRoll(CityWorldGenerator generator, PlatLot lot, int chunkX, int chunkZ) {
         // a square from a building kind (cityworld:square) is a market wherever it is: every market file dresses it
-        if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot)
+        if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot || marketIsland(lot))
             return 0;
         if (lot.style != PlatLot.LotStyle.ROAD)
             return -1;
@@ -705,6 +715,28 @@ public final class Spawns {
     }
 
     /** A facade band in blocks above the street, {from, to}: 3 to 6, or as {@code facade:a-b} (or {@code facade:a}) says. */
+    /** How far past a road chunk's edge a building's wall may stand and still be the street's (its lot's inset). */
+    private static final int REACH = 4;
+
+    /**
+     * The wall beside a street at one place along it and one height: the across-street coordinate (chunk cells,
+     * so under 0 or over 15) of the first thing met going out past the chunk's edge, where that thing is a wall
+     * facing the street; {@code Integer.MIN_VALUE} for none within {@link #REACH}, or something that is no wall.
+     */
+    private static int wallBeyond(RealBlocks chunk, boolean alongX, int a, int y, int side) {
+        for (int d = 1; d <= REACH; d++) {
+            int c = side < 0 ? -d : 15 + d;
+            int x = alongX ? a : c, z = alongX ? c : a;
+            if (chunk.isEmpty(x, y, z))
+                continue;
+            me.daddychurchill.CityWorld.compat.BlockFace face = alongX
+                    ? (side < 0 ? me.daddychurchill.CityWorld.compat.BlockFace.SOUTH : me.daddychurchill.CityWorld.compat.BlockFace.NORTH)
+                    : (side < 0 ? me.daddychurchill.CityWorld.compat.BlockFace.EAST : me.daddychurchill.CityWorld.compat.BlockFace.WEST);
+            return chunk.isWallBacking(x, y, z, face) ? c : Integer.MIN_VALUE;
+        }
+        return Integer.MIN_VALUE;
+    }
+
     private static int[] band(String kind) {
         int from = 3, to = 6;
         if (kind.startsWith("facade:"))
@@ -736,9 +768,10 @@ public final class Spawns {
             boolean windows) {
         String kind = at.toLowerCase(Locale.ROOT);
         int street = generator.streetLevel;
-        // a roundabout's middle is a monument, not a building: nothing is hung on it or stood round it
+        // a roundabout's middle is a monument, not a building: nothing is hung on it or stood round it (but a
+        // market in the middle of one is dressed by the market files)
         if (lot.style == PlatLot.LotStyle.ROUNDABOUT && !kind.equals("outdoors") && !kind.equals("indoors")
-                && !kind.equals("anywhere"))
+                && !kind.equals("anywhere") && !(kind.equals("market") && marketIsland(lot)))
             return new ArrayList<>();
         if (kind.equals("roof") || kind.startsWith("roof:")) {
             // roof:n (7.4) is a roof at least n blocks over the street (8 without it): a tall building's alone
@@ -812,6 +845,20 @@ public final class Spawns {
                 }
                 return out;
             }
+            if (marketIsland(lot)) {
+                // a roundabout's island: stalls round its edge, backs to the traffic, facing the middle; the four
+                // corners and the middle of each side are left open to walk in by
+                for (int[] p : spots(generator, chunk, "outdoors")) {
+                    if (p[1] != street + 2)
+                        continue;
+                    boolean north = p[2] == 2, south = p[2] == 13, west = p[0] == 2, east = p[0] == 13;
+                    int along = north || south ? p[0] : p[2];
+                    if ((north || south) == (west || east) || along < 3 || along > 12 || along == 7 || along == 8)
+                        continue; // not on the ring, or a corner of it, or a way in
+                    out.add(new int[] { p[0], p[1], p[2], north ? 0 : south ? 180 : west ? 270 : 90 });
+                }
+                return out;
+            }
             if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan)) {
                 // which way the street runs, as marketRoll reads it; the stalls line both sides of the roadway and
                 // face the middle, where a lane four wide is left to walk down
@@ -842,6 +889,39 @@ public final class Spawns {
                     out.add(new int[] { p[0], p[1], p[2], yaw });
                 }
             }
+            return out;
+        }
+        if (kind.equals("overstreet") || kind.startsWith("overstreet:")) {
+            // a street with a building's wall on either side of it: the cell in front of one wall, facing the other,
+            // for a row run across (a girder, a pipe, a walkway from wall to wall). The road's chunk is the one that
+            // can see both walls (each stands in a chunk beside it, up to REACH cells back from the edge), so it is
+            // the one that draws what crosses: a building's own chunk reaches the road and no further.
+            List<int[]> out = new ArrayList<>();
+            int lx = Math.floorMod(chunk.sectionX, PlatMap.Width), lz = Math.floorMod(chunk.sectionZ, PlatMap.Width);
+            boolean onNS = lx == 2 || lx == 7, alongX = lz == 2 || lz == 7;
+            if (lot.style != PlatLot.LotStyle.ROAD || onNS == alongX || bridge(generator, lot, chunk, scan))
+                return out; // a junction, a road off the grid, a bridge
+            int from = 7, to = 12;
+            if (kind.startsWith("overstreet:"))
+                try {
+                    String[] band = kind.substring("overstreet:".length()).split("-");
+                    from = Math.max(1, Integer.parseInt(band[0].trim()));
+                    to = band.length > 1 ? Integer.parseInt(band[1].trim()) : from;
+                } catch (RuntimeException e) {
+                    from = 7;
+                    to = 12;
+                }
+            for (int a = 0; a < 16; a++)
+                for (int y = street + from; y <= Math.min(street + Math.max(from, to), worldTop(chunk) - 1); y++) {
+                    int near = wallBeyond(chunk, alongX, a, y, -1), far = wallBeyond(chunk, alongX, a, y, 1);
+                    if (near == Integer.MIN_VALUE || far == Integer.MIN_VALUE)
+                        continue;
+                    boolean clear = true; // nothing in the way over the roadway (a lamp post's head, another beam)
+                    for (int c = near + 1; clear && c < far; c++)
+                        clear = alongX ? chunk.isEmpty(a, y, c) : chunk.isEmpty(c, y, a);
+                    if (clear)
+                        out.add(alongX ? new int[] { a, y, near + 1, 0 } : new int[] { near + 1, y, a, 270 });
+                }
             return out;
         }
         if (kind.equals("sidewalk")) {
@@ -1013,7 +1093,8 @@ public final class Spawns {
                 // wall is often set back a few cells from the edge, so the row may run up to four cells into the
                 // next chunk to reach it (as a feature writes past its own chunk's edge).
                 boolean outside = cx < 0 || cx > 15 || cz < 0 || cz > 15;
-                if (outside && !(across && k > 0 && cx >= -4 && cx <= 19 && cz >= -4 && cz <= 19)) {
+                // (and an "overstreet" row begins there: its first cell is in front of the near wall)
+                if (outside && !(across && cx >= -4 && cx <= 19 && cz >= -4 && cz <= 19)) {
                     anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
                 }
@@ -1231,8 +1312,8 @@ public final class Spawns {
         setOne(chunk, proto, b, x, y, z, state, lift, spanTag);
         for (int[] e : picked) {
             int fx = x + e[0], fz = z + e[2];
-            if (fx < 0 || fx > 15 || fz < 0 || fz > 15 || !chunk.isEmpty(fx, y + e[1], fz))
-                continue; // the far end is past this chunk: the span says where, and nothing is written there
+            if (fx < -REACH || fx > 15 + REACH || fz < -REACH || fz > 15 + REACH || !chunk.isEmpty(fx, y + e[1], fz))
+                continue; // the far end is well past this chunk: the span says where, and nothing is written there
             BlockState far = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                     ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.from2DDataValue(e[3]))
                     : state;
@@ -1265,9 +1346,9 @@ public final class Spawns {
         var cell = chunk.getActualBlock(x, y, z);
         cell.setBlockData(state, false);
         BlockState placed = cell.getBlockData(); // after any block substitute
-        // (a block entity belongs to the chunk it stands in: a row's cells past this chunk's edge get none)
-        if ((b.blockData() != null || extra != null) && x >= 0 && x <= 15 && z >= 0 && z <= 15
-                && placed.getBlock() instanceof EntityBlock eb) {
+        // (a block entity belongs to the chunk it stands in: one past this chunk's edge is handed to the chunk
+        // there, which decoration may write to as it may write its blocks, one chunk round)
+        if ((b.blockData() != null || extra != null) && placed.getBlock() instanceof EntityBlock eb) {
             BlockPos pos = new BlockPos(chunk.getBlockX(x), y + lift, chunk.getBlockZ(z));
             var be = eb.newBlockEntity(pos, placed);
             if (be != null) {
@@ -1278,7 +1359,14 @@ public final class Spawns {
                 tag.putInt("x", pos.getX());
                 tag.putInt("y", pos.getY());
                 tag.putInt("z", pos.getZ());
-                proto.setBlockEntityNbt(tag);
+                if (x >= 0 && x <= 15 && z >= 0 && z <= 15)
+                    proto.setBlockEntityNbt(tag);
+                else
+                    try {
+                        chunk.getWorld().getChunk(new BlockPos(chunk.getBlockX(x), y, chunk.getBlockZ(z))).setBlockEntityNbt(tag);
+                    } catch (RuntimeException e) {
+                        // a chunk that will not take it: the block stands, told nothing
+                    }
             }
         }
     }

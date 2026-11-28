@@ -97,7 +97,7 @@ public final class MaterialTags {
     /** Pools that are empty unless a mod fills them — said once at INFO, like a furniture role, not WARNed
      *  about like a build palette that has lost its contents. */
     private static final java.util.Set<String> OPTIONAL_POOLS = java.util.Set.of("farm/soil", "farm/compost",
-            "farm/produce", "farm/bales", "farm/paddy", "decor/feast", "decor/stove_top");
+            "farm/produce", "farm/bales", "farm/paddy", "decor/feast", "decor/stove_top", "fittings/park_bench");
 
     /**
      * Fittings — the joinery a build is finished with: doors, trapdoors, windows, fences, roofs.
@@ -157,6 +157,8 @@ public final class MaterialTags {
      *  room, at the odds {@code shops.oddsOfAtmInCivic} (Modernlife's ATM ships in it, optional). Empty = none. */
     /** A paved walkway (parks and gardens): Macaw's Paths' pavings; empty without it, the grass path otherwise. */
     public static final TagKey<Block> FITTINGS_PATH = key("cityworld:fittings/path");
+    /** A park's seats (7.4): a stairs-like block (facing, half, shape) stood where the park's wooden stairs are. */
+    public static final TagKey<Block> FITTINGS_PARK_BENCH = key("cityworld:fittings/park_bench");
     /** A country track (farm dividers, the farmyard, campground trails): Macaw's Paths' gravel/dirt path blocks. */
     public static final TagKey<Block> FITTINGS_TRACK = key("cityworld:fittings/track");
     /** A road mod's surface (Macaw's Roads' asphalt): the kit the streets are dressed from, see {@code Support/RoadKit}. */

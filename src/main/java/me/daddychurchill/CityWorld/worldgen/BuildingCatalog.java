@@ -203,10 +203,15 @@ public final class BuildingCatalog {
     /** The type of a kind that is no building: an open paved square (Plats/Urban/SquareLot). */
     public static final String SQUARE = "cityworld:square";
 
+    /** The type of a kind that is a stepped pyramid over a square of chunks (Plats/Urban/PyramidLot). */
+    public static final String PYRAMID = "cityworld:pyramid";
+
     /** The kind a lot was planned from (a building's, a square's), or null for any other lot. */
     public static Entry entryOf(PlatLot lot) {
         if (lot instanceof DataBuildingLot data)
             return data.entry();
+        if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot pyramid)
+            return pyramid.entry();
         if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.SquareLot square)
             return square.entry();
         return null;
@@ -229,16 +234,16 @@ public final class BuildingCatalog {
                 if (!k.requiresMod().map(m -> net.neoforged.fml.ModList.get().isLoaded(m)).orElse(true)
                         || k.placement().odds() <= 0)
                     continue;
-                boolean square = SQUARE.equals(k.type());
-                if (!"cityworld:tower".equals(k.type()) && !square) {
+                boolean square = SQUARE.equals(k.type()), pyramid = PYRAMID.equals(k.type());
+                if (!"cityworld:tower".equals(k.type()) && !square && !pyramid) {
                     notes.add(id + ": unknown type " + k.type());
                     continue;
                 }
-                if (square && !k.placement().site()) {
-                    notes.add(id + ": a square is placed as a site, not as infill");
+                if ((square || pyramid) && !k.placement().site()) {
+                    notes.add(id + ": a " + (square ? "square" : "pyramid") + " is placed as a site, not as infill");
                     continue;
                 }
-                if (!square)
+                if (!square && !pyramid)
                     notes.addAll(DataBuildingLot.problems(id, k));
                 kept.add(new Entry(id, k));
             }
@@ -357,6 +362,30 @@ public final class BuildingCatalog {
     private static void placeSite(CityWorldGenerator generator, PlatMap platmap, Entry e, Odds odds) {
         Placement p = e.kind().placement();
         int width = Math.max(1, Math.min(4, p.width().roll(odds)));
+        // a pyramid stands on a square of chunks, as deep as it is wide and never under two
+        if (PYRAMID.equals(e.kind().type())) {
+            // the width rolled wherever in the district it fits, before anything narrower is tried (most places
+            // beside a road have room for two chunks back from it and few for three), and never narrower than
+            // the kind's least: "width": 3 is three or nothing
+            for (int w = Math.max(2, width); w >= Math.max(2, p.width().min()); w--)
+                for (int tries = 0; tries < 40; tries++) {
+                    int x = odds.getRandomInt(PlatMap.Width), z = odds.getRandomInt(PlatMap.Width);
+                    int first = odds.getRandomInt(4);
+                    for (int s = 0; s < 4; s++) {
+                        int side = (first + s) % 4;
+                        if (p.besideRoad() && !platmap.isExistingRoad(x + SIDES[side][0], z + SIDES[side][1]))
+                            continue;
+                        int rx = SIDES[side][0] == 0 ? 1 : 0, rz = 1 - rx;
+                        // back from the road (or, with no road asked for, the other way from the side tried)
+                        int bx = -SIDES[side][0], bz = -SIDES[side][1];
+                        if (freeSquare(generator, platmap, x, z, rx, rz, bx, bz, w, p.besideRoad() ? SIDES[side] : null)) {
+                            claimSquare(platmap, e, x, z, rx, rz, bx, bz, w, FACES[side]);
+                            return;
+                        }
+                    }
+                }
+            return;
+        }
         for (int tries = 0; tries < 60; tries++) {
             int x = odds.getRandomInt(PlatMap.Width), z = odds.getRandomInt(PlatMap.Width);
             int first = odds.getRandomInt(4);
@@ -388,6 +417,33 @@ public final class BuildingCatalog {
                 return false;
         }
         return true;
+    }
+
+    /** A square of free chunks: {@code w} along the road from (x, z) and {@code w} back from it. */
+    private static boolean freeSquare(CityWorldGenerator generator, PlatMap platmap, int x, int z, int rx, int rz, int bx,
+            int bz, int w, int[] road) {
+        for (int j = 0; j < w; j++)
+            if (!free(generator, platmap, x + bx * j, z + bz * j, rx, rz, w, j == 0 ? road : null))
+                return false;
+        return true;
+    }
+
+    private static void claimSquare(PlatMap platmap, Entry e, int x, int z, int rx, int rz, int bx, int bz, int w,
+            BlockFace front) {
+        // the square's north-west chunk: every chunk of the pyramid counts from it
+        int x0 = x + Math.min(0, bx * (w - 1)), z0 = z + Math.min(0, bz * (w - 1));
+        me.daddychurchill.CityWorld.Plats.Urban.PyramidLot first = null;
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < w; j++) {
+                int cx = x0 + i, cz = z0 + j;
+                var lot = new me.daddychurchill.CityWorld.Plats.Urban.PyramidLot(platmap, platmap.originX + cx,
+                        platmap.originZ + cz, e, front, i, j, w);
+                if (first == null)
+                    first = lot;
+                else
+                    lot.makeConnected(first);
+                platmap.setLot(cx, cz, lot);
+            }
     }
 
     private static void claim(PlatMap platmap, Entry e, int x, int z, int rx, int rz, int w, BlockFace front) {
