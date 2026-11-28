@@ -852,6 +852,28 @@ public record CityWorldSettingsData(
 
     // --- who turns up, and how often -----------------------------------------------------------
 
+    /**
+     * How many residents are tried for, each of whom then rolls {@code spawnBeings} (7.4). {@code streets}: tries on
+     * each city road chunk (0.25 is one try on a chunk in four; 2 is two on every chunk). {@code floors}: tries on
+     * each floor of each chunk of an occupied building (offices, flats, shops, civic buildings, works; 1/64 as
+     * shipped). {@code places}: the chance that a workplace's one standing spot is tried at all (a factory floor, a
+     * storage yard, a subway hall, a mall unit).
+     *
+     * <p>Why: until 7.4 a street's residents were all but never placed. The roll first asked for the chosen spot
+     * to be a solid block and then for the same spot to be empty air (so in the original plugin too), so "Beings:
+     * Always" gave 48 villagers in 961 chunks of city. With the first test put right the same settings gave 273;
+     * these numbers bring the default back to a little more than it was and leave the rest to the player (owner,
+     * 2026-11-28, from a player's "the city is like a ghost town even at maximum").
+     */
+    public record Residents(double streets, double floors, double places) {
+        public static final Residents DEFAULT = new Residents(0.25, 1.0 / 64.0, 0.5);
+        public static final Codec<Residents> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 16.0).optionalFieldOf("streets", 0.25).forGetter(Residents::streets),
+                Codec.doubleRange(0.0, 16.0).optionalFieldOf("floors", 1.0 / 64.0).forGetter(Residents::floors),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("places", 0.5).forGetter(Residents::places))
+                .apply(i, Residents::new));
+    }
+
     public record Spawns(
             double spawnBeings,
             double spawnBaddies,
@@ -860,11 +882,12 @@ public record CityWorldSettingsData(
             boolean nameVillagers,
             boolean showVillagersNames,
             boolean wildAnimals,
-            boolean cityAnimals) {
+            boolean cityAnimals,
+            Residents residents) {
 
         public static final Spawns DEFAULT = new Spawns(
                 Odds.oddsLikely, Odds.oddsPrettyUnlikely, Odds.oddsVeryLikely, Odds.oddsSomewhatUnlikely, true, true,
-                true, false);
+                true, false, Residents.DEFAULT);
 
         public static final Codec<Spawns> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("spawnBeings", Odds.oddsLikely).forGetter(Spawns::spawnBeings),
@@ -876,7 +899,8 @@ public record CityWorldSettingsData(
                 // vanilla's own animals at generation, by biome: in the wild (non-built chunks), and in the open
                 // ground of a city (streets, parks, plazas; never on a roof)
                 Codec.BOOL.optionalFieldOf("wildAnimals", true).forGetter(Spawns::wildAnimals),
-                Codec.BOOL.optionalFieldOf("cityAnimals", false).forGetter(Spawns::cityAnimals)
+                Codec.BOOL.optionalFieldOf("cityAnimals", false).forGetter(Spawns::cityAnimals),
+                Residents.CODEC.optionalFieldOf("residents", Residents.DEFAULT).forGetter(Spawns::residents)
         ).apply(i, Spawns::new));
     }
 

@@ -30,6 +30,19 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   parts (`farm/greenhouse_*`, `park/zen_*`) let a pack choose their blocks. A quarter of the glasshouses of
   low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`).
   Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland.
+- **A city with people in it.** "Beings" barely worked: a street's residents were refused before their odds
+  were looked at (the roll asked for a spot that was solid and then for the same spot to be empty; the original
+  plugin reads the same), so "Always" put 48 villagers in 961 chunks of city. That is fixed, and how many are
+  tried for is now yours to set: **People on streets** and **People indoors** in Customize
+  (`spawns.residents.streets`, `floors`; `places` by datapack), from None to Crowded. Offices, flats, shops and
+  works have people on their floors for the first time. The defaults give a little more than before (42 against
+  33 on the same ground); everything turned up gives 1,170. New chunks only. Witches are no longer one resident
+  in ten: they are baddies.
+- **Customize, regrouped.** The same options in sections that say what they are: World (climate, biomes,
+  trees), Terrain, Features (streets, buildings, out of town, under the street), Decay and light, Spawns,
+  Treasures (each place's chests beside their odds, then the spawners), and a new **Mod support** section for
+  everything that only does something with another mod installed (Cobblemon, cash machines, the train mods,
+  vehicles, bridges, biome mods), each with a tooltip naming its mod.
 - **Pyramids as building kinds.** `"type": "cityworld:pyramid"` in a building kind file is a stepped pyramid over
   a square of chunks, two to four a side: tiers from the kind's palette with terraces between, stairs up the
   middle, each tier furnished, lit and looted as a floor of any building, double doors on its road. See

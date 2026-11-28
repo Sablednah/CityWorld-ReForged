@@ -252,6 +252,8 @@ public class CityWorldSettings {
 
     /** Who turns up, and how often. {@code SpawnProvider} branches on all of these. */
     public double spawnBeings = Odds.oddsLikely;
+    /** How many residents are tried for (settings {@code spawns.residents}, 7.4): see the record. */
+    public CityWorldSettingsData.Residents residents = CityWorldSettingsData.Residents.DEFAULT;
     public double spawnBaddies = Odds.oddsPrettyUnlikely;
     public double spawnAnimals = Odds.oddsVeryLikely;
     public double spawnVagrants = Odds.oddsSomewhatUnlikely;
@@ -718,6 +720,7 @@ public class CityWorldSettings {
         showVillagersNames = s.showVillagersNames();
         wildAnimals = s.wildAnimals();
         cityAnimals = s.cityAnimals();
+        residents = s.residents();
 
         CityWorldSettingsData.Treasures r = data.treasures();
         treasuresInMines = r.treasuresInMines();
@@ -818,7 +821,7 @@ public class CityWorldSettings {
                 windingCaves, largeCaverns);
         CityWorldSettingsData.Spawns spawns = new CityWorldSettingsData.Spawns(
                 spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants, nameVillagers, showVillagersNames,
-                wildAnimals, cityAnimals);
+                wildAnimals, cityAnimals, residents);
         CityWorldSettingsData.Treasures treasures = new CityWorldSettingsData.Treasures(
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines, oddsOfTreasureInBunkers,

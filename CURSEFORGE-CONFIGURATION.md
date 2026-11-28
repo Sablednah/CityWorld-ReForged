@@ -583,7 +583,10 @@ lowrise districts (the mall keeps its own whatever these say).
 
 | Setting | Default | What it does |
 |---|---|---|
-| `spawnBeings` | `0.5` | Villagers/witches appearing in populated spots. |
+| `spawnBeings` | `0.5` | **Beings** in Customize: the chance that each resident who is tried for turns up (a villager; a hostile mob on a Baddies roll). How many are tried for is `residents`, below. Before 7.4 a street's residents were almost never placed whatever this said (the roll asked for a spot that was solid and empty at once), so even `1.0` left a city empty. |
+| `residents.streets` | `0.25` | From 7.4, **People on streets** in Customize: tries on each city road chunk, each then rolling `spawnBeings`. `0.25` is one try on a chunk in four; `2` is two on every chunk; up to 16. Customize steps: None 0, Few 0.25, Some 0.5, Many 1, Busy 2, Crowded 4. |
+| `residents.floors` | `0.0156` (1/64) | From 7.4, **People indoors** in Customize: tries on each floor of each chunk of an occupied building (offices, flats, shops, libraries, civic buildings, works, building kinds), each at a clear cell inside the walls and each rolling `spawnBeings`. Before 7.4 a tower had nobody in it. Customize steps: None 0, Few 1/64, Some 1/16, Many 1/4, Busy 1/2, Crowded 1 (one on every floor of every chunk: villagers cost the game time, and a district of towers is a great many floors). |
+| `residents.places` | `0.5` | From 7.4: the chance that a workplace's one standing spot is tried at all (a factory floor, a storage yard, a subway hall, a mall unit). Datapack only. |
 | `spawnBaddies` | `0.0476` | Hostile mobs at the surface. Raise for a rougher world. |
 | `spawnAnimals` | `0.667` | Farm/wild animals. |
 | `spawnVagrants` | `0.2` | **Wanderers** in Customize: strays out of town, on wild land and dirt roads. Hostile on a Baddies roll, or always in a ruined world. (The key keeps its old name.) |
@@ -684,7 +687,7 @@ Each list is empty by default (= keep the built-in bag). List entity ids to **re
 
 | List | What it's for |
 |---|---|
-| `goodies` | Friendly beings in populated spots (villagers, ...). |
+| `goodies` | Friendly beings in populated spots: villagers. (Until 7.4 one in ten was a witch; she is a baddie now.) |
 | `baddies` | Surface hostiles. |
 | `animals` | Farm/wild animals. |
 | `seaAnimals` | Fish and sea life. |

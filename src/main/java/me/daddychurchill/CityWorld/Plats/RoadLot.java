@@ -1951,7 +1951,9 @@ public class RoadLot extends ConnectedLot {
 		int z = chunkOdds.calcRandomRange(sidewalkWidth, 15 - sidewalkWidth);
 //		chunk.setBlock(x, y + 30, z, Material.GLOWSTONE);
 		if (inACity)
-			generator.spawnProvider.spawnBeings(generator, chunk, chunkOdds, x, y, z);
+			// on their own dice: who turns up depends on which cells are free (PlatLot.withForkedDice)
+			withForkedDice(() -> generator.spawnProvider.spawnBeings(generator, chunk, chunkOdds, sidewalkWidth,
+					15 - sidewalkWidth, y, generator.getSettings().residents.streets()));
 		else
 			generator.spawnProvider.spawnVagrants(generator, chunk, chunkOdds, x, y, z);
 	}

@@ -1088,6 +1088,12 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 //							stairMaterial, stairPlatformMaterial);
 //			}
 
+			// who is in: a few tries a floor, each at a clear cell inside the walls (spawns.residents.floors, 7.4)
+			if (!buildingsDecay(generator)) {
+				int at = floorAt, insetNS = localInsetWallNS, insetWE = localInsetWallWE;
+				withForkedDice(() -> spawnFloorResidents(generator, chunk, at, insetNS, insetWE));
+			}
+
 			// one down, more to go
 			neighborFloors.decrement();
 			aboveFloorHeight = otherFloorHeight;
@@ -1137,6 +1143,32 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// a deck to the tower next door, from a bridge mod's pool (nothing without one): survivors' work, so it
 		// goes in AFTER the ruin's decay, from whatever wall still stands, and the collapse never takes it
 		drawSkybridges(generator, platmap, chunk, platX, platZ);
+	}
+
+	/**
+	 * The people on one floor of this chunk of the building: {@code spawns.residents.floors} tries (the part after
+	 * the point is the chance of one more), each looking a few times for a cell inside the walls that is clear to
+	 * head height, on a floor and off the stairs, and each then rolling {@code spawnBeings}. A city's towers had
+	 * nobody in them at all: the streets, the shops and the houses were the only places anyone was put.
+	 */
+	private void spawnFloorResidents(CityWorldGenerator generator, RealBlocks chunk, int y, int insetNS, int insetWE) {
+		double tries = generator.getSettings().residents.floors();
+		int count = (int) Math.floor(tries);
+		if (chunkOdds.playOdds(tries - count))
+			count++;
+		int x1 = Math.max(1, insetWE + 1), x2 = Math.min(14, 14 - insetWE), z1 = Math.max(1, insetNS + 1),
+				z2 = Math.min(14, 14 - insetNS);
+		if (x2 <= x1 || z2 <= z1)
+			return;
+		for (int i = 0; i < count; i++)
+			for (int look = 0; look < 6; look++) {
+				int x = chunkOdds.calcRandomRange(x1, x2), z = chunkOdds.calcRandomRange(z1, z2);
+				if (isStairClaimed(x, z) || !chunk.isEmpty(x, y, z) || !chunk.isEmpty(x, y + 1, z)
+						|| !chunk.isSturdyTop(x, y - 1, z))
+					continue;
+				generator.spawnProvider.spawnResident(generator, chunk, chunkOdds, x, y, z);
+				break;
+			}
 	}
 
 	protected void drawInteriorParts(CityWorldGenerator generator, RealBlocks chunk, DataContext context,

@@ -91,6 +91,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     // spawns
     private Chance spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants;
     private boolean nameVillagers, showVillagersNames, wildAnimals, cityAnimals;
+    /** How many residents are tried for, on the streets and on the floors of buildings (spawns.residents, 7.4). */
+    private Crowd streetCrowd = Crowd.FEW, floorCrowd = Crowd.FEW;
+    private double residentPlaces = CityWorldSettingsData.Residents.DEFAULT.places();
     // treasures
     private boolean treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
             spawnersInSewers, treasuresInBuildings;
@@ -252,6 +255,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         showVillagersNames = s.showVillagersNames();
         wildAnimals = s.wildAnimals();
         cityAnimals = s.cityAnimals();
+        streetCrowd = Crowd.nearest(s.residents().streets(), true);
+        floorCrowd = Crowd.nearest(s.residents().floors(), false);
+        residentPlaces = s.residents().places();
 
         CityWorldSettingsData.Treasures r = data.treasures();
         treasuresInMines = r.treasuresInMines();
@@ -482,21 +488,51 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     v -> structures = structures.withWildernessOnly(v)), null);
         }
 
+        // The sections below, in the order a world is thought about (regrouped 2026-11-28, owner: "the customise
+        // screen is getting a bit muddled. shops in terrain for example. train stuff in treasures"): the natural
+        // world, its terrain, what is built on it, the state it is in, who lives there, what is hidden, and last
+        // everything that only does something with another mod installed. Labels are unchanged: the style locks
+        // and the vanilla-land greying go by label.
+        this.list.addHeader(Component.literal("World"));
+        pair(row, cycle("Climate warmth", WARMTH_CHOICES, nearestWarmth(climateWarmth),
+                CityWorldCustomizeScreen::warmthLabel, v -> climateWarmth = v));
+        pair(row, cycle("Biome scale", BIOME_SCALE_CHOICES, nearestScale(biomeScale),
+                CityWorldCustomizeScreen::scaleLabel, v -> biomeScale = v));
+        pair(row, cycle("Tree style", TreeStyle.values(), treeStyle, e -> Component.literal(nice(e.name())),
+                v -> treeStyle = v));
+        pair(row, chance("Tree density", spawnTrees, v -> spawnTrees = v));
+        pair(row, cycle("Wild plants", CityWorldSettingsData.WildDecoration.values(), wildDecoration,
+                e -> Component.literal(nice(e.name())), v -> wildDecoration = v));
+        pair(row, onOff("Announce landmarks", broadcastSpecialPlaces, v -> broadcastSpecialPlaces = v));
+        flush(row);
+
+        this.list.addHeader(Component.literal("Terrain"));
+        pair(row, onOff("Seas", includeSeas, v -> includeSeas = v));
+        pair(row, onOff("Mountains", includeMountains, v -> includeMountains = v));
+        pair(row, onOff("Lava fields", includeLavaFields, v -> includeLavaFields = v));
+        pair(row, onOff("Ores", includeOres, v -> includeOres = v));
+        pair(row, onOff("Caves", includeCaves, v -> includeCaves = v));
+        pair(row, onOff("Winding caves", windingCaves, v -> windingCaves = v));
+        pair(row, onOff("Large caverns", largeCaverns, v -> largeCaverns = v));
+        pair(row, onOff("Bones / fossils", includeBones, v -> includeBones = v));
+        pair(row, onOff("Aboveground fluids", includeAbovegroundFluids, v -> includeAbovegroundFluids = v));
+        pair(row, onOff("Underground fluids", includeUndergroundFluids, v -> includeUndergroundFluids = v));
+        pair(row, cycle("Under-floating fill", SubSurfaceStyle.values(), subSurfaceStyle,
+                e -> Component.literal(nice(e.name())), v -> subSurfaceStyle = v));
+        flush(row);
+
         this.list.addHeader(Component.literal("Features"));
+        // the streets
         pair(row, onOff("Roads", includeRoads, v -> includeRoads = v));
         pair(row, onOff("Roundabouts", includeRoundabouts, v -> includeRoundabouts = v));
-        pair(row, onOff("Sewers", includeSewers, v -> includeSewers = v));
-        pair(row, onOff("Cisterns", includeCisterns, v -> includeCisterns = v));
-        pair(row, onOff("Basements", includeBasements, v -> includeBasements = v));
-        pair(row, onOff("Mines", includeMines, v -> includeMines = v));
-        pair(row, onOff("Bunkers", includeBunkers, v -> includeBunkers = v));
+        pair(row, onOff("Named roads", includeNamedRoads, v -> includeNamedRoads = v));
+        pair(row, cycle("Drive on", new Boolean[] { false, true }, roads.driveOnLeft(),
+                v -> Component.literal(v ? "the left (UK)" : "the right (US)"), v -> roads = roads.withDriveOnLeft(v)));
+        // the buildings
         pair(row, onOff("Buildings", includeBuildings, v -> includeBuildings = v));
-        pair(row, onOff("Houses", includeHouses, v -> includeHouses = v));
-        pair(row, onOff("Farms", includeFarms, v -> includeFarms = v));
-        pair(row, onOff("Municipalities", includeMunicipalities, v -> includeMunicipalities = v));
-        pair(row, onOff("Industrial sectors", includeIndustrialSectors, v -> includeIndustrialSectors = v));
-        pair(row, onOff("Airborne structures", includeAirborneStructures, v -> includeAirborneStructures = v));
         pair(row, onOff("Building interiors", includeBuildingInteriors, v -> includeBuildingInteriors = v));
+        pair(row, cycle("Max building floors", FLOOR_CHOICES, nearestFloors(maxBuildingFloors),
+                v -> Component.literal(String.valueOf(v)), v -> maxBuildingFloors = v));
         // one choice for the switch and for which schematics (7.4): off; CityWorld's and yours; yours only; yours
         // and nothing else in the city
         String[] schematicChoices = { "off", "all", "own", "only" };
@@ -517,62 +553,97 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "All: CityWorld's bundled buildings and yours (config/cityworld/schematics). Mine only: yours, among "
                         + "CityWorld's own buildings. Mine, nothing else: a city of roads and your schematics alone.")));
         pair(row, schematicButton);
-        pair(row, onOff("Named roads", includeNamedRoads, v -> includeNamedRoads = v));
-        pair(row, onOff("Subways", includeSubways, v -> includeSubways = v));
+        pair(row, onOff("Shops", includeShops, v -> includeShops = v));
         pair(row, onOff("Malls", includeMalls, v -> includeMalls = v));
-        // cash machines, when a mod supplies #cityworld:fittings/atm (Modernlife)
-        pair(row, chance("ATMs: civic", oddsOfAtmInCivic, v -> oddsOfAtmInCivic = v));
-        pair(row, chance("ATMs: shops", oddsOfAtmInShops, v -> oddsOfAtmInShops = v));
-        pair(row, chance("ATMs: malls", oddsOfAtmInMalls, v -> oddsOfAtmInMalls = v));
-        // Cobblemon's buildings, when it supplies #cityworld:fittings/healing_machine
-        pair(row, chance("Pokémon Centers", oddsOfPokecenter, v -> oddsOfPokecenter = v));
-        pair(row, chance("Pokémon gyms", oddsOfGym, v -> oddsOfGym = v));
-        pair(row, cycle("Gym leader level", withValue(GYM_LEVEL_CHOICES, gymLeaderLevel), gymLeaderLevel,
-                v -> Component.literal("Lv " + v), v -> gymLeaderLevel = v));
+        pair(row, onOff("Municipalities", includeMunicipalities, v -> includeMunicipalities = v));
+        pair(row, onOff("Industrial sectors", includeIndustrialSectors, v -> includeIndustrialSectors = v));
+        pair(row, onOff("Car parks", roads.carParks().enabled(), v -> roads = roads.withCarParks(v)));
+        pair(row, onOff("Airborne structures", includeAirborneStructures, v -> includeAirborneStructures = v));
+        // out of town
+        pair(row, onOff("Houses", includeHouses, v -> includeHouses = v));
+        pair(row, onOff("Farms", includeFarms, v -> includeFarms = v));
+        pair(row, chance("Ruralness", ruralnessLevel, v -> ruralnessLevel = v));
+        // under the street
+        pair(row, onOff("Basements", includeBasements, v -> includeBasements = v));
+        pair(row, onOff("Sewers", includeSewers, v -> includeSewers = v));
+        pair(row, onOff("Cisterns", includeCisterns, v -> includeCisterns = v));
+        pair(row, onOff("Subways", includeSubways, v -> includeSubways = v));
+        pair(row, onOff("Mines", includeMines, v -> includeMines = v));
+        pair(row, onOff("Bunkers", includeBunkers, v -> includeBunkers = v));
         flush(row);
 
-        this.list.addHeader(Component.literal("Terrain"));
-        pair(row, onOff("Caves", includeCaves, v -> includeCaves = v));
-        pair(row, onOff("Winding caves", windingCaves, v -> windingCaves = v));
-        pair(row, onOff("Large caverns", largeCaverns, v -> largeCaverns = v));
-        pair(row, onOff("Lava fields", includeLavaFields, v -> includeLavaFields = v));
-        pair(row, onOff("Seas", includeSeas, v -> includeSeas = v));
-        pair(row, onOff("Mountains", includeMountains, v -> includeMountains = v));
-        pair(row, onOff("Ores", includeOres, v -> includeOres = v));
-        pair(row, onOff("Bones / fossils", includeBones, v -> includeBones = v));
-        pair(row, onOff("Fires", includeFires, v -> includeFires = v));
-        pair(row, onOff("Aboveground fluids", includeAbovegroundFluids, v -> includeAbovegroundFluids = v));
-        pair(row, onOff("Underground fluids", includeUndergroundFluids, v -> includeUndergroundFluids = v));
+        this.list.addHeader(Component.literal("Decay and light"));
         pair(row, onOff("Working lights", includeWorkingLights, v -> includeWorkingLights = v));
+        pair(row, onOff("Fires", includeFires, v -> includeFires = v));
         pair(row, onOff("Decayed roads", includeDecayedRoads, v -> includeDecayedRoads = v));
         pair(row, onOff("Decayed buildings", includeDecayedBuildings, v -> includeDecayedBuildings = v));
         pair(row, onOff("Decayed nature", includeDecayedNature, v -> includeDecayedNature = v));
         pair(row, onOff("Overgrowth", includeOvergrowth, v -> includeOvergrowth = v));
         pair(row, onOff("Cap vines", capVines, v -> capVines = v));
-        pair(row, onOff("Shops", includeShops, v -> includeShops = v));
         flush(row);
 
         this.list.addHeader(Component.literal("Spawns"));
         pair(row, chance("Beings", spawnBeings, v -> spawnBeings = v));
         pair(row, chance("Baddies", spawnBaddies, v -> spawnBaddies = v));
-        pair(row, chance("Animals", spawnAnimals, v -> spawnAnimals = v));
-        pair(row, chance("Wanderers", spawnVagrants, v -> spawnVagrants = v)); // key stays spawnVagrants
+        pair(row, tip(crowd("People on streets", streetCrowd, v -> streetCrowd = v),
+                "How many are tried for on each city street; Beings is then each one's chance of turning up. "
+                        + "Few is one try on a chunk in four, Crowded four on every chunk"));
+        pair(row, tip(crowd("People indoors", floorCrowd, v -> floorCrowd = v),
+                "How many are tried for on each floor of offices, flats, shops and works; Beings is then each one's "
+                        + "chance. Few is one try for every 64 floors of a building's chunks, Crowded one on every "
+                        + "floor of every chunk. Villagers cost the game time: Crowded is a lot of them"));
         pair(row, onOff("Name villagers", nameVillagers, v -> nameVillagers = v));
         pair(row, onOff("Show villager names", showVillagersNames, v -> showVillagersNames = v));
+        pair(row, chance("Animals", spawnAnimals, v -> spawnAnimals = v));
+        pair(row, chance("Wanderers", spawnVagrants, v -> spawnVagrants = v)); // key stays spawnVagrants
         pair(row, tip(onOff("Wild animals", wildAnimals, v -> wildAnimals = v),
                 "Herds by biome in the wild, the way a vanilla world gets them when its land is made"));
         pair(row, tip(onOff("Animals in cities", cityAnimals, v -> cityAnimals = v),
                 "The same herds in a city's open ground: streets, parks and squares, never a roof. Let the animals take the ruins back"));
         flush(row);
 
+        // each place's switch beside its odds; the spawners after
         this.list.addHeader(Component.literal("Treasures"));
+        pair(row, onOff("Chests in buildings", treasuresInBuildings, v -> treasuresInBuildings = v));
+        pair(row, chance("Chest odds: buildings", oddsOfTreasureInBuildings, v -> oddsOfTreasureInBuildings = v));
         pair(row, onOff("Chests in mines", treasuresInMines, v -> treasuresInMines = v));
-        pair(row, onOff("Spawners in mines", spawnersInMines, v -> spawnersInMines = v));
+        pair(row, chance("Chest odds: mines", oddsOfTreasureInMines, v -> oddsOfTreasureInMines = v));
         pair(row, onOff("Chests in bunkers", treasuresInBunkers, v -> treasuresInBunkers = v));
-        pair(row, onOff("Spawners in bunkers", spawnersInBunkers, v -> spawnersInBunkers = v));
+        pair(row, chance("Chest odds: bunkers", oddsOfTreasureInBunkers, v -> oddsOfTreasureInBunkers = v));
         pair(row, onOff("Chests in sewers", treasuresInSewers, v -> treasuresInSewers = v));
+        pair(row, chance("Chest odds: sewers", oddsOfTreasureInSewers, v -> oddsOfTreasureInSewers = v));
+        pair(row, chance("Mine alcove odds", oddsOfAlcoveInMines, v -> oddsOfAlcoveInMines = v));
+        pair(row, chance("Finds in drawers", oddsOfFinds, v -> oddsOfFinds = v));
+        pair(row, onOff("Spawners in mines", spawnersInMines, v -> spawnersInMines = v));
+        pair(row, onOff("Spawners in bunkers", spawnersInBunkers, v -> spawnersInBunkers = v));
         pair(row, onOff("Spawners in sewers", spawnersInSewers, v -> spawnersInSewers = v));
         pair(row, onOff("Spawners in subways", spawnersInSubways, v -> spawnersInSubways = v));
+        flush(row);
+
+        // Everything here does nothing unless its mod is installed (the pools it draws from are empty), so it costs
+        // nothing left on. Each tooltip names the mod.
+        this.list.addHeader(Component.literal("Mod support"));
+        // biome mods: only shown when a TerraBlender biome mod is actually installed — otherwise it is a
+        // switch that visibly does nothing, which reads as a bug rather than as "you have no such mod".
+        if (me.daddychurchill.CityWorld.worldgen.TerraBlenderBridge.present()) {
+            pair(row, onOff("Modded biomes", useModdedBiomes, v -> useModdedBiomes = v));
+            pair(row, cycle("Modded biome share", MODDED_SHARE_CHOICES, nearestShare(moddedBiomeShare),
+                    CityWorldCustomizeScreen::shareLabel, v -> moddedBiomeShare = v));
+        }
+        // Cobblemon's buildings, when it supplies #cityworld:fittings/healing_machine
+        pair(row, tip(chance("Pokémon Centers", oddsOfPokecenter, v -> oddsOfPokecenter = v),
+                "With Cobblemon: how often a city building is a Pokémon Center"));
+        pair(row, tip(chance("Pokémon gyms", oddsOfGym, v -> oddsOfGym = v),
+                "With Cobblemon: how often a civic building is a gym with a leader to battle"));
+        pair(row, tip(cycle("Gym leader level", withValue(GYM_LEVEL_CHOICES, gymLeaderLevel), gymLeaderLevel,
+                v -> Component.literal("Lv " + v), v -> gymLeaderLevel = v), "With Cobblemon: the level of a gym leader's team"));
+        // cash machines, when a mod supplies #cityworld:fittings/atm (Modernlife)
+        pair(row, tip(chance("ATMs: civic", oddsOfAtmInCivic, v -> oddsOfAtmInCivic = v),
+                "With a mod that has a cash machine (Modernlife): one in a civic building"));
+        pair(row, tip(chance("ATMs: shops", oddsOfAtmInShops, v -> oddsOfAtmInShops = v),
+                "With a mod that has a cash machine (Modernlife): one in a street shop"));
+        pair(row, tip(chance("ATMs: malls", oddsOfAtmInMalls, v -> oddsOfAtmInMalls = v),
+                "With a mod that has a cash machine (Modernlife): one in a mall"));
         // train mods: nothing is drawn without them (Improvement Minecarts' stops; Choo Choo's trains)
         pair(row, tip(onOff("Train stops", subwayStops, v -> subwayStops = v),
                 "With Improvement Minecarts: every platform gets its stop block and a sign naming the station"));
@@ -582,45 +653,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "With Slash Rails: every subway bend is smoothed the first time it loads, as its Track Smoother would"));
         pair(row, tip(onOff("Electric line", electricSubways, v -> electricSubways = v),
                 "With Railcraft Reborn: the subway laid in electric track, and a battery in each station charged from the city"));
-        // road furniture and bridges (Macaw's): nothing is drawn without the mods, so the toggles cost nothing then
-        pair(row, onOff("Skybridges", roads.skybridges(), v -> roads = roads.withSkybridges(v)));
-        pair(row, onOff("Wild rope bridges", roads.wildBridges(), v -> roads = roads.withWildBridges(v)));
-        pair(row, onOff("Parked vehicles", roads.vehicles().enabled(), v -> roads = roads.withVehicles(v))); // Immersive Vehicles
-        pair(row, onOff("Car parks", roads.carParks().enabled(), v -> roads = roads.withCarParks(v)));
-        pair(row, cycle("Drive on", new Boolean[] { false, true }, roads.driveOnLeft(),
-                v -> Component.literal(v ? "the left (UK)" : "the right (US)"), v -> roads = roads.withDriveOnLeft(v)));
-        pair(row, onOff("Chests in buildings", treasuresInBuildings, v -> treasuresInBuildings = v));
-        pair(row, chance("Chest odds: mines", oddsOfTreasureInMines, v -> oddsOfTreasureInMines = v));
-        pair(row, chance("Chest odds: bunkers", oddsOfTreasureInBunkers, v -> oddsOfTreasureInBunkers = v));
-        pair(row, chance("Chest odds: sewers", oddsOfTreasureInSewers, v -> oddsOfTreasureInSewers = v));
-        pair(row, chance("Chest odds: buildings", oddsOfTreasureInBuildings, v -> oddsOfTreasureInBuildings = v));
-        pair(row, chance("Mine alcove odds", oddsOfAlcoveInMines, v -> oddsOfAlcoveInMines = v));
-        pair(row, chance("Finds in drawers", oddsOfFinds, v -> oddsOfFinds = v));
-        flush(row);
-
-        this.list.addHeader(Component.literal("World"));
-        pair(row, cycle("Tree style", TreeStyle.values(), treeStyle, e -> Component.literal(nice(e.name())),
-                v -> treeStyle = v));
-        pair(row, chance("Tree density", spawnTrees, v -> spawnTrees = v));
-        pair(row, cycle("Under-floating fill", SubSurfaceStyle.values(), subSurfaceStyle,
-                e -> Component.literal(nice(e.name())), v -> subSurfaceStyle = v));
-        pair(row, chance("Ruralness", ruralnessLevel, v -> ruralnessLevel = v));
-        pair(row, cycle("Max building floors", FLOOR_CHOICES, nearestFloors(maxBuildingFloors),
-                v -> Component.literal(String.valueOf(v)), v -> maxBuildingFloors = v));
-        pair(row, onOff("Announce landmarks", broadcastSpecialPlaces, v -> broadcastSpecialPlaces = v));
-        pair(row, cycle("Wild plants", CityWorldSettingsData.WildDecoration.values(), wildDecoration,
-                e -> Component.literal(nice(e.name())), v -> wildDecoration = v));
-        pair(row, cycle("Climate warmth", WARMTH_CHOICES, nearestWarmth(climateWarmth),
-                CityWorldCustomizeScreen::warmthLabel, v -> climateWarmth = v));
-        pair(row, cycle("Biome scale", BIOME_SCALE_CHOICES, nearestScale(biomeScale),
-                CityWorldCustomizeScreen::scaleLabel, v -> biomeScale = v));
-        // Only worth showing when a TerraBlender biome mod is actually installed — otherwise it is a
-        // switch that visibly does nothing, which reads as a bug rather than as "you have no such mod".
-        if (me.daddychurchill.CityWorld.worldgen.TerraBlenderBridge.present()) {
-            pair(row, onOff("Modded biomes", useModdedBiomes, v -> useModdedBiomes = v));
-            pair(row, cycle("Modded biome share", MODDED_SHARE_CHOICES, nearestShare(moddedBiomeShare),
-                    CityWorldCustomizeScreen::shareLabel, v -> moddedBiomeShare = v));
-        }
+        // vehicles and bridges
+        pair(row, tip(onOff("Parked vehicles", roads.vehicles().enabled(), v -> roads = roads.withVehicles(v)),
+                "With Immersive Vehicles or Ultimate Car Mod: real cars in car parks and at the kerb"));
+        pair(row, tip(onOff("Skybridges", roads.skybridges(), v -> roads = roads.withSkybridges(v)),
+                "With a bridge mod (Macaw's Bridges): walkways between neighbouring towers"));
+        pair(row, tip(onOff("Wild rope bridges", roads.wildBridges(), v -> roads = roads.withWildBridges(v)),
+                "With a bridge mod (Macaw's Bridges): a rope bridge across the odd valley in the wild"));
         flush(row);
         applyLand();
     }
@@ -661,7 +700,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 windingCaves, largeCaverns);
         CityWorldSettingsData.Spawns spawns = new CityWorldSettingsData.Spawns(
                 spawnBeings.value, spawnBaddies.value, spawnAnimals.value, spawnVagrants.value, nameVillagers,
-                showVillagersNames, wildAnimals, cityAnimals);
+                showVillagersNames, wildAnimals, cityAnimals,
+                new CityWorldSettingsData.Residents(streetCrowd.streets, floorCrowd.floors, residentPlaces));
         CityWorldSettingsData.Treasures treasures = new CityWorldSettingsData.Treasures(
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines.value, oddsOfTreasureInBunkers.value,
@@ -742,6 +782,49 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
         greyIfLocked(button, label);
         return button;
+    }
+
+    private CycleButton<Crowd> crowd(String label, Crowd init, Consumer<Crowd> setter) {
+        CycleButton<Crowd> button = CycleButton.<Crowd>builder(c -> Component.literal(c.label), init)
+                .withValues(Crowd.values())
+                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
+        greyIfLocked(button, label);
+        return button;
+    }
+
+    /**
+     * How many residents are tried for: on a street chunk, and on a floor of a building's chunk. The second rung is
+     * the setting's default in both columns (a picker that leaves the default out rewrites it on save).
+     */
+    private enum Crowd {
+        NONE("None", 0.0, 0.0),
+        FEW("Few", 0.25, 1.0 / 64.0),
+        SOME("Some", 0.5, 1.0 / 16.0),
+        MANY("Many", 1.0, 1.0 / 4.0),
+        BUSY("Busy", 2.0, 1.0 / 2.0),
+        CROWDED("Crowded", 4.0, 1.0);
+
+        final String label;
+        final double streets, floors;
+
+        Crowd(String label, double streets, double floors) {
+            this.label = label;
+            this.streets = streets;
+            this.floors = floors;
+        }
+
+        static Crowd nearest(double v, boolean street) {
+            Crowd best = FEW;
+            double bestDelta = Double.MAX_VALUE;
+            for (Crowd c : values()) {
+                double delta = Math.abs((street ? c.streets : c.floors) - v);
+                if (delta < bestDelta) {
+                    bestDelta = delta;
+                    best = c;
+                }
+            }
+            return best;
+        }
     }
 
     private CycleButton<Chance> chance(String label, Chance init, Consumer<Chance> setter) {
