@@ -276,8 +276,11 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   cabinets in three colours and lockers as storage (`StorageBlock`, the bin's block entity through
   `BlockEntityTypeAddBlocksEvent`; CityWorld gives each a loot table as it does any furniture mod's storage),
   statues that cannot be hurt or `/kill`ed while on their plinth (tag `cityworld_cyberpunk.statue` +
-  `LivingIncomingDamageEvent`; **Jade still shows their health: its provider hides only ArmorStand and Creaking,
-  so that needs Jade's plugin API, not done**), `seamless_glass` + pane (`ambientocclusion: false` or every
+  `LivingIncomingDamageEvent`; and no hearts in Jade's tooltip: mod `c733ff8`, in his instance, `client/JadeStatues`,
+  an optional compile-only Jade provider on his yes of 2026-11-28. **Jade lays its box out before the
+  "tooltip collected" callback, so removing a line there does nothing: register a provider that runs after the
+  health one (-8000) and `tooltip.remove(JadeIds.MC_ENTITY_HEALTH)`. A client's copy of an entity can stand a
+  hair under a block's top: `onPlinth` reads from half a block up.**), `seamless_glass` + pane (`ambientocclusion: false` or every
   block's outline shows), `banner_bracket` (cloth on a cable, the cable renderer), `corporate_pyramid` as a kind
   (the schematic and `scripts/gen_pyramid.py` retired), half the roundabouts markets. `devtools/shotmod` gained
   `use`, `hold <key> on|off`, `camera`, `where`, `screen keep|close`: **the hover car was DRIVEN with it**, and
