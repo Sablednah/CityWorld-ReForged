@@ -290,6 +290,18 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   101 highrise platmaps at odds 0.25, all three chunks square, eight tiers. **Trap met again:** a
   `pgrep -f` whose pattern is in its own command line killed the shell that ran it (kill by cwd, as the recipe
   says). His task list rows are retagged `ready`.
+- **2026-11-28 morning (his first look at `overstreet`: "immediately obvious too many cables"), all local: mod
+  `c7cf2b4` in his instance (CityWorld jar unchanged, `DEPLOYED-hooks74-e910bd50`); hooks-7.4 `1a02683f` is a
+  probe-only commit after it (`survey:buildings` prints the districts as a map), not deployed.** The mod's
+  `scripts/gen_data.py` splits every cable and banner spawn file by district (`STREET_CABLES`, `OTHER_CABLES`,
+  `STREET_BANNERS`; a district left at full strength keeps the file's name and so its dice) and now removes spawn
+  files its table no longer names. His levels: street cables as before the change, industry's cables 1.5 times
+  what they were, banners halved outside shopping, string lights left alone (he named cables and banners only).
+  **Measured, not guessed:** wires counted from block entities over 51 by 51 chunks, before, at full strength
+  and tuned (`CityWorld-Cyberpunk/devtools/measure/spans.py`; `mkvariant.py`/`respawn.py` make a jar variant in a
+  second, no Gradle build); the table is PLAN.md 6g. `overstreet` at unchanged odds strung 6.5 times the street
+  cables (151 to 987 outside industry): **a hook that makes a placement succeed more often is a density change;
+  measure the files that use it before shipping.**
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
