@@ -1838,8 +1838,13 @@ public class RoadLot extends ConnectedLot {
 					int x = s == 0 || s == 1 ? along : s == 2 ? 15 - depth : depth;
 					int z = s == 2 || s == 3 ? along : s == 1 ? 15 - depth : depth;
 					if (depth == last + 1) {
-						if (!cornerColumn && !chunk.isEmpty(x, street + 1, z) && !chunk.isType(x, street + 1, z, pavementSidewalk))
-							chunk.setBlock(x, street + 1, z, Material.AIR); // the road kit's kerb lip
+						// the road kit's kerb lip, in the corner square's columns too: left there, three cells of kerb
+						// lay along the mouth with nothing behind them (owner's screenshot, 2026-11-27; 38 such cells
+						// in his save, every one at a chunk's corner columns). A sidewalk standing there is not a lip.
+						if (kit != null && kit.kerb != null && chunk.isType(x, street + 1, z, kit.kerb))
+							chunk.setBlock(x, street + 1, z, Material.AIR);
+						else if (!cornerColumn && !chunk.isEmpty(x, street + 1, z) && !chunk.isType(x, street + 1, z, pavementSidewalk))
+							chunk.setBlock(x, street + 1, z, Material.AIR);
 					} else if (raised) {
 						// a forecourt on the pavement: the sidewalk keeps its height, surfaced like the road, a slab ramp at the kerb
 						chunk.setBlocks(x, street + 2, street + lightpostHeight + 4, z, Material.AIR); // a lamp post and its head go too
@@ -2320,10 +2325,15 @@ public class RoadLot extends ConnectedLot {
 				|| !me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, this, chunk.sectionX, chunk.sectionZ))
 			return;
 		long street = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(chunk.sectionX, chunk.sectionZ);
-		me.daddychurchill.CityWorld.compat.TreeType kind = (street >>> 7 & 1) == 0
-				? me.daddychurchill.CityWorld.compat.TreeType.BIG_TREE : me.daddychurchill.CityWorld.compat.TreeType.TALL_BIRCH;
-		for (int across : new int[] { 1, chunk.width - 2 })
-			for (int along : new int[] { 4, 11 }) {
+		me.daddychurchill.CityWorld.compat.TreeType kind = me.daddychurchill.CityWorld.compat.TreeType.TREE;
+		// at the kerb's edge of the pavement, and a step out of line either way so the row is not ruled
+		// (owner, 2026-11-27: "one block towards the kerb and with a little variance ... less regimented")
+		long spot = generator.getWorldSeed() ^ street ^ ((long) chunk.sectionX * 0xC2B2AE3D27D4EB4FL)
+				^ ((long) chunk.sectionZ * 0x165667B19E3779F9L);
+		int nth = 0;
+		for (int across : new int[] { sidewalkWidth - 1, chunk.width - sidewalkWidth })
+			for (int base : new int[] { 4, 11 }) {
+				int along = base + (int) Math.floorMod(spot >>> (11 + 5 * nth++), 3L) - 1;
 				int x = ns ? across : along, z = ns ? along : across;
 				boolean clear = !chunk.isEmpty(x, sidewalkLevel, z);
 				for (int up = 1; up <= 7 && clear; up++)

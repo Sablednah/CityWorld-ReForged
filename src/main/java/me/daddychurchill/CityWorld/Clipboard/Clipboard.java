@@ -119,6 +119,33 @@ public final class Clipboard {
     public final String loot;
 
     /**
+     * {@code NoLoot:} in the {@code .yml} — containers the end-of-lot loot pass leaves alone, by block id, each a
+     * name or a pattern with {@code *} ({@code NoLoot: minecraft:*_shelf, minecraft:decorated_pot}); {@code NoLoot:
+     * all} for every container in the build. For a container that is part of the look and not a store: a cross
+     * built of shelves came out stocked (owner, 2026-11-27).
+     */
+    public final java.util.List<String> noLoot;
+
+    /** Whether a container of this block is one the sidecar's {@code NoLoot:} names. */
+    public boolean keepsEmpty(net.minecraft.world.level.block.state.BlockState state) {
+        if (noLoot.isEmpty())
+            return false;
+        String id = String.valueOf(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        for (String pattern : noLoot) {
+            if (pattern.equals("all") || pattern.equals("*") || pattern.equals(id))
+                return true;
+            String p = pattern.indexOf(':') < 0 ? "minecraft:" + pattern : pattern;
+            if (p.equals(id))
+                return true;
+            int star = p.indexOf('*');
+            if (star >= 0 && id.startsWith(p.substring(0, star)) && id.endsWith(p.substring(star + 1))
+                    && id.length() >= p.length() - 1)
+                return true;
+        }
+        return false;
+    }
+
+    /**
      * {@code Driveway:} sidecar lines — where the build's own ground (a car park, a forecourt, a drive) meets its
      * edge and a road there should drop its sidewalk and lamp posts to let vehicles in. Each entry is {@code
      * {side, from, to}} in the schematic's OWN frame before any rotation or mirroring: side 0 north, 1 south, 2
@@ -151,6 +178,7 @@ public final class Clipboard {
         this.keepAir = meta.keepAir;
         this.anchor = meta.anchor;
         this.loot = meta.loot == null || meta.loot.isBlank() ? null : meta.loot.trim();
+        this.noLoot = java.util.List.copyOf(meta.noLoot);
         this.driveways = java.util.List.copyOf(meta.driveways);
     }
 
@@ -500,6 +528,7 @@ public final class Clipboard {
         boolean keepAir = false;
         boolean anchor = false;
         String loot = null;
+        java.util.List<String> noLoot = new java.util.ArrayList<>();
         final java.util.List<int[]> driveways = new java.util.ArrayList<>();
 
         /** {@code "south 16-22, east, north 3"}: a side, then an optional block range along it. */
@@ -554,6 +583,11 @@ public final class Clipboard {
                             case "KeepAir" -> m.keepAir = Boolean.parseBoolean(val);
                             case "Anchor" -> m.anchor = Boolean.parseBoolean(val);
                             case "Loot" -> m.loot = val;
+                            case "NoLoot" -> {
+                                for (String name : val.split(","))
+                                    if (!name.isBlank())
+                                        m.noLoot.add(name.trim().toLowerCase(Locale.ROOT));
+                            }
                             case "Biome", "Biomes" -> {
                                 // the raw value: a tag starts with '#', which cleanValue would cut as a comment
                                 // (a comment here is a '#' standing alone or followed by a space); lines add up

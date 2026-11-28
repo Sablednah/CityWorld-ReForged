@@ -148,6 +148,15 @@ public abstract class PlatLot {
 	 * it runs. {@code CityWorldAPI} reads this one, so {@code /cityinfo}, F3 and the map all see it.
 	 */
 	public String getInteriorDescription(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		// a shop of a kind from data (cityworld:shop_kind) goes by the kind's name: F3 and /cityinfo said
+		// "apothecary" inside a Street Doc (owner, 2026-11-27)
+		me.daddychurchill.CityWorld.api.ShopType shop = getShopType();
+		if (shop != null) {
+			var kind = me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, shop.trade(), platmap.originX + platX,
+					platmap.originZ + platZ);
+			if (kind != null)
+				return kind.kind().name();
+		}
 		return getInteriorDescription();
 	}
 
@@ -456,6 +465,11 @@ public abstract class PlatLot {
 	 * the whole chunk — a mall's containers take the table of the shop they stand in. Default: {@link
 	 * #ownLootTable()}. Used only if a table by that id exists.
 	 */
+	/** Whether a container of this block is left empty by the end-of-lot loot pass (a schematic's NoLoot: sidecar line). */
+	public boolean keepsEmpty(net.minecraft.world.level.block.state.BlockState state) {
+		return false;
+	}
+
 	public String lootTableAt(int x, int y, int z) {
 		return ownLootTable();
 	}

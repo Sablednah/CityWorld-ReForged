@@ -765,17 +765,20 @@ public class DataBuildingLot extends FinishedBuildingLot {
                     continue;
                 boolean side = du != 0;
                 chunk.setBlock(x, y, z, side && (dv == 1 || dv == 6) ? wheel : paint);
+                // (a course of bodywork over the wheels, under the cab's glass: it stood a block short; owner,
+                // 2026-11-27, "insert a layer above the bottom layer to jack it up")
+                chunk.setBlock(x, y + 1, z, paint);
                 if (dv == 0)
-                    chunk.setBlock(x, y + 1, z, Material.GLASS);
+                    chunk.setBlock(x, y + 2, z, Material.GLASS);
                 else if (dv == 1)
-                    chunk.setBlock(x, y + 1, z, side ? Material.GLASS : paint);
+                    chunk.setBlock(x, y + 2, z, side ? Material.GLASS : paint);
                 else
-                    chunk.setBlock(x, y + 1, z, side && dv >= 3 ? locker : paint);
+                    chunk.setBlock(x, y + 2, z, side && dv >= 3 ? locker : paint);
                 if (dv == 1)
-                    chunk.setBlock(x, y + 2, z, du == 0 ? Material.SEA_LANTERN
+                    chunk.setBlock(x, y + 3, z, du == 0 ? Material.SEA_LANTERN
                             : du < 0 ? Material.RED_STAINED_GLASS : Material.BLUE_STAINED_GLASS);
                 else if (dv >= 3 && du == 0)
-                    chunk.setBlock(x, y + 2, z, Material.IRON_TRAPDOOR, f.face(BlockFace.NORTH));
+                    chunk.setBlock(x, y + 3, z, Material.IRON_TRAPDOOR, f.face(BlockFace.NORTH));
             }
     }
 
@@ -831,6 +834,11 @@ public class DataBuildingLot extends FinishedBuildingLot {
                 chunk.setBed(f.x(13, cell[0]), y0, f.z(13, cell[0]), f.x(12, cell[0]), f.z(12, cell[0]), Material.GRAY_BED);
                 chunk.setBlock(f.x(13, cell[1]), y0, f.z(13, cell[1]), Material.CAULDRON);
             }
+            // (bars placed in generation know no neighbour: each stood as a post until these were joined)
+            for (int v = 8; v <= 13; v++)
+                for (int y = y0; y < top; y++)
+                    if (chunk.isType(f.x(10, v), y, f.z(10, v), Material.IRON_BARS))
+                        chunk.reconnect(f.x(10, v), y, f.z(10, v));
             chunk.setBlock(f.x(9, 10), y0 + 1, f.z(9, 10), LEVER, f.face(BlockFace.WEST), "face", "wall");
             claim(f, 9, 7, open ? 14 : 13, 13);
             // evidence and the rack, on the left wall behind the counter
