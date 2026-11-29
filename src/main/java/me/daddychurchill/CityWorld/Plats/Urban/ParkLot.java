@@ -857,10 +857,14 @@ public class ParkLot extends ConnectedLot {
 				chunk.setBlock(r[0], surfaceY + 1, r[1], rock);
 		}
 		// stepping stones in from the middle of each side to the middle of the garden
+		// (a stone laid on the sand is left out where a rock stands: one took the foot of a two-high rock and left
+		// its top in the air, owner's picture of 2026-11-29)
 		for (int i = 1; i < 15; i += 2) {
 			if (i < 6 || i > 9) {
-				chunk.setBlock(7, laid ? surfaceY : ground, i, step);
-				chunk.setBlock(i, laid ? surfaceY : ground, 8, step);
+				if (!laid || chunk.isEmpty(7, surfaceY, i))
+					chunk.setBlock(7, laid ? surfaceY : ground, i, step);
+				if (!laid || chunk.isEmpty(i, surfaceY, 8))
+					chunk.setBlock(i, laid ? surfaceY : ground, 8, step);
 			}
 		}
 		chunk.setBlocks(7, 9, ground, ground + 1, 7, 9, stone);

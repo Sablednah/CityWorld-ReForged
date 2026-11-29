@@ -94,6 +94,36 @@ public final class ZooEnclosure {
         fencePerimeter(chunk, penX1, penX2, penZ1, penZ2, y1, y2, Material.OAK_FENCE);
     }
 
+    /**
+     * The fence round a pen: one of {@code #cityworld:fittings/zoo_fence} where a pack fills it (by the pen's
+     * place, so a pen is all one fence), else the habitat's own. The pool is how a look whose swaps turn every
+     * wooden fence into something else keeps its zoo shut: a pen of fence posts that do not join let the
+     * animals out (owner, 2026-11-29, of a look that swaps fences for steel posts: "for zoos it's letting out the
+     * animals").
+     */
+    public static Material penFence(ZooCatalog.Habitat habitat, int penX, int penZ) {
+        List<Material> pool = MaterialTags.resolve(MaterialTags.FITTINGS_ZOO_FENCE);
+        if (pool.isEmpty())
+            return ZooCatalog.Habitat.block(habitat.fence(), Material.OAK_FENCE);
+        long h = penX * 0x9E3779B97F4A7C15L ^ penZ * 0xC2B2AE3D27D4EB4FL;
+        h = (h ^ (h >>> 31)) * 0xBF58476D1CE4E5B9L;
+        return pool.get((int) Math.floorMod(h ^ (h >>> 29), (long) pool.size()));
+    }
+
+    /**
+     * The gate in a pen's fence: the fence's own, found by its name ({@code <fence>_gate}), where the fence came
+     * from the pool and has one; else the habitat's.
+     */
+    public static Material penGate(ZooCatalog.Habitat habitat, Material fence) {
+        if (!MaterialTags.resolve(MaterialTags.FITTINGS_ZOO_FENCE).isEmpty()) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fence.getBlockState().getBlock());
+            Material gate = Material.of(id + "_gate");
+            if (gate != null && gate.getBlockState().getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock)
+                return gate;
+        }
+        return ZooCatalog.Habitat.block(habitat.gate(), Material.OAK_FENCE_GATE);
+    }
+
     /** As above in the habitat's {@code fence} block. */
     public static void fencePerimeter(RealBlocks chunk, int penX1, int penX2, int penZ1, int penZ2, int y1, int y2,
             Material fence) {

@@ -62,6 +62,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   up to four cells back from the road's chunk. The road's chunk draws the girder (`run: across`) or strings the
   wire (`run: span`), so it no longer matters that neither wall is flush with a chunk's edge. A span's bracket
   and a row's block entities may now stand just past the chunk that draws them.
+- **A zoo's fence from a pack** (`#cityworld:fittings/zoo_fence`): the fence round every pen, with its own gate
+  where the block has one by name. Empty as shipped (each habitat keeps its own fence).
 - **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden
   stairs a park uses for seats.
 - **`NoLoot` in a schematic's sidecar**: containers that stay as built (`NoLoot: "*_shelf"`, or `all`). The
