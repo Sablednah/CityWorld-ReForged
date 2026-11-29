@@ -747,7 +747,19 @@ public final class CityWorldAPI {
         if (i.schematicName() != null)
             m.put("schematic", i.schematicName());
         if (i.shop() != null)
-            m.put("shop", i.shop().describe());
+            m.put("shop", shopLine(i));
         return m;
+    }
+
+    /**
+     * A shop's line for F3 and {@code /cityinfo}: its trade and scale, or, where the shop is of a kind from data
+     * ({@code cityworld:shop_kind}), the kind's name in the trade's place. The interior line said "Cyberdecks"
+     * while this one still said "Ironmonger" (owner, 2026-11-28).
+     */
+    public static String shopLine(LotInfo info) {
+        if (info.shop() == null)
+            return null;
+        return me.daddychurchill.CityWorld.worldgen.ShopKinds.named(info.interior())
+                ? info.interior() + " (" + info.shop().scale().displayName() + ")" : info.shop().describe();
     }
 }

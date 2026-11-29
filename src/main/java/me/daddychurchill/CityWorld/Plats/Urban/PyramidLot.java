@@ -54,6 +54,15 @@ public class PyramidLot extends ConcreteLot {
     private final int tiers, tierHeight, step;
     private final int stairX; // where the passage's flights begin
     private final Material wall, glass, floor, ground, roof, trim, post, door, stairs;
+    private final long seed; // the building's own: the same in every chunk of it
+
+    /**
+     * Furnisher names only a pyramid answers to: a whole tier laid out as one open floor, the same plan in every
+     * chunk of it. {@code cityworld:lobby} (sofas down the walls with low tables, a reception desk either side of
+     * the way in), {@code cityworld:desk_rows} (rows of desks, a chair at each, cabinets along one wall) and
+     * {@code cityworld:boardroom} (a long table with chairs down both sides).
+     */
+    public static final List<String> PLANS = List.of("cityworld:lobby", "cityworld:desk_rows", "cityworld:boardroom");
 
     public PyramidLot(PlatMap platmap, int chunkX, int chunkZ, BuildingCatalog.Entry entry, BlockFace front, int partX,
             int partZ, int side) {
@@ -71,6 +80,7 @@ public class PyramidLot extends ConcreteLot {
         long seed = platmap.generator.getWorldSeed() ^ (entry.id().hashCode() * 0x9E3779B97F4A7C15L)
                 ^ ((long) (chunkX - partX) * 341873128712L) ^ ((long) (chunkZ - partZ) * 132897987541L);
         Odds dice = new Odds(seed);
+        this.seed = seed;
         var kind = entry.kind();
         tierHeight = Math.max(4, Math.min(8, kind.floors().height()));
         step = kind.walls().inset().map(s -> Math.max(1, Math.min(3, s.roll(dice)))).orElse(2);
@@ -368,8 +378,14 @@ public class PyramidLot extends ConcreteLot {
      * slot along the outside wall and every other one further in.
      */
     private void furnish(CityWorldGenerator generator, RealBlocks chunk, int tier, int at) {
-        RoomProvider rooms = rooms(tier);
         int m = inset(tier), far = span - 1 - m;
+        String plan = planOf(tier);
+        if (plan != null) {
+            furnishPlan(chunk, tier, at, plan);
+            hangLights(chunk, tier, at);
+            return;
+        }
+        RoomProvider rooms = rooms(tier);
         // the top tier is a room little wider than the stairs: a room in each corner of it, where the slots of the
         // floors below would leave it bare
         boolean topRoom = tier == tiers - 1 && tiers > 1;
@@ -398,7 +414,12 @@ public class PyramidLot extends ConcreteLot {
                         : least == west ? BlockFace.WEST : BlockFace.EAST;
                 rooms.drawFixtures(generator, chunk, chunkOdds, tier, sx, at + 1, sz, 3, tierHeight - 1, 3, back, wall, glass);
             }
-        // lights hung under the ceiling, on the aisles
+        hangLights(chunk, tier, at);
+    }
+
+    /** Lights hung under the ceiling, on the aisles. */
+    private void hangLights(RealBlocks chunk, int tier, int at) {
+        int m = inset(tier), far = span - 1 - m;
         Material light = FurnitureTags.pick(FurnitureTags.HANGING_LIGHT, chunkOdds);
         if (light == null)
             return;
@@ -412,6 +433,142 @@ public class PyramidLot extends ConcreteLot {
                 if (chunk.isEmpty(x, under, z) && chunk.isEmpty(x, under - 1, z) && !chunk.isEmpty(x, under + 1, z))
                     chunk.setBlock(x, under, z, light);
             }
+    }
+
+    /** The open plan this tier is laid out to, if the name the kind gives it is one of {@link #PLANS}. */
+    private String planOf(int tier) {
+        var in = entry.kind().interior();
+        List<String> names = tier == 0 && !in.ground().isEmpty() ? in.ground()
+                : tier == tiers - 1 && tiers > 1 && !in.top().isEmpty() ? in.top() : in.floors();
+        if (names.isEmpty())
+            return null;
+        String name = names.get(Math.floorMod(entry.id().hashCode() + tier * 31, names.size()));
+        return PLANS.contains(name) ? name : null;
+    }
+
+    private static long roll(long seed, int gx, int gz, int salt) {
+        long h = seed ^ (gx * 0x9E3779B97F4A7C15L) ^ (gz * 0xC2B2AE3D27D4EB4FL) ^ (salt * 0x165667B19E3779F9L);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return (h ^ (h >>> 31)) >>> 1;
+    }
+
+    /** Whether a piece of a plan may stand at this cell of a tier's floor: inside the walls, clear of the stairs and the way in. */
+    private boolean open(int tier, int gx, int gz) {
+        int m = inset(tier);
+        return gx > m && gx < span - 1 - m && gz > m && gz < span - 1 - m && !nearPassage(tier, gx, gz)
+                && !(tier == 0 && onWayIn(gx, gz));
+    }
+
+    /** A desk of a floor of desk rows: every fourth row, an aisle every fifth cell along it, a chair's row before it. */
+    private boolean deskAt(int tier, int gx, int gz) {
+        int lo = inset(tier) + 1, hi = span - 2 - inset(tier);
+        return open(tier, gx, gz) && open(tier, gx, gz - 1) && (gz - lo) % 4 == 3 && gz < hi && (gx - lo) % 5 != 0
+                && gx > lo && gx < hi;
+    }
+
+    /**
+     * One tier as an open floor (owner, 2026-11-28, of the pyramid that was a schematic: "the one with the open
+     * lobby and rows of working desks - I liked that layout inside"). The plan is worked out in the building's own
+     * coordinates and its pieces chosen from the building's own dice, so every chunk of the tier draws its part
+     * of one floor. Pieces are from the furniture pools ({@code desk}, {@code chair}, {@code computer}, {@code
+     * sofa}, {@code table}, {@code cabinet}), one block each; with none a slab and a stair stand for desk and seat.
+     */
+    private void furnishPlan(RealBlocks chunk, int tier, int at, String plan) {
+        int m = inset(tier), lo = m + 1, hi = span - 2 - m, y = at + 1;
+        long own = seed ^ ((tier + 1) * 0xD6E8FEB86659FD93L);
+        Odds dice = new Odds(own);
+        Material desk = FurnitureTags.pick(FurnitureTags.DESK, dice, 1, 1, 2), chair = FurnitureTags.pick(FurnitureTags.CHAIR, dice);
+        Material computer = FurnitureTags.pick(FurnitureTags.COMPUTER, dice), sofa = FurnitureTags.pick(FurnitureTags.SOFA, dice);
+        Material table = FurnitureTags.pick(FurnitureTags.TABLE, dice), cabinet = FurnitureTags.pick(FurnitureTags.CABINET, dice);
+        Material clutter = FurnitureTags.pick(FurnitureTags.DESK_DECOR, dice);
+        Material plant = FurnitureTags.pick(FurnitureTags.FLOOR_DECOR, dice);
+        boolean ns = front == BlockFace.NORTH || front == BlockFace.SOUTH;
+        boolean low = front == BlockFace.NORTH || front == BlockFace.WEST; // the front wall is the low one
+        BlockFace back = front.getOppositeFace();
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int gx = partX * 16 + x, gz = partZ * 16 + z;
+                if (!open(tier, gx, gz) || !chunk.isEmpty(x, y, z))
+                    continue;
+                switch (plan) {
+                case "cityworld:desk_rows" -> {
+                    if (deskAt(tier, gx, gz)) {
+                        // the desk's front is toward its chair, to the north of it
+                        stand(chunk, x, y, z, desk, BlockFace.NORTH, false);
+                        long r = roll(own, gx, gz, 1) % 10;
+                        Material on = r < 7 ? computer : r < 9 ? clutter : null;
+                        if (on != null && chunk.isEmpty(x, y + 1, z))
+                            chunk.setFurniture(x, y + 1, z, on, FurnitureTags.facingFor(on, BlockFace.NORTH));
+                    } else if (deskAt(tier, gx, gz + 1))
+                        stand(chunk, x, y, z, chair, BlockFace.SOUTH, true);
+                    else if (gz == lo && (gx - lo) % 2 == 1 && cabinet != null)
+                        chunk.setFurniture(x, y, z, cabinet, FurnitureTags.facingFor(cabinet, BlockFace.SOUTH));
+                }
+                case "cityworld:lobby" -> {
+                    int across = ns ? gx : gz, along = ns ? gz : gx;
+                    int in = low ? along - m : span - 1 - m - along; // cells in from the front wall
+                    // reception: a counter of desks either side of the way in, whoever sits at it facing the doors
+                    boolean counter = (across >= mid - 9 && across <= mid - 5) || (across >= mid + 4 && across <= mid + 8);
+                    if (counter && in == 6) {
+                        stand(chunk, x, y, z, desk, back, false);
+                        if (across % 2 == 0 && computer != null && chunk.isEmpty(x, y + 1, z))
+                            chunk.setFurniture(x, y + 1, z, computer, FurnitureTags.facingFor(computer, back));
+                    } else if (counter && in == 7 && across % 2 == 0)
+                        stand(chunk, x, y, z, chair, front, true);
+                    // sofas in pairs down both side walls, a low table before each pair
+                    else if ((across == lo || across == hi) && in >= 3 && along > lo + 1 && along < hi - 1
+                            && Math.floorMod(along - lo, 4) >= 2) {
+                        BlockFace look = ns ? (across == lo ? BlockFace.EAST : BlockFace.WEST)
+                                : (across == lo ? BlockFace.SOUTH : BlockFace.NORTH);
+                        stand(chunk, x, y, z, sofa != null ? sofa : chair, look, true);
+                    } else if ((across == lo + 2 || across == hi - 2) && in >= 3 && along > lo + 1 && along < hi - 1
+                            && Math.floorMod(along - lo, 4) == 2 && table != null)
+                        chunk.setFurniture(x, y, z, table, FurnitureTags.facingFor(table, BlockFace.NORTH));
+                    // something green between the pairs of sofas, and down both sides of the way in
+                    else if (plant != null && (((across == lo || across == hi) && in >= 3 && along > lo + 1 && along < hi - 1
+                            && Math.floorMod(along - lo, 4) == 0)
+                            || ((across == mid - 5 || across == mid + 4) && in >= 2 && in != 6 && in != 7 && in % 4 == 2
+                                    && in < mid - m - 4)))
+                        chunk.setFurniture(x, y, z, plant, FurnitureTags.facingFor(plant, front));
+                }
+                default -> { // the boardroom: a long table either side of the stairs' head, chairs down both sides
+                    for (int row : new int[] { lo + 2, hi - 2 }) {
+                        if (gx < lo + 2 || gx > hi - 2 || !open(tier, gx, row))
+                            continue;
+                        if (gz == row) {
+                            if (table != null)
+                                chunk.setFurniture(x, y, z, table, FurnitureTags.facingFor(table, BlockFace.NORTH));
+                            else
+                                stand(chunk, x, y, z, desk, BlockFace.NORTH, false);
+                            if (table != null)
+                                chunk.reconnect(x, y, z);
+                            if (roll(own, gx, gz, 2) % 4 == 0 && computer != null && chunk.isEmpty(x, y + 1, z))
+                                chunk.setFurniture(x, y + 1, z, computer, FurnitureTags.facingFor(computer,
+                                        roll(own, gx, gz, 3) % 2 == 0 ? BlockFace.NORTH : BlockFace.SOUTH));
+                        } else if (gz == row - 1)
+                            stand(chunk, x, y, z, chair, BlockFace.SOUTH, true);
+                        else if (gz == row + 1)
+                            stand(chunk, x, y, z, chair, BlockFace.NORTH, true);
+                    }
+                }
+                }
+            }
+    }
+
+    /**
+     * A desk or a seat of a plan, its front (the way whoever sits there looks) toward {@code look}. With no piece
+     * from the pools, a slab at desk height or a stair with its back behind the sitter.
+     */
+    private void stand(RealBlocks chunk, int x, int y, int z, Material piece, BlockFace look, boolean seat) {
+        if (piece != null) {
+            chunk.setFurniture(x, y, z, piece, FurnitureTags.facingFor(piece, look));
+            return;
+        }
+        if (seat)
+            chunk.setStair(x, y, z, Material.SPRUCE_STAIRS, look.getOppositeFace());
+        else
+            chunk.setBlock(x, y, z, Material.SMOOTH_STONE_SLAB, net.minecraft.world.level.block.state.properties.SlabType.TOP);
     }
 
     private RoomProvider rooms(int tier) {

@@ -28,8 +28,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   field one house (`cities.lots.greenhouses`), and about one park chunk in sixteen is a zen garden: raked sand
   and rocks, moss and bamboo, a blossom tree, a pond, a stone lantern (`cities.lots.zenGardens`). Six palette
   parts (`farm/greenhouse_*`, `park/zen_*`) let a pack choose their blocks. A quarter of the glasshouses of
-  low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`).
-  Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland.
+  low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`;
+  `verticalFarmTiers` raises the most to twelve). A glasshouse's walls stand a cell in from the lot's edge with
+  the pavement run up to them, and it has a doorway only toward a road (`farm/greenhouse_door` hangs a pack's
+  doors in it). Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland: the
+  whole bed, with no earth between the rows and no water channels. `park/zen_step` is a zen garden's stepping
+  stones (a thin piece is laid on the sand), a raked block with an `axis` is turned the way the rake ran, and the
+  garden's tree answers to a pack's `tree` wraps.
+- **Hay barns** (`cities.lots.barns`, off as shipped): a field of stacked hay as a barn, the hay to its rafters
+  among barrels of what the farms grow. Palette parts `farm/barn_frame`, `barn_wall`, `barn_roof`, `barn_crate`.
 - **A city with people in it.** "Beings" barely worked: a street's residents were refused before their odds
   were looked at (the roll asked for a spot that was solid and then for the same spot to be empty; the original
   plugin reads the same), so "Always" put 48 villagers in 961 chunks of city. That is fixed, and how many are
@@ -45,7 +52,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   vehicles, bridges, biome mods), each with a tooltip naming its mod.
 - **Pyramids as building kinds.** `"type": "cityworld:pyramid"` in a building kind file is a stepped pyramid over
   a square of chunks, two to four a side: tiers from the kind's palette with terraces between, stairs up the
-  middle, each tier furnished, lit and looted as a floor of any building, double doors on its road. See
+  middle, each tier furnished, lit and looted as a floor of any building, double doors on its road. A tier may
+  be one open floor instead of rooms: `cityworld:lobby`, `cityworld:desk_rows`, `cityworld:boardroom`. See
   Building-Kinds.
 - **A market in a roundabout's middle** (`cities.lots.marketRoundabouts`, off as shipped): the island paved flat
   with no statue, and `market` spots round its edge for a pack's stalls. Spawn files can name it
@@ -60,16 +68,26 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   bundled church's cross of shelves is no longer stocked.
 - **`/cityfind` and `/cwlocate` answers are links.** The coordinates are green and clickable, as vanilla's
   `/locate` shows them: a click puts the command that goes there in the chat box.
-- **Paintings by look.** A pack's paintings replace the game's on CityWorld's walls: painting-variant tag
-  `cityworld:paintings`, or `cityworld:look/<look>/paintings` for a world of one look.
+- **Paintings by look, and of every size.** A pack's paintings replace the game's on CityWorld's walls:
+  painting-variant tag `cityworld:paintings`, or `cityworld:look/<look>/paintings` for a world of one look.
+  CityWorld hung only one-block paintings; it now hangs any size that fits the wall it has found (every cell of
+  the picture clear, with wall behind it), so new chunks have the game's big pictures too.
+- **A drive across a slab pavement lies flush.** Where a building's forecourt crosses a pavement of slabs (a
+  fire station's bays, a schematic's path) and the road's surface has a slab of its own (`<surface>_slab`), the
+  drive is laid in that slab, level with the pavement. It was full blocks, half a step proud.
+- **A shop kind's name on the shop line.** F3, `/cityinfo` and the map's hover named a shop of a kind from data
+  on the interior line and its base trade on the shop line; both name the kind now.
+- **Cell bars meet their doors.** Iron bars beside a cell's door now run up to it (bars do not join a door of
+  themselves, which left a slit beside every one).
 - **Boulevards.** In a world made with 7.4, one city street in ten is lined with small trees, two to a chunk
   down each pavement (`cities.boulevards`, `0` for none).
 - **Wraps** (`cityworld:wrap`): a datapack file stands a tree, a boulevard's trees or a piece of plaza art as a
   block of the pack's own, which is told the block it stands in for: a park with some of its trees as holograms.
 - **Places of worship.** About one built-up district in ten has a church (a pitched roof and a steeple with a
-  bell, pews and an altar), a synagogue (a reading platform and an ark), a mosque (a dome and a minaret, prayer
-  rugs and a niche) or a temple (tiered eaves, cushions, a bell and an altar): one of the four, never two in a
-  district. Each is a data file like the stations, with its own loot (`chests/worship`); `/cityfind lot church`
+  bell, pews and an altar), a synagogue (twin towers and a round window over its doors, a reading platform and
+  an ark), a mosque (a dome and a minaret, prayer rugs and a niche) or a temple (tiered eaves under a glazed
+  lantern, cushions, a bell and an altar): one of the four, never two in a district. The church is open to its
+  rafters, the mosque to its dome and the temple to its lantern, with lamps on chains. Each is a data file like the stations, with its own loot (`chests/worship`); `/cityfind lot church`
   and the rest find them. The bundled **Lamb of God Church** schematic replaces the old taco church.
 - **Building kinds: a building from one data file** (`cityworld:building`, the new wiki page *Building Kinds*).
   A datapack or mod describes a kind of building (which districts, how often, floors and their heights, walls,

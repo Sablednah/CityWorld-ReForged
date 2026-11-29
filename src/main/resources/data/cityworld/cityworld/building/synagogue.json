@@ -43,7 +43,10 @@
     "features": [
       "plain"
     ],
-    "extras": []
+    "extras": [
+      "cityworld:turrets",
+      "cityworld:tablets"
+    ]
   },
   "palette": {
     "wall": [
@@ -84,7 +87,8 @@
         "accent": "minecraft:quartz_pillar",
         "carpet": "minecraft:blue_carpet",
         "seat": "minecraft:birch_stairs",
-        "dais": "minecraft:smooth_sandstone"
+        "dais": "minecraft:smooth_sandstone",
+        "rose": "minecraft:blue_stained_glass"
       }
     }
   }

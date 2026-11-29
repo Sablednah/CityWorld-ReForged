@@ -73,5 +73,24 @@ public class CellRoom extends FilledRoom {
 		chunk.setDoor(x, y, z, Material.of("minecraft:iron_door"), facing);
 		// the bars either side of it (and over it) join up: placed in generation they know no neighbour
 		chunk.reconnect(x - 4, x + 5, y, y + 6, z - 4, z + 5);
+		for (int[] side : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+			joinToDoor(chunk, x + side[0], y, z + side[1], x, z);
+	}
+
+	/**
+	 * Runs the bars beside a door up to the door. Bars do not join a door of themselves (it is no wall to them), so
+	 * they stopped at their own post, half a block short, and left a slit from floor to lintel beside every cell
+	 * door (owner, 2026-11-28: "the iron door is on edge of block - the iron fence is in the middle. So they just
+	 * leave gaps"). Joined, their end meets the door's block; the door still hangs at its own edge, a step back.
+	 */
+	public static void joinToDoor(RealBlocks chunk, int x, int y, int z, int doorX, int doorZ) {
+		net.minecraft.core.Direction toward = net.minecraft.core.Direction.getApproximateNearest(doorX - x, 0, doorZ - z);
+		var joined = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(toward);
+		for (int h = 0; h < 2; h++) {
+			var cell = chunk.getActualBlock(x, y + h, z);
+			var state = cell.getBlockData();
+			if (state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock && state.hasProperty(joined))
+				cell.setBlockData(state.setValue(joined, true), false);
+		}
 	}
 }

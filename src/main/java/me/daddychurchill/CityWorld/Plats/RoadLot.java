@@ -1807,6 +1807,13 @@ public class RoadLot extends ConnectedLot {
 			if (open == null)
 				continue;
 			boolean raised = lot.roadOpeningRaised(generator);
+			// A forecourt across a pavement of slabs is laid in the road's own slab where its surface has one
+			// (<surface>_slab, by name), level with the pavement either side. Laid in the full block it stood half
+			// a step proud of the pavement, a pad of road on the path (owner, 2026-11-28, of a church's path and
+			// a fire station's bays: "the outside road/path looks weird not connecting right").
+			Material flush = raised && pavementSidewalk.getBlockState()
+					.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE)
+							? me.daddychurchill.CityWorld.Support.RoadKit.slabOf(surface) : null;
 			// An opening that reaches the sidewalk's end takes the corner square beside it too, and every column
 			// is cleared as deep as the sidewalk goes — a bend's rounded corner (generateRoundedOut) stands one
 			// cell further in than the straight sidewalk, and the owner's car parks met it as a stepped kerb in
@@ -1848,7 +1855,9 @@ public class RoadLot extends ConnectedLot {
 					} else if (raised) {
 						// a forecourt on the pavement: the sidewalk keeps its height, surfaced like the road, a slab ramp at the kerb
 						chunk.setBlocks(x, street + 2, street + lightpostHeight + 4, z, Material.AIR); // a lamp post and its head go too
-						if (depth == last && !cornerColumn)
+						if (flush != null)
+							chunk.setBlock(x, street + 1, z, flush, SlabType.BOTTOM);
+						else if (depth == last && !cornerColumn)
 							chunk.setBlock(x, street + 1, z, Material.SMOOTH_STONE_SLAB, SlabType.BOTTOM);
 						else
 							chunk.setBlock(x, street + 1, z, surface);

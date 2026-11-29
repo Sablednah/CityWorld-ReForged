@@ -76,7 +76,7 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
                 if (info.interior() != null) // "road", not "street": the street-level datum has that word
                     displayer.addLine((info.isRoad() ? "[CityWorld] road " : "[CityWorld] interior ") + info.interior());
                 if (info.shop() != null)
-                    displayer.addLine("[CityWorld] shop " + info.shop().describe());
+                    displayer.addLine("[CityWorld] shop " + me.daddychurchill.CityWorld.api.CityWorldAPI.shopLine(info));
                 if (info.schematicName() != null)
                     displayer.addLine("[CityWorld] schematic " + info.schematicName());
                 // the biome theme a building here takes its palettes from (a pack's; none ships). Asked once per

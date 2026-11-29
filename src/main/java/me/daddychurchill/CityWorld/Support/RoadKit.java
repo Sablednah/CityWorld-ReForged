@@ -188,6 +188,19 @@ public final class RoadKit {
         return piece(signNamespace + ":" + name);
     }
 
+    /**
+     * The slab of a road surface, found by its name ({@code <surface>_slab}), or null where it has none. A drive
+     * across a slab pavement is laid in it (7.4), level with the pavement either side.
+     */
+    public static Material slabOf(Material surface) {
+        if (surface == null)
+            return null;
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(surface.getBlockState().getBlock());
+        Material slab = piece(id + "_slab");
+        return slab != null && slab.getBlockState()
+                .hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE) ? slab : null;
+    }
+
     private static Material piece(String id) {
         Material m = Material.of(id);
         return m == null || m == Material.AIR ? null : m;

@@ -179,7 +179,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
 
     private static final List<String> HALLS = List.of("cityworld:engine_bay", "cityworld:police_front", "cityworld:worship");
     private static final List<String> EXTRAS = List.of("cityworld:hose_tower", "cityworld:gable", "cityworld:steeple",
-            "cityworld:dome", "cityworld:minaret", "cityworld:tiered_roof");
+            "cityworld:dome", "cityworld:minaret", "cityworld:tiered_roof", "cityworld:turrets", "cityworld:tablets");
     private static final List<String> PARTS = List.of("wall", "foundation", "floor", "roof", "column", "trim", "post",
             "window", "door");
 
@@ -189,7 +189,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
         var in = k.interior();
         for (List<String> list : List.of(in.ground(), in.floors(), in.top(), in.basement()))
             for (String name : list)
-                if (!ROOMS.containsKey(name))
+                if (!ROOMS.containsKey(name) && !(BuildingCatalog.PYRAMID.equals(k.type()) && PyramidLot.PLANS.contains(name)))
                     out.add(id + ": no furnisher \"" + name + "\" (there are " + ROOMS.keySet() + ")");
         in.hall().ifPresent(h -> {
             if (!HALLS.contains(h.type()))
@@ -848,6 +848,10 @@ public class DataBuildingLot extends FinishedBuildingLot {
                 for (int y = y0; y < top; y++)
                     if (chunk.isType(f.x(10, v), y, f.z(10, v), Material.IRON_BARS))
                         chunk.reconnect(f.x(10, v), y, f.z(10, v));
+            // ...and run up to their doors, which bars do not do of themselves (Rooms/CellRoom.joinToDoor)
+            for (int[] cell : new int[][] { { 8, 9 }, { 12, 11 } })
+                me.daddychurchill.CityWorld.Rooms.CellRoom.joinToDoor(chunk, f.x(10, cell[0]), y0, f.z(10, cell[0]),
+                        f.x(10, cell[1]), f.z(10, cell[1]));
             chunk.setBlock(f.x(9, 10), y0 + 1, f.z(9, 10), LEVER, f.face(BlockFace.WEST), "face", "wall");
             claim(f, 9, 7, open ? 14 : 13, 13);
             // evidence and the rack, on the left wall behind the counter
@@ -905,6 +909,31 @@ public class DataBuildingLot extends FinishedBuildingLot {
             drawSteeple(chunk, f, y1);
         if (extras.contains("cityworld:minaret") && part == parts - 1)
             drawMinaret(chunk, f, y1);
+        if (extras.contains("cityworld:turrets"))
+            drawTurrets(chunk, f, y1, part == 0, part == parts - 1);
+        if (extras.contains("cityworld:tablets") && part == 0)
+            drawTablets(chunk, f, y1);
+    }
+
+    /**
+     * Opens the hall's ceiling under a roof that is worth seeing from below (a dome, a pitched roof, a temple's
+     * upper storey), taking whatever hung from it there. Between a flat ceiling and such a roof was a dark room
+     * nobody could reach and monsters could be born in (owner, 2026-11-28: "voids - mob magnets - that's how you
+     * get a groaning ceiling. If you can open up the ceilings below so the dome and such show from inside").
+     */
+    private void openCeiling(RealBlocks chunk, Frame f, int y1, int u, int v) {
+        int x = f.x(u, v), z = f.z(u, v);
+        chunk.setBlock(x, y1 - 1, z, Material.AIR);
+        if (!chunk.isEmpty(x, y1 - 2, z) && !chunk.isType(x, y1 - 2, z, wallMaterial))
+            chunk.setBlock(x, y1 - 2, z, Material.AIR);
+    }
+
+    /** A lamp on a chain from the block over {@code y}, hanging {@code drop} cells below it. */
+    private void hangLamp(RealBlocks chunk, Frame f, int u, int y, int v, int drop) {
+        int x = f.x(u, v), z = f.z(u, v);
+        for (int i = 0; i < drop; i++)
+            chunk.setBlock(x, y - i, z, Material.IRON_CHAIN);
+        chunk.setHangingLantern(x, y - drop, z, Material.LANTERN);
     }
 
     // ---- places of worship -------------------------------------------------------------------------------
@@ -948,6 +977,12 @@ public class DataBuildingLot extends FinishedBuildingLot {
             chunk.setDoubleDoor(Math.min(f.x(7, 1), f.x(8, 1)), y0, Math.min(f.z(7, 1), f.z(8, 1)), exteriorDoorMaterial,
                     f.face(BlockFace.NORTH));
             drawName(generator, chunk, f, 7, y0 + 2);
+            // a round window over the door, where the front is tall enough for one (option "rose": the glass)
+            Material rose = hall.option("rose", null) == null ? null : option(hall, "rose", glassMaterial);
+            if (rose != null && wallHigh >= 8)
+                for (int[] c : new int[][] { { 7, 7 }, { 8, 7 }, { 6, 6 }, { 7, 6 }, { 8, 6 }, { 9, 6 }, { 6, 5 }, { 7, 5 },
+                        { 8, 5 }, { 9, 5 }, { 7, 4 }, { 8, 4 } })
+                    chunk.setBlock(f.x(c[0], 1), y0 + c[1], f.z(c[0], 1), rose);
         }
         claim(f, 0, 2, 15, 13);
         if (!generator.getSettings().includeBuildingInteriors || part != 0)
@@ -1091,6 +1126,19 @@ public class DataBuildingLot extends FinishedBuildingLot {
                         chunk.setBlocks(x, y1, y1 + i, z, wallMaterial);
                 }
         }
+        // The hall is open to the rafters. Under a steeple (the first chunk's front) the ceiling stays, and what
+        // was a loft either side of the tower is built solid, the tower's foot with it.
+        boolean tower = part == 0 && kind().roof().extras().contains("cityworld:steeple");
+        for (int v = 2; v <= 13; v++)
+            for (int u = 2; u <= 13; u++) {
+                int rise = Math.min(u - 1, 14 - u);
+                if (tower && v <= 4)
+                    chunk.setBlocks(f.x(u, v), y1, y1 + rise, f.z(u, v), wallMaterial);
+                else
+                    openCeiling(chunk, f, y1, u, v);
+            }
+        for (int v : tower ? new int[] { 7, 11 } : new int[] { 4, 8, 12 })
+            hangLamp(chunk, f, 7, y1 + 5, v, 3);
     }
 
     /** A tower over the door, astride the ridge: a belfry open on four sides with a bell in it, under a pointed cap. */
@@ -1105,13 +1153,14 @@ public class DataBuildingLot extends FinishedBuildingLot {
                     chunk.setBlocks(x, y1, y1 + tall, z, wallMaterial);
                     if (!corner)
                         chunk.setBlocks(x, y1 + tall - 3, y1 + tall, z, Material.AIR); // the belfry's openings
-                } else
-                    chunk.setBlocks(x, y1, y1 + tall, z, Material.AIR);
-                chunk.setBlock(x, y1 + tall, z, roofMaterial);
-                if (!ring) {
-                    chunk.setBlocks(x, y1 + tall + 1, y1 + tall + 4, z, roofMaterial);
-                    chunk.setBlock(x, y1 + tall - 4, z, wallMaterial); // the belfry's floor
+                } else {
+                    // solid to the belfry's floor: a hollow shaft was a dark room two by two and seven high
+                    chunk.setBlocks(x, y1, y1 + tall - 3, z, wallMaterial);
+                    chunk.setBlocks(x, y1 + tall - 3, y1 + tall, z, Material.AIR);
                 }
+                chunk.setBlock(x, y1 + tall, z, roofMaterial);
+                if (!ring)
+                    chunk.setBlocks(x, y1 + tall + 1, y1 + tall + 4, z, roofMaterial);
             }
         chunk.setBlock(f.x(7, 2), y1 + tall - 1, f.z(7, 2), Material.BELL, f.face(BlockFace.NORTH), "attachment", "ceiling");
         chunk.setBlock(f.x(7, 2), y1 + tall + 4, f.z(7, 2), Material.LIGHTNING_ROD);
@@ -1125,7 +1174,11 @@ public class DataBuildingLot extends FinishedBuildingLot {
                     double du = u - 7.5, dv = v - 7.5, d = Math.sqrt(du * du + dv * dv + h * h);
                     if (d > 5.3 && d <= 6.4)
                         chunk.setBlock(f.x(u, v), y1 + h, f.z(u, v), roofMaterial);
+                    else if (h == 0 && d <= 5.3)
+                        openCeiling(chunk, f, y1, u, v); // the dome is the hall's ceiling
                 }
+        hangLamp(chunk, f, 7, y1 + 5, 7, 4);
+        hangLamp(chunk, f, 8, y1 + 5, 8, 4);
     }
 
     /** A slim tower at a front corner: a gallery near its top, a pointed cap and a finial. */
@@ -1135,7 +1188,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
         for (int u = 12; u <= 14; u++)
             for (int v = 1; v <= 3; v++) {
                 int x = f.x(u, v), z = f.z(u, v);
-                chunk.setBlocks(x, y1, y1 + tall, z, u == 13 && v == 2 ? Material.AIR : wallMaterial);
+                chunk.setBlocks(x, y1, y1 + tall, z, wallMaterial); // solid: a hollow one was a dark shaft
                 chunk.setBlock(x, y1 + tall, z, roofMaterial);
             }
         for (int u = 11; u <= 15; u++)
@@ -1167,15 +1220,69 @@ public class DataBuildingLot extends FinishedBuildingLot {
                     chunk.setBlocks(x, y1, y1 + 4, z, wallMaterial);
                 if (u >= 3 && u <= 12 && v >= 3 && v <= 12) {
                     boolean tip = (u == 3 || u == 12) && (v == 3 || v == 12);
-                    chunk.setBlock(x, y1 + 4, z, tip ? roofMaterial : eave);
+                    // whole blocks under the cap: it stood on slabs, with half a block of daylight under it
+                    // (owner, 2026-11-28: "temple has a gap in the wood roof (blocks on slab)")
+                    boolean under = u >= 5 && u <= 10 && v >= 5 && v <= 10;
+                    chunk.setBlock(x, y1 + 4, z, tip || under ? roofMaterial : eave);
                     if (tip)
                         chunk.setBlock(x, y1 + 5, z, eave);
                 }
+                // the upper storey is a lantern over the hall: windows in its walls, no ceiling under it
+                if (upper && (u == 4 || u == 11 || v == 4 || v == 11) && ((u >= 6 && u <= 9) || (v >= 6 && v <= 9)))
+                    chunk.setBlocks(x, y1 + 1, y1 + 3, z, glassMaterial);
+                if (u >= 5 && u <= 10 && v >= 5 && v <= 10)
+                    openCeiling(chunk, f, y1, u, v);
                 if (u >= 6 && u <= 9 && v >= 6 && v <= 9)
                     chunk.setBlock(x, y1 + 5, z, roofMaterial);
                 if (u >= 7 && u <= 8 && v >= 7 && v <= 8)
                     chunk.setBlock(x, y1 + 6, z, roofMaterial);
             }
+        hangLamp(chunk, f, 7, y1 + 3, 7, 2);
+        hangLamp(chunk, f, 8, y1 + 3, 8, 2);
+    }
+
+    /**
+     * A tower at each front corner of the building, built solid: four courses above the roof, a band of the trim,
+     * and a small dome with a finial. (A synagogue's front: the two towers either side of the door, after the two
+     * pillars that stood before the Temple.) A building of several chunks has one at each end of its front.
+     */
+    private void drawTurrets(RealBlocks chunk, Frame f, int y1, boolean first, boolean last) {
+        Material band = trimMaterial != null ? trimMaterial : wallMaterial;
+        Material slab = shapeOf(roofMaterial, "slab");
+        for (boolean left : new boolean[] { true, false }) {
+            if (left ? !first : !last)
+                continue;
+            int u0 = left ? 1 : 12;
+            for (int u = u0; u <= u0 + 2; u++)
+                for (int v = 1; v <= 3; v++) {
+                    int x = f.x(u, v), z = f.z(u, v);
+                    boolean middle = u == u0 + 1 && v == 2;
+                    chunk.setBlocks(x, y1, y1 + 4, z, wallMaterial);
+                    chunk.setBlock(x, y1 + 4, z, band);
+                    chunk.setBlock(x, y1 + 5, z, middle || slab == null ? roofMaterial : slab);
+                    if (middle) {
+                        chunk.setBlock(x, y1 + 6, z, roofMaterial);
+                        chunk.setBlock(x, y1 + 7, z, Material.LIGHTNING_ROD);
+                    } else if (u == u0 + 1 || v == 2)
+                        chunk.setBlock(x, y1 + 5, z, roofMaterial);
+                }
+        }
+    }
+
+    /**
+     * Two tablets side by side on the parapet over the door, of the trim: three high, their tops rounded with a
+     * slab where the trim has one.
+     */
+    private void drawTablets(RealBlocks chunk, Frame f, int y1) {
+        Material stone = trimMaterial != null ? trimMaterial : wallMaterial;
+        Material top = shapeOf(stone, "slab");
+        for (int u = 6; u <= 9; u++)
+            chunk.setBlock(f.x(u, 1), y1, f.z(u, 1), wallMaterial);
+        for (int u = 7; u <= 8; u++) {
+            chunk.setBlocks(f.x(u, 1), y1 + 1, y1 + 3, f.z(u, 1), stone);
+            if (top != null)
+                chunk.setBlock(f.x(u, 1), y1 + 3, f.z(u, 1), top);
+        }
     }
 
     /** A hose-drying tower at the back of the roof: three square and seven high, louvred near its top, capped. */

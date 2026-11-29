@@ -81,10 +81,14 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/farm/greenhouse_frame` | from 7.4: the posts, sills, eaves and gutters of a greenhouse over a crop field (`cities.lots.greenhouses`; white concrete when empty), one pick a field |
 | `cityworld:palette/farm/greenhouse_glass` | its walls and roof (glass when empty) |
 | `cityworld:palette/farm/greenhouse_light` | the lamp under each ridge (sea lantern when empty) |
+| `cityworld:palette/farm/greenhouse_door` | from 7.4: a **door** block, hung as a pair in the doorway toward each road (an open doorway when empty). A greenhouse's walls stand one cell in from the lot's edge, and it has a doorway only where a road runs past |
+| `cityworld:palette/farm/barn_frame`, `farm/barn_wall`, `farm/barn_roof` | from 7.4: a hay barn's posts, walls and roof (`cities.lots.barns`; stripped spruce logs, spruce planks, dark oak planks when empty), one pick a barn. Its lamps are `farm/greenhouse_light` (shroomlight when empty) and its doors `farm/greenhouse_door` |
+| `cityworld:palette/farm/barn_crate` | what a barn's stores are kept in, one bay in six (barrels when empty). A container is filled from `cityworld:chests/farmworks_output` |
 | `cityworld:palette/farm/soil` | from 7.4: the bed every tilled field is laid in, in place of farmland, one pick a field: a mod's own soil or a hydroponic tray. The block must let crops stand on it (NeoForge's `canSustainPlant`), or the first block update uproots them |
-| `cityworld:palette/park/zen_ground` | from 7.4: a zen garden's raked ground (`cities.lots.zenGardens`; sand when empty) |
+| `cityworld:palette/park/zen_ground` | from 7.4: a zen garden's raked ground (`cities.lots.zenGardens`; sand when empty). A block with an `axis` (here or in `zen_rake`) is turned the way the rake ran: along the garden, and round each rock |
 | `cityworld:palette/park/zen_rake` | the rake's lines in it, flush with the ground (smooth sandstone when empty) |
 | `cityworld:palette/park/zen_rock` | its rocks and its pond's rim (mossy cobblestone when empty) |
+| `cityworld:palette/park/zen_step` | from 7.4: its stepping stones (smooth stone when empty). A full block is set in the ground; a thin piece (anything whose shape is not a whole block) is laid on the sand |
 | `cityworld:palette/street/pedestrian` | from 7.4: the paving of a pedestrian market street (`cities.marketStreets`), laid over the whole roadway at the pavement's level; the pavement's own block when empty. A slab is laid whole (`type=double`) in the two rows along each kerb, where the stalls and their customers stand, a step up from the walk down the middle |
 
 Stairs, slabs and doors that CityWorld derives from a building's wall follow a replaced wall where the block has
@@ -1240,7 +1244,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | Registry | What an entry is | Documented |
 |---|---|---|
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
-| `tags/painting_variant/paintings`, `tags/painting_variant/look/<look>/paintings` (namespace `cityworld`) | from 7.4: the one-block paintings CityWorld hangs, in place of the game's (the look's tag first, then the general one, then every placeable painting) | this row |
+| `tags/painting_variant/paintings`, `tags/painting_variant/look/<look>/paintings` (namespace `cityworld`) | from 7.4: the paintings CityWorld hangs, in place of the game's, of any size: a picture is hung only where its whole rectangle is clear wall, and a bigger one is likelier than a small one where both fit (the look's tag first, then the general one, then every placeable painting) | this row |
 | `cityworld/wrap` | a tree, a boulevard's trees or a piece of plaza art stood as a block of yours (from 7.4): a hologram of it | [Things as a block of yours](#things-as-a-block-of-yours-wraps-from-74) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
 | `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |

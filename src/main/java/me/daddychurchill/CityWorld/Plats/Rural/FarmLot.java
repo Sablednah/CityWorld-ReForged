@@ -242,14 +242,34 @@ public class FarmLot extends ConnectedLot {
 		boolean fallowField = fallowMaterial != Material.AIR;
 
 		soil = fieldSoil(generator, platmap);
+		// a barn in place of a field of stacked hay (cities.lots.barns, 7.4)
+		if (isBarn(generator, ground)) {
+			drawBarn(generator, platmap, chunk, ground, platX, platZ);
+			return;
+		}
 		// a vertical farm (cities.lots.verticalFarms, 7.4) is the same field several times over, one above another
 		int tiers = tiersOf(generator, ground);
 		for (int tier = 0; tier < tiers; tier++) {
 			if (tier > 0)
-				drawDeck(generator, platmap, chunk, ground + tier * TIER - 2);
+				drawDeck(generator, platmap, chunk, ground + tier * TIER - 2, platX, platZ);
 			drawCrop(generator, platmap, chunk, context, ground + tier * TIER, fallowMaterial, fallowField);
+			if (packBed)
+				sweepBed(chunk, ground + tier * TIER);
 		}
 		finishField(generator, platmap, chunk, ground, platX, platZ, tiers);
+	}
+
+	/**
+	 * A pack's bed laid whole (palette part {@code farm/soil}): what a crop was planted in is the bed too. The
+	 * cover provider tills farmland under whatever it plants, so a field of melons on a hydroponic mat came out
+	 * rows of mat and rows of earth (owner, 2026-11-28: "still some soil").
+	 */
+	private void sweepBed(SupportBlocks chunk, int cropY) {
+		for (int x = 1; x < 15; x++)
+			for (int z = 1; z < 15; z++)
+				if (chunk.isOfTypes(x, cropY - 1, z, Material.FARMLAND, Material.DIRT, Material.COARSE_DIRT,
+						Material.GRASS_BLOCK))
+					chunk.setBlock(x, cropY - 1, z, soil);
 	}
 
 	/** One bed of the field's crop, at {@code cropY}: the ground's, or a rack's in a vertical farm. */
@@ -644,7 +664,8 @@ public class FarmLot extends ConnectedLot {
 	private static final int TIER = 5;
 
 	/**
-	 * How many beds this field has, one above another: one, or three to five in a vertical farm (owner,
+	 * How many beds this field has, one above another: one, or three to {@code cities.lots.verticalFarmTiers}
+	 * (five as shipped; owner, 2026-11-28: "can they go even taller") in a vertical farm (owner,
 	 * 2026-11-27: "stacked vertical farming units"), a share of the fields under glass
 	 * ({@code cities.lots.verticalFarms}) whose crop stays low: grain, roots, gourds, mushrooms, a paddy.
 	 */
@@ -663,7 +684,8 @@ public class FarmLot extends ConnectedLot {
 		case RED_MUSHROOM:
 		case NETHERWART:
 		case EDIBLE_PLANTS:
-			return fieldRoll(8, 10000) < share * 10000 ? 3 + fieldRoll(9, 3) : 1;
+			int most = Math.max(3, generator.getSettings().cities.lots().verticalFarmTiers());
+			return fieldRoll(8, 10000) < share * 10000 ? 3 + fieldRoll(9, most - 2) : 1;
 		default:
 			return 1;
 		}
@@ -673,24 +695,28 @@ public class FarmLot extends ConnectedLot {
 	 * A rack's deck in a vertical farm: the greenhouse's frame from edge to edge under the bed, a lamp let into it
 	 * every fourth cell each way to light the bed below.
 	 */
-	private void drawDeck(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int y) {
+	private void drawDeck(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int y, int platX, int platZ) {
+		// inside the house's walls, which stand a cell in from the lot's edge where the field ends
+		me.daddychurchill.CityWorld.Support.SurroundingLots near = new me.daddychurchill.CityWorld.Support.SurroundingLots(
+				platmap, platX, platZ);
+		int x1 = near.toWest() ? 0 : 1, x2 = near.toEast() ? 15 : 14, z1 = near.toNorth() ? 0 : 1, z2 = near.toSouth() ? 15 : 14;
 		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
 		int key = (int) getConnectedKey();
 		Material frame = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_FRAME, district, key, 0, Material.WHITE_CONCRETE);
 		Material light = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_LIGHT, district, key, 0, Material.SEA_LANTERN);
-		for (int x = 0; x < 16; x++)
-			for (int z = 0; z < 16; z++)
+		for (int x = x1; x <= x2; x++)
+			for (int z = z1; z <= z2; z++)
 				chunk.setBlock(x, y, z, x % 4 == 2 && z % 4 == 2 ? light : frame);
 	}
 
 	/**
 	 * A greenhouse over this chunk of the field (owner, 2026-11-27: "rows of factory processed crops in glass
-	 * greenhouse"): a wall of glass between posts along every edge the field ends at, a door in the middle of each,
-	 * and a roof of glass in two spans a chunk, their ridges running with the crop rows, a gutter in each valley and
-	 * a lamp under each ridge. Chunks of one field join into one house: the spans are a chunk's half, so they meet.
-	 * Its frame, glass and lamps are palette parts ({@code farm/greenhouse_*}), by district.
+	 * greenhouse"): a wall of glass between posts along every edge the field ends at, and a roof of glass in two
+	 * spans a chunk, their ridges running with the crop rows, a gutter in each valley and a lamp under each ridge.
+	 * Chunks of one field join into one house: the spans are a chunk's half, so they meet. Its frame, glass, lamps
+	 * and doors are palette parts ({@code farm/greenhouse_*}), by district.
 	 */
 	private void drawGreenhouse(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
 			int platZ, int tiers) {
@@ -702,53 +728,174 @@ public class FarmLot extends ConnectedLot {
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_GLASS, district, key, 0, Material.GLASS);
 		Material light = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_LIGHT, district, key, 0, Material.SEA_LANTERN);
+		Material door = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_DOOR, district, key, 0, null);
+		// a vertical farm's house stands over all its racks
+		drawShell(generator, platmap, chunk, cropY, platX, platZ, cropY + 5 + (tiers - 1) * TIER, frame, glass, glass,
+				light, door);
+	}
+
+	/**
+	 * The house a field stands in, a greenhouse's or a barn's. Its walls stand one cell in from the lot's edge on
+	 * every side the field ends at, so the strip outside them is the street's: it is paved as the pavement is
+	 * (palette part {@code street/sidewalk}, where a pack names one), and a slab pavement runs on to the wall
+	 * instead of stopping at the lot (owner, 2026-11-28: "the building goes to edge of the lot so the slab stops.
+	 * so move walls in one"). A doorway two wide stands in the middle of a wall only where a road is on the other
+	 * side of it (a door in every wall opened on to the next building's: "doors can't be walked through"), hung
+	 * with {@code door} as a pair where a pack names one.
+	 */
+	private void drawShell(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
+			int platZ, int eaves, Material frame, Material wall, Material roof, Material light, Material door) {
 		me.daddychurchill.CityWorld.Support.SurroundingLots near = new me.daddychurchill.CityWorld.Support.SurroundingLots(
 				platmap, platX, platZ);
-		int eaves = cropY + 5 + (tiers - 1) * TIER; // a vertical farm's house stands over all its racks
+		// north, south, west, east: where the field ends, and where a road runs past that end
+		boolean[] ends = { !near.toNorth(), !near.toSouth(), !near.toWest(), !near.toEast() };
+		boolean[] roads = { platmap.isExistingRoad(platX, platZ - 1), platmap.isExistingRoad(platX, platZ + 1),
+				platmap.isExistingRoad(platX - 1, platZ), platmap.isExistingRoad(platX + 1, platZ) };
+		int x1 = ends[2] ? 1 : 0, x2 = ends[3] ? 14 : 15, z1 = ends[0] ? 1 : 0, z2 = ends[1] ? 14 : 15;
 		// the roof: across the rows, eight cells a span
 		for (int a = 0; a < 16; a++) {
 			int t = a % 8, rise = Math.min(t, 7 - t);
 			for (int l = 0; l < 16; l++) {
 				int x = directionNorthSouth ? a : l, z = directionNorthSouth ? l : a;
-				chunk.setBlock(x, eaves + 1 + rise, z, rise == 0 ? frame : glass);
+				chunk.setBlock(x, eaves + 1 + rise, z, rise == 0 ? frame : roof);
 				if (t == 3 && l % 4 == 2)
 					chunk.setBlock(x, eaves + rise, z, light);
 			}
 		}
-		// posts under the valleys, eight apart each way
+		// posts under the valleys, eight apart each way (one that would stand outside a wall stands in it)
 		for (int a = 0; a < 16; a += 8)
-			for (int l = 0; l < 16; l += 8)
-				chunk.setBlocks(directionNorthSouth ? a : l, cropY, eaves + 1, directionNorthSouth ? l : a, frame);
+			for (int l = 0; l < 16; l += 8) {
+				int x = Math.max(x1, directionNorthSouth ? a : l), z = Math.max(z1, directionNorthSouth ? l : a);
+				chunk.setBlocks(x, cropY, eaves + 1, z, frame);
+			}
+		// the strip outside a wall, paved as the street's pavement is
+		Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SIDEWALK, null);
+		if (paving != null) {
+			boolean slab = paving.getBlockState()
+					.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE);
+			for (int x = 0; x < 16; x++)
+				for (int z = 0; z < 16; z++)
+					if (x < x1 || x > x2 || z < z1 || z > z2) {
+						chunk.setBlocks(x, cropY, eaves + 1, z, Material.AIR);
+						chunk.setBlock(x, slab ? cropY : cropY - 1, z, paving);
+					}
+		}
 		// the walls, where the field ends
-		boolean[] ends = { !near.toNorth(), !near.toSouth(), !near.toWest(), !near.toEast() };
 		for (int side = 0; side < 4; side++) {
 			if (!ends[side])
 				continue;
 			boolean alongX = side < 2; // a north or south wall runs along x
 			boolean gable = alongX == directionNorthSouth; // it crosses the ridges
-			for (int i = 0; i < 16; i++) {
-				int x = alongX ? i : (side == 2 ? 0 : 15), z = alongX ? (side == 0 ? 0 : 15) : i;
-				boolean post = i % 4 == 0 || i == 15, door = i == 7 || i == 8;
-				chunk.setBlocks(x, cropY, eaves + 1, z, post ? frame : glass);
+			BlockFace out = side == 0 ? BlockFace.NORTH : side == 1 ? BlockFace.SOUTH : side == 2 ? BlockFace.WEST : BlockFace.EAST;
+			int from = alongX ? x1 : z1, to = alongX ? x2 : z2;
+			for (int i = from; i <= to; i++) {
+				int x = alongX ? i : (side == 2 ? x1 : x2), z = alongX ? (side == 0 ? z1 : z2) : i;
+				boolean post = i % 4 == 0 || i == from || i == to, doorway = roads[side] && (i == 7 || i == 8);
+				chunk.setBlocks(x, cropY, eaves + 1, z, post ? frame : wall);
 				if (!post) {
 					chunk.setBlock(x, cropY, z, frame);
 					chunk.setBlock(x, eaves, z, frame);
 				}
-				if (door) {
+				if (doorway) {
 					chunk.setBlocks(x, cropY, cropY + 2, z, Material.AIR);
 					chunk.setBlock(x, cropY + 2, z, frame);
+					if (door != null && i == 7)
+						chunk.setDoubleDoor(x, cropY, z, door, out);
 				}
 				if (gable) {
 					int t = i % 8, rise = Math.min(t, 7 - t);
 					if (rise > 0)
-						chunk.setBlocks(x, eaves + 1, eaves + 1 + rise, z, glass);
+						chunk.setBlocks(x, eaves + 1, eaves + 1 + rise, z, wall);
 				}
 			}
 		}
 	}
 
+	/**
+	 * Whether this field of stacked hay is a barn ({@code cities.lots.barns}, 7.4; owner, 2026-11-28: "can
+	 * haystacks become tall mega barns for storing hay, and crates of other crops/seeds/saplings"): the field's own
+	 * roll, so its chunks agree. Only in a world made with 7.4, and never in a ruin of nature or under a dune.
+	 */
+	private boolean isBarn(CityWorldGenerator generator, int cropY) {
+		double share = generator.getSettings().cities.lots().barns();
+		return cropType == CropType.HAYSTACK && share > 0.0 && generator.buildingKinds
+				&& !generator.getSettings().includeDecayedNature
+				&& generator.shapeProvider.findAtmosphereMaterialAt(generator, cropY - 1) == Material.AIR
+				&& fieldRoll(10, 10000) < share * 10000;
+	}
+
+	/** What a barn's barrels hold: what the farms round it grow. */
+	@Override
+	public String lootTableAt(int x, int y, int z) {
+		return barn ? "cityworld:chests/farmworks_output" : super.lootTableAt(x, y, z);
+	}
+
+	private boolean barn;
+
+	/**
+	 * A barn over this chunk of the field: posts, plank walls and a roof in the greenhouse's two spans, nine to
+	 * thirteen high to its eaves, a floor of packed earth, and inside it hay stacked in bays three wide to within
+	 * two of the rafters, an aisle between bays and a way across from door to door. One bay in six is barrels of
+	 * seeds, saplings and crops in place of hay. Posts, walls and roof are palette parts ({@code farm/barn_*}).
+	 */
+	private void drawBarn(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
+			int platZ) {
+		barn = true;
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		int key = (int) getConnectedKey();
+		Material frame = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_FRAME, district, key, 0, Material.of("minecraft:stripped_spruce_log"));
+		Material wall = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_WALL, district, key, 0, Material.of("minecraft:spruce_planks"));
+		Material roof = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_ROOF, district, key, 0, Material.of("minecraft:dark_oak_planks"));
+		Material light = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_LIGHT, district, key, 0, Material.of("minecraft:shroomlight"));
+		Material door = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_DOOR, district, key, 0, null);
+		int eaves = cropY + 9 + fieldRoll(11, 5);
+		// the floor: packed earth (or the pack's pavement, which the shell lays outside the walls)
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				chunk.setBlock(x, cropY - 1, z, Material.of("minecraft:packed_mud"));
+		drawShell(generator, platmap, chunk, cropY, platX, platZ, eaves, frame, wall, roof, light, door);
+		// a lamp let into the floor where the aisles cross: the lamps under the ridge do not reach down between stacks
+		for (int x = 1; x < 15; x += 4)
+			for (int z = 1; z < 15; z += 4)
+				chunk.setBlock(x, cropY - 1, z, light);
+		Material bale = Material.HAY_BLOCK;
+		java.util.List<Material> bales = MaterialTags.resolve(MaterialTags.FARM_BALES);
+		if (!bales.isEmpty() && fieldRoll(6, 2) == 0)
+			bale = bales.get(fieldRoll(7, bales.size()));
+		Material barrel = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_CRATE, district, key, 0, Material.of("minecraft:barrel"));
+		for (int x = 2; x < 14; x++)
+			for (int z = 2; z < 14; z++) {
+				// bays three wide each way with an aisle between, and the way from door to door left clear
+				if (x % 4 == 1 || z % 4 == 1 || x == 7 || x == 8 || z == 7 || z == 8)
+					continue;
+				int bx = chunk.getBlockX(x) >> 2, bz = chunk.getBlockZ(z) >> 2;
+				long h = (bx * 0x9E3779B97F4A7C15L) ^ (bz * 0xC2B2AE3D27D4EB4FL) ^ getConnectedKey();
+				h = (h ^ (h >>> 29)) * 0xBF58476D1CE4E5B9L;
+				h ^= h >>> 32;
+				boolean crates = Math.floorMod(h, 6) == 0;
+				int most = crates ? 3 : Math.max(3, eaves - cropY - 2);
+				int high = crates ? 2 + (int) Math.floorMod(h >>> 8, 2) : 3 + (int) Math.floorMod(h >>> 8, Math.max(1, most - 2));
+				// a stack is a little ragged at its top
+				if (Math.floorMod((h >>> 16) + x * 31L + z * 17L, 5) == 0)
+					high--;
+				for (int y = cropY; y < cropY + high; y++)
+					if (chunk.isEmpty(x, y, z))
+						chunk.setBlock(x, y, z, crates ? barrel : bale);
+			}
+	}
+
 	/** The tilled soil of this field: farmland, or what {@link #fieldSoil} chose. Set as drawing begins. */
 	private Material soil = Material.FARMLAND;
+	/** Whether the soil is a pack's bed for every field (palette part farm/soil), laid without rows or channels. */
+	private boolean packBed;
 
 	/**
 	 * A number in {@code [0, range)} that every chunk of this field agrees on — the chunks of a connected field
@@ -772,6 +919,7 @@ public class FarmLot extends ConnectedLot {
 		Material bed = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_SOIL,
 				me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap), (int) getConnectedKey(), 0, null);
+		packBed = bed != null;
 		if (bed != null)
 			return bed;
 		java.util.List<Material> pool = MaterialTags.resolve(MaterialTags.FARM_SOIL);
@@ -913,6 +1061,14 @@ public class FarmLot extends ConnectedLot {
 	}
 
 	private void plowField(SupportBlocks chunk, int croplevel, Material matRidge, Material matFurrow, int stepCol) {
+		// a pack's bed (palette part farm/soil) is the whole of a tilled field: no earth between the rows and no
+		// water channels, which a bed that waters its own crops has no use for (owner, 2026-11-28: "no longer need
+		// the water channels as the waterlogged roots should support the crops"). Sand, mycelium and soul sand
+		// keep their fields: what grows in them grows in nothing else.
+		if (packBed && (matRidge == soil || matRidge == Material.FARMLAND || matRidge == Material.COARSE_DIRT)) {
+			matRidge = soil;
+			matFurrow = soil;
+		}
 
 		// do the deed
 		if (directionNorthSouth) {

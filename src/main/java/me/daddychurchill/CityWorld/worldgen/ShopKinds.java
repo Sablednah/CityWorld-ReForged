@@ -144,6 +144,17 @@ public final class ShopKinds {
      * and the chunk, never from the lot's dice: the kinds' shares are laid end to end along 0..1 in id order and
      * the number falls in one of them or past them all.
      */
+    /** Whether any bound kind goes by this name (a lot's interior description is the kind's name where one applies). */
+    public static boolean named(String name) {
+        if (name == null)
+            return false;
+        for (List<Entry> list : byTrade.values())
+            for (Entry e : list)
+                if (name.equals(e.kind().name()))
+                    return true;
+        return false;
+    }
+
     public static Entry pick(CityWorldGenerator generator, ShopTrade trade, int chunkX, int chunkZ) {
         List<Entry> all = byTrade.get(trade);
         if (all == null || all.isEmpty())

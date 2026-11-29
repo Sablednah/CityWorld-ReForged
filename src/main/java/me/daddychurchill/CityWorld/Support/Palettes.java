@@ -89,12 +89,22 @@ public final class Palettes {
         FARM_GREENHOUSE_FRAME("farm/greenhouse_frame"),
         FARM_GREENHOUSE_GLASS("farm/greenhouse_glass"),
         FARM_GREENHOUSE_LIGHT("farm/greenhouse_light"),
+        /** A greenhouse's doors (7.4): a door block, hung as a pair toward each road; an open doorway unless filled. */
+        FARM_GREENHOUSE_DOOR("farm/greenhouse_door"),
+        /** A hay barn (7.4, cities.lots.barns): its posts (stripped spruce logs), walls (spruce planks) and roof (dark oak planks) unless filled. */
+        FARM_BARN_FRAME("farm/barn_frame"),
+        FARM_BARN_WALL("farm/barn_wall"),
+        FARM_BARN_ROOF("farm/barn_roof"),
+        /** What a barn's stores are kept in (7.4): barrels unless filled; a container is filled from chests/farmworks_output. */
+        FARM_BARN_CRATE("farm/barn_crate"),
         /** The bed every tilled field is laid in, in place of farmland (7.4): a pack's own soil, or none at all. */
         FARM_SOIL("farm/soil"),
         /** A zen garden (7.4, cities.lots.zenGardens): its raked ground (sand), the rake's lines (smooth sandstone), its rocks (mossy cobblestone). */
         PARK_ZEN_GROUND("park/zen_ground"),
         PARK_ZEN_RAKE("park/zen_rake"),
-        PARK_ZEN_ROCK("park/zen_rock");
+        PARK_ZEN_ROCK("park/zen_rock"),
+        /** A zen garden's stepping stones (7.4): smooth stone set in the ground; a thin piece is laid on the sand. */
+        PARK_ZEN_STEP("park/zen_step");
 
         public final String path;
 

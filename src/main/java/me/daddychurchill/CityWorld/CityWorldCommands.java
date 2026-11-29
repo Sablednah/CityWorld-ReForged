@@ -368,7 +368,7 @@ public final class CityWorldCommands {
         if (info.interior() != null)
             line(ctx, info.isRoad() ? "street" : "interior", info.interior());
         if (info.shop() != null)
-            line(ctx, "shop", info.shop().describe());
+            line(ctx, "shop", me.daddychurchill.CityWorld.api.CityWorldAPI.shopLine(info));
         if (info.schematicName() != null)
             line(ctx, "schematic", info.schematicName());
         line(ctx, "roads", Integer.toString(info.roadCount()));
