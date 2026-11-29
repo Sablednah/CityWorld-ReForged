@@ -355,9 +355,8 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   grep the generated data for a new key before probing); shotmod `cmd` lines run as the SERVER (`@p`, never
   `@s`); a district change moves the ground under a before/after count (compare rates by the chunk).
 - **2026-11-29 evening (his look at `aa50930c`: "zoo bars are being swapped ... it's letting out the animals", and
-  three notes on the new rows), all local: hooks-7.4 `3927612e`, mod `9bfe736`; waiting to go into his instance
-  when his game closes (scratchpad `deploy_when_closed.sh`; the stamp will read `DEPLOYED-hooks74-3927612e`; the
-  four task rows `n29-*` are tagged `doing` until then).** The mod's look swap turns every wooden fence into a
+  three notes on the new rows), all local: hooks-7.4 `3927612e`, mod `9bfe736`, both in his instance since 23:12
+  (`DEPLOYED-hooks74-3927612e`; the four task rows `n29-*` are `ready`).** The mod's look swap turns every wooden fence into a
   free-standing steel post, and a zoo habitat names its fence as a BLOCK, so pens were rings of posts. New pool
   **`#cityworld:fittings/zoo_fence`** (`ZooEnclosure.penFence`/`penGate`: one of the pool a pen, its gate found
   by name `<fence>_gate`; empty as shipped); `ZooLot`'s name sign stood IN the fence's line and now stands on the
