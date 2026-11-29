@@ -354,6 +354,24 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   silently** (the mod's palette parts and lot settings were missing from a jar through one round of probes:
   grep the generated data for a new key before probing); shotmod `cmd` lines run as the SERVER (`@p`, never
   `@s`); a district change moves the ground under a before/after count (compare rates by the chunk).
+- **2026-11-29 evening (his look at `aa50930c`: "zoo bars are being swapped ... it's letting out the animals", and
+  three notes on the new rows), all local: hooks-7.4 `3927612e`, mod `9bfe736`; waiting to go into his instance
+  when his game closes (scratchpad `deploy_when_closed.sh`; the stamp will read `DEPLOYED-hooks74-3927612e`; the
+  four task rows `n29-*` are tagged `doing` until then).** The mod's look swap turns every wooden fence into a
+  free-standing steel post, and a zoo habitat names its fence as a BLOCK, so pens were rings of posts. New pool
+  **`#cityworld:fittings/zoo_fence`** (`ZooEnclosure.penFence`/`penGate`: one of the pool a pen, its gate found
+  by name `<fence>_gate`; empty as shipped); `ZooLot`'s name sign stood IN the fence's line and now stands on the
+  walk outside it; `ParkLot` lays no thin stepping stone where a rock stands. **A swap is for posts: anything
+  that must close (a pen, a paddock, a yard) needs a pool** (paddocks and barns already use `fittings/farm_fence`).
+  Self-test PASS on the zoo change (plans unchanged); the stepping-stone line after it, by probe with a control
+  (2 rocks over a stone before, 0 after). Mod: chain-link pens, whoever boards the hover car is turned to its
+  heading (it steers to its driver's look), one banner in ten a striped pride flag (`CableRenderer.FLAGS`),
+  raked sand redrawn at 32 px with curving grooves. Seen in the dev client: the car, the flags, the sand; the pen
+  read from a probe. **Asked, not built (his pick wanted): what replaces the hot-air balloons** (offered: a
+  tethered aerostat, a cargo lifter, a giant hologram, a police spinner, sky lanterns; my pick the aerostat in the
+  wild plus a hologram in town, through one hook that lets a look name a template for the balloon) **and big
+  screens down the airship's flanks.** His oval lake with a sand crescent in the city is one of 7.0's deep
+  oceans (a two-octave mask over a threshold makes a smooth blob; the shelf is the beach).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
