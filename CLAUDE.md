@@ -323,6 +323,37 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   PASS on the resident code (plans unchanged); the regrouping compiled after it. The reply he posted (Chinese +
   English, a two-file datapack for 7.3.1) promises these for 7.4: scratchpad `replies/curseforge-villagers.md`.
   Nothing ported to the five lines.
+- **Overnight 2026-11-28/29 (his notes on the task list, "work through them"; pictures dropped on rows are
+  assets: `Artifact` read with `path` = the id, one a call), all local: hooks-7.4 `aa50930c`, mod `4ad7b0b` (+ a
+  devtools commit), both in his instance (`DEPLOYED-hooks74-aa50930c`).** Self-test PASS on the hooks code (plans
+  unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`, CLASSIC `5be00684`); nothing ported to the five lines.
+  CityWorld (each in BUILDINGS/PALETTES/CONFIGURATION + CHANGELOG 7.4.0): a `farm/soil` palette lays the WHOLE
+  bed (`FarmLot.packBed`, `sweepBed`: no earth rows, no channels, what the cover provider tilled swept back);
+  a glasshouse's walls a cell in from the lot's edge with the pavement run to them, a doorway only toward a road
+  (`drawShell`, part `farm/greenhouse_door`); `cities.lots.verticalFarmTiers` (5; 3 to 12) and **`cities.lots.barns`**
+  (0; `drawBarn`: a HAYSTACK field as a barn, parts `farm/barn_frame|wall|roof|crate`, barrels roll
+  `chests/farmworks_output`); zen: part `park/zen_step` (a thin piece is laid ON the sand), a block with an `axis`
+  turned the way the rake ran, the tree through `Wraps.TREE`; **paintings of any size that fits**
+  (`WallDecor.hangPainting`: every cell clear and backed, cells hung in remembered per chunk and thread, bigger
+  likelier by area, still one roll; regular worlds get vanilla's big pictures too); pyramid furnisher names
+  `cityworld:lobby`, `desk_rows`, `boardroom` (`PyramidLot.PLANS`, `furnishPlan`: one plan across a tier's chunks
+  from the building's dice); worship: the hall open under a gable, a dome and a tiered roof (now a glazed
+  lantern), lamps on chains, steeple and minaret solid, the temple's cap on whole blocks, roof extras
+  `cityworld:turrets` and `cityworld:tablets`, hall option `rose` (the synagogue's front: my reading of the
+  19th-century ones, flagged to him); a raised drive across a slab pavement in `<surface>_slab`
+  (`RoadKit.slabOf`); cell bars joined to their doors (`CellRoom.joinToDoor`: bars do not join a door of
+  themselves); `CityWorldAPI.shopLine` (F3, `/cityinfo`, the map hover name a shop kind). Mod (PLAN.md 6h):
+  `glass_door`, `raked_sand` (HORIZONTAL_AXIS, sand by tag), `stepping_stone` (`scripts/garden.py`,
+  `GardenBlocks`), twenty bigger paintings, `wet_roots` with NO fluid state (a waterlogged block drips under
+  itself), a sitter turned to the seat's front (`ServerPlayer.forceSetRotation`), district mix and wire levels.
+  **Measured:** farm 1.6% and park 2.2% of 1,521 districts (asked 1.5 and 2); street wires midrise 72/19/9
+  cable/lights/banners (asked 70/20/10), shopping 23/54/23 (asked 25/50/25); 4,395 paintings in 51 by 51 chunks,
+  1,013 bigger than a block; 4 of 14 zen garden chunks with a holo tree. **Seen in the dev client:** all of it
+  except the F3 shop line (the rig cannot open F3). His "kerbs now drawing next to it" was read as "right now"
+  and nothing changed: the row says so. Traps: **a python edit block that never writes its file back fails
+  silently** (the mod's palette parts and lot settings were missing from a jar through one round of probes:
+  grep the generated data for a new key before probing); shotmod `cmd` lines run as the SERVER (`@p`, never
+  `@s`); a district change moves the ground under a before/after count (compare rates by the chunk).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
