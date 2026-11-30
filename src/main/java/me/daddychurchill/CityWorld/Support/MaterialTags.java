@@ -98,7 +98,7 @@ public final class MaterialTags {
      *  about like a build palette that has lost its contents. */
     private static final java.util.Set<String> OPTIONAL_POOLS = java.util.Set.of("farm/soil", "farm/compost",
             "farm/produce", "farm/bales", "farm/paddy", "decor/feast", "decor/stove_top", "fittings/park_bench",
-            "fittings/zoo_fence");
+            "fittings/zoo_fence", "fittings/airship_screen", "light/airship");
 
     /**
      * Fittings — the joinery a build is finished with: doors, trapdoors, windows, fences, roofs.
@@ -160,6 +160,10 @@ public final class MaterialTags {
     public static final TagKey<Block> FITTINGS_PATH = key("cityworld:fittings/path");
     /** A park's seats (7.4): a stairs-like block (facing, half, shape) stood where the park's wooden stairs are. */
     public static final TagKey<Block> FITTINGS_PARK_BENCH = key("cityworld:fittings/park_bench");
+    /** A screen down each flank of an airship (7.4): a block with a facing, a rectangle fourteen long and four high. */
+    public static final TagKey<Block> FITTINGS_AIRSHIP_SCREEN = key("cityworld:fittings/airship_screen");
+    /** A strip of light along each side of an airship's belly (7.4). */
+    public static final TagKey<Block> LIGHT_AIRSHIP = key("cityworld:light/airship");
     /** The fence round a zoo's pens (7.4), in place of each habitat's own: a fence, bars or a wall, which joins. */
     public static final TagKey<Block> FITTINGS_ZOO_FENCE = key("cityworld:fittings/zoo_fence");
     /** A country track (farm dividers, the farmyard, campground trails): Macaw's Paths' gravel/dirt path blocks. */

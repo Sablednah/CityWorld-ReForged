@@ -39,7 +39,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * {@code outdoors}…) the template stands on the ground instead: one piece, its front (north, -z) turned to the
  * spot's heading (a market stall's faces the street's middle, a pavement's the road), every filled cell open air
  * and every cell of its bottom layer on a floor. {@code stack}, {@code every} and the bottom and top pieces are a
- * wall's and are not read.</p>
+ * wall's and are not read. With a {@code lift} the piece <b>hovers</b> that far above its spot: its cells are open
+ * air where it hangs, and it needs no floor of its own (a patrol craft over a roof).</p>
  */
 final class SpawnStructures {
 
@@ -71,6 +72,8 @@ final class SpawnStructures {
         StructureTemplate bottom = spawn.structureBottom().flatMap(t -> template(region, t)).orElse(mid);
         StructureTemplate top = spawn.structureTop().flatMap(t -> template(region, t)).orElse(mid);
         boolean ends = !standing && (spawn.structureBottom().isPresent() || spawn.structureTop().isPresent());
+        // lifted off its spot (the caller has added the file's lift to y), a standing piece hovers
+        boolean hover = standing && spawn.lift() > 0;
         int every = spawn.every() > 0 ? spawn.every() : Math.max(1, mid.getSize().getY());
         Direction face = Direction.fromYRot(yaw);
         Rotation rotation = switch (face) {
@@ -89,7 +92,7 @@ final class SpawnStructures {
             int shift = (start + i) % width, sx = x - along.getStepX() * shift, sz = z - along.getStepZ() * shift;
             int n = 0;
             while (n < cap && fits(chunk, n == 0 && ends ? bottom : mid, rotation, face, sx, y + n * every, sz, standing,
-                    spawn.view()))
+                    spawn.view(), hover))
                 n++;
             if (n > best) {
                 best = n;
@@ -109,7 +112,7 @@ final class SpawnStructures {
             pieces.set(0, bottom);
             // the top piece where the last middle one fitted; if it does not, one level lower
             while (pieces.size() >= 2
-                    && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z, false, spawn.view()))
+                    && !fits(chunk, top, rotation, face, x, y + (pieces.size() - 1) * every, z, false, spawn.view(), false))
                 pieces.remove(pieces.size() - 1);
             if (pieces.size() < 2)
                 return false;
@@ -121,7 +124,7 @@ final class SpawnStructures {
             BlockPos anchor = anchor(t);
             BlockPos spot = new BlockPos(chunk.getBlockX(x), y + k * every + lift, chunk.getBlockZ(z));
             StructurePlaceSettings settings = settings(rotation, anchor);
-            if (standing && lift == 0) {
+            if (standing && lift == 0 && !hover) {
                 // stood on a slab pavement it would float half a block: the slabs under it are made whole
                 BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
                 for (Cell cell : cells(t)) {
@@ -205,7 +208,7 @@ final class SpawnStructures {
      * one that hangs off the wall (a block with a facing, not stairs: a ladder) does.
      */
     private static boolean fits(RealBlocks chunk, StructureTemplate t, Rotation rotation, Direction face, int x, int y,
-            int z, boolean standing, int view) {
+            int z, boolean standing, int view, boolean hover) {
         BlockPos anchor = anchor(t);
         StructurePlaceSettings settings = settings(rotation, anchor);
         BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
@@ -225,7 +228,8 @@ final class SpawnStructures {
                 return false;
             if (standing) {
                 // a standing piece needs its floor, not a wall: something to stand on under its bottom layer
-                if (cell.pos().getY() == 0 && !chunk.isSturdyTop(at.getX(), at.getY() - 1, at.getZ())
+                // (one that hovers needs none)
+                if (!hover && cell.pos().getY() == 0 && !chunk.isSturdyTop(at.getX(), at.getY() - 1, at.getZ())
                         && !Spawns.bottomSlab(chunk, at.getX(), at.getY() - 1, at.getZ()))
                     return false;
             } else if (cell.pos().getZ() == back) {

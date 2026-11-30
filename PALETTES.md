@@ -486,6 +486,8 @@ therefore normal, not a fault.
 | `cityworld:fittings/crane_line` | from 7.4: the line a crane's hook hangs by | **empty** — an iron chain (the derrick's fence post while the hook pool is empty too) |
 | `cityworld:fittings/path` | the walkways of a park (the cross and ring paths, the maze approaches): one paving per platmap, like the fence, so connected park chunks share it. A thin one (Macaw's `*_paving` plates, half a pixel) is laid OVER the ground like a carpet, a full block (its flagstone, weave, bond, crystal floor) IS the ground: told apart by the block's collision shape, so mix them freely | **empty** — Macaw's Paths and Pavings' stone pavings (flagstone, running bond, crystal floor, windmill weave and the six `*_paving` patterns of each stone, 120 blocks) when installed; the grass path otherwise |
 | `cityworld:fittings/park_bench` | from 7.4: a park's seats. A stairs-like block (it needs `facing`, `half` and `shape`, as any stairs block has) stood where a park stands wooden stairs for benches, turning the corners they turn; one of the pool for each park chunk | **empty** — the park's wooden stairs |
+| `cityworld:fittings/airship_screen` | from 7.4: a screen down each flank of an airship: a block with a `facing`, laid as one rectangle fourteen long and four high facing out, one pick a ship | **empty** — a bare hull |
+| `cityworld:light/airship` | from 7.4: a strip of light along each side of an airship's belly, one pick a ship; with either this or the screen filled the ship also carries `light/warning` on its nose and tail fin | **empty** — none |
 | `cityworld:fittings/zoo_fence` | from 7.4: the fence round a zoo's pens, in place of each habitat's own (one of the pool for each pen): a fence, bars or a wall, anything that joins its neighbours. Its gate is the fence's own where one exists by name (`<fence>_gate`), else the habitat's. For a look whose [swaps](#a-look-for-one-world-type-and-palettes-by-district-from-74) turn wooden fences into something that does not join | **empty** — the habitat's fence |
 | `cityworld:fittings/track` | a country track: the strip between fields, the farmyard's path to the well | **empty** — Macaw's Paths' gravel, dirt, podzol and sand path blocks when installed; the grass path otherwise |
 | `cityworld:fittings/road` | the surface of every city street, **one pick per world**; from its id the mod's matching pieces are found by name — `<surface>_broken_line` (the dashed centre line), `<surface>_crosswalk` (the zebra on every junction arm), `<surface>_manhole` (one stretch in three), the namespace's `sidewalk_step` (kerbs along every pavement edge) and `roadsign_rod` + signs, each on the driver's side of its traffic (`roads.driveOnLeft`): `stop` at a T, `dead_end`, a pair of speed limits back to back where town (`roads.speedLimitUrban`, 50) meets country (`roads.speedLimitRural`, 30) with repeats in the slower zone (`roads.oddsOfSpeedRepeat`), and `city_1..5_sign` where a road leaves town. A missing piece is simply not drawn | **empty** — Macaw's Roads and Streets' `asphalt` when installed; the style's own pavement, quartz lines and fence-post signs otherwise |
@@ -921,7 +923,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | `count`, `count_max` | `1`, `0` | How many when it does: `count`, or `count` to `count_max`. |
 | `row` | `1` | From 7.4, blocks only: stand up to this many side by side, the first at the spot and the rest along its wall, as far as the cells are free. Placed blocks then take their shape from each other, as a player's do (fences join, a block that connects to its own kind sees the rest). A block that pairs like a chest (vanilla's `type` single/left/right) is joined two by two, so `"row": 2` makes a double chest. Any two-high block (a door, a tall flower, anything with vanilla's `half` lower/upper) is always stood with its top half, and skipped where there is no room for it. |
 | `stack` | `1` | From 7.4, blocks only: the row again above itself, up to this many rows, while each row is wholly free: `"row": 3, "stack": 2` is a sign board three wide and two high. On a `facade` each row needs the wall behind it, so a stack stops where the wall does. |
-| `lift` | `0` | From 7.4: the block that many cells above its spot, where every cell between is clear: a cable across an alley six blocks up is `"at": "gap", "lift": 6`. |
+| `lift` | `0` | From 7.4: the block that many cells above its spot, where every cell between is clear: a cable across an alley six blocks up is `"at": "gap", "lift": 6`. A `structure` stood at a spot that is no wall's (a roof, a pavement) **hovers** with a lift: it is placed that far above the spot, wherever every cell of it is open air, and needs no floor under it (a patrol craft over a roof: `"at": "roof:8", "lift": 14`). |
 | `run` | `along` | From 7.4: which way a `row` goes. `along` the wall; `across`, away from the wall over the gap or street in front of it, until it meets something (a cable or a girder from wall to wall). It may run up to four cells into the next chunk to reach a wall set back from the edge, so `"row": 20` crosses a street sixteen wide to a building three blocks back (`row` goes to 24). A row run across that meets nothing, or does not begin against something, is not placed. `span`: one block on this wall and one on the wall facing it (within `row` cells, 24 if unset; at least 2 between; the far one up to two blocks higher or lower, facing back, and never lower than the bottom of the file's `facade` band, or two below the first off a floor: a wire is not hung at head height), and the first one's block entity gets `cityworld_span`, an int array of the offset to the far cell (dx, dy, dz). The far wall may stand in the next chunk (across a street); then the far block is not placed, and the span still says where the far end is, so a renderer should draw its own fixing there. Nothing is placed between: a mod's block entity renderer draws the cable, garland or banner. |
 | `run: drape` | | From 7.4: a span whose far end is on this same wall: three or more cells along it (up to `row`, 8 if unset) and up to `spread` up or down (at least one), with a clear line between. Everything else as `span`: a cable slung from bracket to bracket on one building, level, sloping or near vertical. |
 | `fan` | `1` | From 7.4, with `run: span` or `drape`: up to this many spans from the one block, each to its own far end, the first at random and the rest nearest it (a bundle, not a spray). The block entity's `cityworld_spans` holds every far end, three ints (dx, dy, dz) each; `cityworld_span` still holds the first. |
@@ -1234,6 +1236,34 @@ CityWorld draws itself: `data/<ns>/cityworld/wrap/<name>.json`.
 Files are read in id order and the first that fits and whose roll comes up is the one. CityWorld ships none, and
 with none an untouched world draws exactly what it drew.
 
+## What flies (airborne, from 7.4)
+
+CityWorld's hot-air balloons and flying saucers can be something of yours: `data/<ns>/cityworld/airborne/<name>.json`.
+
+```json
+{ "stands_for": "balloon", "structure": "yourmod:aerostat", "height": [26, 44],
+  "base": "yourmod:aerostat_station", "tether": "yourmod:cable", "title": "Aerostat", "looks": ["yourlook"] }
+```
+
+| Field | What it does |
+|---|---|
+| `stands_for` | `balloon` (the hot-air balloons over wild land) or `saucer`. |
+| `structure` | A structure template (`data/<ns>/structure/<path>.nbt`) set over the middle of the lot's chunk, turned one of four ways. Twenty-four blocks square at most. |
+| `height` | How far above the ground its lowest layer hangs: a number or `[min, max]` (default `[24, 40]`). |
+| `base` | A template stood on the ground under it (a winch, a mooring mast). Optional. |
+| `tether` | A block run up the middle from the base's top (or the ground) to the underside of the thing: build the thing with something at the middle of its lowest layer for it to meet. Optional. |
+| `title` | What `/cityfind` and the map call it (default: CityWorld's own name for what it replaces). |
+| `weight` | Its share among the files that fit (default `1`). |
+| `looks`, `styles` | Where it applies: world looks (`world.look`), world styles. Each empty list is "any". |
+
+Of the files that fit a world one is picked for each balloon or saucer, by weight, from the seed and where it
+flies. CityWorld ships none, and with none an untouched world flies exactly what it flew.
+
+An **airship** takes a pack's dress through three pools instead: `#cityworld:fittings/airship_screen` (a block with
+a `facing`: a rectangle fourteen long and four high down each flank, on a flat mount of the ship's trim),
+`#cityworld:light/airship` (a strip of light along each side of its belly) and, where either is filled,
+`#cityworld:light/warning` on its nose and tail fin. One pick of each for a ship.
+
 ## Everything a datapack can touch — the reference
 
 Every CityWorld surface a datapack or mod jar can change, in one place. Paths are for 1.21 and newer; on 1.20.1
@@ -1247,6 +1277,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
 | `tags/painting_variant/paintings`, `tags/painting_variant/look/<look>/paintings` (namespace `cityworld`) | from 7.4: the paintings CityWorld hangs, in place of the game's, of any size: a picture is hung only where its whole rectangle is clear wall, and a bigger one is likelier than a small one where both fit (the look's tag first, then the general one, then every placeable painting) | this row |
 | `cityworld/wrap` | a tree, a boulevard's trees or a piece of plaza art stood as a block of yours (from 7.4): a hologram of it | [Things as a block of yours](#things-as-a-block-of-yours-wraps-from-74) |
+| `cityworld/airborne` | a structure template in place of CityWorld's hot-air balloon or flying saucer (from 7.4), on a tether from a base if you like | [What flies](#what-flies-airborne-from-74) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
 | `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |
 | `cityworld/zoo/animal`, `cityworld/zoo/habitat` | a zoo resident and its pen's look | [Zoos](#zoos) |

@@ -44,6 +44,15 @@ public class HotairBalloonLot extends ConstructLot {
 		// where is the surface?
 		int atY = getBottomY(generator);
 
+		// a pack's own in its place (worldgen/Airborne, 7.4): an aerostat on its tether
+		var craft = me.daddychurchill.CityWorld.worldgen.Airborne.pick(generator,
+				me.daddychurchill.CityWorld.worldgen.Airborne.BALLOON, chunk.sectionX, chunk.sectionZ);
+		if (craft != null && me.daddychurchill.CityWorld.worldgen.Airborne.place(chunk, craft, blockYs.getBlockY(8, 8),
+				chunkOdds)) {
+			generator.reportLocation("balloon", craft.title().orElse("Hot Air Balloon"), chunk);
+			return;
+		}
+
 		// hot air balloon
 		generator.reportLocation("balloon", "Hot Air Balloon", chunk);
 		int rangeY = Math.max(2, chunk.height - StructureInAirProvider.hotairBalloonHeight - atY);

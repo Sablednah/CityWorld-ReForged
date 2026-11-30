@@ -62,6 +62,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   up to four cells back from the road's chunk. The road's chunk draws the girder (`run: across`) or strings the
   wire (`run: span`), so it no longer matters that neither wall is flush with a chunk's edge. A span's bracket
   and a row's block entities may now stand just past the chunk that draws them.
+- **What flies, from a pack** (registry `cityworld:airborne`): a structure template in place of CityWorld's hot-air
+  balloon or flying saucer, with a base on the ground and a tether up to it if the file names them. An airship takes
+  a screen down each flank and lights along its belly from pools (`fittings/airship_screen`, `light/airship`). A
+  spawn file's `structure` with a `lift` hovers over its spot. CityWorld ships none of it: its own sky is as it was.
 - **A zoo's fence from a pack** (`#cityworld:fittings/zoo_fence`): the fence round every pen, with its own gate
   where the block has one by name. Empty as shipped (each habitat keeps its own fence).
 - **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden

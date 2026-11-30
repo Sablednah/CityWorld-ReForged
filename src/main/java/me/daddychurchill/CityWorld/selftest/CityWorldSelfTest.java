@@ -1304,6 +1304,8 @@ public final class CityWorldSelfTest {
     private void checkWrapsAndBoulevards() {
         if (me.daddychurchill.CityWorld.worldgen.Wraps.count() != 0)
             fail("wraps: " + me.daddychurchill.CityWorld.worldgen.Wraps.count() + " bound, but CityWorld ships none");
+        if (me.daddychurchill.CityWorld.worldgen.Airborne.count() != 0)
+            fail("airborne: " + me.daddychurchill.CityWorld.worldgen.Airborne.count() + " bound, but CityWorld ships none");
         long a = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(3, 2), b = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(6, 2),
                 c = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(8, 2), d = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 4);
         if (a != b || a == c || a == d || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 2) != Long.MIN_VALUE

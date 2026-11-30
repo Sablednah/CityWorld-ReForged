@@ -250,7 +250,9 @@ public final class ChunkProbe {
                     }
             return null;
         }
-        for (int ring = 0; ring <= 20; ring++)
+        int[] skip = { Integer.getInteger("cityworld.probe.skip", 0) };
+        // -Dcityworld.probe.rings=N: how many platmaps out to look (an airship is rare: forty or more)
+        for (int ring = 0; ring <= Integer.getInteger("cityworld.probe.rings", 20); ring++)
             for (int px = -ring; px <= ring; px++)
                 for (int pz = -ring; pz <= ring; pz++) {
                     if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
@@ -282,8 +284,23 @@ public final class ChunkProbe {
                             if (lot != null && (lot.getClass().getSimpleName().equals(lotClass)
                                     || lotClass.startsWith("schematic:") // find:schematic:winchester — a placed schematic by name
                                             && lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot clip
-                                            && clip.getClip().name.equalsIgnoreCase(lotClass.substring(10))))
+                                            && clip.getClip().name.equalsIgnoreCase(lotClass.substring(10)))) {
+                                // an airship whose other half was built over draws nothing: not one to look at
+                                if (lot instanceof me.daddychurchill.CityWorld.Plats.Nature.AirshipLot ship
+                                        && ship.partner(platmap, x, z) == null) {
+                                    int step = ship.isAnchor() ? 1 : -1;
+                                    int ox = ship.isAlongX() ? x + step : x, oz = ship.isAlongX() ? z : z + step;
+                                    CityWorldMod.LOGGER.warn("PROBE: airship half at chunk {}, {} ({}, {}) has no other half: there stands {}",
+                                            platmap.originX + x, platmap.originZ + z, ship.isAnchor() ? "anchor" : "second",
+                                            ship.isAlongX() ? "west-east" : "north-south",
+                                            platmap.inBounds(ox, oz) ? String.valueOf(platmap.getLot(ox, oz)).replaceAll("@.*", "") : "the next platmap");
+                                    continue;
+                                }
+                                // -Dcityworld.probe.skip=N: the one after the nearest N
+                                if (skip[0]-- > 0)
+                                    continue;
                                 return new int[] { platmap.originX + x, platmap.originZ + z };
+                            }
                         }
                 }
         return null;
