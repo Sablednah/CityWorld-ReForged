@@ -396,6 +396,17 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   roof), 2 to 3 spinners in 2,601 chunks, none over industry in 310 chunks (unseen). Seen in the dev client: every
   sky template, the beam by day and night, taming by wheat (log), shoulder, cage in and out, bed and tube, the
   curled and standing poses.
+- **2026-11-30 morning ("rare airships over city too please"), all local: hooks-7.4 `31c2fa11`, mod `cadaab2`, both
+  in his instance (`DEPLOYED-hooks74-31c2fa11`).** **`cities.lots.streetAirships`** (0 as shipped; the mod 0.04): a
+  share of the city's districts fly an airship over two road chunks end to end (`RoadLot.streetAirship`: from the
+  seed and the platmap's place and its lots as planned, no junction beside either chunk, both on the level;
+  `drawStreetAirship` draws each half from the FIRST chunk's dice through `generateAirship`, keel 46 to 85 over the
+  street; made_with 74, not in a ruin, follows `includeAirborneStructures`; not a nature platmap). `Lots` has
+  seven fields. Probe `survey:buildings` lists them; self-test `checkStreetAirships`. Self-test PASS (plans
+  unchanged; 133 of 256 Modern districts could fly one, none as shipped). Counted in the cyberpunk world: 42 in
+  1,521 districts. Seen in the dev client broadside (the flank screen plays), nose-on and from the street, day and
+  night. **The shot rig's player falls after a `tp` into the air: `fill` a glass pad under the spot first.**
+  Offered, not done: the same setting on for regular Modern worlds.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
