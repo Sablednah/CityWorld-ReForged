@@ -1709,6 +1709,78 @@ public class RoadLot extends ConnectedLot {
 		// there is surfaced like the road (lowered to road level for a car park, kept at its height with a slab
 		// ramp at the kerb for a build whose own ground sits at pavement height), so cars and players roll in
 		dropKerbs(generator, platmap, chunk, platX, platZ);
+
+		// an airship over this street (cities.lots.streetAirships, 7.4): this chunk's half of it
+		drawStreetAirship(generator, platmap, chunk, platX, platZ);
+	}
+
+	/**
+	 * The airship that flies along one of this district's streets, if it has one: {x, z, alongX} of its first
+	 * (west or north) chunk, in the platmap's own cells. A share of the city's districts ({@code
+	 * cities.lots.streetAirships}; owner, 2026-11-30: "rare airships over city too please"), in a standing world
+	 * made with 7.4. The wild's airship is sited over two wild chunks before a city is laid, and a road or a quay
+	 * laid later takes one half of it, so a built-up world had none whole. This one needs no ground of its own: it
+	 * flies over two road chunks in a row, which a street has plenty of, and a street is as wide as a ship with its
+	 * screens out. Worked out from the seed and the district's place alone, from the district's own lots as
+	 * planned, so both chunks under it agree.
+	 */
+	public static int[] streetAirship(CityWorldGenerator generator, PlatMap platmap, double share) {
+		// (a district of the city: the roads that cross wild land are not streets)
+		if (share <= 0.0 || platmap.context == null
+				|| platmap.context instanceof me.daddychurchill.CityWorld.Context.NatureContext)
+			return null;
+		long h = generator.getWorldSeed() ^ (platmap.originX * 0x9E3779B97F4A7C15L) ^ (platmap.originZ * 0xC2B2AE3D27D4EB4FL)
+				^ 0x53484950L;
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		if ((h >>> 11) * 0x1.0p-53 >= share)
+			return null;
+		// every pair of city road chunks end to end along a street
+		java.util.List<int[]> pairs = new java.util.ArrayList<>();
+		for (int x = 0; x < PlatMap.Width; x++)
+			for (int z = 0; z < PlatMap.Width; z++) {
+				if (!cityRoad(platmap, x, z))
+					continue;
+				if (cityRoad(platmap, x + 1, z) && !cityRoad(platmap, x, z - 1) && !cityRoad(platmap, x, z + 1)
+						&& !cityRoad(platmap, x + 1, z - 1) && !cityRoad(platmap, x + 1, z + 1))
+					pairs.add(new int[] { x, z, 1 });
+				if (cityRoad(platmap, x, z + 1) && !cityRoad(platmap, x - 1, z) && !cityRoad(platmap, x + 1, z)
+						&& !cityRoad(platmap, x - 1, z + 1) && !cityRoad(platmap, x + 1, z + 1))
+					pairs.add(new int[] { x, z, 0 });
+			}
+		if (pairs.isEmpty())
+			return null;
+		return pairs.get((int) Math.floorMod(h >>> 3, (long) pairs.size()));
+	}
+
+	/** A stretch of street on the level: not a tunnel under a hill (the ship would be in the hill), not a ramp. */
+	private static boolean cityRoad(PlatMap platmap, int x, int z) {
+		return platmap.inBounds(x, z) && platmap.getLot(x, z) instanceof RoadLot road && road.inACity
+				&& road.blockYs != null && road.blockYs.getMaxHeight() <= platmap.generator.streetLevel + 2;
+	}
+
+	private void drawStreetAirship(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int platX, int platZ) {
+		if (!generator.buildingKinds || generator.getSettings().includeDecayedBuildings
+				|| !generator.getSettings().includeAirborneStructures)
+			return;
+		int[] ship = streetAirship(generator, platmap, generator.getSettings().cities.lots().streetAirships());
+		if (ship == null)
+			return;
+		boolean alongX = ship[2] == 1;
+		boolean first = platX == ship[0] && platZ == ship[1];
+		boolean second = alongX ? platX == ship[0] + 1 && platZ == ship[1] : platX == ship[0] && platZ == ship[1] + 1;
+		if (!first && !second)
+			return;
+		// everything from the first chunk's dice, in one order, so the halves meet
+		Odds shipOdds = platmap.getChunkOddsGenerator(platmap.originX + ship[0], platmap.originZ + ship[1]);
+		int keelY = generator.streetLevel + 46 + shipOdds.getRandomInt(40);
+		keelY = Math.min(keelY, chunk.height - 40);
+		String name = me.daddychurchill.CityWorld.Plats.Nature.AirshipLot.NAMES[shipOdds
+				.getRandomInt(me.daddychurchill.CityWorld.Plats.Nature.AirshipLot.NAMES.length)];
+		if (first)
+			generator.reportLocation("airship", "Airship " + name, chunk, alongX ? 2 : 1, alongX ? 1 : 2);
+		generator.structureInAirProvider.generateAirship(generator, chunk, keelY, alongX, second, shipOdds);
 	}
 
 	// MODERN: a sparse scatter of biome-right trees across a tunnel roof (the mountain surface above the

@@ -1640,6 +1640,16 @@ public final class ChunkProbe {
                                 continue;
                             var map = ctx.getPlatMap(px * 10, pz * 10);
                             platmapsByDistrict.merge(String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map)), 1, Integer::sum);
+                            // an airship along one of its streets (cities.lots.streetAirships)
+                            int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(ctx, map,
+                                    ctx.getSettings().cities.lots().streetAirships());
+                            if (ship != null) {
+                                byKind.merge("street airship", 1, Integer::sum);
+                                var list = where.computeIfAbsent("street airship", k -> new java.util.ArrayList<>());
+                                if (list.size() < 8)
+                                    list.add((map.originX + ship[0]) + "," + (map.originZ + ship[1]) + (ship[2] == 1 ? " west-east" : " north-south")
+                                            + " in " + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                            }
                             for (int dx = 0; dx < 10; dx++)
                                 for (int dz = 0; dz < 10; dz++)
                                     if (map.getLot(dx, dz) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot d) {

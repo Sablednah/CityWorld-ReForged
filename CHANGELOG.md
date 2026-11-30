@@ -66,6 +66,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   balloon or flying saucer, with a base on the ground and a tether up to it if the file names them. An airship takes
   a screen down each flank and lights along its belly from pools (`fittings/airship_screen`, `light/airship`). A
   spawn file's `structure` with a `lift` hovers over its spot. CityWorld ships none of it: its own sky is as it was.
+- **Airships over the city** (`cities.lots.streetAirships`, off as shipped): a share of districts with an airship
+  flying along one of their streets, between the buildings. The wild's airship is sited over two wild chunks, and
+  where a city is later laid a road or a quay takes one half and neither is drawn, so a built-up world had none.
 - **A zoo's fence from a pack** (`#cityworld:fittings/zoo_fence`): the fence round every pen, with its own gate
   where the block has one by name. Empty as shipped (each habitat keeps its own fence).
 - **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden

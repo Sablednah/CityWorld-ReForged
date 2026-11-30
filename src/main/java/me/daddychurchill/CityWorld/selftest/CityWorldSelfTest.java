@@ -1301,11 +1301,41 @@ public final class CityWorldSelfTest {
      * a street's number is one for every chunk of the street and another for the next, a junction has none, and
      * about a tenth of streets are boulevards in a world made with 7.4 and none in an older one.
      */
+    /**
+     * Street airships (cities.lots.streetAirships, 7.4): none as shipped; asked for in every district, each one
+     * sited lies over two road chunks end to end inside its own district, and a district answers the same twice.
+     */
+    private void checkStreetAirships() {
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        int sited = 0, districts = 0;
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                PlatMap platmap = generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                districts++;
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap,
+                        generator.getSettings().cities.lots().streetAirships()) != null)
+                    fail("street airships: one is sited at platmap " + px + "," + pz + " in a world that asks for none");
+                int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 1.0);
+                if (ship == null)
+                    continue;
+                sited++;
+                int[] again = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 1.0);
+                int x2 = ship[0] + (ship[2] == 1 ? 1 : 0), z2 = ship[1] + (ship[2] == 1 ? 0 : 1);
+                if (!java.util.Arrays.equals(ship, again) || !platmap.inBounds(x2, z2)
+                        || !(platmap.getLot(ship[0], ship[1]) instanceof me.daddychurchill.CityWorld.Plats.RoadLot)
+                        || !(platmap.getLot(x2, z2) instanceof me.daddychurchill.CityWorld.Plats.RoadLot))
+                    fail("street airships: platmap " + px + "," + pz + " sites one at " + java.util.Arrays.toString(ship)
+                            + ", not over two road chunks in a row");
+            }
+        report.put("streetAirships", sited + " of " + districts + " districts could fly one; none as shipped");
+    }
+
     private void checkWrapsAndBoulevards() {
         if (me.daddychurchill.CityWorld.worldgen.Wraps.count() != 0)
             fail("wraps: " + me.daddychurchill.CityWorld.worldgen.Wraps.count() + " bound, but CityWorld ships none");
         if (me.daddychurchill.CityWorld.worldgen.Airborne.count() != 0)
             fail("airborne: " + me.daddychurchill.CityWorld.worldgen.Airborne.count() + " bound, but CityWorld ships none");
+        checkStreetAirships();
         long a = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(3, 2), b = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(6, 2),
                 c = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(8, 2), d = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 4);
         if (a != b || a == c || a == d || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 2) != Long.MIN_VALUE

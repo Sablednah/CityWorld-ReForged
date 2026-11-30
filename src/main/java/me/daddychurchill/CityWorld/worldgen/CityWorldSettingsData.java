@@ -477,8 +477,8 @@ public record CityWorldSettingsData(
      * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
      */
     public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
-            int verticalFarmTiers, double barns) {
-        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0);
+            int verticalFarmTiers, double barns, double streetAirships) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
@@ -491,7 +491,10 @@ public record CityWorldSettingsData(
                 Codec.intRange(3, 12).optionalFieldOf("verticalFarmTiers", 5).forGetter(Lots::verticalFarmTiers),
                 // of the fields of stacked hay: the share that are a barn, the hay stacked to its rafters among
                 // barrels of what the farms grow (Plats/Rural/FarmLot.drawBarn). Off unless a pack asks.
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("barns", 0.0).forGetter(Lots::barns))
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("barns", 0.0).forGetter(Lots::barns),
+                // of the city's districts: the share with an airship flying along one of their streets, between
+                // the buildings (Plats/RoadLot.streetAirship). Off unless a pack asks.
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("streetAirships", 0.0).forGetter(Lots::streetAirships))
                 .apply(i, Lots::new));
     }
 

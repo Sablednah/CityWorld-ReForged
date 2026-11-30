@@ -1262,7 +1262,8 @@ flies. CityWorld ships none, and with none an untouched world flies exactly what
 An **airship** takes a pack's dress through three pools instead: `#cityworld:fittings/airship_screen` (a block with
 a `facing`: a rectangle fourteen long and four high down each flank, on a flat mount of the ship's trim),
 `#cityworld:light/airship` (a strip of light along each side of its belly) and, where either is filled,
-`#cityworld:light/warning` on its nose and tail fin. One pick of each for a ship.
+`#cityworld:light/warning` on its nose and tail fin. One pick of each for a ship. `cities.lots.streetAirships`
+flies airships along city streets as well as over wild land.
 
 ## Everything a datapack can touch — the reference
 
