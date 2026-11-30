@@ -371,6 +371,31 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   wild plus a hologram in town, through one hook that lets a look name a template for the balloon) **and big
   screens down the airship's flanks.** His oval lake with a sand crescent in the city is one of 7.0's deep
   oceans (a two-octave mask over a threshold makes a smooth blob; the shelf is the beach).
+- **Night of 2026-11-29/30 (he picked the balloon replacements: "i like 1, 3 and 4. the odd 3 over industry", "yes all
+  your suggestions for blimps", then "can we mockup some of the rat stuff"), all local: hooks-7.4 `2a589853`, mod
+  `fd6b191`, both in his instance (`DEPLOYED-hooks74-2a589853`); task rows under section `sky-rats-nov29`.**
+  Self-test PASS on the hooks head (plans unchanged). CityWorld (PALETTES "What flies" + CHANGELOG 7.4.0):
+  registry **`cityworld:airborne`** (`worldgen/Airborne`: a structure template for `balloon` or `saucer`, with
+  `base`, `tether`, `height`, `title`, `weight`, `looks`, `styles`; `HotairBalloonLot`/`FlyingSaucerLot` ask it
+  first); a spawn `structure` at a non-wall spot with a `lift` **hovers** (no floor asked:
+  `SpawnStructures.fits(.., hover)`); an airship's dress from pools `fittings/airship_screen` (14 by 4 a flank),
+  `light/airship`, `light/warning` (`StructureInAirProvider.Airship.drawDress`, no roll while a pool is empty);
+  probe `find:` skips an orphan airship half and says what took the other, `-Dcityworld.probe.skip`,
+  `-Dcityworld.probe.rings`. Mod (PLAN.md 6i): `scripts/sky.py` (aerostat + station, holograms koi/cat/planet,
+  spinner), `SkyBlocks` searchlight + `client/SearchlightRenderer`; rats are `TamableAnimal`s (food tag
+  `rat_food`, follow, sit curled, stand up), perch on a shoulder, `RatCageBlock` (six joined-side properties +
+  `bed`/`tube`), `RatThings` (sneak-punch through `PlayerInteractEvent.LeftClickBlock`). shotmod gained `attack`.
+  **⚠ A complete airship is all but absent from the cyberpunk world:** `AirshipLot` halves are sited in the nature
+  pass and a road or a quay laid later takes one (none whole within 50 platmaps of spawn on seed 8675309), so the
+  dress was read on a MODERN world with the pools filled for the test (112 panels, 44 strips, 2 warning lights).
+  Told him; airships over the city itself is not built. **Traps:** nothing can ride a player (`startRiding`
+  refuses a vehicle whose type does not save: PLAYER), so the shoulder rat holds itself there each tick on both
+  sides; a `TemptGoal` on a mob without `Animal.createAnimalAttributes()` stops the game on its first tick
+  (`minecraft:tempt_range`), caught in the dev client before shipping; shotmod `cmd` lines are the server's
+  (`@p`). Measured: 6 holograms in 720 shop and tower chunks at odds 0.012 (before the planet was shrunk to fit a
+  roof), 2 to 3 spinners in 2,601 chunks, none over industry in 310 chunks (unseen). Seen in the dev client: every
+  sky template, the beam by day and night, taming by wheat (log), shoulder, cage in and out, bed and tube, the
+  curled and standing poses.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
