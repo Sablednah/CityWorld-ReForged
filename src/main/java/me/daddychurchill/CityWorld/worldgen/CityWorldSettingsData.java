@@ -477,8 +477,8 @@ public record CityWorldSettingsData(
      * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
      */
     public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
-            int verticalFarmTiers, double barns, double streetAirships) {
-        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0);
+            int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
@@ -494,7 +494,10 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("barns", 0.0).forGetter(Lots::barns),
                 // of the city's districts: the share with an airship flying along one of their streets, between
                 // the buildings (Plats/RoadLot.streetAirship). Off unless a pack asks.
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("streetAirships", 0.0).forGetter(Lots::streetAirships))
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("streetAirships", 0.0).forGetter(Lots::streetAirships),
+                // whether a farm leaves some fields fallow: off, such a field grows a plain crop instead (a
+                // district where every field is under glass has no use for an empty glasshouse)
+                Codec.BOOL.optionalFieldOf("fallowFields", true).forGetter(Lots::fallowFields))
                 .apply(i, Lots::new));
     }
 

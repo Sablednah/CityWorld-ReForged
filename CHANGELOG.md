@@ -66,9 +66,22 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   balloon or flying saucer, with a base on the ground and a tether up to it if the file names them. An airship takes
   a screen down each flank and lights along its belly from pools (`fittings/airship_screen`, `light/airship`). A
   spawn file's `structure` with a `lift` hovers over its spot. CityWorld ships none of it: its own sky is as it was.
-- **Airships over the city** (`cities.lots.streetAirships`, off as shipped): a share of districts with an airship
-  flying along one of their streets, between the buildings. The wild's airship is sited over two wild chunks, and
+- **Airships over the city.** In a Modern world made with 7.4 about one district in twenty-five has an airship
+  flying along one of its streets, between the buildings (`cities.lots.streetAirships`, `0` for none; other
+  styles ship without). The wild's airship is sited over two wild chunks, and
   where a city is later laid a road or a quay takes one half and neither is drawn, so a built-up world had none.
+- **A spawn file may keep to what stands on the ground** (`grounded`): its signs are not hung on an airship, a
+  balloon or anything else a pack flies. Files without it are placed as before.
+- **Farms, for a pack that builds them its own way.** `cities.lots.fallowFields` (off: no field is left
+  fallow); a `farm/soil` palette is laid under crops only (a paddock keeps its grass, an orchard its earth); a
+  glasshouse has a doorway in every wall where the strip outside is paved, raised on a sill on a pavement of
+  slabs; a vertical farm has a ladder up through its racks; a barn has a doorway in every wall; and the small
+  barn every farm district has is built of `farm/barn_wall` and `farm/barn_roof` where a pack names them.
+- **A fit-out file can leave a schematic out of a world** (`leave_out`): a pack keeps a bundled schematic, or
+  every schematic of a name, out of its own style or look.
+- **A look's swaps tell a railing from a post.** A `look_swap` file's new `joined` map is used for a block that
+  stands in a run (placed joined to a neighbour, or a schematic's fence with another beside it); `swaps` is then
+  for the ones that stand alone.
 - **A zoo's fence from a pack** (`#cityworld:fittings/zoo_fence`): the fence round every pen, with its own gate
   where the block has one by name. Empty as shipped (each habitat keeps its own fence).
 - **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden
@@ -210,7 +223,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   now Off / All / Mine only / Mine, nothing else): `own` leaves CityWorld's bundled schematics out; `only` builds
   none of CityWorld's own buildings either, and fills every district from your schematics.
 
+### Fixed
+
+- **A bare stretch of road each side of some crossroads in a farm district.** A farm district turns a planned
+  roundabout back into a crossroads, and left its four arms marked as part of a ring, which has no centre line
+  (since 5.16) and no kerb (a road mod's, since 6.13). In worlds made with 7.4 they are plain streets again.
+
 ### Fixed (in 7.4's own additions, before release)
+
+- A pyramid's stairs: the floor above is open over four steps, not three (the fourth was at head height).
 
 - A boulevard's trees: persistent leaves (a tree of five leaves lost them), a trunk of three to five under a
   crown that grows with it, a species by the street, a block nearer the kerb and a block either way along.

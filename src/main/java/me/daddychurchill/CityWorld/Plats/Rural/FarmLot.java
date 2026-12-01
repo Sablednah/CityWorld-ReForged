@@ -122,6 +122,15 @@ public class FarmLot extends ConnectedLot {
 		else
 			cropType = setNormalCrop();
 
+		// no field left fallow (cities.lots.fallowFields, 7.4; owner, 2026-11-30, of a field of bare hydroponic
+		// mat: "should probably skip fallow for cyberpunk"): a plain crop instead, by the chunk's place (no dice)
+		if (cropType == CropType.FALLOW && !platmap.generator.getSettings().includeDecayedNature
+				&& platmap.generator.worldEnvironment != Environment.NETHER
+				&& !platmap.generator.getSettings().cities.lots().fallowFields()) {
+			CropType[] plain = { CropType.WHEAT, CropType.CARROT, CropType.POTATO, CropType.BEETROOT };
+			cropType = plain[Math.floorMod(chunkX * 31 + chunkZ * 17, plain.length)];
+		}
+
 		if (!platmap.generator.getSettings().includeAirborneStructures && cropType == CropType.HOTAIR_BALLOON)
 			cropType = CropType.PADDOCK;
 		if (cropType == CropType.HOTAIR_BALLOON && chunkOdds.playOdds(Odds.oddsPrettyLikely))
@@ -642,6 +651,11 @@ public class FarmLot extends ConnectedLot {
 		if (share <= 0.0 || !generator.buildingKinds
 				|| generator.shapeProvider.findAtmosphereMaterialAt(generator, cropY - 1) != Material.AIR)
 			return false;
+		return lowCrop() && fieldRoll(7, 10000) < share * 10000;
+	}
+
+	/** Whether this field grows a crop in a bed: not a paddock, a haystack, an orchard or a field left fallow. */
+	private boolean lowCrop() {
 		switch (cropType) {
 		case FALLOW:
 		case PADDOCK:
@@ -656,7 +670,7 @@ public class FarmLot extends ConnectedLot {
 		case ACACIA_TREE:
 			return false;
 		default:
-			return fieldRoll(7, 10000) < share * 10000;
+			return true;
 		}
 	}
 
@@ -732,7 +746,16 @@ public class FarmLot extends ConnectedLot {
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_GREENHOUSE_DOOR, district, key, 0, null);
 		// a vertical farm's house stands over all its racks
 		drawShell(generator, platmap, chunk, cropY, platX, platZ, cropY + 5 + (tiers - 1) * TIER, frame, glass, glass,
-				light, door);
+				light, door, false);
+		// ...and has a way up them (owner, 2026-11-30: "need ladders or some method to get to higher floors"): a
+		// ladder on the post in the middle of the chunk, through a hatch in each deck and its bed
+		if (tiers > 1) {
+			int top = cropY + (tiers - 1) * TIER;
+			for (int y = cropY; y <= top; y++)
+				if (!chunk.isEmpty(8, y, 9))
+					chunk.setBlock(8, y, 9, Material.AIR);
+			chunk.setLadder(8, cropY, top + 2, 9, BlockFace.SOUTH);
+		}
 	}
 
 	/**
@@ -742,10 +765,15 @@ public class FarmLot extends ConnectedLot {
 	 * instead of stopping at the lot (owner, 2026-11-28: "the building goes to edge of the lot so the slab stops.
 	 * so move walls in one"). A doorway two wide stands in the middle of a wall only where a road is on the other
 	 * side of it (a door in every wall opened on to the next building's: "doors can't be walked through"), hung
-	 * with {@code door} as a pair where a pack names one.
+	 * with {@code door} as a pair where a pack names one. Where the strip outside is paved, or {@code everySide}
+	 * says so (a barn), every wall has one: the strip is a way round (owner, 2026-11-30: "only doors on one side";
+	 * of a barn: "no doorway to enter"). On a pavement of slabs the doorway stands a block up, on a sill: at the
+	 * bed's level its lintel was half a block too low for anyone standing on the slab ("still unwalkable, they
+	 * need to raise by one block").
 	 */
 	private void drawShell(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int cropY, int platX,
-			int platZ, int eaves, Material frame, Material wall, Material roof, Material light, Material door) {
+			int platZ, int eaves, Material frame, Material wall, Material roof, Material light, Material door,
+			boolean everySide) {
 		me.daddychurchill.CityWorld.Support.SurroundingLots near = new me.daddychurchill.CityWorld.Support.SurroundingLots(
 				platmap, platX, platZ);
 		// north, south, west, east: where the field ends, and where a road runs past that end
@@ -772,9 +800,10 @@ public class FarmLot extends ConnectedLot {
 		// the strip outside a wall, paved as the street's pavement is
 		Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SIDEWALK, null);
+		boolean slab = paving != null && paving.getBlockState()
+				.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE);
+		int sill = slab ? cropY + 1 : cropY; // where a doorway's floor is
 		if (paving != null) {
-			boolean slab = paving.getBlockState()
-					.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE);
 			for (int x = 0; x < 16; x++)
 				for (int z = 0; z < 16; z++)
 					if (x < x1 || x > x2 || z < z1 || z > z2) {
@@ -792,17 +821,23 @@ public class FarmLot extends ConnectedLot {
 			int from = alongX ? x1 : z1, to = alongX ? x2 : z2;
 			for (int i = from; i <= to; i++) {
 				int x = alongX ? i : (side == 2 ? x1 : x2), z = alongX ? (side == 0 ? z1 : z2) : i;
-				boolean post = i % 4 == 0 || i == from || i == to, doorway = roads[side] && (i == 7 || i == 8);
+				boolean post = i % 4 == 0 || i == from || i == to;
+				boolean doorway = (roads[side] || paving != null || everySide) && (i == 7 || i == 8);
 				chunk.setBlocks(x, cropY, eaves + 1, z, post ? frame : wall);
 				if (!post) {
 					chunk.setBlock(x, cropY, z, frame);
 					chunk.setBlock(x, eaves, z, frame);
 				}
 				if (doorway) {
-					chunk.setBlocks(x, cropY, cropY + 2, z, Material.AIR);
-					chunk.setBlock(x, cropY + 2, z, frame);
+					if (sill > cropY)
+						chunk.setBlock(x, cropY, z, frame);
+					chunk.setBlocks(x, sill, sill + 2, z, Material.AIR);
+					chunk.setBlock(x, sill + 2, z, frame);
 					if (door != null && i == 7)
-						chunk.setDoubleDoor(x, cropY, z, door, out);
+						chunk.setDoubleDoor(x, sill, z, door, out);
+					// a step down inside, of the pavement's own slab
+					if (sill > cropY)
+						chunk.setBlock(x - out.getModX(), cropY, z - out.getModZ(), paving);
 				}
 				if (gable) {
 					int t = i % 8, rise = Math.min(t, 7 - t);
@@ -860,7 +895,7 @@ public class FarmLot extends ConnectedLot {
 		for (int x = 0; x < 16; x++)
 			for (int z = 0; z < 16; z++)
 				chunk.setBlock(x, cropY - 1, z, Material.of("minecraft:packed_mud"));
-		drawShell(generator, platmap, chunk, cropY, platX, platZ, eaves, frame, wall, roof, light, door);
+		drawShell(generator, platmap, chunk, cropY, platX, platZ, eaves, frame, wall, roof, light, door, true);
 		// a lamp let into the floor where the aisles cross: the lamps under the ridge do not reach down between stacks
 		for (int x = 1; x < 15; x += 4)
 			for (int z = 1; z < 15; z += 4)
@@ -919,8 +954,11 @@ public class FarmLot extends ConnectedLot {
 		Material bed = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_SOIL,
 				me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap), (int) getConnectedKey(), 0, null);
-		packBed = bed != null;
-		if (bed != null)
+		// ...of crops: a paddock keeps its grass, an orchard its earth and a fallow field its bare ground (owner,
+		// 2026-11-30: "fallow ground is just a field of roots ... the paddocks and orchards are using it as soil
+		// too now - they can stay on grass")
+		packBed = bed != null && lowCrop();
+		if (packBed)
 			return bed;
 		java.util.List<Material> pool = MaterialTags.resolve(MaterialTags.FARM_SOIL);
 		if (pool.isEmpty() || fieldRoll(1, 3) != 0)

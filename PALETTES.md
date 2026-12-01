@@ -81,10 +81,10 @@ stays exactly as the seed would have made it.
 | `cityworld:palette/farm/greenhouse_frame` | from 7.4: the posts, sills, eaves and gutters of a greenhouse over a crop field (`cities.lots.greenhouses`; white concrete when empty), one pick a field |
 | `cityworld:palette/farm/greenhouse_glass` | its walls and roof (glass when empty) |
 | `cityworld:palette/farm/greenhouse_light` | the lamp under each ridge (sea lantern when empty) |
-| `cityworld:palette/farm/greenhouse_door` | from 7.4: a **door** block, hung as a pair in the doorway toward each road (an open doorway when empty). A greenhouse's walls stand one cell in from the lot's edge, and it has a doorway only where a road runs past |
-| `cityworld:palette/farm/barn_frame`, `farm/barn_wall`, `farm/barn_roof` | from 7.4: a hay barn's posts, walls and roof (`cities.lots.barns`; stripped spruce logs, spruce planks, dark oak planks when empty), one pick a barn. Its lamps are `farm/greenhouse_light` (shroomlight when empty) and its doors `farm/greenhouse_door` |
+| `cityworld:palette/farm/greenhouse_door` | from 7.4: a **door** block, hung as a pair in each doorway (an open doorway when empty). A greenhouse's walls stand one cell in from the lot's edge. It has a doorway toward each road, and in every wall where a `street/sidewalk` palette paves the strip outside; on a pavement of slabs the doorway stands a block up on a sill, with a slab step inside |
+| `cityworld:palette/farm/barn_frame`, `farm/barn_wall`, `farm/barn_roof` | from 7.4: a hay barn's posts, walls and roof (`cities.lots.barns`; stripped spruce logs, spruce planks, dark oak planks when empty), one pick a barn. Its lamps are `farm/greenhouse_light` (shroomlight when empty) and its doors `farm/greenhouse_door`; it has a doorway in every wall. `farm/barn_wall` and `farm/barn_roof` are also the walls and roof of the small barn every farm district has (acacia and birch planks when empty) |
 | `cityworld:palette/farm/barn_crate` | what a barn's stores are kept in, one bay in six (barrels when empty). A container is filled from `cityworld:chests/farmworks_output` |
-| `cityworld:palette/farm/soil` | from 7.4: the bed every tilled field is laid in, in place of farmland, one pick a field: a mod's own soil or a hydroponic tray. The block must let crops stand on it (NeoForge's `canSustainPlant`), or the first block update uproots them |
+| `cityworld:palette/farm/soil` | from 7.4: the bed every field of crops is laid in, in place of farmland, one pick a field: a mod's own soil or a hydroponic tray. A paddock, an orchard, a haystack and a fallow field keep their own ground. The block must let crops stand on it (NeoForge's `canSustainPlant`), or the first block update uproots them |
 | `cityworld:palette/park/zen_ground` | from 7.4: a zen garden's raked ground (`cities.lots.zenGardens`; sand when empty). A block with an `axis` (here or in `zen_rake`) is turned the way the rake ran: along the garden, and round each rock |
 | `cityworld:palette/park/zen_rake` | the rake's lines in it, flush with the ground (smooth sandstone when empty) |
 | `cityworld:palette/park/zen_rock` | its rocks and its pond's rim (mossy cobblestone when empty) |
@@ -251,6 +251,20 @@ says so once. `data/<namespace>/cityworld/look_swap/<any name>.json`:
 A value is a block id or a weighted list, as a substitute's `with`; properties both blocks share carry over, so a
 fence swapped for another fence stays joined up. Several files may name one look. A look's swap wins over the
 shared substitute for the same block.
+
+A second map, **`joined`**, of the same form, is for a block that stands in a run: one CityWorld places joined to
+a neighbour (a fence, bars or a pane with a side set), and a fence, gate, wall or pane of a schematic with another
+beside it. A block with an entry there takes it when it is part of a run and its `swaps` entry only when it
+stands alone:
+
+```json
+{ "look": "cyberpunk",
+  "swaps":  { "minecraft:oak_fence": "mymod:steel_post" },
+  "joined": { "minecraft:oak_fence": "mymod:chain_link_fence" } }
+```
+
+A lone fence post becomes a steel post and a railing a chain link fence. Without it, a swap to a block that joins
+nothing breaks every railing and pen a schematic was built with.
 
 **A district.** Any palette can also be given for one district, so the towers downtown and the houses at the edge
 are built differently: `palette/district/<district>/<part>` for every world, or
@@ -682,6 +696,10 @@ are facings: CityWorld turns the building to fit its lot and turns the fit-out w
 - **`requires_mod`** on the file or on any line skips it when that mod is not installed. A block or item that
   does not parse is skipped and named once in the log. Files apply in id order; for a cell two files both swap, the
   later file wins.
+- **`leave_out`** (from 7.4) — the worlds this schematic is not built in: `"leave_out": ["cyberpunk"]`, style
+  names and looks as a sidecar's `Look:` line takes them. With `"schematic": "crops_*"` it keeps every schematic
+  whose name starts so out of that world. For a pack that wants one of CityWorld's bundled schematics, or
+  another pack's, out of its own world; the file needs nothing else in it.
 - **`wrap`** (from 7.4) — the whole building stood as a block of yours: `"wrap": { "block": "yourmod:hologram",
   "odds": 0.5, "looks": ["cyberpunk"], "from_layer": 1 }`. Every block of the schematic from `from_layer` up
   (counted from its ground layer; 1 leaves the plinth's foot and the paving real) is placed as `block`, which must
@@ -933,6 +951,7 @@ places and styles you choose. CityWorld ships none, so a world without your pack
 | `whole` | `false` | From 7.4: all of the `row` and every row of the `stack`, or nothing. Without it a row or a stack is laid as far as it fits (three pipes where six were asked for); with it a screen of panels four by two is never a strip of three. |
 | `windows` | `false` | From 7.4, for a `facade` file: a window counts as wall behind it. Without it a row or a stack stops at glass (a sign is not hung across a window); with it a screen covers a glass tower's windows. |
 | `view` | `0` | From 7.4: that many cells of open air (up to 16) straight out in front of what is placed, or it is not placed. On a wall the front is away from the wall, read at the corners of a `row` and `stack`: a screen is not hung in a gap to face the next building. A `structure` stood at a spot with no heading of its own (a `roof`) is turned to the first side that has the view, from a random one, and left out if none has: a billboard does not face the roof's own stair box. Read from every cell of the template's front row. |
+| `grounded` | `false` | From 7.4: only where the thing it is put on stands on the ground. A spot against a wall (`facade`, `alley`, `gap`) is left out when its wall hangs in the air, any other spot when what it stands on does: more than twelve cells of empty air under it, and under the four cells behind it. What flies is made of blocks too, and without this a sign is hung on an airship's flank or a billboard stood on a hovering craft's roof. |
 | `structure` | — | From 7.4, in place of `block`/`entity`/`vehicle`: a structure template (`data/<ns>/structure/<path>.nbt`, as a jigsaw piece's) stacked up the spot's wall, a piece every `every` blocks for as long as it fits, up to `stack` pieces (so a fire escape climbs a building and stops at its roof). The template is drawn as if against a wall on its south side, its anchor the cell (0, 0, depth−1) — the bottom west corner of the back row — and it turns with the wall. The piece slides along the wall to where most of it stands. A piece fits where every cell it fills is open air (in this chunk, or up to four cells past its edge: most buildings stand a block in from their chunk's edge, so a piece two deep hangs over the pavement next door), two thirds of the filled cells of its back row have a block behind them (a window counts), and every block in the back row with a `facing` other than stairs (a ladder) has one. A piece with nothing in its back row hangs from the pieces above it. Its air and structure voids are not placed, so a piece taller than `every` runs up into the open cells of the next. **At a spot that is not a wall's** (`market`, `sidewalk`, `roof`, `outdoors`…) the template **stands on the ground** instead: one piece, its front (north) turned to the spot's heading (the street's middle in a market, the road from a pavement), every filled cell open air and every cell of its bottom layer on a floor; a slab under it is made whole. A kiosk, a parked truck, a stall with a corner in it. Blocks that join their neighbours join as the piece lands. |
 | `structure_bottom`, `structure_top` | — | From 7.4: the first and last pieces of a `structure` stack (a ladder down to the ground, a last landing). Name both and the stack needs at least two pieces; the top one stands where the last middle piece would, or one level lower. |
 | `every` | the template's height | From 7.4: how far apart the pieces of a `structure` stack are. |

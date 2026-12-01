@@ -236,7 +236,10 @@ public class PyramidLot extends ConcreteLot {
     private boolean stairHole(int tier, int gx, int gz) {
         if (tier < 1 || gz != lane(tier - 1))
             return false;
-        for (int k = tierHeight - 3; k < tierHeight; k++)
+        // four steps' worth: whoever climbs is three cells tall as they go (a step up, and their own two), and is
+        // still half over the step behind. With three the floor's edge was at head height ("bumping head on the
+        // stairs", owner 2026-11-30).
+        for (int k = Math.max(0, tierHeight - 4); k < tierHeight; k++)
             if (gx == stepX(tier - 1, k))
                 return true;
         return false;

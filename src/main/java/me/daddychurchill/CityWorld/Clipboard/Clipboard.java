@@ -81,9 +81,12 @@ public final class Clipboard {
 
     /** Whether this build may appear in this world, by its {@code Look:} line. */
     public boolean fitsWorld(me.daddychurchill.CityWorld.CityWorldGenerator generator) {
+        String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
+        // a pack's fit-out may leave this build out of its world (leave_out, 7.4)
+        if (me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.leftOut(name, generator.worldStyle.name(), look))
+            return false;
         if (looks.isEmpty())
             return true;
-        String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
         for (String name : looks)
             if (name.equalsIgnoreCase(generator.worldStyle.name()) || name.equalsIgnoreCase(look))
                 return true;
@@ -384,18 +387,60 @@ public final class Clipboard {
                 : dimension == net.minecraft.world.level.Level.END ? me.daddychurchill.CityWorld.compat.Environment.THE_END
                         : me.daddychurchill.CityWorld.compat.Environment.NORMAL;
         boolean lightsOn = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.lightsOn(level);
+        String look = me.daddychurchill.CityWorld.Support.MaterialTags.currentLook();
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
+            // A look's "joined" swaps (worldgen/LookSwaps): a schematic's fences come unjoined (the game joins them
+            // after they are placed), so whether one stands in a run is read from the schematic: a fence, gate,
+            // wall or pane with another beside it. Such blocks wait for the whole paste to be known.
+            private final java.util.Set<BlockPos> family = new java.util.HashSet<>(), waiting = new java.util.HashSet<>();
+
             @Override
             public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
                     net.minecraft.world.level.LevelReader reader, BlockPos offset, BlockPos pos,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo raw,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
                     StructurePlaceSettings settings) {
+                var block = info.state().getBlock();
+                if (block instanceof net.minecraft.world.level.block.FenceBlock
+                        || block instanceof net.minecraft.world.level.block.FenceGateBlock
+                        || block instanceof net.minecraft.world.level.block.WallBlock
+                        || block instanceof net.minecraft.world.level.block.IronBarsBlock)
+                    family.add(info.pos().immutable());
+                if (me.daddychurchill.CityWorld.worldgen.LookSwaps.joinedFor(look, block) != null) {
+                    waiting.add(info.pos().immutable());
+                    return info;
+                }
                 var swapped = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(info.state(), info.pos(), realm, lightsOn);
                 if (swapped == info.state())
                     return info;
                 return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
                         info.pos(), swapped, swapped.getBlock() == info.state().getBlock() ? info.nbt() : null);
+            }
+
+            @Override
+            public java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> finalizeProcessing(
+                    ServerLevelAccessor world, BlockPos offset, BlockPos pos,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> originals,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> processed,
+                    StructurePlaceSettings settings) {
+                if (waiting.isEmpty())
+                    return processed;
+                var out = new java.util.ArrayList<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo>(
+                        processed.size());
+                for (var info : processed) {
+                    if (!waiting.contains(info.pos())) {
+                        out.add(info);
+                        continue;
+                    }
+                    boolean inRun = family.contains(info.pos().north()) || family.contains(info.pos().south())
+                            || family.contains(info.pos().east()) || family.contains(info.pos().west());
+                    var swapped = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(info.state(), info.pos(),
+                            realm, lightsOn, inRun);
+                    out.add(swapped == info.state() ? info
+                            : new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                                    info.pos(), swapped, swapped.getBlock() == info.state().getBlock() ? info.nbt() : null));
+                }
+                return out;
             }
 
             @Override

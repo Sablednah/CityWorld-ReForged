@@ -109,14 +109,21 @@ public final class SchematicFitOuts {
         }
     }
 
+    /**
+     * {@code leave_out} (7.4): the worlds this schematic is not built in, as style names and looks (what a
+     * sidecar's {@code Look:} line takes). A pack's way of keeping one of CityWorld's own schematics, or another
+     * pack's, out of its world: a look with every field under glass has no use for the bundled fields of crops
+     * (owner, 2026-11-30: "there's some crop schematics as well, those can be switched off for cyberpunk").
+     */
     public record FitOut(String schematic, Optional<String> requiresMod, List<BlockLine> blocks, List<FrameLine> frames,
-            Optional<Wrap> wrap) {
+            Optional<Wrap> wrap, List<String> leaveOut) {
         public static final Codec<FitOut> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("schematic").forGetter(FitOut::schematic),
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(FitOut::requiresMod),
                 BlockLine.CODEC.listOf().optionalFieldOf("blocks", List.of()).forGetter(FitOut::blocks),
                 FrameLine.CODEC.listOf().optionalFieldOf("frames", List.of()).forGetter(FitOut::frames),
-                Wrap.CODEC.optionalFieldOf("wrap").forGetter(FitOut::wrap))
+                Wrap.CODEC.optionalFieldOf("wrap").forGetter(FitOut::wrap),
+                Codec.STRING.listOf().optionalFieldOf("leave_out", List.of()).forGetter(FitOut::leaveOut))
                 .apply(i, FitOut::new));
     }
 
@@ -138,6 +145,27 @@ public final class SchematicFitOuts {
     }
 
     private static volatile Map<String, Resolved> bySchematic = Map.of();
+    private static volatile Map<String, java.util.Set<String>> leftOut = Map.of();
+
+    /**
+     * Whether a pack leaves this schematic out of a world of this style or look ({@code leave_out}). The file's
+     * {@code schematic} may end in {@code *}, for every schematic whose name starts so.
+     */
+    public static boolean leftOut(String schematic, String style, String look) {
+        Map<String, java.util.Set<String>> all = leftOut;
+        if (all.isEmpty() || schematic == null)
+            return false;
+        String key = schematic.toLowerCase(java.util.Locale.ROOT);
+        for (Map.Entry<String, java.util.Set<String>> e : all.entrySet()) {
+            String pattern = e.getKey();
+            boolean named = pattern.endsWith("*") ? key.startsWith(pattern.substring(0, pattern.length() - 1))
+                    : key.equals(pattern);
+            if (named && ((style != null && e.getValue().contains(style.toLowerCase(java.util.Locale.ROOT)))
+                    || (look != null && e.getValue().contains(look.toLowerCase(java.util.Locale.ROOT)))))
+                return true;
+        }
+        return false;
+    }
 
     /** Reads the registry off a loaded level. Files apply in id order, so a later file's block wins a shared cell. */
     public static void bind(RegistryAccess access) {
@@ -149,8 +177,13 @@ public final class SchematicFitOuts {
             Map<String, List<Frame>> frames = new HashMap<>();
             Map<String, Map<BlockPos, Data>> data = new HashMap<>();
             Map<String, Wrapper> wraps = new HashMap<>();
+            Map<String, java.util.Set<String>> outs = new HashMap<>();
             int skipped = 0;
             for (Map.Entry<ResourceKey<FitOut>, FitOut> e : files) {
+                if (loaded(e.getValue().requiresMod()))
+                    for (String world : e.getValue().leaveOut())
+                        outs.computeIfAbsent(e.getValue().schematic().toLowerCase(java.util.Locale.ROOT),
+                                k -> new java.util.HashSet<>()).add(world.trim().toLowerCase(java.util.Locale.ROOT));
                 List<String> problems = new ArrayList<>();
                 Resolved r = resolve(access, e.getValue(), problems);
                 String name = e.getValue().schematic().toLowerCase(java.util.Locale.ROOT);
@@ -173,6 +206,7 @@ public final class SchematicFitOuts {
                     resolved.put(name, new Resolved(Map.copyOf(blocks.get(name)), List.copyOf(frames.get(name)),
                             Map.copyOf(data.get(name)), wraps.get(name)));
             bySchematic = Map.copyOf(resolved);
+            leftOut = Map.copyOf(outs);
             if (!files.isEmpty() && WARNED.add("summary " + files.size() + " " + resolved.size() + " " + skipped))
                 CityWorldMod.LOGGER.info("CityWorld fit-outs: {} file(s) for {} schematic(s), {} line(s) skipped",
                         files.size(), resolved.size(), skipped);

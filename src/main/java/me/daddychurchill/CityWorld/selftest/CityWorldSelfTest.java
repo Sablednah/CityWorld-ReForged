@@ -1302,7 +1302,8 @@ public final class CityWorldSelfTest {
      * about a tenth of streets are boulevards in a world made with 7.4 and none in an older one.
      */
     /**
-     * Street airships (cities.lots.streetAirships, 7.4): none as shipped; asked for in every district, each one
+     * Street airships (cities.lots.streetAirships, 7.4): none where the settings ask for none (the group's own
+     * default; the Modern entry asks for one district in twenty-five); asked for in every district, each one
      * sited lies over two road chunks end to end inside its own district, and a district answers the same twice.
      */
     private void checkStreetAirships() {
@@ -1312,9 +1313,8 @@ public final class CityWorldSelfTest {
             for (int pz = -8; pz < 8; pz++) {
                 PlatMap platmap = generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
                 districts++;
-                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap,
-                        generator.getSettings().cities.lots().streetAirships()) != null)
-                    fail("street airships: one is sited at platmap " + px + "," + pz + " in a world that asks for none");
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 0.0) != null)
+                    fail("street airships: one is sited at platmap " + px + "," + pz + " at a share of none");
                 int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 1.0);
                 if (ship == null)
                     continue;
@@ -1327,7 +1327,13 @@ public final class CityWorldSelfTest {
                     fail("street airships: platmap " + px + "," + pz + " sites one at " + java.util.Arrays.toString(ship)
                             + ", not over two road chunks in a row");
             }
-        report.put("streetAirships", sited + " of " + districts + " districts could fly one; none as shipped");
+        int asked = 0;
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++)
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator,
+                        generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width), 0.04) != null)
+                    asked++;
+        report.put("streetAirships", sited + " of " + districts + " districts could fly one; " + asked + " do at Modern's 0.04");
     }
 
     private void checkWrapsAndBoulevards() {

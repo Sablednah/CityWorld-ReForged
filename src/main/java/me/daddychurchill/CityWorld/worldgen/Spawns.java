@@ -67,7 +67,7 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread, int per, boolean whole, boolean windows, int view) {
+            int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,12 +91,12 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
                 Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread,
-                int per, boolean whole, boolean windows, int view) {
+                int per, boolean whole, boolean windows, int view, boolean grounded) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 24).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
@@ -111,7 +111,8 @@ public final class Spawns {
                     Codec.intRange(0, 256).optionalFieldOf("per", 0).forGetter(Layout::per),
                     Codec.BOOL.optionalFieldOf("whole", false).forGetter(Layout::whole),
                     Codec.BOOL.optionalFieldOf("windows", false).forGetter(Layout::windows),
-                    Codec.intRange(0, 16).optionalFieldOf("view", 0).forGetter(Layout::view))
+                    Codec.intRange(0, 16).optionalFieldOf("view", 0).forGetter(Layout::view),
+                    Codec.BOOL.optionalFieldOf("grounded", false).forGetter(Layout::grounded))
                     .apply(i, Layout::new));
         }
 
@@ -119,14 +120,14 @@ public final class Spawns {
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view())))
+                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
                     l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
-                    l.whole(), l.windows(), l.view());
+                    l.whole(), l.windows(), l.view(), l.grounded());
         }
     }
 
@@ -260,7 +261,8 @@ public final class Spawns {
                 java.util.Map<Integer, List<int[]>> slices = new java.util.TreeMap<>();
                 for (int[] p : found.computeIfAbsent(s.at().toLowerCase(Locale.ROOT) + (s.windows() ? "+windows" : ""),
                         at -> placedSpots(generator, lot, chunk, s.at(), scan, s.windows())))
-                    slices.computeIfAbsent((p[1] - from) / s.per(), k -> new ArrayList<>()).add(p);
+                    if (!s.grounded() || !hangs(generator, chunk, scan, s.at(), p))
+                        slices.computeIfAbsent((p[1] - from) / s.per(), k -> new ArrayList<>()).add(p);
                 for (List<int[]> slice : slices.values()) {
                     if (!odds.playOdds(s.odds()))
                         continue;
@@ -281,6 +283,8 @@ public final class Spawns {
                     s.at().toLowerCase(Locale.ROOT) + (s.windows() ? "+windows" : ""),
                     at -> s.at().equalsIgnoreCase("driveway") ? drivewaySpots(generator, lot, chunk)
                             : placedSpots(generator, lot, chunk, s.at(), scan, s.windows())));
+            if (s.grounded())
+                spots.removeIf(p -> hangs(generator, chunk, scan, s.at(), p));
             for (int k = 0; k < n && !spots.isEmpty(); k++) {
                 int[] p = spots.remove(odds.getRandomInt(spots.size()));
                 place(generator, chunk, b, p[0], p[1], p[2], p.length > 3 ? p[3] : -1, odds);
@@ -486,6 +490,7 @@ public final class Spawns {
      */
     static final class Scan {
         private final int[] tops = new int[18 * 18];
+        private final int[] rooted = new int[18 * 18];
         private final int[] ceilings = new int[9];
         private List<int[]> walls, wallsAndWindows;
         private Boolean bridge;
@@ -493,6 +498,7 @@ public final class Spawns {
 
         Scan() {
             java.util.Arrays.fill(tops, Integer.MIN_VALUE);
+            java.util.Arrays.fill(rooted, Integer.MIN_VALUE);
             java.util.Arrays.fill(ceilings, Integer.MIN_VALUE);
         }
     }
@@ -657,6 +663,59 @@ public final class Spawns {
         return (beside > y && backing(chunk, nx, y + 1, nz, toward[k], windows) && !standsAlone(chunk, nx, y + 1, nz, x, z))
                 || (y - 1 > street + 1 && backing(chunk, nx, y - 1, nz, toward[k], windows)
                         && !standsAlone(chunk, nx, y - 1, nz, x, z));
+    }
+
+    /** How much empty air under a thing makes it a thing in the air, and how deep into a wall a footing is looked for. */
+    private static final int AFLOAT = 12, FOOTING = 4;
+
+    /**
+     * How high a column is built up from the street without a break: its highest block that has no more than
+     * {@link #AFLOAT} empty cells under it, nor has any block below it. Above that, whatever the column holds hangs
+     * in the air.
+     */
+    private static int rooted(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int z) {
+        boolean kept = x >= -1 && x <= 16 && z >= -1 && z <= 16;
+        int i = (x + 1) * 18 + z + 1;
+        if (kept && scan.rooted[i] != Integer.MIN_VALUE)
+            return scan.rooted[i];
+        int cx = Math.max(-1, Math.min(16, x)), cz = Math.max(-1, Math.min(16, z));
+        int high = ceiling(generator, chunk, scan, cx, cz), last = generator.streetLevel;
+        for (int y = last + 1; y <= high && y - last <= AFLOAT + 1; y++)
+            if (!chunk.isEmpty(x, y, z))
+                last = y;
+        if (kept)
+            scan.rooted[i] = last;
+        return last;
+    }
+
+    /**
+     * Whether a spot is on something that hangs in the air, for a file that says {@code grounded} (7.4): a spot
+     * against a wall ({@code facade}, {@code alley}, {@code gap}) by its wall, any other by what it stands on. A
+     * police spinner hovering over a roof wore six neon signs on its flank (owner, 2026-11-30: "the police spinners
+     * get signs on them lol", and then: "the odd bit of cable, ducting, vent on spinners and blimps was actually
+     * kinda cool. So just signs/billboards that needed to hold off them"): so it is the file's own choice.
+     */
+    private static boolean hangs(CityWorldGenerator generator, RealBlocks chunk, Scan scan, String at, int[] p) {
+        String kind = at.toLowerCase(Locale.ROOT);
+        if (p.length > 3 && (kind.startsWith("facade") || kind.startsWith("alley") || kind.startsWith("gap"))) {
+            // the wall is the other way from the yaw that faces away from it: 0 south, 90 west, 180 north, 270 east
+            int dx = p[3] == 270 ? -1 : p[3] == 90 ? 1 : 0, dz = p[3] == 0 ? -1 : p[3] == 180 ? 1 : 0;
+            return (dx != 0 || dz != 0) && afloat(generator, chunk, scan, p[0] + dx, p[1], p[2] + dz, new int[] { dx, dz });
+        }
+        if (kind.startsWith("overstreet"))
+            return false; // a span's ends are the street's walls, read by the road: not judged here
+        return rooted(generator, chunk, scan, p[0], p[2]) < p[1] - 1;
+    }
+
+    /**
+     * Whether a wall's block hangs in the air: neither its own column nor any of the {@link #FOOTING} behind it (a
+     * storey that juts out has the building under it a little way in) is built up to it from the street.
+     */
+    private static boolean afloat(CityWorldGenerator generator, RealBlocks chunk, Scan scan, int x, int y, int z, int[] side) {
+        for (int d = 0; d <= FOOTING; d++)
+            if (rooted(generator, chunk, scan, x + side[0] * d, z + side[1] * d) >= y)
+                return false;
+        return true;
     }
 
     /** Whether a covered cell has open sky within {@link #LEE} cells straight out from its wall, nothing between. */
