@@ -456,7 +456,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   and transparency checked against the placeholders with the scratchpad's `tools/artcheck.py`). 29 textures have
   versions, on 33 block states. Seen in the dev client as walls and rows of objects. Not back: nothing; the hover
   car's seven wait for his model. He is checking the patched sheet metal (its three versions share an edge tone,
-  so a wall reads as plates), and grimy and stained concrete still band along each block's top. Code fixes from the review, mod `9151e02` in his instance:
+  so a wall reads as plates), and grimy and stained concrete still band along each block's top.
+  **Afternoon of 2026-12-01, mod `9023b0d` (+ a docs commit) in his instance, each seen in the dev client:**
+  `art.py` grew `unframe` (the frames off the three unpolished marbles and the sheet metal, after the artist
+  failed twice), `streaks` (more drips on the redrawn concretes), `DERIVED` (Black Leather Sofa, Black Office
+  Chair, Red Plastic Chair: recolours), `art/weights.json` (a plain sheet metal `_4` on two faces in five), and
+  **a version to each face**: a full cube's three pairs of faces take different versions, six models a block (his
+  parapet showed the same patch on top and side). Mapping fixes: a crate stack and every leather cushion wear the
+  whole picture (`whole=True`: cut to a face smaller than a block, straps and seams sat off-centre); black gloss's
+  streak is faint. **The art step makes `gen_blocks.py` take about three minutes on this drive, and a build five:
+  a round trip with a dev-client look is about twelve.** Code fixes from the review, mod `9151e02` in his instance:
   an advert hangs as a painting only at its own shape (twelve middle-square ones gone, the tall ones 2x3), the
   equaliser painting animated (a painting's picture is a sprite: a strip and an .mcmeta work), the fan's blades
   turn and one fan in four wears Threadwork's `recycler_side.png` (his mod, MIT), cage bars five pixels apart.
