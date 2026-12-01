@@ -446,8 +446,13 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `texsheet/db/marks`): the packs are `CityWorld-Cyberpunk/art-packs/cyberpunk-textures-{tweak,redo}.zip` (32 and
   9 textures; git-ignored; `texsheet/overrides.json` lists what was left out: the hover car's seven, which wait
   for his new model, and the code fixes). Thirty textures are asked for in three versions (his "blockstate
-  variants" notes): **when the art comes back, `<name>_2.png`/`_3.png` need an importer (shrink by 16, write the
-  variant models and blockstate lists): not written.** Code fixes from the review, mod `9151e02` in his instance:
+  variants" notes): the importer is the mod's **`scripts/art.py`** (`import <folder>` copies delivered pictures
+  into `art/textures/`; `gen_blocks.py` lays that folder over the placeholders at the end of every run, and a
+  `<name>_2.png`/`_3.png` beside a base becomes a variant list on every block state that wears it). **First batch
+  back 2026-12-01, mod `703da34` in his instance:** the redo pack's eleven from his zip, and the rat egg and tube,
+  which came as one sheet on a finer grid than 16 (cut with the scratchpad's `tools/eggcut.py`/`eggfinish.py`,
+  kept at their own pixels on 32-pixel icons: a 24-pixel icon would cost the atlas a mip level). The tweak pack's
+  32 are not back yet. Code fixes from the review, mod `9151e02` in his instance:
   an advert hangs as a painting only at its own shape (twelve middle-square ones gone, the tall ones 2x3), the
   equaliser painting animated (a painting's picture is a sprite: a strip and an .mcmeta work), the fan's blades
   turn and one fan in four wears Threadwork's `recycler_side.png` (his mod, MIT), cage bars five pixels apart.
