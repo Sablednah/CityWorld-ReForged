@@ -484,6 +484,17 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `roads.driveOnLeft` (not in the public API: a `CityWorldAPI.roadAt` would be the hook); settings for its
   numbers. Unmeasured: how much traffic a real city gets.** The shot rig's `data get` output is not logged: use
   pictures, or a temporary log line removed before the commit.
+- **2026-12-01 evening: hooks-7.4 `e5e88b9d`, mod `788a12c`, both in his instance (`DEPLOYED-hooks74-e5e88b9d`).**
+  **A mod's world type had no Customize button** (CityWorld registers its editor for `cityworld:city` and a
+  pack-locked CityWorld preset only; he read it as "locked"). Hook: a mod's `neoforge.mods.toml`
+  `[modproperties.<modid>] cityworld_customize = "<modid>:<preset>"` (`CityWorldClient.declaredPresets`, read from
+  `ModList` because presets are data not loaded when editors are registered; style held). Client only: compiled
+  and seen on the dev client's Create World screen for the cyberpunk type (shotmod `customize cyberpunk 4 8`);
+  NOT self-tested after it (no server code changed since the PASS on `2b38448e`), and not on the five lines
+  (`getModProperties` is on Forge 1.20.1 too, unchecked). The mod's world type now defaults to
+  `spawns.residents.streets` 1 (People on streets: Many) for its traffic. **Asked, not built: kiosks as job
+  blocks** (a profession per kiosk kind with its own trades); **traffic to and from car parks** (a `ParkingLot`
+  chunk: bays z 1..5 and 10..14, aisle z 6..9, lamp posts down the aisle).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
