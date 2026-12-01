@@ -407,6 +407,41 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   1,521 districts. Seen in the dev client broadside (the flank screen plays), nose-on and from the street, day and
   night. **The shot rig's player falls after a `tp` into the air: `fill` a glass pad under the spot first.**
   Offered, not done: the same setting on for regular Modern worlds.
+- **2026-11-30 evening into 12-01 (his notes on the list, then "we're close to the end game": textures, the hover
+  car model, finessing), all local: hooks-7.4 `2b38448e`, mod `30f8c23`, both in his instance
+  (`DEPLOYED-hooks74-2b38448e`); task rows under section `notes-nov30`.** Self-test PASS on the Modern airships and
+  the `joined` swaps (241 checks, plans unchanged; 4 of 256 Modern districts fly one); the rest was probed and the
+  self-test on `2b38448e` was started after the deploy: READ `build/selftest/1.21.11.json` before believing it passed.
+  CityWorld (PALETTES/CONFIGURATION/CHANGELOG 7.4.0): `cities.lots.streetAirships` 0.04 in `modern.json`;
+  **look_swap `joined`** (a run of fence takes it, a lone one its `swaps` entry; a schematic's fences come unjoined,
+  so `Clipboard.substitutes` judges them in `finalizeProcessing` by a fence, gate, wall or pane beside them): his
+  kids' park railing was a row of steel posts; **spawn `grounded`** (`Spawns.hangs`/`rooted`/`afloat`: a wall or a
+  footing with more than twelve empty cells under it and under the four cells behind it hangs in the air; the
+  file's own choice, on his word: "the odd bit of cable, ducting, vent on spinners and blimps was actually kinda
+  cool. So just signs/billboards"); `cities.lots.fallowFields` (`Lots` has eight fields); a `farm/soil` palette
+  under crops only (`FarmLot.lowCrop`); glasshouse and barn doorways in every wall where the strip is paved, on a
+  sill over a slab pavement (a lintel at the bed's level is half a block too low for anyone on the slab); a ladder
+  up a vertical farm (post 8,8, cell 8,9); `BarnLot` in `farm/barn_wall|roof`; fit-out **`leave_out`**
+  (`SchematicFitOuts.leftOut`, read by `Clipboard.fitsWorld`); a pyramid's stair hole is four steps long.
+  **Found in regular CityWorld (since 5.16):** `FarmContext` removes a roundabout (centre paved, corners emptied)
+  and left its four arms `roundaboutPart`, which draw no centre line and no kerb; re-paved as plain streets in
+  worlds made with 7.4 (0/0 to 32/32 line/kerb cells on all four arms of the probed crossroads; `-Dcityworld.watch`
+  showed the line was never written). Measured: signs and panels on the same 936 chunks before and after
+  `grounded` 5,670/7,888 and 5,774/7,751; 7 patrol craft in 2,601 chunks, none with a sign, 10 pieces of wall kit.
+  Mod (PLAN.md 5.57 to 5.60, obstacles 91 to 95): billboards show the WHOLE picture (`BillboardAds.copies`: copies
+  on a long screen, a stretch of a fifth, dark edges past that), a manned hover car lifts, bobs and pitches
+  (`HoverCarEntity.hover/tilt`, `HoverCarRenderer.setupRotations`), a perched rat pushes nobody unless named Remy
+  (a living thing's own `pushEntities` shoved its owner), `spinner_twin`, a searchlight beam that ends where a
+  ray lands and fades there, `fallowFields` off, `crops_*` left out. Seen in the dev client: the adverts on six
+  screen shapes, both craft and the beam by day and night, the lifted car beside an empty one. NOT seen: the car's
+  pitch (the rig's camera rides in it), the rat, the pyramid stairs walked, the farm doors walked (read from a probe).
+  **The art hand-over:** https://claude.ai/artifact/VjxUEcBMXHf1HL4unr4cPt "Cyberpunk Texture Review" (db
+  collection `marks/<texture id with / as __>` {texture, state fine|tweak|redo, note}; `sheet.json` from the mod's
+  `scripts/texture_sheet.py`, `briefs.json` from `docs/art/brief-*.md`; page source in the session scratchpad
+  `texsheet/`): he marks every texture, writes `variants` where a block should pick from several (blockstate
+  variant lists, in the game since 1.8), then asks for two packs (Tweak, Redo) for another image model to redraw;
+  `scripts/art_pack.py` is NOT written yet. Memory `cityworld-texture-review.md`. His 1.20.1 instance has the
+  branch head `126a0c9b` (stand-ins, the v3 sign fix, the church) and he is testing those there.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
