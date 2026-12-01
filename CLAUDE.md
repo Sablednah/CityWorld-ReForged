@@ -470,6 +470,20 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   equaliser painting animated (a painting's picture is a sprite: a strip and an .mcmeta work), the fan's blades
   turn and one fan in four wears Threadwork's `recycler_side.png` (his mod, MIT), cage bars five pixels apart.
   All four seen in the dev client.
+- **2026-12-01 afternoon (his "big one": "can we have villagers decide to get in the hovercars and go for a
+  drive ... so there's traffic in the city"), mod `da0ea98` in his instance (CityWorld jar unchanged,
+  `DEPLOYED-hooks74-2b38448e`); task rows under section `dec01`.** No CityWorld change: the mod reads the city's
+  plan through the PUBLIC API by reflection (`traffic/CityRoads`: `lotAtIfPlanned`, `lotAtAsync`, `streetLevel`;
+  a chunk not planned this session is asked for and known a few seconds later), so it still compiles against
+  nothing but NeoForge. `traffic/Trip` plans four to nine streets with a turn or two (right-hand traffic, 1.15
+  from the centre line, parked 3.5 from it; a roundabout anticlockwise: its ring is the same ten-cell roadway,
+  read from a probe); `HoverCarEntity.traffic`/`selfDrive` call a villager within 14 blocks by day (WALK_TARGET),
+  drive, stop for what is in the lane, park square and put the driver on the pavement. Seen from above in the dev
+  client (spectator, `execute at @e[tag=test] run tp @p ~ ~24 ~ 180 90` each three seconds): a whole drive with a
+  turn and a park, and a roundabout entered and a quarter driven. **Not built: car parks and multi-storeys;
+  `roads.driveOnLeft` (not in the public API: a `CityWorldAPI.roadAt` would be the hook); settings for its
+  numbers. Unmeasured: how much traffic a real city gets.** The shot rig's `data get` output is not logged: use
+  pictures, or a temporary log line removed before the commit.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
