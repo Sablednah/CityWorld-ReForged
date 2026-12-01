@@ -451,8 +451,12 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `<name>_2.png`/`_3.png` beside a base becomes a variant list on every block state that wears it). **First batch
   back 2026-12-01, mod `703da34` in his instance:** the redo pack's eleven from his zip, and the rat egg and tube,
   which came as one sheet on a finer grid than 16 (cut with the scratchpad's `tools/eggcut.py`/`eggfinish.py`,
-  kept at their own pixels on 32-pixel icons: a 24-pixel icon would cost the atlas a mip level). The tweak pack's
-  32 are not back yet. Code fixes from the review, mod `9151e02` in his instance:
+  kept at their own pixels on 32-pixel icons: a 24-pixel icon would cost the atlas a mip level). **Second batch
+  the same day, mod `701a4a3` in his instance:** the tweak pack's 32 with 54 extra versions (86 pictures; sizes
+  and transparency checked against the placeholders with the scratchpad's `tools/artcheck.py`). 29 textures have
+  versions, on 33 block states. Seen in the dev client as walls and rows of objects. Not back: nothing; the hover
+  car's seven wait for his model. He is checking the patched sheet metal (its three versions share an edge tone,
+  so a wall reads as plates), and grimy and stained concrete still band along each block's top. Code fixes from the review, mod `9151e02` in his instance:
   an advert hangs as a painting only at its own shape (twelve middle-square ones gone, the tall ones 2x3), the
   equaliser painting animated (a painting's picture is a sprite: a strip and an .mcmeta work), the fan's blades
   turn and one fan in four wears Threadwork's `recycler_side.png` (his mod, MIT), cage bars five pixels apart.
