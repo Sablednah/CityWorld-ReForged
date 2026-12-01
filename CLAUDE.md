@@ -411,7 +411,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   car model, finessing), all local: hooks-7.4 `2b38448e`, mod `30f8c23`, both in his instance
   (`DEPLOYED-hooks74-2b38448e`); task rows under section `notes-nov30`.** Self-test PASS on the Modern airships and
   the `joined` swaps (241 checks, plans unchanged; 4 of 256 Modern districts fly one); the rest was probed and the
-  self-test on `2b38448e` was started after the deploy: READ `build/selftest/1.21.11.json` before believing it passed.
+  self-test on `2b38448e` then PASSED too (241 checks, plans unchanged: MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`, CLASSIC `5be00684`).
   CityWorld (PALETTES/CONFIGURATION/CHANGELOG 7.4.0): `cities.lots.streetAirships` 0.04 in `modern.json`;
   **look_swap `joined`** (a run of fence takes it, a lone one its `swaps` entry; a schematic's fences come unjoined,
   so `Clipboard.substitutes` judges them in `finalizeProcessing` by a fence, gate, wall or pane beside them): his
@@ -442,6 +442,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   variant lists, in the game since 1.8), then asks for two packs (Tweak, Redo) for another image model to redraw;
   `scripts/art_pack.py <marks dir> <sheet.json> <out>` builds them (mod `a2b6f83`; tried on two made-up marks only). Memory `cityworld-texture-review.md`. His 1.20.1 instance has the
   branch head `126a0c9b` (stand-ins, the v3 sign fix, the church) and he is testing those there.
+  **His review came back the same night** (333 fine, 41 tweak, 17 redo, 63 notes; saved in the scratchpad
+  `texsheet/db/marks`): the packs are `CityWorld-Cyberpunk/art-packs/cyberpunk-textures-{tweak,redo}.zip` (32 and
+  9 textures; git-ignored; `texsheet/overrides.json` lists what was left out: the hover car's seven, which wait
+  for his new model, and the code fixes). Thirty textures are asked for in three versions (his "blockstate
+  variants" notes): **when the art comes back, `<name>_2.png`/`_3.png` need an importer (shrink by 16, write the
+  variant models and blockstate lists): not written.** Code fixes from the review, mod `9151e02` in his instance:
+  an advert hangs as a painting only at its own shape (twelve middle-square ones gone, the tall ones 2x3), the
+  equaliser painting animated (a painting's picture is a sprite: a strip and an .mcmeta work), the fan's blades
+  turn and one fan in four wears Threadwork's `recycler_side.png` (his mod, MIT), cage bars five pixels apart.
+  All four seen in the dev client.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
