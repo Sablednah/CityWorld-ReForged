@@ -492,8 +492,11 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   and seen on the dev client's Create World screen for the cyberpunk type (shotmod `customize cyberpunk 4 8`);
   NOT self-tested after it (no server code changed since the PASS on `2b38448e`), and not on the five lines
   (`getModProperties` is on Forge 1.20.1 too, unchecked). The mod's world type now defaults to
-  `spawns.residents.streets` 1 (People on streets: Many) for its traffic. **Asked, not built: kiosks as job
-  blocks** (a profession per kiosk kind with its own trades); **traffic to and from car parks** (a `ParkingLot`
+  `spawns.residents.streets` 1 (People on streets: Many) for its traffic. **Kiosks are jobs, mod `147da02` in his
+  instance:** `CyberVillagers` (a POI per kiosk `kind` on the booth's lower half, professions Noodle Vendor, Tea
+  Seller, Newsagent, Parts Dealer, trades by `VillagerTradesEvent`, `#minecraft:acquirable_job_site`, outfits by
+  `creatures.py`); four jobless villagers each took the right kiosk in the dev client; the trading screen was not
+  opened; kiosks generated before the build have no POI record. **Asked, not built: traffic to and from car parks** (a `ParkingLot`
   chunk: bays z 1..5 and 10..14, aisle z 6..9, lamp posts down the aisle).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
