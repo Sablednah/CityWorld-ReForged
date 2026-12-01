@@ -70,6 +70,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   flying along one of its streets, between the buildings (`cities.lots.streetAirships`, `0` for none; other
   styles ship without). The wild's airship is sited over two wild chunks, and
   where a city is later laid a road or a quay takes one half and neither is drawn, so a built-up world had none.
+- **A mod's world type can have the Customize button.** A world type built on CityWorld's generator had no
+  Customize button unless it was one of CityWorld's own. A mod now asks for it in its `neoforge.mods.toml`:
+  `[modproperties.<modid>]` with `cityworld_customize = "<modid>:<world preset>"`. The screen opens on that
+  world type's own settings, with the style held.
 - **A spawn file may keep to what stands on the ground** (`grounded`): its signs are not hung on an airship, a
   balloon or anything else a pack flies. Files without it are placed as before.
 - **Farms, for a pack that builds them its own way.** `cities.lots.fallowFields` (off: no field is left

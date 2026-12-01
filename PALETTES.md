@@ -221,6 +221,18 @@ world preset whose overworld is CityWorld's generator with your settings entry (
 lower-case letters, digits, `_`, `-` and `.`. The same name keeps a [spawn](#putting-anything-in-the-city-spawns-from-70)
 file to that world type: list it under the file's `styles`.
 
+**The Customize button for it.** CityWorld's Customize screen is attached to its own world types. A mod's world
+type gets it by saying so in its `neoforge.mods.toml` (a declaration, not code, so a data-only mod can too):
+
+```toml
+[modproperties.mymod]
+cityworld_customize = "mymod:my_world_type"
+```
+
+A list of names does for several. The screen opens on the settings the world type names, and the Style row is
+held: a change of style would load that style's settings in place of yours. (A datapack dropped in a world's
+folder has no `mods.toml` and so cannot ask; its world type is made as it is written.)
+
 **Every other pool, for the look.** A world that names a look also reads that look's copy of any block pool
 before the shared one: `data/cityworld/tags/block/look/<look>/<the pool's path>.json`. So
 `look/cyberpunk/fittings/fence` is that world's fences, `look/cyberpunk/light/street_lamp` its street lamps,
