@@ -440,7 +440,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `scripts/texture_sheet.py`, `briefs.json` from `docs/art/brief-*.md`; page source in the session scratchpad
   `texsheet/`): he marks every texture, writes `variants` where a block should pick from several (blockstate
   variant lists, in the game since 1.8), then asks for two packs (Tweak, Redo) for another image model to redraw;
-  `scripts/art_pack.py` is NOT written yet. Memory `cityworld-texture-review.md`. His 1.20.1 instance has the
+  `scripts/art_pack.py <marks dir> <sheet.json> <out>` builds them (mod `a2b6f83`; tried on two made-up marks only). Memory `cityworld-texture-review.md`. His 1.20.1 instance has the
   branch head `126a0c9b` (stand-ins, the v3 sign fix, the church) and he is testing those there.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
