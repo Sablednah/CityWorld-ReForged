@@ -498,6 +498,23 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `creatures.py`); four jobless villagers each took the right kiosk in the dev client; the trading screen was not
   opened; kiosks generated before the build have no POI record. **Asked, not built: traffic to and from car parks** (a `ParkingLot`
   chunk: bays z 1..5 and 10..14, aisle z 6..9, lamp posts down the aisle).
+- **2026-12-01 late evening (his four zips of drawn art and three clips), mod `4b2161b` in his instance (CityWorld
+  jar unchanged, `DEPLOYED-hooks74-e5e88b9d`).** Drawn art that is NOT a redraw has folders the generators read:
+  `art/signs` (40 designs tinted to every colour: a neon sign has 48, the count generated into
+  `CyberBlocks.SIGN_DESIGNS`), `art/billboards` (47 pictures as built-in adverts, `_2` = a second frame; all of
+  his "dystopian" set, sixteen of the softer first set as `ad_soft_*`, and `ad_wrong_universe_wide`, Aurebesh for
+  "I'm in the wrong universe"), `art/paintings` (40 with `titles.txt`). No data file changed (`[design=*]`, a
+  screen takes any advert near its shape, the look's painting tag). **Video:** no ffmpeg is installed here; the
+  `imageio-ffmpeg` wheel in a scratchpad virtual environment has one (`scratchpad/ffmpeg.path`). Two clips were a
+  720-pixel square in a 1280 by 720 frame (one the last ten seconds of its file): cut to 480 by 480, silent; the
+  koi clip is 16:9 and was only shrunk. They are in `art/video/` (not in the jar) and in his instance's
+  `config/cityworld_cyberpunk/billboards/video/`. `VideoScreens`: a `videos.txt` line may end with the clip's
+  shape (`... 1:1`), a screen plays only clips near its own shape, and a clip is shown whole
+  (`BillboardRenderer.fit`). Seen in the dev client (WATERMeDIA put in `run/mods` for the test, taken out after):
+  the adverts, signs and five paintings on a wall, both square clips on three-by-three screens. NOT seen: the koi
+  clip playing, the paintings and signs in a generated city. Half of generated signs are now pictograms (the
+  design is any of 48); a weight for writing over pictures would need a hook. `gen_blocks.py` took 4 minutes and a
+  build 2 to 11 on this drive tonight.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
