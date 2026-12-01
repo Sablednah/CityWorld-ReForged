@@ -498,7 +498,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `creatures.py`); four jobless villagers each took the right kiosk in the dev client; the trading screen was not
   opened; kiosks generated before the build have no POI record. **Asked, not built: traffic to and from car parks** (a `ParkingLot`
   chunk: bays z 1..5 and 10..14, aisle z 6..9, lamp posts down the aisle).
-- **2026-12-01 late evening (his four zips of drawn art and three clips), mod `4b2161b` in his instance (CityWorld
+- **2026-12-01 late evening (his four zips of drawn art and seven clips), mod `4f5c0b7` in his instance (CityWorld
   jar unchanged, `DEPLOYED-hooks74-e5e88b9d`).** Drawn art that is NOT a redraw has folders the generators read:
   `art/signs` (40 designs tinted to every colour: a neon sign has 48, the count generated into
   `CyberBlocks.SIGN_DESIGNS`), `art/billboards` (47 pictures as built-in adverts, `_2` = a second frame; all of
@@ -514,7 +514,11 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   the adverts, signs and five paintings on a wall, both square clips on three-by-three screens. NOT seen: the koi
   clip playing, the paintings and signs in a generated city. Half of generated signs are now pictograms (the
   design is any of 48); a weight for writing over pictures would need a hook. `gen_blocks.py` took 4 minutes and a
-  build 2 to 11 on this drive tonight.
+  build 2 to 11 on this drive tonight. **Four more clips after that** (`koi`, `orbital` 16:9; `nyx_cola` cut to
+  the billboard in its shot, `2:3`; `ward_eye` rebuilt as a blink loop from its text-free 3.2 s with the
+  misspelt caption drawn again by `drawtext`), and a screen of six panels or more, two at least each way, may
+  now take a listed video (it was three wide or more). `WaterMediaVideo.MOST` = 3 videos at once: a fourth
+  screen in view shows an advert, which is what a "video did not play" test with four screens is.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
