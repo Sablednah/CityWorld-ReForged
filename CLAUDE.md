@@ -522,6 +522,31 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   texture is not the picture's shape** (`scale(512, 512)` fits each side separately: 640 by 360 arrives as 512
   by 360): showing clips whole put a dark strip each side of every 16:9 clip until `WaterMediaVideo` read
   `sourceWidth`/`sourceHeight` (mod `75beb1b`; measured in the shots, seen fixed).
+- **2026-12-02 (his first look at the traffic: "villagers dont sit. head pokes out top - and they look at me so
+  riding backwards lol ... and the car park driving now the concept works"): hooks-7.4 `a7f014be`, mod `e7dc4e8`.**
+  **Sitting:** the game has no sitting pose for a villager (one stands in a boat), and a model is posed as it is
+  drawn, so the mod has its FIRST MIXIN: `mixin/VillagerModelMixin` (client; `cityworld_cyberpunk.mixins.json`,
+  `[[mixins]]` in the toml template) bends the legs and hides the robe's skirt for a villager whose render state is
+  marked (`client/SeatedVillagers`, NeoForge `RegisterRenderStateModifiersEvent`); `HoverCarEntity` seats a
+  non-player 0.77 lower and `positionRider` holds them to the car's heading (head free 55 degrees).
+  **Car parks:** `traffic/CarParks` (a `ParkingLot` chunk by `LotInfo.lotClass`; bays x 2.5/6.5/10.5/14.5, rows z
+  3.5 and 12.5, aisle z 8): out and in across the pavement where a row fronts a street, or along the aisle to a
+  street at its end, or out through an empty bay; a hover car turns ON THE SPOT in the aisle (the aisle is 4 wide,
+  a car 4.25 long). `Trip.Stop(at, how)`: DRIVE, SLOW, CREEP (pivot first), BACK. Every leg is swept with
+  `noBlockCollision` before it is offered. Also: `Trip.fromKerb` (a car whose kerb place is taken sidesteps to its
+  lane), a waiting car nudges loiterers aside, `Trip.pullOver` (a given-up drive ends at the kerb), `Trip.open`
+  (street legs swept for stray blocks). **CityWorld:** `ParkingLot.LAMP_POSTS` moved from the aisle (3,7)/(11,7) to
+  the bay lines (4,5)/(12,10): a real vehicle could not pass them (new chunks only; CHANGELOG 7.4.0).
+  **Seen in the dev client** (overhead shots + a temporary log of every drive, removed): every route at two car
+  parks, the last run eleven drives and none given up; the seated villager from four sides. **Test sites, seed
+  8675309 cyberpunk:** car park chunk -15,13 (street north only), the mall's car park both sides of the street at
+  chunk x -28, z -10/-9 (aisle ends); chunk 16,9's street is a MARKET street (not drivable). The probe bed's
+  `run/mods` must hold the CURRENT mod jar or its plan is not the dev client's. **Not built: multi-storeys** (decks
+  sized for a 2 by 4 block car: bays 4 deep, aisle 2 wide; needs CityWorld's deck re-laid: asked the owner).
+  `Trip.pullOver` was not seen fire. The shipped jar's mixin was only run from the dev classes, not from the jar.
+  Self-test PASS on `a7f014be` (plans unchanged). Both jars go into his instance when his game closes (scratchpad
+  `deploy_when_closed.sh`, stamp `DEPLOYED-hooks74-a7f014be`); task rows `d01-carparks` and `d02-sit` are `doing`
+  until then: retag them `ready` once the stamp is there.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
