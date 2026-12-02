@@ -252,6 +252,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   multi-storey car park's top deck is no `roof`.
 - With a road kit that has a kerb piece (Macaw's `sidewalk_step`, or a pack's own), no vehicle was ever parked at a
   kerb: the kerb's lip lay in the lane the parking check wants clear. The lip no longer counts.
+- A surface car park's lamp posts stand on the painted lines between bays, no longer in the aisle. A real vehicle
+  is wider than the two-block cars the car park was drawn for: one parked beside a post could not back out past
+  it, and nothing wider than two blocks could drive the aisle. (New chunks only.)
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
