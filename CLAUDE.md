@@ -498,7 +498,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `creatures.py`); four jobless villagers each took the right kiosk in the dev client; the trading screen was not
   opened; kiosks generated before the build have no POI record. **Asked, not built: traffic to and from car parks** (a `ParkingLot`
   chunk: bays z 1..5 and 10..14, aisle z 6..9, lamp posts down the aisle).
-- **2026-12-01 late evening (his four zips of drawn art and seven clips), mod `4f5c0b7` in his instance (CityWorld
+- **2026-12-01 late evening (his four zips of drawn art and seven clips), mod `75beb1b` in his instance (CityWorld
   jar unchanged, `DEPLOYED-hooks74-e5e88b9d`).** Drawn art that is NOT a redraw has folders the generators read:
   `art/signs` (40 designs tinted to every colour: a neon sign has 48, the count generated into
   `CyberBlocks.SIGN_DESIGNS`), `art/billboards` (47 pictures as built-in adverts, `_2` = a second frame; all of
@@ -518,7 +518,10 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   the billboard in its shot, `2:3`; `ward_eye` rebuilt as a blink loop from its text-free 3.2 s with the
   misspelt caption drawn again by `drawtext`), and a screen of six panels or more, two at least each way, may
   now take a listed video (it was three wide or more). `WaterMediaVideo.MOST` = 3 videos at once: a fourth
-  screen in view shows an advert, which is what a "video did not play" test with four screens is.
+  screen in view shows an advert, which is what a "video did not play" test with four screens is. **WATERMeDIA's
+  texture is not the picture's shape** (`scale(512, 512)` fits each side separately: 640 by 360 arrives as 512
+  by 360): showing clips whole put a dark strip each side of every 16:9 clip until `WaterMediaVideo` read
+  `sourceWidth`/`sourceHeight` (mod `75beb1b`; measured in the shots, seen fixed).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
