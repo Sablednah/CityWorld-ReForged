@@ -544,9 +544,15 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `run/mods` must hold the CURRENT mod jar or its plan is not the dev client's. **Not built: multi-storeys** (decks
   sized for a 2 by 4 block car: bays 4 deep, aisle 2 wide; needs CityWorld's deck re-laid: asked the owner).
   `Trip.pullOver` was not seen fire. The shipped jar's mixin was only run from the dev classes, not from the jar.
-  Self-test PASS on `a7f014be` (plans unchanged). Both jars go into his instance when his game closes (scratchpad
-  `deploy_when_closed.sh`, stamp `DEPLOYED-hooks74-a7f014be`); task rows `d01-carparks` and `d02-sit` are `doing`
-  until then: retag them `ready` once the stamp is there.
+  Self-test PASS on `a7f014be` (plans unchanged). Both in his instance since 16:06 (`DEPLOYED-hooks74-a7f014be`).
+- **Same afternoon, his note on the list about the searchlight ("still shrinking away from blocks ... back to full
+  length and end to fade to transparent instead of hard ending"): mod `a60a247`.** **`RenderTypes.textBackground()`
+  DISCARDS every pixel under a tenth opaque**: the beam's fade was cut in a hard rim from the first build, and the
+  2026-11-30 "fix" (end the beam at a ray hit) only moved the rim short of the target. I had called both "seen
+  fading" from screenshots: his screenshot showed an even cone with a rim. `SearchlightRenderer` now uses
+  `RenderTypes.dragonRays()` (added light, triangles, no discard, no depth write), 56 blocks always, 40% strength
+  at noon. Seen by night, day and dusk. **For any faded translucent geometry use `dragonRays` (additive) or
+  `debugQuads` (plain blend), never `textBackground`.** In his instance since 16:38 (mod jar only changed).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
