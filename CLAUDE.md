@@ -553,6 +553,19 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `RenderTypes.dragonRays()` (added light, triangles, no discard, no depth write), 56 blocks always, 40% strength
   at noon. Seen by night, day and dusk. **For any faded translucent geometry use `dragonRays` (additive) or
   `debugQuads` (plain blend), never `textBackground`.** In his instance since 16:38 (mod jar only changed).
+- **Night of 2026-12-02/03 (his notes on the list: "car movement is a bit juddery", "let them use cars at night
+  too", and the sheet metal's "dark area stands out in a wall"): mod `adbcd28`** (CityWorld jar unchanged,
+  `DEPLOYED-hooks74-a7f014be`). **Judder, measured:** a temporary per-tick log on both sides showed the SERVER's car
+  even (0.2909 a tick, sd 0.0014) and the client's copy uneven, with the pitch (worked out on each side from the
+  speed's change) nodding at every hitch. Fixes: the hover car's `updateInterval(1)`; pitch from a smoothed speed
+  (`PACE_EASE` 0.3 where `isLocalInstanceAuthoritative()`, 0.08 where watched); `yBodyRot = yHeadRot = yRot` every
+  tick on both sides (**a client works a mob's body rotation out itself, `BodyRotationControl`, and for a mob
+  standing still with a mob passenger it does nothing: a pivot was not drawn, then jumped**). **The dev client
+  under WSLg draws too few frames to judge smoothness (its per-tick client speeds stay uneven whatever is sent):
+  his look is the test.** Night: `isBrightOutside` is gone from `traffic()`. Sheet metal: `scripts/art.py flatten
+  <texture>` (plain surface averaged over 7 pixels, each pixel moved to one level for all versions; a plane fit
+  was tried first and sloped flat areas). Task rows `d03-judder`, `d03-night`, `d03-sheet`. Scratchpad tools:
+  `jud.py`/`jus.py` (read the JUD/JUS log lines, which are no longer in the code). In his instance since 01:56.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
