@@ -566,6 +566,35 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   <texture>` (plain surface averaged over 7 pixels, each pixel moved to one level for all versions; a plane fit
   was tried first and sloped flat areas). Task rows `d03-judder`, `d03-night`, `d03-sheet`. Scratchpad tools:
   `jud.py`/`jus.py` (read the JUD/JUS log lines, which are no longer in the code). In his instance since 01:56.
+- **2026-12-03 (owner: "yes re-lay the multi-storey decks for real vehicles"): hooks-7.4 `1b12071a`, mod `e93507f`, both in his
+  instance since 08:59 (`DEPLOYED-hooks74-1b12071a`). Self-test PASS on `1b12071a` (plans unchanged).**
+  **CityWorld `MultiStoreyCarParkLot.generateWideDecks`, gated on `generator.buildingKinds` (worlds made with 7.4;
+  an older world keeps the first layout and `PITCH` 5):** decks `RISE` 4 apart; rows 0-2 and 3-5 two ramp lanes,
+  6-10 the aisle, 11-15 four bays nose south; the way up from an even deck is the outer lane (foot x 4, rising
+  east), from an odd deck the inner (foot x 11, rising west); a ramp is 7 half-block cells + an 8th level with the
+  deck above; **the well over a ramp runs `WELL_BEFORE` 2 cells past its foot (a vehicle's box rides as high as the
+  step under its tail while its nose is still under the floor above: the mod's car stuck at both feet until then)**;
+  rails are open IRON TRAPDOORS on the cell's edge (`rail()`: an open trapdoor stands on the side AWAY from its
+  `facing`; one to a cell, so a corner uses the cell beside it, `railBeside`), because 3+3+5+5 leaves no cell for a
+  parapet; `roadOpening` masks N 0-3, S 1-3, E/W 6-10; ladder at (12,14) on the pillar (12,15); lights set after
+  every floor is laid (**the first layout's lanterns were covered by the next deck's floor: it never had lights**).
+  CHANGELOG 7.4.0 + CURSEFORGE-CONFIGURATION. **Mod `traffic/Decks`** (lot class `MultiStoreyCarParkLot` + a ramp
+  signature that tells new decks from old; levels counted from the floor over the aisle): out of a bay on any deck
+  and down, in and up to a deck with a free bay; `Trip.SLIDE` (to a stop without turning) and `Trip.TURN` (face a
+  place, on the spot) because a three-wide lane has no room to turn; the nudge now pushes away from the car too.
+  **Seen in the dev client** (drive log): street -> ramp -> deck 1 bay, parked; deck 2 bay -> two ramps -> street,
+  parked at a kerb. Test site, seed 8675309 cyberpunk: multi-storey chunk 8,3 (four decks, street north, joined
+  south). **Not seen:** E/W/S ways in, an aisle through joined chunks, deck 3 up, ruins, a plain Modern world.
+  To regenerate a dev-world region after a layout change: delete `run/saves/probe/{region,entities,poi}/r.X.Z.mca`.
+  **Then two cars met nose to nose on a ramp** (both drives given up): `Decks.busy` (one drive at a time begins or
+  ends in a multi-storey chunk) and `HoverCarEntity.passesCars` (in a car park a car that has waited 100 ticks for
+  another car drives through it; never on a street). Also from the logs, compiled but NOT run again: `pullOver`
+  ignores pedestrians at the kerb, a car held at a taken kerb place with no onward drive gives up at 120 ticks,
+  `Trip.open` refuses a drive through ground that is not entity-ticking. **The drive log (TRAFFIC/POS lines, a
+  temporary `TEMP` logger, removed) is the way to test traffic: put it back for a session, read every car's path.**
+  **The dev client and the probe bed can disagree on a lot's dice only if their data differ; the same mod jar in
+  both gave the same four-deck car park.** Not asked, noticed: the mod's wall kit hangs fire-escape pieces on a
+  multi-storey's west rail cells.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
