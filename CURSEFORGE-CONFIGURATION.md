@@ -513,10 +513,10 @@ lowrise districts (the mall keeps its own whatever these say).
 
 | Setting | Default | What it does |
 |---|---|---|
-| `enabled` | `true` | Car parks of their own: a surface car park (the mall's lot: bays, lamp posts, verges, open to every road it fronts) or a multi-storey one (decks of bays joined by slab ramps, open sides behind a parapet, a ladder up the stairwell). Each grows into its neighbours like a building, and holds parked vehicles by the `vehicles` rules. **Car parks** in Customize. |
+| `enabled` | `true` | Car parks of their own: a surface car park (the mall's lot: bays, lamp posts, verges, open to every road it fronts) or a multi-storey one (decks joined by slab ramps in two lanes, an aisle wide enough to turn in and a row of bays sized for a real vehicle, railed open sides, a ladder up the stairwell). Each grows into its neighbours like a building, and holds parked vehicles by the `vehicles` rules. **Car parks** in Customize. |
 | `oddsOfSurface` | `0.0147` | The chance each building pick is a surface car park instead (one in sixty-eight). |
 | `oddsOfMultiStorey` | `0.0147` | The chance each building pick is a multi-storey car park instead (rolled first, one in sixty-eight). |
-| `minLevels`, `maxLevels` | `2`, `4` | How many decks a multi-storey car park has, picked per car park. Each deck is five blocks. |
+| `minLevels`, `maxLevels` | `2`, `4` | How many decks a multi-storey car park has, picked per car park. Each deck is four blocks (five in a world made before 7.4, which keeps the older layout). |
 
 ### `cities` — cities in a vanilla world, highways, rivers and oceans
 

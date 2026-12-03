@@ -255,6 +255,18 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - A surface car park's lamp posts stand on the painted lines between bays, no longer in the aisle. A real vehicle
   is wider than the two-block cars the car park was drawn for: one parked beside a post could not back out past
   it, and nothing wider than two blocks could drive the aisle. (New chunks only.)
+- **Multi-storey car parks are laid out again for real vehicles** (worlds made with 7.4; an older world keeps the
+  layout its car parks were begun with). The old decks were drawn for the two-by-four block car: bays four deep,
+  an aisle two wide, and the only way from a ramp to the aisle through a bay. A real vehicle (Immersive Vehicles,
+  Ultimate Car Mod, a mod's own) overhung its bay and could not pass along the aisle. Now each deck has, north to
+  south, two ramp lanes three wide, an aisle five wide and one row of four bays five deep. The way up from one
+  deck is the outer lane and from the next the inner, so a climb goes up one, across at the end and back up the
+  other without crossing the aisle; each ramp leaves four or five flat cells at either end to turn in. Decks are
+  four blocks apart (they were five). Every edge has a rail on the very edge of its cell, an iron trapdoor stood
+  open, in place of the one-block parapet: the ramps' sides, the wells the ramps come up through, the open sides.
+  The ways in at street level are the aisle's end (a road east or west), the foot of the outer ramp (north) and
+  the first bay, kept empty (south). The ladder stands on a bay line. A deck holds four vehicles a chunk, not
+  eight. Lights under each deck now show (they were covered by the floor laid after them).
 - A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
   looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
   `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
