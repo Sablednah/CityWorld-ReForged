@@ -595,6 +595,26 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   **The dev client and the probe bed can disagree on a lot's dice only if their data differ; the same mod jar in
   both gave the same four-deck car park.** Not asked, noticed: the mod's wall kit hangs fire-escape pieces on a
   multi-storey's west rail cells.
+- **Night of 2026-12-03/04 (his gifts: three car models, two clips, two logos; then "getting a lot of slowdowns
+  generating - cant keep up"): mod `3ce7605` in his instance since 00:04 (CityWorld jar unchanged,
+  `DEPLOYED-hooks74-1b12071a`).** **Cars:** `art/models/{everyday,executive,split_arm}/` hold his Blockbench
+  projects, Java exports and skins as delivered; `scripts/cars.py` (called from `creatures.py`) checks each export
+  statement is a model part and nothing else, writes `client/HoverCarMeshes.java` (GENERATED) and the textures
+  `entity/hover_car/<design>_<paint>.png`; `HoverCarEntity.DESIGNS` (commuter, executive, outrider), a `Design` tag,
+  a car with none takes it from its UUID; the renderer swaps `this.model` in `submit` (as `AgeableMobRenderer`
+  does). The placeholder model, its skins and `car_bbmodel.py` are gone; the texture review's seven hover car
+  textures are answered by these. **Clips** `static_fm`, `weather` (nine now). **Logo:** `art/logo/`, wordmark as
+  `logoFile`. **The slowdown, measured:** `jstack` on his running game x14: 11 samples in villager
+  `AcquirePoi` (the search for a bed, job, meeting place: every ~30 ticks per villager per kind, 48 blocks of
+  POI storage and a path to five). His save: 1,126 villagers (742 jobless), 351 rats; he had set People on streets
+  to Busy (2.0) and indoors to 1/16; he killed 1.7k and it recovered. **`Crowds` + `mixin/AcquirePoiMixin`**
+  (`@ModifyConstant` on `lambda$create$8`, `require = 0`): the 20-tick wait times villagers/50, capped 16.
+  **Measured in the dev client by switching it with the weather in ONE run** (a temporary line, removed): 408
+  villagers, 165 ms a tick off, 68 on, 150 off. Rats: at most 20 ms a tick for 400 packed together (upper bound),
+  none of the 14 samples: not changed, his call. **To read a save's settings:** `region_dump.read_nbt(io.BytesIO(
+  gzip.open(level.dat).read()))['Data']['WorldGenSettings']['dimensions']`. **A server that cannot keep up runs few
+  server ticks per client tick: time a test's phases by something the script sets (weather, time), not by tick
+  counts.**
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
