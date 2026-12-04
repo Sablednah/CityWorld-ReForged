@@ -252,6 +252,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   multi-storey car park's top deck is no `roof`.
 - With a road kit that has a kerb piece (Macaw's `sidewalk_step`, or a pack's own), no vehicle was ever parked at a
   kerb: the kerb's lip lay in the lane the parking check wants clear. The lip no longer counts.
+- API: `CityWorldAPI.drivesOnLeft(level)` answers the side of the road the world's traffic keeps to (the
+  `roads.driveOnLeft` setting, Customize's **Drive on**), so a mod that drives the streets or draws a vehicle with
+  its steering wheel on one side can agree with the road signs and the parked cars.
 - Customize: **People on streets** at Busy or Crowded, and **People indoors** at Many or more, are written in a
   warning colour, and their tip says why: that many villagers can be more than the game keeps up with.
 - A surface car park's lamp posts stand on the painted lines between bays, no longer in the aisle. A real vehicle

@@ -643,6 +643,17 @@ public final class CityWorldAPI {
         return context == null ? java.util.OptionalInt.empty() : java.util.OptionalInt.of(context.streetLevel);
     }
 
+    /**
+     * The side of the road a CityWorld level's traffic keeps to: true the left (the UK), false the right (the US,
+     * most of the world). It is the world's {@code roads.driveOnLeft}, the Customize screen's "Drive on": the side
+     * CityWorld stands its road signs on and parks its vehicles along, so a mod that drives the streets, or draws
+     * a vehicle with its wheel on one side, can agree with it. Empty off a non-CityWorld level.
+     */
+    public static java.util.Optional<Boolean> drivesOnLeft(ServerLevel level) {
+        CityWorldGenerator context = contextFor(level);
+        return context == null ? java.util.Optional.empty() : java.util.Optional.of(context.getSettings().driveOnLeft);
+    }
+
     /** True if a subway station or line is under the chunk holding {@code pos}. */
     public static boolean isSubway(ServerLevel level, BlockPos pos) {
         return subwayAt(level, pos).map(SubwayInfo::any).orElse(false);
