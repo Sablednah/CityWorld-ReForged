@@ -17342,7 +17342,7 @@
         "facingOffset": 180
       }
     },
-    "yuushya:guitar": {
+    "yuushya:gothic_ceiling_lamp": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17353,7 +17353,7 @@
         "facingOffset": 180
       }
     },
-    "yuushya:hanging_light_black_framed_acrylic": {
+    "yuushya:guitar": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17361,52 +17361,7 @@
         }
       ],
       "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
-      }
-    },
-    "yuushya:hanging_light_quartz_acrylic": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
-      }
-    },
-    "yuushya:hanging_light_white_acrylic": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
-      }
-    },
-    "yuushya:hanging_light_yellow_acrylic": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
+        "facingOffset": 180
       }
     },
     "yuushya:hot_pot": {
@@ -17540,6 +17495,17 @@
       }
     },
     "yuushya:mini_printer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:modern_lamp_ceiling": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17692,6 +17658,17 @@
         "vary": [
           "form"
         ]
+      }
+    },
+    "yuushya:oriental_lantern": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:package_0": {
@@ -18019,7 +17996,7 @@
         "facingOffset": 180
       }
     },
-    "yuushya:ring_light_quartz_acrylic": {
+    "yuushya:round_ceiling_lamp": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -18027,24 +18004,7 @@
         }
       ],
       "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
-      }
-    },
-    "yuushya:ring_light_white_acrylic": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180,
-        "props": {
-          "face": "ceiling"
-        }
+        "facingOffset": 180
       }
     },
     "yuushya:round_clock_black_concrete": {
