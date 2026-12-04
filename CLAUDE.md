@@ -624,6 +624,12 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   twelve shots here: `shots-menu-long.sh`). Client only: compiled and seen, not self-tested after it. **Logos
   (memory `cyberpunk-mod-logos-for-porting.md`):** the mod's toml names `iconFile` (badge), `bannerFile` and
   `logoFile` (wordmark); 26.2+ must drop `logoFile`.
+- **Same day (his three screenshots: "some z fighting in the cars - flickery bits"): mod `d9cd7a7`, staged with
+  hooks `e36eafc5` for the same queued deploy.** `scripts/cars.py` `apart()`: every pair of boxes in a delivered
+  model with faces on one plane facing the same way and overlapping (63 over the three designs, body and glass
+  together) gets levels by greedy colouring, biggest boxes first, and a box's level times 0.08 px goes into its
+  `CubeDeformation`. Seen clean in close-ups in the dev client. A hairline gap where a sloped part meets a box is
+  the models' own.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
