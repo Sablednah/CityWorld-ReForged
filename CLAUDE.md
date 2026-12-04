@@ -643,6 +643,20 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   crafted by hand; JEI not seen (his JEI jar needs NeoForge 21.11.44 and `mezz_config`, the dev bed is .42). The
   recipes are my picks. shotmod is built with the MOD's wrapper (`cd devtools/shotmod && ../../gradlew build`)
   and copied into `run/mods`.
+- **Same evening ("recipes all good. Can we split the car recipes into 3 one for each type. and dyes for changing
+  colour"): mod `a73adf5`, in his instance since 19:10 (CityWorld jar unchanged, `DEPLOYED-hooks74-e36eafc5`).**
+  Items `hover_car` (Commuter, the old id), `hover_car_executive`, `hover_car_outrider`
+  (`entity/HoverCarItem extends SpawnEggItem`, `CyberEntities.HOVER_CAR_ITEMS`; `HOVER_CAR_ITEM` is gone): the
+  item's `minecraft:entity_data` is `{id, Design[, Paint]}`. A recipe each (middle row iron/redstone/iron,
+  gold/redstone/gold, redstone/iron/redstone), 15 shapeless "car + dye" recipes whose result carries the
+  component, and the five paints' dyes used on a standing car repaint it (`mobInteract`). A car picked up is
+  `HoverCarItem.stack(design, paint)`. **The item's picture by paint is a `minecraft:select` on property
+  `minecraft:component` / component `minecraft:entity_data`: the case is the WHOLE value, so the item, the
+  recipes and the model file must spell the data alike** (all three written in `creatures.py` + `HoverCarItem`).
+  `catalogue.py` now also checks and unlocks recipes another script writes beside a KEPT item
+  (`<item>_<something>.json`). Seen in the dev client: icons, a car stood from each item, a dye repainting one, a
+  non-paint dye ignored; 1,662 recipes loaded. NOT done: crafting on a grid, picking a car up by hand. The 15
+  icons are drawn placeholders. shotmod `use` with a spawn-egg item in `hotbar.0` stands the entity.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
