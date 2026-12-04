@@ -71,8 +71,7 @@ Decorative classes have no collision (plants, windows, small clutter). Lights, p
 4. **Does a run join by itself?** Place three `bench_*` in a row through CityWorld's `reconnect` and read their
    `pos` back from a probe. If the mod's own `updateShape` gives left/middle/right, runs cost nothing; if not,
    CityWorld sets `pos` from a short table.
-5. Optional, cheap: try the 1.21.1 jar in the 1.21.11 dev bed. If it loads and its blocks draw, 1.21.11 gets the
-   support for nothing, and so does the cyberpunk mod's world.
+5. ~~Try the 1.21.1 jar in the 1.21.11 dev bed.~~ Answered without running it: it cannot load there (section 6).
 
 ### Stage 1: pools only. No CityWorld code; works with the released 7.3.1
 
@@ -182,7 +181,18 @@ three of the four existing add-ons exist because they CHANGE a default, which th
 5. **Which lines.** 1.21.1 first as asked; 1.20.1 and 26.1 by cherry-pick once it is signed off; 1.21.11 only if
    Stage 0.5 says the jar loads there.
 
-## 6. Size
+## 6. The cyberpunk mod (owner, 2026-12-04)
+
+"i think some of its blocks will work well in the cyberpunk for a cal-asian/pacific rim look." They would: its
+`oriental_lantern`, street food (`tanghulu`, `hanging_peking_roast_duck`, `oden_cooker`, `hot_pot`, `sushi_set`,
+`electric_steamer`), `menu` boards and `hanging_goods`, vending machines, condensers, utility poles and wires,
+rain sheds, posters and mini banners are that street. **But not on 1.21.11:** there is no build for it, and the
+1.21.1 jar cannot run there (63 of its classes use `ResourceLocation`, which 1.21.11 renamed `Identifier`; the
+26.1 jar uses the new name). So Stage 0.5 above is answered: no. The two can meet on 1.21.1 or 26.1, once the
+cyberpunk mod and 7.4's hooks are on that line; then it is a folder of optional files in the mod (spawn files
+with `requires_mod: yuushya`, optional entries in the look's pools) and no code.
+
+## 7. Size
 
 Stage 0 and Stage 1 together are one session's work plus the owner's look (the table is the long part: a few
 hundred hand-picked ids). Stage 2 is seven separate pieces, each about the size of the ATM or shop-sign pools;
