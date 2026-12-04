@@ -30,8 +30,8 @@ What the jar told us, and the rules here follow:
 
 The table is curated on purpose. A pool's entries weigh the same, and Yuushya makes each shape in up to 129
 materials: all of its couches would bury every other sofa in the game. The owner's rule (2026-12-04): a blend,
-about a third where others have a piece too; and its building materials used freely ("anyone installing the pack
-wants to use the pack").
+about a third of furniture where others have a piece too; and its building materials used freely ("anyone
+installing the pack wants to use the pack"): about half of walls, after his first look.
 """
 import argparse, json, os, sys, zipfile
 
@@ -96,14 +96,32 @@ TABLE = {
     # `face=floor` on all 1,132). They wait for that seam to read `props` (YUUSHYA-PLAN.md, Stage 2).
     "decor/hanging_light": picks(["modern_lamp_ceiling", "round_ceiling_lamp", "gothic_ceiling_lamp", "oriental_lantern"]),
     # ---- what buildings are made of ("use it for building materials") ------------------------------------------
-    "build/modern_stones": picks(["red_bricks", "black_bricks", "pale_bricks", "smoke_bricks", "framed_bricks", "square_brick",
-                                  "dark_square_bricks", "reinforced_concrete", "smooth_stonetile", "smooth_dark_stonetile",
-                                  "smooth_sandtile", "gray_tile", "cut_tile", "marble", "smooth_marble", "marble_bricks_0",
-                                  "gray_wall"]),
+    # A pool has a fixed share of a wall's choices however many blocks are in it (MaterialProvider: 33 slots of
+    # 62 for the stones, 6 for planks, 10 for wool, 13 for the game's plain materials), so what is listed here
+    # only changes the mix INSIDE each share. The first cut (17 stones, 5 planks) made about a fifth of walls
+    # Yuushya's, and the owner's look said "outside felt like too little. took a bit to find some new materials"
+    # (2026-12-04). So: every cube of its that reads as a wall, chosen from a sheet of its textures. 54 of 87
+    # stones, 15 of 27 planks, 16 of 32 wools: about half of all walls.
+    # Left out on purpose: `framed_bricks` (each block a brick panel in a wooden frame: a wall of crates), its
+    # tartan `decorative_*_wool` (the striped `_plain` ones read as painted siding), asphalt and road markings.
+    "build/modern_stones": picks(
+        ["red_bricks", "black_bricks", "pale_bricks", "pale_bricks_0", "pale_bricks_1", "pale_bricks_2", "pale_bricks_3",
+         "smoke_bricks", "mossy_bricks", "square_brick", "dark_square_bricks", "embbed_dark_bricks", "embbed_pale_bricks",
+         "embbed_magenta_pale_bricks", "embbed_marble_bricks", "embbed_stone_bricks", "marble_bricks_0", "marble_bricks_1",
+         "marble", "smooth_marble", "chiseled_marble", "chiseled_marble_alt", "marble_cobblestone", "egg_cobblestone",
+         "terracotta_cobblestone", "fossilized_cobblestone", "stone_with_dot", "wore_stone", "wore_lime_wall", "gray_wall",
+         "japanese_wall", "columned_sandstone_a", "columned_sandstone_b",
+         "cut_tile", "gray_tile", "park_tile", "scarlet_tile", "smooth_stonetile", "smooth_dark_stonetile", "smooth_sandtile",
+         "reinforced_concrete", "lime__concrete", "light_gray_worn_concrete", "white_worn_concrete", "cream_worn_concrete",
+         "mink_worn_concrete", "yellow_worn_concrete", "orange_worn_concrete",
+         "a_metal_blindwall_0", "b_metal_blindwall_0", "a_metal_blindwall_1", "b_metal_blindwall_1", "blue_metal", "wore_metal"]),
     "build/concrete": picks(["light_gray_worn_concrete", "white_worn_concrete", "cream_worn_concrete", "mink_worn_concrete",
                              "yellow_worn_concrete", "orange_worn_concrete"]),
-    "build/planks": picks(["oak_framed_planks", "birch_framed_planks", "dark_oak_framed_planks", "jungle_framed_planks",
-                           "acacia_framed_planks"]),
+    "build/planks": picks([f"{w}_framed_{kind}" for kind in ("planks", "raw_wood_a", "raw_wood_b")
+                           for w in ("oak", "birch", "dark_oak", "jungle", "acacia")]),
+    "build/wool": picks([f"decorative_{c}_wool_plain" for c in ("white", "light_gray", "gray", "black", "brown", "red", "orange",
+                                                                "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple",
+                                                                "magenta", "pink")]),
 }
 
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
