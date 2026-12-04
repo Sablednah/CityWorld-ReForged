@@ -47,7 +47,7 @@ Decorative classes have no collision (plants, windows, small clutter). Lights, p
 | Street furniture | `fire_hydrant`, `recycle_bin_0`…`5`, `street_phone`, `mailbox`, `newspaper_box`, `cone`, `crash_barrel`, `bicycle_stop`, `vending_machine_*`, `park_bench_*` | `cityworld:spawn` files (`at: outdoors`) today; kerb-side places need 7.4's `sidewalk` | 2, better in 3 |
 | Road signs and signals | `traffic_sign_0`…`18`, `direction_sign_*`, `traffic_lights_0`…`4` | RoadLot's signs (today: Macaw's by name, or Immersive Vehicles' poles through `cityworld:pole_signs`) | 2 |
 | Block-built vehicles | `car_<colour>_part_a`/`_b`, `truck_*`, `electric_motorcycle`, bicycles | car parks and kerbs (`roads.vehicles`), as CityWorld's own block cars are | 2 |
-| Shops | `goods_shelf_*` (19 kinds: milk, wine, books, snack…), `checkout_computer`, `digital_payment`, `shopping_cart`, `hanging_goods*`, `magazine_shelf`, `menu`, `clothes_showcase` | shop interiors by trade (`ShopFitter`), mall units | 2 |
+| Shops | `goods_shelf_*` (19 kinds: milk, wine, books, snack…), `checkout_computer`, `digital_payment`, `shopping_cart`, `hanging_goods*`, `magazine_shelf`, `menu`, `clothes_showcase` | shop interiors by trade, mall units | 2 |
 | Garages and gas stations | `scroll_door_0/1`, `gas_pump`, `traffic_sign_gas_pump` | `fittings/garage_door`; the gas stations' pump hook | 2 |
 | Windows and roofs | `<colour>_windows_*` (30, with `pos` and `ypos`), `roof_*`, `roof_ridge_*`, `venetian_blinds_*` | `fittings/window`, `fittings/roof` | 2 (both join by neighbour) |
 | On the walls outside | `air_conditioning_condenser` (and `rusty_`, `meshed_`), `ventilator`, `satellite_dish`, `cctv_camera`, `pipe_*`, `soot_pipe_*`, `burglar_mesh`, `sign_0`…, `small_poster_*`, `mini_banner_*`, `lengthened_rain_shed_*` | spawn files at `facade` | 3 (the hook is in 7.4, 1.21.11 only today) |
@@ -108,8 +108,9 @@ build them:
    property (it does for beds); a test, then entries.
 2. **Shops that sell things.** `goods_shelf_<kind>` by shop trade (a grocer's milk and jam, a bookshop's books and
    magazines, a kitchenware shop's pans), `checkout_computer` on the counter, a `shopping_cart` by the door. A
-   pool per trade (`cityworld:shop/<trade>/shelf`, empty as shipped) read by `ShopFitter` where it draws shelves
-   now. This is the part players will notice most.
+   pool per trade (`cityworld:shop/<trade>/shelf`, empty as shipped) read where a shop's shelving is drawn (the
+   store rooms draw the shelves; `ShopFitter` stands the counter and the job block: find the seam first). This
+   is the part players will notice most.
 3. **A road kit by table.** `RoadKit` finds a surface's pieces by name. Add a data file a pack can ship,
    `cityworld/road_kit/<surface>.json`, naming the pieces outright (line, dashed line, crossing, arrows,
    manhole, kerb), so `yuushya:asphalt` gets `road_marking_*`, `pedestrian_crossing_forward_line` and
