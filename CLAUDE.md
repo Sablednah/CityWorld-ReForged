@@ -615,17 +615,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   gzip.open(level.dat).read()))['Data']['WorldGenSettings']['dimensions']`. **A server that cannot keep up runs few
   server ticks per client tick: time a test's phases by something the script sets (weather, time), not by tick
   counts.**
-- **2026-12-04 (his answers): hooks-7.4 `e36eafc5`, mod `cb7aaa8` (+ a PLAN commit), queued for his instance when
-  his game closes (`deploy_when_closed.sh`, stamp `DEPLOYED-hooks74-e36eafc5`; task row `d04-warning` is `doing`
-  until the stamp is there).** Rats stay ("they work well"). **Customize:** `crowd(label, init, setter, heavy, tip)`
+- **2026-12-04 (his answers): hooks-7.4 `e36eafc5`, mod `cb7aaa8` (+ a PLAN commit); in his instance since 14:01
+  with the flicker fix below (`DEPLOYED-hooks74-e36eafc5`, mod jar `d9cd7a7`).** Rats stay ("they work well"). **Customize:** `crowd(label, init, setter, heavy, tip)`
   writes People on streets from Busy, and People indoors from Many, in gold (Crowded red) and ends their tip in a
   warning (`CycleButton.Builder.withTooltip`, a tip per value); seen on the dev client's screen by raising the mod's
   preset for the picture (`customize cyberpunk 12 12` reaches Spawns at shot 8; the menu rig needs ~25 minutes for
   twelve shots here: `shots-menu-long.sh`). Client only: compiled and seen, not self-tested after it. **Logos
   (memory `cyberpunk-mod-logos-for-porting.md`):** the mod's toml names `iconFile` (badge), `bannerFile` and
   `logoFile` (wordmark); 26.2+ must drop `logoFile`.
-- **Same day (his three screenshots: "some z fighting in the cars - flickery bits"): mod `d9cd7a7`, staged with
-  hooks `e36eafc5` for the same queued deploy.** `scripts/cars.py` `apart()`: every pair of boxes in a delivered
+- **Same day (his three screenshots: "some z fighting in the cars - flickery bits"): mod `d9cd7a7`, deployed with
+  hooks `e36eafc5` at 14:01.** `scripts/cars.py` `apart()`: every pair of boxes in a delivered
   model with faces on one plane facing the same way and overlapping (63 over the three designs, body and glass
   together) gets levels by greedy colouring, biggest boxes first, and a box's level times 0.08 px goes into its
   `CubeDeformation`. Seen clean in close-ups in the dev client. A hairline gap where a sloped part meets a box is
