@@ -615,6 +615,15 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   gzip.open(level.dat).read()))['Data']['WorldGenSettings']['dimensions']`. **A server that cannot keep up runs few
   server ticks per client tick: time a test's phases by something the script sets (weather, time), not by tick
   counts.**
+- **2026-12-04 (his answers): hooks-7.4 `e36eafc5`, mod `cb7aaa8` (+ a PLAN commit), queued for his instance when
+  his game closes (`deploy_when_closed.sh`, stamp `DEPLOYED-hooks74-e36eafc5`; task row `d04-warning` is `doing`
+  until the stamp is there).** Rats stay ("they work well"). **Customize:** `crowd(label, init, setter, heavy, tip)`
+  writes People on streets from Busy, and People indoors from Many, in gold (Crowded red) and ends their tip in a
+  warning (`CycleButton.Builder.withTooltip`, a tip per value); seen on the dev client's screen by raising the mod's
+  preset for the picture (`customize cyberpunk 12 12` reaches Spawns at shot 8; the menu rig needs ~25 minutes for
+  twelve shots here: `shots-menu-long.sh`). Client only: compiled and seen, not self-tested after it. **Logos
+  (memory `cyberpunk-mod-logos-for-porting.md`):** the mod's toml names `iconFile` (badge), `bannerFile` and
+  `logoFile` (wordmark); 26.2+ must drop `logoFile`.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
