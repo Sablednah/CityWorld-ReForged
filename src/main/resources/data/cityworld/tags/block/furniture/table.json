@@ -828,46 +828,6 @@
     {
       "id": "refurbished_furniture:warped_table",
       "required": false
-    },
-    {
-      "id": "yuushya:average_table_gray_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:average_table_raw_birch_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:average_table_raw_dark_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:average_table_raw_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:average_table_raw_spruce_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:average_table_white_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:marble_table",
-      "required": false
-    },
-    {
-      "id": "yuushya:medium_table_raw_dark_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:medium_table_raw_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:stone_table",
-      "required": false
     }
   ]
 }

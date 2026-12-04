@@ -28,50 +28,6 @@
     {
       "id": "fantasyfurniture_decorations:tea_cups",
       "required": false
-    },
-    {
-      "id": "yuushya:sticky_note",
-      "required": false
-    },
-    {
-      "id": "yuushya:list",
-      "required": false
-    },
-    {
-      "id": "yuushya:books",
-      "required": false
-    },
-    {
-      "id": "yuushya:sorted_magazine",
-      "required": false
-    },
-    {
-      "id": "yuushya:piled_magazine",
-      "required": false
-    },
-    {
-      "id": "yuushya:mug",
-      "required": false
-    },
-    {
-      "id": "yuushya:telephone_0",
-      "required": false
-    },
-    {
-      "id": "yuushya:desk_lamp_0",
-      "required": false
-    },
-    {
-      "id": "yuushya:mini_printer",
-      "required": false
-    },
-    {
-      "id": "yuushya:paper_cup",
-      "required": false
-    },
-    {
-      "id": "yuushya:tissue",
-      "required": false
     }
   ]
 }

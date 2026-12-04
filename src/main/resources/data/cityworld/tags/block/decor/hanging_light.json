@@ -140,22 +140,6 @@
     {
       "id": "mcwlights:yellow_ceiling_light",
       "required": false
-    },
-    {
-      "id": "yuushya:modern_lamp_ceiling",
-      "required": false
-    },
-    {
-      "id": "yuushya:round_ceiling_lamp",
-      "required": false
-    },
-    {
-      "id": "yuushya:gothic_ceiling_lamp",
-      "required": false
-    },
-    {
-      "id": "yuushya:oriental_lantern",
-      "required": false
     }
   ]
 }

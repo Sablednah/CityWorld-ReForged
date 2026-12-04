@@ -4,22 +4,6 @@
     {
       "id": "refurbished_furniture:computer",
       "required": false
-    },
-    {
-      "id": "yuushya:classic_terminal",
-      "required": false
-    },
-    {
-      "id": "yuushya:laptop",
-      "required": false
-    },
-    {
-      "id": "yuushya:monitor_with_keyboard_and_mouse",
-      "required": false
-    },
-    {
-      "id": "yuushya:monitor_with_tablet",
-      "required": false
     }
   ]
 }

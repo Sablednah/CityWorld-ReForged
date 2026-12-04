@@ -208,30 +208,6 @@
     {
       "id": "refurbished_furniture:yellow_sofa",
       "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_black_wool",
-      "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_blue_wool",
-      "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_brown_wool",
-      "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_gray_wool",
-      "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_light_gray_wool",
-      "required": false
-    },
-    {
-      "id": "yuushya:couch_decorative_red_wool",
-      "required": false
     }
   ]
 }

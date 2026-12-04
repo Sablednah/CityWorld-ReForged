@@ -1,32 +1,5 @@
 {
   "values": [
-    {
-      "id": "#c:concretes",
-      "required": false
-    },
-    {
-      "id": "yuushya:light_gray_worn_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:white_worn_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:cream_worn_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:mink_worn_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:yellow_worn_concrete",
-      "required": false
-    },
-    {
-      "id": "yuushya:orange_worn_concrete",
-      "required": false
-    }
+    { "id": "#c:concretes", "required": false }
   ]
 }

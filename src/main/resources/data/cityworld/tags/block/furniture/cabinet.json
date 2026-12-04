@@ -1072,14 +1072,6 @@
     {
       "id": "refurbished_furniture:yellow_kitchen_storage_cabinet",
       "required": false
-    },
-    {
-      "id": "yuushya:display_cabinet",
-      "required": false
-    },
-    {
-      "id": "yuushya:glass_showcase",
-      "required": false
     }
   ]
 }
