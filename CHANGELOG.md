@@ -11,9 +11,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 - **Yuushya Townscape** (Forge 1.20.1, NeoForge 1.21.1 and 26.1: the versions it exists for). With it installed
   the city's rooms are furnished from its chairs, tables, couches, desks, bookshelves, screens, lamps, kitchenware
-  and wall art, and its bricks, tiles, marble, worn concretes and framed planks are among what buildings are made
-  of (about a third of each list). 166 hand-picked blocks in 24 pools; nothing changes without the mod. Its street
-  furniture, road markings, shop shelves, windows and roofs are to come.
+  and wall art, and about half of all walls are built of its bricks, tiles, marble, cobbles, worn concretes, metal
+  sheet, framed woods and striped cloth. 229 hand-picked blocks in 25 pools; nothing changes without the mod. Its
+  street furniture, road markings, shop shelves, windows and roofs are to come.
 - **Fire stations and police stations.** New worlds get both, here and there in the built-up districts. A fire
   station has engine bays open to the street with the kerb dropped in front, an engine in each (Immersive
   Vehicles' fire truck or Ultimate Car Mod's red transporter where either mod is installed, else one built of

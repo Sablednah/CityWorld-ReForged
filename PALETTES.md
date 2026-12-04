@@ -560,14 +560,17 @@ id rather than `#minecraft:wooden_fences`, where Macaw's puts its gates too); po
 loft, skyline and bulk stairs (a ramp, and shapes that spill into the next cell).
 
 **Yuushya Townscape** (mod id `yuushya`; Forge 1.20.1, NeoForge 1.21.1 and 26.1, the lines it has builds for)
-furnishes rooms and builds walls from 7.4: 166 of its blocks in 24 pools. Seats (its plain, classroom, office,
+furnishes rooms and builds walls from 7.4: 229 of its blocks in 25 pools. Seats (its plain, classroom, office,
 gaming and monobloc chairs, bar stools, armchairs), tables, couches, the classroom desk, bookshelves, display
 cabinets, toilet and sink, desk lamps, the microwave, bins, monitors, laptops and terminals, an old television and
 crates through `furniture/*`; mugs, plates, books, a globe, a telephone, food and pans through `decor/surface`,
 `decor/desk`, `decor/feast` and `decor/stove_top`; vases, easels, a guitar and a water dispenser on the floor;
 its twelve paintings, clocks, a calendar and a mirror on walls; four ceiling lamps. Its bricks,
-tiles, marble and reinforced concrete join `build/modern_stones`, its worn concretes `build/concrete` and its
-framed planks `build/planks`: about a third of each list (17 of 50 stones, 6 of 22 concretes, 5 of 16 planks).
+tiles, marble, cobbles, worn concretes and metal sheet join `build/modern_stones` (54 of the 87 there), its framed
+planks and framed raw woods `build/planks` (15 of 27) and its striped cloth `build/wool` (16 of 32). A pool keeps
+its share of a wall's choices however many blocks are in it, so that is about half of all walls, which is what
+the owner asked for after a first look at a fifth ("outside felt like too little"). Its own resource pack is
+worth installing beside it: it redraws the game's woods to match.
 It makes each shape in up to 129 materials and a pool's entries weigh the same, so the list is hand-picked
 (`scripts/gen_yuushya_tags.py`, one table; it reads the mod's jar only to check the table against it). Three
 things measured from the jar that a pack adding more of its blocks needs: **its `facing` points at a piece's back**

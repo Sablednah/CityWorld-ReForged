@@ -145,11 +145,27 @@
       "required": false
     },
     {
+      "id": "yuushya:pale_bricks_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:pale_bricks_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:pale_bricks_2",
+      "required": false
+    },
+    {
+      "id": "yuushya:pale_bricks_3",
+      "required": false
+    },
+    {
       "id": "yuushya:smoke_bricks",
       "required": false
     },
     {
-      "id": "yuushya:framed_bricks",
+      "id": "yuushya:mossy_bricks",
       "required": false
     },
     {
@@ -161,7 +177,107 @@
       "required": false
     },
     {
-      "id": "yuushya:reinforced_concrete",
+      "id": "yuushya:embbed_dark_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:embbed_pale_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:embbed_magenta_pale_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:embbed_marble_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:embbed_stone_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble_bricks_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble_bricks_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble",
+      "required": false
+    },
+    {
+      "id": "yuushya:smooth_marble",
+      "required": false
+    },
+    {
+      "id": "yuushya:chiseled_marble",
+      "required": false
+    },
+    {
+      "id": "yuushya:chiseled_marble_alt",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble_cobblestone",
+      "required": false
+    },
+    {
+      "id": "yuushya:egg_cobblestone",
+      "required": false
+    },
+    {
+      "id": "yuushya:terracotta_cobblestone",
+      "required": false
+    },
+    {
+      "id": "yuushya:fossilized_cobblestone",
+      "required": false
+    },
+    {
+      "id": "yuushya:stone_with_dot",
+      "required": false
+    },
+    {
+      "id": "yuushya:wore_stone",
+      "required": false
+    },
+    {
+      "id": "yuushya:wore_lime_wall",
+      "required": false
+    },
+    {
+      "id": "yuushya:gray_wall",
+      "required": false
+    },
+    {
+      "id": "yuushya:japanese_wall",
+      "required": false
+    },
+    {
+      "id": "yuushya:columned_sandstone_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:columned_sandstone_b",
+      "required": false
+    },
+    {
+      "id": "yuushya:cut_tile",
+      "required": false
+    },
+    {
+      "id": "yuushya:gray_tile",
+      "required": false
+    },
+    {
+      "id": "yuushya:park_tile",
+      "required": false
+    },
+    {
+      "id": "yuushya:scarlet_tile",
       "required": false
     },
     {
@@ -177,27 +293,59 @@
       "required": false
     },
     {
-      "id": "yuushya:gray_tile",
+      "id": "yuushya:reinforced_concrete",
       "required": false
     },
     {
-      "id": "yuushya:cut_tile",
+      "id": "yuushya:lime__concrete",
       "required": false
     },
     {
-      "id": "yuushya:marble",
+      "id": "yuushya:light_gray_worn_concrete",
       "required": false
     },
     {
-      "id": "yuushya:smooth_marble",
+      "id": "yuushya:white_worn_concrete",
       "required": false
     },
     {
-      "id": "yuushya:marble_bricks_0",
+      "id": "yuushya:cream_worn_concrete",
       "required": false
     },
     {
-      "id": "yuushya:gray_wall",
+      "id": "yuushya:mink_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:yellow_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:orange_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:a_metal_blindwall_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:b_metal_blindwall_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:a_metal_blindwall_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:b_metal_blindwall_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:blue_metal",
+      "required": false
+    },
+    {
+      "id": "yuushya:wore_metal",
       "required": false
     }
   ]
