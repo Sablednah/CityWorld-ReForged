@@ -673,10 +673,28 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   NOT seen: a roundabout clockwise, car parks or multi-storeys keeping left, a villager in the seat. **shotmod
   traps:** a villager `/ride`d onto a parked car is put out again by the traffic code (it stands on the roof: the
   default dismount place); use the player (`ride @p mount`, `camera front`, `where`).
-- **Asked the same night: "yes plan yuushya support on 1.21.1"** (Yuushya Townscape, mod id `yuushya`, 2.3.0:
-  ~5,770 plain block states, own `yuushya:groups/*` tags, no block entities or worldgen; builds for Forge 1.20.1,
-  NeoForge 1.21.1 and 26.1 only). The plan is `YUUSHYA-PLAN.md`; the jars read for it are in the session
-  scratchpad `yt/`.
+- **Yuushya Townscape (same night: "yes plan yuushya support on 1.21.1", then "go", then "yes in the pack - and
+  ratio as described ... use it for building materials - we can put this all in the next cityworld release along
+  with the hooks for cyberpunk mod").** Plan, survey, decisions and measurements: **`YUUSHYA-PLAN.md`** (master).
+  Mod id `yuushya`, 2.3.0: 5,773 plain block states, the SAME ids on Forge 1.20.1, NeoForge 1.21.1 and 26.1 (its
+  only builds: **none for 1.21.11**, and its 1.21.1 jar cannot run there, 63 classes use `ResourceLocation`), no
+  block entities, no worldgen; needs Architectury. **Stage 1 is built:** `scripts/gen_yuushya_tags.py --jar <jar>
+  [--root <checkout>]` (master `b8979f3c`) writes 166 blocks into 24 pools (`furniture/*`, `decor/*`,
+  `build/modern_stones|concrete|planks`) and 132 furniture-map entries from ONE hand-picked table, checks it
+  against the jar (ids, properties, how far a model overhangs), removes every old `yuushya:` entry first and
+  touches no other mod's. Committed on **hooks-7.4 `22df0670`** (with PALETTES, CHANGELOG 7.4.0, the Works-with
+  row) and, for testing, on **mc1.21.1 `00e7d2e3`** (LOCAL, data only; that branch is otherwise 7.3.1: mind it if a
+  7.3.x patch is ever cut). Test bed: `mc1.21.1/run/mods` holds `yuushya-2.3.0-neoforge-1.21.1.jar` and
+  `architectury-13.0.12-neoforge.jar` (jars also in the scratchpad `yt/`, `dl-architectury/`). **Measured by
+  probe:** its `facing` is a piece's BACK (`facingOffset: 180` for all: 1,413 of 1,447 seats face their table,
+  503 of 503 wall pieces back on to the wall; scratchpad `yt_facecheck.py`); joining properties (`pos`, `shape`)
+  are set to their stand-alone value; `form` is varied. **`setHangingLantern` does not read the furniture map**, so
+  a light told its place by `face` came out `face=floor`: only its `face`-less ceiling lamps are pooled (Stage 2.0).
+  NOT done: no client look on 1.21.1 (no screenshot rig there; the owner's `1.21.1` instance needs Yuushya +
+  Architectury added by him); the "third" is the lists' ratio, not a measured share. Stage 2 (shops by trade, road
+  kit by table, lamp posts, street furniture, block cars, windows, roofs) and Stage 3 (facades, wires) need code
+  and 7.4's hooks on 1.21.1. **Cyberpunk:** he wants its blocks for a Cal-Asian / Pacific Rim look; possible only
+  where both exist (1.21.1 or 26.1): memory `cityworld-cyberpunk-mod-notes.md`.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
