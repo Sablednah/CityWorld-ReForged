@@ -131,6 +131,74 @@
     {
       "id": "fantasyfurniture_necrolord:bricks",
       "required": false
+    },
+    {
+      "id": "yuushya:red_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:black_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:pale_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:smoke_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:framed_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:square_brick",
+      "required": false
+    },
+    {
+      "id": "yuushya:dark_square_bricks",
+      "required": false
+    },
+    {
+      "id": "yuushya:reinforced_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:smooth_stonetile",
+      "required": false
+    },
+    {
+      "id": "yuushya:smooth_dark_stonetile",
+      "required": false
+    },
+    {
+      "id": "yuushya:smooth_sandtile",
+      "required": false
+    },
+    {
+      "id": "yuushya:gray_tile",
+      "required": false
+    },
+    {
+      "id": "yuushya:cut_tile",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble",
+      "required": false
+    },
+    {
+      "id": "yuushya:smooth_marble",
+      "required": false
+    },
+    {
+      "id": "yuushya:marble_bricks_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:gray_wall",
+      "required": false
     }
   ]
 }

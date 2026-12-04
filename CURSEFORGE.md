@@ -434,6 +434,7 @@ with none installed nothing changes.
 | **Alex's Caves** (1.20.1) | Five of its cave biomes join the underground, in its own rock, with its cave structures; the abyssal chasm opens under the deep oceans. |
 | **Pam's HarvestCraft 2** (Crops, Trees) | Its crops grow in the fields and its fruit trees in the orchards, by climate. |
 | **Farmer's Delight** (1.20.1, 1.21.1) | Kitchens built from its cabinets, stove, pots and cutting boards; feasts on dining tables; rice paddies; rich soil, compost, crates and bales on the farms; canvas shop signs. |
+| **Yuushya Townscape** (1.20.1, 1.21.1, 26.1) | Rooms furnished from its chairs, tables, couches, desks, screens, lamps, kitchenware and wall art; its bricks, tiles, marble, worn concretes and framed planks among the building materials |
 | **Modernlife** (1.20.1) | ATMs in city halls, shops and malls, and a paved square at spawn for its bank. |
 | **L_Ender's Cataclysm**, **Battle Towers**, **Dungeon Crawl** | Their structures are placed, the city keeps clear, and the ground is shaped to fit them; their sea structures in the deep oceans. |
 | **C2ME** | Faster generation; the End works with it. |

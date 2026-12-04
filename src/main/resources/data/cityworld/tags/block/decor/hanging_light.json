@@ -140,6 +140,30 @@
     {
       "id": "mcwlights:yellow_ceiling_light",
       "required": false
+    },
+    {
+      "id": "yuushya:hanging_light_white_acrylic",
+      "required": false
+    },
+    {
+      "id": "yuushya:hanging_light_quartz_acrylic",
+      "required": false
+    },
+    {
+      "id": "yuushya:hanging_light_yellow_acrylic",
+      "required": false
+    },
+    {
+      "id": "yuushya:hanging_light_black_framed_acrylic",
+      "required": false
+    },
+    {
+      "id": "yuushya:ring_light_white_acrylic",
+      "required": false
+    },
+    {
+      "id": "yuushya:ring_light_quartz_acrylic",
+      "required": false
     }
   ]
 }
