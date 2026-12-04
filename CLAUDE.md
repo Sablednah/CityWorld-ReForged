@@ -657,6 +657,26 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   (`<item>_<something>.json`). Seen in the dev client: icons, a car stood from each item, a dye repainting one, a
   non-paint dye ignored; 1,662 recipes loaded. NOT done: crafting on a grid, picking a car up by hand. The 15
   icons are drawn placeholders. shotmod `use` with a spawn-egg item in `hotbar.0` stands the entity.
+- **Same night ("Cars are uk steering on right. can we mirror them for USA and have them drive according to the
+  left/right toggle in settings"): hooks-7.4 `4faea784`, mod `b8777ea` (code `3ea5c0b`), both in his instance
+  since 20:47 (`DEPLOYED-hooks74-4faea784`).** Hook: `CityWorldAPI.drivesOnLeft(level)` (Optional<Boolean>, the
+  world's `roads.driveOnLeft`; CHANGELOG 7.4.0; compiled and used by the mod in both test runs, NOT self-tested:
+  one getter). Mod: `CityRoads.drivesOnLeft` (reflection, once a level; false on an older CityWorld),
+  `Trip.keep` (1 right, -1 left, set at the start of `plan`/`pullOver`) behind `Trip.sideX/sideZ` (were
+  `rightX/rightZ`: every place the side enters, CarParks and Decks included) and `RING[at + keep]`; the car's
+  synced `WHEEL_LEFT` (server sets it = the world drives on the right), the driver's seat by it, and
+  `HoverCarModel.MIRRORED` meshes from `scripts/cars.py mirrored()` (x of every box and part negated, y and z
+  turns reversed, `CubeListBuilder.mirror()`). **A model drawn through `pose.scale(-1, 1, 1)` comes out dark on
+  1.21.11: the entity shader lights back faces as facing away and a mirror makes every face a back face; mirror
+  the MESH.** Seen in the dev client in a right-hand and a left-hand world (the mod's `world_settings/cyberpunk.json`
+  given `driveOnLeft` for one run, then `git checkout`; an existing dev world follows it, its settings are by id).
+  NOT seen: a roundabout clockwise, car parks or multi-storeys keeping left, a villager in the seat. **shotmod
+  traps:** a villager `/ride`d onto a parked car is put out again by the traffic code (it stands on the roof: the
+  default dismount place); use the player (`ride @p mount`, `camera front`, `where`).
+- **Asked the same night: "yes plan yuushya support on 1.21.1"** (Yuushya Townscape, mod id `yuushya`, 2.3.0:
+  ~5,770 plain block states, own `yuushya:groups/*` tags, no block entities or worldgen; builds for Forge 1.20.1,
+  NeoForge 1.21.1 and 26.1 only). The plan is `YUUSHYA-PLAN.md`; the jars read for it are in the session
+  scratchpad `yt/`.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
