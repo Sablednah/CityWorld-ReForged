@@ -585,13 +585,15 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         this.list.addHeader(Component.literal("Spawns"));
         pair(row, chance("Beings", spawnBeings, v -> spawnBeings = v));
         pair(row, chance("Baddies", spawnBaddies, v -> spawnBaddies = v));
-        pair(row, tip(crowd("People on streets", streetCrowd, v -> streetCrowd = v),
+        // Busy and Crowded (and indoors, Many) are shown in a warning colour with a warning under the tip: a world
+        // made on Busy streets held 1,100 villagers, and the server could not keep up (the owner's, 2026-12-03)
+        pair(row, crowd("People on streets", streetCrowd, v -> streetCrowd = v, Crowd.BUSY,
                 "How many are tried for on each city street; Beings is then each one's chance of turning up. "
                         + "Few is one try on a chunk in four, Crowded four on every chunk"));
-        pair(row, tip(crowd("People indoors", floorCrowd, v -> floorCrowd = v),
+        pair(row, crowd("People indoors", floorCrowd, v -> floorCrowd = v, Crowd.MANY,
                 "How many are tried for on each floor of offices, flats, shops and works; Beings is then each one's "
                         + "chance. Few is one try for every 64 floors of a building's chunks, Crowded one on every "
-                        + "floor of every chunk. Villagers cost the game time: Crowded is a lot of them"));
+                        + "floor of every chunk"));
         pair(row, onOff("Name villagers", nameVillagers, v -> nameVillagers = v));
         pair(row, onOff("Show villager names", showVillagersNames, v -> showVillagersNames = v));
         pair(row, chance("Animals", spawnAnimals, v -> spawnAnimals = v));
@@ -784,9 +786,22 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         return button;
     }
 
-    private CycleButton<Crowd> crowd(String label, Crowd init, Consumer<Crowd> setter) {
-        CycleButton<Crowd> button = CycleButton.<Crowd>builder(c -> Component.literal(c.label), init)
+    /** What a crowd setting says under its tip from the rung where villagers begin to cost the game its pace. */
+    private static final String CROWD_WARNING = "\n\nWarning: this is a great many villagers, and every one of them "
+            + "thinks all the time. With a few hundred in view the game may not keep up (\"Can't keep up!\" in the "
+            + "log, the world running slow). Turn it down if it does.";
+
+    /**
+     * A crowd picker: its rungs from {@code heavy} up are written in a warning colour, and its tip then ends in
+     * the warning.
+     */
+    private CycleButton<Crowd> crowd(String label, Crowd init, Consumer<Crowd> setter, Crowd heavy, String tip) {
+        CycleButton<Crowd> button = CycleButton.<Crowd>builder(c -> c.ordinal() >= heavy.ordinal()
+                        ? Component.literal(c.label).withStyle(c == Crowd.CROWDED ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD)
+                        : Component.literal(c.label), init)
                 .withValues(Crowd.values())
+                .withTooltip(c -> net.minecraft.client.gui.components.Tooltip.create(
+                        Component.literal(c.ordinal() >= heavy.ordinal() ? tip + CROWD_WARNING : tip)))
                 .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
         greyIfLocked(button, label);
         return button;

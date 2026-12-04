@@ -252,6 +252,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   multi-storey car park's top deck is no `roof`.
 - With a road kit that has a kerb piece (Macaw's `sidewalk_step`, or a pack's own), no vehicle was ever parked at a
   kerb: the kerb's lip lay in the lane the parking check wants clear. The lip no longer counts.
+- Customize: **People on streets** at Busy or Crowded, and **People indoors** at Many or more, are written in a
+  warning colour, and their tip says why: that many villagers can be more than the game keeps up with.
 - A surface car park's lamp posts stand on the painted lines between bays, no longer in the aisle. A real vehicle
   is wider than the two-block cars the car park was drawn for: one parked beside a post could not back out past
   it, and nothing wider than two blocks could drive the aisle. (New chunks only.)
