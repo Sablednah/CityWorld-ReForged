@@ -108,6 +108,10 @@
     {
       "id": "refurbished_furniture:yellow_toilet",
       "required": false
+    },
+    {
+      "id": "yuushya:toilet",
+      "required": false
     }
   ]
 }

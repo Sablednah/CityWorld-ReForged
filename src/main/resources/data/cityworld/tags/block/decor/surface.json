@@ -420,6 +420,98 @@
     {
       "id": "mcwlights:yellow_paper_lamp",
       "required": false
+    },
+    {
+      "id": "yuushya:mug",
+      "required": false
+    },
+    {
+      "id": "yuushya:sorted_mug",
+      "required": false
+    },
+    {
+      "id": "yuushya:plate",
+      "required": false
+    },
+    {
+      "id": "yuushya:piled_plate",
+      "required": false
+    },
+    {
+      "id": "yuushya:books",
+      "required": false
+    },
+    {
+      "id": "yuushya:globe",
+      "required": false
+    },
+    {
+      "id": "yuushya:telephone_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:kettle",
+      "required": false
+    },
+    {
+      "id": "yuushya:blender",
+      "required": false
+    },
+    {
+      "id": "yuushya:tissue",
+      "required": false
+    },
+    {
+      "id": "yuushya:ashtray",
+      "required": false
+    },
+    {
+      "id": "yuushya:gold_vase",
+      "required": false
+    },
+    {
+      "id": "yuushya:bottle",
+      "required": false
+    },
+    {
+      "id": "yuushya:bottles",
+      "required": false
+    },
+    {
+      "id": "yuushya:paper_cup",
+      "required": false
+    },
+    {
+      "id": "yuushya:call_bell",
+      "required": false
+    },
+    {
+      "id": "yuushya:cereal_box",
+      "required": false
+    },
+    {
+      "id": "yuushya:milk",
+      "required": false
+    },
+    {
+      "id": "yuushya:croissant",
+      "required": false
+    },
+    {
+      "id": "yuushya:small_coffee",
+      "required": false
+    },
+    {
+      "id": "yuushya:macchiato",
+      "required": false
+    },
+    {
+      "id": "yuushya:boom_box",
+      "required": false
+    },
+    {
+      "id": "yuushya:vinyl_record_player",
+      "required": false
     }
   ]
 }

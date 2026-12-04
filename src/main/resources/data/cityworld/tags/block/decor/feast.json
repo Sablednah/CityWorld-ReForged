@@ -32,6 +32,30 @@
     {
       "id": "farmersdelight:sweet_berry_cheesecake",
       "required": false
+    },
+    {
+      "id": "yuushya:pizza",
+      "required": false
+    },
+    {
+      "id": "yuushya:sushi_set",
+      "required": false
+    },
+    {
+      "id": "yuushya:hot_pot",
+      "required": false
+    },
+    {
+      "id": "yuushya:peking_roast_duck",
+      "required": false
+    },
+    {
+      "id": "yuushya:beef_plate",
+      "required": false
+    },
+    {
+      "id": "yuushya:chocolate_cake",
+      "required": false
     }
   ]
 }
