@@ -161,6 +161,12 @@ chunks):
   bricks, tiles and marble in the same order as the vanilla stones counted. A building takes one material, so an
   area this size is a noisy sample; the lists are 17 of 50 stones, 6 of 22 concretes, 5 of 16 planks.
 
+- self-test PASS with the mod loaded (234 checks) and PASS without it, and **the plan is the same either way**
+  (MODERN `f29cd995`, APOCALYPSE `fa29df71`, CLASSIC `5be00684` in both runs; they are 1.21.1's own, that bed has
+  Cobblemon);
+- the owner's `1.21.1` instance already had Yuushya **2.2.3** and Architectury: the table checks clean against
+  that jar too (the same 5,773 ids), and the test jar is there (`DEPLOYED-00e7d2e3`).
+
 **Not done:** nothing has been seen on a client (there is no screenshot rig for 1.21.1; the owner's `1.21.1`
 instance needs Yuushya and Architectury added), so Stage 0's "does it look right without its resource pack" is
 open. Whether a run of benches joins by itself was not tried (no benches are in a pool yet). With only Yuushya

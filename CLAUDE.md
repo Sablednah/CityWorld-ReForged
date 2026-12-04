@@ -690,8 +690,11 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   503 of 503 wall pieces back on to the wall; scratchpad `yt_facecheck.py`); joining properties (`pos`, `shape`)
   are set to their stand-alone value; `form` is varied. **`setHangingLantern` does not read the furniture map**, so
   a light told its place by `face` came out `face=floor`: only its `face`-less ceiling lamps are pooled (Stage 2.0).
-  NOT done: no client look on 1.21.1 (no screenshot rig there; the owner's `1.21.1` instance needs Yuushya +
-  Architectury added by him); the "third" is the lists' ratio, not a measured share. Stage 2 (shops by trade, road
+  Self-test PASS with the mod and PASS without, plans identical (1.21.1's own: MODERN `f29cd995`, APOCALYPSE
+  `fa29df71`, CLASSIC `5be00684`). His `1.21.1` instance already had Yuushya 2.2.3 + Architectury (same ids, table
+  checked against it) and has the test jar (`DEPLOYED-00e7d2e3`).
+  NOT done: no client look on 1.21.1 (no screenshot rig there: his look is the test); the "third" is the lists'
+  ratio, not a measured share. Stage 2 (shops by trade, road
   kit by table, lamp posts, street furniture, block cars, windows, roofs) and Stage 3 (facades, wires) need code
   and 7.4's hooks on 1.21.1. **Cyberpunk:** he wants its blocks for a Cal-Asian / Pacific Rim look; possible only
   where both exist (1.21.1 or 26.1): memory `cityworld-cyberpunk-mod-notes.md`.
