@@ -629,6 +629,20 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   together) gets levels by greedy colouring, biggest boxes first, and a box's level times 0.08 px goes into its
   `CubeDeformation`. Seen clean in close-ups in the dev client. A hairline gap where a sloped part meets a box is
   the models' own.
+- **Same afternoon ("item order in creative tab is a little haphazard ... In jei too ... make recipes for
+  everything - well not spawn eggs"): mod `3d6e334`, in his instance since 15:01 (CityWorld jar unchanged,
+  `DEPLOYED-hooks74-e36eafc5`).** `scripts/catalogue.py` = ONE table of the mod's 171 items in eighteen sections,
+  each line an item and its recipe (`KEPT` where another script wrote it already, `NONE` for the spawn egg). It
+  writes 160 recipes, 174 recipe-book unlocks (`advancement/recipes/`) and the GENERATED `CyberOrder.java` the
+  creative tab reads, and refuses a missing or doubled item, an ingredient the game does not have, or two recipes
+  on one grid, ours or the game's (checked against `build/moddev/artifacts/*-client-extra*.jar`: **the game's own
+  data is in that jar; the `-merged` jar holds only NeoForge's 372 re-stated recipes and no tags**). Run at the
+  end of `gen_blocks.py`: **a new item must go in the table or the generator stops.** His JEI sorts
+  `MOD_NAME, INGREDIENT_TYPE, CREATIVE_MENU`, so the tab's order is JEI's. Seen in the dev client (shotmod
+  `creative <tab id> <row>`): the tab in order, 171 items; 1,645 recipes loaded, no error. NOT done: nothing
+  crafted by hand; JEI not seen (his JEI jar needs NeoForge 21.11.44 and `mezz_config`, the dev bed is .42). The
+  recipes are my picks. shotmod is built with the MOD's wrapper (`cd devtools/shotmod && ../../gradlew build`)
+  and copied into `run/mods`.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
