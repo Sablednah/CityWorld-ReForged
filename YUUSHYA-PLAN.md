@@ -102,6 +102,9 @@ self-test PASS with the mod, and PASS with plans unchanged without it.
 Each is small, and each is a hook any pack could use, in the manner of the cyberpunk work. In the order I would
 build them:
 
+0. **Hanging lights read the furniture map.** `SupportBlocks.setHangingLantern` places a light with the game's
+   `hanging` property and nothing else, so a block that is told floor, wall or ceiling by `face` (Yuushya's 92
+   hanging and ring lights) came out `face=floor` (probe, 2026-12-04). One line: apply the block's `props` there.
 1. **Tall and long pieces through `layout`.** Fridges, vending machines, washing machines: `pos` bottom/top cells
    with `props`. No code if the furniture map's `layout` already carries per-cell `props` for a non-index
    property (it does for beds); a test, then entries.
@@ -141,6 +144,28 @@ The hooks that make a city wear this mod on the OUTSIDE were built for the cyber
 So Stage 3 is "port 7.4's spawn hooks to 1.21.1", which the 7.4 release needs anyway, plus a folder of spawn
 files. If Yuushya support is wanted before 7.4 ships, Stages 1 and 2 stand on their own.
 
+### Stage 1 as built (2026-12-04)
+
+`scripts/gen_yuushya_tags.py` (master) writes 166 blocks into 24 pools and 132 furniture-map entries from one
+table; committed on `hooks-7.4` (with PALETTES, CHANGELOG 7.4.0 and the Works-with row) and, for testing, on
+`mc1.21.1`. Measured on 1.21.1 with Yuushya 2.3.0 and Architectury 13.0.12 in `run/mods` (seed 8675309, 21 by 21
+chunks):
+
+- the server starts and generates; no `FAILED`; the only errors are the mod's own (recipes for Create, which is
+  not installed);
+- every pool placed its blocks (chairs 200 to 250 of each kind, six couches ~400 each, `classroom_desk` 3,155 as
+  the only desk in a bed with no other furniture mod, screens, lamps, wall art, clutter);
+- **`facing` is the back, and offset 180 is right:** 1,413 of 1,447 seats with one table beside them face it;
+  503 of 503 wall pieces have their back to the wall behind;
+- building materials: 43,292 `dark_oak_framed_planks` and two other kinds against 128,241 vanilla planks; its
+  bricks, tiles and marble in the same order as the vanilla stones counted. A building takes one material, so an
+  area this size is a noisy sample; the lists are 17 of 50 stones, 6 of 22 concretes, 5 of 16 planks.
+
+**Not done:** nothing has been seen on a client (there is no screenshot rig for 1.21.1; the owner's `1.21.1`
+instance needs Yuushya and Architectury added), so Stage 0's "does it look right without its resource pack" is
+open. Whether a run of benches joins by itself was not tried (no benches are in a pool yet). With only Yuushya
+installed every pooled chair is Yuushya's: the "third" is a matter of what else is installed.
+
 ## 3. Where it ships
 
 **Recommended: inside CityWorld's own jar**, as optional tag entries and data-map entries, exactly as Macaw's,
@@ -169,6 +194,12 @@ three of the four existing add-ons exist because they CHANGE a default, which th
   wiki; screenshots of a city wearing it are the mod as its author publishes it.
 
 ## 5. Decisions for the owner
+
+**Answered 2026-12-04:** "yes in the pack - and ratio as described. i think anyone installing the pack wants to use
+the pack - so use it for building materials - we can put this all in the next cityworld release along with the
+hooks for cyberpunk mod". So: (1) inside CityWorld's jar; (2) a blend, about a third; (3) building materials
+too, and not timidly; (4) all of it in 7.4. Since 7.4's hooks are 1.21.11 only and Yuushya has no 1.21.11 build,
+Stage 2 and 3 are tested on 1.21.1 once 7.4 is ported there; Stage 1 is data and is tested on 1.21.1 now.
 
 1. **In CityWorld's jar, or an add-on?** Recommended: in the jar.
 2. **How much of the city should it take?** Recommended: blend, about a third of furniture and street dressing
