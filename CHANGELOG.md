@@ -15,15 +15,19 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   the counter; parks seat on its benches; and about half of all walls are built of its bricks, tiles, marble,
   cobbles, worn concretes, metal sheet, framed woods and striped cloth; and the streets get its hydrants, bins,
   mailboxes, poster stands, parked scooters and vending machines, with its air-conditioner units up the walls
-  and satellite dishes on the roofs. 297 hand-picked entries in 43 pools and 22 spawn files; nothing changes
-  without the mod. Its road markings, lamp posts, cars, windows and roofs are to come.
+  and satellite dishes on the roofs; a world may take its asphalt for its roads, with its own centre line and
+  crossings, and its lantern on a post for its street lamps. 302 hand-picked entries in 48 pools and 22 spawn
+  files; nothing changes without the mod. Its cars, traffic signs, windows and roofs are to come.
 - **For furniture mods and packs:** a piece marked `reconnect` in the furniture map now joins its neighbours as
   it is placed, in every role (bookcases, benches, counters: before, only sofa runs and wall shelves were
   joined, and a row of anything else stood as separate pieces until a player placed a block beside it); a
   hanging light takes the map's `props` and `vary` (for a light told where it is by a property of its own); and
   new pools, empty as shipped: **`cityworld:shop/<trade>/wares`** and `cityworld:shop/wares` (what a shop sells,
   stood by its counter and along its walls) and **`cityworld:shop/till`** (what stands on the counter) A block a
-  spawn file places is turned by its furniture-map `facingOffset`, and one with a `layout` is stood whole.
+  spawn file places is turned by its furniture-map `facingOffset`, and one with a `layout` is stood whole. A road
+  surface's pieces can be named by tag where the mod's names do not follow CityWorld's rule
+  (`cityworld:road_kit/<namespace>/<path>/<piece>`), and a street lamp that is a head on a post of another block
+  names its post (`cityworld:street_lamp/<namespace>/<path>/post`).
 - **Fire stations and police stations.** New worlds get both, here and there in the built-up districts. A fire
   station has engine bays open to the street with the kerb dropped in front, an engine in each (Immersive
   Vehicles' fire truck or Ultimate Car Mod's red transporter where either mod is installed, else one built of

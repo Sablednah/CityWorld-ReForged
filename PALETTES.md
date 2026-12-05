@@ -508,6 +508,8 @@ therefore normal, not a fault.
 | `cityworld:fittings/sign` | every standing and wall sign CityWorld writes (street names, plaques, station boards, the zoo and the car park), one picked by position; a wall sign takes the pick's `wall_` form, found by name (`x_sign` → `x_wall_sign`) (7.4) | **empty** — the signs stay oak and birch |
 | `cityworld:fittings/hanging_sign` | every hanging sign CityWorld writes (shops, a mine's mouth, the vault), the same way; a wall hanging sign takes the pick's `wall_` form (`x_hanging_sign` → `x_wall_hanging_sign`) (7.4) | **empty** — oak |
 | `cityworld:fittings/shop_sign` | the hanging sign of half the shops, inside and (its `wall_` form, found by name) over the door | **empty** — Farmer's Delight's canvas signs, one per dye (optional) |
+| `cityworld:road_kit/<namespace>/<path>/<piece>` | the pieces of a road surface whose mod does not name them after it (7.4). The road kit finds a surface's pieces by name (`<surface>_broken_line`, `_half_broken_line`, `_crosswalk`, `_manhole`, and `<namespace>:sidewalk_step`); where a name finds nothing it reads the first block of this tag, the surface's id in the path: `road_kit/yuushya/asphalt/half_line`, and likewise `broken_line`, `crosswalk`, `manhole`, `kerb`. A half line's stripe is put on the road's centre by its `facing`; a block whose stripe is not on the side its facing names says so with a `facingOffset` in the furniture map | **empty** — Yuushya's `road_marking_0` (two make a centre line) and `road_marking_1` (a crossing's bars) for its `asphalt` (optional) |
+| `cityworld:street_lamp/<namespace>/<path>/post` | the post of a street lamp that is a head on a post of another block (7.4): the lamp block's id in the path. With it the post is stood the height of the fence post and the lamp set on top; without it a pooled lamp is stacked the whole height, as Macaw's are | **empty** — Yuushya's `medieval_street_light_post` under its `medieval_street_light` (optional) |
 | `cityworld:shop/<trade>/wares`, `cityworld:shop/wares` | what a shop sells, as blocks stood in it (7.4): one beside the counter, and up to four more with their backs to the walls of each of the shop's chunks, one cell in three, never by a door. `<trade>` is the trade's name in lower case (`newsagent`, `greengrocer`, `fishmonger`, `butcher`, `apothecary`, `bookshop`, `cartographer`, `fletcher`, `builders_merchant`, `armourer`, `toolsmith`, `weaponsmith`, `cobbler`, `draper`, `pokemart`); a trade with no pool of its own takes `shop/wares`. Placed as furniture: the map's `facingOffset`, and a `layout` of two cells one over the other makes a low shelf a rack. A [shop kind](BUILDINGS.md)'s own `wares` come first | **empty** — Yuushya Townscape's goods shelves by trade (optional) |
 | `cityworld:shop/till` | what stands on a shop's counter where the counter's top is free: a till, a card reader | **empty** — Yuushya's `checkout_computer` and `digital_payment` (optional) |
 | `cityworld:fittings/gate` | the gate in a paddock, a barn pen or a factory's wooden yard — one per platmap | the vanilla fence gates by id + Macaw's single-block highley and pyramid gates |
@@ -567,7 +569,7 @@ id rather than `#minecraft:wooden_fences`, where Macaw's puts its gates too); po
 loft, skyline and bulk stairs (a ramp, and shapes that spill into the next cell).
 
 **Yuushya Townscape** (mod id `yuushya`; Forge 1.20.1, NeoForge 1.21.1 and 26.1, the lines it has builds for)
-furnishes rooms, stocks shops and builds walls from 7.4: 297 entries in 43 pools, hand-picked (it makes each shape
+furnishes rooms, stocks shops, paves roads and builds walls from 7.4: 302 entries in 48 pools, hand-picked (it makes each shape
 in up to 129 materials and a pool's entries weigh the same) and written from one table by
 `scripts/gen_yuushya_tags.py`, which reads the mod's jar only to check the table against it.
 
@@ -582,6 +584,8 @@ in up to 129 materials and a pool's entries weigh the same) and written from one
   bookshop, pans and plates at the ironmonger, jam and milk at the greengrocer, a chest freezer at the butcher,
   a clothes rail at the draper), and a till on the counter.
 - **Parks:** its park benches.
+- **Roads:** its asphalt joins `fittings/road` (one surface is picked for a world), with its edge-line block as
+  the centre line and its line block as a crossing's bars; its lantern on its post joins `light/street_lamp`.
 - **Streets and walls** (spawn files in `data/cityworld/cityworld/spawn/yuushya/`, each `requires_mod`): fire
   hydrants, bins, mailboxes, newspaper boxes, poster stands, bicycle stands, parked scooters and vending
   machines on the pavements; cones and barriers by construction sites; air-conditioner units up the walls (one
@@ -602,7 +606,7 @@ stand-alone value and the piece is given `reconnect: true`; its lights that are 
 `face` take `"props": {"face": "ceiling"}`; and its **three-cell pieces** (fridges, vending machines, the floor
 air conditioner, its cars) are one block in three cells one over another, `pos` bottom, middle and top, of which
 only the middle has a model: placed as one block they are invisible, so each is a `layout` of three cells with
-`props`. Not yet used: its road markings, lamp posts, block cars, utility poles and wires, windows and roofs, and
+`props`. Not yet used: its block cars, utility poles and wires, traffic signs and lights, windows and roofs, and
 its beds (a frame and a mattress, each a block with a model of two cells by three).
 
 **Macaw's Lights** are furniture as far as CityWorld is concerned and go through the furniture pools
@@ -1396,6 +1400,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | `look/<look>/<pool>`, `look/<look>/district/<district>/<pool>`, `district/<district>/<pool>` | a copy of ANY pool on this page for a world that names the look, and for one district of it or of any world (read while a chunk there is drawn) | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |
 | `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |
+| `road_kit/<surface>/*`, `street_lamp/<lamp>/post` | a road surface's line, crossing, manhole and kerb pieces, and a lamp's post, named for a mod that does not name them by CityWorld's rule | [Fittings](#fittings) |
 | `shop/*` | a shop's wares by trade (`shop/<trade>/wares`, `shop/wares`) and what stands on its counter (`shop/till`); all empty as shipped | [Fittings](#fittings) |
 | `fittings/*` | doors (`door`, `interior_door`, `store_door`, `industrial_door`, `garage_door`), `trapdoor`, `window`, `roof`, `stairs`, `railing`, fences (`fence`, `farm_fence`, `gate`, `site_fence`, `site_wire`), `sign`, `hanging_sign`, `shop_sign`, `crane_hook`, `crane_line`, `atm`, `healing_machine`, `pc`, `pasture` (Cobblemon) and `atm_base` (the block an ATM stands on), and the road kit `road`, `path`, `track`, `skybridge`, `rope_bridge`, and the subway's track `rail`, `rail_booster`, `rail_ruined`, `rail_buffer_stop`, `rail_stop`, the electric line's `rail_electric`, `rail_electric_booster`, `rail_electric_buffer_stop`, `rail_electric_stop` and its `rail_battery` (Railcraft) | [Fittings](#fittings) |
 | `light/*` | `street_lamp`, `garden`, `tiki`, `warning` | [Fittings](#fittings) |

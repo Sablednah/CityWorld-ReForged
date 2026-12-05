@@ -8,6 +8,10 @@
     {
       "id": "car:asphalt",
       "required": false
+    },
+    {
+      "id": "yuushya:asphalt",
+      "required": false
     }
   ]
 }
