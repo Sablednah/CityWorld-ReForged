@@ -4,5 +4,9 @@
   "at": "alley",
   "odds": 0.15,
   "count": 1,
-  "count_max": 2
+  "count_max": 2,
+  "lots": [
+    "structure",
+    "road"
+  ]
 }

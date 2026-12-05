@@ -10,6 +10,10 @@
     "highrise",
     "neighborhood"
   ],
+  "lots": [
+    "structure",
+    "road"
+  ],
   "per": 16,
   "grounded": true
 }

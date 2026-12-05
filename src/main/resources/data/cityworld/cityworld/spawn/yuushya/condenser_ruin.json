@@ -12,6 +12,10 @@
   "styles": [
     "apocalypse"
   ],
+  "lots": [
+    "structure",
+    "road"
+  ],
   "per": 16,
   "grounded": true
 }
