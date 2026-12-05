@@ -23,7 +23,10 @@ for f in sorted(glob.glob(d + '/r.*.mca')):
             if not n: continue
             for sec in n.get('sections', []):
                 bs = sec.get('block_states') or {}
-                pal = bs.get('palette') or []
+                # 26.3 writes a block with no properties as a bare id, and one with them as {id, properties}
+                pal = [{'Name': p} if isinstance(p, str) else
+                       {'Name': p.get('Name') or p.get('id') or p.get(''), 'Properties': p.get('Properties') or p.get('properties')}
+                       for p in (bs.get('palette') or [])]
                 hits = {k for k, p in enumerate(pal) if p['Name'].startswith(prefix)}
                 if not hits: continue
                 data = bs.get('data')
