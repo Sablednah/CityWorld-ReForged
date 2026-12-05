@@ -96,15 +96,16 @@ public class BigZooLot extends IsolatedLot {
         int penX1 = nwX() + 2, penX2 = nwX() + sizeX * 16 - 3;
         int penZ1 = nwZ() + 2, penZ2 = nwZ() + sizeZ * 16 - 3;
         Material ground = ZooCatalog.Habitat.block(habitat.ground(), Material.GRASS_BLOCK);
-        ZooEnclosure.draw(chunk, penX1, penX2, penZ1, penZ2, y, sunken, ground,
-                ZooCatalog.Habitat.block(habitat.fence(), Material.OAK_FENCE), ZooEnclosure.fenceHeight(resident));
+        Material fence = ZooEnclosure.penFence(habitat, penX1, penZ1);
+        ZooEnclosure.draw(chunk, penX1, penX2, penZ1, penZ2, y, sunken, ground, fence,
+                ZooEnclosure.fenceHeight(resident));
 
         // a gate on the south fence (fenced pens only), where that column lands
         if (!sunken) {
             int gateWX = (penX1 + penX2) / 2, gateWZ = penZ2;
             if (owns(chunk, gateWX, gateWZ))
                 chunk.setGate(gateWX - chunk.getOriginX(), y + 1, gateWZ - chunk.getOriginZ(),
-                        ZooCatalog.Habitat.block(habitat.gate(), Material.OAK_FENCE_GATE), BlockFace.SOUTH, false);
+                        ZooEnclosure.penGate(habitat, fence), BlockFace.SOUTH, false);
         }
 
         // a name sign at the structure's NW corner — a plain standing signpost on a fence post (no

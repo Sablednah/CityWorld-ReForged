@@ -64,6 +64,18 @@
     {
       "id": "refurbished_furniture:yellow_lamp",
       "required": false
+    },
+    {
+      "id": "yuushya:desk_lamp_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:desk_lamp_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:desk_lamp_2",
+      "required": false
     }
   ]
 }

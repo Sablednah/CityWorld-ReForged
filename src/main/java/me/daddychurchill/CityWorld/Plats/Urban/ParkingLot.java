@@ -15,7 +15,7 @@ import me.daddychurchill.CityWorld.compat.Material;
 
 /**
  * A car park, one chunk: asphalt at road level, two rows of bays with painted lines either side of
- * an aisle, lamp posts down the aisle, a planted verge on any side that is not a road, the mall or more
+ * an aisle, lamp posts on the lines, a planted verge on any side that is not a road, the mall or more
  * car park — and cars in some of the bays, abandoned in a ruined world. Open to the road on every side
  * that fronts one, so the roads run straight in. A mall's ({@code mall} set) or a district's own (null:
  * {@code roads.carParks}, picked in place of a building and flood-filled like one).
@@ -90,6 +90,9 @@ public class ParkingLot extends IsolatedLot {
         return lot instanceof ParkingLot || lot instanceof MallLot || platmap.isExistingRoad(x, z);
     }
 
+    /** Where the lamp posts stand: x, z in the chunk. On the bay lines (x a multiple of four), never in the aisle. */
+    static final int[][] LAMP_POSTS = { { 4, 5 }, { 12, 10 } };
+
     static final Material[] CAR_PAINT = { Material.RED_CONCRETE, Material.BLUE_CONCRETE, Material.WHITE_CONCRETE,
             Material.BLACK_CONCRETE, Material.LIGHT_GRAY_CONCRETE, Material.GREEN_CONCRETE, Material.YELLOW_CONCRETE };
 
@@ -126,10 +129,13 @@ public class ParkingLot extends IsolatedLot {
             if (!open[3])
                 vergeX(chunk, odds, 0, stand, i);
         }
-        // lamp posts down the aisle
-        for (int x : new int[] { 3, 11 }) {
-            chunk.setBlocks(x, stand, stand + 4, 7, Material.COBBLESTONE_WALL);
-            chunk.setBlock(x, stand + 4, 7, Material.SEA_LANTERN);
+        // Lamp posts on the painted lines between bays, one by each row. They stood in the aisle (x 3 and 11, z 7),
+        // which a two-wide block car passes; a real vehicle is wider, and one parked in the bay beside a post could
+        // not back out past it, nor drive the aisle (the cyberpunk mod's hover cars, driven by villagers, 2026-12-02).
+        // On a line a post is clear of both bays beside it and of the whole aisle.
+        for (int[] post : LAMP_POSTS) {
+            chunk.setBlocks(post[0], stand, stand + 4, post[1], Material.COBBLESTONE_WALL);
+            chunk.setBlock(post[0], stand + 4, post[1], Material.SEA_LANTERN);
         }
         // cars in some bays, nose to the kerb: Immersive Vehicles' when a vehicle pack is installed (a ruin keeps its
         // wrecks), each centred in its bay (three cells between the lines, five long) with the brake on. Real

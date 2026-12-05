@@ -104,6 +104,58 @@ public final class CityWorldClient {
                         me.daddychurchill.CityWorld.worldgen.StructureChoices.list(context.worldgenLoadContext()),
                         styleBases(context),
                         result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context))));
+        // ...and another mod's world type, where it asks (declaredPresets): its own settings, the style held
+        java.util.Optional<ResourceKey<WorldPreset>> locked = CityWorldPackConfig.lockedWorldPreset();
+        for (ResourceKey<WorldPreset> key : declaredPresets()) {
+            if (locked.filter(key::equals).isPresent())
+                continue; // a pack's lock on that very preset is dealt with above, its way
+            event.register(key, (parent, context) -> new CityWorldCustomizeScreen(
+                    parent,
+                    currentStyle(context),
+                    currentSettings(context),
+                    me.daddychurchill.CityWorld.worldgen.CityWorldRealms.hasRuinedNether(context.selectedDimensions()),
+                    me.daddychurchill.CityWorld.worldgen.CityWorldRealms.hasCityWorldEnd(context.selectedDimensions()),
+                    true,
+                    me.daddychurchill.CityWorld.worldgen.StructureChoices.list(context.worldgenLoadContext()),
+                    styleBases(context),
+                    result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context)));
+            CityWorldMod.LOGGER.info("CityWorld: Customize is offered for the world type {}", key.location());
+        }
+    }
+
+    /**
+     * Another mod's world type gets the Customize button too, where the mod says so (7.4): in its
+     * {@code neoforge.mods.toml}, {@code [modproperties.<its mod id>]} with
+     * {@code cityworld_customize = "itsmod:its_preset"} (or a list of them). The world type must be one built on
+     * CityWorld's generator; the screen opens on the settings it names, with the style held on its own (a change
+     * of style would load that style's settings in place of the mod's). Without it a mod's world type had no
+     * Customize button at all (owner, 2026-12-01, of the cyberpunk world type: "customise button is locked ...
+     * so can't adjust anything"). Read from the mods' declarations because presets are data, not loaded yet
+     * when the game asks which world types have an editor.
+     */
+    private static java.util.List<ResourceKey<WorldPreset>> declaredPresets() {
+        java.util.List<ResourceKey<WorldPreset>> out = new java.util.ArrayList<>();
+        try {
+            for (var mod : net.neoforged.fml.ModList.get().getMods()) {
+                Object declared = mod.getModProperties().get("cityworld_customize");
+                java.util.List<?> names = declared instanceof java.util.List<?> list ? list
+                        : declared == null ? java.util.List.of() : java.util.List.of(declared);
+                for (Object name : names) {
+                    var id = net.minecraft.resources.ResourceLocation.tryParse(String.valueOf(name).trim());
+                    if (id == null) {
+                        CityWorldMod.LOGGER.warn("CityWorld: {} names a world type for Customize that is no id: {}",
+                                mod.getModId(), name);
+                        continue;
+                    }
+                    ResourceKey<WorldPreset> key = ResourceKey.create(Registries.WORLD_PRESET, id);
+                    if (!key.equals(CITY) && !out.contains(key))
+                        out.add(key);
+                }
+            }
+        } catch (RuntimeException e) {
+            CityWorldMod.LOGGER.warn("CityWorld: could not read the mods' world types for Customize: {}", e.toString());
+        }
+        return out;
     }
 
     /** Reads the style off whatever generator is currently selected, so the picker opens on it. */

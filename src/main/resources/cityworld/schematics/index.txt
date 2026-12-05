@@ -12,20 +12,19 @@ Lowrise/dinner.schematic
 Lowrise/gas_stop.schematic
 Lowrise/midwich.schem
 Lowrise/polar_gas.schematic
-Lowrise/taco_church.schematic
+Lowrise/lamb_of_god_church.schem
 Lowrise/winchester.schematic
 Midrise/Condo.schematic
 Midrise/Hotel.schem
 Midrise/midwich.schem
 Midrise/pagoda_titan.schematic
-Midrise/taco_church.schematic
 Midrise/winchester.schematic
 Municipal/Hotel.schem
 Municipal/chayats-bank.schematic
 Municipal/gas_stop.schematic
 Municipal/midwich.schem
 Municipal/polar_gas.schematic
-Municipal/taco_church.schematic
+Municipal/lamb_of_god_church.schem
 Municipal/winchester.schematic
 Neighborhood/gas_stop.schematic
 Neighborhood/polar_gas.schematic
@@ -57,3 +56,4 @@ Roundabout/sablednah.schematic
 Roundabout/spiritwind.schematic
 Roundabout/winchester.schematic
 Neighborhood/G45station.schematic
+Neighborhood/lamb_of_god_church.schem

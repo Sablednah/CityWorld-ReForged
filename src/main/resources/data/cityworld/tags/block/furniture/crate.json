@@ -88,6 +88,26 @@
     {
       "id": "refurbished_furniture:warped_crate",
       "required": false
+    },
+    {
+      "id": "yuushya:crate",
+      "required": false
+    },
+    {
+      "id": "yuushya:package_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:package_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:packed_crate",
+      "required": false
+    },
+    {
+      "id": "yuushya:uncovered_package",
+      "required": false
     }
   ]
 }

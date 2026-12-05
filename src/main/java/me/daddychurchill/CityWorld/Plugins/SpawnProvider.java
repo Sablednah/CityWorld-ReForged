@@ -77,7 +77,9 @@ public class SpawnProvider extends Provider {
 
     private final AbstractEntityList itemsEntities_Goodies = new BeingList(tagEntities_Goodies, EntityType.VILLAGER,
             EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER,
-            EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER, EntityType.WITCH);
+            // (the tenth was a witch: one resident in ten, and nothing "Baddies: never" could do about her. She is
+            // a baddie, where she already stood twice. Owner, 2026-11-28.)
+            EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER, EntityType.VILLAGER);
 
     private final static String tagEntities_Baddies = "Entities_For_Baddies";
     private final AbstractEntityList itemsEntities_Baddies = new BeingList(tagEntities_Baddies, EntityType.CREEPER,
@@ -276,17 +278,53 @@ public class SpawnProvider extends Provider {
         }
     }
 
+    /**
+     * A workplace's one resident (a factory floor, a storage yard, a subway hall, a mall unit): tried at all with
+     * the chance {@code spawns.residents.places}, by where it stands (no roll taken from the lot's dice), and then
+     * as any being.
+     */
     public final void spawnBeing(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z) {
-        spawnBeing(generator, blocks, odds, x, y, z, itemsEntities_Goodies.getRandomEntity(odds),
-                itemsEntities_Baddies.getRandomEntity(odds));
+        EntityType goody = itemsEntities_Goodies.getRandomEntity(odds), baddy = itemsEntities_Baddies.getRandomEntity(odds);
+        double places = generator.getSettings().residents.places();
+        if (places < 1.0) {
+            long h = generator.getWorldSeed() ^ 0x706C61636573L ^ (blocks.getBlockX(x) * 0xC2B2AE3D27D4EB4FL)
+                    ^ (y * 0x9E3779B97F4A7C15L) ^ (blocks.getBlockZ(z) * 0x165667B19E3779F9L);
+            h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+            h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+            h ^= h >>> 31;
+            if ((h >>> 11) * 0x1.0p-53 >= places)
+                return;
+        }
+        spawnBeing(generator, blocks, odds, x, y, z, goody, baddy);
     }
 
-    public final void spawnBeings(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z) {
-        EntityType goodies = itemsEntities_Goodies.getRandomEntity(odds);
-        EntityType baddies = itemsEntities_Baddies.getRandomEntity(odds);
-        int count = odds.getRandomInt(1, 3); // shimmy
-        for (int i = 0; i < count; i++)
-            spawnBeing(generator, blocks, odds, blocks.clampXZ(x + i), y, blocks.clampXZ(z + i), goodies, baddies);
+    /**
+     * A street's residents: {@code tries} of them (settings {@code spawns.residents.streets}; the part after the
+     * point is the chance of one more), each at a place of its own between {@code from} and {@code to} across the
+     * chunk both ways, each rolling {@code spawnBeings}. (It was one or two tries a chunk, side by side.)
+     */
+    public final void spawnBeings(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int from, int to, int y,
+            double tries) {
+        int count = (int) Math.floor(tries);
+        if (odds.playOdds(tries - count))
+            count++;
+        for (int i = 0; i < count; i++) {
+            int x = odds.calcRandomRange(from, to), z = odds.calcRandomRange(from, to);
+            spawnBeing(generator, blocks, odds, x, y, z, itemsEntities_Goodies.getRandomEntity(odds),
+                    itemsEntities_Baddies.getRandomEntity(odds));
+        }
+    }
+
+    /**
+     * Someone on a floor of a building, at exactly this cell (the caller has found it clear, on a floor, inside the
+     * walls): rolls {@code spawnBeings}, and is a baddie as often as any being is.
+     */
+    public final void spawnResident(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z) {
+        if (!odds.playOdds(generator.getSettings().spawnBeings))
+            return;
+        boolean bad = generator.getSettings().includeDecayedBuildings || odds.playOdds(generator.getSettings().spawnBaddies);
+        spawnEntity(generator, blocks, odds, x, y, z,
+                bad ? itemsEntities_Baddies.getRandomEntity(odds) : itemsEntities_Goodies.getRandomEntity(odds), false, false);
     }
 
     public final void spawnBeing(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z,
@@ -381,7 +419,11 @@ public class SpawnProvider extends Provider {
 
     private void spawnGoodOrBad(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z,
             EntityType goody, EntityType baddy) {
-        if (!blocks.isEmpty(x, y, z) && !blocks.isEmpty(x, y - 1, z))
+        // Something to stand on. (This asked for the spot ITSELF to be solid too, and spawnEntity then asks for
+        // that same spot to be empty: on a roadway, a floor or a yard the spot is air, so nearly every being was
+        // refused before its odds were looked at. The original plugin reads the same. Measured 2026-11-28 on 961
+        // chunks of a Modern city: 48 villagers at "Beings: Always" with the old test, 273 with this one.)
+        if (!blocks.isEmpty(x, y - 1, z))
             if (generator.getSettings().includeDecayedBuildings || odds.playOdds(generator.getSettings().spawnBaddies))
                 spawnEntity(generator, blocks, odds, x, y, z, baddy, false, true);
             else

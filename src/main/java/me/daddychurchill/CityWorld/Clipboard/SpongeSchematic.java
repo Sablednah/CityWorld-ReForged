@@ -145,6 +145,15 @@ public final class SpongeSchematic {
             // Sponge names the type "Id"; the structure loader/data-fixer want lowercase "id".
             if (be.contains("Id")) be.putString("id", be.getString("Id"));
             be.remove("Id");
+            // Version 3 keeps a block entity's own data one level down, under "Data"; versions 1 and 2 keep it
+            // beside Id and Pos. Left nested, a sign lost its words and a chest its contents (found 2026-11-27 with
+            // the first version 3 file that had any: the Lamb of God church's name board came out blank).
+            if (be.contains("Data", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                CompoundTag inner = be.getCompound("Data");
+                be.remove("Data");
+                for (String key : inner.getAllKeys())
+                    be.put(key, inner.get(key).copy());
+            }
             if (pos[0] < 0 || pos[0] >= width || pos[1] < 0 || pos[1] >= height || pos[2] < 0 || pos[2] >= length)
                 continue;
             out.put((pos[1] * length + pos[2]) * width + pos[0], be);

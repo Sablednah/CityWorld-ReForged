@@ -38,6 +38,9 @@ public abstract class UrbanContext extends CivilizedContext {
 		// tunnels between districts have somewhere to go (Support/Subway)
 		me.daddychurchill.CityWorld.Support.Subway.placeStation(generator, platmap);
 
+		// building kinds sited by a datapack (worldgen/BuildingCatalog): a fire station, a police station
+		me.daddychurchill.CityWorld.worldgen.BuildingCatalog.placeSites(generator, platmap);
+
 		// random fluff!
 		Odds platmapOdds = platmap.getOddsGenerator();
 		ShapeProvider shapeProvider = generator.shapeProvider;
@@ -153,6 +156,10 @@ public abstract class UrbanContext extends CivilizedContext {
 
 	@Override
 	protected PlatLot getBackfillLot(CityWorldGenerator generator, PlatMap platmap, Odds odds, int chunkX, int chunkZ) {
+		// a datapack's infill kind takes its share of the picks first (none in the running: no roll at all)
+		PlatLot kind = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.infill(generator, platmap, odds, chunkX, chunkZ);
+		if (kind != null)
+			return kind;
 		if (odds.playOdds(oddsOfUnfinishedBuildings))
 			return getUnfinishedBuilding(generator, platmap, odds, chunkX, chunkZ);
 		else

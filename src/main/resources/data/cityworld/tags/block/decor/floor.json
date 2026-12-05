@@ -52,6 +52,42 @@
     {
       "id": "fantasyfurniture_decorations:stackable_pumpkins",
       "required": false
+    },
+    {
+      "id": "yuushya:porcelain_vase",
+      "required": false
+    },
+    {
+      "id": "yuushya:water_dispenser",
+      "required": false
+    },
+    {
+      "id": "yuushya:large_water_bottle",
+      "required": false
+    },
+    {
+      "id": "yuushya:easel",
+      "required": false
+    },
+    {
+      "id": "yuushya:easel_with_canvas",
+      "required": false
+    },
+    {
+      "id": "yuushya:guitar",
+      "required": false
+    },
+    {
+      "id": "yuushya:floor_fan",
+      "required": false
+    },
+    {
+      "id": "yuushya:dumbbell",
+      "required": false
+    },
+    {
+      "id": "yuushya:mop_bucket",
+      "required": false
     }
   ]
 }

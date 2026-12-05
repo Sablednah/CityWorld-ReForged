@@ -135,6 +135,14 @@ public class GovernmentBuildingLot extends FinishedBuildingLot {
 		}
 	}
 
+	/** Trim goes where the walls go: only on a civic building that is one (joined to a neighbour), raised as it is. */
+	@Override
+	protected void drawTrim(CityWorldGenerator generator, InitialBlocks chunk, DataContext context, int y, int insetNS,
+			int insetWE, int floor, boolean allowRounded, Surroundings heights) {
+		if (doBuilding(heights))
+			super.drawTrim(generator, chunk, context, y + higher, insetNS, insetWE, floor, allowRounded, heights);
+	}
+
 	@Override
 	protected void drawCeilings(CityWorldGenerator generator, InitialBlocks byteChunk, DataContext context, int y1,
 			int height, int insetNS, int insetWE, boolean allowRounded, boolean outsetEffect, boolean onRoof,

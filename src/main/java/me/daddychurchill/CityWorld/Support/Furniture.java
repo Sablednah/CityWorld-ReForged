@@ -273,28 +273,15 @@ public final class Furniture {
         // ⚠ Never call Painting.create or survives() here: both run collision and entity queries
         // against the real ServerLevel, and from the worldgen thread that blocks on unloaded
         // chunks until the watchdog kills the server (observed, not hypothetical). We verified
-        // the wall and the air cell ourselves; construct directly and only ever hang 1x1 pieces,
-        // which is exactly the space we checked.
-        if (odds.flipCoin()) {
-            var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.PaintingVariant>>();
-            server.getLevel().registryAccess()
-                    .registryOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                    .getTagOrEmpty(net.minecraft.tags.PaintingVariantTags.PLACEABLE)
-                    .forEach(holder -> {
-                        if (holder.value().width() == 1 && holder.value().height() == 1)
-                            variants.add(holder);
-                    });
-            if (variants.isEmpty())
-                return false;
-            var painting = new net.minecraft.world.entity.decoration.Painting(server.getLevel(), pos, dir,
-                    variants.get(odds.getRandomInt(variants.size())));
-            server.addFreshEntityWithPassengers(painting);
-            return true;
-        }
+        // the wall and the air cell ourselves; construct directly, and a picture bigger than a block
+        // only where WallDecor.hangPainting has checked every cell of it the same way.
+        if (odds.flipCoin())
+            return WallDecor.hangPainting(chunk, odds, x, y + 2, z, out);
         var frame = new net.minecraft.world.entity.decoration.ItemFrame(server.getLevel(), pos, dir);
         frame.setSilent(true); // setItem would otherwise playSound on the real level mid-worldgen
         frame.setItem(new net.minecraft.world.item.ItemStack(FRAMED[odds.getRandomInt(FRAMED.length)]), false);
         server.addFreshEntityWithPassengers(frame);
+        WallDecor.taken(chunk, x, y + 2, z);
         return true;
     }
 

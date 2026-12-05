@@ -626,7 +626,9 @@ public class ParkLot extends ConnectedLot {
 				net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
 		boolean cover = pathShape.isEmpty() || pathShape.max(net.minecraft.core.Direction.Axis.Y) < 0.5;
 		int pathY = cover ? surfaceY : surfaceY - 1;
-		switch (centerStyle) {
+		// a zen garden (cities.lots.zenGardens, 7.4) lays its own ground and its own way across it
+		boolean zen = zenGarden(generator, chunk);
+		if (!zen) switch (centerStyle) {
 		case CIRCLE_PATH:
 			chunk.setBlocks(7, 9, pathY, pathY + 1, 0, 3, pathMaterial);
 			chunk.setBlocks(7, 9, pathY, pathY + 1, 13, 16, pathMaterial);
@@ -664,7 +666,9 @@ public class ParkLot extends ConnectedLot {
 		} else {
 
 			// draw center bits
-			switch (centerStyle) {
+			if (zen)
+				drawZenGarden(generator, platmap, chunk, surfaceY);
+			else switch (centerStyle) {
 			case WATER_TOWER:
 				generator.structureOnGroundProvider.drawWaterTower(generator, chunk, 4, surfaceY, 4, chunkOdds);
 				generateSurface(generator, chunk, false);
@@ -775,6 +779,158 @@ public class ParkLot extends ConnectedLot {
 		}
 	}
 
+	/**
+	 * Whether this chunk of park is a zen garden: a share of the park chunks with paths (never a maze or a water
+	 * tower), in a standing world made with 7.4. Chunks two by two share the roll, so a garden may run to four.
+	 */
+	private boolean zenGarden(CityWorldGenerator generator, RealBlocks chunk) {
+		double share = generator.getSettings().cities.lots().zenGardens();
+		if (share <= 0.0 || !generator.buildingKinds || generator.getSettings().includeDecayedBuildings
+				|| (centerStyle != CenterStyles.CIRCLE_PATH && centerStyle != CenterStyles.CROSS_PATH
+						&& centerStyle != CenterStyles.GAZEBO))
+			return false;
+		long h = generator.getWorldSeed() ^ 0x7A656E67617264L // "zengard"
+				^ (Math.floorDiv(chunk.sectionX, 2) * 0xC2B2AE3D27D4EB4FL) ^ (Math.floorDiv(chunk.sectionZ, 2) * 0x165667B19E3779F9L);
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		return (h >>> 11) * 0x1.0p-53 < share;
+	}
+
+	/**
+	 * A zen garden (owner, 2026-11-27: "can we have some 'zen garden' style parks"): raked sand, the rake's lines
+	 * running straight and ringing each of three rocks; an island of moss with bamboo and an azalea in one corner, a
+	 * blossom tree on another, a pond with a lily in a third, a stone lantern in the last; stepping stones in from
+	 * each side. Ground, lines and rocks are palette parts ({@code park/zen_*}), by district.
+	 */
+	private void drawZenGarden(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int surfaceY) {
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		int cx = chunk.sectionX, cz = chunk.sectionZ, ground = surfaceY - 1;
+		Material sand = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.PARK_ZEN_GROUND, district, cx, cz, Material.SAND);
+		Material rake = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.PARK_ZEN_RAKE, district, cx, cz, Material.of("minecraft:smooth_sandstone"));
+		Material rock = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.PARK_ZEN_ROCK, district, cx, cz, Material.MOSSY_COBBLESTONE);
+		Material moss = Material.of("minecraft:moss_block"), stone = Material.SMOOTH_STONE;
+		// the stepping stones: set in the ground, or, where a pack's is a thin piece, laid on the sand
+		Material step = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.PARK_ZEN_STEP, district, cx, cz, stone);
+		boolean laid = !step.getBlockState().isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+				net.minecraft.core.BlockPos.ZERO);
+		boolean turned = chunkOdds.flipCoin(); // which way the rake ran
+		// which corner holds what: the four turned by one roll, so no two gardens side by side are the same
+		int turn = chunkOdds.getRandomInt(4);
+		int[][] corners = { { 3, 3 }, { 12, 3 }, { 12, 12 }, { 3, 12 } };
+		int[] island = corners[turn], tree = corners[(turn + 1) % 4], pond = corners[(turn + 2) % 4],
+				lantern = corners[(turn + 3) % 4];
+		// three rocks out on the sand, clear of the corners and of the ways in
+		int[][] rocks = new int[3][];
+		int[][] places = { { 5, 5 }, { 10, 5 }, { 10, 10 }, { 5, 10 }, { 5, 8 }, { 10, 7 } };
+		int first = chunkOdds.getRandomInt(places.length);
+		for (int i = 0; i < 3; i++)
+			rocks[i] = places[(first + i * 2) % places.length];
+		// the ground: sand, raked in straight lines that turn to rings round each rock
+		for (int x = 1; x < 15; x++)
+			for (int z = 1; z < 15; z++) {
+				double nearest = 99;
+				for (int[] r : rocks)
+					nearest = Math.min(nearest, Math.sqrt((x - r[0]) * (x - r[0]) + (z - r[1]) * (z - r[1])));
+				boolean line = nearest < 3.5 ? Math.round(nearest) == 2 : (turned ? x : z) % 3 == 1;
+				// A block with an axis is turned the way the rake ran here: along the field, and round each rock
+				// (a pack's raked sand, its grooves drawn on it; owner, 2026-11-28: "more defined raked sand").
+				boolean alongX = !turned;
+				if (nearest < 3.5)
+					for (int[] r : rocks)
+						if (Math.sqrt((x - r[0]) * (x - r[0]) + (z - r[1]) * (z - r[1])) == nearest) {
+							alongX = Math.abs(z - r[1]) > Math.abs(x - r[0]);
+							break;
+						}
+				chunk.setBlockState(x, ground, z, alongAxis(line ? rake : sand, alongX));
+				chunk.clearBlocks(x, x + 1, surfaceY, surfaceY + 4, z, z + 1);
+			}
+		for (int[] r : rocks) {
+			chunk.setBlock(r[0], surfaceY, r[1], rock);
+			if (chunkOdds.flipCoin())
+				chunk.setBlock(r[0] + (chunkOdds.flipCoin() ? 1 : -1), surfaceY, r[1], rock);
+			if (chunkOdds.playOdds(Odds.oddsSomewhatUnlikely))
+				chunk.setBlock(r[0], surfaceY + 1, r[1], rock);
+		}
+		// stepping stones in from the middle of each side to the middle of the garden
+		// (a stone laid on the sand is left out where a rock stands: one took the foot of a two-high rock and left
+		// its top in the air, owner's picture of 2026-11-29)
+		for (int i = 1; i < 15; i += 2) {
+			if (i < 6 || i > 9) {
+				if (!laid || chunk.isEmpty(7, surfaceY, i))
+					chunk.setBlock(7, laid ? surfaceY : ground, i, step);
+				if (!laid || chunk.isEmpty(i, surfaceY, 8))
+					chunk.setBlock(i, laid ? surfaceY : ground, 8, step);
+			}
+		}
+		chunk.setBlocks(7, 9, ground, ground + 1, 7, 9, stone);
+		// the island: moss, a clump of bamboo, an azalea
+		for (int dx = -1; dx <= 1; dx++)
+			for (int dz = -1; dz <= 1; dz++)
+				chunk.setBlock(island[0] + dx, ground, island[1] + dz, moss);
+		Material bamboo = Material.of("minecraft:bamboo");
+		chunk.setBlocks(island[0], surfaceY, surfaceY + 3 + chunkOdds.getRandomInt(3), island[1], bamboo);
+		chunk.setBlocks(island[0] + 1, surfaceY, surfaceY + 2 + chunkOdds.getRandomInt(3), island[1] - 1, bamboo);
+		chunk.setBlock(island[0] - 1, surfaceY, island[1] + 1,
+				Material.of(chunkOdds.flipCoin() ? "minecraft:flowering_azalea" : "minecraft:azalea"));
+		// the tree: a small one in blossom, on moss
+		for (int dx = -1; dx <= 1; dx++)
+			for (int dz = -1; dz <= 1; dz++)
+				chunk.setBlock(tree[0] + dx, ground, tree[1] + dz, moss);
+		// (a tree to a pack's wrap files like any other in a park: a hologram of one, on the file's block)
+		final int treeX = tree[0], treeZ = tree[1];
+		net.minecraft.world.level.block.state.BlockState under = me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator,
+				me.daddychurchill.CityWorld.worldgen.Wraps.TREE,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(treeX), surfaceY, chunk.getBlockZ(treeZ)),
+				() -> drawZenTree(chunk, treeX, surfaceY, treeZ));
+		if (under != null)
+			chunk.getActualBlock(treeX, ground, treeZ).setBlockData(under);
+		// the pond: still water in a rim of the garden's rock, one lily on it
+		if (generator.getSettings().includeAbovegroundFluids) {
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++) {
+					boolean rim = Math.abs(dx) == 1 && Math.abs(dz) == 1;
+					chunk.setBlock(pond[0] + dx, ground, pond[1] + dz, rim ? rock : Material.WATER);
+				}
+			chunk.setBlock(pond[0], surfaceY, pond[1], Material.of("minecraft:lily_pad"));
+		} else
+			chunk.setBlock(pond[0], surfaceY, pond[1], rock);
+		// the lantern: a stone post, the light on it
+		chunk.setBlock(lantern[0], ground, lantern[1], stone);
+		chunk.setBlock(lantern[0], surfaceY, lantern[1], Material.of("minecraft:cobblestone_wall"));
+		chunk.setBlock(lantern[0], surfaceY + 1, lantern[1], Material.of("minecraft:lantern"));
+	}
+
+	private void drawZenTree(RealBlocks chunk, int x, int y, int z) {
+		Material log = Material.of("minecraft:cherry_log"), leaves = Material.of("minecraft:cherry_leaves");
+		chunk.setBlocks(x, y, y + 3, z, log);
+		for (int dx = -2; dx <= 2; dx++)
+			for (int dz = -2; dz <= 2; dz++) {
+				boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
+				if (!corner && (dx != 0 || dz != 0))
+					chunk.setLeaves(x + dx, x + dx + 1, y + 2, y + 3, z + dz, z + dz + 1, leaves, true);
+				if (!corner)
+					chunk.setLeaves(x + dx, x + dx + 1, y + 3, y + 4, z + dz, z + dz + 1, leaves, true);
+				if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1)
+					chunk.setLeaves(x + dx, x + dx + 1, y + 4, y + 5, z + dz, z + dz + 1, leaves, true);
+			}
+	}
+
+	/** A block turned to lie along x or along z, where it has an axis to turn; as it is otherwise. */
+	private static net.minecraft.world.level.block.state.BlockState alongAxis(Material material, boolean alongX) {
+		net.minecraft.world.level.block.state.BlockState state = material.getBlockState();
+		net.minecraft.core.Direction.Axis axis = alongX ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z;
+		if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS))
+			return state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS, axis);
+		if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS))
+			return state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, axis);
+		return state;
+	}
+
 	private void generateTreePark(CityWorldGenerator generator, RealBlocks chunk, int surfaceY, int benchEnd,
 			boolean singleTree) {
 		boolean NW = chunkOdds.flipCoin();
@@ -784,6 +940,11 @@ public class ParkLot extends ConnectedLot {
 
 		Trees trees = new Trees(chunkOdds);
 		Material stairs = trees.getRandomWoodStairs();
+		// a pack's own bench in place of the stairs that stand for one (7.4, #cityworld:fittings/park_bench: a
+		// stairs-like block, so it turns the corners the stairs do); by the chunk, no roll taken
+		java.util.List<Material> benches = MaterialTags.resolve(MaterialTags.FITTINGS_PARK_BENCH);
+		if (!benches.isEmpty())
+			stairs = benches.get(Math.floorMod(chunk.sectionX * 31 + chunk.sectionZ, benches.size()));
 
 		int benchStart = chunkOdds.getRandomInt(3, 3);
 		if (chunkOdds.flipCoin())

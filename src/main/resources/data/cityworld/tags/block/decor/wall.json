@@ -156,6 +156,82 @@
     {
       "id": "mcwlights:wall_lantern",
       "required": false
+    },
+    {
+      "id": "yuushya:painting_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_2",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_3",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_4",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_5",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_6",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_7",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_8",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_9",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_10",
+      "required": false
+    },
+    {
+      "id": "yuushya:painting_11",
+      "required": false
+    },
+    {
+      "id": "yuushya:calendar",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_mirror",
+      "required": false
+    },
+    {
+      "id": "yuushya:flower_painting",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_album",
+      "required": false
+    },
+    {
+      "id": "yuushya:round_clock_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:round_clock_black_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:round_clock_white_concrete",
+      "required": false
     }
   ]
 }
