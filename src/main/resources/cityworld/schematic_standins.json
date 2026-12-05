@@ -1,0 +1,60 @@
+{
+  "_comment": [
+    "Stand-ins for blocks a schematic names that this Minecraft does not have (Clipboard/StandIns.java): a",
+    "building drawn in a newer game, read by an older one. Rules are tried in order, and again on what a rule",
+    "gives until the block exists (pale_oak_shelf -> pale_oak_trapdoor -> birch_trapdoor). 'from' and 'to' may",
+    "hold one * (the same text in both). 'keep' lists the properties carried over (all of them when absent),",
+    "'set' adds some, 'drop_data' leaves the block's own data behind (a shelf's items mean nothing to a trapdoor).",
+    "A block with no rule is left out, as it always was. The file is the same on every line: a rule whose 'from'",
+    "exists in this game is never reached."
+  ],
+  "rules": [
+    { "from": "minecraft:*_shelf", "to": "minecraft:*_trapdoor", "keep": ["facing", "waterlogged"],
+      "set": { "half": "bottom", "open": "true", "powered": "false" }, "drop_data": true },
+
+    { "from": "minecraft:stripped_pale_oak_*", "to": "minecraft:stripped_birch_*" },
+    { "from": "minecraft:potted_pale_oak_sapling", "to": "minecraft:potted_birch_sapling" },
+    { "from": "minecraft:pale_oak_*", "to": "minecraft:birch_*" },
+    { "from": "minecraft:pale_moss_block", "to": "minecraft:moss_block" },
+    { "from": "minecraft:pale_moss_carpet", "to": "minecraft:moss_carpet", "keep": [] },
+    { "from": "minecraft:creaking_heart", "to": "minecraft:stripped_birch_log", "keep": ["axis"] },
+    { "from": "minecraft:open_eyeblossom", "to": "minecraft:oxeye_daisy" },
+    { "from": "minecraft:closed_eyeblossom", "to": "minecraft:azure_bluet" },
+    { "from": "minecraft:resin_bricks", "to": "minecraft:bricks" },
+    { "from": "minecraft:chiseled_resin_bricks", "to": "minecraft:bricks" },
+    { "from": "minecraft:resin_block", "to": "minecraft:orange_terracotta" },
+    { "from": "minecraft:resin_brick_*", "to": "minecraft:brick_*" },
+
+    { "from": "minecraft:tuff_bricks", "to": "minecraft:stone_bricks" },
+    { "from": "minecraft:tuff_brick_*", "to": "minecraft:stone_brick_*" },
+    { "from": "minecraft:chiseled_tuff_bricks", "to": "minecraft:chiseled_stone_bricks" },
+    { "from": "minecraft:chiseled_tuff", "to": "minecraft:chiseled_stone_bricks", "keep": [] },
+    { "from": "minecraft:polished_tuff", "to": "minecraft:polished_andesite" },
+    { "from": "minecraft:polished_tuff_wall", "to": "minecraft:andesite_wall" },
+    { "from": "minecraft:polished_tuff_*", "to": "minecraft:polished_andesite_*" },
+    { "from": "minecraft:tuff_stairs", "to": "minecraft:andesite_stairs" },
+    { "from": "minecraft:tuff_slab", "to": "minecraft:andesite_slab" },
+    { "from": "minecraft:tuff_wall", "to": "minecraft:andesite_wall" },
+
+    { "from": "minecraft:*copper_trapdoor", "to": "minecraft:iron_trapdoor" },
+    { "from": "minecraft:*copper_door", "to": "minecraft:iron_door" },
+    { "from": "minecraft:*copper_grate", "to": "minecraft:iron_bars", "keep": ["waterlogged"] },
+    { "from": "minecraft:*copper_bulb", "to": "minecraft:redstone_lamp", "keep": ["lit"] },
+    { "from": "minecraft:*chiseled_copper", "to": "minecraft:*cut_copper" },
+    { "from": "minecraft:*copper_bars", "to": "minecraft:iron_bars" },
+    { "from": "minecraft:*copper_chain", "to": "minecraft:chain" },
+    { "from": "minecraft:iron_chain", "to": "minecraft:chain" },
+    { "from": "minecraft:*copper_lantern", "to": "minecraft:lantern" },
+    { "from": "minecraft:*copper_wall_torch", "to": "minecraft:wall_torch" },
+    { "from": "minecraft:*copper_torch", "to": "minecraft:torch" },
+    { "from": "minecraft:*copper_chest", "to": "minecraft:chest", "keep": ["facing", "type", "waterlogged"] },
+    { "from": "minecraft:crafter", "to": "minecraft:crafting_table", "keep": [], "drop_data": true },
+
+    { "from": "minecraft:wildflowers", "to": "minecraft:pink_petals" },
+    { "from": "minecraft:firefly_bush", "to": "minecraft:fern" },
+    { "from": "minecraft:bush", "to": "minecraft:fern" },
+    { "from": "minecraft:short_grass", "to": "minecraft:grass" },
+    { "from": "minecraft:short_dry_grass", "to": "minecraft:dead_bush" },
+    { "from": "minecraft:tall_dry_grass", "to": "minecraft:dead_bush" }
+  ]
+}

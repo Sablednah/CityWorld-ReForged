@@ -83,12 +83,16 @@ public class GovernmentMonumentLot extends ConnectedLot {
 		int y2 = y1 + botHeight * sectionHeight;
 		int y3 = y2 + topHeight * sectionHeight;
 		chunk.setBlocks(5, 11, y1, y2, 5, 11, columnMaterial);
-		chunk.setWalls(6, 10, y2, y3, 6, 10, colors.getGlass());
-		if (chunkOdds.flipCoin())
-			chunk.setBlocks(7, 9, y2, y3, 7, 9, columnMaterial);
-		if (doTop) {
-			chunk.setBlocks(7, 9, y3, 7, 9, columnMaterial);
-		}
+		Material glass = colors.getGlass(); // (picked before the coin, as it always was)
+		boolean core = chunkOdds.flipCoin();
+		art(generator, chunk, () -> {
+			chunk.setWalls(6, 10, y2, y3, 6, 10, glass);
+			if (core)
+				chunk.setBlocks(7, 9, y2, y3, 7, 9, columnMaterial);
+			if (doTop) {
+				chunk.setBlocks(7, 9, y3, 7, 9, columnMaterial);
+			}
+		});
 	}
 
 	private void drawChicken(CityWorldGenerator generator, InitialBlocks chunk, int y1, boolean doTop) {
@@ -99,10 +103,21 @@ public class GovernmentMonumentLot extends ConnectedLot {
 		chunk.setBlocks(4, 12, y2, 4, 12, columnMaterial);
 		if (doTop) {
 			if (chunkOdds.playOdds(Odds.oddsSomewhatUnlikely))
-				generator.thingProvider.generateChicken(chunk, 1, y2 + 1, 4);
-			else
-				chunk.setBlocks(5, 11, y2 + 1, y2 + chunkOdds.calcRandomRange(3, 8), 5, 11, colors.getGlass());
+				art(generator, chunk, () -> generator.thingProvider.generateChicken(chunk, 1, y2 + 1, 4));
+			else {
+				int top = y2 + chunkOdds.calcRandomRange(3, 8);
+				art(generator, chunk, () -> chunk.setBlocks(5, 11, y2 + 1, top, 5, 11, colors.getGlass()));
+			}
 		}
+	}
+
+	/**
+	 * What stands on the monument's base (its glass, its figure), as a pack's block where a wrap file says so
+	 * (worldgen/Wraps, target {@code art}); one roll a monument, by its chunk.
+	 */
+	private void art(CityWorldGenerator generator, InitialBlocks chunk, Runnable draw) {
+		me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator, me.daddychurchill.CityWorld.worldgen.Wraps.ART,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getOriginX(), 0, chunk.getOriginZ()), draw);
 	}
 
 	private void drawPyramid(CityWorldGenerator generator, InitialBlocks chunk, int y, int scaleFactor) {
@@ -171,12 +186,13 @@ public class GovernmentMonumentLot extends ConnectedLot {
 			me.daddychurchill.CityWorld.Support.Monuments.Design design =
 					me.daddychurchill.CityWorld.Support.Monuments.pick(chunkOdds);
 			boolean turned = chunkOdds.flipCoin();
-			me.daddychurchill.CityWorld.Support.Monuments.draw((a, y, c, material) -> {
+			Material stone = me.daddychurchill.CityWorld.Support.Monuments.pickStone(chunkOdds);
+			art(generator, chunk, () -> me.daddychurchill.CityWorld.Support.Monuments.draw((a, y, c, material) -> {
 				if (turned)
 					chunk.setBlock(c, y, a, material);
 				else
 					chunk.setBlock(a, y, c, material);
-			}, design, y3 + 1, me.daddychurchill.CityWorld.Support.Monuments.pickStone(chunkOdds), chunkOdds);
+			}, design, y3 + 1, stone, chunkOdds));
 		} else {
 			chunk.setBlocks(6, 10, y3 + 1, 6, 10, columnMaterial);
 		}

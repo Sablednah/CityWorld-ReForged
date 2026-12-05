@@ -41,6 +41,8 @@ public class ShapeProvider_Normal extends ShapeProvider {
 	DataContext highriseContext;
 	DataContext constructionContext;
 	DataContext midriseContext;
+	/** A shopping district (7.4): never dealt by this shaper's own rule, only by cities.districtMix. */
+	DataContext shoppingContext;
 	DataContext lowriseContext;
 	DataContext neighborhoodContext;
 
@@ -70,6 +72,8 @@ public class ShapeProvider_Normal extends ShapeProvider {
 	final int seaLevel;
 	private final int landRange;
 	private final int seaRange;
+	/** How far the sea bed is raised (settings cities.oceans.seas under 1, 7.4): the shallows become land. */
+	private final double seaLift;
 	int constructMin;
 	int constructRange;
 
@@ -191,6 +195,8 @@ public class ShapeProvider_Normal extends ShapeProvider {
 		constructRange = height - constructMin;
 
 		var oc = generator.getSettings().cities.oceans();
+		// (-Dcityworld.seas=<0..1> tries a value on a probe without a settings datapack)
+		seaLift = (1.0 - Double.parseDouble(System.getProperty("cityworld.seas", Double.toString(oc.seas())))) * seaRange;
 		if (oceansWanted(generator)) {
 			oceanShape = new SimplexOctaveGenerator(seed + 5150, 2);
 			oceanShape.setScale(1.0 / oc.size());
@@ -440,6 +446,7 @@ public class ShapeProvider_Normal extends ShapeProvider {
 			highriseContext = new HighriseContext(generator);
 			constructionContext = new ConstructionContext(generator);
 			midriseContext = new MidriseContext(generator);
+			shoppingContext = new me.daddychurchill.CityWorld.Context.ShoppingContext(generator);
 			lowriseContext = new LowriseContext(generator);
 			neighborhoodContext = new NeighborhoodContext(generator);
 			municipalContext = new MunicipalContext(generator);
@@ -510,6 +517,24 @@ public class ShapeProvider_Normal extends ShapeProvider {
 			// otherwise just keep what we have
 		else
 			return natureContext;
+	}
+
+	@Override
+	public DataContext districtNamed(String name) {
+		return switch (name) {
+			case "highrise" -> highriseContext;
+			case "midrise" -> midriseContext;
+			case "shopping" -> shoppingContext;
+			case "lowrise" -> lowriseContext;
+			case "municipal" -> municipalContext;
+			case "industrial" -> industrialContext;
+			case "construction" -> constructionContext;
+			case "neighborhood" -> neighborhoodContext;
+			case "farm" -> farmContext;
+			case "park" -> parkContext;
+			case "outland" -> outlandContext;
+			default -> super.districtNamed(name);
+		};
 	}
 
 	@Override
@@ -808,6 +833,16 @@ public class ShapeProvider_Normal extends ShapeProvider {
 
 	/** The ground before any river: upstream's height function, unchanged. */
 	public double naturalY(CityWorldGenerator generator, int blockX, int blockZ) {
+		return naturalY(generator, blockX, blockZ, seaLift);
+	}
+
+	/** How far cities.oceans.seas raises the sea bed (blocks) for a value of it: for the probe's survey. */
+	public double seaLiftFor(double seas) {
+		return (1.0 - seas) * seaRange;
+	}
+
+	/** As {@link #naturalY(CityWorldGenerator, int, int)} with the sea bed raised by {@code lift} blocks. */
+	public double naturalY(CityWorldGenerator generator, int blockX, int blockZ, double lift) {
 		double y = 0;
 
 		// shape the noise
@@ -826,7 +861,7 @@ public class ShapeProvider_Normal extends ShapeProvider {
 		double sea = seaShape.noise(blockX, blockZ, seaFrequency, seaAmplitude, true);
 
 		// calculate the Ys
-		double seaY = seaLevel + (sea * seaRange) + (noise * noiseVerticalScale) + seaFlattening;
+		double seaY = seaLevel + (sea * seaRange) + (noise * noiseVerticalScale) + seaFlattening + lift;
 
 		// land is below the sea
 		if (landY <= seaLevel) {

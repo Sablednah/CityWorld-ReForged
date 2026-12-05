@@ -31,7 +31,17 @@ public final class ShopFitter {
         ShopType shop = lot.getShopType();
         if (shop == null)
             return;
+        // a kind of shop from data (cityworld:shop_kind, 7.4): this trade under another name, with its own counter,
+        // mat, wares, stock and keeper where its file names them; null for the plain trade
+        me.daddychurchill.CityWorld.worldgen.ShopKinds.Entry kindOf = me.daddychurchill.CityWorld.worldgen.ShopKinds
+                .pick(generator, shop.trade(), chunk.sectionX, chunk.sectionZ);
+        me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind kind = kindOf == null ? null : kindOf.kind();
         Material jobBlock = jobBlockFor(shop.trade());
+        if (kind != null && kind.counter().isPresent()) {
+            List<Material> counters = me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(kind.counter().get());
+            if (!counters.isEmpty())
+                jobBlock = counters.get(Math.floorMod(chunk.sectionX * 31 + chunk.sectionZ, counters.size()));
+        }
         if (jobBlock == null)
             return;
 
@@ -64,13 +74,19 @@ public final class ShopFitter {
 
         // A trade-coloured mat in front of the counter, where a shopper would stand.
         Material mat = matFor(shop.trade());
+        if (kind != null && kind.mat().isPresent()) {
+            List<Material> mats = me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(kind.mat().get());
+            if (!mats.isEmpty())
+                mat = mats.get(0);
+        }
         int fx = x + facing.getModX(), fz = z + facing.getModZ();
         if (mat != null && inChunk(fx, fz) && chunk.isEmpty(fx, y, fz) && solid(chunk, fx, y - 1, fz))
             chunk.setBlock(fx, y, fz, mat);
 
         // and the shopkeeper — an employed villager of the trade, tending the counter
         int wx = inChunk(fx, fz) ? fx : x, wz = inChunk(fx, fz) ? fz : z;
-        generator.spawnProvider.spawnWorker(generator, chunk, odds, wx, y, wz, shop.trade().profession());
+        generator.spawnProvider.spawnWorker(generator, chunk, odds, wx, y, wz,
+                kind != null ? kind.professionId(shop.trade()) : shop.trade().profession());
 
         // storage/wares flanking the counter (both perpendicular sides): a barrel one side, and a
         // decorated pot or a second barrel the other, so it reads as a stocked counter
@@ -79,7 +95,8 @@ public final class ShopFitter {
             chunk.setChest(generator, sx, y, sz, facing, odds, generator.lootProvider,
                     LootProvider.LootLocation.SHOP, Material.BARREL);
             // the trade's own stock (chests/shop_<trade>); the generic shop table stays if a pack removed it
-            ContainerLoot.restockAt(chunk, sx, y, sz, shop.stockTable(), odds);
+            ContainerLoot.restockAt(chunk, sx, y, sz, kind != null && kind.loot().isPresent() ? kind.loot().get()
+                    : shop.stockTable(), odds);
         }
         int sx2 = x + facing.getModZ(), sz2 = z - facing.getModX();
         if (inChunk(sx2, sz2) && chunk.isEmpty(sx2, y, sz2) && solid(chunk, sx2, y - 1, sz2)) {
@@ -87,14 +104,22 @@ public final class ShopFitter {
             // a greengrocer shows a crate of produce when a mod supplies them (#cityworld:farm/produce)
             java.util.List<Material> produce = shop.trade() == me.daddychurchill.CityWorld.api.ShopTrade.GREENGROCER
                     ? MaterialTags.resolve(MaterialTags.FARM_PRODUCE) : java.util.List.of();
-            if (!produce.isEmpty())
+            // a kind's own wares (a rack, a crate, a machine), faced as the counter is
+            List<Material> wares = new ArrayList<>();
+            if (kind != null)
+                for (String name : kind.wares())
+                    wares.addAll(me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(name));
+            if (!wares.isEmpty())
+                chunk.setBlock(sx2, y, sz2, wares.get(Math.floorMod(chunk.sectionX * 17 + chunk.sectionZ * 5, wares.size())), facing);
+            else if (!produce.isEmpty())
                 chunk.setBlock(sx2, y, sz2, produce.get(odds.getRandomInt(produce.size())));
             else
                 chunk.setBlock(sx2, y, sz2, ware, facing);
         }
 
         // the shop's name (one name, used on both signs)
-        String[] name = generator.odonymProvider.generateShopName(generator, odds, shop.trade().displayName());
+        String[] name = generator.odonymProvider.generateShopName(generator, odds,
+                kind != null ? kind.name() : shop.trade().displayName());
 
         // The sign board: oak, or — for half the shops, when a mod supplies them — a painted one from
         // #cityworld:fittings/shop_sign (Farmer's Delight's canvas signs), the same colour inside and out.

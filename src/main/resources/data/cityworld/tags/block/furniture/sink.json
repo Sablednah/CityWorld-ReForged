@@ -408,6 +408,10 @@
     {
       "id": "refurbished_furniture:yellow_kitchen_sink",
       "required": false
+    },
+    {
+      "id": "yuushya:sink",
+      "required": false
     }
   ]
 }

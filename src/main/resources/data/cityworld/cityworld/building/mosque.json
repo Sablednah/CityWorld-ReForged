@@ -1,0 +1,95 @@
+{
+  "districts": [
+    "municipal",
+    "lowrise",
+    "midrise",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "floors": {
+    "above": [
+      1,
+      1
+    ],
+    "ground_height": 9
+  },
+  "walls": {
+    "across": [
+      "wwg",
+      "wgg"
+    ],
+    "up": [
+      "sill"
+    ],
+    "dressed": false,
+    "flat": true
+  },
+  "loot": "cityworld:chests/worship",
+  "title": "Mosque",
+  "name": "{place} Mosque",
+  "placement": {
+    "kind": "site",
+    "odds": 0.1,
+    "group": "cityworld:worship",
+    "width": 1
+  },
+  "roof": {
+    "styles": [
+      "flat"
+    ],
+    "features": [
+      "plain"
+    ],
+    "extras": [
+      "cityworld:dome",
+      "cityworld:minaret"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:white_concrete",
+      "minecraft:smooth_quartz",
+      "minecraft:white_terracotta"
+    ],
+    "window": [
+      "minecraft:cyan_stained_glass",
+      "minecraft:green_stained_glass"
+    ],
+    "roof": [
+      "minecraft:prismarine_bricks",
+      "minecraft:oxidized_cut_copper",
+      "minecraft:smooth_quartz"
+    ],
+    "trim": [
+      "minecraft:cyan_terracotta",
+      "minecraft:prismarine_bricks"
+    ],
+    "floor": [
+      "minecraft:smooth_quartz",
+      "minecraft:polished_diorite"
+    ],
+    "foundation": [
+      "minecraft:smooth_stone",
+      "minecraft:quartz_bricks"
+    ],
+    "door": [
+      "minecraft:birch_door",
+      "minecraft:oak_door"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:worship",
+      "options": {
+        "style": "mosque",
+        "accent": "minecraft:prismarine_bricks",
+        "carpet": "minecraft:cyan_carpet",
+        "dais": "minecraft:quartz_block",
+        "niche": "minecraft:cyan_glazed_terracotta"
+      }
+    }
+  }
+}

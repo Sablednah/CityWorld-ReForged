@@ -19,8 +19,8 @@ import me.daddychurchill.CityWorld.Support.SupportBlocks;
 
 public class BarnLot extends IsolatedLot {
 
-	private final Material wallMat;
-	private final Material roofMat;
+	private Material wallMat;
+	private Material roofMat;
 	private final Material windowsMat;
 
 	public BarnLot(PlatMap platmap, int chunkX, int chunkZ) {
@@ -76,6 +76,15 @@ public class BarnLot extends IsolatedLot {
 		int y1 = generator.streetLevel + 1;
 		int y2 = y1 + 4;
 		int y3 = y2 + 4;
+
+		// a pack's barn is this barn too (palette parts farm/barn_wall and farm/barn_roof, 7.4: a look with no wood
+		// had its hay barns in steel and these still in planks; owner, 2026-11-30: "regular barns are still there")
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		int key = chunk.sectionX * 31 + chunk.sectionZ;
+		wallMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_WALL, district, key, 0, wallMat);
+		roofMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+				me.daddychurchill.CityWorld.Support.Palettes.Part.FARM_BARN_ROOF, district, key, 0, roofMat);
 
 		// walls and windows first
 		chunk.setWalls(1, 15, y1, y3, 1, 15, wallMat);

@@ -81,19 +81,21 @@ public class ZooLot extends IsolatedLot {
         // tall animal
         int oX = chunk.getOriginX(), oZ = chunk.getOriginZ();
         int penX1 = oX + 2, penX2 = oX + 13, penZ1 = oZ + 2, penZ2 = oZ + 13;
+        Material fence = ZooEnclosure.penFence(habitat, penX1, penZ1);
         ZooEnclosure.fencePerimeter(chunk, penX1, penX2, penZ1, penZ2, y + 1, y + ZooEnclosure.fenceHeight(resident),
-                ZooCatalog.Habitat.block(habitat.fence(), Material.OAK_FENCE));
-        chunk.setGate(7, y + 1, 13, ZooCatalog.Habitat.block(habitat.gate(), Material.OAK_FENCE_GATE), BlockFace.SOUTH,
-                false);
+                fence);
+        chunk.setGate(7, y + 1, 13, ZooEnclosure.penGate(habitat, fence), BlockFace.SOUTH, false);
 
         // pool, rocks, trees and plants
         ZooEnclosure.furnish(chunk, habitat, penX1, penX2, penZ1, penZ2, y, 3, chunkOdds);
         if (generator.getSettings().includeDecayedBuildings)
             ZooEnclosure.breakOpen(chunk, penX1, penX2, penZ1, penZ2, y + 1, y + ZooEnclosure.fenceHeight(resident));
 
-        // a name sign on a post at the pen's front-left corner — a plain standing signpost
-        chunk.setBlock(3, y + 1, 2, Material.OAK_FENCE);
-        chunk.setSignPost(3, y + 2, 2, Material.OAK_SIGN, BlockFace.SOUTH, new String[] { "The Zoo", name });
+        // a name sign on a post by the pen's back-left corner — a plain standing signpost. It stands on the walk
+        // outside the fence: in the fence's own line (where it was) its post took a fence's place and the sign the
+        // one above it, a way out of the pen for anything that jumps wherever the fence is bars or a pack's own
+        chunk.setBlock(3, y + 1, 1, Material.OAK_FENCE);
+        chunk.setSignPost(3, y + 2, 1, Material.OAK_SIGN, BlockFace.SOUTH, new String[] { "The Zoo", name });
 
         // and the residents
         generator.spawnProvider.spawnZooAnimals(generator, chunk, chunkOdds, 7, y + 1, 7, resident.entity(),

@@ -7,7 +7,7 @@ import me.daddychurchill.CityWorld.Rooms.LoungeQuadRoom;
 import me.daddychurchill.CityWorld.Rooms.LoungeTrioRoom;
 import me.daddychurchill.CityWorld.Rooms.MeetingForSixRoom;
 
-class BusinessWithCafe extends RoomProvider {
+public class BusinessWithCafe extends RoomProvider {
 
 	public BusinessWithCafe() {
 		super();
