@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:goods_shelf_shampoo",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_glass",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_mini_boxes",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_paste",
+      "required": false
+    }
+  ]
+}

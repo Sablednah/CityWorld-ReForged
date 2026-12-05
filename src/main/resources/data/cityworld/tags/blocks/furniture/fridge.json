@@ -8,6 +8,14 @@
     {
       "id": "refurbished_furniture:light_fridge",
       "required": false
+    },
+    {
+      "id": "yuushya:decorated_refrigerator",
+      "required": false
+    },
+    {
+      "id": "yuushya:refrigerator",
+      "required": false
     }
   ]
 }
