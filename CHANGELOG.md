@@ -9,6 +9,24 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Yuushya Townscape, finished** (YUUSHYA-PLAN.md section 8; every block read from its jar into
+  `YUUSHYA-INVENTORY.md` and `scripts/yuushya_inventory.json`). New hooks, each for any mod:
+  - **Roof kits**: `#cityworld:fittings/roof_kit` (a slope that is not stair-shaped) with its corner and ridge pieces
+    by tag, `#cityworld:roof_kit/<namespace>/<slope>/outer|inner|ridge`, for a share of pitched house roofs
+    (`cities.lots.roofKits`, a third). Yuushya's four full-pitch roofs are one.
+  - **A companion** in the furniture map, `top`: a block stood in the cell above a piece when it is free, there or
+    not by position (the water cooler's bottle, owner's find).
+  - **A layout cell of another block** (`"block"` in a layout part): a bed frame with its mattress beside it, a car's
+    back half behind its front.
+  - **Low pieces go on top**: a piece whose collision tops out under a block (a 12-pixel parcel) is only the top of
+    a stack, in warehouses, workshops and barns ("packages stacked in a warehouse float", owner).
+  - **Cars of blocks**: `#cityworld:fittings/block_car`, parked in car park bays in place of the two-by-four block car.
+  - **Spawn `pad`**: a slab pavement made whole beside a wide piece too (a vending machine looked perched on a one-cell
+    step, owner).
+  - Yuushya's beds, cars, framed windows (`fittings/window`), flat screens, ceiling fan and coffee machine are used,
+    and the bottle stands on the water cooler.
+- A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long).
+
 - **Yuushya Townscape** (Forge 1.20.1, NeoForge 1.21.1 and 26.1: the versions it exists for). With it installed
   the city's rooms are furnished from its chairs, tables, couches, desks, bookcases, cabinets, kitchen units,
   cooker, fridges, screens, lamps, kitchenware and wall art; shops stock its goods shelves by trade with a till on

@@ -16746,6 +16746,90 @@
         "facingOffset": 180
       }
     },
+    "yuushya:bed_frame_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "yuushya:inner_bed_3"
+          }
+        ]
+      }
+    },
+    "yuushya:bed_frame_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "yuushya:inner_bed_0"
+          }
+        ]
+      }
+    },
+    "yuushya:bed_frame_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "yuushya:inner_bed_9"
+          }
+        ]
+      }
+    },
+    "yuushya:bed_frame_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "yuushya:inner_bed_14"
+          }
+        ]
+      }
+    },
     "yuushya:beef_plate": {
       "neoforge:conditions": [
         {
@@ -16908,6 +16992,271 @@
         "facingOffset": 180
       }
     },
+    "yuushya:car_blue_part_a": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          },
+          {
+            "back": 1,
+            "props": {
+              "pos": "bottom"
+            },
+            "block": "yuushya:car_blue_part_b"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "pos": "middle"
+            },
+            "block": "yuushya:car_blue_part_b"
+          },
+          {
+            "up": 2,
+            "back": 1,
+            "props": {
+              "pos": "top"
+            },
+            "block": "yuushya:car_blue_part_b"
+          }
+        ]
+      }
+    },
+    "yuushya:car_dark_part_a": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          },
+          {
+            "back": 1,
+            "props": {
+              "pos": "bottom"
+            },
+            "block": "yuushya:car_dark_part_b"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "pos": "middle"
+            },
+            "block": "yuushya:car_dark_part_b"
+          },
+          {
+            "up": 2,
+            "back": 1,
+            "props": {
+              "pos": "top"
+            },
+            "block": "yuushya:car_dark_part_b"
+          }
+        ]
+      }
+    },
+    "yuushya:car_red_part_a": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          },
+          {
+            "back": 1,
+            "props": {
+              "pos": "bottom"
+            },
+            "block": "yuushya:car_red_part_b"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "pos": "middle"
+            },
+            "block": "yuushya:car_red_part_b"
+          },
+          {
+            "up": 2,
+            "back": 1,
+            "props": {
+              "pos": "top"
+            },
+            "block": "yuushya:car_red_part_b"
+          }
+        ]
+      }
+    },
+    "yuushya:car_white_part_a": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          },
+          {
+            "back": 1,
+            "props": {
+              "pos": "bottom"
+            },
+            "block": "yuushya:car_white_part_b"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "pos": "middle"
+            },
+            "block": "yuushya:car_white_part_b"
+          },
+          {
+            "up": 2,
+            "back": 1,
+            "props": {
+              "pos": "top"
+            },
+            "block": "yuushya:car_white_part_b"
+          }
+        ]
+      }
+    },
+    "yuushya:car_yellow_part_a": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          },
+          {
+            "back": 1,
+            "props": {
+              "pos": "bottom"
+            },
+            "block": "yuushya:car_yellow_part_b"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "pos": "middle"
+            },
+            "block": "yuushya:car_yellow_part_b"
+          },
+          {
+            "up": 2,
+            "back": 1,
+            "props": {
+              "pos": "top"
+            },
+            "block": "yuushya:car_yellow_part_b"
+          }
+        ]
+      }
+    },
     "yuushya:casserole_0": {
       "neoforge:conditions": [
         {
@@ -16931,6 +17280,17 @@
       }
     },
     "yuushya:cctv_camera": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:ceiling_fan": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17066,6 +17426,17 @@
         "vary": [
           "form"
         ]
+      }
+    },
+    "yuushya:coffee_machine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:cone": {
@@ -17458,6 +17829,17 @@
             }
           }
         ]
+      }
+    },
+    "yuushya:electric_steamer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:fire_hydrant": {
@@ -18053,9 +18435,9 @@
       ],
       "value": {
         "facingOffset": 180,
-        "vary": [
-          "form"
-        ]
+        "props": {
+          "form": "1"
+        }
       }
     },
     "yuushya:list": {
@@ -19202,6 +19584,31 @@
         "facingOffset": 180
       }
     },
+    "yuushya:tv": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:tv_online": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ]
+      }
+    },
     "yuushya:uncovered_package": {
       "neoforge:conditions": [
         {
@@ -19347,7 +19754,14 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "top": {
+          "block": "yuushya:large_water_bottle",
+          "props": {
+            "form": "0"
+          },
+          "chance": 0.8
+        }
       }
     }
   }

@@ -48,7 +48,8 @@ public class WorkshopRoom extends FilledRoom {
 			int cx = bx + dx * i, cz = bz + dz * i;
 			chunk.setBlock(cx, y, cz, row[i], FurnitureTags.facingFor(row[i], front));
 			// crates sometimes stack two high, like someone is mid-unpacking
-			if (i == 2 && crate != null && odds.flipCoin())
+			// (never on a low piece, which nothing rests on: SupportBlocks.isLowPiece)
+			if (i == 2 && crate != null && odds.flipCoin() && !RealBlocks.isLowPiece(crate))
 				chunk.setBlock(cx, y + 1, cz, crate);
 		}
 	}

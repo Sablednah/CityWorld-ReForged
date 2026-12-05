@@ -6,6 +6,7 @@ import me.daddychurchill.CityWorld.Plats.IsolatedLot;
 import me.daddychurchill.CityWorld.Plats.PlatLot;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
+import me.daddychurchill.CityWorld.Support.MaterialTags;
 import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -193,6 +194,12 @@ public class ParkingLot extends IsolatedLot {
 
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
     static void car(RealBlocks chunk, Odds odds, int x0, int stand, int z0, Material paint, boolean ruined) {
+        // a mod's car of blocks, laid out by the furniture map, nose toward the bay's end (7.4); a ruin keeps the
+        // wreck below, and an empty pool draws nothing (MaterialTags.pick rolls only for a pool with something in it)
+        Material model = ruined ? null : MaterialTags.pick(MaterialTags.FITTINGS_BLOCK_CAR, odds, null);
+        if (model != null && chunk.setFurniture(x0 + 1, stand, z0 < 8 ? z0 + 1 : z0 + 2, model,
+                z0 < 8 ? BlockFace.NORTH : BlockFace.SOUTH))
+            return;
         for (int x = x0; x <= x0 + 1; x++)
             for (int z = z0; z <= z0 + 3; z++) {
                 boolean wheel = z == z0 || z == z0 + 3;

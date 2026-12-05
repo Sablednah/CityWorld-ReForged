@@ -477,8 +477,8 @@ public record CityWorldSettingsData(
      * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
      */
     public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
-            int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields) {
-        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true);
+            int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields, double roofKits) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true, 1.0 / 3);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
@@ -497,7 +497,11 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("streetAirships", 0.0).forGetter(Lots::streetAirships),
                 // whether a farm leaves some fields fallow: off, such a field grows a plain crop instead (a
                 // district where every field is under glass has no use for an empty glasshouse)
-                Codec.BOOL.optionalFieldOf("fallowFields", true).forGetter(Lots::fallowFields))
+                Codec.BOOL.optionalFieldOf("fallowFields", true).forGetter(Lots::fallowFields),
+                // of the pitched house roofs: the share laid from a roof kit (#cityworld:fittings/roof_kit, a mod's
+                // slope with its own corner and ridge pieces), when one is installed; the rest keep stair-shaped
+                // roof blocks (owner, 2026-12-04: Yuushya "about a third" where others have a piece too)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("roofKits", 1.0 / 3).forGetter(Lots::roofKits))
                 .apply(i, Lots::new));
     }
 

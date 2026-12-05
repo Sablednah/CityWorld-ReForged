@@ -58,14 +58,6 @@
       "required": false
     },
     {
-      "id": "yuushya:water_dispenser",
-      "required": false
-    },
-    {
-      "id": "yuushya:large_water_bottle",
-      "required": false
-    },
-    {
       "id": "yuushya:easel",
       "required": false
     },
@@ -87,6 +79,14 @@
     },
     {
       "id": "yuushya:mop_bucket",
+      "required": false
+    },
+    {
+      "id": "yuushya:water_dispenser",
+      "required": false
+    },
+    {
+      "id": "yuushya:large_water_bottle",
       "required": false
     },
     {
