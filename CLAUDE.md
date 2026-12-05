@@ -787,6 +787,24 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   way to disk: `items/` -> `models/item/`, `light_emission` -> `neoforge_data`, recipe ingredients as objects).
   NOT exercised there: riding and traffic, sitting, kiosk trades, rats, video, the Steady lights pack.
   A helper agent is porting the mod to 26.1 -> 26.2 -> 26.3 (worktrees `../CityWorld-Cyberpunk-worktrees/mc26.x`).
+- **Midday 2026-12-05: self-tests on the Stage 2 heads all PASS, FAILED 0** (`mc26.1` `49dc18ed`, `mc26.2`
+  `e51c467a`, `mc26.3` `93dc7e99`, `mc1.20.1` `80da4e12` 232 checks; MODERN `c4b95b7c`, APOCALYPSE `fd6df8c0`,
+  CLASSIC `5be00684`). **The cyberpunk mod on 26.x** (helper agent, LOCAL): `mc26.1` `101c1e3`, `mc26.2` `a421dc8`,
+  `mc26.3` `952ffe9`; each compiles, starts a server with 0 errors and loads a client clean, BUT was run against
+  CityWorld 7.3.1 jars; **re-run at 13:08-13:16 with the 7.4 jars (fresh world each, seed 8675309, the cyberpunk
+  type): Done, 0 ERROR, 0 FAILED on all three** (scratchpad `cyber26-smoke.sh`). That run showed four new WARNs
+  ("block tag #cityworld:shop/wares is empty or unbound", `shop/till`, `shop/<trade>/wares`, a `road_kit/` tag) on
+  any world without Yuushya: `MaterialTags.load` now says nothing for `shop/`, `road_kit/`, `street_lamp/` (hooks-7.4
+  `603b3e27`, picked: 1.21.1 `c73786aa`, 26.1 `b4e5f5d2`, 26.2 `0f40e1ad`, 26.3 `a76a6a6f`, 1.20.1 `bb073e89`;
+  compiled, not self-tested: a log line). **Deployed 13:30:** those heads to `1.21.1`, `26.1.2`, `26.2`, `26.2.test`,
+  `BoP+Cityworld`, `26.3`, `1.20.1  Forge` (1.20.1 jar reobfuscated: SRG names in `SpawnProvider`; all six jars
+  scanned 0/0/0), hooks `603b3e27` + mod `b8777ea` to `CityWork-ReForged`; the mod's 26.x jars into `26.1.2`,
+  `26.2.test`, `26.3`. That instance holds BOTH watermedia 3.0.2 and 3.0.3 (+ binaries 3.0.2 and 3.0.4): told him.
+  What moved there: trades as data, neon signs as block models (26.2+), `logoFile` gone (26.2+), block codecs gone and
+  the cable drawn on the leash shader, a `-local.toml` config, `scripts/dialect.py` (26.3). **1.21.1 statues: all
+  holograms** (owner: "in 1.21.1 all holograms"; mod `mc1.21.1` `35304c2`, in his `1.21.1` instance). **The mod on
+  1.20.1 Forge:** a helper agent was porting it from `mc1.21.1` (worktree `../CityWorld-Cyberpunk-worktrees/mc1.20.1`)
+  when this was written: read the entry after this one, or that branch's log and PLAN.md "1.20.1" section.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
