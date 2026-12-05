@@ -47,10 +47,15 @@ def each(shape, materials):
 
 
 class Pick:
-    """A block and how it is placed: `props` set on every placement, `wide` to allow a model that overhangs."""
+    """A block and how it is placed: `props` set on every placement, `wide` to allow a model that overhangs,
+    `join` for a piece that joins others like it (the map's `reconnect`: CityWorld has the block work its own
+    shape out from its neighbours as it is placed, since nothing updates a block during generation), `tall` for
+    one of its three-cell pieces (a fridge, a vending machine: the block stands in three cells one over another,
+    `pos` bottom, middle and top, and only the middle one has the model; placed as one block it is invisible),
+    `stack` for a low piece stood so many high as one (a goods shelf two high is a shop's rack)."""
 
-    def __init__(self, block, wide=False, **props):
-        self.block, self.wide, self.props = block, wide, props
+    def __init__(self, block, wide=False, join=False, tall=False, stack=1, **props):
+        self.block, self.wide, self.join, self.tall, self.stack, self.props = block, wide, join, tall, stack, props
 
 
 def picks(items, **kw):
@@ -66,10 +71,24 @@ TABLE = {
                              + each("cushion_armchair", ["decorative_gray_wool", "decorative_red_wool", "decorative_brown_wool"])),
     "furniture/table": picks(each("average_table", WOODS + ["white_concrete", "gray_concrete"])
                              + each("medium_table", ["raw_oak_wood", "raw_dark_oak_wood"]) + ["stone_table", "marble_table"]),
-    "furniture/sofa": picks(each("couch", CLOTH), pos="none", shape="straight"),
+    "furniture/sofa": picks(each("couch", CLOTH), join=True, pos="none", shape="straight"),
     "furniture/desk": picks(["classroom_desk"], wide=True),
-    "furniture/bookshelf": picks(each("bookshelf", WOODS) + each("decoration_bookshelf", ["raw_oak_wood", "raw_dark_oak_wood"]), pos="none"),
-    "furniture/cabinet": picks(["display_cabinet", "glass_showcase"], pos="none"),
+    # Its `bookshelf` is the bookcase: a cell of books that joins sideways into a wide one and stacks into a
+    # tall one. Its `decoration_bookshelf` is a shelf of books for a wall, and was in here too at first (owner,
+    # 2026-12-04: "its using book SHELVES from the mod which are shelves - as book CASES which the mod also
+    # has and look good free standing - and connect well when 2/3 height as well"; seen on the 1.21.1 rig).
+    "furniture/bookshelf": picks(each("bookshelf", WOODS), join=True, pos="none"),
+    "furniture/shelf": picks(each("decoration_bookshelf", ["raw_oak_wood", "raw_dark_oak_wood", "raw_spruce_wood"]), join=True, pos="none"),
+    "furniture/cabinet": picks(["display_cabinet", "glass_showcase"], join=True, pos="none")
+                         + picks(each("raw", [w + "_vertical_drawer" for w in ("oak", "spruce", "birch", "dark_oak")])),
+    # its drawer-fronted and door-fronted cubes: a chest of drawers alone, a run of units along a kitchen wall
+    "furniture/drawer": picks(each("raw", [w + "_drawer" for w in ("oak", "spruce", "birch", "dark_oak")])),
+    "furniture/counter": picks(each("raw", [w + k for w in ("oak", "dark_oak") for k in ("_drawer", "_vertical_drawer")])),
+    "furniture/stove": picks(["gas_stove_block"]),
+    "furniture/fridge": picks(["refrigerator", "decorated_refrigerator"], tall=True),
+    "furniture/freezer": picks(["freezer"], wide=True),
+    # a park's seats (7.4's pool): CityWorld writes a stair's facing there, which is its back, as Yuushya's is
+    "fittings/park_bench": picks(each("park_bench", WOODS), join=True, pos="none"),
     "furniture/toilet": picks(["toilet"]),
     "furniture/sink": picks(["sink"], wide=True),
     "furniture/lamp": picks(["desk_lamp_0", "desk_lamp_1", "desk_lamp_2"]),
@@ -87,14 +106,32 @@ TABLE = {
     "decor/feast": picks(["pizza", "sushi_set", "hot_pot", "peking_roast_duck", "beef_plate", "chocolate_cake"]),
     "decor/stove_top": picks(["steel_pot", "frying_pan", "pressure_cooker", "casserole_0", "casserole_1"]),
     "decor/floor": picks(["porcelain_vase", "water_dispenser", "large_water_bottle", "easel", "easel_with_canvas", "guitar",
-                          "floor_fan", "dumbbell", "mop_bucket"]),
+                          "floor_fan", "dumbbell", "mop_bucket"])
+                   + picks(each("decorative_shelf", ["raw_oak_wood", "raw_dark_oak_wood"]), wide=True),
+    # ---- shops: what a trade sells, stood along its walls (ShopFitter, 7.4), and a till on its counter ----------
+    "shop/newsagent/wares": picks(["goods_shelf_magazine", "magazine_shelf", "goods_shelf_candy", "goods_shelf_snack",
+                                   "goods_shelf_small_soft_drink", "goods_shelf_potatochip"], stack=2) + picks(["large_magazine_shelf"], wide=True),
+    "shop/bookshop/wares": picks(["goods_shelf_books", "goods_shelf_magazine", "magazine_shelf"], stack=2)
+                           + picks(["large_magazine_shelf"], wide=True) + picks(each("bookshelf", ["raw_oak_wood", "raw_dark_oak_wood"]), join=True, pos="none"),
+    "shop/greengrocer/wares": picks(["goods_shelf_jam", "goods_shelf_milk", "goods_shelf_soft_drink"], stack=2)
+                              + picks(["packed_apple_crate", "packed_green_apple_crate", "packed_crate"]),
+    "shop/butcher/wares": picks(["freezer"], wide=True) + picks(["goods_shelf_boxes"], stack=2),
+    "shop/fishmonger/wares": picks(["freezer"], wide=True) + picks(["goods_shelf_boxes"], stack=2),
+    "shop/apothecary/wares": picks(["goods_shelf_shampoo", "goods_shelf_glass", "goods_shelf_mini_boxes", "goods_shelf_paste"], stack=2),
+    "shop/toolsmith/wares": picks(["goods_shelf_frying_pan", "goods_shelf_chopping_board", "goods_shelf_plate", "goods_shelf_mug",
+                                   "goods_shelf_glass"], stack=2),
+    "shop/draper/wares": picks(["clothes_showcase"]),
+    "shop/cobbler/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
+    "shop/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
+    "shop/till": picks(["checkout_computer", "digital_payment"]),
     "decor/wall": picks([f"painting_{n}" for n in range(12)] + ["calendar", "mounted_mirror", "flower_painting", "mounted_album"]
                         + each("round_clock", ["raw_oak_wood", "black_concrete", "white_concrete"]), wide=True),
-    # Only its ceiling lamps with no `face` property. CityWorld hangs a light with the game's own `hanging`
-    # property and does not read the furniture map there, so its 92 hanging and ring lights, which are told
-    # floor, wall or ceiling by `face`, came out standing on the air under the ceiling (probe, 2026-12-04:
-    # `face=floor` on all 1,132). They wait for that seam to read `props` (YUUSHYA-PLAN.md, Stage 2).
-    "decor/hanging_light": picks(["modern_lamp_ceiling", "round_ceiling_lamp", "gothic_ceiling_lamp", "oriental_lantern"]),
+    # Its ceiling lamps, and its hanging and ring lights, which are told floor, wall or ceiling by `face`: the
+    # seam that hangs a light reads the furniture map's `props` from 7.4 (before it, all 1,132 in one probe came
+    # out `face=floor`, standing on the air under the ceiling).
+    "decor/hanging_light": picks(["modern_lamp_ceiling", "round_ceiling_lamp", "gothic_ceiling_lamp", "oriental_lantern"])
+                           + picks(each("hanging_light", ["white_acrylic", "quartz_acrylic", "yellow_acrylic", "black_framed_acrylic"])
+                                   + each("ring_light", ["white_acrylic", "quartz_acrylic"]), face="ceiling"),
     # ---- what buildings are made of ("use it for building materials") ------------------------------------------
     # A pool has a fixed share of a wall's choices however many blocks are in it (MaterialProvider: 33 slots of
     # 62 for the stones, 6 for planks, 10 for wool, 13 for the game's plain materials), so what is listed here
@@ -124,6 +161,8 @@ TABLE = {
                                                                 "magenta", "pink")]),
 }
 
+# pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
+NEW_POOLS = ("shop/",)
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
 CUBES = ("build/",)
 # how far outside its cell a model may reach, in pixels, before it needs `wide=True`
@@ -192,7 +231,7 @@ class Jar:
 
 def build(jar):
     """The tag entries and the data-map values, checked against the jar; and what is wrong with the table."""
-    tags, data, wrong, notes = {}, {}, [], []
+    tags, data, wrong, notes, seen_layout = {}, {}, [], [], {}
     for pool, chosen in TABLE.items():
         ids = []
         for pick in chosen:
@@ -202,8 +241,10 @@ def build(jar):
             have = jar.properties(pick.block)
             props = dict(pick.props)
             for name, value in ALONE.items():
-                if name in have and name not in props:
+                if name in have and name not in props and not pick.tall:
                     props[name] = value
+            if pick.tall and sorted(have.get("pos", ())) != ["bottom", "middle", "none", "top"]:
+                wrong.append(f"{pool}: {pick.block} is not one of the three-cell pieces")
             for name, value in props.items():
                 if name not in have:
                     wrong.append(f"{pool}: {pick.block} has no property {name}")
@@ -214,7 +255,7 @@ def build(jar):
                 if set(have) - {"facing"} or not jar.cube(pick.block):
                     wrong.append(f"{pool}: {pick.block} is not a plain cube (it has {sorted(have)})")
             else:
-                reach = jar.reach(pick.block, props)
+                reach = jar.reach(pick.block, {**props, "pos": "middle"} if pick.tall else props)
                 if reach is not None and reach > REACH and not pick.wide:
                     wrong.append(f"{pool}: {pick.block} reaches {reach:.0f} px outside its cell (wide=True to allow)")
                 notes.append((pool, pick.block, sorted(have), reach))
@@ -233,6 +274,17 @@ def build(jar):
                 value["props"] = dict(sorted(merged.items()))
             if "form" in have:
                 value["vary"] = ["form"]
+            if pick.join:
+                value["reconnect"] = True
+            layout = None
+            if pick.tall:
+                layout = [{"props": {"pos": "bottom"}}, {"up": 1, "props": {"pos": "middle"}}, {"up": 2, "props": {"pos": "top"}}]
+            elif pick.stack > 1:
+                layout = [{"up": n} if n else {} for n in range(pick.stack)]
+            if layout:
+                value["layout"] = layout
+            if seen_layout.setdefault(pick.block, layout) != layout:  # (the map is by block, not by pool)
+                wrong.append(f"{pick.block} is stood two ways in two pools")
             if value:
                 data[f"{MOD}:{pick.block}"] = value
         if len(set(ids)) != len(ids):
@@ -263,9 +315,15 @@ def write(root, tags, data):
                 json.dump(doc, fh, indent=2)
                 fh.write("\n")
             changed += 1
-    missing = [p for p in tags if tags[p] and not os.path.exists(os.path.join(tag_dir, p + ".json"))]
-    if missing:
-        sys.exit(f"no such pool file under {tag_dir}: {missing}")
+    for pool in [p for p in tags if tags[p] and not os.path.exists(os.path.join(tag_dir, p + ".json"))]:
+        if not pool.startswith(NEW_POOLS):  # (a pool only this table fills gets its file here; any other is a typo)
+            sys.exit(f"no such pool file under {tag_dir}: {pool}")
+        path = os.path.join(tag_dir, pool + ".json")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"replace": False, "values": [{"id": i, "required": False} for i in tags[pool]]}, fh, indent=2)
+            fh.write("\n")
+        changed += 1
     path = os.path.join(base, "data_maps/block/furniture.json")
     doc = json.load(open(path, encoding="utf-8"))
     values = {k: v for k, v in doc["values"].items() if not k.startswith(MOD + ":")}
