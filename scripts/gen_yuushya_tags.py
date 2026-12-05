@@ -161,6 +161,44 @@ TABLE = {
                                                                 "magenta", "pink")]),
 }
 
+def spawn(block, at, odds, count=1, count_max=0, districts=None, styles=None, tall=False, **more):
+    return dict(block=block, at=at, odds=odds, count=count, count_max=count_max, districts=districts, styles=styles,
+                tall=tall, more=more)
+
+
+BUILT = ["lowrise", "midrise", "highrise", "shopping", "municipal"]
+# name -> a spawn file (data/cityworld/cityworld/spawn/yuushya/<name>.json, each `requires_mod: yuushya`): what
+# stands on the pavements and hangs on the walls. A block that has a `form` is written `[form=*]` (any of its looks).
+# Odds are by the chunk that matches: kept low, a street has a hundred chunks to a district.
+SPAWNS = {
+    "hydrant": spawn("fire_hydrant", "sidewalk", 0.08),
+    "bin": spawn("recycle_bin_0", "sidewalk", 0.05),
+    "bin_green": spawn("recycle_bin_3", "sidewalk", 0.04),
+    "mailbox": spawn("mailbox", "sidewalk", 0.03, districts=BUILT + ["neighborhood"]),
+    "newspaper_box": spawn("newspaper_box", "sidewalk", 0.03, districts=BUILT),
+    "poster_stand": spawn("sign_11", "sidewalk", 0.07, districts=["lowrise", "midrise", "shopping"]),
+    "bicycle_stop": spawn("bicycle_stop", "sidewalk", 0.04, districts=BUILT + ["park"]),
+    "scooter": spawn("electric_motorcycle", "sidewalk", 0.03, districts=BUILT + ["neighborhood"], tall=True),
+    "vending_red": spawn("vending_machine_red_v", "sidewalk", 0.025, districts=BUILT, tall=True),
+    "vending_blue": spawn("vending_machine_blue_v", "sidewalk", 0.025, districts=BUILT, tall=True),
+    "vending_gray": spawn("vending_machine_gray_v", "sidewalk", 0.02, districts=BUILT, tall=True),
+    "cone": spawn("cone", "sidewalk", 0.3, 1, 3, districts=["construction"]),
+    "crash_barrel": spawn("crash_barrel", "sidewalk", 0.2, 1, 2, districts=["construction"]),
+    # up the walls: one for each sixteen blocks of wall, where the wall stands on the ground
+    "condenser": spawn("air_conditioning_condenser", "facade:4-60", 0.3, districts=["lowrise", "midrise", "highrise", "neighborhood"],
+                       per=16, grounded=True),
+    "condenser_meshed": spawn("meshed_air_conditioning_condenser", "facade:4-60", 0.15, districts=["lowrise", "midrise", "highrise"],
+                              per=16, grounded=True),
+    "condenser_rusty": spawn("rusty_air_conditioning_condenser", "facade:4-60", 0.3, districts=["industrial"], per=16, grounded=True),
+    "condenser_ruin": spawn("rusty_air_conditioning_condenser", "facade:4-60", 0.25, districts=["lowrise", "midrise", "highrise"],
+                            styles=["apocalypse"], per=16, grounded=True),
+    "ventilator": spawn("ventilator", "facade:4-30", 0.2, districts=["industrial"], per=16, grounded=True),
+    "cctv": spawn("cctv_camera", "facade:3-4", 0.06, districts=["municipal", "industrial", "shopping", "highrise"], grounded=True),
+    "poster": spawn("small_poster_0", "alley", 0.15, 1, 2),
+    "poster_b": spawn("small_poster_1", "alley", 0.1, 1, 2),
+    "satellite_dish": spawn("satellite_dish", "roof", 0.12, districts=["lowrise", "midrise", "neighborhood"]),
+}
+
 # pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
 NEW_POOLS = ("shop/",)
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
@@ -293,6 +331,51 @@ def build(jar):
     return tags, data, wrong, notes
 
 
+def build_spawns(jar, data, wrong):
+    """The spawn files, checked against the jar; a three-cell piece gets its layout in the furniture map."""
+    out = {}
+    for name, sp in SPAWNS.items():
+        block = sp["block"]
+        if jar.state(block) is None:
+            wrong.append(f"spawn {name}: no block {MOD}:{block}")
+            continue
+        have = jar.properties(block)
+        if "facing" not in have:
+            wrong.append(f"spawn {name}: {block} has no facing (a spot's heading would not turn it)")
+        value = dict(data.get(f"{MOD}:{block}", {}))
+        value["facingOffset"] = 180
+        if sp["tall"]:
+            if sorted(have.get("pos", ())) != ["bottom", "middle", "none", "top"]:
+                wrong.append(f"spawn {name}: {block} is not one of the three-cell pieces")
+            value["layout"] = [{"props": {"pos": "bottom"}}, {"up": 1, "props": {"pos": "middle"}}, {"up": 2, "props": {"pos": "top"}}]
+        elif any(p in have for p in ALONE):
+            value["props"] = {p: v for p, v in ALONE.items() if p in have}
+        data[f"{MOD}:{block}"] = value
+        doc = {"requires_mod": MOD, "block": f"{MOD}:{block}" + ("[form=*]" if "form" in have else ""), "at": sp["at"],
+               "odds": sp["odds"], "count": sp["count"]}
+        if sp["count_max"]:
+            doc["count_max"] = sp["count_max"]
+        for key in ("districts", "styles"):
+            if sp[key]:
+                doc[key] = sp[key]
+        doc.update(sp["more"])
+        out[name] = doc
+    return out
+
+
+def write_spawns(root, spawns):
+    folder = os.path.join(root, "src/main/resources/data/cityworld/cityworld/spawn", MOD)
+    if os.path.isdir(folder):
+        for old in os.listdir(folder):
+            os.remove(os.path.join(folder, old))
+    os.makedirs(folder, exist_ok=True)
+    for name, doc in spawns.items():
+        with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=2)
+            fh.write("\n")
+    print(f"yuushya: {len(spawns)} spawn files under {folder}")
+
+
 def write(root, tags, data):
     base = os.path.join(root, "src/main/resources/data/cityworld")
     tag_dir = os.path.join(base, "tags", "block" if os.path.isdir(os.path.join(base, "tags", "block")) else "blocks")
@@ -342,8 +425,11 @@ def main():
     ap.add_argument("--jar", required=True)
     ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--no-spawns", dest="spawns", action="store_false")
     args = ap.parse_args()
-    tags, data, wrong, notes = build(Jar(args.jar))
+    jar = Jar(args.jar)
+    tags, data, wrong, notes = build(jar)
+    spawns = build_spawns(jar, data, wrong)
     if args.report:
         for pool, block, have, reach in notes:
             print(f"{pool:22s} {block:40s} {','.join(have) or '-':22s} reach {'-' if reach is None else format(reach, '.0f')}"
@@ -352,6 +438,8 @@ def main():
         sys.exit("yuushya: the table does not fit the jar:\n  " + "\n  ".join(wrong))
     if not args.report:
         write(os.path.abspath(args.root), tags, data)
+        if args.spawns:  # (the spots these stand at are 7.4's: not for a tree that is still 7.3)
+            write_spawns(os.path.abspath(args.root), spawns)
 
 
 if __name__ == "__main__":
