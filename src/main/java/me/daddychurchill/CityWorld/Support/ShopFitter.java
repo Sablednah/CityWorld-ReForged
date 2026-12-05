@@ -112,8 +112,11 @@ public final class ShopFitter {
             // or the trade's own, from a pool (#cityworld:shop/<trade>/wares; empty as shipped)
             if (wares.isEmpty())
                 wares.addAll(tradeWares(shop.trade()));
-            if (!wares.isEmpty())
-                chunk.setBlock(sx2, y, sz2, wares.get(Math.floorMod(chunk.sectionX * 17 + chunk.sectionZ * 5, wares.size())), facing);
+            if (!wares.isEmpty()) {
+                // a pooled piece is turned by its facingOffset (setFurniture does not: Yuushya's racks faced the wall)
+                Material shown = wares.get(Math.floorMod(chunk.sectionX * 17 + chunk.sectionZ * 5, wares.size()));
+                chunk.setBlock(sx2, y, sz2, shown, FurnitureTags.facingFor(shown, facing));
+            }
             else if (!produce.isEmpty())
                 chunk.setBlock(sx2, y, sz2, produce.get(odds.getRandomInt(produce.size())));
             else
@@ -141,13 +144,15 @@ public final class ShopFitter {
                         || isDoor(chunk, rx, ry, rz + 1) || isDoor(chunk, rx, ry, rz - 1))
                     continue;
                 Material rack = racks.get(Math.floorMod(rx * 31 + rz * 17 + chunk.sectionX * 5 + chunk.sectionZ * 3, racks.size()));
-                if (chunk.setFurniture(rx, ry, rz, rack, back.getOppositeFace()))
+                if (chunk.setFurniture(rx, ry, rz, rack, FurnitureTags.facingFor(rack, back.getOppositeFace())))
                     stood++;
             }
         }
         List<Material> tills = MaterialTags.resolve(SHOP_TILL);
-        if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z))
-            chunk.setFurniture(x, y + 1, z, tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size())), facing);
+        if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z)) {
+            Material till = tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size()));
+            chunk.setFurniture(x, y + 1, z, till, FurnitureTags.facingFor(till, facing));
+        }
 
         // the shop's name (one name, used on both signs)
         String[] name = generator.odonymProvider.generateShopName(generator, odds,
