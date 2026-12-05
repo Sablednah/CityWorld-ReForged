@@ -254,6 +254,11 @@ public final class CityWorldSelfTest {
             checkBundledSchematics();
             checkWeightedSubstitutes();
             checkPalettesShipEmpty();
+            checkDistrictMix();
+            checkBuildingKinds();
+            checkShopKinds();
+            checkSkinStatues();
+            checkWrapsAndBoulevards();
             checkBiomeThemes(server);
             checkOceans(server);
             checkHighways();
@@ -1213,6 +1218,400 @@ public final class CityWorldSelfTest {
             }
         }
         report.put("palettes.checked", checked + " (all empty)");
+
+        // 7.4: a world's own palette set, and palettes by district. Shipped empty like the rest; the set's name is
+        // taken only when a tag path can carry it; a district reads as its context's family.
+        CityWorldGenerator gen = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        String before = gen.getSettings().look;
+        try {
+            if (me.daddychurchill.CityWorld.Support.Palettes.lookOf(gen) != null)
+                fail("a world with no world.look reads a palette set");
+            for (String[] c : new String[][] { { "Cyberpunk", "cyberpunk" }, { " neon_city-2 ", "neon_city-2" },
+                    { "bad name!", null }, { "a/b", null }, { "", null } }) {
+                gen.getSettings().look = c[0];
+                String got = me.daddychurchill.CityWorld.Support.Palettes.lookOf(gen);
+                if (!java.util.Objects.equals(got, c[1]))
+                    fail("world.look \"" + c[0] + "\" should read as " + c[1] + ", got " + got);
+            }
+            gen.getSettings().look = "selftest_set_nobody_ships";
+            int districts = 0;
+            for (var family : me.daddychurchill.CityWorld.Clipboard.PasteProvider.SchematicFamily.values()) {
+                String district = family.name().toLowerCase(java.util.Locale.ROOT);
+                for (var part : me.daddychurchill.CityWorld.Support.Palettes.Part.values()) {
+                    if (!me.daddychurchill.CityWorld.Support.Palettes.poolFor(gen, part, district, 3, -7).isEmpty())
+                        fail("palette " + part.path + " for district " + district + " is not empty as shipped");
+                    if (me.daddychurchill.CityWorld.Support.Palettes.pick(gen, part, district, 3, -7,
+                            me.daddychurchill.CityWorld.compat.Material.MOSSY_COBBLESTONE)
+                            != me.daddychurchill.CityWorld.compat.Material.MOSSY_COBBLESTONE)
+                        fail("an empty district palette " + district + "/" + part.path + " changed its block");
+                }
+                districts++;
+            }
+            if (me.daddychurchill.CityWorld.Support.Palettes.districtOf(null) != null)
+                fail("a missing platmap should have no district");
+            PlatMap centre = gen.getPlatMap(0, 0);
+            String named = me.daddychurchill.CityWorld.Support.Palettes.districtOf(centre);
+            if (named == null || !named.equals(centre.context.getSchematicFamily().name().toLowerCase(java.util.Locale.ROOT)))
+                fail("a planned platmap's district should be its context's family, got " + named);
+            report.put("palettes.districts", districts + " districts x "
+                    + me.daddychurchill.CityWorld.Support.Palettes.Part.values().length + " parts (all empty); "
+                    + "platmap 0,0 is " + named);
+        } finally {
+            gen.getSettings().look = before;
+        }
+    }
+
+    /**
+     * Building kinds from data (7.4, {@code worldgen/BuildingCatalog}): the two CityWorld ships are bound and their
+     * files name nothing unknown; a world made with 7.4 plans both, each facing the road it was sited on; a world
+     * made before plans none; and an infill kind given the whole of a district's picks takes them.
+     */
+    /**
+     * Shop kinds (cityworld:shop_kind, 7.4): none ship, so no shop is anything but its trade; with a test kind
+     * bound, its share of that trade's shops takes it, the same ones each time, and no other trade does.
+     */
+    /**
+     * Statues from skins (7.4): one built from a picture painted in the check reads back as a schematic of the right
+     * size with the right blocks in the right places; CityWorld's own two are read and each loads as a Roundabout
+     * schematic; and none comes from this checkout's config folder, where a skin would add statues to the plan every
+     * other check measures.
+     */
+    private void checkSkinStatues() {
+        String wrong = me.daddychurchill.CityWorld.Clipboard.SkinStatues.selfCheck();
+        int[] read = me.daddychurchill.CityWorld.Clipboard.SkinStatues.count();
+        report.put("statues.skins", read[0] + " of CityWorld's own, " + read[1] + " from the config folder; a painted one "
+                + (wrong == null ? "builds as it should" : wrong));
+        if (wrong != null)
+            fail("skin statues: " + wrong);
+        if (read[0] != 2)
+            fail("skin statues: " + read[0] + " of CityWorld's own skins were read, not 2");
+        for (String name : new String[] { "statue_sablednah", "statue_echurchill" }) {
+            var clip = me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get(name);
+            if (clip == null || clip.sizeY != 35)
+                fail("skin statues: " + name + (clip == null ? " did not load" : " is " + clip.sizeY + " tall"));
+        }
+        if (me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get("sablednah") != null)
+            fail("skin statues: the hand-built sablednah still stands beside the one from his skin");
+        if (read[1] != 0)
+            fail("skin statues: " + read[1] + " skin(s) are read from config/cityworld/statues: the plan is not the shipped one");
+    }
+
+    /**
+     * Wraps and boulevards (7.4): CityWorld ships no wrap file (so nothing it draws is ever stood as another block),
+     * a street's number is one for every chunk of the street and another for the next, a junction has none, and
+     * about a tenth of streets are boulevards in a world made with 7.4 and none in an older one.
+     */
+    /**
+     * Street airships (cities.lots.streetAirships, 7.4): none where the settings ask for none (the group's own
+     * default; the Modern entry asks for one district in twenty-five); asked for in every district, each one
+     * sited lies over two road chunks end to end inside its own district, and a district answers the same twice.
+     */
+    private void checkStreetAirships() {
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        int sited = 0, districts = 0;
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                PlatMap platmap = generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                districts++;
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 0.0) != null)
+                    fail("street airships: one is sited at platmap " + px + "," + pz + " at a share of none");
+                int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 1.0);
+                if (ship == null)
+                    continue;
+                sited++;
+                int[] again = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator, platmap, 1.0);
+                int x2 = ship[0] + (ship[2] == 1 ? 1 : 0), z2 = ship[1] + (ship[2] == 1 ? 0 : 1);
+                if (!java.util.Arrays.equals(ship, again) || !platmap.inBounds(x2, z2)
+                        || !(platmap.getLot(ship[0], ship[1]) instanceof me.daddychurchill.CityWorld.Plats.RoadLot)
+                        || !(platmap.getLot(x2, z2) instanceof me.daddychurchill.CityWorld.Plats.RoadLot))
+                    fail("street airships: platmap " + px + "," + pz + " sites one at " + java.util.Arrays.toString(ship)
+                            + ", not over two road chunks in a row");
+            }
+        int asked = 0;
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++)
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(generator,
+                        generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width), 0.04) != null)
+                    asked++;
+        report.put("streetAirships", sited + " of " + districts + " districts could fly one; " + asked + " do at Modern's 0.04");
+    }
+
+    private void checkWrapsAndBoulevards() {
+        if (me.daddychurchill.CityWorld.worldgen.Wraps.count() != 0)
+            fail("wraps: " + me.daddychurchill.CityWorld.worldgen.Wraps.count() + " bound, but CityWorld ships none");
+        if (me.daddychurchill.CityWorld.worldgen.Airborne.count() != 0)
+            fail("airborne: " + me.daddychurchill.CityWorld.worldgen.Airborne.count() + " bound, but CityWorld ships none");
+        checkStreetAirships();
+        long a = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(3, 2), b = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(6, 2),
+                c = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(8, 2), d = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 4);
+        if (a != b || a == c || a == d || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 2) != Long.MIN_VALUE
+                || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(4, 4) != Long.MIN_VALUE)
+            fail("boulevards: a street's number is not one a street (" + a + ", " + b + ", " + c + ", " + d + ")");
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        PlatLot road = null; // any road lot of the plan: the roll asks a lot only whether it is a road
+        for (int px = -5; px <= 5 && road == null; px++)
+            for (int pz = -5; pz <= 5 && road == null; pz++) {
+                PlatMap map = generator.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                for (int x = 0; x < PlatMap.Width && road == null; x++)
+                    for (int z = 0; z < PlatMap.Width && road == null; z++)
+                        if (map.getLot(x, z) != null && map.getLot(x, z).style == PlatLot.LotStyle.ROAD)
+                            road = map.getLot(x, z);
+            }
+        if (road == null) {
+            fail("boulevards: no road lot in 121 platmaps");
+            return;
+        }
+        int streets = 0, lined = 0, old = 0;
+        for (int x = -200; x < 200; x += 5)
+            for (int z = -198; z < 200; z += 5) { // (3 + 5i, 2 + 5j): one chunk of each east-west street
+                streets++;
+                generator.buildingKinds = false;
+                if (me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, road, x + 3, z))
+                    old++;
+                generator.buildingKinds = true;
+                if (me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, road, x + 3, z))
+                    lined++;
+            }
+        report.put("boulevards.share", lined + " of " + streets + " streets at cities.boulevards "
+                + generator.getSettings().cities.boulevards() + "; " + old + " in a world made before 7.4");
+        if (old != 0 || lined < streets * 0.05 || lined > streets * 0.16)
+            fail("boulevards: " + lined + " of " + streets + " streets, " + old + " in an older world");
+    }
+
+    private void checkShopKinds() {
+        if (me.daddychurchill.CityWorld.worldgen.ShopKinds.count() != 0)
+            fail("shop kinds: " + me.daddychurchill.CityWorld.worldgen.ShopKinds.count() + " bound, but CityWorld ships none");
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        var apothecary = me.daddychurchill.CityWorld.api.ShopTrade.APOTHECARY;
+        if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, 3, 4) != null)
+            fail("shop kinds: a kind was picked with none bound");
+        var test = new me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind("apothecary", "Street Doc", java.util.Optional.empty(),
+                java.util.Optional.empty(), java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), 0.4,
+                java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Optional.empty());
+        Runnable restore = me.daddychurchill.CityWorld.worldgen.ShopKinds.bindForTest(java.util.Map.of("selftest:street_doc", test));
+        try {
+            int taken = 0, again = 0, other = 0, n = 0;
+            for (int x = -40; x < 40; x++)
+                for (int z = -40; z < 40; z++) {
+                    n++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, x, z) != null)
+                        taken++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, apothecary, x, z) != null)
+                        again++;
+                    if (me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator,
+                            me.daddychurchill.CityWorld.api.ShopTrade.BUTCHER, x, z) != null)
+                        other++;
+                }
+            report.put("shopKinds.share", taken + " of " + n + " at 0.4");
+            if (taken != again)
+                fail("shop kinds: the same chunk answered differently twice (" + taken + " then " + again + ")");
+            if (other != 0)
+                fail("shop kinds: a kind of apothecary was dealt to " + other + " butchers");
+            if (taken < n * 0.35 || taken > n * 0.45)
+                fail("shop kinds: a share of 0.4 took " + taken + " of " + n);
+        } finally {
+            restore.run();
+        }
+    }
+
+    private void checkBuildingKinds() {
+        for (String id : new String[] { "cityworld:fire_station", "cityworld:police_station", "cityworld:church",
+                "cityworld:synagogue", "cityworld:mosque", "cityworld:temple" }) {
+            var entry = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(id);
+            if (entry == null) {
+                fail("building kind " + id + " is not bound (data/cityworld/cityworld/building)");
+                return;
+            }
+            for (String problem : me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot.problems(id, entry.kind()))
+                fail("building kind " + problem);
+        }
+        CityWorldGenerator before = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        CityWorldGenerator now = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        now.buildingKinds = true;
+        java.util.TreeMap<String, Integer> planned = new java.util.TreeMap<>();
+        int offRoad = 0, inOld = 0, twoFaiths = 0;
+        java.util.Set<String> worship = java.util.Set.of("cityworld:church", "cityworld:synagogue", "cityworld:mosque",
+                "cityworld:temple");
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                PlatMap old = before.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                PlatMap map = now.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                java.util.Set<String> here = new java.util.HashSet<>();
+                for (int x = 0; x < PlatMap.Width; x++)
+                    for (int z = 0; z < PlatMap.Width; z++) {
+                        if (old.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot)
+                            inOld++;
+                        if (map.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot lot) {
+                            planned.merge(lot.entry().id(), 1, Integer::sum);
+                            if (worship.contains(lot.entry().id()))
+                                here.add(lot.entry().id());
+                            var front = lot.front();
+                            if (front == null || !map.isExistingRoad(x + front.getModX(), z + front.getModZ()))
+                                offRoad++;
+                        }
+                    }
+                if (here.size() > 1)
+                    twoFaiths++;
+            }
+        report.put("buildingKinds", planned + " chunks over 256 platmaps");
+        // the four places of worship share a group: a district stands one of them at most, and each turns up somewhere
+        if (twoFaiths > 0)
+            fail(twoFaiths + " districts stand two places of worship: kinds in one group are one choice");
+        if (worship.stream().noneMatch(planned::containsKey))
+            fail("no place of worship planned over 256 platmaps: " + planned);
+        if (planned.getOrDefault("cityworld:fire_station", 0) == 0 || planned.getOrDefault("cityworld:police_station", 0) == 0)
+            fail("a world made with 7.4 planned " + planned + " over 256 platmaps: a fire station and a police station were expected");
+        if (offRoad > 0)
+            fail(offRoad + " station chunks do not face a road");
+        if (inOld > 0)
+            fail("a world made before 7.4 planned " + inOld + " chunks of building kinds: its districts must stay as they were");
+
+        // an infill kind with the whole of midrise's picks
+        var kind = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.Kind.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"title\": \"Test tower\", \"districts\": [\"midrise\"], "
+                        + "\"placement\": {\"kind\": \"infill\", \"odds\": 1.0, \"floods\": true, \"beside_road\": false}, "
+                        + "\"floors\": {\"above\": [3, 5]}, \"interior\": {\"floors\": [\"cityworld:flats\"]}}"))
+                .result().orElse(null);
+        if (kind == null) {
+            fail("a minimal building kind did not parse");
+            return;
+        }
+        Runnable restore = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.bindForTest(Map.of("selftest:tower", kind));
+        try {
+            CityWorldGenerator test = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+            test.buildingKinds = true;
+            int towers = 0, others = 0, elsewhere = 0;
+            for (int px = -8; px < 8; px++)
+                for (int pz = -8; pz < 8; pz++) {
+                    PlatMap map = test.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                    boolean midrise = map.context.getClass().getSimpleName().equals("MidriseContext");
+                    for (int x = 0; x < PlatMap.Width; x++)
+                        for (int z = 0; z < PlatMap.Width; z++) {
+                            var lot = map.getLot(x, z);
+                            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot) {
+                                if (midrise)
+                                    towers++;
+                                else
+                                    elsewhere++;
+                            } else if (midrise && lot instanceof me.daddychurchill.CityWorld.Plats.Urban.OfficeBuildingLot)
+                                others++;
+                        }
+                }
+            report.put("buildingKinds.infill", towers + " chunks of the test tower in midrise, " + others + " offices left");
+            if (towers == 0 || others > 0)
+                fail("an infill kind with all of midrise's picks planned " + towers + " chunks and left " + others + " offices");
+            if (elsewhere > 0)
+                fail("an infill kind for midrise planned " + elsewhere + " chunks in other districts");
+        } finally {
+            restore.run();
+        }
+
+        // a pyramid ("cityworld:pyramid"): a square of chunks three a side or nothing at all, one building, its
+        // front on a road; and a roundabout's middle is a market only where a world asks for some
+        var pyramid = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.Kind.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"type\": \"cityworld:pyramid\", \"title\": \"Test pyramid\", "
+                        + "\"districts\": [\"highrise\", \"midrise\", \"lowrise\"], "
+                        + "\"placement\": {\"kind\": \"site\", \"odds\": 1.0, \"width\": 3}}"))
+                .result().orElse(null);
+        if (pyramid == null) {
+            fail("a minimal pyramid kind did not parse");
+            return;
+        }
+        restore = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.bindForTest(Map.of("selftest:pyramid", pyramid));
+        try {
+            CityWorldGenerator test = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+            test.buildingKinds = true;
+            java.util.Map<Long, int[]> boxes = new java.util.HashMap<>(); // by building: its chunks, and their bounds
+            int sideways = 0, markets = 0, roundabouts = 0;
+            for (int px = -8; px < 8; px++)
+                for (int pz = -8; pz < 8; pz++) {
+                    PlatMap map = test.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width);
+                    for (int x = 0; x < PlatMap.Width; x++)
+                        for (int z = 0; z < PlatMap.Width; z++) {
+                            var lot = map.getLot(x, z);
+                            if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.RoundaboutCenterLot round) {
+                                roundabouts++;
+                                if (round.isMarket())
+                                    markets++;
+                            }
+                            if (!(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot part))
+                                continue;
+                            int cx = map.originX + x, cz = map.originZ + z;
+                            int[] box = boxes.computeIfAbsent(part.getConnectedKey(),
+                                    k -> new int[] { 0, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, 0 });
+                            box[0]++;
+                            box[1] = Math.min(box[1], cx);
+                            box[2] = Math.max(box[2], cx);
+                            box[3] = Math.min(box[3], cz);
+                            box[4] = Math.max(box[4], cz);
+                            var front = part.front();
+                            if (map.isExistingRoad(x + front.getModX(), z + front.getModZ()))
+                                box[5]++;
+                        }
+                }
+            int wrong = 0;
+            for (int[] box : boxes.values()) {
+                if (box[0] != 9 || box[2] - box[1] != 2 || box[4] - box[3] != 2)
+                    wrong++;
+                if (box[5] != 3)
+                    sideways++;
+            }
+            report.put("buildingKinds.pyramid", boxes.size() + " pyramids over 256 platmaps, each 3x3; " + markets + " of "
+                    + roundabouts + " roundabouts hold a market as shipped");
+            if (boxes.isEmpty())
+                fail("a pyramid kind at odds 1 in three districts planned none over 256 platmaps");
+            if (wrong > 0)
+                fail(wrong + " of " + boxes.size() + " pyramids are not a square of nine chunks");
+            if (sideways > 0)
+                fail(sideways + " of " + boxes.size() + " pyramids do not have one whole side on a road");
+            if (markets > 0)
+                fail(markets + " roundabouts hold a market in a world that asks for none (cities.lots.marketRoundabouts)");
+        } finally {
+            restore.run();
+        }
+    }
+
+    /**
+     * {@code cities.districtMix} (7.4): a world type re-deals districts ("farm": {"industrial": 1}). Two generators on
+     * one seed, one with the mix: every farm platmap becomes industrial, and no other platmap changes district —
+     * the re-deal rolls on its own dice.
+     */
+    private void checkDistrictMix() {
+        CityWorldGenerator plain = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        CityWorldGenerator mixed = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        mixed.getSettings().cities = mixed.getSettings().cities.withDistrictMix(
+                Map.of("farm", Map.of("industrial", 1), "outland", Map.of("lowrise", 3, "no_such_district", 5)));
+        int farms = 0, moved = 0, platmaps = 0;
+        List<String> wrong = new ArrayList<>();
+        for (int px = -8; px < 8; px++)
+            for (int pz = -8; pz < 8; pz++) {
+                String was = plain.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width).context.getClass().getSimpleName();
+                String now = mixed.getPlatMap(px * PlatMap.Width, pz * PlatMap.Width).context.getClass().getSimpleName();
+                platmaps++;
+                if (was.equals("FarmContext")) {
+                    farms++;
+                    if (!now.equals("IndustrialContext"))
+                        wrong.add("farm at " + px + "," + pz + " became " + now);
+                } else if (was.equals("OutlandContext")) {
+                    if (!now.equals("LowriseContext"))
+                        wrong.add("outland at " + px + "," + pz + " became " + now + " (an unknown name must be skipped)");
+                } else if (!was.equals(now)) {
+                    wrong.add(was + " at " + px + "," + pz + " became " + now + " though the mix does not name it");
+                }
+                if (!was.equals(now))
+                    moved++;
+            }
+        report.put("districtMix", farms + " farm districts of " + platmaps + " re-dealt as industry; " + moved
+                + " platmaps changed in all");
+        if (farms == 0)
+            fail("the district-mix check found no farm district to re-deal in " + platmaps + " platmaps");
+        for (String w : wrong.subList(0, Math.min(5, wrong.size())))
+            fail("cities.districtMix: " + w);
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
+        var back = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, mixed.getSettings().cities).result()
+                .flatMap(j -> codec.parse(com.mojang.serialization.JsonOps.INSTANCE, j).result()).orElse(null);
+        if (back == null || !back.districtMix().equals(mixed.getSettings().cities.districtMix()))
+            fail("cities.districtMix did not survive its codec");
     }
 
     private void checkPermissionNodes() {

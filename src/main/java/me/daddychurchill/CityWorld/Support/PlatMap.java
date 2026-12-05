@@ -112,8 +112,15 @@ public class PlatMap {
 //			if (chunk.sectionX != platlot.getChunkX() || chunk.sectionZ != platlot.getChunkZ())
 //				generator.reportFormatted("!!!!!1! Wrong chunk [%d, %d] for Platlot [%d, %d]", chunk.sectionX, chunk.sectionZ, platlot.getChunkX(), platlot.getChunkZ());
 
-			// do what we came here for
-			platlot.generateChunk(generator, this, chunk, biomes, context, platX, platZ);
+			// do what we came here for (the world's look on the thread: see MaterialTags.enterLook)
+			String look = MaterialTags.enterLook(generator);
+			String district = Palettes.enterDistrict(Palettes.districtOf(this));
+			try {
+				platlot.generateChunk(generator, this, chunk, biomes, context, platX, platZ);
+			} finally {
+				MaterialTags.exitLook(look);
+				Palettes.exitDistrict(district);
+			}
 		}
 	}
 
@@ -126,9 +133,16 @@ public class PlatMap {
 		if (platlot != null) {
 
 			// do what we came here for
-			platlot.generateBlocks(generator, this, chunk, context, platX, platZ);
-			// last, once the lot (and any subclass after it) has drawn everything: what a pack places here
-			me.daddychurchill.CityWorld.worldgen.Spawns.apply(generator, this, platlot, chunk);
+			String look = MaterialTags.enterLook(generator);
+			String district = Palettes.enterDistrict(Palettes.districtOf(this));
+			try {
+				platlot.generateBlocks(generator, this, chunk, context, platX, platZ);
+				// last, once the lot (and any subclass after it) has drawn everything: what a pack places here
+				me.daddychurchill.CityWorld.worldgen.Spawns.apply(generator, this, platlot, chunk);
+			} finally {
+				MaterialTags.exitLook(look);
+				Palettes.exitDistrict(district);
+			}
 		}
 	}
 
@@ -794,6 +808,41 @@ public class PlatMap {
 	 * empty lots big enough for the clip's footprint, then fill that run with {@link ClipboardLot}s.
 	 * Gives up quietly after {@link #maxPlaceTries} misses — a full platmap simply gets no building.
 	 */
+	/**
+	 * As {@link #placeSpecificClip(CityWorldGenerator, Odds, Clipboard)}, but every place the build could stand is
+	 * looked at, turned one way and then the other, and one of them is taken: for a district filled from
+	 * schematics (settings world.schematics "only", 7.4), where a few random tries would leave lots that fit.
+	 */
+	public boolean placeClipScanning(CityWorldGenerator generator, Odds odds, Clipboard clip) {
+		if (clip.ocean)
+			return placeSpecificClip(generator, odds, clip);
+		if (!clip.driveways.isEmpty() && placeClipByDriveway(generator, odds, clip))
+			return true;
+		net.minecraft.world.level.block.Rotation first = Clipboard.ROTATIONS[odds.getRandomInt(4)];
+		net.minecraft.world.level.block.Mirror mirror = net.minecraft.world.level.block.Mirror.NONE;
+		if (clip.flipableZ && odds.flipCoin())
+			mirror = net.minecraft.world.level.block.Mirror.LEFT_RIGHT;
+		else if (clip.flipableX && odds.flipCoin())
+			mirror = net.minecraft.world.level.block.Mirror.FRONT_BACK;
+		for (int turn = 0; turn < 2; turn++) {
+			net.minecraft.world.level.block.Rotation rotation = turn == 0 ? first
+					: first.getRotated(net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
+			int chunksX = clip.footprintChunkX(rotation), chunksZ = clip.footprintChunkZ(rotation);
+			java.util.List<int[]> valid = new java.util.ArrayList<>();
+			for (int px = 0; px <= PlatMap.Width - chunksX; px++)
+				for (int pz = 0; pz <= PlatMap.Width - chunksZ; pz++)
+					if (isNaturalLots(px, pz, chunksX, chunksZ) && footprintBuildable(generator, px, pz, chunksX, chunksZ)
+							&& footprintInBiome(generator, clip, px, pz, chunksX, chunksZ))
+						valid.add(new int[] { px, pz });
+			if (!valid.isEmpty()) {
+				int[] pick = valid.get(odds.getRandomInt(valid.size()));
+				placeSpecificClip(generator, odds, clip, pick[0], pick[1], rotation, mirror);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean placeSpecificClip(CityWorldGenerator generator, Odds odds, Clipboard clip) {
 		// A build with a driveway (a forecourt, a car park, a drive) is turned and sited so that the driveway
 		// meets one of this platmap's roads; only when no site and turn of the platmap manages that does it

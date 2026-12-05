@@ -208,6 +208,30 @@
     {
       "id": "mcwfurnitures:warped_bookshelf",
       "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_birch_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_dark_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_spruce_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:decoration_bookshelf_raw_dark_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:decoration_bookshelf_raw_oak_wood",
+      "required": false
     }
   ]
 }

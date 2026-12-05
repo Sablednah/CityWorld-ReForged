@@ -439,17 +439,30 @@ public class QuaysideLot extends IsolatedLot {
 					Waterside.jetty(chunk, x, z, dx, dz, deck, coast ? 10 : 4, generator.seaLevel - 6,
 							(jx, jz) -> wet(generator, jx, jz));
 				} else if (kind == Kind.LOADING) {
-					// a timber derrick at the edge, its arm out over the water
-					chunk.setBlocks(x, x + 1, deck + 1, deck + 7, z, z + 1, Material.SPRUCE_LOG);
+					// a timber derrick at the edge, its arm out over the water (palette parts quay/crane_mast and
+					// quay/crane_arm, 7.4: a look's own, steel trusses say)
+					Material mast = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+							me.daddychurchill.CityWorld.Support.Palettes.Part.QUAY_CRANE_MAST, chunkX, chunkZ,
+							Material.SPRUCE_LOG);
+					Material arm = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
+							me.daddychurchill.CityWorld.Support.Palettes.Part.QUAY_CRANE_ARM, chunkX, chunkZ,
+							Material.SPRUCE_PLANKS);
+					chunk.setBlocks(x, x + 1, deck + 1, deck + 7, z, z + 1, mast);
 					for (int i = 0; i <= 2; i++) {
 						int ax = x + dx * i, az = z + dz * i;
 						if (ax >= 0 && az >= 0 && ax <= 15 && az <= 15)
-							chunk.setBlock(ax, deck + 7, az, Material.SPRUCE_PLANKS);
+							chunk.setBlock(ax, deck + 7, az, arm);
 					}
 					int hx = x + dx * 2, hz = z + dz * 2;
 					if (hx >= 0 && hz >= 0 && hx <= 15 && hz <= 15) {
-						chunk.setBlock(hx, deck + 6, hz, Material.SPRUCE_FENCE);
-						chunk.setBlock(hx, deck + 5, hz, lantern);
+						// what hangs from it: a look's hook on its line (pools fittings/crane_hook and
+						// fittings/crane_line, 7.4), a lantern on a fence post without them
+						Material hook = me.daddychurchill.CityWorld.Support.MaterialTags.pick(
+								me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_CRANE_HOOK, odds, lantern);
+						chunk.setBlock(hx, deck + 6, hz, me.daddychurchill.CityWorld.Support.MaterialTags.pick(
+								me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_CRANE_LINE, odds,
+								hook == lantern ? Material.SPRUCE_FENCE : Material.IRON_CHAIN));
+						chunk.setBlock(hx, deck + 5, hz, hook);
 					}
 				}
 			}

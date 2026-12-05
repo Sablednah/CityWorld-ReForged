@@ -136,6 +136,11 @@ public final class SettingsDatapack {
         spawns.addProperty("showVillagersNames", s.showVillagersNames());
         spawns.addProperty("wildAnimals", s.wildAnimals());
         spawns.addProperty("cityAnimals", s.cityAnimals());
+        JsonObject residents = new JsonObject();
+        residents.addProperty("streets", s.residents().streets());
+        residents.addProperty("floors", s.residents().floors());
+        residents.addProperty("places", s.residents().places());
+        spawns.add("residents", residents);
         root.add("spawns", spawns);
 
         CityWorldSettingsData.Treasures r = d.treasures();
@@ -174,6 +179,7 @@ public final class SettingsDatapack {
         world.addProperty("moddedBiomeShare", w.moddedBiomeShare());
         world.addProperty("packPreset", w.packPreset());
         world.addProperty("moddedBiomeGrain", w.moddedBiomeGrain());
+        world.addProperty("look", w.look());
         root.add("world", world);
 
         CityWorldSettingsData.Radius rad = d.radius();

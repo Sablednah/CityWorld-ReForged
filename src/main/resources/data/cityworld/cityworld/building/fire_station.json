@@ -1,0 +1,92 @@
+{
+  "title": "Fire station",
+  "name": "{place} Fire Station",
+  "districts": [
+    "municipal",
+    "midrise",
+    "lowrise",
+    "industrial",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "placement": {
+    "kind": "site",
+    "odds": 0.15,
+    "width": [
+      1,
+      2
+    ]
+  },
+  "floors": {
+    "above": [
+      2,
+      3
+    ],
+    "ground_height": 6
+  },
+  "walls": {
+    "across": [
+      "wwg",
+      "wwgg"
+    ],
+    "up": [
+      "band"
+    ]
+  },
+  "roof": {
+    "styles": [
+      "flat",
+      "edged"
+    ],
+    "features": [
+      "plain",
+      "conditioners"
+    ],
+    "extras": [
+      "cityworld:hose_tower"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:bricks",
+      "minecraft:bricks",
+      "minecraft:red_nether_bricks",
+      "minecraft:granite"
+    ],
+    "trim": [
+      "minecraft:red_concrete"
+    ],
+    "roof": [
+      "minecraft:smooth_stone",
+      "minecraft:gray_concrete"
+    ],
+    "floor": [
+      "minecraft:smooth_stone",
+      "minecraft:polished_andesite"
+    ],
+    "foundation": [
+      "minecraft:smooth_stone",
+      "minecraft:polished_andesite"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:engine_bay",
+      "options": {
+        "vehicle": "fire_engine",
+        "accent": "minecraft:red_concrete"
+      }
+    },
+    "floors": [
+      "cityworld:bunks",
+      "cityworld:lounges"
+    ],
+    "top": [
+      "cityworld:bunks"
+    ]
+  },
+  "loot": "cityworld:chests/fire_station"
+}

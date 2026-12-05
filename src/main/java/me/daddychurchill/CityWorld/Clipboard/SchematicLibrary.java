@@ -50,7 +50,71 @@ public final class SchematicLibrary {
     private static final String[] EXTS = { ".schematic", ".litematic", ".schem", ".nbt" };
 
     /** For a bundled entry {@code path} is a classpath resource; for an external one, a filesystem path. */
-    private record Entry(String name, SchematicFamily family, String path, boolean external) {}
+    private record Entry(String name, SchematicFamily family, String path, boolean external, byte[] data, byte[] yml) {
+
+        Entry(String name, SchematicFamily family, String path, boolean external) {
+            this(name, family, path, external, null, null);
+        }
+    }
+
+    /**
+     * Schematics shipped as datapack files (7.4): {@code data/<namespace>/cityworld/schematics/<Family>/<name>.schem}
+     * (or {@code .nbt}, {@code .litematic}, {@code .schematic}) with an optional {@code <file>.yml} sidecar beside
+     * it — in a mod's jar or a world's datapack. This is how a mod ships buildings: the bundled index is CityWorld's
+     * own jar's, and the config folder is the player's. Read whole at level load, since a datapack's files are only
+     * reachable through the server that loaded them.
+     */
+    private static volatile List<Entry> datapack = List.of();
+
+    /** Reads the datapack schematics off a starting server; called at level load, before anything is planned. */
+    public static void bindDatapack(net.minecraft.server.packs.resources.ResourceManager resources) {
+        List<Entry> found = new ArrayList<>();
+        try {
+            var files = new java.util.TreeMap<String, net.minecraft.server.packs.resources.Resource>();
+            resources.listResources("cityworld/schematics", id -> supportedExt(id.getPath()) != null)
+                    .forEach((id, resource) -> files.put(id.toString(), resource)); // sorted: the index order is
+            for (var e : files.entrySet()) {                                         // the order builds take turns
+                String id = e.getKey(); // namespace:cityworld/schematics/<Family>/<name>.<ext>
+                String rest = id.substring(id.indexOf("cityworld/schematics/") + "cityworld/schematics/".length());
+                int slash = rest.indexOf('/');
+                if (slash <= 0 || rest.indexOf('/', slash + 1) >= 0)
+                    continue;
+                SchematicFamily family = familyOf(rest.substring(0, slash));
+                String file = rest.substring(slash + 1), ext = supportedExt(file);
+                if (family == null || ext == null)
+                    continue;
+                byte[] data, yml = null;
+                try (InputStream in = e.getValue().open()) {
+                    data = in.readAllBytes();
+                }
+                var sidecar = resources.getResource(parse(id + ".yml"));
+                if (sidecar.isPresent())
+                    try (InputStream in = sidecar.get().open()) {
+                        yml = in.readAllBytes();
+                    }
+                found.add(new Entry(file.substring(0, file.length() - ext.length()), family, "datapack:" + id, false,
+                        data, yml));
+            }
+        } catch (IOException | RuntimeException e) {
+            CityWorldMod.LOGGER.warn("SchematicLibrary: failed to read datapack schematics", e);
+        }
+        List<Entry> before = datapack;
+        if (found.isEmpty() && before.isEmpty())
+            return;
+        synchronized (SchematicLibrary.class) {
+            datapack = List.copyOf(found);
+            for (Entry old : before) { // another world's copies: the same id may hold another building now
+                cache.remove(cacheKey(old));
+                failed.remove(cacheKey(old));
+            }
+            index = null; // built again, with these, at the next ask
+        }
+        CityWorldMod.LOGGER.info("SchematicLibrary: +{} schematics from datapacks", found.size());
+    }
+
+    private static net.minecraft.resources.Identifier parse(String id) {
+        return net.minecraft.resources.Identifier.parse(id);
+    }
 
     /** All entries, index order. The same building name can appear in more than one family. */
     private static volatile List<Entry> index;
@@ -93,7 +157,34 @@ public final class SchematicLibrary {
 
     private static List<Entry> loadIndex() {
         List<Entry> list = new ArrayList<>();
+        // statues built from skins (7.4): each is a Roundabout and a Park schematic, and one with the name of a
+        // bundled statue stands in that statue's place in the list (so the turns the others take do not move)
+        Map<String, Entry[]> statues = new java.util.LinkedHashMap<>();
+        for (SkinStatues.Skin skin : SkinStatues.skins())
+            try {
+                byte[] data = SkinStatues.template(skin), yml = SkinStatues.sidecar(skin);
+                String path = (skin.bundled() ? "statue:" : "statue-own:") + skin.name() + ".nbt";
+                statues.put(skin.name(), new Entry[] {
+                        new Entry(SkinStatues.PREFIX + skin.name(), SchematicFamily.ROUNDABOUT, path, false, data, yml),
+                        new Entry(SkinStatues.PREFIX + skin.name(), SchematicFamily.PARK, path, false, data, yml) });
+            } catch (IOException | RuntimeException e) {
+                CityWorldMod.LOGGER.warn("SchematicLibrary: no statue from the skin {}: {}", skin.name(), e.toString());
+            }
         loadBundled(list);
+        java.util.Set<String> stood = new java.util.HashSet<>();
+        for (int i = 0; i < list.size(); i++) {
+            Entry e = list.get(i);
+            Entry[] statue = statues.get(e.name.toLowerCase(java.util.Locale.ROOT));
+            if (statue == null || (e.family != SchematicFamily.ROUNDABOUT && e.family != SchematicFamily.PARK))
+                continue;
+            list.set(i, statue[e.family == SchematicFamily.ROUNDABOUT ? 0 : 1]);
+            stood.add(e.name.toLowerCase(java.util.Locale.ROOT) + e.family);
+        }
+        for (Map.Entry<String, Entry[]> statue : statues.entrySet())
+            for (Entry e : statue.getValue())
+                if (!stood.contains(statue.getKey() + e.family))
+                    list.add(e);
+        list.addAll(datapack);
         scanExternal(list);
         CityWorldMod.LOGGER.info("SchematicLibrary: indexed {} schematics ({} distinct names)",
                 list.size(), (int) list.stream().map(Entry::name).distinct().count());
@@ -303,9 +394,18 @@ public final class SchematicLibrary {
 
     /** Load all clipboards in a family (for worldgen selection); failures are skipped. */
     public static List<Clipboard> family(SchematicFamily family) {
+        return family(family, false);
+    }
+
+    /**
+     * As {@link #family(SchematicFamily)}; with {@code ownOnly} CityWorld's bundled schematics are left out, and
+     * what is left is the player's (the config folder) and any datapack's (settings world.schematics, 7.4).
+     */
+    public static List<Clipboard> family(SchematicFamily family, boolean ownOnly) {
         List<Clipboard> out = new ArrayList<>();
         for (Entry e : index())
-            if (e.family == family) {
+            // (a statue from one of CityWorld's own skins is CityWorld's, though it is held as bytes)
+            if (e.family == family && (!ownOnly || e.external || (e.data != null && !e.path.startsWith("statue:")))) {
                 Clipboard clip = cached(e);
                 if (clip != null)
                     out.add(clip);
@@ -320,6 +420,12 @@ public final class SchematicLibrary {
 
     private static Clipboard load(Entry entry) {
         try {
+            if (entry.data != null) {
+                try (InputStream s = new java.io.ByteArrayInputStream(entry.data);
+                     InputStream y = entry.yml != null ? new java.io.ByteArrayInputStream(entry.yml) : null) {
+                    return Clipboard.load(entry.name, entry.family, entry.path, s, y);
+                }
+            }
             if (entry.external) {
                 Path yml = externalYml(entry.path);
                 try (InputStream s = Files.newInputStream(Path.of(entry.path));

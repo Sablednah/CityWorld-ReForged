@@ -56,7 +56,7 @@ public final class Vehicles {
     }
 
     public record Vehicle(String vehicle, String kind, List<String> paints, double centre, Optional<String> requiresMod,
-            int fuelCapacity, List<Part> parts) {
+            int fuelCapacity, List<Part> parts, Optional<String> data) {
         public static final Codec<Vehicle> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("vehicle").forGetter(Vehicle::vehicle),
                 Codec.STRING.fieldOf("kind").forGetter(Vehicle::kind),
@@ -64,8 +64,20 @@ public final class Vehicles {
                 Codec.DOUBLE.optionalFieldOf("centre", 0.0).forGetter(Vehicle::centre),
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(Vehicle::requiresMod),
                 Codec.INT.optionalFieldOf("fuel_capacity", 0).forGetter(Vehicle::fuelCapacity),
-                Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(Vehicle::parts))
+                Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(Vehicle::parts),
+                Codec.STRING.optionalFieldOf("data").forGetter(Vehicle::data))
                 .apply(i, Vehicle::new));
+
+        /**
+         * Any mod's own vehicle (7.4): {@code vehicle} names an entity type, which is parked as that entity, turned
+         * to the spot's heading, with {@code data} (its NBT as {@code /summon} takes it, {@code {paint}} replaced by
+         * one of {@code paints}) laid over it. Immersive Vehicles' and Ultimate Car Mod's files are not this.
+         */
+        boolean isEntity() {
+            Identifier id = Identifier.tryParse(vehicle);
+            return id != null && !vehicle.equals("car:car")
+                    && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id);
+        }
     }
 
     public static final ResourceKey<Registry<Vehicle>> VEHICLES = ResourceKey
@@ -77,17 +89,15 @@ public final class Vehicles {
     /** Reads the registry off a loaded level, keeping the vehicles whose pack (and IV) is installed. */
     public static void bind(RegistryAccess access) {
         try {
-            if (!loaded("mts") && !loaded("car")) { // Immersive Vehicles, Ultimate Car Mod
-                byKind = Map.of();
-                return;
-            }
             Registry<Vehicle> registry = access.lookupOrThrow(VEHICLES);
             var files = new ArrayList<>(registry.entrySet());
             files.sort(Comparator.comparing(e -> e.getKey().identifier().toString()));
             Map<String, List<Vehicle>> kinds = new HashMap<>();
             for (var e : files) {
                 Vehicle v = e.getValue();
-                if (v.requiresMod().map(Vehicles::loaded).orElse(true) && loaded(v.vehicle().split(":")[0]))
+                // Immersive Vehicles' (its pack is a mod), Ultimate Car Mod's, or an entity type of any mod's own
+                if (v.requiresMod().map(Vehicles::loaded).orElse(true) && loaded(v.vehicle().split(":")[0])
+                        && (v.isEntity() || loaded("mts") || loaded("car")))
                     kinds.computeIfAbsent(v.kind(), k -> new ArrayList<>()).add(v);
             }
             Map<String, List<Vehicle>> frozen = new HashMap<>();
@@ -138,6 +148,27 @@ public final class Vehicles {
         y += ShiftedRegion.shiftOf(level); // a city drawn below its level (vanilla land) stands lifted
         if (id[0].equals("car")) {
             chunk.addEntity(ultimateCar(v, ox, y, oz, heading, fuel, odds));
+            return true;
+        }
+        if (v.isEntity()) {
+            CompoundTag own = new CompoundTag();
+            String paint = v.paints().get(odds.getRandomInt(v.paints().size()));
+            if (v.data().isPresent())
+                try {
+                    own = net.minecraft.nbt.TagParser.parseCompoundFully(v.data().get().replace("{paint}", paint));
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                    if (LOGGED.add("data " + v.vehicle()))
+                        CityWorldMod.LOGGER.warn("CityWorld vehicles: {}'s data does not parse: {}", v.vehicle(), e.getMessage());
+                }
+            own.putString("id", v.vehicle());
+            own.put("Pos", doubles(x, y, z));
+            own.put("Motion", doubles(0, 0, 0));
+            ListTag turned = new ListTag();
+            turned.add(FloatTag.valueOf((float) -heading)); // vanilla yaw: 0 south, 90 west
+            turned.add(FloatTag.valueOf(0f));
+            own.put("Rotation", turned);
+            own.putIntArray("UUID", UUIDUtil.uuidToIntArray(uuid(odds)));
+            chunk.addEntity(own);
             return true;
         }
         CompoundTag tag = new CompoundTag();

@@ -86,5 +86,15 @@ public final class CityWorldRegistries {
         event.worldRegistry(PoleSigns.POLE_SIGNS, PoleSigns.SignSet.CODEC);
         // palettes by biome: one file per theme, naming its biomes (BiomeThemes)
         event.worldRegistry(BiomeThemes.THEMES, BiomeThemes.Theme.CODEC);
+        // kinds of building (BuildingCatalog): the fire and police stations CityWorld ships, and a pack's own
+        event.worldRegistry(BuildingCatalog.BUILDINGS, BuildingCatalog.Kind.CODEC);
+        // kinds of shop (ShopKinds): a trade under another name, counter, stock and keeper
+        event.worldRegistry(ShopKinds.KINDS, ShopKinds.Kind.CODEC);
+        // things CityWorld draws, stood as a pack's block (Wraps): a tree or a sculpture as a hologram
+        event.worldRegistry(Wraps.WRAPS, Wraps.Wrap.CODEC);
+        // what flies in place of CityWorld's balloon or saucer (Airborne): a pack's structure template
+        event.worldRegistry(Airborne.CRAFT, Airborne.Craft.CODEC);
+        // block swaps for one look (LookSwaps)
+        event.worldRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
     }
 }

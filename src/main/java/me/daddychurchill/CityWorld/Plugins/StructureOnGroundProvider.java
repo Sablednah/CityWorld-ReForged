@@ -1763,7 +1763,9 @@ public class StructureOnGroundProvider extends Provider {
 	/** A pack's per-part palette over a material just rolled, picked by this chunk (Support/Palettes). */
 	private static Material palette(CityWorldGenerator generator, RealBlocks chunk,
 			me.daddychurchill.CityWorld.Support.Palettes.Part part, Material current) {
-		return me.daddychurchill.CityWorld.Support.Palettes.pick(generator, part, chunk.getOriginX() >> 4,
-				chunk.getOriginZ() >> 4, current);
+		int chunkX = chunk.getOriginX() >> 4, chunkZ = chunk.getOriginZ() >> 4;
+		// drawn at decoration, when the chunk's platmap is long planned: asking for it cannot plan it again
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(generator.getPlatMap(chunkX, chunkZ));
+		return me.daddychurchill.CityWorld.Support.Palettes.pick(generator, part, district, chunkX, chunkZ, current);
 	}
 }
