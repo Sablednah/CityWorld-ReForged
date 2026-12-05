@@ -109,6 +109,9 @@ public final class ShopFitter {
             if (kind != null)
                 for (String name : kind.wares())
                     wares.addAll(me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(name));
+            // or the trade's own, from a pool (#cityworld:shop/<trade>/wares; empty as shipped)
+            if (wares.isEmpty())
+                wares.addAll(tradeWares(shop.trade()));
             if (!wares.isEmpty())
                 chunk.setBlock(sx2, y, sz2, wares.get(Math.floorMod(chunk.sectionX * 17 + chunk.sectionZ * 5, wares.size())), facing);
             else if (!produce.isEmpty())
@@ -116,6 +119,35 @@ public final class ShopFitter {
             else
                 chunk.setBlock(sx2, y, sz2, ware, facing);
         }
+
+        // More of the trade's wares along the walls, and a till on the counter, where a pack fills the pools
+        // (#cityworld:shop/<trade>/wares, #cityworld:shop/wares, #cityworld:shop/till: all empty as shipped, and
+        // then nothing here is drawn and no roll is made). A rack stands with its back to a wall, never by a door
+        // or in front of the counter; which rack is by its place, so the lot's dice are not touched.
+        List<Material> racks = tradeWares(shop.trade());
+        if (!racks.isEmpty()) {
+            int stood = 0;
+            for (int[] spot : againstWall) {
+                if (stood >= RACKS)
+                    break;
+                int rx = spot[0], ry = spot[1], rz = spot[2];
+                // one cell in three, so a wall is not solid racks; and not the counter's own cells
+                if (Math.floorMod(rx * 7 + rz * 13 + chunk.sectionX + chunk.sectionZ, 3) != 0
+                        || Math.abs(rx - x) + Math.abs(rz - z) <= 1 || (rx == fx && rz == fz) || !chunk.isEmpty(rx, ry, rz)
+                        || !chunk.isEmpty(rx, ry + 1, rz))
+                    continue;
+                BlockFace back = wallBehind(chunk, rx, ry, rz);
+                if (back == null || isDoor(chunk, rx + 1, ry, rz) || isDoor(chunk, rx - 1, ry, rz)
+                        || isDoor(chunk, rx, ry, rz + 1) || isDoor(chunk, rx, ry, rz - 1))
+                    continue;
+                Material rack = racks.get(Math.floorMod(rx * 31 + rz * 17 + chunk.sectionX * 5 + chunk.sectionZ * 3, racks.size()));
+                if (chunk.setFurniture(rx, ry, rz, rack, back.getOppositeFace()))
+                    stood++;
+            }
+        }
+        List<Material> tills = MaterialTags.resolve(SHOP_TILL);
+        if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z))
+            chunk.setFurniture(x, y + 1, z, tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size())), facing);
 
         // the shop's name (one name, used on both signs)
         String[] name = generator.odonymProvider.generateShopName(generator, odds,
@@ -173,6 +205,41 @@ public final class ShopFitter {
 
     /** Any DoorBlock — the shop fronts come from a pool now, and a fixed list of six wood doors lost every
      *  shop its sign the day Macaw's doors arrived (owner, 2026-09-18). */
+    /** How many racks of wares a shop's chunk takes along its walls, at most. */
+    private static final int RACKS = 4;
+    /** What stands on a shop's counter: {@code #cityworld:shop/till} (a till, a card reader). Empty as shipped. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SHOP_TILL = MaterialTags
+            .key("cityworld:shop/till");
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SHOP_WARES = MaterialTags
+            .key("cityworld:shop/wares");
+    private static final java.util.Map<ShopTrade, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>> TRADE_WARES = new java.util.EnumMap<>(
+            ShopTrade.class);
+    static {
+        for (ShopTrade trade : ShopTrade.values())
+            TRADE_WARES.put(trade, MaterialTags.key("cityworld:shop/" + trade.name().toLowerCase(java.util.Locale.ROOT) + "/wares"));
+    }
+
+    /**
+     * What a trade sells, as blocks to stand in its shop: {@code #cityworld:shop/<trade>/wares} (the trade's
+     * name in lower case: {@code bookshop}, {@code newsagent}, {@code greengrocer}...), and where that is empty
+     * {@code #cityworld:shop/wares}, which any shop takes. Both ship empty: a mod with shop fittings fills them
+     * (Yuushya Townscape's goods shelves, 7.4).
+     */
+    static List<Material> tradeWares(ShopTrade trade) {
+        List<Material> own = MaterialTags.resolve(TRADE_WARES.get(trade));
+        return own.isEmpty() ? MaterialTags.resolve(SHOP_WARES) : own;
+    }
+
+    /** The side of a cell that has a wall behind it, floor to head: null where none has. */
+    private static BlockFace wallBehind(RealBlocks chunk, int x, int y, int z) {
+        for (BlockFace side : new BlockFace[] { BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST }) {
+            int wx = x + side.getModX(), wz = z + side.getModZ();
+            if (solid(chunk, wx, y, wz) && solid(chunk, wx, y + 1, wz) && !isDoor(chunk, wx, y, wz))
+                return side;
+        }
+        return null;
+    }
+
     private static boolean isDoor(RealBlocks chunk, int x, int y, int z) {
         return chunk.isDoor(x, y, z);
     }

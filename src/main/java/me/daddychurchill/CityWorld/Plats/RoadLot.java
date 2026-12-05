@@ -2177,6 +2177,13 @@ public class RoadLot extends ConnectedLot {
 			}
 			Material lamp = streetLamp;
 			if (lamp != null) {
+				// a head on a post of another block: the post the height the fence post stands, the lamp on it
+				Material post = me.daddychurchill.CityWorld.Support.RoadKit.lampPost(lamp);
+				if (post != null) {
+					chunk.setBlocks(x, sidewalkLevel + 1, sidewalkLevel + lightpostHeight + 1, z, post);
+					chunk.setBlock(x, sidewalkLevel + lightpostHeight + 1, z, lamp);
+					return true;
+				}
 				chunk.setBlocks(x, sidewalkLevel + 1, sidewalkLevel + lightpostHeight + 2, z, lamp);
 				chunk.reconnect(x, x + 1, sidewalkLevel + 1, sidewalkLevel + lightpostHeight + 2, z, z + 1);
 				return true;
