@@ -100,7 +100,8 @@ public final class Templates {
             return;
         Set<Integer> air = new java.util.HashSet<>();
         for (int i = 0; i < palette.size(); i++) {
-            String name = palette.getCompoundOrEmpty(i).getString("Name").orElse(null);
+            CompoundTag state = palette.getCompoundOrEmpty(i); // "Name" from our parsers, "id" in a 26.3 .nbt
+            String name = state.getString("Name").or(() -> state.getString("id")).orElse(null);
             if (isAir(name))
                 air.add(i);
         }
@@ -129,8 +130,11 @@ public final class Templates {
         if (palette == null || blocks == null)
             return solid;
         boolean[] air = new boolean[palette.size()];
-        for (int i = 0; i < palette.size(); i++)
-            air[i] = isAir(palette.getCompoundOrEmpty(i).getString("Name").orElse(null));
+        for (int i = 0; i < palette.size(); i++) {
+            // a template's own save is 26.3's form, {id, properties}; "Name" is what our parsers hand over
+            CompoundTag entry = palette.getCompoundOrEmpty(i);
+            air[i] = isAir(entry.getString("id").or(() -> entry.getString("Name")).orElse(null));
+        }
         for (int i = 0; i < blocks.size(); i++) {
             CompoundTag entry = blocks.getCompoundOrEmpty(i);
             int state = entry.getInt("state").orElse(-1);

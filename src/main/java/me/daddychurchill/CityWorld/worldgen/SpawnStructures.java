@@ -177,8 +177,12 @@ final class SpawnStructures {
             List<Boolean> faced = new ArrayList<>();
             for (net.minecraft.nbt.Tag p : saved.getListOrEmpty("palette")) {
                 var c = p instanceof net.minecraft.nbt.CompoundTag tag ? tag : new net.minecraft.nbt.CompoundTag();
-                names.add(c.getStringOr("Name", ""));
-                faced.add(c.getCompoundOrEmpty("Properties").contains("facing"));
+                // 26.3 saves a state as {id, properties} (NbtUtils.writeBlockState); earlier lines wrote {Name,
+                // Properties}. Read as "Name" only, every cell was empty, so every piece "hung from the one above":
+                // fire escapes stacked up past the roof and over the street (owner's 26.3 world, 2026-12-05)
+                names.add(c.getStringOr("id", c.getStringOr("Name", "")));
+                faced.add(c.getCompoundOrEmpty("properties").contains("facing")
+                        || c.getCompoundOrEmpty("Properties").contains("facing"));
             }
             List<Cell> out = new ArrayList<>();
             for (net.minecraft.nbt.Tag e : saved.getListOrEmpty("blocks")) {
