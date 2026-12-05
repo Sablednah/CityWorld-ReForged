@@ -727,6 +727,20 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   Its world is a copy of the owner's `New World (17)`; mods: CityWorld 1.21.1 jar, Yuushya 2.2.3, Architectury.
   Under load the server lags the client: `wait 70` before a `shot`, not 25. NOT in git: copy it into
   `CityWorld-Cyberpunk/devtools/` if it is to be kept.
+- **00:45, 2026-12-05: 7.4 is on `mc1.21.1` and in his `1.21.1` instance (`DEPLOYED-7345ee3e`).** Port commit
+  `34975d50` (self-test PASS, 243 checks, with Yuushya + Cobblemon loaded; plans as before the port: MODERN
+  `f29cd995`, APOCALYPSE `fa29df71`, CLASSIC `5be00684`, that bed's own), then `7a138941` + `7345ee3e` = Yuushya
+  Stage 2 (hooks-7.4 `aa1c7531`, `dc672559`, `8ba06b67`; the Java by `git diff 246a1268..dc672559 -- src/main/java`
+  applied three-way, the data by the generator). Probed on 1.21.1 (21 by 21 chunks, FAILED 0): couches
+  left/middle/right, park benches joined, 765 hanging and ring lights all `face=ceiling`, goods racks and a till in
+  the one apothecary, 98+20+31 condensers, 5 hydrants, 9 bins, 4 vending machines and a scooter as three cells
+  each, 13 dishes, 30 posters. Seen on the rig (save `gen` = that probe's world): the couches joined, the park
+  benches, the vending machines, the scooter, a hydrant, the apothecary's racks, a kitchen's cooker. **A facade
+  spot counts a cliff as a wall** in a district's own wild chunk (a condenser on a hillside): the Yuushya wall,
+  roof and alley files carry `"lots": ["structure", "road"]`. No fridge was placed in eight kitchens (the kitchen
+  wants a wall seven long for one; not Yuushya's doing). **Helper agents running when written:** 7.4 to
+  26.1/26.2/26.3; 7.4 to 1.20.1 (cherry-pick of `34975d50`); the cyberpunk mod to 1.21.1 (worktree
+  `../CityWorld-Cyberpunk-worktrees/mc1.21.1`, branch `mc1.21.1`).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
