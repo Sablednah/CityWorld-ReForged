@@ -17285,8 +17285,7 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        },
-        "reconnect": true
+        }
       }
     },
     "yuushya:decoration_bookshelf_raw_oak_wood": {
@@ -17300,8 +17299,7 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        },
-        "reconnect": true
+        }
       }
     },
     "yuushya:decoration_bookshelf_raw_spruce_wood": {
@@ -17315,8 +17313,7 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        },
-        "reconnect": true
+        }
       }
     },
     "yuushya:decorative_shelf_raw_dark_oak_wood": {
