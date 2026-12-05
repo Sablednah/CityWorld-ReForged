@@ -358,6 +358,10 @@ def build_spawns(jar, data, wrong):
         for key in ("districts", "styles"):
             if sp[key]:
                 doc[key] = sp[key]
+        # A wall, a roof or an alley is a building's: without this a cliff in a district's own patch of wild land
+        # counted as a wall, and an air-conditioner stood on a hillside among the sheep (seen on the 1.21.1 rig).
+        if sp["at"].split(":")[0] in ("facade", "alley", "roof"):
+            doc["lots"] = ["structure", "road"]
         doc.update(sp["more"])
         out[name] = doc
     return out
