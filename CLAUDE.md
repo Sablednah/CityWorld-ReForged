@@ -803,8 +803,24 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   What moved there: trades as data, neon signs as block models (26.2+), `logoFile` gone (26.2+), block codecs gone and
   the cable drawn on the leash shader, a `-local.toml` config, `scripts/dialect.py` (26.3). **1.21.1 statues: all
   holograms** (owner: "in 1.21.1 all holograms"; mod `mc1.21.1` `35304c2`, in his `1.21.1` instance). **The mod on
-  1.20.1 Forge:** a helper agent was porting it from `mc1.21.1` (worktree `../CityWorld-Cyberpunk-worktrees/mc1.20.1`)
+  1.20.1 Forge:** (see below) a helper agent was porting it from `mc1.21.1` (worktree `../CityWorld-Cyberpunk-worktrees/mc1.20.1`)
   when this was written: read the entry after this one, or that branch's log and PLAN.md "1.20.1" section.
+- **Afternoon 2026-12-05, two finds from the owner's instances, both fixed and confirmed by him:**
+  (1) **1.21.1 client out of memory at model bake** with the cyberpunk mod (crashed at 4 GB and 6.7 GB). **1.21.1
+  (and 1.20.1) bake a multipart once PER BLOCK STATE with every part** (1.21.4+ once per definition): the eight neon
+  signs are 6,144 states x 400 parts. Mod `mc1.21.1` `dd3d9f3`: `scripts/mc1211.py` turns a multipart past 50,000
+  state-part bakes into variants over `neoforge:composite` models (`models/block/_mp/<block>/`). Rig heap after a
+  full GC 6.1 GB -> 1.68 GB, signs shot before/after alike (scratchpad `heap1211.sh`, `signs-shots.txt`,
+  `memtools/states.py` estimates any jar's state x part load). The 1.20.1 port agent was told (Forge's loader is
+  `forge:composite`). (2) **26.3 wall kit stacked to the sky** (fire escapes past the roof and over the street):
+  **26.3's `NbtUtils.writeBlockState` writes `{id, properties}`, earlier lines `{Name, Properties}`**, and
+  `SpawnStructures.cells` read "Name" from `template.save`, so every template cell was empty and every piece "hung"
+  from the one above. Fixed on `mc26.3` `aa2841a8` (also `Templates.solidCells` = the driveway kerb mask, and
+  `stripAir` for a 26.3-saved .nbt); same seed: grates 950 -> 308, exactly 26.2's. In his `26.3` instance; self-test
+  PASS on `aa2841a8` (242 checks, plans unchanged).
+  **Any reader of a saved template/region palette on 26.3 must take a bare id string and `id`/`properties`**
+  (`scripts/region_tally.py` now does, master `d99ddd59`). His `CityWork-ReForged` keeps only WATERMeDIA 3.0.3 +
+  binaries 3.0.4 (he updated it; the 3.0.2 pair removed, `deploy_when_closed.sh` no longer re-adds it).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
