@@ -448,9 +448,14 @@ Three more optional keys, all per block:
 - `vary` — property names to randomise per placement (deterministically, by position): `["count"]`
   makes a stack of books sometimes one and sometimes three; `["count", "color"]` gives a row of potion
   bottles more than one colour.
-- `reconnect: true` — CityWorld may re-derive a run's connections after placing it. Only say so when
-  your connection logic reads `facing` the way CityWorld writes it (offset 0): the one mod whose
-  couches are offset 270 reconnected into corner shapes.
+- `reconnect: true` — the piece joins others like it. CityWorld has the block work its own shape out from
+  its neighbours as it is placed (and the pieces of the same block on its four sides, above and below), in
+  any role: a bookcase beside a bookcase, a bench beside a bench, a run of couch. A mod does this itself when
+  a block beside one changes, and nothing changes beside a block during generation, so without it a row
+  stands as so many separate pieces until a player places something next to it. From 7.4 for every role
+  (before it only sofa runs and wall shelves). Only say so when your connection logic gives the right
+  answer for the `facing` CityWorld writes: the one mod whose couches are offset 270 reconnected into
+  corner shapes.
 
 #### 3. Decoration pools (optional)
 
@@ -461,7 +466,7 @@ Loose decoration is drawn from three placement pools, and you can add to them th
 | `cityworld:decor/floor` | stands on the ground (potted plants, big vases) |
 | `cityworld:decor/surface` | belongs ON a table — CityWorld puts one underneath (table lamps, candles, crockery) |
 | `cityworld:decor/wall` | wall-mounted at eye height (sconces, wall lights, paintings, mirrors — two-wide pieces declare a `layout` and run along the wall) |
-| `cityworld:decor/hanging_light` | hung in the air cell below a ceiling (lanterns, chandeliers) |
+| `cityworld:decor/hanging_light` | hung in the air cell below a ceiling (lanterns, chandeliers). The game's own `hanging` property is set where the block has it; from 7.4 the block's `props` and `vary` in the furniture map are set too, for a light that is told where it is by a property of its own (`"props": {"face": "ceiling"}`) |
 | `cityworld:decor/rug` | the carpets a bedroom or hallway rug is cut from |
 | `cityworld:decor/feast` | a dish on a dining table (one table in two), and pies on a mall bakery's counter — ships empty; Farmer's Delight's feasts and pies fill it |
 | `cityworld:decor/stove_top` | a pot or pan stood on the kitchen cooker (two in three) — ships empty; Farmer's Delight's `cooking_pot` and `skillet` fill it |
@@ -503,6 +508,8 @@ therefore normal, not a fault.
 | `cityworld:fittings/sign` | every standing and wall sign CityWorld writes (street names, plaques, station boards, the zoo and the car park), one picked by position; a wall sign takes the pick's `wall_` form, found by name (`x_sign` → `x_wall_sign`) (7.4) | **empty** — the signs stay oak and birch |
 | `cityworld:fittings/hanging_sign` | every hanging sign CityWorld writes (shops, a mine's mouth, the vault), the same way; a wall hanging sign takes the pick's `wall_` form (`x_hanging_sign` → `x_wall_hanging_sign`) (7.4) | **empty** — oak |
 | `cityworld:fittings/shop_sign` | the hanging sign of half the shops, inside and (its `wall_` form, found by name) over the door | **empty** — Farmer's Delight's canvas signs, one per dye (optional) |
+| `cityworld:shop/<trade>/wares`, `cityworld:shop/wares` | what a shop sells, as blocks stood in it (7.4): one beside the counter, and up to four more with their backs to the walls of each of the shop's chunks, one cell in three, never by a door. `<trade>` is the trade's name in lower case (`newsagent`, `greengrocer`, `fishmonger`, `butcher`, `apothecary`, `bookshop`, `cartographer`, `fletcher`, `builders_merchant`, `armourer`, `toolsmith`, `weaponsmith`, `cobbler`, `draper`, `pokemart`); a trade with no pool of its own takes `shop/wares`. Placed as furniture: the map's `facingOffset`, and a `layout` of two cells one over the other makes a low shelf a rack. A [shop kind](BUILDINGS.md)'s own `wares` come first | **empty** — Yuushya Townscape's goods shelves by trade (optional) |
+| `cityworld:shop/till` | what stands on a shop's counter where the counter's top is free: a till, a card reader | **empty** — Yuushya's `checkout_computer` and `digital_payment` (optional) |
 | `cityworld:fittings/gate` | the gate in a paddock, a barn pen or a factory's wooden yard — one per platmap | the vanilla fence gates by id + Macaw's single-block highley and pyramid gates |
 | `cityworld:fittings/garage_door` | the street bay of half the factories and warehouses (three wide, three to seven high) | **empty** — Macaw's garage doors when installed; the door and its frame otherwise |
 | `cityworld:fittings/stairs` | the staircase of a MODERN house, and every building's stairwell | **empty** — Macaw's compact and terrace stairs when installed (their matching railing, platform and balcony are found by name); the vanilla stair run otherwise |
@@ -560,26 +567,38 @@ id rather than `#minecraft:wooden_fences`, where Macaw's puts its gates too); po
 loft, skyline and bulk stairs (a ramp, and shapes that spill into the next cell).
 
 **Yuushya Townscape** (mod id `yuushya`; Forge 1.20.1, NeoForge 1.21.1 and 26.1, the lines it has builds for)
-furnishes rooms and builds walls from 7.4: 229 of its blocks in 25 pools. Seats (its plain, classroom, office,
-gaming and monobloc chairs, bar stools, armchairs), tables, couches, the classroom desk, bookshelves, display
-cabinets, toilet and sink, desk lamps, the microwave, bins, monitors, laptops and terminals, an old television and
-crates through `furniture/*`; mugs, plates, books, a globe, a telephone, food and pans through `decor/surface`,
-`decor/desk`, `decor/feast` and `decor/stove_top`; vases, easels, a guitar and a water dispenser on the floor;
-its twelve paintings, clocks, a calendar and a mirror on walls; four ceiling lamps. Its bricks,
-tiles, marble, cobbles, worn concretes and metal sheet join `build/modern_stones` (54 of the 87 there), its framed
-planks and framed raw woods `build/planks` (15 of 27) and its striped cloth `build/wool` (16 of 32). A pool keeps
-its share of a wall's choices however many blocks are in it, so that is about half of all walls, which is what
-the owner asked for after a first look at a fifth ("outside felt like too little"). Its own resource pack is
-worth installing beside it: it redraws the game's woods to match.
-It makes each shape in up to 129 materials and a pool's entries weigh the same, so the list is hand-picked
-(`scripts/gen_yuushya_tags.py`, one table; it reads the mod's jar only to check the table against it). Three
-things measured from the jar that a pack adding more of its blocks needs: **its `facing` points at a piece's back**
-(`facingOffset: 180` for every block, seats and wall pieces alike); a block with a `form` property takes
-`vary: ["form"]` (a painting's picture, a screen); and its joining properties (`pos`, `shape`, `xpos`, `zpos`) are
-worked out from neighbours only when a block is updated, which worldgen never does, so each is set to its
-stand-alone value (`"props": {"pos": "none"}`). Its 92 hanging and ring lights are told floor, wall or ceiling by a
-`face` property, which the seam that hangs a light does not set yet, so they are left out. Not yet used: its street furniture, road markings, lamps, shop
-shelves, windows and roofs (`YUUSHYA-PLAN.md`, Stage 2).
+furnishes rooms, stocks shops and builds walls from 7.4: 297 entries in 43 pools, hand-picked (it makes each shape
+in up to 129 materials and a pool's entries weigh the same) and written from one table by
+`scripts/gen_yuushya_tags.py`, which reads the mod's jar only to check the table against it.
+
+- **Rooms:** seats (plain, classroom, office, gaming and monobloc chairs, bar stools, armchairs), tables, couches,
+  the classroom desk, bookcases, wall shelves of books, display cabinets, its drawer and door fronted units as
+  drawers, cabinets and kitchen counters, the gas cooker, fridges, a chest freezer, toilet and sink, desk lamps,
+  the microwave, bins, monitors, laptops and terminals, an old television, crates.
+- **Loose things:** mugs, plates, books, a globe, a telephone, food and pans; vases, easels, a guitar, a water
+  dispenser, ladder shelves; twelve paintings, clocks, a calendar and a mirror; ceiling lamps, hanging lights
+  and ring lights.
+- **Shops:** goods shelves by trade, stood two high as racks (magazines and sweets at the newsagent, books at the
+  bookshop, pans and plates at the ironmonger, jam and milk at the greengrocer, a chest freezer at the butcher,
+  a clothes rail at the draper), and a till on the counter.
+- **Parks:** its park benches.
+- **Walls:** its bricks, tiles, marble, cobbles, worn concretes and metal sheet in `build/modern_stones` (54 of
+  the 87 there), its framed planks and framed raw woods in `build/planks` (15 of 27), its striped cloth in
+  `build/wool` (16 of 32). A pool keeps its share of a wall's choices however many blocks are in it, so that is
+  about half of all walls (measured: 50% of the building fabric above the street in a 21 by 21 chunk probe),
+  which is what the owner asked for after a first look at a fifth. Its own resource pack is worth installing
+  beside it: it redraws the game's woods to match.
+
+Five things measured from its jar and on a client, which a pack adding more of its blocks needs:
+**its `facing` points at a piece's back** (`facingOffset: 180` for every block, seats and wall pieces alike);
+a block with a `form` property takes `vary: ["form"]` (a painting's picture, a screen); its joining properties
+(`pos`, `shape`, `xpos`, `zpos`) are worked out from neighbours only when a block is updated, so each is set to its
+stand-alone value and the piece is given `reconnect: true`; its lights that are told floor, wall or ceiling by
+`face` take `"props": {"face": "ceiling"}`; and its **three-cell pieces** (fridges, vending machines, the floor
+air conditioner, its cars) are one block in three cells one over another, `pos` bottom, middle and top, of which
+only the middle has a model: placed as one block they are invisible, so each is a `layout` of three cells with
+`props`. Not yet used: its street furniture, road markings, lamp posts, block cars, windows and roofs, and its
+beds (a frame and a mattress, each a block with a model of two cells by three).
 
 **Macaw's Lights** are furniture as far as CityWorld is concerned and go through the furniture pools
 above: wall lanterns, wall lamps and wall candle holders into `decor/wall` (their `facing` is the way
@@ -1371,6 +1390,7 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | `look/<look>/<pool>`, `look/<look>/district/<district>/<pool>`, `district/<district>/<pool>` | a copy of ANY pool on this page for a world that names the look, and for one district of it or of any world (read while a chunk there is drawn) | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |
 | `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |
+| `shop/*` | a shop's wares by trade (`shop/<trade>/wares`, `shop/wares`) and what stands on its counter (`shop/till`); all empty as shipped | [Fittings](#fittings) |
 | `fittings/*` | doors (`door`, `interior_door`, `store_door`, `industrial_door`, `garage_door`), `trapdoor`, `window`, `roof`, `stairs`, `railing`, fences (`fence`, `farm_fence`, `gate`, `site_fence`, `site_wire`), `sign`, `hanging_sign`, `shop_sign`, `crane_hook`, `crane_line`, `atm`, `healing_machine`, `pc`, `pasture` (Cobblemon) and `atm_base` (the block an ATM stands on), and the road kit `road`, `path`, `track`, `skybridge`, `rope_bridge`, and the subway's track `rail`, `rail_booster`, `rail_ruined`, `rail_buffer_stop`, `rail_stop`, the electric line's `rail_electric`, `rail_electric_booster`, `rail_electric_buffer_stop`, `rail_electric_stop` and its `rail_battery` (Railcraft) | [Fittings](#fittings) |
 | `light/*` | `street_lamp`, `garden`, `tiki`, `warning` | [Fittings](#fittings) |
 | `farm/*` | `crops`, `flowers`, `tall_flowers`, `soil`, `paddy`, `produce`, `compost`, `bales` | [Farms](#farms) |

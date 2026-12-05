@@ -28,6 +28,10 @@
     {
       "id": "refurbished_furniture:light_stove",
       "required": false
+    },
+    {
+      "id": "yuushya:gas_stove_block",
+      "required": false
     }
   ]
 }

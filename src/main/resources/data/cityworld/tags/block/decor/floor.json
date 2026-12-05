@@ -88,6 +88,14 @@
     {
       "id": "yuushya:mop_bucket",
       "required": false
+    },
+    {
+      "id": "yuushya:decorative_shelf_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:decorative_shelf_raw_dark_oak_wood",
+      "required": false
     }
   ]
 }

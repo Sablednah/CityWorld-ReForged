@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:goods_shelf_magazine",
+      "required": false
+    },
+    {
+      "id": "yuushya:magazine_shelf",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_candy",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_snack",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_small_soft_drink",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_potatochip",
+      "required": false
+    },
+    {
+      "id": "yuushya:large_magazine_shelf",
+      "required": false
+    }
+  ]
+}
