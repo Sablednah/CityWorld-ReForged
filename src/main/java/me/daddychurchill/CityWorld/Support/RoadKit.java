@@ -64,12 +64,19 @@ public final class RoadKit {
         } else {
             // the edge-dashed line, not the "center" one: that stripe sits 3-6 px from one edge of its block, and a
             // one-column line on a twelve-wide road can only sit on the centre when the stripe hugs the column's edge
+            // A surface whose mod does not name its pieces after it (Yuushya's asphalt and its `road_marking_0`)
+            // has them named for it by tag, the surface's id in the tag's path:
+            // #cityworld:road_kit/<namespace>/<path>/half_line, broken_line, crosswalk, manhole, kerb (7.4). The
+            // name comes first, so a mod that follows the naming needs no tag.
             Material half = piece(id + "_half_broken_line");
-            this.halfLine = half != null ? half : piece(id + "_half_line");
-            this.brokenLine = piece(id + "_broken_line");
-            this.crosswalk = piece(id + "_crosswalk");
-            this.manhole = piece(id + "_manhole");
-            this.kerb = piece(namespace + ":sidewalk_step");
+            if (half == null)
+                half = piece(id + "_half_line");
+            this.halfLine = half != null ? half : tagged(id, "half_line");
+            this.brokenLine = named(id, "broken_line");
+            this.crosswalk = named(id, "crosswalk");
+            this.manhole = named(id, "manhole");
+            Material step = piece(namespace + ":sidewalk_step");
+            this.kerb = step != null ? step : tagged(id, "kerb");
             this.rod = piece(namespace + ":roadsign_rod");
             this.textSignBlock = null;
             this.signNamespace = namespace;
@@ -86,11 +93,11 @@ public final class RoadKit {
         if (halfLine != null) {
             // two halves, column/row 7 and 8, their stripes on the 7|8 edge that runs down the middle
             if (roadRunsNS) {
-                chunk.setBlockState(x, y, z, halfLine.withFacing(BlockFace.EAST));
-                chunk.setBlockState(x + 1, y, z, halfLine.withFacing(BlockFace.WEST));
+                chunk.setBlockState(x, y, z, halfLine.withFacing(stripeOn(BlockFace.EAST)));
+                chunk.setBlockState(x + 1, y, z, halfLine.withFacing(stripeOn(BlockFace.WEST)));
             } else {
-                chunk.setBlockState(x, y, z, halfLine.withFacing(BlockFace.SOUTH));
-                chunk.setBlockState(x, y, z + 1, halfLine.withFacing(BlockFace.NORTH));
+                chunk.setBlockState(x, y, z, halfLine.withFacing(stripeOn(BlockFace.SOUTH)));
+                chunk.setBlockState(x, y, z + 1, halfLine.withFacing(stripeOn(BlockFace.NORTH)));
             }
             return;
         }
@@ -199,6 +206,40 @@ public final class RoadKit {
         Material slab = piece(id + "_slab");
         return slab != null && slab.getBlockState()
                 .hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE) ? slab : null;
+    }
+
+    /**
+     * The facing that puts the half line's stripe on a side. A block's `facing` names that side unless the
+     * furniture map says otherwise (`facingOffset`, as for any piece: Yuushya's edge-striped road block has its
+     * stripe on the side clockwise of its facing, so it is declared 270).
+     */
+    private BlockFace stripeOn(BlockFace side) {
+        return FurnitureTags.facingFor(halfLine, side);
+    }
+
+    /**
+     * The post a street lamp stands on, where the lamp is a head and its post another block:
+     * {@code #cityworld:street_lamp/<the lamp's namespace>/<its path>/post} (7.4; Yuushya's lantern on its post).
+     * Null for a lamp that is its own post, stacked the post's height as before.
+     */
+    public static Material lampPost(Material lamp) {
+        var key = BuiltInRegistries.BLOCK.getKey(lamp.getBlock());
+        java.util.List<Material> found = MaterialTags.resolve(MaterialTags.key("cityworld:street_lamp/" + key.getNamespace()
+                + "/" + key.getPath() + "/post"));
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private static Material named(String id, String name) {
+        Material byName = piece(id + "_" + name);
+        return byName != null ? byName : tagged(id, name);
+    }
+
+    /** The first block of {@code #cityworld:road_kit/<surface's namespace>/<its path>/<name>}; null where none. */
+    private static Material tagged(String id, String name) {
+        int colon = id.indexOf(':');
+        java.util.List<Material> found = MaterialTags.resolve(MaterialTags.key("cityworld:road_kit/" + id.substring(0, colon)
+                + "/" + id.substring(colon + 1) + "/" + name));
+        return found.isEmpty() ? null : found.get(0);
     }
 
     private static Material piece(String id) {

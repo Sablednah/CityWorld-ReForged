@@ -4,6 +4,10 @@
     {
       "id": "#mcwlights:street_lamps",
       "required": false
+    },
+    {
+      "id": "yuushya:medieval_street_light",
+      "required": false
     }
   ]
 }

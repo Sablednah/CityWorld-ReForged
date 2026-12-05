@@ -18125,6 +18125,28 @@
         "facingOffset": 180
       }
     },
+    "yuushya:medieval_street_light": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:medieval_street_light_post": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:medium_table_raw_dark_oak_wood": {
       "neoforge:conditions": [
         {
@@ -18930,6 +18952,31 @@
         "props": {
           "face": "ceiling"
         }
+      }
+    },
+    "yuushya:road_marking_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 270
+      }
+    },
+    "yuushya:road_marking_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ]
       }
     },
     "yuushya:round_ceiling_lamp": {
