@@ -349,12 +349,38 @@ public final class CityWorldDataMaps {
     public static net.minecraft.world.level.block.state.BlockState substitute(
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
             me.daddychurchill.CityWorld.compat.Environment realm, boolean lightsOn) {
+        return substitute(state, pos, realm, lightsOn, joined(state));
+    }
+
+    /** Whether a block is placed joined to a neighbour: a fence, bars or a pane with any of its four sides set. */
+    public static boolean joined(net.minecraft.world.level.block.state.BlockState state) {
+        for (var side : SIDES)
+            if (state.hasProperty(side) && state.getValue(side))
+                return true;
+        return false;
+    }
+
+    private static final net.minecraft.world.level.block.state.properties.BooleanProperty[] SIDES = {
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST };
+
+    /** As above, told whether the block stands in a run (a look's {@code joined} swaps: worldgen/LookSwaps). */
+    public static net.minecraft.world.level.block.state.BlockState substitute(
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
+            me.daddychurchill.CityWorld.compat.Environment realm, boolean lightsOn, boolean inRun) {
         if (!lightsOn)
             state = unlit(state);
-        Map<ResourceLocation, Substitute> map = SUBSTITUTE_DATA;
-        if (map.isEmpty())
-            return state;
-        Substitute swap = map.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        // the look's own swap first (cityworld:look_swap, 7.4: only in worlds that name the look), then the pack's
+        String look = me.daddychurchill.CityWorld.Support.MaterialTags.currentLook();
+        Substitute swap = inRun ? LookSwaps.joinedFor(look, state.getBlock()) : null;
+        if (swap == null)
+            swap = LookSwaps.swapFor(look, state.getBlock());
+        if (swap == null || !swap.appliesIn(realm)) {
+            Map<ResourceLocation, Substitute> map = SUBSTITUTE_DATA;
+            swap = map.isEmpty() ? null : map.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        }
         if (swap == null || !swap.appliesIn(realm))
             return state;
         Block with = swap.pick(pos);

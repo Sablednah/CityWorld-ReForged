@@ -86,6 +86,7 @@ public class CityWorldMod {
         // Create the drop-in folder (config/cityworld/schematics/) so players can add their own
         // schematics without a rebuild; the library scans it alongside the bundled set.
         me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.ensureExternalFolder();
+        me.daddychurchill.CityWorld.Clipboard.SkinStatues.ensureFolder();
 
         // Drop a copy-and-edit settings example (config/cityworld/settings-example/) on first run:
         // a full default datapack + a plain-text reference explaining every knob (P7).

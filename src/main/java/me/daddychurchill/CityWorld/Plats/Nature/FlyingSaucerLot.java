@@ -36,6 +36,15 @@ public final class FlyingSaucerLot extends ConstructLot {
 		// place snow
 		generateSurface(generator, chunk, false);
 
+		// a pack's own in its place (worldgen/Airborne, 7.4)
+		var craft = me.daddychurchill.CityWorld.worldgen.Airborne.pick(generator,
+				me.daddychurchill.CityWorld.worldgen.Airborne.SAUCER, chunk.sectionX, chunk.sectionZ);
+		if (craft != null && me.daddychurchill.CityWorld.worldgen.Airborne.place(chunk, craft, blockYs.getBlockY(8, 8),
+				chunkOdds)) {
+			generator.reportLocation("saucer", craft.title().orElse("Flying Saucer"), chunk);
+			return;
+		}
+
 		// saucer?
 		generator.reportLocation("saucer", "Flying Saucer", chunk);
 		generator.structureInAirProvider.generateSaucer(generator, chunk,

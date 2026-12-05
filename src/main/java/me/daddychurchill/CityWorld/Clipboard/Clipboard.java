@@ -73,6 +73,27 @@ public final class Clipboard {
     public final me.daddychurchill.CityWorld.worldgen.BiomeMatch biomes;
 
     /**
+     * The worlds this build belongs to, from its .yml's {@code Look:} line (7.4): style names ({@code modern},
+     * {@code apocalypse} ...) and looks ({@code world.look}). Empty: every world. How a mod's world type keeps its
+     * buildings to itself.
+     */
+    public final java.util.List<String> looks;
+
+    /** Whether this build may appear in this world, by its {@code Look:} line. */
+    public boolean fitsWorld(me.daddychurchill.CityWorld.CityWorldGenerator generator) {
+        String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
+        // a pack's fit-out may leave this build out of its world (leave_out, 7.4)
+        if (me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.leftOut(name, generator.worldStyle.name(), look))
+            return false;
+        if (looks.isEmpty())
+            return true;
+        for (String name : looks)
+            if (name.equalsIgnoreCase(generator.worldStyle.name()) || name.equalsIgnoreCase(look))
+                return true;
+        return false;
+    }
+
+    /**
      * {@code Ocean: true} in the {@code .yml} — an offshore build (rig, ship, lighthouse) that sits
      * <em>on</em> deep open water at the surface, on its own legs/hull, with no foundation: it places
      * only in genuinely deep water and the mod does nothing to the terrain, just drops the build in.
@@ -101,6 +122,33 @@ public final class Clipboard {
     public final String loot;
 
     /**
+     * {@code NoLoot:} in the {@code .yml} — containers the end-of-lot loot pass leaves alone, by block id, each a
+     * name or a pattern with {@code *} ({@code NoLoot: minecraft:*_shelf, minecraft:decorated_pot}); {@code NoLoot:
+     * all} for every container in the build. For a container that is part of the look and not a store: a cross
+     * built of shelves came out stocked (owner, 2026-11-27).
+     */
+    public final java.util.List<String> noLoot;
+
+    /** Whether a container of this block is one the sidecar's {@code NoLoot:} names. */
+    public boolean keepsEmpty(net.minecraft.world.level.block.state.BlockState state) {
+        if (noLoot.isEmpty())
+            return false;
+        String id = String.valueOf(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        for (String pattern : noLoot) {
+            if (pattern.equals("all") || pattern.equals("*") || pattern.equals(id))
+                return true;
+            String p = pattern.indexOf(':') < 0 ? "minecraft:" + pattern : pattern;
+            if (p.equals(id))
+                return true;
+            int star = p.indexOf('*');
+            if (star >= 0 && id.startsWith(p.substring(0, star)) && id.endsWith(p.substring(star + 1))
+                    && id.length() >= p.length() - 1)
+                return true;
+        }
+        return false;
+    }
+
+    /**
      * {@code Driveway:} sidecar lines — where the build's own ground (a car park, a forecourt, a drive) meets its
      * edge and a road there should drop its sidewalk and lamp posts to let vehicles in. Each entry is {@code
      * {side, from, to}} in the schematic's OWN frame before any rotation or mirroring: side 0 north, 1 south, 2
@@ -124,6 +172,7 @@ public final class Clipboard {
         this.flipableZ = meta.flipableZ;
         this.oddsOfAppearance = meta.oddsOfAppearance;
         this.biomes = meta.biomes;
+        this.looks = java.util.List.copyOf(meta.looks);
         this.decayable = meta.decayable;
         this.pristineChance = meta.pristineChance;
         this.broadcastLocation = meta.broadcastLocation;
@@ -132,6 +181,7 @@ public final class Clipboard {
         this.keepAir = meta.keepAir;
         this.anchor = meta.anchor;
         this.loot = meta.loot == null || meta.loot.isBlank() ? null : meta.loot.trim();
+        this.noLoot = java.util.List.copyOf(meta.noLoot);
         this.driveways = java.util.List.copyOf(meta.driveways);
     }
 
@@ -270,7 +320,7 @@ public final class Clipboard {
                 .setMirror(mirror)
                 .setIgnoreEntities(true)
                 .addProcessor(substitutes(level))
-                .addProcessor(fitOut());
+                .addProcessor(fitOut(level, nwX, nwZ));
         template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
     }
 
@@ -318,7 +368,7 @@ public final class Clipboard {
                 .setIgnoreEntities(true)
                 .setBoundingBox(chunkBox)
                 .addProcessor(substitutes(level))
-                .addProcessor(fitOut());
+                .addProcessor(fitOut(level, nwX, nwZ));
         template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
     }
 
@@ -337,18 +387,60 @@ public final class Clipboard {
                 : dimension == net.minecraft.world.level.Level.END ? me.daddychurchill.CityWorld.compat.Environment.THE_END
                         : me.daddychurchill.CityWorld.compat.Environment.NORMAL;
         boolean lightsOn = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.lightsOn(level);
+        String look = me.daddychurchill.CityWorld.Support.MaterialTags.currentLook();
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
+            // A look's "joined" swaps (worldgen/LookSwaps): a schematic's fences come unjoined (the game joins them
+            // after they are placed), so whether one stands in a run is read from the schematic: a fence, gate,
+            // wall or pane with another beside it. Such blocks wait for the whole paste to be known.
+            private final java.util.Set<BlockPos> family = new java.util.HashSet<>(), waiting = new java.util.HashSet<>();
+
             @Override
             public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
                     net.minecraft.world.level.LevelReader reader, BlockPos offset, BlockPos pos,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo raw,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
                     StructurePlaceSettings settings) {
+                var block = info.state().getBlock();
+                if (block instanceof net.minecraft.world.level.block.FenceBlock
+                        || block instanceof net.minecraft.world.level.block.FenceGateBlock
+                        || block instanceof net.minecraft.world.level.block.WallBlock
+                        || block instanceof net.minecraft.world.level.block.IronBarsBlock)
+                    family.add(info.pos().immutable());
+                if (me.daddychurchill.CityWorld.worldgen.LookSwaps.joinedFor(look, block) != null) {
+                    waiting.add(info.pos().immutable());
+                    return info;
+                }
                 var swapped = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(info.state(), info.pos(), realm, lightsOn);
                 if (swapped == info.state())
                     return info;
                 return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
                         info.pos(), swapped, swapped.getBlock() == info.state().getBlock() ? info.nbt() : null);
+            }
+
+            @Override
+            public java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> finalizeProcessing(
+                    ServerLevelAccessor world, BlockPos offset, BlockPos pos,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> originals,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> processed,
+                    StructurePlaceSettings settings) {
+                if (waiting.isEmpty())
+                    return processed;
+                var out = new java.util.ArrayList<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo>(
+                        processed.size());
+                for (var info : processed) {
+                    if (!waiting.contains(info.pos())) {
+                        out.add(info);
+                        continue;
+                    }
+                    boolean inRun = family.contains(info.pos().north()) || family.contains(info.pos().south())
+                            || family.contains(info.pos().east()) || family.contains(info.pos().west());
+                    var swapped = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.substitute(info.state(), info.pos(),
+                            realm, lightsOn, inRun);
+                    out.add(swapped == info.state() ? info
+                            : new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                                    info.pos(), swapped, swapped.getBlock() == info.state().getBlock() ? info.nbt() : null));
+                }
+                return out;
             }
 
             @Override
@@ -363,10 +455,16 @@ public final class Clipboard {
      * position becomes the pack's. Placement turns it with the rest of the building, since the processor sees the
      * stored position and state; the stored block's own data (a dispenser's contents) goes with it.
      */
-    private net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor fitOut() {
+    private net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor fitOut(ServerLevelAccessor level,
+            int nwX, int nwZ) {
         var fitOut = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name);
         var swaps = fitOut.blocks();
         var data = fitOut.data();
+        // "wrap" (7.4): this placement stood as the pack's wrapper blocks, each told the block it stands in for. One
+        // decision for the whole building, by where its corner stands, so every chunk of it agrees.
+        var wrap = fitOut.wrap() != null && fitOut.wrap().applies(level.getLevel().getSeed(), String.valueOf(name), nwX, nwZ,
+                me.daddychurchill.CityWorld.Support.MaterialTags.currentLook()) ? fitOut.wrap() : null;
+        int wrapFrom = wrap == null ? 0 : groundLevelY + wrap.fromLayer();
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
             @Override
             public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
@@ -375,6 +473,17 @@ public final class Clipboard {
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
                     StructurePlaceSettings settings) {
                 var swapped = swaps.isEmpty() ? null : swaps.get(raw.pos());
+                if (wrap != null && raw.pos().getY() >= wrapFrom) {
+                    var stood = swapped != null ? swapped : info.state();
+                    if (stood.isAir() || stood.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID))
+                        return info;
+                    // as placed: vanilla turns the wrapper's own state, not what is written in its data
+                    var turned = stood.mirror(settings.getMirror()).rotate(settings.getRotation());
+                    CompoundTag told = new CompoundTag();
+                    told.put("cityworld_wrapped", net.minecraft.nbt.NbtUtils.writeBlockState(turned));
+                    return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                            info.pos(), wrap.state(), told);
+                }
                 if (swapped == null)
                     return info;
                 var own = data.get(raw.pos());
@@ -455,6 +564,7 @@ public final class Clipboard {
         double oddsOfAppearance = 0.1;
         me.daddychurchill.CityWorld.worldgen.BiomeMatch biomes = me.daddychurchill.CityWorld.worldgen.BiomeMatch.ANY;
         String biomeText = "";
+        java.util.List<String> looks = new java.util.ArrayList<>();
         boolean decayable = true;
         double pristineChance = -1.0; // < 0 = use the world's oddsOfPristineBuilding
         boolean broadcastLocation = false;
@@ -463,6 +573,7 @@ public final class Clipboard {
         boolean keepAir = false;
         boolean anchor = false;
         String loot = null;
+        java.util.List<String> noLoot = new java.util.ArrayList<>();
         final java.util.List<int[]> driveways = new java.util.ArrayList<>();
 
         /** {@code "south 16-22, east, north 3"}: a side, then an optional block range along it. */
@@ -517,11 +628,21 @@ public final class Clipboard {
                             case "KeepAir" -> m.keepAir = Boolean.parseBoolean(val);
                             case "Anchor" -> m.anchor = Boolean.parseBoolean(val);
                             case "Loot" -> m.loot = val;
+                            case "NoLoot" -> {
+                                for (String name : val.split(","))
+                                    if (!name.isBlank())
+                                        m.noLoot.add(name.trim().toLowerCase(Locale.ROOT));
+                            }
                             case "Biome", "Biomes" -> {
                                 // the raw value: a tag starts with '#', which cleanValue would cut as a comment
                                 // (a comment here is a '#' standing alone or followed by a space); lines add up
                                 m.biomeText += " " + line.substring(c + 1).split("\\s#(\\s|$)", 2)[0];
                                 m.biomes = me.daddychurchill.CityWorld.worldgen.BiomeMatch.parse(m.biomeText);
+                            }
+                            case "Look", "Looks", "Style", "Styles" -> {
+                                for (String name : val.replace("[", "").replace("]", "").split("[,\\s]+"))
+                                    if (!name.isBlank())
+                                        m.looks.add(name.trim().replace("\"", "").replace("'", ""));
                             }
                             case "Driveway", "Driveways" -> m.addDriveways(val);
                             default -> { /* ignore unknown keys */ }

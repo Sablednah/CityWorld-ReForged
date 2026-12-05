@@ -17,7 +17,9 @@ public abstract class PasteProvider extends Provider {
 
     public enum SchematicFamily {
         ROUNDABOUT, PARK, HIGHRISE, MIDRISE, LOWRISE, INDUSTRIAL, MUNICIPAL, CONSTRUCTION, NEIGHBORHOOD, FARM, NATURE,
-        ASTRAL, OUTLAND
+        ASTRAL, OUTLAND,
+        /** A shopping district (7.4): dealt only by a pack's cities.districtMix. Last, so no other's place moves. */
+        SHOPPING
     }
 
     protected PasteProvider() {

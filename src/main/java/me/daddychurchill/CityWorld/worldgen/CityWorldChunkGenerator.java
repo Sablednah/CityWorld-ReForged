@@ -182,7 +182,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * The stamp a world made now carries ({@link #madeWith}): 73, for 7.3. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
-    public static final int MADE_WITH = 73;
+    public static final int MADE_WITH = 74;
+
+    /** The first stamp whose worlds plan building kinds from data: 7.4. */
+    public static final int MADE_WITH_BUILDING_KINDS = 74;
 
     /** The first stamp with deep oceans and highways (7.0). */
     public static final int MADE_WITH_OCEANS = 7;
@@ -230,6 +233,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (source != null)
             return source.wideStructures();
         return madeWith() >= MADE_WITH_WIDE_STRUCTURES && CityWorldSettingsData.Structures.wideStyle(resolvedStyle());
+    }
+
+    /** Whether this world plans building kinds from data: made with 7.4 or later. A twin answers for its source. */
+    public boolean buildingKinds() {
+        CityWorldChunkGenerator source = twinSource(false);
+        return source != null ? source.buildingKinds() : madeWith() >= MADE_WITH_BUILDING_KINDS;
     }
 
     /** The settings with the 7.0 oceans stamp folded in: no stamp, no oceans, whatever the settings say. */
@@ -477,6 +486,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         final CityWorldGenerator bound = local;
                         local.buildingBiomes = (cx, cz) -> buildingBiome(bound, cx, cz);
                         local.vanillaLand = vanillaTerrain();
+                        local.buildingKinds = buildingKinds();
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.

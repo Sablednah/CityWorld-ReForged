@@ -167,6 +167,13 @@ public class CityWorldGenerator {
     public volatile boolean vanillaLand;
 
     /**
+     * Whether this world plans building kinds from data ({@code worldgen/BuildingCatalog}): a world made with 7.4 or
+     * later. Off for an older world, whose half-built districts were planned without them, and for a planner made
+     * without a world behind it.
+     */
+    public volatile boolean buildingKinds;
+
+    /**
      * The biome a building at a chunk stands in, bound by the chunk generator (null until then, and in a realm
      * that has none to give): what palette themes and a schematic's {@code Biome:} line go by.
      */

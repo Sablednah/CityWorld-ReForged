@@ -9,3 +9,5 @@ BroadcastLocation: false
 Decayable: true
 Title: "Lamb of God Church"
 Driveway: west 6-8
+# the cross over the door is built of shelves: they are part of the look, not a store
+NoLoot: "*_shelf"

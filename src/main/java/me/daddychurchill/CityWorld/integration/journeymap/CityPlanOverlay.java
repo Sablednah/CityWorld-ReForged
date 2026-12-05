@@ -541,6 +541,7 @@ final class CityPlanOverlay {
         return switch (family) {
             case HIGHRISE -> 0xD1495B;
             case MIDRISE -> 0xE08A3C;
+            case SHOPPING -> 0xE05C9A;
             case LOWRISE -> 0xE3C567;
             case NEIGHBORHOOD -> 0xC9A227;
             case MUNICIPAL -> 0x4C8DBE;

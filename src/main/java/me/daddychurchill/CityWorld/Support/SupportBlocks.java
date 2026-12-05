@@ -526,7 +526,8 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		setBlocks(x - 1, y, y + 8, z, Material.IRON_BARS, BlockFace.EAST); // 1.9 shows iron fences very thin now
 		setBlocks(x, y + 8, y + 10, z, Material.STONE);
 		setBlocks(x - 1, y + 8, y + 10, z, Material.STONE_SLAB);
-		setBlock(x, y + 10, z, context.torchMat, BlockFace.UP);
+		// the lamp on its head: a look's warning light (pool light/warning, 7.4), the context's torch without one
+		setBlock(x, y + 10, z, MaterialTags.pick(MaterialTags.LIGHT_WARNING, odds, context.torchMat), BlockFace.UP);
 
 		// horizontal bit
 		setBlock(x + 1, y + 8, z, Material.GLASS);
@@ -534,6 +535,23 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		setBlock(x + 10, y + 8, z, Material.IRON_BARS, BlockFace.WEST);
 		setBlocks(x + 1, x + 10, y + 9, y + 10, z, z + 1, Material.STONE_SLAB);
 		setBlock(x + 10, y + 9, z, Material.STONE_BRICK_STAIRS, BlockFace.WEST);
+
+		// something on the hook (pool fittings/crane_hook, 7.4; nothing without one): one pick for this crane, on
+		// a line let down from somewhere along the jib. Rolled whether or not it fits, so what follows is the same.
+		java.util.List<Material> hooks = MaterialTags.resolve(MaterialTags.FITTINGS_CRANE_HOOK);
+		if (!hooks.isEmpty()) {
+			Material hook = hooks.get(odds.getRandomInt(hooks.size()));
+			Material line = MaterialTags.pick(MaterialTags.FITTINGS_CRANE_LINE, odds, Material.IRON_CHAIN);
+			int hx = x + 5 + odds.getRandomInt(5), drop = 1 + odds.getRandomInt(3);
+			boolean free = true;
+			for (int i = 1; i <= drop + 1; i++)
+				free &= isEmpty(hx, y + 8 - i, z);
+			if (free) {
+				for (int i = 1; i <= drop; i++)
+					setBlock(hx, y + 8 - i, z, line);
+				setBlock(hx, y + 7 - drop, z, hook);
+			}
+		}
 
 		// counter weight
 		setBlock(x - 2, y + 9, z, Material.STONE_SLAB);
@@ -761,6 +779,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setWallSign(int x, int y, int z, Material sign, BlockFace facing, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		setActualBlock(x, y, z, withDirection(stateOf(sign), facing));
 		setSignText(getActualBlock(x, y, z), lines);
 	}
@@ -770,6 +789,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setSignPost(int x, int y, int z, Material sign, BlockFace rotation, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		BlockState state = stateOf(sign);
 		Direction direction = rotation.toDirection();
 		if (direction != null && direction.getAxis().isHorizontal())

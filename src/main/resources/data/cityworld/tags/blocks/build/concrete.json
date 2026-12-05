@@ -20,6 +20,30 @@
     "minecraft:brown_concrete",
     "minecraft:green_concrete",
     "minecraft:red_concrete",
-    "minecraft:black_concrete"
+    "minecraft:black_concrete",
+    {
+      "id": "yuushya:light_gray_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:white_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:cream_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:mink_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:yellow_worn_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:orange_worn_concrete",
+      "required": false
+    }
   ]
 }

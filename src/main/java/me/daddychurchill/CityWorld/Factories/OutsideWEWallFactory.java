@@ -12,6 +12,10 @@ public class OutsideWEWallFactory extends MaterialFactory {
 		super(odds, decayed);
 	}
 
+	public OutsideWEWallFactory(Odds odds, boolean decayed, VerticalStyle up, HorizontalStyle across) {
+		super(odds, decayed, up, across);
+	}
+
 	public OutsideWEWallFactory(MaterialFactory other) {
 		super(other);
 	}

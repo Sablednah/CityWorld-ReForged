@@ -3,6 +3,66 @@
     {
       "id": "#minecraft:planks",
       "required": false
+    },
+    {
+      "id": "yuushya:oak_framed_planks",
+      "required": false
+    },
+    {
+      "id": "yuushya:birch_framed_planks",
+      "required": false
+    },
+    {
+      "id": "yuushya:dark_oak_framed_planks",
+      "required": false
+    },
+    {
+      "id": "yuushya:jungle_framed_planks",
+      "required": false
+    },
+    {
+      "id": "yuushya:acacia_framed_planks",
+      "required": false
+    },
+    {
+      "id": "yuushya:oak_framed_raw_wood_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:birch_framed_raw_wood_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:dark_oak_framed_raw_wood_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:jungle_framed_raw_wood_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:acacia_framed_raw_wood_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:oak_framed_raw_wood_b",
+      "required": false
+    },
+    {
+      "id": "yuushya:birch_framed_raw_wood_b",
+      "required": false
+    },
+    {
+      "id": "yuushya:dark_oak_framed_raw_wood_b",
+      "required": false
+    },
+    {
+      "id": "yuushya:jungle_framed_raw_wood_b",
+      "required": false
+    },
+    {
+      "id": "yuushya:acacia_framed_raw_wood_b",
+      "required": false
     }
   ],
   "remove": [

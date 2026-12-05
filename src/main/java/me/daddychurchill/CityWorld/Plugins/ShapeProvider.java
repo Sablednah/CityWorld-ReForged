@@ -63,6 +63,8 @@ public abstract class ShapeProvider extends Provider {
 	}
 
 	public void populateLots(CityWorldGenerator generator, PlatMap platmap) {
+		// lots pick from pools as they are made: the world's look rides on the planning thread too
+		String look = me.daddychurchill.CityWorld.Support.MaterialTags.enterLook(generator);
 		try {
 			allocateContexts(generator);
 
@@ -73,13 +75,19 @@ public abstract class ShapeProvider extends Provider {
 
 			// place and validate the roads
 			if (generator.getSettings().includeRoads) {
-				platmap.context = getContext(platmap);
+				platmap.context = remix(generator, platmap, getContext(platmap));
 				platmap.populateRoads(); // this will see the platmap's context as natural since it hasn't been re-set
 				// yet, see below
 				platmap.validateRoads();
 
-				// place the buildings
-				if (generator.getSettings().includeBuildings) {
+				// place the buildings: the player's schematics and nothing else (settings world.schematics "only",
+				// 7.4), or the district's own with any schematics among them
+				if (generator.getSettings().includeSchematics && generator.getSettings().schematicsOnly()) {
+					if (platmap.context != natureContext) {
+						platmap.context.fillWithSchematics(generator, platmap);
+						platmap.context.validateMap(generator, platmap);
+					}
+				} else if (generator.getSettings().includeBuildings) {
 
 					// recalculate the context based on the "natural-ness" of the platmap
 //					platmap.context = getContext(platmap);
@@ -92,7 +100,70 @@ public abstract class ShapeProvider extends Provider {
 			}		} catch (Exception e) {
 			generator.reportException("ShapeProvider.populateLots FAILED", e);
 
+		} finally {
+			me.daddychurchill.CityWorld.Support.MaterialTags.exitLook(look);
 		}
+	}
+
+	/**
+	 * The district a platmap is dealt, re-dealt by the world's {@code cities.districtMix} (7.4): a pack's world type
+	 * says what each district becomes — {@code "farm": {"industrial": 2, "lowrise": 1}} — and the shaper's own rule
+	 * (how wild the platmap is, or how far from the city's middle) still decides where. A district the mix does
+	 * not name stays; a name this shaper has no district for is skipped; weights are whole numbers, and a district
+	 * may name itself to keep a share. On dice of its own, from the world seed and the platmap, so nothing else in
+	 * the plan moves.
+	 */
+	private DataContext remix(CityWorldGenerator generator, PlatMap platmap, DataContext dealt) {
+		java.util.Map<String, java.util.Map<String, Integer>> mix = generator.getSettings().cities.districtMix();
+		if (dealt == null || mix == null || mix.isEmpty())
+			return dealt;
+		java.util.Map<String, Integer> options = mix
+				.get(dealt.getSchematicFamily().name().toLowerCase(java.util.Locale.ROOT));
+		if (options == null || options.isEmpty())
+			return dealt;
+		java.util.List<String> names = new java.util.ArrayList<>();
+		java.util.List<DataContext> districts = new java.util.ArrayList<>();
+		java.util.List<Integer> weights = new java.util.ArrayList<>();
+		int total = 0;
+		for (String name : new java.util.TreeSet<>(options.keySet())) { // sorted: the map's own order is not fixed
+			Integer weight = options.get(name);
+			DataContext to = districtNamed(name.trim().toLowerCase(java.util.Locale.ROOT));
+			if (weight == null || weight <= 0 || to == null)
+				continue;
+			names.add(name);
+			districts.add(to);
+			weights.add(weight);
+			total += weight;
+		}
+		if (total <= 0)
+			return dealt;
+		// the roll belongs to a square of districtGrain platmaps a side (1: to the platmap alone), and to the
+		// district being re-dealt, so a quarter of the city turns together
+		int grain = Math.max(1, generator.getSettings().cities.districtGrain());
+		long cellX = Math.floorDiv(Math.floorDiv(platmap.originX, PlatMap.Width), grain);
+		long cellZ = Math.floorDiv(Math.floorDiv(platmap.originZ, PlatMap.Width), grain);
+		long h = generator.getWorldSeed() ^ 0x6D69785F64697374L; // "mix_dist"
+		h ^= cellX * 0xC2B2AE3D27D4EB4FL;
+		h ^= cellZ * 0x165667B19E3779F9L;
+		h ^= dealt.getSchematicFamily().ordinal() * 0x9E3779B97F4A7C15L;
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		int roll = new Odds(h ^ (h >>> 31)).getRandomInt(total);
+		for (int k = 0; k < districts.size(); k++) {
+			roll -= weights.get(k);
+			if (roll < 0)
+				return districts.get(k);
+		}
+		return dealt;
+	}
+
+	/**
+	 * This shaper's district of that name ({@code highrise}, {@code midrise}, {@code lowrise}, {@code municipal},
+	 * {@code industrial}, {@code construction}, {@code neighborhood}, {@code farm}, {@code park}, {@code outland},
+	 * {@code nature}), or null when it has none: the names {@code cities.districtMix} and the palettes use.
+	 */
+	public DataContext districtNamed(String name) {
+		return "nature".equals(name) ? natureContext : null;
 	}
 
 	/**

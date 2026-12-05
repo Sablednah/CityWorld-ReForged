@@ -135,7 +135,7 @@ public final class CityWorldNetwork {
         if (info.schematicName() != null)
             text.append(" · ").append(info.schematicName());
         if (info.shop() != null)
-            text.append(" · ").append(info.shop().describe());
+            text.append(" · ").append(me.daddychurchill.CityWorld.api.CityWorldAPI.shopLine(info));
         if (info.interior() != null)
             text.append(" · ").append(info.interior());
         return text.toString();

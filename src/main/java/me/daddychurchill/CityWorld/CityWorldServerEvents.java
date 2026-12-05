@@ -51,6 +51,15 @@ public final class CityWorldServerEvents {
 
     /** Bind any reserved sites (CityWorldAPI.reserveSite) and the zoo catalog to a level as it loads, before it
      *  plans a chunk. */
+    /**
+     * Schematics shipped as datapack files (a mod's jar, a world's datapack) are read off the server before it makes
+     * its levels: a new world picks its spawn, and so may plan, before the first level-load event.
+     */
+    @SubscribeEvent
+    public static void onServerAboutToStartSchematics(net.minecraftforge.event.server.ServerAboutToStartEvent event) {
+        me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.bindDatapack(event.getServer().getResourceManager());
+    }
+
     /** A new world's spawn: with Modernlife, an open plaza there for its bank (Support/ModernlifeBank). */
     @SubscribeEvent
     public static void onCreateSpawn(net.minecraftforge.event.level.LevelEvent.CreateSpawnPosition event) {
@@ -69,6 +78,11 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.worldgen.Spawns.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.PoleSigns.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.BiomeThemes.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.LookSwaps.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.BuildingCatalog.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.ShopKinds.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.Wraps.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.Airborne.bind(level.registryAccess());
         }
     }
 

@@ -72,7 +72,7 @@ public class CityWorldDebugEntry {
                 if (info.interior() != null) // "road", not "street": the street-level datum has that word
                     displayer.accept((info.isRoad() ? "[CityWorld] road " : "[CityWorld] interior ") + info.interior());
                 if (info.shop() != null)
-                    displayer.accept("[CityWorld] shop " + info.shop().describe());
+                    displayer.accept("[CityWorld] shop " + me.daddychurchill.CityWorld.api.CityWorldAPI.shopLine(info));
                 if (info.schematicName() != null)
                     displayer.accept("[CityWorld] schematic " + info.schematicName());
                 // the biome theme a building here takes its palettes from (a pack's; none ships). Asked once per
@@ -81,7 +81,12 @@ public class CityWorldDebugEntry {
                     themeKey = chunkKey;
                     lastTheme = context.paletteThemeAt(pos.getX() >> 4, pos.getZ() >> 4);
                 }
-                if (lastTheme != null)
+                // the world's own look (settings world.look) is read before a biome theme: say which is in charge
+                String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(context);
+                if (look != null)
+                    displayer.accept("[CityWorld] look " + look + (lastTheme != null
+                            ? "  (biome theme " + lastTheme + " comes after it)" : ""));
+                else if (lastTheme != null)
                     displayer.accept("[CityWorld] palette theme " + lastTheme);
             }
             // Two lines, not one: the single combined line ran past the width of the F3 overlay.
