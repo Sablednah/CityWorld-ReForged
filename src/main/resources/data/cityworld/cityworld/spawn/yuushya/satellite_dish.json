@@ -1,0 +1,12 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:satellite_dish",
+  "at": "roof",
+  "odds": 0.12,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "neighborhood"
+  ]
+}

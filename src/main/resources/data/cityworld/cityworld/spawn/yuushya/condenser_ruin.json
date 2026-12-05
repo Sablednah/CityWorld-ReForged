@@ -1,0 +1,17 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:rusty_air_conditioning_condenser",
+  "at": "facade:4-60",
+  "odds": 0.25,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "per": 16,
+  "grounded": true
+}
