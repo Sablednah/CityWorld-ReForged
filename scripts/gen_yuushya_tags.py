@@ -42,6 +42,9 @@ CLOTH = ["decorative_gray_wool", "decorative_light_gray_wool", "decorative_red_w
          "decorative_brown_wool", "decorative_black_wool"]
 
 
+CAR_PAINTS = ["blue", "dark", "red", "white", "yellow"]  # every car_<paint>_part_a, each with its part_b
+
+
 def each(shape, materials):
     return [f"{shape}_{m}" for m in materials]
 
@@ -54,8 +57,25 @@ class Pick:
     `pos` bottom, middle and top, and only the middle one has the model; placed as one block it is invisible),
     `stack` for a low piece stood so many high as one (a goods shelf two high is a shop's rack)."""
 
-    def __init__(self, block, wide=False, join=False, tall=False, stack=1, offset=180, **props):
+    def __init__(self, block, wide=False, join=False, tall=False, stack=1, offset=180, top=None, parts=(), **props):
         self.block, self.wide, self.join, self.tall, self.stack, self.offset, self.props = block, wide, join, tall, stack, offset, props
+        self.top = top  # a Top: what belongs in the cell above it (7.4's furniture-map `top`)
+        self.parts = list(parts)  # Parts: cells of the piece drawn in another block (7.4's layout `block`)
+
+
+class Part:
+    """A cell of a piece drawn in another block, placed with it or not at all: `right`, `up` and `back` in the frame
+    of the block's `facing` (stand where it points, look at it). A bed frame's mattress, a car's back half."""
+
+    def __init__(self, block, right=0, up=0, back=0, **props):
+        self.block, self.right, self.up, self.back, self.props = block, right, up, back, props
+
+
+class Top:
+    """A piece's companion, placed in the cell above it when that cell is free: `chance` of the time, by position."""
+
+    def __init__(self, block, chance=1.0, vary=(), **props):
+        self.block, self.chance, self.vary, self.props = block, chance, list(vary), props
 
 
 def picks(items, **kw):
@@ -63,7 +83,10 @@ def picks(items, **kw):
 
 
 # pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
-NEW_POOLS = ("shop/", "road_kit/", "street_lamp/")
+NEW_POOLS = ("shop/", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit")
+# pools of blocks placed as plain blocks by their own code (a roof is laid by StructureOnGroundProvider.slopeRoof, which
+# turns each piece itself): no furniture-map entry, which would also make the block count as decoration
+UNDECLARED = ("fittings/roof_kit", "roof_kit/", "fittings/window")
 # how far clockwise of the side its stripe is on `road_marking_0`'s facing is (set from the rig's picture)
 STRIPE = 270
 # pool (a path under tags/block) -> the picks
@@ -89,6 +112,12 @@ TABLE = {
     "furniture/counter": picks(each("raw", [w + k for w in ("oak", "dark_oak") for k in ("_drawer", "_vertical_drawer")])),
     "furniture/stove": picks(["gas_stove_block"]),
     "furniture/fridge": picks(["refrigerator", "decorated_refrigerator"], tall=True),
+    # ---- beds: a frame (`bed_frame_N`, drawn three cells long round its block, headboard on its `facing` side) and
+    # a mattress (`inner_bed_N`, 21 covers) in the cell to its right: one piece of two blocks, two wide. Stood by
+    # Furniture.placeBed at the foot cell a vanilla bed would use, its headboard reaches the cell by the wall and its
+    # footboard one cell into the room (seen on the 1.21.1 rig; owner, 2026-12-05: "beds - frame and mattress").
+    "furniture/bed": [Pick(f"bed_frame_{n}", wide=True, parts=[Part(f"inner_bed_{m}", right=1)])
+                      for n, m in ((0, 3), (1, 0), (2, 9), (3, 14))],
     "furniture/freezer": picks(["freezer"], wide=True),
     # a park's seats (7.4's pool): CityWorld writes a stair's facing there, which is its back, as Yuushya's is
     "fittings/park_bench": picks(each("park_bench", WOODS), join=True, pos="none"),
@@ -96,9 +125,13 @@ TABLE = {
     "furniture/sink": picks(["sink"], wide=True),
     "furniture/lamp": picks(["desk_lamp_0", "desk_lamp_1", "desk_lamp_2"]),
     "furniture/microwave": picks(["microwaver"]),
+    "furniture/toaster": picks(["coffee_machine", "blender", "electric_steamer"]),
     "furniture/bin": picks(["wastepaper_basket", "recycle_bin_0", "recycle_bin_1", "recycle_bin_2"]),
     "furniture/computer": picks(["monitor_with_keyboard_and_mouse", "monitor_with_tablet", "laptop", "classic_terminal"], wide=True),
-    "furniture/tv": picks(["old_tv"]),
+    # its flat screens (`tv`, `tv_online`: eight pictures as forms) are wider than a cell, as a big set is; stood on a
+    # drawer by the lounge's television()
+    "furniture/tv": picks(["old_tv"]) + picks(["tv", "tv_online"], wide=True),
+    "furniture/ceiling_fan": picks(["ceiling_fan"], wide=True),
     "furniture/crate": picks(["crate", "packed_crate", "package_0", "package_1", "uncovered_package"]),
     # ---- loose decoration --------------------------------------------------------------------------------------
     "decor/surface": picks(["mug", "sorted_mug", "plate", "piled_plate", "books", "globe", "telephone_0", "kettle", "blender",
@@ -108,8 +141,13 @@ TABLE = {
                          "desk_lamp_0", "mini_printer", "paper_cup", "tissue"]),
     "decor/feast": picks(["pizza", "sushi_set", "hot_pot", "peking_roast_duck", "beef_plate", "chocolate_cake"]),
     "decor/stove_top": picks(["steel_pot", "frying_pan", "pressure_cooker", "casserole_0", "casserole_1"]),
-    "decor/floor": picks(["porcelain_vase", "water_dispenser", "large_water_bottle", "easel", "easel_with_canvas", "guitar",
-                          "floor_fan", "dumbbell", "mop_bucket"])
+    # The water dispenser's socket takes its bottle upside down: `large_water_bottle` form 0 (y 1..17, no cap showing)
+    # in the cell above sits into the dispenser's 20-px top; form 1 (`_rev`, y 0..16) is the bottle standing cap up,
+    # which is how one stands on a floor (seen on the 1.21.1 rig; owner, 2026-12-05: "needs a water bottle on it most
+    # times").
+    "decor/floor": picks(["porcelain_vase", "easel", "easel_with_canvas", "guitar", "floor_fan", "dumbbell", "mop_bucket"])
+                   + [Pick("water_dispenser", top=Top("large_water_bottle", chance=0.8, form="0")),
+                      Pick("large_water_bottle", form="1")]
                    + picks(each("decorative_shelf", ["raw_oak_wood", "raw_dark_oak_wood"]), wide=True),
     # ---- shops: what a trade sells, stood along its walls (ShopFitter, 7.4), and a till on its counter ----------
     "shop/newsagent/wares": picks(["goods_shelf_magazine", "magazine_shelf", "goods_shelf_candy", "goods_shelf_snack",
@@ -132,6 +170,26 @@ TABLE = {
     # <lamp>/post.) `road_marking_0` is asphalt with a stripe along one edge: two of them make a centre line. Its
     # stripe is on the side OFFSET from its facing (measured on the 1.21.1 rig), hence its own offset.
     "fittings/road": picks(["asphalt"]),
+    # ---- cars of blocks: a front half (`car_<paint>_part_a`) and a back half (`_part_b`) one cell behind it, each a
+    # three-cell piece (`pos` bottom, middle, top: only the middle draws), the car three wide and four long round them
+    # (rig). Parked by ParkingLot.car in the bays in place of CityWorld's own two-by-four block car.
+    "fittings/block_car": [Pick(f"car_{c}_part_a", tall=True, wide=True, offset=0,
+                                parts=[Part(f"car_{c}_part_b", back=1, up=u, pos=p) for u, p in enumerate(("bottom", "middle", "top"))])
+                           for c in CAR_PAINTS],
+    # ---- windows: a frame in each cell, which joins along and up into one pane (`pos`, `ypos`; rig: four by three
+    # of one block is one window). A building whose glass is the pane kind (half of them, FinishedBuildingLot
+    # .pickGlassMaterial) takes one of the pool, turned across its wall by Material.withFaces as a framed window is.
+    "fittings/window": picks([f"{c}_windows_0" for c in ("white", "gray", "black", "oak")], offset=0),
+    # ---- roofs: its full-pitch kit (7.4's roof kits: #cityworld:fittings/roof_kit for a share of house roofs, and
+    # each slope's own pieces by tag). `roof_N` is a 45° plank across the cell, high on its `facing` side as a stair's
+    # is (vanilla's raised rail is turned the same way); `pos` adds verge boards at a run's ends, worked out by the
+    # block itself when slopeRoof reconnects the roof. `roof_corner_N_outer` facing north is high to the north-east,
+    # `_inner` low to the south-west; `roof_ridge_N` is a cap over one cell running across its facing. Its `*_tile_*`
+    # family is half pitch (a block of rise over two), which CityWorld's stepped roofs cannot take.
+    "fittings/roof_kit": picks([f"roof_{n}" for n in range(4)], offset=0),
+    **{f"roof_kit/yuushya/roof_{n}/outer": picks([f"roof_corner_{n}_outer"], offset=0) for n in range(4)},
+    **{f"roof_kit/yuushya/roof_{n}/inner": picks([f"roof_corner_{n}_inner"], offset=0) for n in range(4)},
+    **{f"roof_kit/yuushya/roof_{n}/ridge": picks([f"roof_ridge_{n}"], offset=0) for n in range(4)},
     "road_kit/yuushya/asphalt/half_line": picks(["road_marking_0"], offset=STRIPE),
     "road_kit/yuushya/asphalt/crosswalk": picks(["road_marking_1"]),
     "light/street_lamp": picks(["medieval_street_light"]),
@@ -194,9 +252,9 @@ SPAWNS = {
     "poster_stand": spawn("sign_11", "sidewalk", 0.07, districts=["lowrise", "midrise", "shopping"]),
     "bicycle_stop": spawn("bicycle_stop", "sidewalk", 0.04, districts=BUILT + ["park"]),
     "scooter": spawn("electric_motorcycle", "sidewalk", 0.03, districts=BUILT + ["neighborhood"], tall=True),
-    "vending_red": spawn("vending_machine_red_v", "sidewalk", 0.025, districts=BUILT, tall=True),
-    "vending_blue": spawn("vending_machine_blue_v", "sidewalk", 0.025, districts=BUILT, tall=True),
-    "vending_gray": spawn("vending_machine_gray_v", "sidewalk", 0.02, districts=BUILT, tall=True),
+    "vending_red": spawn("vending_machine_red_v", "sidewalk", 0.025, districts=BUILT, tall=True, pad=1),
+    "vending_blue": spawn("vending_machine_blue_v", "sidewalk", 0.025, districts=BUILT, tall=True, pad=1),
+    "vending_gray": spawn("vending_machine_gray_v", "sidewalk", 0.02, districts=BUILT, tall=True, pad=1),
     "cone": spawn("cone", "sidewalk", 0.3, 1, 3, districts=["construction"]),
     "crash_barrel": spawn("crash_barrel", "sidewalk", 0.2, 1, 2, districts=["construction"]),
     # up the walls: one for each sixteen blocks of wall, where the wall stands on the ground
@@ -311,7 +369,7 @@ def build(jar):
                     wrong.append(f"{pool}: {pick.block} reaches {reach:.0f} px outside its cell (wide=True to allow)")
                 notes.append((pool, pick.block, sorted(have), reach))
             ids.append(f"{MOD}:{pick.block}")
-            if pool.startswith(CUBES):
+            if pool.startswith(CUBES) or pool.startswith(UNDECLARED):
                 continue
             value = dict(data.get(f"{MOD}:{pick.block}", {}))
             if "facing" in have:
@@ -323,15 +381,43 @@ def build(jar):
                         wrong.append(f"{pick.block} is given {name}={merged[name]} in one pool and {v} in another")
                     merged[name] = v
                 value["props"] = dict(sorted(merged.items()))
-            if "form" in have:
+            if "form" in have and "form" not in props:  # (a form the table names is kept, never varied away)
                 value["vary"] = ["form"]
             if pick.join:
                 value["reconnect"] = True
+            if pick.top:
+                t = pick.top
+                if jar.state(t.block) is None:
+                    wrong.append(f"{pool}: {pick.block}'s companion {MOD}:{t.block} does not exist")
+                else:
+                    have_t = jar.properties(t.block)
+                    for name, v in t.props.items():
+                        if v not in have_t.get(name, ()):
+                            wrong.append(f"{pool}: companion {t.block} has no {name}={v}")
+                    top = {"block": f"{MOD}:{t.block}"}
+                    if t.props:
+                        top["props"] = dict(sorted(t.props.items()))
+                    if t.vary:
+                        top["vary"] = t.vary
+                    if t.chance < 1:
+                        top["chance"] = t.chance
+                    value["top"] = top
             layout = None
             if pick.tall:
                 layout = [{"props": {"pos": "bottom"}}, {"up": 1, "props": {"pos": "middle"}}, {"up": 2, "props": {"pos": "top"}}]
             elif pick.stack > 1:
                 layout = [{"up": n} if n else {} for n in range(pick.stack)]
+            if pick.parts:
+                layout = list(layout or [{}])
+                for part in pick.parts:
+                    if jar.state(part.block) is None:
+                        wrong.append(f"{pool}: {pick.block}'s part {MOD}:{part.block} does not exist")
+                        continue
+                    cell = {k: v for k, v in (("right", part.right), ("up", part.up), ("back", part.back)) if v}
+                    if part.props:
+                        cell["props"] = dict(sorted(part.props.items()))
+                    cell["block"] = f"{MOD}:{part.block}"
+                    layout.append(cell)
             if layout:
                 value["layout"] = layout
             if seen_layout.setdefault(pick.block, layout) != layout:  # (the map is by block, not by pool)
