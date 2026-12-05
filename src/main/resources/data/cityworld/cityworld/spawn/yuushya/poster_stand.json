@@ -1,0 +1,12 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:sign_11[form=*]",
+  "at": "sidewalk",
+  "odds": 0.07,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "shopping"
+  ]
+}

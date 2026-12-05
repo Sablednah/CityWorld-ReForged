@@ -16636,6 +16636,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:air_conditioning_condenser": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:ashtray": {
       "neoforge:conditions": [
         {
@@ -16746,6 +16757,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:bicycle_stop": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:blender": {
       "neoforge:conditions": [
         {
@@ -16782,7 +16804,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:bookshelf_raw_dark_oak_wood": {
@@ -16796,7 +16819,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:bookshelf_raw_oak_wood": {
@@ -16810,7 +16834,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:bookshelf_raw_spruce_wood": {
@@ -16824,7 +16849,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:boom_box": {
@@ -16904,6 +16930,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:cctv_camera": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:cereal_box": {
       "neoforge:conditions": [
         {
@@ -16949,6 +16986,17 @@
       }
     },
     "yuushya:chair_raw_spruce_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:checkout_computer": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17006,6 +17054,31 @@
         "facingOffset": 180
       }
     },
+    "yuushya:clothes_showcase": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ]
+      }
+    },
+    "yuushya:cone": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:couch_decorative_black_wool": {
       "neoforge:conditions": [
         {
@@ -17018,7 +17091,8 @@
         "props": {
           "pos": "none",
           "shape": "straight"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:couch_decorative_blue_wool": {
@@ -17033,7 +17107,8 @@
         "props": {
           "pos": "none",
           "shape": "straight"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:couch_decorative_brown_wool": {
@@ -17048,7 +17123,8 @@
         "props": {
           "pos": "none",
           "shape": "straight"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:couch_decorative_gray_wool": {
@@ -17063,7 +17139,8 @@
         "props": {
           "pos": "none",
           "shape": "straight"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:couch_decorative_light_gray_wool": {
@@ -17078,7 +17155,8 @@
         "props": {
           "pos": "none",
           "shape": "straight"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:couch_decorative_red_wool": {
@@ -17093,7 +17171,19 @@
         "props": {
           "pos": "none",
           "shape": "straight"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:crash_barrel": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
         }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:crate": {
@@ -17151,6 +17241,39 @@
         "facingOffset": 180
       }
     },
+    "yuushya:decorated_refrigerator": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
     "yuushya:decoration_bookshelf_raw_dark_oak_wood": {
       "neoforge:conditions": [
         {
@@ -17162,7 +17285,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:decoration_bookshelf_raw_oak_wood": {
@@ -17176,7 +17300,45 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:decoration_bookshelf_raw_spruce_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
         }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:decorative_shelf_raw_dark_oak_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:decorative_shelf_raw_oak_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:desk_lamp_0": {
@@ -17212,6 +17374,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:digital_payment": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:display_cabinet": {
       "neoforge:conditions": [
         {
@@ -17223,7 +17396,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:dumbbell": {
@@ -17259,6 +17433,47 @@
         "facingOffset": 180
       }
     },
+    "yuushya:electric_motorcycle": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
+    "yuushya:fire_hydrant": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:floor_fan": {
       "neoforge:conditions": [
         {
@@ -17274,6 +17489,17 @@
       }
     },
     "yuushya:flower_painting": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:freezer": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17306,6 +17532,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:gas_stove_block": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:glass_showcase": {
       "neoforge:conditions": [
         {
@@ -17317,7 +17554,8 @@
         "facingOffset": 180,
         "props": {
           "pos": "none"
-        }
+        },
+        "reconnect": true
       }
     },
     "yuushya:globe": {
@@ -17342,6 +17580,348 @@
         "facingOffset": 180
       }
     },
+    "yuushya:goods_shelf_books": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_boxes": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_candy": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_chopping_board": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_frying_pan": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_glass": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_jam": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_magazine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_milk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_mini_boxes": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_mug": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_paste": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_plate": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_potatochip": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_shampoo": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_small_soft_drink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_snack": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ],
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:goods_shelf_soft_drink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
     "yuushya:gothic_ceiling_lamp": {
       "neoforge:conditions": [
         {
@@ -17362,6 +17942,62 @@
       ],
       "value": {
         "facingOffset": 180
+      }
+    },
+    "yuushya:hanging_light_black_framed_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
+      }
+    },
+    "yuushya:hanging_light_quartz_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
+      }
+    },
+    "yuushya:hanging_light_white_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
+      }
+    },
+    "yuushya:hanging_light_yellow_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
       }
     },
     "yuushya:hot_pot": {
@@ -17398,6 +18034,17 @@
         "vary": [
           "form"
         ]
+      }
+    },
+    "yuushya:large_magazine_shelf": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:large_water_bottle": {
@@ -17439,7 +18086,57 @@
         "facingOffset": 180
       }
     },
+    "yuushya:magazine_shelf": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1
+          }
+        ]
+      }
+    },
+    "yuushya:mailbox": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:marble_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:medieval_street_light": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:medieval_street_light_post": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17462,6 +18159,17 @@
       }
     },
     "yuushya:medium_table_raw_oak_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:meshed_air_conditioning_condenser": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17602,6 +18310,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:newspaper_box": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:office_chair_black_concrete": {
       "neoforge:conditions": [
         {
@@ -17693,7 +18412,29 @@
         "facingOffset": 180
       }
     },
+    "yuushya:packed_apple_crate": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:packed_crate": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:packed_green_apple_crate": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17880,6 +18621,66 @@
         "facingOffset": 180
       }
     },
+    "yuushya:park_bench_raw_birch_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:park_bench_raw_dark_oak_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:park_bench_raw_oak_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:park_bench_raw_spruce_wood": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
     "yuushya:peking_roast_duck": {
       "neoforge:conditions": [
         {
@@ -17960,6 +18761,94 @@
         "facingOffset": 180
       }
     },
+    "yuushya:raw_birch_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_birch_vertical_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_dark_oak_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_dark_oak_vertical_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_oak_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_oak_vertical_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_spruce_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:raw_spruce_vertical_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:recycle_bin_0": {
       "neoforge:conditions": [
         {
@@ -17994,6 +18883,100 @@
       ],
       "value": {
         "facingOffset": 180
+      }
+    },
+    "yuushya:recycle_bin_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:refrigerator": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
+    "yuushya:ring_light_quartz_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
+      }
+    },
+    "yuushya:ring_light_white_acrylic": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "face": "ceiling"
+        }
+      }
+    },
+    "yuushya:road_marking_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 270
+      }
+    },
+    "yuushya:road_marking_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "vary": [
+          "form"
+        ]
       }
     },
     "yuushya:round_ceiling_lamp": {
@@ -18040,6 +19023,39 @@
         "facingOffset": 180
       }
     },
+    "yuushya:rusty_air_conditioning_condenser": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:satellite_dish": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:sign_11": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:sink": {
       "neoforge:conditions": [
         {
@@ -18052,6 +19068,28 @@
       }
     },
     "yuushya:small_coffee": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:small_poster_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:small_poster_1": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -18168,6 +19206,107 @@
       }
     },
     "yuushya:uncovered_package": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:vending_machine_blue_v": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
+    "yuushya:vending_machine_gray_v": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
+    "yuushya:vending_machine_red_v": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {
+            "props": {
+              "pos": "bottom"
+            }
+          },
+          {
+            "up": 1,
+            "props": {
+              "pos": "middle"
+            }
+          },
+          {
+            "up": 2,
+            "props": {
+              "pos": "top"
+            }
+          }
+        ]
+      }
+    },
+    "yuushya:ventilator": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
