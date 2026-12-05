@@ -1118,9 +1118,15 @@ public final class Spawns {
                 state = anyValue(state, state.getBlock().getStateDefinition().getProperty(name), odds);
             // a spot against a wall turns a block that has a horizontal facing to face away from it (a wall sign,
             // a ladder, an air-conditioner): the file says which block, the wall says which way
-            if (yaw >= 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
-                state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
-                        net.minecraft.core.Direction.fromYRot(yaw));
+            // (a block the furniture map knows is turned by its `facingOffset` as a piece of furniture is: the
+            // heading is the way its FRONT goes, and a mod's `facing` may be its back: Yuushya's, 7.4)
+            if (yaw >= 0 && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+                net.minecraft.core.Direction front = net.minecraft.core.Direction.fromYRot(yaw);
+                int offset = CityWorldDataMaps.facingOffsetFor(me.daddychurchill.CityWorld.compat.Material.of(state.getBlock()));
+                for (int turned = 0; turned < (offset % 360 + 360) % 360; turned += 90)
+                    front = front.getClockWise();
+                state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, front);
+            }
             // a row (7.4): "row": n stands up to n of them side by side, the first at the spot and the rest along
             // the wall (or along x where a spot has no wall), as far as the cells are free and stand on something
             var face = yaw >= 0 ? net.minecraft.core.Direction.fromYRot(yaw) : net.minecraft.core.Direction.SOUTH;
@@ -1236,6 +1242,14 @@ public final class Spawns {
                                     ? net.minecraft.world.level.block.state.properties.ChestType.RIGHT
                                     : net.minecraft.world.level.block.state.properties.ChestType.LEFT);
                     one = one.setValue(BlockStateProperties.CHEST_TYPE, type);
+                }
+                // a piece the furniture map lays out over several cells (a mod's vending machine that is one block
+                // in three cells, each with its own state) is stood whole through that layout, or not at all
+                var laidOut = me.daddychurchill.CityWorld.compat.Material.of(one.getBlock());
+                if (CityWorldDataMaps.partsFor(laidOut) > 1 && one.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                    chunk.setFurniture(cells.get(k)[0], yr, cells.get(k)[1], laidOut, me.daddychurchill.CityWorld.compat.BlockFace
+                            .valueOf(one.getValue(BlockStateProperties.HORIZONTAL_FACING).name()));
+                    continue;
                 }
                 if (tall)
                     one = one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,

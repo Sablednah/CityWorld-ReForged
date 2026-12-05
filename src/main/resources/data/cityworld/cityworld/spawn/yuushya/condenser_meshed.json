@@ -1,0 +1,14 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:meshed_air_conditioning_condenser",
+  "at": "facade:4-60",
+  "odds": 0.15,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise"
+  ],
+  "per": 16,
+  "grounded": true
+}

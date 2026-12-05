@@ -1,0 +1,11 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:cone",
+  "at": "sidewalk",
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "construction"
+  ]
+}

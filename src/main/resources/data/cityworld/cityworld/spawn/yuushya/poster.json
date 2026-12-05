@@ -1,0 +1,8 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:small_poster_0[form=*]",
+  "at": "alley",
+  "odds": 0.15,
+  "count": 1,
+  "count_max": 2
+}

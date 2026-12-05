@@ -1,0 +1,12 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:ventilator",
+  "at": "facade:4-30",
+  "odds": 0.2,
+  "count": 1,
+  "districts": [
+    "industrial"
+  ],
+  "per": 16,
+  "grounded": true
+}

@@ -1,0 +1,7 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:fire_hydrant",
+  "at": "sidewalk",
+  "odds": 0.08,
+  "count": 1
+}

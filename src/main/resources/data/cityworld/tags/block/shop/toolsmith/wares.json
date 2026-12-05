@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:goods_shelf_frying_pan",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_chopping_board",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_plate",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_mug",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_glass",
+      "required": false
+    }
+  ]
+}
