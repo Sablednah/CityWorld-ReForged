@@ -54,14 +54,18 @@ class Pick:
     `pos` bottom, middle and top, and only the middle one has the model; placed as one block it is invisible),
     `stack` for a low piece stood so many high as one (a goods shelf two high is a shop's rack)."""
 
-    def __init__(self, block, wide=False, join=False, tall=False, stack=1, **props):
-        self.block, self.wide, self.join, self.tall, self.stack, self.props = block, wide, join, tall, stack, props
+    def __init__(self, block, wide=False, join=False, tall=False, stack=1, offset=180, **props):
+        self.block, self.wide, self.join, self.tall, self.stack, self.offset, self.props = block, wide, join, tall, stack, offset, props
 
 
 def picks(items, **kw):
     return [i if isinstance(i, Pick) else Pick(i, **kw) for i in items]
 
 
+# pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
+NEW_POOLS = ("shop/", "road_kit/", "street_lamp/")
+# how far clockwise of the side its stripe is on `road_marking_0`'s facing is (set from the rig's picture)
+STRIPE = 270
 # pool (a path under tags/block) -> the picks
 TABLE = {
     # ---- rooms: what CityWorld furnishes by role ----------------------------------------------------------------
@@ -124,6 +128,15 @@ TABLE = {
     "shop/cobbler/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
     "shop/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
     "shop/till": picks(["checkout_computer", "digital_payment"]),
+    # ---- the street: its asphalt as the road, with its own markings, and its lantern on its post ---------------
+    # (7.4: a surface's pieces by tag, #cityworld:road_kit/<surface>/<piece>; a lamp's post, #cityworld:street_lamp/
+    # <lamp>/post.) `road_marking_0` is asphalt with a stripe along one edge: two of them make a centre line. Its
+    # stripe is on the side OFFSET from its facing (measured on the 1.21.1 rig), hence its own offset.
+    "fittings/road": picks(["asphalt"]),
+    "road_kit/yuushya/asphalt/half_line": picks(["road_marking_0"], offset=STRIPE),
+    "road_kit/yuushya/asphalt/crosswalk": picks(["road_marking_1"]),
+    "light/street_lamp": picks(["medieval_street_light"]),
+    "street_lamp/yuushya/medieval_street_light/post": picks(["medieval_street_light_post"]),
     "decor/wall": picks([f"painting_{n}" for n in range(12)] + ["calendar", "mounted_mirror", "flower_painting", "mounted_album"]
                         + each("round_clock", ["raw_oak_wood", "black_concrete", "white_concrete"]), wide=True),
     # Its ceiling lamps, and its hanging and ring lights, which are told floor, wall or ceiling by `face`: the
@@ -199,8 +212,6 @@ SPAWNS = {
     "satellite_dish": spawn("satellite_dish", "roof", 0.12, districts=["lowrise", "midrise", "neighborhood"]),
 }
 
-# pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
-NEW_POOLS = ("shop/",)
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
 CUBES = ("build/",)
 # how far outside its cell a model may reach, in pixels, before it needs `wide=True`
@@ -302,7 +313,7 @@ def build(jar):
                 continue
             value = dict(data.get(f"{MOD}:{pick.block}", {}))
             if "facing" in have:
-                value["facingOffset"] = 180
+                value["facingOffset"] = pick.offset
             if props:
                 merged = dict(value.get("props", {}))
                 for name, v in props.items():
