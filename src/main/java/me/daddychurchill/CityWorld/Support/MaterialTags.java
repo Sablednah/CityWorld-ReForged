@@ -451,8 +451,10 @@ public final class MaterialTags {
 
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
-            if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")) {
-                // per-part palettes ship empty and mean "keep what CityWorld picks": nothing to say
+            if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")
+                    || path.startsWith("shop/") || path.startsWith("road_kit/") || path.startsWith("street_lamp/")) {
+                // per-part palettes, shop wares and a road's or lamp's own pieces ship empty (or hold only a mod's
+                // blocks) and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")
                     || OPTIONAL_POOLS.contains(path)) {
                 // Expected on any world without a furniture mod: every furniture role is optional and
