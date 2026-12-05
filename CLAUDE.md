@@ -762,6 +762,31 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   on 26.x or 1.20.1. The brief each agent had is in the session transcript.
   **Yuushya, not built:** block cars, utility poles and wires, traffic signs and lights, windows, roofs, beds;
   `YUUSHYA-PLAN.md` does not yet record Stage 2 as built (PALETTES and CHANGELOG on hooks-7.4 do).
+- **Morning 2026-12-05 (resumed): 7.4 is on ALL SIX lines; the cyberpunk mod is on 1.21.1.** The stopped agents
+  were resumed and finished. **CityWorld 7.4 ports (each self-test PASS, FAILED 0):** `mc26.1` `054f0140` (patch
+  applied with no conflict; one `ChunkPos.pack`), `mc26.2` `bd62555a` (Clipboard's paste processor kept that
+  line's interface form), `mc26.3` `1c1690cd` (`worldRegistry`, `getStructureTemplateManager`, three loot tables
+  rewritten in its dialect by scratchpad `port74/tools/loot263.py`), all three MODERN `c4b95b7c` APOCALYPSE
+  `fd6df8c0` CLASSIC `5be00684`; `mc1.20.1` `6eec724c` (cherry-pick of `34975d50`; Forge's
+  `DataPackRegistryEvent.NewRegistry` for the five new registries, loot in `loot_tables/` with `set_nbt` for
+  dyed leather, `PaintingVariant.getWidth()/16`, the Bank plaza row kept under Mod support; same three hashes).
+  **Stage 2 + roads on top of each** (the Java as one patch, the data by the generator; no conflicts, compiles):
+  `mc26.1` `49dc18ed`, `mc26.2` `e51c467a`, `mc26.3` `93dc7e99`, `mc1.20.1` `80da4e12`; `mc1.21.1` `104b19af`
+  self-test PASS (243 checks, with Yuushya loaded: its asphalt IS that bed's road now; plans unchanged). The
+  four others' self-tests on those heads were running when this was written: see the next entry or re-run.
+  NOT done on any line by anyone: a client look at the regrouped Customize screen, a `./gradlew build` on
+  1.20.1 (no reobfuscated jar, no SRG check), fleet deploys.
+  **The cyberpunk mod on 1.21.1:** worktree `../CityWorld-Cyberpunk-worktrees/mc1.21.1`, branch `mc1.21.1`, head
+  `1f1aa9e` (LOCAL). Compiles, server starts clean with CityWorld `104b19af` (0 errors, the world type
+  generates), client loads with no errors naming it; **seen on the 1.21.1 rig (save `cyber`): the city, neon
+  signs, a zen garden with its holo tree, a kiosk with its lettering, trusses, by day and night.** In his
+  `1.21.1` instance beside `DEPLOYED-104b19af`. What differs there (its report): no mannequin on 1.21.1 so a
+  solid statue's plinth stands nothing (**his decision**), one icon per car design (no `select` item model),
+  the car's glass drawn after entities by `RenderLevelStageEvent`, an access transformer for the neon sign
+  font, `compat/Registers` and `compat/Turn` shims, `scripts/mc1211.py` (every generated file converted on its
+  way to disk: `items/` -> `models/item/`, `light_emission` -> `neoforge_data`, recipe ingredients as objects).
+  NOT exercised there: riding and traffic, sitting, kiosk trades, rats, video, the Steady lights pack.
+  A helper agent is porting the mod to 26.1 -> 26.2 -> 26.3 (worktrees `../CityWorld-Cyberpunk-worktrees/mc26.x`).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
