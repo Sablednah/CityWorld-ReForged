@@ -172,6 +172,38 @@ instance needs Yuushya and Architectury added), so Stage 0's "does it look right
 open. Whether a run of benches joins by itself was not tried (no benches are in a pool yet). With only Yuushya
 installed every pooled chair is Yuushya's: the "third" is a matter of what else is installed.
 
+### Stage 2 as built (night of 2026-12-04/05)
+
+On `hooks-7.4` (`aa1c7531`, `dc672559`, `8ba06b67`, `e72d9975`) and `mc1.21.1` (`7a138941`, `7345ee3e`,
+`104b19af`, on top of the 7.4 port `34975d50`); 302 entries in 48 pools and 22 spawn files. Each hook is in
+PALETTES and CHANGELOG 7.4.0 and serves any mod:
+
+| Hook | What it is for |
+|---|---|
+| `setFurniture` joins a `reconnect` piece as it is placed | bookcases, benches, couches, cabinets: the owner's "not joining till i placed another" |
+| `setHangingLantern` reads the map's `props` and `vary` | lights told floor, wall or ceiling by a property of their own |
+| `cityworld:shop/<trade>/wares`, `shop/wares`, `shop/till` | goods racks by trade along a shop's walls, a till on its counter |
+| a spawned block is turned by its `facingOffset`, and one with a `layout` is stood whole | wall and pavement pieces of a mod whose `facing` is the back; three-cell pieces from a spawn file |
+| `cityworld:road_kit/<ns>/<path>/<piece>` | a road surface whose mod does not name its line and crossing blocks after it |
+| `cityworld:street_lamp/<ns>/<path>/post` | a street lamp that is a head on a post of another block |
+
+What the showrooms on the 1.21.1 rig settled: `bookshelf_*` is the bookcase and `decoration_bookshelf_*` a wall
+shelf; a **three-cell piece** (fridge, vending machine, floor air conditioner, scooter, each half of a car) placed
+as one block is invisible, and placed as bottom, middle, top is whole; `road_marking_0`'s stripe is on the side
+clockwise of its facing; goods shelves are low and read as racks two high.
+
+Measured on 1.21.1 (probes of 21 by 21 and 11 by 11 chunks, FAILED 0) and seen on the rig: couches and park
+benches joined; 765 hanging and ring lights all `face=ceiling`; an apothecary with racks and a till; hydrants,
+bins, vending machines and a scooter on pavements; condensers, cameras, posters, dishes on buildings; a street
+of its asphalt with a centre line, a crossing and lanterns on posts (15,787 asphalt, 1,248 line blocks, 565
+crossing bars, 110 lanterns). A facade spot took a cliff for a wall (a condenser on a hillside): the wall, roof
+and alley files are kept to building and road lots.
+
+**Still to build:** block cars (two three-cell halves end to end), utility poles and wires, traffic signs and
+lights, windows, roofs, beds (a frame and a mattress, each one block with a model two cells by three), a fridge
+in more kitchens (the kitchen wants a wall seven long). **Not yet seen or counted:** bookcases side by side,
+mailboxes, poster stands, bicycle stands, cones and barriers (none fell in the probed area).
+
 ## 3. Where it ships
 
 **Recommended: inside CityWorld's own jar**, as optional tag entries and data-map entries, exactly as Macaw's,
