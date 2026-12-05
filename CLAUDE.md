@@ -698,6 +698,35 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   kit by table, lamp posts, street furniture, block cars, windows, roofs) and Stage 3 (facades, wires) need code
   and 7.4's hooks on 1.21.1. **Cyberpunk:** he wants its blocks for a Cal-Asian / Pacific Rim look; possible only
   where both exist (1.21.1 or 26.1): memory `cityworld-cyberpunk-mod-notes.md`.
+- **Overnight 2026-12-04/05 (owner at bedtime: "cyberpunk checks all done btw. so if we can get that onto all
+  branches so i can test it along with cityworld 7.4 stuff over to all versions. and push in with stage two over
+  night ... Get the mod pack as much integrated and using its interior blocks as much as we can. Nows the time
+  before 7.4 cityworld goes out - lets get everything a modder/modpack needs in place ... press on overnight").**
+  IN PROGRESS when this was written; read the entries after it for how it ended.
+  **(1) 7.4 to the version branches, by ONE patch:** `git diff 182e9841..246a1268 --binary -- . ':(exclude)*.md'
+  ':(exclude)scripts'` (scratchpad `port74/7.4.patch`), `git apply --3way --index` in the worktree, take the 7.4
+  side of each conflict, then compile-fix. On `mc1.21.1` (after reverting its two Yuushya data commits, branch
+  `yuushya-on-7.3.1` keeps them): 6 conflicted files of ~190, ~35 errors, all renames (`Identifier` ->
+  `ResourceLocation`, `.identifier()` -> `.location()`, `lookupOrThrow` -> `registryOrThrow`, `org.jspecify` ->
+  `javax.annotation.Nullable` (not a type-use annotation), the old NBT API (`getCompound`, `getList(key, type)`,
+  `getAllKeys`), `ClickEvent`/`HoverEvent` constructors, `Direction.getNearest`, `getMaxBuildHeight() - 1`,
+  `TagParser.parseTag`, `setBlockState(pos, state, false)`, CycleButton `withValues` before `withInitialValue`,
+  the Customize screen's `header(...)`). A helper agent is doing 26.1 -> 26.2 -> 26.3 the same way (26.2 and
+  26.3 by cherry-pick of the line before). 1.20.1 is to be cherry-picked from the 1.21.1 port commit.
+  **(2) Yuushya Stage 2 (hooks-7.4 `aa1c7531` + later):** `setFurniture` joins a `reconnect` piece as it is placed
+  (`joinFurniture`), `setHangingLantern` reads the map's `props`/`vary`, pools `cityworld:shop/<trade>/wares`,
+  `shop/wares`, `shop/till` (`ShopFitter.tradeWares`, up to 4 racks a chunk along walls), a spawned block turned
+  by its `facingOffset`. The table (`scripts/gen_yuushya_tags.py`, master) gained `join`, `tall` (its THREE-CELL
+  pieces: fridge, vending machine, cars: `pos` bottom/middle/top one over another, only the middle has a model,
+  one block alone is INVISIBLE), `stack` (goods shelves two high). His bookcase report: `bookshelf_*` is the
+  bookcase, `decoration_bookshelf_*` a wall shelf.
+  **(3) A screenshot rig for 1.21.1:** scratchpad `shot1211/` (its own dev client project; `shots-1211.sh` runs
+  `run/shots.txt` in save `probe`; `showroom.py <shots.txt> <x> <z> <prefix> <block>...` builds a platform of
+  blocks at y 280, each alone, in a run of three and stacked, `<block>!tall` for a three-cell piece). **A fresh
+  run dir needs an `options.txt` with `onboardAccessibility:false` or the client sits at the first-launch screen.**
+  Its world is a copy of the owner's `New World (17)`; mods: CityWorld 1.21.1 jar, Yuushya 2.2.3, Architectury.
+  Under load the server lags the client: `wait 70` before a `shot`, not 25. NOT in git: copy it into
+  `CityWorld-Cyberpunk/devtools/` if it is to be kept.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
