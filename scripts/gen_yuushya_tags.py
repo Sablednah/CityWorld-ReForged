@@ -82,7 +82,6 @@ TABLE = {
     # 2026-12-04: "its using book SHELVES from the mod which are shelves - as book CASES which the mod also
     # has and look good free standing - and connect well when 2/3 height as well"; seen on the 1.21.1 rig).
     "furniture/bookshelf": picks(each("bookshelf", WOODS), join=True, pos="none"),
-    "furniture/shelf": picks(each("decoration_bookshelf", ["raw_oak_wood", "raw_dark_oak_wood", "raw_spruce_wood"]), join=True, pos="none"),
     "furniture/cabinet": picks(["display_cabinet", "glass_showcase"], join=True, pos="none")
                          + picks(each("raw", [w + "_vertical_drawer" for w in ("oak", "spruce", "birch", "dark_oak")])),
     # its drawer-fronted and door-fronted cubes: a chest of drawers alone, a run of units along a kitchen wall
@@ -138,7 +137,10 @@ TABLE = {
     "light/street_lamp": picks(["medieval_street_light"]),
     "street_lamp/yuushya/medieval_street_light/post": picks(["medieval_street_light_post"]),
     "decor/wall": picks([f"painting_{n}" for n in range(12)] + ["calendar", "mounted_mirror", "flower_painting", "mounted_album"]
-                        + each("round_clock", ["raw_oak_wood", "black_concrete", "white_concrete"]), wide=True),
+                        + each("round_clock", ["raw_oak_wood", "black_concrete", "white_concrete"]), wide=True)
+                # its `decoration_bookshelf` hangs on a wall and has no flat top: as `furniture/shelf` it had plates
+                # stood on it (owner, 2026-12-05: "basically its wall decoration")
+                + picks(each("decoration_bookshelf", ["raw_oak_wood", "raw_dark_oak_wood", "raw_spruce_wood"]), pos="none"),
     # Its ceiling lamps, and its hanging and ring lights, which are told floor, wall or ceiling by `face`: the
     # seam that hangs a light reads the furniture map's `props` from 7.4 (before it, all 1,132 in one probe came
     # out `face=floor`, standing on the air under the ceiling).
