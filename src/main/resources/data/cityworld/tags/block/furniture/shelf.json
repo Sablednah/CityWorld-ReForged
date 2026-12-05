@@ -64,18 +64,6 @@
     {
       "id": "minecraft:warped_shelf",
       "required": false
-    },
-    {
-      "id": "yuushya:decoration_bookshelf_raw_dark_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:decoration_bookshelf_raw_oak_wood",
-      "required": false
-    },
-    {
-      "id": "yuushya:decoration_bookshelf_raw_spruce_wood",
-      "required": false
     }
   ]
 }
