@@ -183,6 +183,8 @@ public class StructureInAirProvider extends Provider {
         /** The wood family's id stem, e.g. {@code minecraft:spruce}; {@code WOOD_stairs} becomes its stairs. */
         private final String wood;
         private final Material passengerSeat, crewSeat;
+        /** A pack's dress for the ship (7.4): a screen for each flank, a light for the belly strips, a warning light. */
+        private final Material screen, strip, warning;
         private final Rotation rotation;
         private final Mirror mirror;
         private final BlockFace plusU;
@@ -202,6 +204,12 @@ public class StructureInAirProvider extends Provider {
             wood = pickWood(odds);
             passengerSeat = FurnitureTags.pick(FurnitureTags.CHAIR, odds); // one roll for every passenger seat
             crewSeat = FurnitureTags.pick(FurnitureTags.CHAIR, odds); // and one for the crew at the helm
+            // (after every roll the ship had before, and no roll at all while a pool is empty: an undressed ship
+            // is the ship it was)
+            screen = pickIfAny(me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_AIRSHIP_SCREEN, odds);
+            strip = pickIfAny(me.daddychurchill.CityWorld.Support.MaterialTags.LIGHT_AIRSHIP, odds);
+            warning = screen == null && strip == null ? null
+                    : pickIfAny(me.daddychurchill.CityWorld.Support.MaterialTags.LIGHT_WARNING, odds);
 
             plusU = alongX ? (bowPositive ? BlockFace.EAST : BlockFace.WEST)
                     : (bowPositive ? BlockFace.SOUTH : BlockFace.NORTH);
@@ -239,9 +247,60 @@ public class StructureInAirProvider extends Provider {
             return out;
         }
 
+        private static Material pickIfAny(net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool, Odds odds) {
+            List<Material> found = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(pool);
+            return found.isEmpty() ? null : found.get(odds.getRandomInt(found.size()));
+        }
+
+        /**
+         * A pack's dress (7.4; owner, 2026-11-29: "the blimps are ok - and we can add big side banners to them").
+         * A screen down each flank: a rectangle fourteen long and four high of {@code
+         * #cityworld:fittings/airship_screen}, facing out, on a flat mount of the trim one cell proud of the hull
+         * at its widest. A strip of {@code #cityworld:light/airship} along each side of the belly. A warning light
+         * ({@code #cityworld:light/warning}) on the nose and on the tail fin, where either of the others is drawn.
+         */
+        private void drawDress() {
+            int mid = (int) Math.floor(midY);
+            if (screen != null)
+                for (int u = 9; u <= 22; u++)
+                    for (int y = mid - 2; y <= mid + 1; y++)
+                        for (boolean port : new boolean[] { true, false }) {
+                            int plane = port ? 1 : 14, step = port ? 1 : -1;
+                            // the mount: from behind the screen in to the hull
+                            for (int v = plane + step; v >= 0 && v <= 15 && !inside(u, y, v); v += step)
+                                set(u, y, v, trim);
+                            BlockFace out = alongX ? (port ? BlockFace.NORTH : BlockFace.SOUTH)
+                                    : (port ? BlockFace.WEST : BlockFace.EAST);
+                            setFacing(u, y, plane, screen, out);
+                        }
+            if (strip != null)
+                for (int u = 5; u <= 26; u++)
+                    for (int v : new int[] { 5, 10 }) {
+                        int bottom = keelY + 4;
+                        while (bottom <= keelY + 18 && !inside(u, bottom, v))
+                            bottom++;
+                        if (bottom <= keelY + 18)
+                            set(u, bottom, v, strip);
+                    }
+            if (warning != null)
+                for (int u : new int[] { 2, 27 }) {
+                    int top = keelY + 30;
+                    while (top > keelY + 4 && !chunkHas(u, top, 7))
+                        top--;
+                    if (top > keelY + 4)
+                        set(u, top + 1, 7, warning);
+                }
+        }
+
+        /** Whether the ship has drawn anything at this cell of its frame: inside the envelope, or a fin over it. */
+        private boolean chunkHas(int u, int y, int v) {
+            return inside(u, y, v) || (ours(u, y, v) && !chunk.isEmpty(localX(u, v), y, localZ(u, v)));
+        }
+
         void draw() {
             drawEnvelope();
             drawFins();
+            drawDress();
             drawCar();
             // a mooring spike on the nose
             setFacing(LENGTH - 1, keelY + 10, 7, Material.LIGHTNING_ROD, plusU);

@@ -469,15 +469,55 @@ public record CityWorldSettingsData(
      * or re-levels its cities beneath chunks already generated. Applies to the modern-family and classic styles;
      * a style that IS a terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it.
      */
+    /**
+     * Kinds of lot within a district, each the share of its lots that are that kind (7.4, in worlds made with it):
+     * {@code greenhouses}, the crop fields that stand under glass (Plats/Rural/FarmLot), and {@code zenGardens},
+     * the park chunks laid out as a garden of raked sand and rocks (Plats/Urban/ParkLot); and {@code verticalFarms},
+     * the share of those glasshouses that are racks of beds, one above another. A group of its own so
+     * the next such share has somewhere to go: {@code cities} is at the codec's sixteen-field cap with it.
+     */
+    public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
+            int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields) {
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true);
+        public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
+                // of the fields under glass whose crop stays low: the share that are racks, three to five beds high
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("verticalFarms", 0.25).forGetter(Lots::verticalFarms),
+                // of the roundabouts: the share whose middle is a paved island for a market's stalls, no statue
+                // (Plats/Urban/RoundaboutCenterLot; spawn files with at "market" dress it). Off unless a pack asks.
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("marketRoundabouts", 0.0).forGetter(Lots::marketRoundabouts),
+                // the most beds a vertical farm has (it has three at least): five as shipped, twelve at most
+                Codec.intRange(3, 12).optionalFieldOf("verticalFarmTiers", 5).forGetter(Lots::verticalFarmTiers),
+                // of the fields of stacked hay: the share that are a barn, the hay stacked to its rafters among
+                // barrels of what the farms grow (Plats/Rural/FarmLot.drawBarn). Off unless a pack asks.
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("barns", 0.0).forGetter(Lots::barns),
+                // of the city's districts: the share with an airship flying along one of their streets, between
+                // the buildings (Plats/RoadLot.streetAirship). Off unless a pack asks.
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("streetAirships", 0.0).forGetter(Lots::streetAirships),
+                // whether a farm leaves some fields fallow: off, such a field grows a plain crop instead (a
+                // district where every field is under glass has no use for an empty glasshouse)
+                Codec.BOOL.optionalFieldOf("fallowFields", true).forGetter(Lots::fallowFields))
+                .apply(i, Lots::new));
+    }
+
     public record Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
-            double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways) {
+            double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
+            java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
+            java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots) {
 
         /**
          * {@code rivers} (CityWorld's own terrain, {@code worldgen/RiverNetwork}) defaults OFF so a world saved before
          * rivers existed never grows one that stops dead at the chunks it already has; the presets turn it on.
          */
         public static final Cities DEFAULT = new Cities(false, 2048, 3, 1, 40, 0.35, 0.75, false, Oceans.DEFAULT,
-                Highways.DEFAULT);
+                Highways.DEFAULT, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1, Lots.DEFAULT);
+
+        public Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
+                double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways) {
+            this(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans,
+                    highways, java.util.Map.of(), 1, java.util.Map.of(), 0.0, 0.1, Lots.DEFAULT);
+        }
 
         public Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
                 double maxWater, double minNear, boolean rivers) {
@@ -495,44 +535,68 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("minNear", 0.75).forGetter(Cities::minNear),
                 Codec.BOOL.optionalFieldOf("rivers", false).forGetter(Cities::rivers),
                 Oceans.CODEC.optionalFieldOf("oceans", Oceans.DEFAULT).forGetter(Cities::oceans),
-                Highways.CODEC.optionalFieldOf("highways", Highways.DEFAULT).forGetter(Cities::highways)
+                Highways.CODEC.optionalFieldOf("highways", Highways.DEFAULT).forGetter(Cities::highways),
+                // which district a platmap becomes, re-dealt: "farm": {"industrial": 2, "lowrise": 1} turns every
+                // farm district into industry two times in three and lowrise the third (Plugins/ShapeProvider.remix)
+                Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1000)))
+                        .optionalFieldOf("districtMix", java.util.Map.of()).forGetter(Cities::districtMix),
+                // the re-deal is shared by squares of this many platmaps a side, so re-dealt districts come in
+                // clumps (a quarter of towers, a quarter of sprawl) and not platmap by platmap
+                Codec.intRange(1, 8).optionalFieldOf("districtGrain", 1).forGetter(Cities::districtGrain),
+                // in a world whose buildings do not decay, the chance a building of a district is a ruin anyway
+                // (7.4): "lowrise": 0.05 is one slum building in twenty gone to ruin, the rest only neglected
+                Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.0, 1.0))
+                        .optionalFieldOf("districtRuin", java.util.Map.of()).forGetter(Cities::districtRuin),
+                // the share of streets (junction to junction) that are pedestrian markets: paved over at the
+                // sidewalk's level, no traffic, stalls along the kerbs (7.4; Spawns.marketRoll picks which)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("marketStreets", 0.0).forGetter(Cities::marketStreets),
+                // the share of streets (junction to junction) that are boulevards: a row of small trees down each
+                // pavement (7.4, in worlds made with it; Spawns.boulevard picks which; a market street is never one)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards),
+                // kinds of lot within a district, each a share (7.4): fields under glass, parks as zen gardens
+                Lots.CODEC.optionalFieldOf("lots", Lots.DEFAULT).forGetter(Cities::lots)
         ).apply(i, Cities::new));
 
         public Cities withVanillaTerrain(boolean v) {
-            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways);
+            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withSpacing(int v) {
-            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways);
+            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withDistricts(int v) {
-            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways);
+            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withDistrictsVariance(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways);
+            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withRivers(boolean v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withLevelRange(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withMaxWater(double v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange,
-                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways);
+                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
+        }
+
+        public Cities withDistrictMix(java.util.Map<String, java.util.Map<String, Integer>> v) {
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers,
+                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withHighways(Highways v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
 
         public Cities withOceans(Oceans v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots);
         }
     }
 
@@ -589,9 +653,9 @@ public record CityWorldSettingsData(
         }
     }
 
-    public record Oceans(boolean enabled, int size, double rarity, int depth, double shelf, double rigs) {
+    public record Oceans(boolean enabled, int size, double rarity, int depth, double shelf, double rigs, double seas) {
 
-        public static final Oceans DEFAULT = new Oceans(true, 6000, 0.5, 30, 0.1, 0.0625);
+        public static final Oceans DEFAULT = new Oceans(true, 6000, 0.5, 30, 0.1, 0.0625, 1.0);
         public static final Oceans OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Oceans> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -602,11 +666,15 @@ public record CityWorldSettingsData(
                 Codec.doubleRange(0.01, 0.5).optionalFieldOf("shelf", 0.1).forGetter(Oceans::shelf),
                 // the share of the sites in a deep ocean that get an oil rig (one site in about two platmaps): every
                 // one did, and an ocean is hundreds of platmaps
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("rigs", 0.0625).forGetter(Oceans::rigs)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("rigs", 0.0625).forGetter(Oceans::rigs),
+                // 7.4: how much of the ordinary seas and lakes of CityWorld's own land is kept (1: all of it, as
+                // ever). Under 1 the sea bed is raised, so the shallows fill in to buildable land and only the
+                // deeper water stays: narrower seas, more city, still somewhere for a bridge
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("seas", 1.0).forGetter(Oceans::seas)
         ).apply(i, Oceans::new));
 
         public Oceans withEnabled(boolean v) {
-            return new Oceans(v, size, rarity, depth, shelf, rigs);
+            return new Oceans(v, size, rarity, depth, shelf, rigs, seas);
         }
     }
 
@@ -796,6 +864,28 @@ public record CityWorldSettingsData(
 
     // --- who turns up, and how often -----------------------------------------------------------
 
+    /**
+     * How many residents are tried for, each of whom then rolls {@code spawnBeings} (7.4). {@code streets}: tries on
+     * each city road chunk (0.25 is one try on a chunk in four; 2 is two on every chunk). {@code floors}: tries on
+     * each floor of each chunk of an occupied building (offices, flats, shops, civic buildings, works; 1/64 as
+     * shipped). {@code places}: the chance that a workplace's one standing spot is tried at all (a factory floor, a
+     * storage yard, a subway hall, a mall unit).
+     *
+     * <p>Why: until 7.4 a street's residents were all but never placed. The roll first asked for the chosen spot
+     * to be a solid block and then for the same spot to be empty air (so in the original plugin too), so "Beings:
+     * Always" gave 48 villagers in 961 chunks of city. With the first test put right the same settings gave 273;
+     * these numbers bring the default back to a little more than it was and leave the rest to the player (owner,
+     * 2026-11-28, from a player's "the city is like a ghost town even at maximum").
+     */
+    public record Residents(double streets, double floors, double places) {
+        public static final Residents DEFAULT = new Residents(0.25, 1.0 / 64.0, 0.5);
+        public static final Codec<Residents> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 16.0).optionalFieldOf("streets", 0.25).forGetter(Residents::streets),
+                Codec.doubleRange(0.0, 16.0).optionalFieldOf("floors", 1.0 / 64.0).forGetter(Residents::floors),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("places", 0.5).forGetter(Residents::places))
+                .apply(i, Residents::new));
+    }
+
     public record Spawns(
             double spawnBeings,
             double spawnBaddies,
@@ -804,11 +894,12 @@ public record CityWorldSettingsData(
             boolean nameVillagers,
             boolean showVillagersNames,
             boolean wildAnimals,
-            boolean cityAnimals) {
+            boolean cityAnimals,
+            Residents residents) {
 
         public static final Spawns DEFAULT = new Spawns(
                 Odds.oddsLikely, Odds.oddsPrettyUnlikely, Odds.oddsVeryLikely, Odds.oddsSomewhatUnlikely, true, true,
-                true, false);
+                true, false, Residents.DEFAULT);
 
         public static final Codec<Spawns> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("spawnBeings", Odds.oddsLikely).forGetter(Spawns::spawnBeings),
@@ -820,7 +911,8 @@ public record CityWorldSettingsData(
                 // vanilla's own animals at generation, by biome: in the wild (non-built chunks), and in the open
                 // ground of a city (streets, parks, plazas; never on a roof)
                 Codec.BOOL.optionalFieldOf("wildAnimals", true).forGetter(Spawns::wildAnimals),
-                Codec.BOOL.optionalFieldOf("cityAnimals", false).forGetter(Spawns::cityAnimals)
+                Codec.BOOL.optionalFieldOf("cityAnimals", false).forGetter(Spawns::cityAnimals),
+                Residents.CODEC.optionalFieldOf("residents", Residents.DEFAULT).forGetter(Spawns::residents)
         ).apply(i, Spawns::new));
     }
 
@@ -907,7 +999,18 @@ public record CityWorldSettingsData(
             double biomeScale,
             double moddedBiomeShare,
             String packPreset,
-            int moddedBiomeGrain) {
+            int moddedBiomeGrain,
+            String look,
+            String schematics) {
+
+        /**
+         * Which schematics a world builds with (7.4), while {@code features.includeSchematics} is on:
+         * {@code all} (CityWorld's bundled ones and yours, among its own buildings: as ever), {@code own} (only
+         * yours — the config folder's and any datapack's — among its own buildings), {@code only} (only yours and
+         * nothing else in the city: CityWorld builds none of its own buildings there, and your schematics are laid
+         * again and again until no lot is left that one fits).
+         */
+        public static final String DEFAULT_SCHEMATICS = "all";
 
         /**
          * How far the temperature field leans warm, {@code 0.0} (unchanged) to about {@code 0.5}.
@@ -981,7 +1084,8 @@ public record CityWorldSettingsData(
 
         public static final World DEFAULT = new World(TreeStyle.NORMAL, Odds.oddsLikely, SubSurfaceStyle.LAND, 0.0,
                 DEFAULT_MAX_BUILDING_FLOORS, false, DEFAULT_ANNOUNCED, true, WildDecoration.BOTH,
-                DEFAULT_CLIMATE_WARMTH, DEFAULT_BIOME_SCALE, DEFAULT_MODDED_SHARE, DEFAULT_PACK_PRESET, DEFAULT_MODDED_GRAIN);
+                DEFAULT_CLIMATE_WARMTH, DEFAULT_BIOME_SCALE, DEFAULT_MODDED_SHARE, DEFAULT_PACK_PRESET, DEFAULT_MODDED_GRAIN,
+                "", DEFAULT_SCHEMATICS);
 
         private static final Codec<TreeStyle> TREE_STYLE_CODEC = Codec.STRING.xmap(
                 s -> parseEnum(TreeStyle.class, s, TreeStyle.NORMAL), TreeStyle::name);
@@ -1008,7 +1112,11 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("moddedBiomeShare", DEFAULT_MODDED_SHARE)
                         .forGetter(World::moddedBiomeShare),
                 Codec.STRING.optionalFieldOf("packPreset", DEFAULT_PACK_PRESET).forGetter(World::packPreset),
-                Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain)
+                Codec.INT.optionalFieldOf("moddedBiomeGrain", DEFAULT_MODDED_GRAIN).forGetter(World::moddedBiomeGrain),
+                // the world's own palette set: its buildings read #cityworld:palette/look/<name>/... first
+                // (Support/Palettes), so a mod's world type has a look of its own and leaves Modern's alone
+                Codec.STRING.optionalFieldOf("look", "").forGetter(World::look),
+                Codec.STRING.optionalFieldOf("schematics", DEFAULT_SCHEMATICS).forGetter(World::schematics)
         ).apply(i, World::new));
     }
 

@@ -165,6 +165,21 @@ public class CityWorldSettings {
     /** Cell a mod's biome must also win at the centre of; see {@code World.DEFAULT_MODDED_GRAIN}. */
     public int moddedBiomeGrain = CityWorldSettingsData.World.DEFAULT_MODDED_GRAIN;
 
+    /** The world's palette set ({@code world.look}, 7.4): tags under {@code cityworld:palette/look/<name>/}. */
+    public String look = "";
+    /** Which schematics this world builds with: {@code all}, {@code own} or {@code only} (settings world.schematics). */
+    public String schematics = CityWorldSettingsData.World.DEFAULT_SCHEMATICS;
+
+    /** Only the player's and datapacks' schematics: CityWorld's bundled ones are left out. */
+    public boolean ownSchematics() {
+        return "own".equalsIgnoreCase(schematics) || schematicsOnly();
+    }
+
+    /** Only those, and nothing else in the city: no buildings of CityWorld's own, the lots filled from the schematics. */
+    public boolean schematicsOnly() {
+        return "only".equalsIgnoreCase(schematics);
+    }
+
     /** Whether vanilla's biome features run on wild land. */
     public boolean vanillaDecoratesWild() {
         return wildDecoration != CityWorldSettingsData.WildDecoration.CITYWORLD;
@@ -237,6 +252,8 @@ public class CityWorldSettings {
 
     /** Who turns up, and how often. {@code SpawnProvider} branches on all of these. */
     public double spawnBeings = Odds.oddsLikely;
+    /** How many residents are tried for (settings {@code spawns.residents}, 7.4): see the record. */
+    public CityWorldSettingsData.Residents residents = CityWorldSettingsData.Residents.DEFAULT;
     public double spawnBaddies = Odds.oddsPrettyUnlikely;
     public double spawnAnimals = Odds.oddsVeryLikely;
     public double spawnVagrants = Odds.oddsSomewhatUnlikely;
@@ -703,6 +720,7 @@ public class CityWorldSettings {
         showVillagersNames = s.showVillagersNames();
         wildAnimals = s.wildAnimals();
         cityAnimals = s.cityAnimals();
+        residents = s.residents();
 
         CityWorldSettingsData.Treasures r = data.treasures();
         treasuresInMines = r.treasuresInMines();
@@ -727,6 +745,12 @@ public class CityWorldSettings {
         moddedBiomeShare = w.moddedBiomeShare();
         packPreset = w.packPreset();
         moddedBiomeGrain = w.moddedBiomeGrain();
+        look = w.look();
+        schematics = w.schematics();
+        // "only": a city of the player's schematics alone, so none of CityWorld's own buildings anywhere (the
+        // malls, stations, farmsteads and wild outposts that setting gates go with them)
+        if (includeSchematics && schematicsOnly())
+            includeBuildings = false;
         treeStyle = w.treeStyle();
         spawnTrees = w.spawnTrees();
         subSurfaceStyle = w.subSurfaceStyle();
@@ -797,7 +821,7 @@ public class CityWorldSettings {
                 windingCaves, largeCaverns);
         CityWorldSettingsData.Spawns spawns = new CityWorldSettingsData.Spawns(
                 spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants, nameVillagers, showVillagersNames,
-                wildAnimals, cityAnimals);
+                wildAnimals, cityAnimals, residents);
         CityWorldSettingsData.Treasures treasures = new CityWorldSettingsData.Treasures(
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines, oddsOfTreasureInBunkers,
@@ -805,7 +829,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees, subSurfaceStyle, ruralnessLevel, maxBuildingFloors, broadcastSpecialPlaces,
                 java.util.List.copyOf(announcedLandmarks), useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics);
         CityWorldSettingsData.Radius radius = new CityWorldSettingsData.Radius(
                 centerPointOfChunkRadiusX, centerPointOfChunkRadiusZ, constructChunkRadius, roadChunkRadius,
                 cityChunkRadius, buildOutsideRadius, minInbetweenChunkDistanceOfCities);

@@ -60,6 +60,11 @@ public class ClipboardLot extends IsolatedLot {
 	 * {@code chests/schematic/fire_station}.
 	 */
 	@Override
+	public boolean keepsEmpty(net.minecraft.world.level.block.state.BlockState state) {
+		return clip.keepsEmpty(state);
+	}
+
+	@Override
 	public String ownLootTable() {
 		if (clip.loot != null)
 			return clip.loot;

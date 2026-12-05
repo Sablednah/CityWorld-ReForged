@@ -4,6 +4,22 @@
     {
       "id": "refurbished_furniture:recycle_bin",
       "required": false
+    },
+    {
+      "id": "yuushya:recycle_bin_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:recycle_bin_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:recycle_bin_2",
+      "required": false
+    },
+    {
+      "id": "yuushya:wastepaper_basket",
+      "required": false
     }
   ]
 }

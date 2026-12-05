@@ -79,6 +79,17 @@ public class FarmContext extends RuralContext {
 						platmap.emptyLot(x - 1, z + 1);
 						platmap.emptyLot(x + 1, z - 1);
 						platmap.emptyLot(x + 1, z + 1);
+						// ...and its four arms are plain streets again. Left as a roundabout's, they drew no centre
+						// line and no kerb (a ring has neither), so every farm district had a bare stretch each
+						// side of such a crossroads (owner, 2026-11-28 and 30: "missing kerb - and road lines?").
+						// In a world made with 7.4: an older one keeps its roads as they were drawn.
+						if (generator.buildingKinds)
+							for (int[] arm : new int[][] { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })
+								if (platmap.inBounds(x + arm[0], z + arm[1])
+										&& platmap.getLot(x + arm[0], z + arm[1]) instanceof me.daddychurchill.CityWorld.Plats.RoadLot) {
+									platmap.emptyLot(x + arm[0], z + arm[1]);
+									platmap.paveLot(x + arm[0], z + arm[1], false);
+								}
 					}
 				}
 			}

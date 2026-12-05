@@ -118,7 +118,7 @@ public final class ContainerLoot {
             for (BlockPos at : List.copyOf(access.getBlockEntitiesPos())) {
                 BlockPos pos = lift == 0 ? at : at.below(lift);
                 BlockEntity entity = level.getBlockEntity(pos);
-                if (entity == null)
+                if (entity == null || lot.keepsEmpty(entity.getBlockState()))
                     continue;
                 String id = lot.lootTableAt(pos.getX(), pos.getY(), pos.getZ());
                 Loot.Ref own = id == null ? null

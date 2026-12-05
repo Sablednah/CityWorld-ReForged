@@ -944,6 +944,70 @@
     {
       "id": "refurbished_furniture:yellow_stool",
       "required": false
+    },
+    {
+      "id": "yuushya:bar_stool_raw_dark_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:bar_stool_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:chair_raw_birch_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:chair_raw_dark_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:chair_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:chair_raw_spruce_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:classroom_chair",
+      "required": false
+    },
+    {
+      "id": "yuushya:cushion_armchair_decorative_brown_wool",
+      "required": false
+    },
+    {
+      "id": "yuushya:cushion_armchair_decorative_gray_wool",
+      "required": false
+    },
+    {
+      "id": "yuushya:cushion_armchair_decorative_red_wool",
+      "required": false
+    },
+    {
+      "id": "yuushya:gaming_chair",
+      "required": false
+    },
+    {
+      "id": "yuushya:monobloc",
+      "required": false
+    },
+    {
+      "id": "yuushya:office_chair_black_concrete",
+      "required": false
+    },
+    {
+      "id": "yuushya:office_chair_decorative_blue_wool",
+      "required": false
+    },
+    {
+      "id": "yuushya:office_chair_decorative_gray_wool",
+      "required": false
+    },
+    {
+      "id": "yuushya:office_chair_gray_concrete",
+      "required": false
     }
   ]
 }

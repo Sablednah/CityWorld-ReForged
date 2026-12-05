@@ -126,6 +126,14 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 		return InteriorStyle.EMPTY;
 	}
 
+	/** A factory's shell is its own (a hall, a fenced yard, tanks): only the kind built as a building takes trim. */
+	@Override
+	protected void drawTrim(CityWorldGenerator generator, InitialBlocks chunk, DataContext context, int y, int insetNS,
+			int insetWE, int floor, boolean allowRounded, Surroundings heights) {
+		if (wallStyle == WallStyle.BUILDING)
+			super.drawTrim(generator, chunk, context, y, insetNS, insetWE, floor, allowRounded, heights);
+	}
+
 	@Override
 	protected void drawExteriorParts(CityWorldGenerator generator, InitialBlocks byteChunk, DataContext context, int y1,
 			int height, int insetNS, int insetWE, int floor, boolean onTopFloor, boolean inMiddleSection,
@@ -220,13 +228,13 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 			Material smokestackMat = generator.materialProvider.deOre(generator.materialProvider
 					.itemsSelectMaterial_FactoryInsides.getRandomMaterial(chunkOdds, Material.CLAY), chunkOdds);
 			wallMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_WALL, chunkX, chunkZ, wallMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_WALL, "industrial", chunkX, chunkZ, wallMat);
 			officeMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_OFFICE, chunkX, chunkZ, officeMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_OFFICE, "industrial", chunkX, chunkZ, officeMat);
 			supportMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SUPPORT, chunkX, chunkZ, supportMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SUPPORT, "industrial", chunkX, chunkZ, supportMat);
 			smokestackMat = me.daddychurchill.CityWorld.Support.Palettes.pick(generator,
-					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SMOKESTACK, chunkX, chunkZ, smokestackMat);
+					me.daddychurchill.CityWorld.Support.Palettes.Part.FACTORY_SMOKESTACK, "industrial", chunkX, chunkZ, smokestackMat);
 			Material fluidMat = generator.materialProvider.itemsSelectMaterial_FactoryTanks.getRandomMaterial(chunkOdds,
 					Material.WATER);
 			// With fluids enabled, tanks hold CHEMICALS — the #cityworld:build/chemicals palette

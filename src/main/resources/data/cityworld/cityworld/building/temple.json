@@ -1,0 +1,93 @@
+{
+  "districts": [
+    "municipal",
+    "lowrise",
+    "midrise",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "floors": {
+    "above": [
+      1,
+      1
+    ],
+    "ground_height": 8
+  },
+  "walls": {
+    "across": [
+      "wwg"
+    ],
+    "up": [
+      "sill"
+    ],
+    "dressed": false,
+    "flat": true
+  },
+  "loot": "cityworld:chests/worship",
+  "title": "Temple",
+  "name": "{place} Temple",
+  "placement": {
+    "kind": "site",
+    "odds": 0.1,
+    "group": "cityworld:worship",
+    "width": 1
+  },
+  "roof": {
+    "styles": [
+      "flat"
+    ],
+    "features": [
+      "plain"
+    ],
+    "extras": [
+      "cityworld:tiered_roof"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:red_terracotta",
+      "minecraft:dark_oak_planks",
+      "minecraft:polished_granite"
+    ],
+    "window": [
+      "minecraft:white_stained_glass",
+      "minecraft:orange_stained_glass"
+    ],
+    "roof": [
+      "minecraft:deepslate_tiles",
+      "minecraft:dark_prismarine",
+      "minecraft:mangrove_planks"
+    ],
+    "trim": [
+      "minecraft:dark_oak_planks",
+      "minecraft:gold_block"
+    ],
+    "floor": [
+      "minecraft:dark_oak_planks",
+      "minecraft:polished_granite"
+    ],
+    "foundation": [
+      "minecraft:polished_granite",
+      "minecraft:stone_bricks"
+    ],
+    "door": [
+      "minecraft:mangrove_door",
+      "minecraft:dark_oak_door"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:worship",
+      "options": {
+        "style": "temple",
+        "accent": "minecraft:dark_oak_planks",
+        "carpet": "minecraft:red_carpet",
+        "dais": "minecraft:polished_granite",
+        "image": "minecraft:gold_block"
+      }
+    }
+  }
+}

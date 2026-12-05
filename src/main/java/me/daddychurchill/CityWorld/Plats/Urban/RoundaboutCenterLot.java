@@ -34,13 +34,42 @@ public class RoundaboutCenterLot extends IsolatedLot {
 
 	private final BaseStyle baseStyle;
 	private final PitStyle pitStyle;
+	/** A market in the middle (7.4, {@code cities.lots.marketRoundabouts}): a paved island, no fountain or statue. */
+	private final boolean market;
 
 	public RoundaboutCenterLot(PlatMap platmap, int chunkX, int chunkZ) {
+		this(platmap, chunkX, chunkZ, false);
+	}
+
+	public RoundaboutCenterLot(PlatMap platmap, int chunkX, int chunkZ, boolean market) {
 		super(platmap, chunkX, chunkZ);
 
 		style = LotStyle.ROUNDABOUT;
 		baseStyle = randomBase();
 		pitStyle = randomPitStyle();
+		this.market = market;
+	}
+
+	/** Whether this roundabout's middle is a market: spawn files with {@code at: market} dress it, each one. */
+	public boolean isMarket() {
+		return market;
+	}
+
+	/**
+	 * Whether the roundabout whose middle is this chunk holds a market: one roll from the seed and the chunk, under
+	 * {@code cities.lots.marketRoundabouts} (0 as shipped: no roundabout does). Never in a ruin: there is no market
+	 * where the roads have gone.
+	 */
+	public static boolean marketAt(CityWorldGenerator generator, int chunkX, int chunkZ) {
+		double share = generator.getSettings().cities.lots().marketRoundabouts();
+		if (share <= 0.0 || generator.getSettings().includeDecayedRoads)
+			return false;
+		long h = generator.getWorldSeed() ^ 0x6D6B74726F756E64L ^ (chunkX * 0xC2B2AE3D27D4EB4FL)
+				^ (chunkZ * 0x165667B19E3779F9L); // "mktround"
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		return (h >>> 11) * 0x1.0p-53 < share;
 	}
 
 	private BaseStyle randomBase() {
@@ -55,7 +84,7 @@ public class RoundaboutCenterLot extends IsolatedLot {
 
 	@Override
 	public PlatLot newLike(PlatMap platmap, int chunkX, int chunkZ) {
-		return new RoundaboutCenterLot(platmap, chunkX, chunkZ);
+		return new RoundaboutCenterLot(platmap, chunkX, chunkZ, market);
 	}
 
 	@Override
@@ -102,6 +131,10 @@ public class RoundaboutCenterLot extends IsolatedLot {
 		// air with
 		// stone
 		chunk.clearBlocks(0, 16, yPitTop - 5, yPitTop - 1, 0, 16); // remove the rest of the stone
+
+		// a market: the island stays flat (paved, once the blocks are in: generateActualBlocks)
+		if (market)
+			return;
 
 		// what to build?
 		switch (baseStyle) {
@@ -282,6 +315,19 @@ public class RoundaboutCenterLot extends IsolatedLot {
 			}
 		}
 
+		// a market: paved as a pedestrian street is, for the stalls a pack's spawn files stand on it
+		if (market) {
+			Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
+					me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_PEDESTRIAN, getSidewalkMaterial());
+			if (paving.getBlockState()
+					.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE))
+				chunk.setBlocks(0, 16, ySurface, 0, 16, paving,
+						net.minecraft.world.level.block.state.properties.SlabType.DOUBLE);
+			else
+				chunk.setLayer(ySurface, paving);
+			return;
+		}
+
 		// making a fountain?
 		switch (baseStyle) {
 		case WATER:
@@ -335,8 +381,16 @@ public class RoundaboutCenterLot extends IsolatedLot {
 		// if we have not placed something in the center... place a "ART!" like thingy
 		if (somethingInTheCenter && !generator.getSettings().includeDecayedRoads) {
 
-			generateArt(chunk, chunkOdds, 6, ySurface, 6, baseMaterial);
+			generateArt(generator, chunk, chunkOdds, 6, ySurface, 6, baseMaterial);
 		}
+	}
+
+	/** The art, as a pack's block where a wrap file says so (worldgen/Wraps, target {@code art}: a sculpture of light). */
+	public static void generateArt(CityWorldGenerator generator, SupportBlocks chunk, Odds odds, int atX, int atY, int atZ,
+			Material base) {
+		me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator, me.daddychurchill.CityWorld.worldgen.Wraps.ART,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(atX), atY, chunk.getBlockZ(atZ)),
+				() -> generateArt(chunk, odds, atX, atY, atZ, base));
 	}
 
 	public static void generateArt(SupportBlocks chunk, Odds odds, int atX, int atY, int atZ, Material base) {

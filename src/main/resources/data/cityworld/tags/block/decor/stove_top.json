@@ -8,6 +8,26 @@
     {
       "id": "farmersdelight:skillet",
       "required": false
+    },
+    {
+      "id": "yuushya:steel_pot",
+      "required": false
+    },
+    {
+      "id": "yuushya:frying_pan",
+      "required": false
+    },
+    {
+      "id": "yuushya:pressure_cooker",
+      "required": false
+    },
+    {
+      "id": "yuushya:casserole_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:casserole_1",
+      "required": false
     }
   ]
 }
