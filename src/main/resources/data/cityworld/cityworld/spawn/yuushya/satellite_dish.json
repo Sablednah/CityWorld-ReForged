@@ -8,5 +8,9 @@
     "lowrise",
     "midrise",
     "neighborhood"
+  ],
+  "lots": [
+    "structure",
+    "road"
   ]
 }

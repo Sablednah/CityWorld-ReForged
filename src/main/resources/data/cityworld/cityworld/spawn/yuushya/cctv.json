@@ -10,5 +10,9 @@
     "shopping",
     "highrise"
   ],
+  "lots": [
+    "structure",
+    "road"
+  ],
   "grounded": true
 }

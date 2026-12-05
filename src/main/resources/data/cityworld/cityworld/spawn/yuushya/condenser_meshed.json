@@ -9,6 +9,10 @@
     "midrise",
     "highrise"
   ],
+  "lots": [
+    "structure",
+    "road"
+  ],
   "per": 16,
   "grounded": true
 }
