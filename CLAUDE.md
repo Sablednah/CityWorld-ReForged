@@ -741,6 +741,27 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   wants a wall seven long for one; not Yuushya's doing). **Helper agents running when written:** 7.4 to
   26.1/26.2/26.3; 7.4 to 1.20.1 (cherry-pick of `34975d50`); the cyberpunk mod to 1.21.1 (worktree
   `../CityWorld-Cyberpunk-worktrees/mc1.21.1`, branch `mc1.21.1`).
+- **01:15, 2026-12-05: STOPPED HERE (usage limit). Read this first.** Done and in his `1.21.1` instance
+  (`DEPLOYED-104b19af`): 7.4 on `mc1.21.1` + Yuushya Stage 2 + roads (hooks-7.4 `e72d9975` = `mc1.21.1`
+  `104b19af`): `RoadKit` reads `#cityworld:road_kit/<ns>/<path>/<piece>` (half_line, broken_line, crosswalk,
+  manhole, kerb) where a name finds nothing and turns a half line by the furniture map's `facingOffset`; a pooled
+  lamp with `#cityworld:street_lamp/<ns>/<path>/post` is a head on that post. Yuushya's `asphalt` is in
+  `fittings/road` (probe: 15,787 asphalt, 1,248 `road_marking_0`, 565 `road_marking_1`, 110 lanterns, FAILED 0;
+  seen on the rig at night: centre line, crossing, lanterns). **The 1.21.1 self-test was NOT run again after
+  Stage 2 or the road hooks** (it passed on the port commit `34975d50`).
+  **Three helper agents were stopped mid-work, their results UNREVIEWED:**
+  (a) `mc26.1` `054f0140`, `mc26.2` `bd62555a`, `mc26.3` `1c1690cd`: 7.4 port commits exist and the trees are
+  clean, but the agent never reported: **whether each compiles and passes its self-test is unknown. Run
+  `scripts/selftest-one.sh` on each and read the diff before trusting them.** They are at hooks-7.4 `246a1268`
+  only: Stage 2 (`aa1c7531`, `dc672559`, `8ba06b67`, `e72d9975`) is not on them, nor on 1.20.1.
+  (b) `mc1.20.1`: a `git cherry-pick 34975d50` is IN PROGRESS with 175 files changed and conflicts part
+  resolved (it had got as far as ServerEvents, the Customize screen and the data maps). Finish it or
+  `git cherry-pick --abort`.
+  (c) The cyberpunk mod on 1.21.1: worktree `../CityWorld-Cyberpunk-worktrees/mc1.21.1` (branch `mc1.21.1`), 71
+  files changed and NOTHING committed: mechanical renames under way, it does not compile. Not started: the mod
+  on 26.x or 1.20.1. The brief each agent had is in the session transcript.
+  **Yuushya, not built:** block cars, utility poles and wires, traffic signs and lights, windows, roofs, beds;
+  `YUUSHYA-PLAN.md` does not yet record Stage 2 as built (PALETTES and CHANGELOG on hooks-7.4 do).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
