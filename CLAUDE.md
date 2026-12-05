@@ -821,6 +821,25 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   **Any reader of a saved template/region palette on 26.3 must take a bare id string and `id`/`properties`**
   (`scripts/region_tally.py` now does, master `d99ddd59`). His `CityWork-ReForged` keeps only WATERMeDIA 3.0.3 +
   binaries 3.0.4 (he updated it; the 3.0.2 pair removed, `deploy_when_closed.sh` no longer re-adds it).
+- **▶ Resume here (evening 2026-12-05): finish Yuushya, then 7.4.0. READ `YUUSHYA-PLAN.md` section 8 FIRST.**
+  Owner: "I think cyberpunk is done - or at least ready. it needs 7.4.0 cityworld - and id rather not have yuu half
+  done. so note plan - deep dive on yuu ... its roofs and electronics etc etc." Section 8 has the heads of every
+  checkout and instance, the housekeeping (cyberpunk locker + ladder fixes `75297a48`/`1c69310f` to the mod's
+  26.x and 1.20.1 branches; self-tests on the shop-facing heads; rebuild AND COMMIT the 1.21.1 shot rig, which was
+  lost with the scratchpad), the deep dive (`YUUSHYA-INVENTORY.md` from the jar's blockstates, models and
+  `data/yuushya/collision/`), and the build order: his two finds (the water dispenser wants `large_water_bottle`
+  above it; `package_0/1` and `uncovered_package` are 12 px tall so crates stacked on them float), a roof kit
+  (`roof_N` slope, `roof_corner_N_inner/outer`, `roof_ridge_N` in four colours, laid by `slopeRoof`, which today
+  takes only stair-shaped `*_roof` blocks), appliances and electronics, beds, materials and windows, street poles,
+  wires, lights and block cars. This afternoon's fixes, all in his instances: shop wares, racks and tills turned by
+  the furniture map's `facingOffset` (`ShopFitter`; hooks-7.4 `557fd0a4`, picked to all five lines, NOT
+  self-tested); `decoration_bookshelf_*` moved from `furniture/shelf` to `decor/wall` (master `02cdb93b`); the
+  mod's dented locker out of neighbourhood houses (`DISTRICT_POOLS`, mod `75297a48`); the mod's ladders and
+  fire-escape stairs drew vanilla's `ladder`/`outer_stairs` as their parent, which the Yuushya resource pack
+  replaces (see-through): now their own elements (mod `1c69310f`, `scripts/fire_escape.py` `own_shape`). **A mod
+  model must never take a vanilla shape model as its parent: a resource pack can replace it.** The 1.21.1
+  slowness he saw was chunk saving while flying plus villager AI (server 128 ms a tick) and shaders (17 fps), not
+  CityWorld or the mod. The 1.20.1 cyberpunk jar `e7d335d9` is in `1.20.1  Forge` (not run in game by me).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).

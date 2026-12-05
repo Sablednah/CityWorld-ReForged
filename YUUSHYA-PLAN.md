@@ -267,3 +267,117 @@ Stage 0 and Stage 1 together are one session's work plus the owner's look (the t
 hundred hand-picked ids). Stage 2 is seven separate pieces, each about the size of the ATM or shop-sign pools;
 shops and the road kit are the two worth having first. Stage 3 is the 7.4 port to 1.21.1 plus an evening of
 spawn files.
+
+## 8. Finishing Yuushya for 7.4: the plan (owner, evening of 2026-12-05)
+
+The owner's words: "I think cyberpunk is done - or at least ready. it needs 7.4.0 cityworld - and id rather not
+have yuu half done. so note plan - deep dive on yuu and how they all work together and all its decor to really use
+it best - and its roofs and electronics etc etc." So 7.4.0 waits on Yuushya being finished on every line it
+exists for (1.20.1, 1.21.1, 26.1), and the cyberpunk mod's release waits on 7.4.0.
+
+### 8.0 Where things stand when this was written
+
+| Checkout | Head | In his instance |
+|---|---|---|
+| `hooks-7.4` (1.21.11) | `557fd0a4` shop wares turned by `facingOffset`, `decoration_bookshelf` is wall decor | `CityWork-ReForged` has `603b3e27` |
+| `mc1.21.1` | `47566a28` (same) | `1.21.1` `DEPLOYED-47566a28` + mod `b2cfac40` |
+| `mc26.1` / `mc26.2` / `mc26.3` | `b7b6fd38` / `92359193` / `e4c978f8` | `26.1.2` b4e5f5d2, `26.2`+`26.2.test`+`BoP+Cityworld` 0f40e1ad, `26.3` aa2841a8 |
+| `mc1.20.1` | `3937307f` | `1.20.1  Forge` bb073e89 + mod `e7d335d9` |
+| Cyberpunk `main` / `mc1.21.1` | `1c69310f` / `b2cfac40` (locker out of houses, ladders own geometry) | |
+| Cyberpunk `mc26.1/26.2/26.3/mc1.20.1` | `101c1e38` / `a421dc86` / `952ffe9d` / `e7d335d9` | WITHOUT the locker and ladder fixes |
+
+None of the shop-facing heads has been self-tested. The session scratchpad holding the **1.21.1 screenshot rig
+(`shot1211/`), the Yuushya jar copies and the measuring tools was wiped**: the jar is in
+`../CityWorld-ReForged-worktrees/mc1.21.1/run/mods/yuushya-2.3.0-neoforge-1.21.1.jar` (and Architectury beside it).
+
+### 8.1 Housekeeping first (an hour)
+
+1. Cyberpunk: cherry-pick `75297a48` (house storage pool) and `1c69310f` (ladder/fire-escape models) onto
+   `mc26.1`, `mc26.2`, `mc26.3`, `mc1.20.1` (1.20.1: `tags/blocks/`, its own converter; 26.x: run the branch's own
+   `gen_blocks.py`/`gen_data.py` after, never copy generated files across). Build each.
+2. Self-tests on the six CityWorld heads above (`scripts/selftest-one.sh`, two at a time at most; Yuushya stays in
+   `mc1.21.1/run/mods`).
+3. **Rebuild the 1.21.1 shot rig and COMMIT it** this time (Cyberpunk `mc1.21.1` branch, `devtools/shotmod-1.21.1/`):
+   `devtools/shotmod` ported to 1.21.1 NeoForge 21.1 (Java 21), its own dev-client project, `run/options.txt` with
+   `onboardAccessibility:false`, `pauseOnLostFocus:false`, sound off; mods = CityWorld's 1.21.1 jar, Yuushya 2.3.0,
+   Architectury; under load `wait 70` before a `shot`. Rebuild `showroom.py <shots.txt> <x> <z> <prefix> <block>...`
+   (a glass platform at y 280, each block alone, in a run of three and stacked; `<block>!tall` for a three-cell piece).
+4. Deploy when his games are closed (`scripts/deploy-fleet.sh --only "<instance>"`, never over a running jar).
+
+### 8.2 The deep dive (read the whole mod before building more)
+
+Output: **`YUUSHYA-INVENTORY.md`** (master) plus a machine-readable `scripts/yuushya_inventory.json` written by a
+new `scripts/yuushya_inventory.py --jar <jar>`, so the table in `gen_yuushya_tags.py` is checked against it.
+Sources, all in the jar (read the jar, not GitHub: the repository lags the releases):
+- `assets/yuushya/blockstates/` (properties: `facing`, `pos`, `form`, `shape`, `face`, ...), `assets/yuushya/models/`
+  (935 models in `extra_building_material/` alone; bounding box of the elements = how tall a piece really is),
+  **`data/yuushya/collision/` (1,402 files: the real collision shape, which is what stacking and walking need)**,
+  `assets/yuushya/lang/en_us.json` (names; "Shape Template × material" families), the creative tabs (their order
+  groups families), `data/yuushya/` for any structures or templates of its own, and `javap -p` on the block
+  classes (which class each block is, which properties it joins by, what `form` cycles).
+- Every block gets a row: family, role (wall decor, floor decor, tabletop, stackable, roof part, appliance,
+  electronics, lighting, sign, street furniture, vehicle part, building material), cells (1, two-high, three-cell
+  `pos` bottom/middle/top, a model wider than its block), model base and top in pixels, collision top, what it
+  joins with (`pos`/`shape`/`reconnect`), what it wants beside, ON or UNDER it (its companion), facing convention
+  (measured: all measured so far are `facingOffset` 180), and where CityWorld should use it.
+- Look at each family on the rig (showrooms), not only from JSON.
+
+Questions the dive must answer (each one came from the owner's play or the "still to build" list):
+- **Companions.** `water_dispenser` is a 20-px model (12 elements, top at 1.25 blocks) and he sees it "needs a
+  water bottle on it most times": `large_water_bottle` (`facing` x `form` 0/1; models `large_water_bottle` and
+  `large_water_bottle_rev`, 16 px from y 1 to 17) is meant to go in the cell above it. Find which `form` sits in the
+  dispenser, and every other pair like it (cookers and pots, counters and tills, desks and computers, tables and
+  their tabletop sets, shelves and goods, sinks and taps, TV and its stand).
+- **Low pieces.** `package_0` (14x12x14, in a corner), `package_1` (12 px), `uncovered_package` (12 px) are under a
+  block tall, so a crate stacked on one floats ("tilt packages stacked in a warehouse float"). Find every pooled
+  piece whose collision top is below 16.
+- **Roofs.** `roof_0..3` (Dark, Blue, Orange, Pale; `facing` x `pos` left/middle/none/right), `roof_corner_N_inner`,
+  `roof_corner_N_outer` (`facing`), `roof_ridge_N` (`facing` x `pos`). Read the models: the pitch (one block up per
+  block, or half), which way a slope faces against `facing`, whether the ridge sits on a slope cell or above it,
+  whether there are gable ends, eaves or other roof families (tiles, flat-roof edging, chimneys, skylights).
+- **Electronics and appliances.** TVs, monitors, computers, consoles, speakers, routers, cameras, air conditioners
+  (wall and floor), fridges (three-cell), washing machines, microwaves, rice cookers, steamers, ovens. Which
+  CityWorld rooms and pools each belongs in (living room, office `decor/desk` + `furniture/computer`, kitchen,
+  laundry, shop trade `shop/<trade>/wares`).
+- **Beds** (a frame and a mattress, each one block with a model two cells by three): how `setBed` must place them.
+- **Windows**: which exist, whether they have collision (a window or railing you can walk through must never stand
+  where CityWorld's own kept someone from a drop), and whether they can be a building's window part.
+- **Building materials**: bricks, concretes, tiles, planks, metal: which read as a wall, a floor, a trim course, a
+  pavement; the owner wants them used freely ("anyone installing the pack wants to use the pack").
+- **Street**: utility poles, crossarms and wires; traffic lights and signs; block cars (two three-cell halves end
+  to end); bus stops, rain sheds, bicycle stands, cones and barriers, mailboxes, poster stands.
+- **Lights** by `face` (floor/wall/ceiling): now that `setHangingLantern` reads the map's `props`, which of the
+  left-out lamps can be pooled.
+- **The cyberpunk look** (section 6): street food, oriental lanterns, menus, hanging goods, for optional files in
+  the mod on 1.21.1/26.1.
+
+### 8.3 Then build, in this order
+
+Each item: the table in `scripts/gen_yuushya_tags.py` (master; run it with `--jar <jar> --root <worktree>` for every
+worktree), any hook on `hooks-7.4` carried to the five lines by patch, a probe on 1.21.1 with a number for it, a
+look on the rig, PALETTES + CHANGELOG 7.4.0. Every hook generic (any mod), none named for Yuushya.
+1. **His two finds.** A furniture-map companion: an entry may name a block for the cell above (`top`, with its own
+   props/vary), placed by `setFurniture` when that cell is free (water dispenser + bottle; any mod's lamp-on-table
+   or bottle-on-cooler). And a stacking rule: nothing is stood on a piece whose collision top is below a full block,
+   and a low piece goes only on the floor or on top of a stack (find the warehouse/crate stacking code: the
+   `furniture/crate` pool users). Count floating pieces in a probe before and after (zero after).
+2. **Roof kit.** `#cityworld:roof_kit/<ns>/<path>/<piece>` (slope, inner, outer, ridge, and whatever ends the dive
+   finds), found from a roof block's id like `road_kit`; `StructureOnGroundProvider.slopeRoof`/`ridgeFor`/
+   `gableWallFor` lay a kit where they now lay stair-shaped `*_roof` blocks (Macaw's style): slope on each edge,
+   `pos` worked out along the run (none when alone), inner/outer corner blocks where a stair would turn, ridge on
+   top. A house takes one colour by position; Macaw's and vanilla stairs stay in the mix (about a third Yuushya).
+3. **Appliances and electronics** in rooms; the fridge in more kitchens (the kitchen wants a wall seven long: relax
+   it for a three-cell fridge).
+4. **Beds** (frame + mattress).
+5. **Building materials and windows** in the building palettes, judged by eye on the rig.
+6. **Street**: poles and wires (spawn files, `overstreet`/`run: across`), traffic lights and signs at junctions,
+   block cars where no vehicle mod parks real ones.
+7. **Companions everywhere** the dive found them (tabletop sets on dining tables, goods on shelves).
+8. **Re-measure**: Yuushya's share of furniture and street dressing (target about a third where both have a piece),
+   probe FAILED 0, and the plan hashes identical with and without it (1.21.1's own: MODERN `f29cd995`, APOCALYPSE
+   `fa29df71`, CLASSIC `5be00684`).
+
+Then: Yuushya's 26.1 jar in `mc26.1/run/mods` and its 1.20.1 jar for a probe on each (same ids: the data reaches
+them by the generator), six self-tests, `YUUSHYA-PLAN.md` "Stage 3 as built", the owner's look in `1.21.1`,
+`26.1.2` and `1.20.1  Forge`, and then 7.4.0: merge `hooks-7.4` into master, the six-line release recipe (CLAUDE.md),
+and the cyberpunk mod's own release (its decisions: name and CurseForge project; WATERMeDIA's licence, PLAN.md 6c).
