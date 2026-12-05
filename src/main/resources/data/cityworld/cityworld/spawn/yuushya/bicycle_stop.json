@@ -1,0 +1,15 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:bicycle_stop",
+  "at": "sidewalk",
+  "odds": 0.04,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "park"
+  ]
+}

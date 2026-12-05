@@ -1,0 +1,14 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:newspaper_box[form=*]",
+  "at": "sidewalk",
+  "odds": 0.03,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal"
+  ]
+}

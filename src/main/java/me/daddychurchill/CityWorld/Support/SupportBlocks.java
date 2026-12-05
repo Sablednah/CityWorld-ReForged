@@ -362,7 +362,17 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	/** A lantern (or soul/copper lantern) hung <em>under</em> a block or chain — sets the HANGING state so
 	 *  it dangles instead of standing (a plain {@code setBlock} gives the floor-standing variant). */
 	public final void setHangingLantern(int x, int y, int z, Material material) {
-		setActualBlock(x, y, z, with(stateOf(material), BlockStateProperties.HANGING, true));
+		BlockState state = with(stateOf(material), BlockStateProperties.HANGING, true);
+		// A mod's light may be told where it is by a property of its own and not by the game's `hanging`
+		// (Yuushya's hanging and ring lights: `face` = floor, wall or ceiling; left as they came they stood on
+		// the air under the ceiling, 1,132 of them in one probe, 2026-12-04). What the furniture map says of the
+		// block is set here as it is for any piece of furniture: `props`, and `vary`.
+		var spec = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(material);
+		for (var prop : spec.props().entrySet())
+			state = withNamedValue(state, prop.getKey(), prop.getValue());
+		if (!spec.vary().isEmpty())
+			state = withVaried(state, spec.vary(), x, y, z);
+		setActualBlock(x, y, z, state);
 	}
 
 	/** A trapdoor set OPEN — it stands vertical on its {@code facing} side, a raised panel: a toilet lid, a
@@ -958,6 +968,14 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		var cells = spec.cells();
 		if (cells.size() == 1) {
 			setActualBlock(x, y, z, base);
+			// A piece that joins its neighbours (the map's `reconnect`) is joined as it is placed, whatever
+			// placed it: a bookcase beside a bookcase, a bench beside a bench. A mod works its joins out when a
+			// block beside one changes, and nothing changes beside a block during generation, so a row stood as
+			// so many separate pieces until someone placed a block next to it (owner, 2026-12-04, of Yuushya's
+			// bookshelves: "not joining till i placed another and triggered block updates"). The piece asks its
+			// own block for its shape, and so does each one like it on the four sides and above and below.
+			if (spec.reconnect())
+				joinFurniture(x, y, z, base.getBlock());
 			return true;
 		}
 		int[][] at = furnitureCells(x, y, z, piece, facing);
@@ -978,6 +996,16 @@ public abstract class SupportBlocks extends AbstractBlocks {
 				dropPlaceholderBlockEntity(at[i][0], at[i][1], at[i][2], state);
 		}
 		return true;
+	}
+
+	/** Joins a just-placed piece to the pieces of the same block beside it, above and below, inside this chunk. */
+	private void joinFurniture(int x, int y, int z, net.minecraft.world.level.block.Block block) {
+		reconnect(x, y, z);
+		for (int[] d : new int[][] { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 } }) {
+			int nx = x + d[0], ny = y + d[1], nz = z + d[2];
+			if (insideXYZ(nx, ny, nz) && getActualBlock(nx, ny, nz).getBlockData().getBlock() == block)
+				reconnect(nx, ny, nz);
+		}
 	}
 
 	/**

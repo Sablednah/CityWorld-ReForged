@@ -1,0 +1,18 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:cctv_camera",
+  "at": "facade:3-4",
+  "odds": 0.06,
+  "count": 1,
+  "districts": [
+    "municipal",
+    "industrial",
+    "shopping",
+    "highrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true
+}

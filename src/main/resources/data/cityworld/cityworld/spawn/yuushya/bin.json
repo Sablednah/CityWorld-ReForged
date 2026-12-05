@@ -1,0 +1,7 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:recycle_bin_0[form=*]",
+  "at": "sidewalk",
+  "odds": 0.05,
+  "count": 1
+}

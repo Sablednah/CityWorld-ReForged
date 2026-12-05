@@ -1528,6 +1528,22 @@
     {
       "id": "refurbished_furniture:yellow_kitchen_drawer",
       "required": false
+    },
+    {
+      "id": "yuushya:raw_birch_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_dark_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_spruce_drawer",
+      "required": false
     }
   ]
 }

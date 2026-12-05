@@ -8,6 +8,10 @@
     {
       "id": "refurbished_furniture:light_freezer",
       "required": false
+    },
+    {
+      "id": "yuushya:freezer",
+      "required": false
     }
   ]
 }
