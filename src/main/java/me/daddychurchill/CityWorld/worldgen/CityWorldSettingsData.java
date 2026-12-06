@@ -946,12 +946,14 @@ public record CityWorldSettingsData(
             double oddsOfAlcoveInMines,
             // how often a MODERN or APOCALYPSE world's everyday container (building, nightstand, kitchen) also holds a
             // find: it rolls chests/<style>/<name>_find instead of chests/<style>/<name> (LootProvider_LootTable)
-            double oddsOfFinds) {
+            double oddsOfFinds,
+            // how a building's rooms are dressed (7.4): the second pass's share, pets, room files
+            Interiors interiors) {
 
         public static final Treasures DEFAULT = new Treasures(
                 true, true, true, true, true, true, true,
                 Odds.oddsLikely, Odds.oddsLikely, Odds.oddsLikely, Odds.oddsLikely, Odds.oddsLikely,
-                Odds.oddsVeryUnlikely);
+                Odds.oddsVeryUnlikely, Interiors.DEFAULT);
 
         public static final Codec<Treasures> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("treasuresInMines", true).forGetter(Treasures::treasuresInMines),
@@ -966,8 +968,26 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("oddsOfTreasureInSewers", Odds.oddsLikely).forGetter(Treasures::oddsOfTreasureInSewers),
                 Codec.DOUBLE.optionalFieldOf("oddsOfTreasureInBuildings", Odds.oddsLikely).forGetter(Treasures::oddsOfTreasureInBuildings),
                 Codec.DOUBLE.optionalFieldOf("oddsOfAlcoveInMines", Odds.oddsLikely).forGetter(Treasures::oddsOfAlcoveInMines),
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("oddsOfFinds", Odds.oddsVeryUnlikely).forGetter(Treasures::oddsOfFinds)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("oddsOfFinds", Odds.oddsVeryUnlikely).forGetter(Treasures::oddsOfFinds),
+                Interiors.CODEC.optionalFieldOf("interiors", Interiors.DEFAULT).forGetter(Treasures::interiors)
         ).apply(i, Treasures::new));
+    }
+
+    /**
+     * How a building's rooms are dressed (7.4; GitHub issue #11). {@code clutter}: the share of the places the second
+     * furnishing pass would dress (a room on bare floor, a seat with its table, a lamp or a plant) that it does, 1 as
+     * ever, 0 none. {@code pets}: the chance a home (a house, a floor of flats) has one, from
+     * {@code #cityworld:decor/pet} (empty as shipped). {@code roomFiles}: whether {@code cityworld:room} files are
+     * offered (RoomFiles).
+     */
+    public record Interiors(double clutter, double pets, boolean roomFiles) {
+        public static final double PETS = 1.0 / 8.0;
+        public static final Interiors DEFAULT = new Interiors(1.0, PETS, true);
+        public static final Codec<Interiors> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("clutter", 1.0).forGetter(Interiors::clutter),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("pets", PETS).forGetter(Interiors::pets),
+                Codec.BOOL.optionalFieldOf("roomFiles", true).forGetter(Interiors::roomFiles)
+        ).apply(i, Interiors::new));
     }
 
     // --- trees, ground cover, floating subsurface, ruralness, building height -------------------

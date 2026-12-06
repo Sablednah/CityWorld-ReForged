@@ -1,0 +1,51 @@
+{
+  "for": [
+    "flat",
+    "office/lounge",
+    "library/lounge"
+  ],
+  "size": [
+    3,
+    3
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:furniture/drawer",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "pool": "cityworld:furniture/tv",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "pool": "cityworld:furniture/sofa",
+      "at": "front",
+      "facing": "wall",
+      "count": 3
+    },
+    {
+      "pool": "cityworld:furniture/table",
+      "cell": [
+        1,
+        0,
+        1
+      ],
+      "chance": 0.5,
+      "required": false
+    }
+  ],
+  "requires": [
+    "yuushya"
+  ],
+  "weight": 2
+}

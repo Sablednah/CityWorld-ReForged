@@ -83,6 +83,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.worldgen.ShopKinds.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.Wraps.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.Airborne.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.RoomFiles.bind(level.registryAccess());
         }
     }
 
