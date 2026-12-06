@@ -204,6 +204,55 @@ lights, windows, roofs, beds (a frame and a mattress, each one block with a mode
 in more kitchens (the kitchen wants a wall seven long). **Not yet seen or counted:** bookcases side by side,
 mailboxes, poster stands, bicycle stands, cones and barriers (none fell in the probed area).
 
+### Stage 3 as built (night of 2026-12-05/06)
+
+Section 8's build order, on `hooks-7.4` and carried by patch to all five lines (1.21.1, 26.1, 26.2, 26.3, 1.20.1:
+the hooks serve any mod, so the lines without Yuushya get them too). The jar read whole first:
+`YUUSHYA-INVENTORY.md` + `scripts/yuushya_inventory.json`. The table now has 344 entries in 71 pools and 222
+furniture-map entries, and fits the 26.1 NeoForge and 1.20.1 Forge jars of 2.3.0 as well as 1.21.1's.
+
+| Hook (PALETTES + CHANGELOG 7.4.0) | For |
+|---|---|
+| furniture map `top` | a companion in the cell above: the water cooler's bottle (`large_water_bottle` form 0, upside down in the socket) |
+| a layout part with `"block"` | a cell of another block: the bed frame's mattress beside it, a car's back half behind its front |
+| `SupportBlocks.isLowPiece` (collision top under a block) | parcels and showcases only on the floor or the top of a stack (warehouses, workshops, barns) |
+| `fittings/roof_kit` + `roof_kit/<ns>/<slope>/outer|inner|ridge`, `cities.lots.roofKits` (a third) | Yuushya's full-pitch roofs in four colours with corners and ridge |
+| `fittings/block_car` | its five cars in car park bays (and half the bays a vehicle mod's real cars leave empty) |
+| spawn `pad` | a slab pavement made whole beside a wide piece (his vending machine "looks perched") |
+| `fittings/utility_pole` + `utility_pole/<ns>/<pole>/arm|wire`, `cities.lots.utilityPoles` (half) | overhead lines down the streets of the lower-built districts |
+| `fittings/traffic_light` + `traffic_light/<ns>/<head>/post`, `cities.lots.trafficLights` (0.6) | signals at the built-up districts' junctions |
+| a doorway clears a piece whole | a doorway took a bed's mattress and left the frame across it |
+| a kitchen fridge three cells tall, one cell of worktop beside it | Yuushya's fridges never stood (the pick allowed two cells) |
+
+How the street pieces work, read from the jar (`CableBlock`, the models): a wire is a flat line whose height in its
+cell is set by `distance` (0 beside a post, 13 px, sagging to 3 px at 15), worked out by the block from its
+neighbours along its axis; only a `CablePostBlock` (the two service drops) is a post to it, and
+`utility_pole_cross` is not one. The deployed drop is the crossarm: its arms reach half a cell into the pole beside
+it and the wire crosses its own cell. Worldgen runs no updates, so CityWorld lays each wire's `distance`, `facing`
+(toward the nearer arm) and `isend` (the middle) itself. A traffic light's head reaches five pixels into the cell
+behind it: it hangs beside a post, back to the post. **Not used:** its traffic signs (60 and 90 are its only
+limits, and it has no stop or dead-end sign: CityWorld's road signs are stop, dead end, 30, 50 and the town board);
+its tiles (half pitch; CityWorld's stepped roofs rise a block a cell); wall TVs (two and a half cells wide); the
+washing machine (no laundry room); its own structures (CC BY-NC-SA).
+
+Measured on 1.21.1 (the 21 by 21 chunk probe at 0,0, seed of the bed, FAILED 0): low pieces with something stood
+on them 172 -> 72 (parcel on parcel 101 -> 0; the rest are parcels under a floor or ceiling block); 98 water
+coolers with bottles; fridges 0 -> 10; five beds, each with its mattress; 202 + 124 roof slopes and 20 ridges; 84
+flat screens, 24 ceiling fans; 15,853 window blocks; 11 poles strung with 90 wires, every span 0 to 7 and back;
+signals at two junctions (three and four heads; the north-west and south-east corners hold the street lamp and its ring of name signs, so the posts stand on the other two). Seen on the rig: the gable roof and ridge, cars in bays, the vending machine on its pad, the
+windows, a bed, the water cooler, the showroom of lights, signs and lines., and in the probed city a street of poles with the wire sagging arm to arm and signals facing the arriving lanes.
+
+Probed with Yuushya 2.3.0 on 26.1 (NeoForge, its jar needs no Architectury; in the dev server) and 1.20.1 (Forge,
+with Architectury 9.2.14), 17 by 17 chunks each, FAILED 0. **1.20.1 cannot be probed in the dev runtime**:
+Architectury's SRG-named mixins do not apply there (`@Shadow field f_31946_ was not located`), so it ran on a real
+Forge 1.20.1 server with the reobfuscated jar (the session scratchpad's `forge120/`: installer 47.4.10
+`--installServer`, `eula.txt`, `server.properties` with `level-type=cityworld\:city`, the seed and
+`max-tick-time=-1`, and a `go.sh` that starts it under `setsid` with the probe options in `JAVA_TOOL_OPTIONS` and
+kills the group at `PROBE complete`); its only errors are Yuushya's own (recipes for Create). Counted: 26.1 241
+Yuushya ids and 225,454 blocks, 1.20.1 271 and 244,708; on both the poles (72, 88 pole blocks; 83, 90 wires),
+traffic lights (7 heads each), fridges (21 and 30 blocks), beds with their mattresses, roof slopes and ridges, and
+the water coolers.
+
 ## 3. Where it ships
 
 **Recommended: inside CityWorld's own jar**, as optional tag entries and data-map entries, exactly as Macaw's,

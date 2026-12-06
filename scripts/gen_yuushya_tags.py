@@ -83,10 +83,10 @@ def picks(items, **kw):
 
 
 # pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
-NEW_POOLS = ("shop/", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit")
+NEW_POOLS = ("shop/", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit", "fittings/block_car", "fittings/utility_pole", "utility_pole/", "fittings/traffic_light", "traffic_light/")
 # pools of blocks placed as plain blocks by their own code (a roof is laid by StructureOnGroundProvider.slopeRoof, which
 # turns each piece itself): no furniture-map entry, which would also make the block count as decoration
-UNDECLARED = ("fittings/roof_kit", "roof_kit/", "fittings/window")
+UNDECLARED = ("fittings/roof_kit", "roof_kit/", "fittings/window", "fittings/utility_pole", "utility_pole/", "traffic_light/")
 # how far clockwise of the side its stripe is on `road_marking_0`'s facing is (set from the rig's picture)
 STRIPE = 270
 # pool (a path under tags/block) -> the picks
@@ -170,6 +170,18 @@ TABLE = {
     # <lamp>/post.) `road_marking_0` is asphalt with a stripe along one edge: two of them make a centre line. Its
     # stripe is on the side OFFSET from its facing (measured on the 1.21.1 rig), hence its own offset.
     "fittings/road": picks(["asphalt"]),
+    # ---- overhead lines: a pole on the kerb of a lower-built district's street, the arm in the cell beside it over
+    # the road (its model reaches half a cell into the pole and carries the wire across its own cell), a wire along
+    # the street through the arms (RoadLot.drawUtilityLine lays each wire's `distance` and facing as the mod's
+    # CableBlock works them out from the arms either side; utility_pole_cross is not an arm to it)
+    "fittings/utility_pole": picks(["utility_pole"], offset=0),
+    "utility_pole/yuushya/utility_pole/arm": picks(["deployed_utility_service_drop"], offset=0, wide=True),
+    "utility_pole/yuushya/utility_pole/wire": picks(["wire"], offset=0),
+    # ---- traffic lights at a built-up district's junctions: the head hangs beside its post (its model reaches five
+    # pixels into the cell behind it, the post's), back to the post, lamps to the traffic (RoadLot.drawTrafficLights)
+    "fittings/traffic_light": picks(["traffic_lights_1", "traffic_lights_2"], wide=True),
+    "traffic_light/yuushya/traffic_lights_1/post": picks(["pole_blue_metal"], offset=0),
+    "traffic_light/yuushya/traffic_lights_2/post": picks(["pole_blue_metal"], offset=0),
     # ---- cars of blocks: a front half (`car_<paint>_part_a`) and a back half (`_part_b`) one cell behind it, each a
     # three-cell piece (`pos` bottom, middle, top: only the middle draws), the car three wide and four long round them
     # (rig). Parked by ParkingLot.car in the bays in place of CityWorld's own two-by-four block car.

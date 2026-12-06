@@ -42,7 +42,8 @@ against the jar). Facts marked **rig** were seen on the 1.21.1 screenshot rig
 | `bed_frame_N` (model 2 by 3 cells) | `inner_bed_N` (21 covers) | the cell to the frame's right (facing north: west), rig | layout part with `block` |
 | `car_<c>_part_a` (three-cell) | `car_<c>_part_b` | one cell behind (facing north: south), each three cells high, rig | `fittings/block_car`, a layout part with `block`, parked in car park bays |
 | `toilet` (24 px) | `toilet_water_tank` | the cell behind (rig; above it floats) | no: a toilet stands against a wall, and the cell behind is the wall |
-| `utility_pole` | `utility_pole_cross`, `horizontal_utility_pole`, `wire`, service drops | a pole of `utility_pole` blocks, the crossarm on top, wires between | not yet |
+| `utility_pole` | `deployed_utility_service_drop`, `wire` | a pole of `utility_pole` blocks; the deployed drop in the cell beside it is the crossarm (its arms reach half a cell into the pole, the wire crosses its own cell); wires between the arms, each with its `distance` from the nearer arm (rig) | `fittings/utility_pole` + `utility_pole/.../arm|wire`, down lower-built districts' streets |
+| `traffic_lights_1`, `_2` | `pole_blue_metal` | the head hangs in the cell beside its post, reaching 5 px into it, back to the post (rig) | `fittings/traffic_light`, at built-up junctions |
 | `medieval_street_light` | `medieval_street_light_post` | the head on its post | 7.4 `street_lamp/` |
 | `gas_stove` (hob, low) | `hood` | a hood two cells up | no |
 | `checkout_computer` | a counter | stood on it | `shop/till` |
@@ -114,7 +115,16 @@ Utility poles (`utility_pole`, `utility_pole_cross`, `horizontal_utility_pole`, 
 recycle bins, `rain_shed_N`, `lengthened_rain_shed_N`, `tactile_paving`, CCTV. Used: hydrants, bins, mailboxes,
 newspaper boxes, poster stands, bicycle stops, scooters and vending machines on pavements (spawn files; a vending machine's slab pavement is made whole a cell either side by
 the spawn `pad`: its model is two cells wide), block cars in car parks,
-asphalt and markings (road kit), the medieval street light.
+asphalt and markings (road kit), the medieval street light, utility poles with their arms and wires, traffic
+lights at junctions.
+
+**Wires, read from `CableBlock`:** a wire's model is a flat line whose height in the cell is set by `distance` (13 px
+at 0, beside a post, down to 3 px at 15: the sag), worked out from its neighbours along its axis; only a
+`CablePostBlock` (`mounted_`/`deployed_utility_service_drop`) is a post, `utility_pole_cross` is not. `isend` marks
+the middle of a span. **Traffic signs** (`traffic_sign_0..18`, the picture by blockstate, not by number: 16 is a
+P): speed 60 and 90, minimum 30 and 50, no entry, no parking, no stopping, no overtaking, no U-turn, keep left and
+right, warning, parking, pedestrian. Not used: CityWorld's road signs are stop, dead end, 30, 50 and the town
+board, none of which it has.
 
 ## Lights by face
 
