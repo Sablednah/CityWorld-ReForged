@@ -12,6 +12,22 @@
     {
       "id": "#mcwwindows:windows_four",
       "required": false
+    },
+    {
+      "id": "yuushya:white_windows_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:gray_windows_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:black_windows_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:oak_windows_0",
+      "required": false
     }
   ]
 }
