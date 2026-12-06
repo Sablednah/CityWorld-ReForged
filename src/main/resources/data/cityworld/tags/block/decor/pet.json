@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:tabby",
+      "required": false
+    },
+    {
+      "id": "yuushya:black_cat",
+      "required": false
+    },
+    {
+      "id": "yuushya:orange_cat",
+      "required": false
+    },
+    {
+      "id": "yuushya:white_cat",
+      "required": false
+    },
+    {
+      "id": "yuushya:fish_tank_a_bottom",
+      "required": false
+    },
+    {
+      "id": "yuushya:fish_tank_b_bottom",
+      "required": false
+    }
+  ]
+}

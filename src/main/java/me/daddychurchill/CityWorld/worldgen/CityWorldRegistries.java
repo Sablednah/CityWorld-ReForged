@@ -92,6 +92,7 @@ public final class CityWorldRegistries {
         event.worldRegistry(ShopKinds.KINDS, ShopKinds.Kind.CODEC);
         // things CityWorld draws, stood as a pack's block (Wraps): a tree or a sculpture as a hologram
         event.worldRegistry(Wraps.WRAPS, Wraps.Wrap.CODEC);
+        event.worldRegistry(RoomFiles.ROOMS, RoomFiles.Room.CODEC);
         // what flies in place of CityWorld's balloon or saucer (Airborne): a pack's structure template
         event.worldRegistry(Airborne.CRAFT, Airborne.Craft.CODEC);
         // block swaps for one look (LookSwaps)

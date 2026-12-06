@@ -145,7 +145,7 @@ final class SpawnStructures {
         return true;
     }
 
-    private static Optional<StructureTemplate> template(WorldGenRegion region, String id) {
+    static Optional<StructureTemplate> template(WorldGenRegion region, String id) {
         Identifier key = Identifier.tryParse(id);
         Optional<StructureTemplate> t = key == null ? Optional.empty() : region.getLevel().getStructureTemplateManager().get(key);
         if (t.isEmpty() && WARNED.add(id))
@@ -160,6 +160,14 @@ final class SpawnStructures {
     private static StructurePlaceSettings settings(Rotation rotation, BlockPos anchor) {
         return new StructurePlaceSettings().setRotation(rotation).setRotationPivot(anchor).setIgnoreEntities(true)
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
+    }
+
+    /** The template's filled cells (not air, not structure void): a room file's (RoomFiles) are checked by these. */
+    static List<BlockPos> filledCells(StructureTemplate t) {
+        List<BlockPos> out = new ArrayList<>();
+        for (Cell c : cells(t))
+            out.add(c.pos());
+        return out;
     }
 
     /** The template's filled cells (not air, not structure void), read once from its saved form. */
