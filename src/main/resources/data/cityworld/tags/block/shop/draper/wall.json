@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:mounted_clothes_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_2",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_4",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_6",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_8",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_10",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_12",
+      "required": false
+    },
+    {
+      "id": "yuushya:mounted_clothes_14",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:graffiti_0",
+  "at": "alley",
+  "odds": 0.06,
+  "count": 1,
+  "districts": [
+    "industrial",
+    "lowrise",
+    "midrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "lift": 1,
+  "grounded": true
+}
