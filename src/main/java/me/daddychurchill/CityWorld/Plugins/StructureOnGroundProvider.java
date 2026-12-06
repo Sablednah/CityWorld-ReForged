@@ -808,11 +808,15 @@ public class StructureOnGroundProvider extends Provider {
 	 */
 	private Material slopeRoof(CityWorldGenerator generator, RealBlocks chunk, Odds odds, Material matRoof, int yFrom,
 			int yTo, boolean gableX, boolean gableZ) {
-		Material slope = pickRoofBlock(odds, matRoof);
-		Material ridge = ridgeFor(slope);
-		Material gable = gableWallFor(slope, matRoof);
+		Material slope = pickRoofBlock(generator, odds, matRoof);
 		if (slope == null)
 			return matRoof;
+		// a roof KIT (7.4): a slope that is not stair-shaped, whose corners and ridge are pieces of their own
+		boolean kit = !slope.getBlock().defaultBlockState().hasProperty(
+				net.minecraft.world.level.block.state.properties.BlockStateProperties.STAIRS_SHAPE);
+		Material outer = kit ? roofKitPiece(slope, "outer") : null, inner = kit ? roofKitPiece(slope, "inner") : null;
+		Material ridge = kit ? roofKitPiece(slope, "ridge") : ridgeFor(slope);
+		Material gable = gableWallFor(slope, matRoof);
 		for (int y = yFrom; y < yTo; y++) {
 			// the layer as it was before this pass touched it: a valley test asks whether its neighbours
 			// are edge blocks, and the scan has already turned the earlier ones into stairs
@@ -841,13 +845,22 @@ public class StructureOnGroundProvider extends Provider {
 						// a valley: an open diagonal between two edge blocks of this layer is the inner
 						// corner where two wings of the house meet. Face it away from the diagonal on one
 						// axis; reconnect turns it into the inner shape from its neighbours.
-						BlockFace valley = null;
+						BlockFace valley = null, kitValley = null;
 						for (int dx = -1; dx <= 1 && valley == null; dx += 2)
 							for (int dz = -1; dz <= 1 && valley == null; dz += 2)
-								if (chunk.isEmpty(x + dx, y, z + dz) && roof[x + dx][z] && roof[x][z + dz])
+								if (chunk.isEmpty(x + dx, y, z + dz) && roof[x + dx][z] && roof[x][z + dz]) {
 									valley = dz < 0 ? BlockFace.SOUTH : BlockFace.NORTH;
-						if (valley != null)
-							chunk.setStair(x, y, z, slope, valley);
+									// a kit's inner corner is low toward its open diagonal: facing north it is high
+									// to the north and east (read from its model: two 45° planes), low south-west
+									kitValley = dx < 0 ? (dz > 0 ? BlockFace.NORTH : BlockFace.EAST)
+											: (dz < 0 ? BlockFace.SOUTH : BlockFace.WEST);
+								}
+						if (valley != null) {
+							if (!kit)
+								chunk.setStair(x, y, z, slope, valley);
+							else if (inner != null)
+								chunk.setBlock(x, y, z, inner, kitValley);
+						}
 						continue;
 					}
 					if (open == 1 || (open == 2 && north != south)) {
@@ -868,7 +881,19 @@ public class StructureOnGroundProvider extends Provider {
 							facing = alongX;
 						else
 							facing = alongZ;
-						chunk.setStair(x, y, z, slope, facing);
+						if (!kit)
+							chunk.setStair(x, y, z, slope, facing);
+						else if (open == 2 && outer != null)
+							// a kit's outer corner: facing north it is high to the north-east (its model), so it
+							// stands where the layer is open south and west
+							chunk.setBlock(x, y, z, outer, south ? (west ? BlockFace.NORTH : BlockFace.WEST)
+									: (west ? BlockFace.EAST : BlockFace.SOUTH));
+						else
+							chunk.setBlock(x, y, z, slope, facing); // a kit's slope faces as a stair does: high side
+					} else if (kit && ridge != null) {
+						// a kit's ridge runs across its facing: open north and south, it runs east-west
+						chunk.setBlock(x, y, z, ridge, north && south ? BlockFace.NORTH
+								: west && east ? BlockFace.EAST : BlockFace.NORTH);
 					} else if (ridge != null) {
 						chunk.setBlock(x, y, z, ridge); // a ridge run, its end, or a pyramid's tip
 					}
@@ -892,7 +917,12 @@ public class StructureOnGroundProvider extends Provider {
 
 	/** The sloped block for a roof of {@code matRoof}: the pool's namesake, else any pool entry, else that
 	 *  material's vanilla stairs. */
-	private Material pickRoofBlock(Odds odds, Material matRoof) {
+	private Material pickRoofBlock(CityWorldGenerator generator, Odds odds, Material matRoof) {
+		// a share of the roofs from a kit, when a mod supplies one (no roll at all while the pool is empty, so a
+		// world without one draws exactly what it drew before 7.4)
+		java.util.List<Material> kits = MaterialTags.resolve(MaterialTags.FITTINGS_ROOF_KIT);
+		if (!kits.isEmpty() && odds.playOdds(generator.getSettings().cities.lots().roofKits()))
+			return kits.get(odds.getRandomInt(kits.size()));
 		String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(matRoof.getBlock()).getPath();
 		Material named = MaterialTags.named(MaterialTags.FITTINGS_ROOF, path + "_roof");
 		if (named != null)
@@ -922,6 +952,14 @@ public class StructureOnGroundProvider extends Provider {
 				}
 		}
 		return matRoof;
+	}
+
+	/** A roof kit's own piece: the first block of {@code #cityworld:roof_kit/<slope's namespace>/<its path>/<name>}. */
+	private static Material roofKitPiece(Material slope, String name) {
+		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(slope.getBlock());
+		java.util.List<Material> found = MaterialTags.resolve(MaterialTags.key("cityworld:roof_kit/" + id.getNamespace()
+				+ "/" + id.getPath() + "/" + name));
+		return found.isEmpty() ? null : found.get(0);
 	}
 
 	/** The ridge cap that goes with a sloped roof block ({@code x_roof} → {@code x_top_roof}), or null. */
@@ -1106,7 +1144,27 @@ public class StructureOnGroundProvider extends Provider {
 				if (nx >= 0 && nx < chunk.width && nz >= 0 && nz < chunk.width && isBed(chunk, nx, y, nz))
 					chunk.setBlock(nx, y, nz, Material.AIR);
 			}
+		// a piece whose layout draws a cell in another block (7.4: Yuushya's bed frame and its mattress) goes whole:
+		// a doorway took the mattress and left the frame, whose model still spans the doorway
+		var here = chunk.getActualBlock(x, y, z).getBlockData().getBlock();
+		for (BlockFace dir : HORIZ) {
+			int nx = x + dir.getModX(), nz = z + dir.getModZ();
+			if (nx < 0 || nx >= chunk.width || nz < 0 || nz >= chunk.width)
+				continue;
+			var there = chunk.getActualBlock(nx, y, nz).getBlockData().getBlock();
+			if (there != here && (partners(here, there) || partners(there, here)))
+				chunk.setBlock(nx, y, nz, Material.AIR);
+		}
 		chunk.setBlock(x, y, z, Material.AIR);
+	}
+
+	/** Whether a piece's furniture-map layout draws one of its cells in the other block. */
+	private static boolean partners(net.minecraft.world.level.block.Block piece, net.minecraft.world.level.block.Block other) {
+		for (var cell : me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps
+				.furnitureFor(Material.of(piece)).cells())
+			if (cell.block().isPresent() && cell.block().get() == other)
+				return true;
+		return false;
 	}
 
 	/** How much higher a split-level house's raised wing stands: half a floor. */

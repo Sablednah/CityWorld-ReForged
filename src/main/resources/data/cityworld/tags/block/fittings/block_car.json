@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:car_blue_part_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:car_dark_part_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:car_red_part_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:car_white_part_a",
+      "required": false
+    },
+    {
+      "id": "yuushya:car_yellow_part_a",
+      "required": false
+    }
+  ]
+}

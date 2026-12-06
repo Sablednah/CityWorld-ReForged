@@ -6,6 +6,7 @@ import me.daddychurchill.CityWorld.Plats.IsolatedLot;
 import me.daddychurchill.CityWorld.Plats.PlatLot;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
+import me.daddychurchill.CityWorld.Support.MaterialTags;
 import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -159,6 +160,14 @@ public class ParkingLot extends IsolatedLot {
                         row == 0 ? 180 : 0, settings.vehicleFuelFor(car), car))
                     car(chunk, odds, x0, stand, row == 0 ? 1 : 11, CAR_PAINT[odds.getRandomInt(CAR_PAINT.length)], false);
             }
+            // the bays real vehicles leave empty take cars of blocks where a mod has some (7.4: they cost no frames);
+            // their own dice, and none at all while the pool is empty, so a world without one draws as before
+            if (!MaterialTags.resolve(MaterialTags.FITTINGS_BLOCK_CAR).isEmpty()) {
+                Odds blocks = odds.fork();
+                for (int at = 0; at < 8; at++)
+                    if (!taken[at] && blocks.playOdds(0.5))
+                        blockCar(chunk, blocks, (at % 4) * 4 + 1, stand, at / 4 == 0 ? 1 : 11);
+            }
         } else
             for (int bay = 0; bay < 4; bay++)
                 for (int row = 0; row < 2; row++) {
@@ -191,8 +200,20 @@ public class ParkingLot extends IsolatedLot {
             chunk.setBlock(x, stand, z, Material.GRASS);
     }
 
+    /** A mod's car of blocks from {@code fittings/block_car} in the bay whose corner is (x0, z0), nose to the bay's
+     *  end, laid out by the furniture map; false (nothing drawn) while the pool is empty or it does not fit. */
+    static boolean blockCar(RealBlocks chunk, Odds odds, int x0, int stand, int z0) {
+        Material model = MaterialTags.pick(MaterialTags.FITTINGS_BLOCK_CAR, odds, null);
+        return model != null && chunk.setFurniture(x0 + 1, stand, z0 < 8 ? z0 + 1 : z0 + 2, model,
+                z0 < 8 ? BlockFace.NORTH : BlockFace.SOUTH);
+    }
+
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
     static void car(RealBlocks chunk, Odds odds, int x0, int stand, int z0, Material paint, boolean ruined) {
+        // a mod's car of blocks, laid out by the furniture map, nose toward the bay's end (7.4); a ruin keeps the
+        // wreck below, and an empty pool draws nothing (MaterialTags.pick rolls only for a pool with something in it)
+        if (!ruined && blockCar(chunk, odds, x0, stand, z0))
+            return;
         for (int x = x0; x <= x0 + 1; x++)
             for (int z = z0; z <= z0 + 3; z++) {
                 boolean wheel = z == z0 || z == z0 + 3;
