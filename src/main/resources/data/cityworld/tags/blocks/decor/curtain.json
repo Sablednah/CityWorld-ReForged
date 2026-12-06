@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:white_curtain",
+      "required": false
+    },
+    {
+      "id": "yuushya:red_curtain",
+      "required": false
+    },
+    {
+      "id": "yuushya:blue_curtain",
+      "required": false
+    },
+    {
+      "id": "yuushya:yellow_curtain",
+      "required": false
+    },
+    {
+      "id": "yuushya:cyan_curtain",
+      "required": false
+    }
+  ]
+}
