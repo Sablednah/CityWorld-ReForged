@@ -887,6 +887,17 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   meeting rooms, 350 studies, 241 lounges; 24 pets, every colour. Reply drafts in the session scratchpad
   `replies/issue11-reply.md`, `issue12-reply.md` (the owner posts). Owner's answers: room files apply to old worlds,
   new `for` names, the #11 reporter helps after release. Terrarium highways over raised rivers (issue #12): 7.4.1.
+  **Then:** a building kind may name its own interior (`"floors": ["yourpack:lab"]` = only the room files `for` it:
+  `Rooms/Populators/FileRooms`; BUILDINGS "Your own kind of interior"; probed with a test kind, 3-4 lab rooms a floor),
+  hooks-7.4 `21e9d583`; lines 1.21.1 `1daf2f9b`, 26.1 `c78509bd`, 26.2 `531e9f64`, 26.3 `63e139ad`, 1.20.1 `d12be3b5`.
+  Self-tests PASS on all six on the room commits (plans unchanged; 1.21.1 and 26.1 `rooms.files` 4 with Yuushya); the
+  FileRooms commit after them is compiled and probed only. Deployed: those heads to `1.21.1`, `26.1.2`,
+  `1.20.1  Forge`, `26.2`, `26.2.test`, `BoP+Cityworld`, `26.3` (jars scanned 0/0/0, 1.20.1 SRG 49),
+  `CityWork-ReForged` `DEPLOYED-hooks74-21e9d583`. **Cyberpunk mod:** README + 26 screenshots (`screenshots/`, the
+  owner's), dev-tool paths from the environment, and on 1.21.1/1.20.1 a hover car's glass drawn at once under a
+  shader pack (`client/Shaders`: Iris/Oculus re-draw entities for shadows and the deferred pane landed in the sky);
+  pushed to the private GitHub repo; the glass fix in his `1.21.1` and `1.20.1  Forge` instances, NOT yet seen with
+  shaders. The owner says the `art/` folder may go public.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
