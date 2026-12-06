@@ -175,9 +175,9 @@ public class ParkingLot extends IsolatedLot {
                         continue;
                     car(chunk, odds, bay * 4 + 1, stand, row == 0 ? 1 : 11, CAR_PAINT[odds.getRandomInt(CAR_PAINT.length)], ruined);
                 }
-        // a sign for the mall at one corner
+        // a sign for the mall at one corner, on the verge (at 1,1 it stood in the first bay, inside a parked car)
         if (!open[3] && !open[0])
-            chunk.setSignPost(1, stand, 1, Material.OAK_SIGN, BlockFace.SOUTH, mall == null
+            chunk.setSignPost(0, stand, 1, Material.OAK_SIGN, BlockFace.SOUTH, mall == null
                     ? new String[] { "Public", "Car Park", "Pay & Display" } : new String[] { mall.name, "Customer", "Parking" });
         chunk.reconnect(0, 16, stand, stand + 4, 0, 16);
     }
@@ -212,10 +212,8 @@ public class ParkingLot extends IsolatedLot {
         int front = north ? z0 : z0 + 3, edge = north ? 0 : 15;
         if (!chunk.setFurniture(x0 + 1, stand, front, model, north ? BlockFace.NORTH : BlockFace.SOUTH))
             return false;
-        // the nose over the edge cell: no verge plant through the bumper
-        for (int x = x0; x <= x0 + 2; x++)
-            if (!chunk.isEmpty(x, stand, edge) && !chunk.isSturdyTop(x, stand, edge))
-                chunk.setBlock(x, stand, edge, Material.AIR);
+        // the nose over the edge cell, up to its roof: no verge plant (an azalea, a tree's leaves) through the bumper
+        chunk.clearBlocks(x0, x0 + 3, stand, stand + 3, edge, edge + 1);
         return true;
     }
 
