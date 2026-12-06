@@ -16852,7 +16852,29 @@
         "facingOffset": 180
       }
     },
+    "yuushya:black_cat": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:blender": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:blue_curtain": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -16970,7 +16992,32 @@
         "facingOffset": 180
       }
     },
+    "yuushya:burglar_mesh": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        }
+      }
+    },
     "yuushya:calendar": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:calico": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17255,6 +17302,61 @@
             "block": "yuushya:car_yellow_part_b"
           }
         ]
+      }
+    },
+    "yuushya:carpet_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:carpet_10": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:carpet_13": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:carpet_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:carpet_7": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:casserole_0": {
@@ -17612,6 +17714,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:cyan_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:decorated_refrigerator": {
       "neoforge:conditions": [
         {
@@ -17832,6 +17945,28 @@
       }
     },
     "yuushya:electric_steamer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:exit_sign": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:fire_extinguisher": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -18312,6 +18447,28 @@
         "facingOffset": 180
       }
     },
+    "yuushya:graffiti_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:graffiti_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:guitar": {
       "neoforge:conditions": [
         {
@@ -18438,6 +18595,36 @@
         "props": {
           "form": "1"
         }
+      }
+    },
+    "yuushya:lengthened_rain_shed_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
+      }
+    },
+    "yuushya:lengthened_rain_shed_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "props": {
+          "pos": "none"
+        },
+        "reconnect": true
       }
     },
     "yuushya:list": {
@@ -18665,6 +18852,94 @@
         "vary": [
           "form"
         ]
+      }
+    },
+    "yuushya:mounted_clothes_0": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_10": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_12": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_14": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:mounted_clothes_8": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:mounted_mirror": {
@@ -19275,6 +19550,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:red_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:refrigerator": {
       "neoforge:conditions": [
         {
@@ -19551,6 +19837,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:tabby": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:telephone_0": {
       "neoforge:conditions": [
         {
@@ -19581,7 +19878,14 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "block": "yuushya:toilet_water_tank"
+          }
+        ]
       }
     },
     "yuushya:traffic_lights_1": {
@@ -19754,6 +20058,28 @@
         "facingOffset": 180
       }
     },
+    "yuushya:washing_machine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:washing_machine_sym": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:wastepaper_basket": {
       "neoforge:conditions": [
         {
@@ -19784,6 +20110,46 @@
           },
           "chance": 0.8
         }
+      }
+    },
+    "yuushya:water_stain_bottom": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "yuushya:water_stain_top"
+          }
+        ]
+      }
+    },
+    "yuushya:white_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:yellow_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     }
   }

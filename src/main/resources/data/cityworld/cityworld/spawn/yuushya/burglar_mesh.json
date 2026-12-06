@@ -1,0 +1,18 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:burglar_mesh",
+  "at": "facade:1-2",
+  "odds": 0.06,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "industrial",
+    "neighborhood"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "windows": true,
+  "grounded": true
+}
