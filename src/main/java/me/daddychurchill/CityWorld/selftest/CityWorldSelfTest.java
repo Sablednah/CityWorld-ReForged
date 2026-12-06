@@ -251,6 +251,7 @@ public final class CityWorldSelfTest {
             checkPermissionNodes();
             checkSettingsExport(server);
             checkSettingsDefaults();
+            checkOvergrowthOff();
             checkBundledSchematics();
             checkWeightedSubstitutes();
             checkPalettesShipEmpty();
@@ -694,6 +695,21 @@ public final class CityWorldSelfTest {
         report.put("settings.defaultsAgree", diffs.isEmpty() ? "yes" : String.join("; ", diffs));
         if (!diffs.isEmpty())
             fail("settings defaults: a group's DEFAULT record disagrees with its fields' defaults at " + diffs);
+    }
+
+    /**
+     * Issue #12: an Apocalypse world with overgrowth turned off grew moss and vines anyway, because the style forced it
+     * on after the settings were read. From 7.4 it is the style's default (on, intensity 3), not forced.
+     */
+    private void checkOvergrowthOff() {
+        var style = me.daddychurchill.CityWorld.CityWorldGenerator.WorldStyle.APOCALYPSE;
+        var off = new me.daddychurchill.CityWorld.CityWorldSettings(style, java.util.Optional.empty(),
+                me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT);
+        boolean defaultOn = me.daddychurchill.CityWorld.CityWorldSettings.styleDefaults(style).overgrowth().enabled();
+        report.put("settings.apocalypseOvergrowth", "off stays " + off.includeOvergrowth + ", style default " + defaultOn);
+        if (off.includeOvergrowth || !defaultOn)
+            fail("settings: Apocalypse overgrowth must be on by default and stay off when turned off (off stays "
+                    + off.includeOvergrowth + ", default " + defaultOn + ")");
     }
 
     private static void jsonDiff(String path, com.google.gson.JsonElement a, com.google.gson.JsonElement b,

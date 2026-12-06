@@ -528,6 +528,9 @@ public class CityWorldSettings {
         if (style == WorldStyle.APOCALYPSE) {
             s.includeAirborneStructures = false;
             s.includeWorkingLights = false;
+            // the greenery reclaiming the ruins, fairly heavy (it was forced on until 7.4)
+            s.includeOvergrowth = true;
+            s.overgrowthIntensity = 3.0;
             // survivors string bridges between the towers to get about; a working city has no need
             s.includeSkybridges = true;
         }
@@ -1000,8 +1003,10 @@ public class CityWorldSettings {
             includeDecayedNature = false; // DIFFERENT — keep the wet green world
             includeDecayedFires = false; // DIFFERENT — no burning-debris fires in the ruins (campfires stay)
 
-            includeOvergrowth = true; // DIFFERENT
-            overgrowthIntensity = 3.0; // DIFFERENT — fairly heavy
+            // overgrowth on, fairly heavy, is the style's DEFAULT (styleDefaults, apocalypse.json), no longer forced
+            // here: "Whenever I disable overgrowth in an apocalypse preset the moss carpets and vines still generate"
+            // (issue #12). A world made before 7.4 keeps it forced (CityWorldGenerator.overgrows): its half-grown
+            // ruins would otherwise stop at a chunk edge.
 
             // A slow, gentle decay the greenery is reclaiming (I Am Legend, not Mad Max): light collapse,
             // no burning ruins (fires already off above), and a fair few roads still usable.
