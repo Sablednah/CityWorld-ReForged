@@ -190,6 +190,8 @@ public final class RoomFiles {
 
     /** The names a room provider answers to (none for a provider of empty rooms). */
     public static List<String> usesOf(Object provider) {
+        if (provider instanceof me.daddychurchill.CityWorld.Rooms.Populators.FileRooms files)
+            return List.of(files.use());
         return provider == null ? List.of() : USES.getOrDefault(provider.getClass().getSimpleName(), List.of());
     }
 
@@ -277,14 +279,22 @@ public final class RoomFiles {
      * A room of a building's floor (a grid room, three by three), with its wall on {@code wall}: drawn from a file
      * when this place takes one and it fits. True when it was; false for CityWorld's own room.
      */
+    private static final java.util.Set<String> UNANSWERED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static boolean drawGridRoom(CityWorldGenerator generator, RealBlocks chunk, Object provider, int builtins,
             int x, int y, int z, int width, int height, int depth, BlockFace wall, BiPredicate<Integer, Integer> keep) {
         boolean ns = wall == BlockFace.NORTH || wall == BlockFace.SOUTH;
         List<Bound> offered = candidates(generator, usesOf(provider), ns ? width : depth, ns ? depth : width);
-        if (offered.isEmpty())
+        boolean filesOnly = provider instanceof me.daddychurchill.CityWorld.Rooms.Populators.FileRooms;
+        if (offered.isEmpty()) {
+            if (filesOnly && generator.getSettings().interiors.roomFiles() && UNANSWERED.add(usesOf(provider).get(0)))
+                CityWorldMod.LOGGER.warn("CityWorld rooms: a building kind furnishes floors with \"{}\", but no room file is for it (its rooms are left bare)",
+                        usesOf(provider).get(0));
             return false;
+        }
         long key = mix(generator.getWorldSeed(), 0x726F6F6DL, chunk.getBlockX(x), y, chunk.getBlockZ(z));
-        Bound b = choose(offered, Math.max(1, builtins), key);
+        // an interior made only of files: CityWorld's own rooms weigh nothing there
+        Bound b = choose(offered, filesOnly ? 0 : Math.max(1, builtins), key);
         if (b == null)
             return false;
         Frame f = new Frame(x, z, x + width - 1, z + depth - 1, y, height, wall);
