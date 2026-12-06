@@ -41,7 +41,8 @@ against the jar). Facts marked **rig** were seen on the 1.21.1 screenshot rig
 | `water_dispenser` (20 px) | `large_water_bottle` **form 0** | the cell above, upside down in the socket (rig: form 1 is the bottle standing cap up) | furniture map `top`, 8 in 10 |
 | `bed_frame_N` (model 2 by 3 cells) | `inner_bed_N` (21 covers) | the cell to the frame's right (facing north: west), rig | layout part with `block` |
 | `car_<c>_part_a` (three-cell) | `car_<c>_part_b` | one cell behind (facing north: south), each three cells high, rig | `fittings/block_car`, a layout part with `block`, parked in car park bays |
-| `toilet` (24 px) | `toilet_water_tank` | the cell behind (rig; above it floats) | no: a toilet stands against a wall, and the cell behind is the wall |
+| `toilet` (24 px) | `toilet_water_tank` | the cell behind (rig; above it floats) | layout part `back: -1`; 7.4's `placeOnWall` stands it a cell off the wall (probe: 12 toilets, 12 cisterns against the wall) |
+| `water_stain_bottom` | `water_stain_top` | the cell above | layout part `up: 1`, in `decor/grim_wall` |
 | `utility_pole` | `deployed_utility_service_drop`, `wire` | a pole of `utility_pole` blocks; the deployed drop in the cell beside it is the crossarm (its arms reach half a cell into the pole, the wire crosses its own cell); wires between the arms, each with its `distance` from the nearer arm (rig) | `fittings/utility_pole` + `utility_pole/.../arm|wire`, down lower-built districts' streets |
 | `traffic_lights_1`, `_2` | `pole_blue_metal` | the head hangs in the cell beside its post, reaching 5 px into it, back to the post (rig) | `fittings/traffic_light`, at built-up junctions |
 | `medieval_street_light` | `medieval_street_light_post` | the head on its post | 7.4 `street_lamp/` |
@@ -81,8 +82,8 @@ rusty: wall kit outside, used by the wall spawn files), `beverage_drawer`, `boom
 `electric_steamer`, `microwaver`, `gas_stove(_block)`, `hood`, `pressure_cooker`, `kettle`.
 Used: TVs on the lounge's stand (`furniture/tv`), the ceiling fan, monitors and terminals (`furniture/computer`),
 desk things (`decor/desk`), the microwave, a coffee machine/blender/steamer where a toaster goes, fridges in more
-kitchens (7.4 relaxed the wall length), freezers by the butcher and fishmonger. Not used: the washing machine
-(no laundry room), wall TVs (two and a half cells wide: a wall piece hangs one cell), speakers.
+kitchens (7.4 relaxed the wall length), freezers by the butcher and fishmonger. From 7.4's batch: the washing machine
+(`furniture/washer`, against a kitchen's free wall). Not used: wall TVs (two and a half cells wide: a wall piece hangs one cell), speakers.
 
 ## Beds
 
@@ -112,7 +113,8 @@ Utility poles (`utility_pole`, `utility_pole_cross`, `horizontal_utility_pole`, 
 `traffic_sign_*` (19 + named), `direction_sign_*`, `guidance_sign_*`, road markings and arrows, `ramp_*`, `cone`,
 `crash_barrel`, `bicycle_stop`, bicycles, `electric_motorcycle`, block cars (`car_<colour>_part_a/b`), trucks
 (`truck_head_*` three-cell, `truck_chassis_*`, wheels), `fire_hydrant`, `mailbox`, `newspaper_box`, `street_phone`,
-recycle bins, `rain_shed_N`, `lengthened_rain_shed_N`, `tactile_paving`, CCTV. Used: hydrants, bins, mailboxes,
+recycle bins, `rain_shed_N`, `lengthened_rain_shed_N`, `tactile_paving`, CCTV. Used (7.4 batch): long rain sheds as awnings over shopfronts (three joined, at the top of the
+shopfront), burglar mesh, graffiti. Used: hydrants, bins, mailboxes,
 newspaper boxes, poster stands, bicycle stops, scooters and vending machines on pavements (spawn files; a vending machine's slab pavement is made whole a cell either side by
 the spawn `pad`: its model is two cells wide), block cars in car parks,
 asphalt and markings (road kit), the medieval street light, utility poles with their arms and wires, traffic
@@ -138,3 +140,13 @@ board, none of which it has.
 Street food (`oden_cooker`, `full_oden_cooker`, `hot_pot`, `tanghulu_*`, `peking_roast_duck` hanging, `sushi_set`),
 `oriental_lantern`, the FamilyMart hanging and ring lights, `hanging_goods*`, vending machines, rain sheds, CCTV,
 condensers, burglar mesh, soot pipes, `spiral_razor_wire`: for optional spawn files in the cyberpunk mod.
+
+## Indoors, the 7.4 batch
+
+Rugs: `carpet_0`, `_3`, `_7`, `_10`, `_13` in `decor/rug`. Each is one block whose model covers three by three cells,
+and its collision says so in `data/yuushya/collision/`, but the mod clips every collision box to its own cell
+(`CollisionFileReader.restrictShape`). So the furniture map's `spread: 1` tells CityWorld, and a rug is laid once.
+Curtains (`<colour>_curtain`, 1 to 2.5 px at the back) in `decor/curtain`, at the ends of window runs. The
+`exit_sign` in `decor/exit_sign`, over the ground floor's outside doors. `mounted_clothes_*` in `shop/draper/wall`.
+A `tabby` and the `fire_extinguisher` among `decor/floor`: all three cats gave 256 in 441 chunks, one gave 106.
+Probe of 1.21.1, seed 8675309, 21 by 21 chunks: 934 curtain blocks, 57 exit signs, 13 washing machines, 2 rugs.

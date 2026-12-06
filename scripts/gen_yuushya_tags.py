@@ -57,7 +57,8 @@ class Pick:
     `pos` bottom, middle and top, and only the middle one has the model; placed as one block it is invisible),
     `stack` for a low piece stood so many high as one (a goods shelf two high is a shop's rack)."""
 
-    def __init__(self, block, wide=False, join=False, tall=False, stack=1, offset=180, top=None, parts=(), **props):
+    def __init__(self, block, wide=False, join=False, tall=False, stack=1, offset=180, top=None, parts=(), spread=0, **props):
+        self.spread = spread  # cells its model reaches round its own block, all ways (7.4's furniture-map `spread`)
         self.block, self.wide, self.join, self.tall, self.stack, self.offset, self.props = block, wide, join, tall, stack, offset, props
         self.top = top  # a Top: what belongs in the cell above it (7.4's furniture-map `top`)
         self.parts = list(parts)  # Parts: cells of the piece drawn in another block (7.4's layout `block`)
@@ -83,7 +84,7 @@ def picks(items, **kw):
 
 
 # pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
-NEW_POOLS = ("shop/", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit", "fittings/block_car", "fittings/utility_pole", "utility_pole/", "fittings/traffic_light", "traffic_light/")
+NEW_POOLS = ("shop/", "furniture/washer", "decor/curtain", "decor/exit_sign", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit", "fittings/block_car", "fittings/utility_pole", "utility_pole/", "fittings/traffic_light", "traffic_light/")
 # pools of blocks placed as plain blocks by their own code (a roof is laid by StructureOnGroundProvider.slopeRoof, which
 # turns each piece itself): no furniture-map entry, which would also make the block count as decoration
 UNDECLARED = ("fittings/roof_kit", "roof_kit/", "fittings/window", "fittings/utility_pole", "utility_pole/", "traffic_light/")
@@ -121,7 +122,12 @@ TABLE = {
     "furniture/freezer": picks(["freezer"], wide=True),
     # a park's seats (7.4's pool): CityWorld writes a stair's facing there, which is its back, as Yuushya's is
     "fittings/park_bench": picks(each("park_bench", WOODS), join=True, pos="none"),
-    "furniture/toilet": picks(["toilet"]),
+    # ---- a toilet and its cistern (`toilet_water_tank`), which stands in the cell behind it (rig). The toilet's
+    # `facing` is its back, so `back: -1` is the cell toward the wall; 7.4's placeOnWall stands a piece that reaches
+    # behind its block that far out from the wall (owner, 2026-12-06: "Did you toilets get plumbed in?").
+    "furniture/toilet": [Pick("toilet", parts=[Part("toilet_water_tank", back=-1)])],
+    # its washing machine, a cell and a half wide and two high: against a kitchen's free wall now and then (7.4)
+    "furniture/washer": picks(["washing_machine", "washing_machine_sym"], wide=True),
     "furniture/sink": picks(["sink"], wide=True),
     "furniture/lamp": picks(["desk_lamp_0", "desk_lamp_1", "desk_lamp_2"]),
     "furniture/microwave": picks(["microwaver"]),
@@ -139,6 +145,16 @@ TABLE = {
                             "milk", "croissant", "small_coffee", "macchiato", "boom_box", "vinyl_record_player"]),
     "decor/desk": picks(["sticky_note", "list", "books", "sorted_magazine", "piled_magazine", "mug", "telephone_0",
                          "desk_lamp_0", "mini_printer", "paper_cup", "tissue"]),
+    # its rugs are one block drawn three by three round its cell (Furniture.rug lays one where all nine are floor);
+    # five of its sixteen, so the vanilla and furniture-set carpets keep their share
+    "decor/rug": picks([f"carpet_{n}" for n in (0, 3, 7, 10, 13)], wide=True, spread=1),
+    # curtains, drawn back at each end of a run of window (7.4's Furniture.curtains), back to the glass
+    "decor/curtain": picks([f"{c}_curtain" for c in ("white", "red", "blue", "yellow", "cyan")]),
+    # the sign inside over a building's way out (7.4's Furniture.exitSigns), back to the wall over the door
+    "decor/exit_sign": picks(["exit_sign"], wide=True),
+    # a ruin's walls: a water stain down two cells (its top half is a block of its own), flat to the wall, so it may
+    # go where the way is kept clear ("the water stains CAN go in as it doesn't block", owner, 2026-12-06)
+    "decor/grim_wall": [Pick("water_stain_bottom", parts=[Part("water_stain_top", up=1)])],
     "decor/feast": picks(["pizza", "sushi_set", "hot_pot", "peking_roast_duck", "beef_plate", "chocolate_cake"]),
     "decor/stove_top": picks(["steel_pot", "frying_pan", "pressure_cooker", "casserole_0", "casserole_1"]),
     # The water dispenser's socket takes its bottle upside down: `large_water_bottle` form 0 (y 1..17, no cap showing)
@@ -148,7 +164,9 @@ TABLE = {
     "decor/floor": picks(["porcelain_vase", "easel", "easel_with_canvas", "guitar", "floor_fan", "dumbbell", "mop_bucket"])
                    + [Pick("water_dispenser", top=Top("large_water_bottle", chance=0.8, form="0")),
                       Pick("large_water_bottle", form="1")]
-                   + picks(each("decorative_shelf", ["raw_oak_wood", "raw_dark_oak_wood"]), wide=True),
+                   + picks(each("decorative_shelf", ["raw_oak_wood", "raw_dark_oak_wood"]), wide=True)
+                   # a cat asleep somewhere (one of its three: all three made a cat in every other house), and an extinguisher by a wall (its model leans a pixel past its cell)
+                   + picks(["tabby", "fire_extinguisher"], wide=True),
     # ---- shops: what a trade sells, stood along its walls (ShopFitter, 7.4), and a till on its counter ----------
     "shop/newsagent/wares": picks(["goods_shelf_magazine", "magazine_shelf", "goods_shelf_candy", "goods_shelf_snack",
                                    "goods_shelf_small_soft_drink", "goods_shelf_potatochip"], stack=2) + picks(["large_magazine_shelf"], wide=True),
@@ -162,6 +180,8 @@ TABLE = {
     "shop/toolsmith/wares": picks(["goods_shelf_frying_pan", "goods_shelf_chopping_board", "goods_shelf_plate", "goods_shelf_mug",
                                    "goods_shelf_glass"], stack=2),
     "shop/draper/wares": picks(["clothes_showcase"]),
+    # clothes on hooks along a draper's walls at head height (7.4's #cityworld:shop/<trade>/wall)
+    "shop/draper/wall": picks([f"mounted_clothes_{n}" for n in (0, 2, 4, 6, 8, 10, 12, 14)], wide=True),
     "shop/cobbler/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
     "shop/wares": picks(["goods_shelf_boxes", "goods_shelf_mini_boxes"], stack=2),
     "shop/till": picks(["checkout_computer", "digital_payment"]),
@@ -246,9 +266,9 @@ TABLE = {
                                                                 "magenta", "pink")]),
 }
 
-def spawn(block, at, odds, count=1, count_max=0, districts=None, styles=None, tall=False, **more):
+def spawn(block, at, odds, count=1, count_max=0, districts=None, styles=None, tall=False, join=False, **more):
     return dict(block=block, at=at, odds=odds, count=count, count_max=count_max, districts=districts, styles=styles,
-                tall=tall, more=more)
+                tall=tall, join=join, more=more)
 
 
 BUILT = ["lowrise", "midrise", "highrise", "shopping", "municipal"]
@@ -282,6 +302,20 @@ SPAWNS = {
     "poster": spawn("small_poster_0", "alley", 0.15, 1, 2),
     "poster_b": spawn("small_poster_1", "alley", 0.1, 1, 2),
     "satellite_dish": spawn("satellite_dish", "roof", 0.12, districts=["lowrise", "midrise", "neighborhood"]),
+    # an awning over a shopfront: three of its long rain sheds side by side, joined, just above the doors (probe,
+    # seed 8675309: 57 in 17 by 17 chunks at odds 1, every one a joined left/middle/right run at street + 3)
+    "awning": spawn("lengthened_rain_shed_0", "facade:3-3", 0.12, districts=["shopping", "lowrise", "midrise", "highrise"],
+                    join=True, row=3, whole=True, windows=True, grounded=True),
+    "awning_b": spawn("lengthened_rain_shed_2", "facade:3-3", 0.08, districts=["shopping", "lowrise", "midrise", "highrise"],
+                      join=True, row=3, whole=True, windows=True, grounded=True),
+    # bars over a ground floor's windows, in the lower-built districts
+    "burglar_mesh": spawn("burglar_mesh", "facade:1-2", 0.06, districts=["lowrise", "industrial", "neighborhood"],
+                          windows=True, grounded=True),
+    # graffiti (one block drawn three by three on its wall) in the alleys and on the ground floors
+    "graffiti": spawn("graffiti_0", "alley", 0.06, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True),
+    "graffiti_b": spawn("graffiti_1", "alley", 0.05, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True),
+    "graffiti_ruin": spawn("graffiti_0", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True),
+    "graffiti_ruin_b": spawn("graffiti_1", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True),
 }
 
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
@@ -397,6 +431,8 @@ def build(jar):
                 value["vary"] = ["form"]
             if pick.join:
                 value["reconnect"] = True
+            if pick.spread:
+                value["spread"] = pick.spread
             if pick.top:
                 t = pick.top
                 if jar.state(t.block) is None:
@@ -461,6 +497,8 @@ def build_spawns(jar, data, wrong):
             value["layout"] = [{"props": {"pos": "bottom"}}, {"up": 1, "props": {"pos": "middle"}}, {"up": 2, "props": {"pos": "top"}}]
         elif any(p in have for p in ALONE):
             value["props"] = {p: v for p, v in ALONE.items() if p in have}
+        if sp.get("join"):
+            value["reconnect"] = True
         data[f"{MOD}:{block}"] = value
         doc = {"requires_mod": MOD, "block": f"{MOD}:{block}" + ("[form=*]" if "form" in have else ""), "at": sp["at"],
                "odds": sp["odds"], "count": sp["count"]}
