@@ -1,0 +1,74 @@
+{
+  "for": [
+    "flat",
+    "cafe"
+  ],
+  "size": [
+    3,
+    1
+  ],
+  "weight": 1,
+  "pieces": [
+    {
+      "pool": "cityworld:furniture/stove",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "pool": "cityworld:furniture/counter",
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "pool": "cityworld:furniture/sink",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/counter",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/stove_top",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "chance": 0.6,
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/microwave",
+      "cell": [
+        0,
+        1,
+        0
+      ],
+      "chance": 0.5,
+      "required": false
+    }
+  ],
+  "requires": [
+    "yuushya"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "for": [
+    "office/private",
+    "civic/office",
+    "flat",
+    "library/reading"
+  ],
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:furniture/desk",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "pool": "cityworld:furniture/computer",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "block": "yuushya:gaming_chair",
+      "cell": [
+        1,
+        0,
+        1
+      ],
+      "facing": "wall"
+    },
+    {
+      "pool": "cityworld:furniture/bookshelf",
+      "at": "corner",
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/lamp",
+      "cell": [
+        0,
+        1,
+        0
+      ],
+      "chance": 0.5,
+      "required": false
+    }
+  ],
+  "keep_clear": [
+    [
+      1,
+      2
+    ]
+  ],
+  "requires": [
+    "yuushya"
+  ],
+  "weight": 2
+}

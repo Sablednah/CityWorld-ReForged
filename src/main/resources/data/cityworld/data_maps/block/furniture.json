@@ -16852,6 +16852,17 @@
         "facingOffset": 180
       }
     },
+    "yuushya:black_cat": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:blender": {
       "neoforge:conditions": [
         {
@@ -17971,6 +17982,72 @@
         "facingOffset": 180
       }
     },
+    "yuushya:fish_tank_a_bottom": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "props": {
+          "xpos": "none",
+          "zpos": "none"
+        },
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "xpos": "none",
+              "zpos": "none"
+            },
+            "block": "yuushya:fish_tank_a_middle"
+          },
+          {
+            "up": 2,
+            "props": {
+              "xpos": "none",
+              "zpos": "none"
+            },
+            "block": "yuushya:fish_tank_a_top"
+          }
+        ]
+      }
+    },
+    "yuushya:fish_tank_b_bottom": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "props": {
+          "xpos": "none",
+          "zpos": "none"
+        },
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "xpos": "none",
+              "zpos": "none"
+            },
+            "block": "yuushya:fish_tank_b_middle"
+          },
+          {
+            "up": 2,
+            "props": {
+              "xpos": "none",
+              "zpos": "none"
+            },
+            "block": "yuushya:fish_tank_b_top"
+          }
+        ]
+      }
+    },
     "yuushya:floor_fan": {
       "neoforge:conditions": [
         {
@@ -19014,6 +19091,17 @@
         "vary": [
           "form"
         ]
+      }
+    },
+    "yuushya:orange_cat": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:oriental_lantern": {
@@ -20111,6 +20199,17 @@
             "block": "yuushya:water_stain_top"
           }
         ]
+      }
+    },
+    "yuushya:white_cat": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
       }
     },
     "yuushya:white_curtain": {

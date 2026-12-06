@@ -1208,6 +1208,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 		// calculate initial door state
 		DoorStyle drawInteriorDoors = DoorStyle.NONE;
+		java.util.Arrays.fill(doorways, false);
 
 		// need to do more stuff?
 		boolean drawNarrowInteriors = forceNarrowInteriorMode || (!heights.toNorthWest() && !heights.toNorthEast()
@@ -1237,6 +1238,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		case WALLS_OFFICES:
 			drawInteriorWalls(generator, chunk, context, drawNarrowInteriors, floor, floorAt, floorHeight, insetNS,
 					insetWE, allowRounded, materialWall, materialGlass, stairLocation, heights);
+			noteDoorways(generator, chunk, context, drawNarrowInteriors, floor, floorAt, floorHeight, insetNS, insetWE,
+					allowRounded, materialWall, materialGlass, stairLocation, heights);
 			drawInteriorRooms(generator, chunk, context, drawNarrowInteriors, rooms, floor, floorAt, floorHeight,
 					insetNS, insetWE, allowRounded, materialWall, materialGlass, stairLocation, heights);
 			drawInteriorDoors = DoorStyle.WOOD;
@@ -2017,7 +2020,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		for (int pass = 0; pass < 2; pass++)
 		for (int cx = ix1 + pass * 2; cx + roomWidth - 1 <= ix2; cx += roomWidth + 1)
 			for (int cz = iz1 + pass * 2; cz + roomDepth - 1 <= iz2; cz += roomDepth + 1) {
-				if (!chunkOdds.playOdds(0.8) || !bareFloor(chunk, cx, yf, cz))
+				if (!chunkOdds.playOdds(0.8) || !bareFloor(chunk, cx, yf, cz) || !clutters(generator, chunk, cx, yf, cz))
 					continue;
 				int dW = cx, dE = 15 - (cx + roomWidth - 1), dN = cz, dS = 15 - (cz + roomDepth - 1);
 				int best = Math.min(Math.min(dN, dS), Math.min(dW, dE));
@@ -2039,7 +2042,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 						bare = !isStairClaimed(cx + dx, cz + dz) && chunk.isEmpty(cx + dx, yf, cz + dz)
 								&& chunk.isEmpty(cx + dx, yf + 1, cz + dz)
 								&& !chunk.isEmpty(cx + dx, yf - 1, cz + dz);
-				if (!bare)
+				if (!bare || !clutters(generator, chunk, cx, yf, cz))
 					continue;
 				me.daddychurchill.CityWorld.Support.Furniture.sideTable(chunk, chunkOdds, cx, yf, cz);
 				Material chair = me.daddychurchill.CityWorld.Support.FurnitureTags
@@ -2059,7 +2062,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				if (!chunkOdds.playOdds(0.08) || isStairClaimed(cx, cz))
 					continue;
 				if (!chunk.isEmpty(cx, yf, cz) || !chunk.isEmpty(cx, yf + 1, cz)
-						|| chunk.isEmpty(cx, yf - 1, cz))
+						|| chunk.isEmpty(cx, yf - 1, cz) || !clutters(generator, chunk, cx, yf, cz))
 					continue;
 				switch (chunkOdds.getRandomInt(3)) {
 				case 0 -> me.daddychurchill.CityWorld.Support.Furniture.pottedPlant(chunk, chunkOdds, cx, yf, cz);
@@ -2077,6 +2080,21 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// and curtains at the ends of the windows, where a mod has them (7.4; no roll without one)
 		me.daddychurchill.CityWorld.Support.Furniture.curtains(chunk, chunkOdds, ix1 - 1, ix2 + 1, yf, iz1 - 1,
 				iz2 + 1);
+		// a floor of flats is a home: now and then it has a pet (7.4; by place, no dice)
+		if (rooms instanceof me.daddychurchill.CityWorld.Rooms.Populators.ApartmentWithFlats)
+			me.daddychurchill.CityWorld.Support.Furniture.pet(generator, chunk, ix1, ix2, yf, iz1, iz2);
+	}
+
+	/**
+	 * Whether the second pass dresses this place, by {@code treasures.interiors.clutter} (7.4): decided from the seed
+	 * and the place, never the dice, so at 1 (as shipped) nothing changes.
+	 */
+	private static boolean clutters(CityWorldGenerator generator, RealBlocks chunk, int x, int y, int z) {
+		double share = generator.getSettings().interiors.clutter();
+		if (share >= 1)
+			return true;
+		return me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(
+				generator.getWorldSeed(), 0x636C75L, chunk.getBlockX(x), y, chunk.getBlockZ(z))) < share;
 	}
 
 	/** Whether a roomWidth x roomDepth footprint is entirely empty standing room on solid floor. */
@@ -2299,6 +2317,15 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			for (int cz = z; cz < z + roomDepth; cz++)
 				if (isStairClaimed(cx, cz))
 					return; // never build a room into the stairwell's claim
+		// a room file's room where this place takes one (7.4, cityworld:room): it keeps clear of every doorway an
+		// interior wall may still be given, as well as of the stairs and the doors already cut
+		if (me.daddychurchill.CityWorld.worldgen.RoomFiles.drawGridRoom(generator, chunk, rooms, rooms.roomCount(), x, y,
+				z, roomWidth, height, roomDepth, sideWithWall, (cx, cz) -> isKeptClear(cx, cz) || isDoorway(cx, cz))) {
+			// its box and a ring round it are taken, as the sweep takes its own rooms': nothing later stands in the
+			// cells it keeps clear, nor cuts a closet door onto its chairs
+			claimRect(x - 1, z - 1, x + roomWidth, z + roomDepth);
+			return;
+		}
 		rooms.drawFixtures(generator, chunk, chunkOdds, floor, x, y, z, roomWidth, height, roomDepth, sideWithWall,
 				materialWall, materialGlass);
 
@@ -2330,8 +2357,43 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				BlockFace.WEST);
 	}
 
+	// 7.4: where this floor's interior doors may be cut (drawInteriorDoors runs after the rooms, and rolls for each
+	// door): noted first, with no roll, so a room file keeps out of them. A room of CityWorld's own does not ask.
+	private final boolean[] doorways = new boolean[256];
+	private boolean notingDoorways;
+
+	private void noteDoorways(CityWorldGenerator generator, RealBlocks chunk, DataContext context,
+			boolean drawNarrowInteriors, int floor, int y1, int floorHeight, int insetNS, int insetWE,
+			boolean allowRounded, Material materialWall, Material materialGlass, StairWell stairsLocation,
+			Surroundings heights) {
+		java.util.Arrays.fill(doorways, false);
+		notingDoorways = true;
+		try {
+			drawInteriorDoors(generator, chunk, context, DoorStyle.WOOD, drawNarrowInteriors, floor, y1, floorHeight,
+					insetNS, insetWE, allowRounded, materialWall, materialGlass, stairsLocation, heights);
+		} finally {
+			notingDoorways = false;
+		}
+	}
+
+	private void noteDoorway(int x, int z, boolean wallRunsNorthSouth) {
+		for (int d = -1; d <= 1; d++) {
+			int cx = wallRunsNorthSouth ? x + d : x, cz = wallRunsNorthSouth ? z : z + d;
+			if (cx >= 0 && cx < 16 && cz >= 0 && cz < 16)
+				doorways[cx * 16 + cz] = true;
+		}
+	}
+
+	private boolean isDoorway(int x, int z) {
+		return x >= 0 && x < 16 && z >= 0 && z < 16 && doorways[x * 16 + z];
+	}
+
 	private void drawInteriorNSDoor(RealBlocks chunk, int x, int y1, int y2, int z, DoorStyle doorStyle,
 			Material wall) {
+		if (notingDoorways) {
+			noteDoorway(x, z + 1, true);
+			return;
+		}
 		if (chunkOdds.playOdds(oddsOfAnInteriorDoor))
 			drawDoor(chunk, x, x, x, y1, y2, z, z + 1, z + 2, BlockFace.WEST_NORTH_WEST, doorStyle, wall,
 					interiorDoorMaterial);
@@ -2339,6 +2401,10 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 	private void drawInteriorWEDoor(RealBlocks chunk, int x, int y1, int y2, int z, DoorStyle doorStyle,
 			Material wall) {
+		if (notingDoorways) {
+			noteDoorway(x + 1, z, false);
+			return;
+		}
 		if (chunkOdds.playOdds(oddsOfAnInteriorDoor))
 			drawDoor(chunk, x, x + 1, x + 2, y1, y2, z, z, z, BlockFace.NORTH_NORTH_WEST, doorStyle, wall,
 					interiorDoorMaterial);
