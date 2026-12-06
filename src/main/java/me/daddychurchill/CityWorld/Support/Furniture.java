@@ -517,6 +517,36 @@ public final class Furniture {
         return null;
     }
 
+    /**
+     * Now and then a home has a pet (7.4): one piece from {@code #cityworld:decor/pet} on open floor inside
+     * {@code x1}..{@code x2}, {@code z1}..{@code z2}, at the odds {@code treasures.interiors.pets}. Whether, which and
+     * where come from the seed and the place, never the dice; with the pool empty (as shipped) nothing is asked.
+     */
+    public static void pet(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1, int z2) {
+        double odds = generator.getSettings().interiors.pets();
+        if (odds <= 0 || x2 < x1 || z2 < z1 || MaterialTags.resolve(FurnitureTags.PET).isEmpty())
+            return;
+        long key = me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x706574L,
+                chunk.getBlockX(x1), y, chunk.getBlockZ(z1));
+        if (me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(key) >= odds)
+            return;
+        Odds dice = new Odds(key);
+        Material pet = FurnitureTags.pick(FurnitureTags.PET, dice, 1, 1, 3);
+        if (pet == null)
+            return;
+        BlockFace facing = FurnitureTags.facingFor(pet, anyFacing(dice));
+        for (int tries = 0; tries < 24; tries++) {
+            int x = x1 + dice.getRandomInt(x2 - x1 + 1), z = z1 + dice.getRandomInt(z2 - z1 + 1);
+            if (!clearFloor(chunk, x, y, z))
+                continue;
+            boolean room = true;
+            for (int[] c : chunk.furnitureCells(x, y, z, pet, facing))
+                room &= chunk.isEmpty(c[0], c[1], c[2]) && !keptClear(c[0], c[2]);
+            if (room && chunk.setFurniture(x, y, z, pet, facing))
+                return;
+        }
+    }
+
     /** A potted plant (or anything else from the floor pool) — instant "someone lives here". */
     public static void pottedPlant(RealBlocks chunk, Odds odds, int x, int y, int z) {
         floorPiece(chunk, odds, x, y, z, false);

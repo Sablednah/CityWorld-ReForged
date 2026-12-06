@@ -1669,6 +1669,19 @@ public class StructureOnGroundProvider extends Provider {
 			// wall art has real interior walls to hang on (before this there were none yet, which is
 			// why no painting ever appeared), and the bed/bath "wall nearest the chunk edge" trick
 			// becomes a preference rather than the only defence.
+			// A room file's room where this house room takes one (7.4, cityworld:room; not the entry, which holds
+			// the stairs): house/kitchen, house/dining, house/living, house/bedroom, house/bathroom.
+			String use = switch (style) {
+			case KITCHEN -> "kitchen";
+			case DINING -> "dining";
+			case LIVING -> "living";
+			case BED -> "bedroom";
+			case BATHROOM -> "bathroom";
+			default -> null;
+			};
+			if (use != null && me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk, use, x1, x2,
+					y1, z1, z2, y2 - y1 + 1))
+				return;
 			switch (style) {
 			case KITCHEN:
 				me.daddychurchill.CityWorld.Support.Furniture.kitchen(generator, chunk, odds, x1, x2, y1, z1, z2);
@@ -1679,9 +1692,12 @@ public class StructureOnGroundProvider extends Provider {
 			case ENTRY:
 				// ground floor: the living area you walk into; upper floors: the LANDING (console,
 				// rug, wall decor), with clearFloor keeping everything off the stair opening
-				if (floor == 0)
+				if (floor == 0) {
 					me.daddychurchill.CityWorld.Support.Furniture.living(generator, chunk, odds, x1, x2, y1, z1, z2);
-				else
+					// the room you walk into: now and then the house has a pet (7.4; by place, no dice)
+					me.daddychurchill.CityWorld.Support.Furniture.pet(generator, chunk, x1 + 1, x2 - 1, y1, z1 + 1,
+							z2 - 1);
+				} else
 					me.daddychurchill.CityWorld.Support.Furniture.hallway(generator, chunk, odds, x1, x2, y1, z1, z2);
 				break;
 			case LIVING:
