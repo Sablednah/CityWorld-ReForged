@@ -16,7 +16,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   must be open floor that no stair, doorway or door keeps clear; doorways an interior wall may still be given are
   known before the rooms are drawn. Chosen from the seed and the place, never the lot's dice: no file offered, no
   roll. Four ship for Yuushya Townscape (a study, a television lounge, a kitchenette, a meeting room). PALETTES
-  "Rooms as data".
+  "Rooms as data". A building kind may name a furnisher of its own (`"floors": ["yourpack:lab"]`): an interior made
+  only of the room files `for` it (`Rooms/Populators/FileRooms`).
 - **Settings `treasures.interiors`**: `clutter` (the share of the second furnishing pass, 1 = as ever), `pets` (1 in 8)
   and `roomFiles` (on); Customize **Clutter**, **Pets**, **Room files** under Treasures.
 - **Pool `#cityworld:decor/pet`**: a home's pet on open floor in one home in eight, by the seed and the place. Filled

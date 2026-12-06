@@ -183,6 +183,16 @@ The furnishers:
 
 Furniture mods fill these as they fill every building ([Building Palettes](Building-Palettes#furniture)).
 
+**Your own kind of interior.** Any other name with a namespace (`"floors": ["yourpack:lab"]`) is an interior made
+only of [room files](Building-Palettes#rooms-as-data-rooms-from-74): every `cityworld:room` file whose `for` names
+`yourpack:lab` may be drawn in that floor's rooms, and CityWorld's own rooms never compete there. A room no file fits
+is left bare for the floor's second pass to dress, and a name no room file answers to is logged once. CityWorld's
+furnishers take room files too: a file `for` `office` is offered on a `cityworld:offices` floor beside its own rooms.
+
+```json
+"interior": { "ground": ["cityworld:lounges"], "floors": ["yourpack:lab"], "top": ["yourpack:lab", "cityworld:offices"] }
+```
+
 ### Halls
 
 A **hall** is a ground floor with a plan of its own, drawn facing the road the building was sited on:
