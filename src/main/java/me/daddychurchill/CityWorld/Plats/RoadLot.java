@@ -2532,6 +2532,7 @@ public class RoadLot extends ConnectedLot {
 		int px = ns ? sidewalkWidth - 1 : POLE_AT, pz = ns ? POLE_AT : sidewalkWidth - 1;
 		int ax = ns ? px + 1 : px, az = ns ? pz : pz + 1;
 		int armY = sidewalkLevel + POLE_BLOCKS;
+		footing(chunk, px, sidewalkLevel, pz);
 		chunk.setBlocks(px, sidewalkLevel + 1, armY + 2, pz, pole);
 		if (arm == null)
 			return;
@@ -2662,13 +2663,25 @@ public class RoadLot extends ConnectedLot {
 		for (int at = y + 1; at <= top; at++)
 			if (!chunk.isEmpty(postX, at, postZ))
 				return;
-		if (post != null)
+		if (post != null) {
+			footing(chunk, postX, y, postZ);
 			chunk.setBlocks(postX, y + 1, top + 1, postZ, post);
+		}
 		// lamps to the traffic, back to the post (the furniture map's facingOffset turns a mod whose facing names a
 		// back: Yuushya's)
 		for (BlockFace face : hung)
 			chunk.setFurniture(postX + face.getModX(), top, postZ + face.getModZ(), head,
 					me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(head, face));
+	}
+
+	/**
+	 * Under a post standing on the pavement: where the cell's top is not a whole block (a slab pavement, a plant), the
+	 * smooth stone base the lamp posts stand on, so the post does not float half a block over a slab (the owner's
+	 * traffic lights on the cyberpunk look's slab pavement, 2026-12-06).
+	 */
+	private static void footing(RealBlocks chunk, int x, int y, int z) {
+		if (!chunk.isSturdyTop(x, y, z))
+			chunk.setBlock(x, y, z, lightpostbaseMaterial);
 	}
 
 	/** A traffic light's post, by tag: {@code #cityworld:traffic_light/<namespace>/<head>/<piece>}. */

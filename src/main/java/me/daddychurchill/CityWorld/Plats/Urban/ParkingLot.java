@@ -200,12 +200,23 @@ public class ParkingLot extends IsolatedLot {
             chunk.setBlock(x, stand, z, Material.GRASS);
     }
 
-    /** A mod's car of blocks from {@code fittings/block_car} in the bay whose corner is (x0, z0), nose to the bay's
-     *  end, laid out by the furniture map; false (nothing drawn) while the pool is empty or it does not fit. */
+    /** A mod's car of blocks from {@code fittings/block_car} in the bay whose corner is (x0, z0), nose to the
+     *  kerb, laid out by the furniture map; false (nothing drawn) while the pool is empty or it does not fit.
+     *  Yuushya's car is three wide and six long (each half a model three cells round its own block): its front
+     *  block stands on the bay's first row, so its back ends at the aisle and its nose reaches over the edge cell. */
     static boolean blockCar(RealBlocks chunk, Odds odds, int x0, int stand, int z0) {
         Material model = MaterialTags.pick(MaterialTags.FITTINGS_BLOCK_CAR, odds, null);
-        return model != null && chunk.setFurniture(x0 + 1, stand, z0 < 8 ? z0 + 1 : z0 + 2, model,
-                z0 < 8 ? BlockFace.NORTH : BlockFace.SOUTH);
+        if (model == null)
+            return false;
+        boolean north = z0 < 8;
+        int front = north ? z0 : z0 + 3, edge = north ? 0 : 15;
+        if (!chunk.setFurniture(x0 + 1, stand, front, model, north ? BlockFace.NORTH : BlockFace.SOUTH))
+            return false;
+        // the nose over the edge cell: no verge plant through the bumper
+        for (int x = x0; x <= x0 + 2; x++)
+            if (!chunk.isEmpty(x, stand, edge) && !chunk.isSturdyTop(x, stand, edge))
+                chunk.setBlock(x, stand, edge, Material.AIR);
+        return true;
     }
 
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
