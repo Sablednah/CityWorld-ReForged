@@ -102,14 +102,6 @@
       "required": false
     },
     {
-      "id": "yuushya:calico",
-      "required": false
-    },
-    {
-      "id": "yuushya:black_cat",
-      "required": false
-    },
-    {
       "id": "yuushya:fire_extinguisher",
       "required": false
     }

@@ -87,12 +87,12 @@ public final class CityWorldDataMaps {
      * measured from {@code BathBlock.setPlacedBy}, and exactly the vanilla bed contract.
      */
     public record Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props,
-            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top) {
+            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top, int spread) {
 
         /** Every field but the companion: the shape every declaration had before 7.4. */
         public Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props, List<String> vary,
                 String indexProperty, boolean reconnect) {
-            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty());
+            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty(), 0);
         }
 
         public static final Codec<Facing> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -104,7 +104,10 @@ public final class CityWorldDataMaps {
                 Codec.STRING.listOf().optionalFieldOf("vary", List.of()).forGetter(Facing::vary),
                 Codec.STRING.optionalFieldOf("indexProperty", "multi_block_index").forGetter(Facing::indexProperty),
                 Codec.BOOL.optionalFieldOf("reconnect", false).forGetter(Facing::reconnect),
-                Top.CODEC.optionalFieldOf("top").forGetter(Facing::top)
+                Top.CODEC.optionalFieldOf("top").forGetter(Facing::top),
+                // 7.4: how many cells the piece's model reaches round its own block, all ways (a rug drawn three by
+                // three is 1): it is placed once where all those cells are free, never once a cell
+                Codec.INT.optionalFieldOf("spread", 0).forGetter(Facing::spread)
         ).apply(i, Facing::new));
 
         /** The single-cell, undeclared piece. */

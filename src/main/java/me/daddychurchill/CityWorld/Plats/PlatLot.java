@@ -376,7 +376,7 @@ public abstract class PlatLot {
 		// here, AFTER the lot's own decoration and any decay above, so the greenery isn't itself
 		// decayed. Buildings/roads/roundabouts/schematics only (nature lots grow their own cover).
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 3);
-		if (generator.getSettings().includeOvergrowth
+		if (generator.overgrows()
 				&& (style == LotStyle.STRUCTURE || style == LotStyle.ROAD || style == LotStyle.ROUNDABOUT))
 			me.daddychurchill.CityWorld.Support.Overgrowth.apply(generator, this, chunk, chunkOdds);
 
@@ -933,7 +933,7 @@ public abstract class PlatLot {
 		}
 
 		// overgrown worlds: dripstone reclaiming the abandoned shaft (stalactites/stalagmites/clumps)
-		if (generator.getSettings().includeOvergrowth)
+		if (generator.overgrows())
 			withForkedDice(() -> me.daddychurchill.CityWorld.Support.Overgrowth.dripstoneMine(chunk, floorY, chunkOdds));
 
 		// copper-age shoring: cut-copper support frames with a dangling chain cable, patinated by depth
