@@ -176,14 +176,16 @@ public class CityWorldGenerator {
     /**
      * Whether the overgrowth pass runs: the setting, except that an APOCALYPSE world made before 7.4 has it on
      * whatever the setting says, as that style forced it then (issue #12: a player turned it off and still had moss).
+     * Not its pristine twin ({@code /cityworld}) nor the ruined Nether, which never overgrew
+     * ({@code CityWorldSettings.styleForcedOvergrowth} is cleared where they turn it off).
      */
     public boolean overgrows() {
-        return getSettings().includeOvergrowth || worldStyle == WorldStyle.APOCALYPSE && !buildingKinds;
+        return getSettings().includeOvergrowth || getSettings().styleForcedOvergrowth && !buildingKinds;
     }
 
     /** How heavy the overgrowth is: the setting, or 3 for an APOCALYPSE world made before 7.4 (forced then). */
     public double overgrowthIntensity() {
-        return worldStyle == WorldStyle.APOCALYPSE && !buildingKinds ? 3.0 : getSettings().overgrowthIntensity;
+        return getSettings().styleForcedOvergrowth && !buildingKinds ? 3.0 : getSettings().overgrowthIntensity;
     }
 
     /**

@@ -335,6 +335,11 @@ knowing anything about it.
 | `cityworld:furniture/shelf` | wall shelves at waist height — ships the vanilla `*_shelf` blocks, which are containers and get **stocked** with keepsakes (books, a clock, bottles…); a modded shelf gets something from the surface pool stood on it, and a top-half slab stands in when nothing resolves |
 | `cityworld:furniture/floor_lamp` | freestanding (two-tall) floor lamps — the fence-and-lantern is the fallback |
 | `cityworld:furniture/crate` `…/stove` `…/fridge` … | warehouses, workshops, kitchens (the appliance and interiors roles) |
+| `cityworld:furniture/washer` | a washing machine against a kitchen's free wall, one kitchen in two (7.4) — **empty**: Yuushya Townscape's |
+
+A bathroom's toilet may be **two cells deep** (7.4): a toilet whose cistern is a block of its own (a `layout` cell
+behind it, `back: -1`) stands a cell off the wall with the cistern against it. Any piece placed on a wall stands as
+far out as its layout reaches behind its own block.
 
 Doors, windows, fences, roofs and street lamps are not furniture; they have their own pools under
 **Fittings**, below.
@@ -460,6 +465,10 @@ Three more optional keys, all per block:
   bottle, a lamp on its table. `{"block": "yourmod:bottle", "props": {...}, "vary": [...], "chance": 0.8}`; it
   turns with the piece, and whether it is there is decided by the cell's position, never by the room's dice, so
   adding one changes nothing else.
+- `spread` (from 7.4) — how many cells the piece's model reaches round its own block, every way: `1` for a rug drawn
+  three by three from its middle cell. Such a piece is placed once, where all those cells are free, and never once a
+  cell (nine rugs each drawn three by three over each other). Needed because a mod may clip its collision to its own
+  cell (Yuushya does), so CityWorld cannot tell from the block.
 
 A layout cell may also be drawn in **another block** (from 7.4): `{"right": 1, "block": "yourmod:mattress"}`. It
 turns with the piece and is placed with it or not at all, and takes no index (the piece's own cells are numbered
@@ -480,7 +489,9 @@ Loose decoration is drawn from three placement pools, and you can add to them th
 | `cityworld:decor/surface` | belongs ON a table — CityWorld puts one underneath (table lamps, candles, crockery) |
 | `cityworld:decor/wall` | wall-mounted at eye height (sconces, wall lights, paintings, mirrors — two-wide pieces declare a `layout` and run along the wall) |
 | `cityworld:decor/hanging_light` | hung in the air cell below a ceiling (lanterns, chandeliers). The game's own `hanging` property is set where the block has it; from 7.4 the block's `props` and `vary` in the furniture map are set too, for a light that is told where it is by a property of its own (`"props": {"face": "ceiling"}`) |
-| `cityworld:decor/rug` | the carpets a bedroom or hallway rug is cut from |
+| `cityworld:decor/rug` | the carpets a bedroom or hallway rug is cut from. A rug that is ONE block drawn over the cells round it (the furniture map's `spread`, 7.4) is laid once, where every cell it covers is floor |
+| `cityworld:decor/curtain` | curtains at each end of a run of window, inside, at window height and the cell above where the glass goes on, back to the glass, up to six a floor, one floor in two (7.4) — **empty**: Yuushya's curtains |
+| `cityworld:decor/exit_sign` | a sign hung inside over each door in a building's outer wall on the ground floor, back to the wall over the door; never in a ruin, nothing rolled (7.4) — **empty**: Yuushya's exit sign |
 | `cityworld:decor/feast` | a dish on a dining table (one table in two), and pies on a mall bakery's counter — ships empty; Farmer's Delight's feasts and pies fill it |
 | `cityworld:decor/stove_top` | a pot or pan stood on the kitchen cooker (two in three) — ships empty; Farmer's Delight's `cooking_pot` and `skillet` fill it |
 | `cityworld:decor/desk` | what sits on an office desk that got no computer — paper stacks, books, a mug |
@@ -528,6 +539,7 @@ therefore normal, not a fault.
 | `cityworld:road_kit/<namespace>/<path>/<piece>` | the pieces of a road surface whose mod does not name them after it (7.4). The road kit finds a surface's pieces by name (`<surface>_broken_line`, `_half_broken_line`, `_crosswalk`, `_manhole`, and `<namespace>:sidewalk_step`); where a name finds nothing it reads the first block of this tag, the surface's id in the path: `road_kit/yuushya/asphalt/half_line`, and likewise `broken_line`, `crosswalk`, `manhole`, `kerb`. A half line's stripe is put on the road's centre by its `facing`; a block whose stripe is not on the side its facing names says so with a `facingOffset` in the furniture map | **empty** — Yuushya's `road_marking_0` (two make a centre line) and `road_marking_1` (a crossing's bars) for its `asphalt` (optional) |
 | `cityworld:street_lamp/<namespace>/<path>/post` | the post of a street lamp that is a head on a post of another block (7.4): the lamp block's id in the path. With it the post is stood the height of the fence post and the lamp set on top; without it a pooled lamp is stacked the whole height, as Macaw's are | **empty** — Yuushya's `medieval_street_light_post` under its `medieval_street_light` (optional) |
 | `cityworld:shop/<trade>/wares`, `cityworld:shop/wares` | what a shop sells, as blocks stood in it (7.4): one beside the counter, and up to four more with their backs to the walls of each of the shop's chunks, one cell in three, never by a door. `<trade>` is the trade's name in lower case (`newsagent`, `greengrocer`, `fishmonger`, `butcher`, `apothecary`, `bookshop`, `cartographer`, `fletcher`, `builders_merchant`, `armourer`, `toolsmith`, `weaponsmith`, `cobbler`, `draper`, `pokemart`); a trade with no pool of its own takes `shop/wares`. Placed as furniture: the map's `facingOffset`, and a `layout` of two cells one over the other makes a low shelf a rack. A [shop kind](BUILDINGS.md)'s own `wares` come first | **empty** — Yuushya Townscape's goods shelves by trade (optional) |
+| `cityworld:shop/<trade>/wall` | what a trade hangs on its walls at head height (7.4): clothes on hooks in a draper's. Up to four a chunk, over bare floor and never by a door, which and where by position (the lot's dice untouched) | **empty** — Yuushya's `mounted_clothes_*` for the draper (optional) |
 | `cityworld:shop/till` | what stands on a shop's counter where the counter's top is free: a till, a card reader | **empty** — Yuushya's `checkout_computer` and `digital_payment` (optional) |
 | `cityworld:fittings/gate` | the gate in a paddock, a barn pen or a factory's wooden yard — one per platmap | the vanilla fence gates by id + Macaw's single-block highley and pyramid gates |
 | `cityworld:fittings/garage_door` | the street bay of half the factories and warehouses (three wide, three to seven high) | **empty** — Macaw's garage doors when installed; the door and its frame otherwise |
@@ -626,7 +638,10 @@ only the middle has a model: placed as one block they are invisible, so each is 
 `props`. Also used from it: its full-pitch roofs as a roof kit (a third of house roofs), its beds (a frame and a
 mattress in the cell to its right: a layout cell of another block), its cars in car parks, its framed windows in
 `fittings/window`, flat screens, its ceiling fan, a coffee machine where a toaster goes, and the water cooler with
-its bottle on top (the map's `top`). Not yet used: utility poles and wires, traffic signs and lights. What every
+its bottle on top (the map's `top`), utility poles and wires, traffic lights, a toilet with its cistern, rugs,
+curtains, exit signs, washing machines, clothes in drapers', a cat and a fire extinguisher among the floor things,
+and outside awnings over shopfronts, burglar mesh, graffiti and water stains (a ruin's walls). Not used: its traffic
+signs (60 and 90 only, no stop sign). What every
 block of it is, and why each is or is not used: `YUUSHYA-INVENTORY.md`.
 
 **Macaw's Lights** are furniture as far as CityWorld is concerned and go through the furniture pools
@@ -1419,13 +1434,13 @@ merges with CityWorld's on NeoForge and **replaces** it on 1.20.1):
 | `palette/look/<look>/<part>`, `palette/look/<look>/district/<district>/<part>`, `palette/district/<district>/<part>` | the same parts for a world that names the look (`world.look`), and for one district | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `palette/biome/<theme>/<part>` | the same parts for buildings in one biome theme (read first) | [Palettes by biome](#palettes-by-biome-from-73) |
 | `look/<look>/<pool>`, `look/<look>/district/<district>/<pool>`, `district/<district>/<pool>` | a copy of ANY pool on this page for a world that names the look, and for one district of it or of any world (read while a chunk there is drawn) | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
-| `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan` | [Furniture](#furniture) |
-| `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |
+| `furniture/<role>` | what furnishes a room by role: `chair`, `table`, `sofa`, `desk`, `counter`, `cabinet`, `drawer`, `wardrobe`, `sink`, `bath`, `toilet`, `bookshelf`, `lamp`, `floor_lamp`, `bed`, `shelf`, `crate`, and the kitchen and office appliances `stove`, `fridge`, `freezer`, `microwave`, `toaster`, `cutting_board`, `bin`, `computer`, `tv`, `workbench`, `ceiling_fan`, `washer` | [Furniture](#furniture) |
+| `decor/*` | tabletop, floor and wall scatter (`surface`, `floor`, `wall`, `desk`, `rug`, `feast`, `stove_top`, `hanging_light`, `curtain`, `exit_sign`) and the APOCALYPSE-only `grim_floor`, `grim_surface`, `grim_wall` | [Decoration](#furniture) |
 | `road_kit/<surface>/*`, `street_lamp/<lamp>/post` | a road surface's line, crossing, manhole and kerb pieces, and a lamp's post, named for a mod that does not name them by CityWorld's rule | [Fittings](#fittings) |
 | `roof_kit/<slope>/outer|inner|ridge` | a roof kit's corner and ridge pieces, named by its slope (`fittings/roof_kit`) | [Fittings](#fittings) |
 | `utility_pole/<pole>/arm|wire` | a utility pole's arm and wire, named by its pole (`fittings/utility_pole`) | [Fittings](#fittings) |
 | `traffic_light/<head>/post` | a traffic light's post, named by its head (`fittings/traffic_light`) | [Fittings](#fittings) |
-| `shop/*` | a shop's wares by trade (`shop/<trade>/wares`, `shop/wares`) and what stands on its counter (`shop/till`); all empty as shipped | [Fittings](#fittings) |
+| `shop/*` | a shop's wares by trade (`shop/<trade>/wares`, `shop/wares`), what hangs on its walls (`shop/<trade>/wall`) and what stands on its counter (`shop/till`); all empty as shipped | [Fittings](#fittings) |
 | `fittings/*` | doors (`door`, `interior_door`, `store_door`, `industrial_door`, `garage_door`), `trapdoor`, `window`, `roof`, `stairs`, `railing`, fences (`fence`, `farm_fence`, `gate`, `site_fence`, `site_wire`), `sign`, `hanging_sign`, `shop_sign`, `crane_hook`, `crane_line`, `atm`, `healing_machine`, `pc`, `pasture` (Cobblemon) and `atm_base` (the block an ATM stands on), and the road kit `road`, `path`, `track`, `skybridge`, `rope_bridge`, `roof_kit`, `block_car`, `utility_pole`, `traffic_light`, and the subway's track `rail`, `rail_booster`, `rail_ruined`, `rail_buffer_stop`, `rail_stop`, the electric line's `rail_electric`, `rail_electric_booster`, `rail_electric_buffer_stop`, `rail_electric_stop` and its `rail_battery` (Railcraft) | [Fittings](#fittings) |
 | `light/*` | `street_lamp`, `garden`, `tiki`, `warning` | [Fittings](#fittings) |
 | `farm/*` | `crops`, `flowers`, `tall_flowers`, `soil`, `paddy`, `produce`, `compost`, `bales` | [Farms](#farms) |

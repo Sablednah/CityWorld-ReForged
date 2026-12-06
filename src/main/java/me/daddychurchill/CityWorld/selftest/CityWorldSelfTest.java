@@ -1961,7 +1961,8 @@ public final class CityWorldSelfTest {
             fail("cityworld:city did not take its style/settings from the overworld (twin_of unresolved)");
         if (twin.worldStyle != source.worldStyle)
             fail("cityworld:city plans as " + twin.worldStyle + " but the overworld is " + source.worldStyle);
-        if (!twin.getSettings().pristine || twin.getSettings().includeDecayedBuildings || twin.getSettings().includeOvergrowth)
+        if (!twin.getSettings().pristine || twin.getSettings().includeDecayedBuildings || twin.getSettings().includeOvergrowth
+                || twin.getSettings().styleForcedOvergrowth)
             fail("cityworld:city is not pristine (decay or overgrowth still on)");
     }
 
@@ -1982,7 +1983,7 @@ public final class CityWorldSelfTest {
                 || !(nether.coverProvider instanceof me.daddychurchill.CityWorld.Plugins.CoverProvider_Nether))
             fail("the Nether environment did not load the Nether ore/cover providers");
         if (nether.getSettings().buildingDecayIntensity <= overworld.getSettings().buildingDecayIntensity
-                || nether.getSettings().includeOvergrowth || !nether.getSettings().includeDecayedRoads)
+                || nether.overgrows() || !nether.getSettings().includeDecayedRoads)
             fail("the ruined-city Nether is not ruined harder than its overworld");
         int lots = 0, differ = 0;
         for (int cx = -PLAN_RADIUS; cx <= PLAN_RADIUS; cx += PlatMap.Width)
@@ -2145,11 +2146,12 @@ public final class CityWorldSelfTest {
                 java.util.Optional.empty(), data);
         CityWorldGenerator pristine = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.APOCALYPSE, -64, 320,
                 java.util.Optional.of(false), data);
-        if (!ruined.isApocalypseStyle() || !ruined.getSettings().includeDecayedBuildings
-                || !ruined.getSettings().includeOvergrowth)
+        // (overgrowth: the style's default from 7.4, not forced, so asked of the generator: a plan-only one is a
+        // world made before 7.4, which still has it forced on)
+        if (!ruined.isApocalypseStyle() || !ruined.getSettings().includeDecayedBuildings || !ruined.overgrows())
             fail("APOCALYPSE is not ruined, so the pristine-twin comparison would prove nothing");
         if (pristine.isApocalypseStyle() || pristine.getSettings().includeDecayedBuildings
-                || pristine.getSettings().includeDecayedRoads || pristine.getSettings().includeOvergrowth)
+                || pristine.getSettings().includeDecayedRoads || pristine.overgrows())
             fail("the pristine twin (decayed=false) of APOCALYPSE still decays, overgrows or reads as apocalypse");
         int lots = 0, differ = 0;
         for (int cx = -PLAN_RADIUS; cx <= PLAN_RADIUS; cx += PlatMap.Width)

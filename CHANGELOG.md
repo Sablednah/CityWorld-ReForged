@@ -35,10 +35,18 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
     step, owner).
   - Yuushya's beds, cars, framed windows (`fittings/window`), flat screens, ceiling fan and coffee machine are used,
     and the bottle stands on the water cooler.
+  - **A toilet and its cistern**: a piece whose layout reaches behind its own block stands that far off the wall,
+    and a bathroom picks a toilet two cells deep ("Did your toilets get plumbed in?", owner).
+  - **Rugs drawn three by three**: the furniture map's `spread`, the cells a model reaches round its block; such a
+    piece is laid once where all of them are floor.
+  - **Pools `furniture/washer`** (a washing machine against a kitchen's free wall, one kitchen in two),
+    **`decor/curtain`** (curtains at the ends of each run of window), **`decor/exit_sign`** (over the ground floor's
+    outside doors) and **`shop/<trade>/wall`** (clothes on hooks in a draper's), all empty as shipped.
+  - From Yuushya also: a cat and a fire extinguisher among the floor things, water stains on a ruin's walls, and spawn
+    files for awnings over shopfronts (three long rain sheds joined, at the top of the shopfront), burglar mesh on
+    ground-floor windows and graffiti in alleys and on a ruin's walls.
 - A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long), and
   a fridge three cells tall (it took two at most, so Yuushya's never stood).
-- A doorway cut through a room removes the whole of a piece of furniture whose layout draws a cell in another block
-  (it took a Yuushya bed's mattress and left the frame across the doorway).
 
 - **Yuushya Townscape** (Forge 1.20.1, NeoForge 1.21.1 and 26.1: the versions it exists for). With it installed
   the city's rooms are furnished from its chairs, tables, couches, desks, bookcases, cabinets, kitchen units,
@@ -279,6 +287,20 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Fixed
 
+- **Furniture blocking stairs and doorways** (GitHub issue #11). The stairwell was claimed with the floor's height
+  less one while the stairs were drawn with the full height, so for a stairwell measured from the west or north the
+  claim sat a cell off and a bookcase could stand at the head of the stairs; and the top floor, which has no flight of
+  its own, claimed nothing, so its rooms were drawn over the stairwell. Now the claim uses the drawn height and also
+  covers the head of the flight coming up from below. Every door's way through (its cell and one each side, across
+  its wall) is kept clear: the lot's doors as they are cut, any other door standing on the floor before the second
+  furnishing pass, and the front door is cut before that pass instead of after it. A piece that blocks nobody (no
+  collision, under two pixels high, or under two pixels thick against a side: a rug, a stain) may still go there.
+  Measured over 25 by 25 chunks of Modern: furniture on a staircase or in its headroom 34 -> 0, floor lamps and plants
+  in front of doors 64 -> 26, and to none once every standing door is kept clear: what a door still opens onto is a
+  closet's own cupboard (a chest or shelves behind its door, as designed).
+- **Overgrowth could not be turned off in an Apocalypse world** (GitHub issue #12: "the moss carpets and vines still
+  generate"). The style forced it on after the settings were read; it is now the style's default (on, intensity 3).
+  An Apocalypse world made before 7.4 keeps it on, so its overgrown ruins do not stop at the edge of new ground.
 - **A bare stretch of road each side of some crossroads in a farm district.** A farm district turns a planned
   roundabout back into a crossroads, and left its four arms marked as part of a ring, which has no centre line
   (since 5.16) and no kerb (a road mod's, since 6.13). In worlds made with 7.4 they are plain streets again.

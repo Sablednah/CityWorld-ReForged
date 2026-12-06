@@ -112,6 +112,12 @@ public class CityWorldSettings {
      */
     public boolean includeOvergrowth = false;
 
+    /**
+     * Runtime only: the style forced overgrowth on here before 7.4 (APOCALYPSE, not its pristine twin nor the ruined
+     * Nether). A world made before 7.4 still overgrows where this is set ({@code CityWorldGenerator.overgrows}).
+     */
+    public boolean styleForcedOvergrowth = false;
+
     /** Overgrowth density multiplier: 1.0 = tuned default, higher = more and longer vines/plants. */
     public double overgrowthIntensity = CityWorldSettingsData.Overgrowth.DEFAULT_INTENSITY;
 
@@ -302,6 +308,7 @@ public class CityWorldSettings {
         includeDecayedBuildings = true;
         includeDecayedRoads = true;
         includeOvergrowth = false;
+        styleForcedOvergrowth = false;
         includeFires = true;
         includeDecayedFires = true;
         buildingDecayIntensity = Math.max(1.2, buildingDecayIntensity * 2.0);
@@ -499,6 +506,7 @@ public class CityWorldSettings {
                 // Before the fall: no reclaiming greenery, and no apocalypse-strength hostiles either.
                 pristine = true;
                 includeOvergrowth = false;
+                styleForcedOvergrowth = false;
                 spawnBaddies = dataSpawnBaddies;
             }
         });
@@ -1007,6 +1015,7 @@ public class CityWorldSettings {
             // here: "Whenever I disable overgrowth in an apocalypse preset the moss carpets and vines still generate"
             // (issue #12). A world made before 7.4 keeps it forced (CityWorldGenerator.overgrows): its half-grown
             // ruins would otherwise stop at a chunk edge.
+            styleForcedOvergrowth = true;
 
             // A slow, gentle decay the greenery is reclaiming (I Am Legend, not Mad Max): light collapse,
             // no burning ruins (fires already off above), and a fair few roads still usable.
