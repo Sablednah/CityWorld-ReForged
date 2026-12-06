@@ -1,0 +1,65 @@
+{
+  "for": [
+    "office",
+    "civic/office",
+    "school"
+  ],
+  "size": [
+    3,
+    3
+  ],
+  "weight": 1,
+  "pieces": [
+    {
+      "pool": "cityworld:furniture/table",
+      "cell": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        0,
+        0,
+        1
+      ],
+      "facing": "right",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        2,
+        0,
+        1
+      ],
+      "facing": "left",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        1,
+        0,
+        2
+      ],
+      "facing": "wall",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    }
+  ],
+  "requires": [
+    "yuushya"
+  ]
+}

@@ -100,6 +100,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private Chance oddsOfTreasureInMines, oddsOfTreasureInBunkers, oddsOfTreasureInSewers,
             oddsOfTreasureInBuildings, oddsOfAlcoveInMines, oddsOfFinds, oddsOfAtmInCivic, oddsOfAtmInShops,
             oddsOfAtmInMalls, oddsOfPokecenter, oddsOfGym;
+    // interiors (7.4): the second pass's share and pets are rungs (Always and Rare are their defaults)
+    private Chance clutter = Chance.ALWAYS, pets = Chance.RARE;
+    private boolean roomFiles = true;
     private int gymLeaderLevel;
     // world
     private TreeStyle treeStyle;
@@ -273,6 +276,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         oddsOfTreasureInBuildings = Chance.nearest(r.oddsOfTreasureInBuildings());
         oddsOfAlcoveInMines = Chance.nearest(r.oddsOfAlcoveInMines());
         oddsOfFinds = Chance.nearest(r.oddsOfFinds());
+        clutter = Chance.nearest(r.interiors().clutter());
+        pets = Chance.nearest(r.interiors().pets());
+        roomFiles = r.interiors().roomFiles();
 
         CityWorldSettingsData.World w = data.world();
         treeStyle = w.treeStyle();
@@ -616,6 +622,12 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, chance("Chest odds: sewers", oddsOfTreasureInSewers, v -> oddsOfTreasureInSewers = v));
         pair(row, chance("Mine alcove odds", oddsOfAlcoveInMines, v -> oddsOfAlcoveInMines = v));
         pair(row, chance("Finds in drawers", oddsOfFinds, v -> oddsOfFinds = v));
+        pair(row, tip(chance("Clutter", clutter, v -> clutter = v),
+                "How much of a floor the second furnishing pass dresses: the rooms, seats, lamps and plants on bare floor"));
+        pair(row, tip(chance("Pets", pets, v -> pets = v),
+                "The chance a home has a pet, where a mod adds them (a cat, a fish tank)"));
+        pair(row, tip(onOff("Room files", roomFiles, v -> roomFiles = v),
+                "Rooms laid out by datapack files (cityworld:room), beside CityWorld's own"));
         pair(row, onOff("Spawners in mines", spawnersInMines, v -> spawnersInMines = v));
         pair(row, onOff("Spawners in bunkers", spawnersInBunkers, v -> spawnersInBunkers = v));
         pair(row, onOff("Spawners in sewers", spawnersInSewers, v -> spawnersInSewers = v));
@@ -708,7 +720,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines.value, oddsOfTreasureInBunkers.value,
                 oddsOfTreasureInSewers.value, oddsOfTreasureInBuildings.value, oddsOfAlcoveInMines.value,
-                oddsOfFinds.value);
+                oddsOfFinds.value, new CityWorldSettingsData.Interiors(clutter.value, pets.value, roomFiles));
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees.value, subSurfaceStyle, ruralnessLevel.value, maxBuildingFloors,
                 broadcastSpecialPlaces, announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
