@@ -174,6 +174,19 @@ public class CityWorldGenerator {
     public volatile boolean buildingKinds;
 
     /**
+     * Whether the overgrowth pass runs: the setting, except that an APOCALYPSE world made before 7.4 has it on
+     * whatever the setting says, as that style forced it then (issue #12: a player turned it off and still had moss).
+     */
+    public boolean overgrows() {
+        return getSettings().includeOvergrowth || worldStyle == WorldStyle.APOCALYPSE && !buildingKinds;
+    }
+
+    /** How heavy the overgrowth is: the setting, or 3 for an APOCALYPSE world made before 7.4 (forced then). */
+    public double overgrowthIntensity() {
+        return worldStyle == WorldStyle.APOCALYPSE && !buildingKinds ? 3.0 : getSettings().overgrowthIntensity;
+    }
+
+    /**
      * The biome a building at a chunk stands in, bound by the chunk generator (null until then, and in a realm
      * that has none to give): what palette themes and a schematic's {@code Biome:} line go by.
      */
