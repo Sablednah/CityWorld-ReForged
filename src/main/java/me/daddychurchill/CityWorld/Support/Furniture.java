@@ -902,12 +902,12 @@ public final class Furniture {
         Material carpet = FurnitureTags.pick(FurnitureTags.RUG_DECOR, odds);
         if (carpet == null)
             carpet = RUGS[odds.getRandomInt(RUGS.length)];
-        var box = collisionBox(carpet);
-        if (box != null && (box.minX < -0.01 || box.maxX > 1.01 || box.minZ < -0.01 || box.maxZ > 1.01)) {
-            // one block that lies over the cells round its own (Yuushya's rugs are three by three): one rug, where
-            // all of them are floor
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++)
+        int spread = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(carpet).spread();
+        if (spread > 0) {
+            // one block that lies over the cells round its own (the furniture map's `spread`: Yuushya's rugs are
+            // three by three): one rug, where all of them are floor
+            for (int dx = -spread; dx <= spread; dx++)
+                for (int dz = -spread; dz <= spread; dz++)
                     if (!floorFor(chunk, x + dx, y, z + dz))
                         return;
             chunk.setFurniture(x, y, z, carpet, anyFacing(odds));
@@ -1048,7 +1048,8 @@ public final class Furniture {
     public static void bathroom(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
             int z1, int z2) {
         Material bath = FurnitureTags.pick(FurnitureTags.BATH, odds, 1, 2, 1); // baths are two long
-        Material toilet = FurnitureTags.pick(FurnitureTags.TOILET, odds);
+        // two deep: a toilet whose cistern is a block of its own (7.4) stands a cell off the wall with it behind
+        Material toilet = FurnitureTags.pick(FurnitureTags.TOILET, odds, 1, 2, 2);
         Material basin = FurnitureTags.pick(FurnitureTags.SINK, odds);
         if (bath != null || toilet != null || basin != null) {
             // A plumbed bathroom, spread around the room — everything on one wall read as a

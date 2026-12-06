@@ -7,7 +7,8 @@
   "districts": [
     "shopping",
     "lowrise",
-    "midrise"
+    "midrise",
+    "highrise"
   ],
   "lots": [
     "structure",
