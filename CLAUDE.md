@@ -898,6 +898,14 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   shader pack (`client/Shaders`: Iris/Oculus re-draw entities for shadows and the deferred pane landed in the sky);
   pushed to the private GitHub repo; the glass fix in his `1.21.1` and `1.20.1  Forge` instances, NOT yet seen with
   shaders. The owner says the `art/` folder may go public.
+  **Then (his look, glass confirmed right under Complementary):** Yuushya block cars were two halves drawn into each
+  other (each half's model is three cells round its block: `part_b` now `back: 3`, the car 3 wide by 6 long, front
+  block on the bay's first row so its back meets the aisle and the nose reaches over the edge cell, cleared of verge
+  plants; the mall sign moved from (1,1), inside the first bay, to (0,1)); traffic-light and utility posts stood half a
+  block over the cyberpunk look's slab pavement: `RoadLot.footing` puts the lamp posts' smooth stone under any post
+  whose cell has no whole top. Probed on 1.21.1 + Yuushya (FAILED 0): 5 cars whole of 5, 9 posts all on smooth stone.
+  Heads hooks-7.4 `fa561d40`, 1.21.1 `42b13ea7`, 26.1 `1d3faac8`, 26.2 `66f3927d`, 26.3 `4a36c803`, 1.20.1 `81fad2e0`
+  (not self-tested: road dressing and the car park only), all deployed; master `bdf25967` (the table).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).

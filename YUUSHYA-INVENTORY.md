@@ -40,7 +40,7 @@ against the jar). Facts marked **rig** were seen on the 1.21.1 screenshot rig
 |---|---|---|---|
 | `water_dispenser` (20 px) | `large_water_bottle` **form 0** | the cell above, upside down in the socket (rig: form 1 is the bottle standing cap up) | furniture map `top`, 8 in 10 |
 | `bed_frame_N` (model 2 by 3 cells) | `inner_bed_N` (21 covers) | the cell to the frame's right (facing north: west), rig | layout part with `block` |
-| `car_<c>_part_a` (three-cell) | `car_<c>_part_b` | one cell behind (facing north: south), each three cells high, rig | `fittings/block_car`, a layout part with `block`, parked in car park bays |
+| `car_<c>_part_a` (three-cell) | `car_<c>_part_b` | THREE cells behind (facing north: south; each half's model is three cells round its block, so one behind overlapped the wheels: owner's look 2026-12-06), each three cells high; the car is 3 wide, 6 long | `fittings/block_car`, a layout part with `block`, parked in car park bays |
 | `toilet` (24 px) | `toilet_water_tank` | the cell behind (rig; above it floats) | layout part `back: -1`; 7.4's `placeOnWall` stands it a cell off the wall (probe: 12 toilets, 12 cisterns against the wall) |
 | `water_stain_bottom` | `water_stain_top` | the cell above | layout part `up: 1`, in `decor/grim_wall` |
 | `utility_pole` | `deployed_utility_service_drop`, `wire` | a pole of `utility_pole` blocks; the deployed drop in the cell beside it is the crossarm (its arms reach half a cell into the pole, the wire crosses its own cell); wires between the arms, each with its `distance` from the nearer arm (rig) | `fittings/utility_pole` + `utility_pole/.../arm|wire`, down lower-built districts' streets |
