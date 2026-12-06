@@ -523,7 +523,9 @@ public final class Furniture {
             }
             int fridgeAt = cookerAt - 1;
             int appliancesFrom = cookerAt; // the worktop ends here: nothing is stood on the cooker or the fridge
-            Material fridge = FurnitureTags.pick(FurnitureTags.FRIDGE, odds);
+            // up to three cells tall: a fridge to the ceiling (Yuushya's are three-cell pieces, which the two-high
+            // default never picked); setFurniture places it only where every cell is clear
+            Material fridge = FurnitureTags.pick(FurnitureTags.FRIDGE, odds, 1, 1, 3);
             // room for the cabinet and one cell of worktop before it (7.4: it wanted two cells of worktop, so a kitchen
             // needed a wall seven long for one, and no fridge stood in eight probed kitchens: YUUSHYA-PLAN 8.3)
             if (fridge != null && x1 + 3 <= fridgeAt && placeFacing(chunk, fridgeAt, y, z, fridge, BlockFace.SOUTH)) {

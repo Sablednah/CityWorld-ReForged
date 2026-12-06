@@ -162,6 +162,12 @@ public final class MaterialTags {
      *  each three cells high), parked in a car park's bays in place of CityWorld's own two-by-four block car.
      *  Drawn facing into the bay, nose toward the car park's edge. Empty as shipped. */
     public static final TagKey<Block> FITTINGS_BLOCK_CAR = key("cityworld:fittings/block_car");
+    /** Utility poles (7.4): a pole block stood on the kerb of the lower-built districts' streets, its top and the
+     *  wire strung along the street from {@code #cityworld:utility_pole/<ns>/<pole>/top|wire}. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_UTILITY_POLE = key("cityworld:fittings/utility_pole");
+    /** Traffic lights (7.4): a signal head hung beside its post from {@code #cityworld:traffic_light/<ns>/<head>/post}
+     *  on the corners of a built-up district's junctions. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_TRAFFIC_LIGHT = key("cityworld:fittings/traffic_light");
     /** Cash machines, set against an inside wall on the ground floor of a city hall or courthouse, screen to the
      *  room, at the odds {@code shops.oddsOfAtmInCivic} (Modernlife's ATM ships in it, optional). Empty = none. */
     /** A paved walkway (parks and gardens): Macaw's Paths' pavings; empty without it, the grass path otherwise. */
@@ -462,7 +468,9 @@ public final class MaterialTags {
             if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")
                     || path.startsWith("shop/") || path.startsWith("road_kit/") || path.startsWith("street_lamp/")
                     || path.startsWith("roof_kit/") || path.equals("fittings/roof_kit")
-                    || path.equals("fittings/block_car")) {
+                    || path.equals("fittings/block_car") || path.equals("fittings/utility_pole")
+                    || path.startsWith("utility_pole/") || path.equals("fittings/traffic_light")
+                    || path.startsWith("traffic_light/")) {
                 // per-part palettes, shop wares and a road's or lamp's own pieces ship empty (or hold only a mod's
                 // blocks) and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")

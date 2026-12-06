@@ -20,12 +20,25 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
     back half behind its front.
   - **Low pieces go on top**: a piece whose collision tops out under a block (a 12-pixel parcel) is only the top of
     a stack, in warehouses, workshops and barns ("packages stacked in a warehouse float", owner).
-  - **Cars of blocks**: `#cityworld:fittings/block_car`, parked in car park bays in place of the two-by-four block car.
+  - **Cars of blocks**: `#cityworld:fittings/block_car`, parked in car park bays in place of the two-by-four block car,
+    and in the bays a real vehicle mod leaves empty (half of them).
+  - **Overhead lines**: `#cityworld:fittings/utility_pole` stood on the kerb of a street in the lower-built districts
+    (neighbourhoods, farms, lowrise, industry, construction, outland), an arm beside its top from
+    `#cityworld:utility_pole/<namespace>/<pole>/arm` and a wire from `/wire` strung through the arms down the street,
+    each wire laid with its sag (`distance`) worked out as the mod does (`cities.lots.utilityPoles`: half the streets
+    there). Yuushya's pole, service-drop arm and wire are one.
+  - **Traffic lights**: `#cityworld:fittings/traffic_light` at the built-up districts' junctions, a post from
+    `#cityworld:traffic_light/<namespace>/<head>/post` on the two corners without a street lamp and a head toward each
+    street, near side or far side, by `roads.driveOnLeft` (`cities.lots.trafficLights`, 0.6). Yuushya's two signals.
+  - Yuushya's traffic signs are not used: its limits are 60 and 90 and it has no stop or dead-end sign.
   - **Spawn `pad`**: a slab pavement made whole beside a wide piece too (a vending machine looked perched on a one-cell
     step, owner).
   - Yuushya's beds, cars, framed windows (`fittings/window`), flat screens, ceiling fan and coffee machine are used,
     and the bottle stands on the water cooler.
-- A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long).
+- A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long), and
+  a fridge three cells tall (it took two at most, so Yuushya's never stood).
+- A doorway cut through a room removes the whole of a piece of furniture whose layout draws a cell in another block
+  (it took a Yuushya bed's mattress and left the frame across the doorway).
 
 - **Yuushya Townscape** (Forge 1.20.1, NeoForge 1.21.1 and 26.1: the versions it exists for). With it installed
   the city's rooms are furnished from its chairs, tables, couches, desks, bookcases, cabinets, kitchen units,

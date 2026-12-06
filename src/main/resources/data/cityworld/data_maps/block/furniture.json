@@ -19584,6 +19584,28 @@
         "facingOffset": 180
       }
     },
+    "yuushya:traffic_lights_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
+    "yuushya:traffic_lights_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "yuushya"
+        }
+      ],
+      "value": {
+        "facingOffset": 180
+      }
+    },
     "yuushya:tv": {
       "neoforge:conditions": [
         {
