@@ -976,6 +976,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			// own block for its shape, and so does each one like it on the four sides and above and below.
 			if (spec.reconnect())
 				joinFurniture(x, y, z, base.getBlock());
+			placeCompanion(x, y + 1, z, spec, base);
 			return true;
 		}
 		int[][] at = furnitureCells(x, y, z, piece, facing);
@@ -987,15 +988,70 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			if (grounded && cells.get(i).up() == 0 && isEmpty(px, py - 1, pz))
 				return false;
 		}
-		for (int i = 0; i < cells.size(); i++) {
-			BlockState state = withNamedValue(base, spec.indexProperty(), Integer.toString(i));
+		for (int i = 0, own = 0; i < cells.size(); i++) {
+			var other = cells.get(i).block();
+			// the piece's own cells are numbered among themselves: a cell of another block takes no index
+			BlockState state = other.isPresent() ? partOf(other.get(), base)
+					: withNamedValue(base, spec.indexProperty(), Integer.toString(own++));
 			for (var prop : cells.get(i).props().entrySet())
 				state = withNamedValue(state, prop.getKey(), prop.getValue());
 			setActualBlock(at[i][0], at[i][1], at[i][2], state);
 			if (i > 0)
 				dropPlaceholderBlockEntity(at[i][0], at[i][1], at[i][2], state);
 		}
+		int topY = y;
+		for (int[] cell : at)
+			if (cell[0] == x && cell[2] == z)
+				topY = Math.max(topY, cell[1]);
+		placeCompanion(x, topY + 1, z, spec, base);
 		return true;
+	}
+
+	/** A layout cell drawn in another block: that block, turned and dry like the piece it belongs to. */
+	private static BlockState partOf(net.minecraft.world.level.block.Block block, BlockState piece) {
+		BlockState state = block.defaultBlockState();
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && piece.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+			state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, piece.getValue(BlockStateProperties.HORIZONTAL_FACING));
+		if (state.hasProperty(BlockStateProperties.WATERLOGGED))
+			state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+		return state;
+	}
+
+	/**
+	 * A piece's companion (the furniture map's {@code top}) in the cell above it: a water cooler's bottle, a lamp
+	 * on its table. Only into a free cell of this chunk; turned the way the piece is turned; there or not by the
+	 * cell's position and the companion's {@code chance}, never by the lot's dice.
+	 */
+	private void placeCompanion(int x, int y, int z, me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.Facing spec,
+			BlockState piece) {
+		if (spec.top().isEmpty() || !insideXYZ(x, y, z) || !isEmpty(x, y, z))
+			return;
+		var top = spec.top().get();
+		if (top.chance() < 1.0f) {
+			var pos = getActualBlock(x, y, z).getPos();
+			long seed = Mth.getSeed(pos.getX(), pos.getY() * 31 + 7, pos.getZ());
+			if (Math.floorMod(seed >> 8, 1000) >= top.chance() * 1000)
+				return;
+		}
+		BlockState state = partOf(top.block(), piece);
+		for (var prop : top.props().entrySet())
+			state = withNamedValue(state, prop.getKey(), prop.getValue());
+		if (!top.vary().isEmpty())
+			state = withVaried(state, top.vary(), x, y, z);
+		setActualBlock(x, y, z, state);
+	}
+
+	/**
+	 * Whether a piece is LOW: its collision shape tops out under a full block (or it has none), so nothing stood
+	 * on it rests on it — a crate set on a 12-pixel parcel floats a quarter of a block over it ("tilt packages
+	 * stacked in a warehouse float", owner, 2026-12-05). A low piece goes on the floor or on top of a stack.
+	 */
+	public static boolean isLowPiece(Material piece) {
+		if (piece == null)
+			return false;
+		var shape = stateOf(piece).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+				net.minecraft.core.BlockPos.ZERO);
+		return shape.isEmpty() || shape.max(Direction.Axis.Y) < 1.0 - 1.0e-4;
 	}
 
 	/** Joins a just-placed piece to the pieces of the same block beside it, above and below, inside this chunk. */

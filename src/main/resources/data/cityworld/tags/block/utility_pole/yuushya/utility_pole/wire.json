@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:wire",
+      "required": false
+    }
+  ]
+}

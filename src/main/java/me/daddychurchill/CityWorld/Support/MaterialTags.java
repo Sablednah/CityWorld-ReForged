@@ -154,6 +154,20 @@ public final class MaterialTags {
     /** Stair-shaped sloped roof blocks (Macaw's {@code *_roof}); the house roof pass matches one to the
      *  roof material by name, else picks at random, else uses the vanilla stairs of that material. */
     public static final TagKey<Block> FITTINGS_ROOF = key("cityworld:fittings/roof");
+    /** Roof kits (7.4): a mod's slope that is not stair-shaped, with its own corner and ridge pieces found by tag,
+     *  {@code #cityworld:roof_kit/<slope's namespace>/<its path>/outer|inner|ridge}. Drawn for a share of the
+     *  pitched house roofs ({@code cities.lots.roofKits}); empty as shipped. */
+    public static final TagKey<Block> FITTINGS_ROOF_KIT = key("cityworld:fittings/roof_kit");
+    /** Cars made of blocks (7.4): a piece the furniture map lays out (Yuushya's cars are a front and a back half,
+     *  each three cells high), parked in a car park's bays in place of CityWorld's own two-by-four block car.
+     *  Drawn facing into the bay, nose toward the car park's edge. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_BLOCK_CAR = key("cityworld:fittings/block_car");
+    /** Utility poles (7.4): a pole block stood on the kerb of the lower-built districts' streets, its top and the
+     *  wire strung along the street from {@code #cityworld:utility_pole/<ns>/<pole>/top|wire}. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_UTILITY_POLE = key("cityworld:fittings/utility_pole");
+    /** Traffic lights (7.4): a signal head hung beside its post from {@code #cityworld:traffic_light/<ns>/<head>/post}
+     *  on the corners of a built-up district's junctions. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_TRAFFIC_LIGHT = key("cityworld:fittings/traffic_light");
     /** Cash machines, set against an inside wall on the ground floor of a city hall or courthouse, screen to the
      *  room, at the odds {@code shops.oddsOfAtmInCivic} (Modernlife's ATM ships in it, optional). Empty = none. */
     /** A paved walkway (parks and gardens): Macaw's Paths' pavings; empty without it, the grass path otherwise. */
@@ -452,7 +466,11 @@ public final class MaterialTags {
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
             if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")
-                    || path.startsWith("shop/") || path.startsWith("road_kit/") || path.startsWith("street_lamp/")) {
+                    || path.startsWith("shop/") || path.startsWith("road_kit/") || path.startsWith("street_lamp/")
+                    || path.startsWith("roof_kit/") || path.equals("fittings/roof_kit")
+                    || path.equals("fittings/block_car") || path.equals("fittings/utility_pole")
+                    || path.startsWith("utility_pole/") || path.equals("fittings/traffic_light")
+                    || path.startsWith("traffic_light/")) {
                 // per-part palettes, shop wares and a road's or lamp's own pieces ship empty (or hold only a mod's
                 // blocks) and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")

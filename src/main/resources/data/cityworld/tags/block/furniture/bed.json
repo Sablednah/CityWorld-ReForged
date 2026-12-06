@@ -96,6 +96,22 @@
     {
       "id": "minecraft:yellow_bed",
       "required": false
+    },
+    {
+      "id": "yuushya:bed_frame_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:bed_frame_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:bed_frame_2",
+      "required": false
+    },
+    {
+      "id": "yuushya:bed_frame_3",
+      "required": false
     }
   ]
 }
