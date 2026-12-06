@@ -172,6 +172,17 @@ public class DataBuildingLot extends FinishedBuildingLot {
         ROOMS.put(p + "empty", new me.daddychurchill.CityWorld.Rooms.Populators.EmptyWithNothing());
     }
 
+    /**
+     * The furnisher a kind names: one of CityWorld's, or (any other name with a namespace) an interior made only of
+     * the room files that are {@code for} it. A pyramid's own plans are not furnishers.
+     */
+    static RoomProvider furnisher(String name) {
+        RoomProvider r = ROOMS.get(name);
+        if (r == null && name.indexOf(':') > 0 && !PyramidLot.PLANS.contains(name))
+            r = me.daddychurchill.CityWorld.Rooms.Populators.FileRooms.of(name);
+        return r;
+    }
+
     /** The furnishers a kind can name for a floor. */
     public static java.util.Set<String> roomNames() {
         return ROOMS.keySet();
@@ -189,8 +200,10 @@ public class DataBuildingLot extends FinishedBuildingLot {
         var in = k.interior();
         for (List<String> list : List.of(in.ground(), in.floors(), in.top(), in.basement()))
             for (String name : list)
-                if (!ROOMS.containsKey(name) && !(BuildingCatalog.PYRAMID.equals(k.type()) && PyramidLot.PLANS.contains(name)))
-                    out.add(id + ": no furnisher \"" + name + "\" (there are " + ROOMS.keySet() + ")");
+                if (!ROOMS.containsKey(name) && !(BuildingCatalog.PYRAMID.equals(k.type()) && PyramidLot.PLANS.contains(name))
+                        && name.indexOf(':') < 0)
+                    out.add(id + ": no furnisher \"" + name + "\" (there are " + ROOMS.keySet()
+                            + ", or name your own with a namespace and give it room files)");
         in.hall().ifPresent(h -> {
             if (!HALLS.contains(h.type()))
                 out.add(id + ": no hall \"" + h.type() + "\" (there are " + HALLS + ")");
@@ -435,17 +448,21 @@ public class DataBuildingLot extends FinishedBuildingLot {
     /** One of the named furnishers for a floor of a building (a pyramid's tier), by the building's id; null for none. */
     static RoomProvider rooms(List<String> names, String id, int floor) {
         List<RoomProvider> found = new ArrayList<>();
-        for (String name : names)
-            if (ROOMS.containsKey(name))
-                found.add(ROOMS.get(name));
+        for (String name : names) {
+            RoomProvider r = furnisher(name);
+            if (r != null)
+                found.add(r);
+        }
         return found.isEmpty() ? null : found.get(Math.floorMod(id.hashCode() + floor * 31, found.size()));
     }
 
     private RoomProvider rooms(List<String> names, int floor) {
         List<RoomProvider> found = new ArrayList<>();
-        for (String name : names)
-            if (ROOMS.containsKey(name))
-                found.add(ROOMS.get(name));
+        for (String name : names) {
+            RoomProvider r = furnisher(name);
+            if (r != null)
+                found.add(r);
+        }
         if (found.isEmpty())
             return null;
         // by the building and the floor, so every chunk of a floor is the same department
