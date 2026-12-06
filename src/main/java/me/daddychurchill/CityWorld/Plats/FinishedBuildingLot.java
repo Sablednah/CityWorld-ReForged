@@ -1021,8 +1021,12 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			// would be lying.
 			if (!"Vacant".equals(getInteriorDescription())) {
 				claimStairs(chunk, basementFloorHeight, needStairsDown ? stairLocation : StairWell.NONE);
-				sweepBareFloor(generator, chunk, basementRooms(floor), -1 - floor, floorAt, basementFloorHeight, 0, 0,
-						wallMaterial, wallMaterial, neighborFloors);
+				keepDoorsClear(chunk, floorAt);
+				int basementFloor = floor, basementAt = floorAt;
+				Surroundings around = neighborFloors;
+				me.daddychurchill.CityWorld.Support.Furniture.keepingClear(this::isKeptClear,
+						() -> sweepBareFloor(generator, chunk, basementRooms(basementFloor), -1 - basementFloor,
+								basementAt, basementFloorHeight, 0, 0, wallMaterial, wallMaterial, around));
 			}
 		}
 
@@ -1193,7 +1197,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			boolean drawStairs, boolean topFloor, boolean singleFloor, Surroundings heights) {
 
 		// the stairwell claims its cells before ANY furnisher runs (see BuildingLot.claimStairs)
-		claimStairs(chunk, floorHeight, drawStairs ? stairLocation : StairWell.NONE);
+		// with the height drawStairs is given (the floor's height less one put the claim a cell off), and the head of
+		// the flight that comes up from the floor below, which the top floor has no flight of its own to cover
+		claimStairs(chunk, aboveFloorHeight, drawStairs ? stairLocation : StairWell.NONE, drawStairWall);
 		// and so does an atrium's void, with the railing round it
 		List<int[]> atria = atriumCorners(heights);
 		for (int[] at : atria) // the corner room it replaces, walls and all
@@ -1288,12 +1294,19 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// the coverage sweep runs AFTER the stairs so bare-floor detection sees them
 		// _ONLY styles too: per-floor style resolution hands some floors of furnished buildings a
 		// roomless style, which playtested as broken-empty stair strips, not intentional bareness
-		if (style != InteriorStyle.EMPTY && style != InteriorStyle.RANDOM)
-			sweepBareFloor(generator, chunk, rooms, floor, floorAt, floorHeight, insetNS, insetWE, materialWall,
-					materialGlass, heights);
-
+		// the way in before the sweep (7.4, issue #11): every door keeps its way through clear, and the front door
+		// was cut after the sweep had already stood a chest or a lamp where you step in
 		drawExteriorDoors(generator, chunk, context, floor, floorAt, floorHeight, insetNS, insetWE, allowRounded,
 				materialWall, materialGlass, stairLocation, heights);
+		// a sign over the way out, inside, where a mod has one (7.4; never in a ruin, nothing rolled)
+		if (floor == 0 && style != InteriorStyle.EMPTY && !buildingsDecay(generator))
+			me.daddychurchill.CityWorld.Support.Furniture.exitSigns(chunk, floorAt);
+
+		keepDoorsClear(chunk, floorAt);
+		if (style != InteriorStyle.EMPTY && style != InteriorStyle.RANDOM)
+			me.daddychurchill.CityWorld.Support.Furniture.keepingClear(this::isKeptClear,
+					() -> sweepBareFloor(generator, chunk, rooms, floor, floorAt, floorHeight, insetNS, insetWE,
+							materialWall, materialGlass, heights));
 
 		// vacant buildings advertise (owner request): a FOR SALE sign beside the front door
 		if (floor == 0 && "Vacant".equals(getInteriorDescription()))
@@ -2061,6 +2074,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		for (int i = 0; i < 3; i++)
 			me.daddychurchill.CityWorld.Support.Furniture.wallDecor(generator, chunk, chunkOdds, ix1 - 1, ix2 + 1, yf,
 					iz1 - 1, iz2 + 1);
+		// and curtains at the ends of the windows, where a mod has them (7.4; no roll without one)
+		me.daddychurchill.CityWorld.Support.Furniture.curtains(chunk, chunkOdds, ix1 - 1, ix2 + 1, yf, iz1 - 1,
+				iz2 + 1);
 	}
 
 	/** Whether a roomWidth x roomDepth footprint is entirely empty standing room on solid floor. */
@@ -2815,6 +2831,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 	private void drawDoor(RealBlocks chunk, int x1, int x2, int x3, int y1, int y2, int z1, int z2, int z3,
 			BlockFace direction, DoorStyle doorStyle, Material wallMaterial, Material doorMaterial) {
+		if (doorStyle != DoorStyle.NONE)
+			keepDoorwayClear(x2, z2, x1 == x3);
 
 		// frame the door
 		chunk.setBlocks(x1, y1, y2, z1, wallMaterial);

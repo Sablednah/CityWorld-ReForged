@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:washing_machine",
+      "required": false
+    },
+    {
+      "id": "yuushya:washing_machine_sym",
+      "required": false
+    }
+  ]
+}
