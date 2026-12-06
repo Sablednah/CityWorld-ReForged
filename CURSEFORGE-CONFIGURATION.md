@@ -613,6 +613,9 @@ lowrise districts (the mall keeps its own whatever these say).
 | `oddsOfTreasureInMines/Bunkers/Sewers/Buildings` | `0.5` | Chance a given spot gets a chest. |
 | `oddsOfAlcoveInMines` | `0.5` | Chance a mine tunnel opens into a side alcove. |
 | `oddsOfFinds` | `0.077` (1 in 13) | **Finds in drawers**: the chance an everyday container (a building's closet or furniture, a nightstand, a kitchen store) in a Modern or Apocalypse world also holds something worth having: an emerald, a diamond, an enchanted book. `0` for none, `1` for every one. See [Loot Tables](Loot-Tables). |
+| `interiors.clutter` | `1` | **Clutter** (7.4): the share of the places the second furnishing pass would dress (a room on bare floor, a seat with its side table, a lamp, a plant) that it does dress. `1` as ever, `0` none: the rooms of the building's own plan, the stairs and the doors are untouched. Decided by place, so lowering it takes things away and moves nothing. |
+| `interiors.pets` | `0.125` (1 in 8) | **Pets** (7.4): the chance a home (a house, a floor of flats) has a pet from `#cityworld:decor/pet`, which is empty unless a mod fills it (Yuushya Townscape's cats and fish tanks). |
+| `interiors.roomFiles` | `true` | **Room files** (7.4): whether rooms laid out by `cityworld:room` files are offered beside CityWorld's own. See [Rooms as data](Building-Palettes#rooms-as-data-rooms-from-74). |
 
 These control CityWorld's dedicated loot chests (closets, storerooms and kitchenettes in buildings, and the
 treasure chests underground). What any container holds, and how a modpack adds its own items, is on

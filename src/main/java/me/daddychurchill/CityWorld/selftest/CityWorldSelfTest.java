@@ -1354,12 +1354,26 @@ public final class CityWorldSelfTest {
         report.put("streetAirships", sited + " of " + districts + " districts could fly one; " + asked + " do at Modern's 0.04");
     }
 
+    /** Rooms as data (7.4): the frame's turns, and only a mod's files bound where that mod is (Yuushya's ship). */
+    private void checkRoomFiles() {
+        String frames = me.daddychurchill.CityWorld.worldgen.RoomFiles.checkFrames();
+        if (frames != null)
+            fail("room files: " + frames);
+        boolean yuushya = net.minecraft.core.registries.BuiltInRegistries.BLOCK.keySet().stream()
+                .anyMatch(k -> k.getNamespace().equals("yuushya"));
+        int bound = me.daddychurchill.CityWorld.worldgen.RoomFiles.count();
+        report.put("rooms.files", bound + (yuushya ? " (Yuushya loaded)" : ""));
+        if (yuushya ? bound == 0 : bound != 0)
+            fail("room files: " + bound + " bound " + (yuushya ? "with" : "without") + " Yuushya");
+    }
+
     private void checkWrapsAndBoulevards() {
         if (me.daddychurchill.CityWorld.worldgen.Wraps.count() != 0)
             fail("wraps: " + me.daddychurchill.CityWorld.worldgen.Wraps.count() + " bound, but CityWorld ships none");
         if (me.daddychurchill.CityWorld.worldgen.Airborne.count() != 0)
             fail("airborne: " + me.daddychurchill.CityWorld.worldgen.Airborne.count() + " bound, but CityWorld ships none");
         checkStreetAirships();
+        checkRoomFiles();
         long a = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(3, 2), b = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(6, 2),
                 c = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(8, 2), d = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 4);
         if (a != b || a == c || a == d || me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(2, 2) != Long.MIN_VALUE

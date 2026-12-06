@@ -491,6 +491,7 @@ Loose decoration is drawn from three placement pools, and you can add to them th
 | `cityworld:decor/hanging_light` | hung in the air cell below a ceiling (lanterns, chandeliers). The game's own `hanging` property is set where the block has it; from 7.4 the block's `props` and `vary` in the furniture map are set too, for a light that is told where it is by a property of its own (`"props": {"face": "ceiling"}`) |
 | `cityworld:decor/rug` | the carpets a bedroom or hallway rug is cut from. A rug that is ONE block drawn over the cells round it (the furniture map's `spread`, 7.4) is laid once, where every cell it covers is floor |
 | `cityworld:decor/curtain` | curtains at each end of a run of window, inside, at window height and the cell above where the glass goes on, back to the glass, up to six a floor, one floor in two (7.4) — **empty**: Yuushya's curtains |
+| `cityworld:decor/pet` | a home's pet: one piece on open floor in one home in eight (a house's entrance room, a floor of flats; `treasures.interiors.pets`), chosen and placed by the seed and the place, no dice (7.4) — **empty**: Yuushya's four cats and its fish tanks |
 | `cityworld:decor/exit_sign` | a sign hung inside over each door in a building's outer wall on the ground floor, back to the wall over the door; never in a ruin, nothing rolled (7.4) — **empty**: Yuushya's exit sign |
 | `cityworld:decor/feast` | a dish on a dining table (one table in two), and pies on a mall bakery's counter — ships empty; Farmer's Delight's feasts and pies fill it |
 | `cityworld:decor/stove_top` | a pot or pan stood on the kitchen cooker (two in three) — ships empty; Farmer's Delight's `cooking_pot` and `skillet` fill it |
@@ -1383,6 +1384,49 @@ a `facing`: a rectangle fourteen long and four high down each flank, on a flat m
 `#cityworld:light/warning` on its nose and tail fin. One pick of each for a ship. `cities.lots.streetAirships`
 flies airships along city streets as well as over wild land.
 
+## Rooms as data (rooms, from 7.4)
+
+A room of a building's floor, or of a house, laid out by a file: `data/<ns>/cityworld/room/<name>.json`. It is
+offered beside CityWorld's own rooms, so a pack can bring its furniture mod's arrangements (a desk with its chair and
+screen, a couch facing a television) instead of one piece from each pool.
+
+```json
+{ "for": ["flat", "office/lounge"], "weight": 2, "size": [3, 3], "requires": ["yourmod"],
+  "pieces": [
+    { "pool": "cityworld:furniture/drawer", "cell": [1, 0, 0], "facing": "out" },
+    { "pool": "cityworld:furniture/tv", "cell": [1, 1, 0], "facing": "out" },
+    { "pool": "cityworld:furniture/sofa", "at": "front", "facing": "wall", "count": 3 },
+    { "block": "yourmod:coffee_table", "cell": [1, 0, 1], "chance": 0.5, "required": false } ],
+  "keep_clear": [[0, 1]] }
+```
+
+A room is seen from inside, **facing its wall**: a cell is `[along, up, out]`, along the wall from the left and out
+from it (0 against the wall). A building's rooms are three by three; a house's are its rooms, and a file is tried
+against each of their walls in turn.
+
+| Field | What it does |
+|---|---|
+| `for` | What rooms it may be (any one): `flat`, `office`, `office/open_plan`, `office/private`, `office/lounge`, `library`, `library/stacks`, `library/reading`, `library/lounge`, `store`, `store/books`, `store/tills`, `warehouse`, `warehouse/boxes`, `warehouse/chests`, `warehouse/stacks`, `factory`, `workshop`, `business`, `business/library`, `business/workshop`, `cafe`, `stockroom`, `civic`, `civic/office`, `school`, `courthouse`, `station`, `station/bunks`, `station/cells`, `bunker`; a house's `house/kitchen`, `house/dining`, `house/living`, `house/bedroom`, `house/bathroom` (or `house`); or `any` room of a building. |
+| `weight` | Its share (default `1`): each of CityWorld's own rooms of that kind weighs 1 (a floor of flats has seven, an open-plan office floor ten), a house room's own furnishing weighs 3. |
+| `builtin` | `replace` to leave CityWorld's own rooms out wherever this file is offered (default `keep`). |
+| `size` | The least room it needs, `[along, out]` (default `[1, 1]`). |
+| `requires` | Mod ids (block namespaces) that must be installed, or the file is not read. |
+| `looks`, `styles`, `districts` | Where it applies: world looks, world styles, districts. Each empty list is "any". |
+| `template` | A structure template (`data/<ns>/structure/<path>.nbt`) built with its front facing north and its back row (its largest z) against the wall, as a spawn's is; it stands centred on the wall. Placed as it is: no swaps or palettes. |
+| `pieces` | Blocks placed after the template, each `pool` (a block tag: one pick) or `block`, at a `cell` or `at` one of `wall` (the row against it), `front` (the far row), `corner`, `side`, `middle` or `any`, from a random start; `y` lifts a keyword's cell; `facing` is the way the piece looks, `out` (default), `wall`, `left` or `right`, turned by the furniture map like any furniture; `count` places so many, each in its own cell; `chance` (default 1); `required` (default true): if a required piece has nowhere to stand, the room is not drawn. A piece in more than one cell (a bed, a fridge) is placed whole or not at all. |
+| `keep_clear` | Cells `[along, out]` the room keeps empty for itself (the way to a chair). |
+
+Every cell a room fills must be open floor that nothing keeps clear: not a stairwell or the cell at the head of a
+flight, not a door's way through (one already cut, or one an interior wall of that floor may still be given), not a
+cell beside a door. A piece stands on the floor or on another piece. If the template or a required piece cannot
+stand, CityWorld draws its own room there instead. A room drawn from a file is left alone by the furnishing that
+comes after it, a cell round it included.
+
+Which room a place gets comes from the seed and the place, never the lot's dice, so installing a room file changes
+only the rooms it is chosen for. With no file offered for a room, nothing is rolled. CityWorld ships four, for
+Yuushya Townscape (`cityworld:yuushya/study`, `tv_lounge`, `kitchenette`, `meeting`, read only with it installed).
+`treasures.interiors.roomFiles` turns them all off for a world.
+
 ## Everything a datapack can touch — the reference
 
 Every CityWorld surface a datapack or mod jar can change, in one place. Paths are for 1.21 and newer; on 1.20.1
@@ -1396,6 +1440,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/world_settings` | a world type's settings (`modern`, `apocalypse`, `default`) | [Configuring CityWorld](Configuring-CityWorld) |
 | `tags/painting_variant/paintings`, `tags/painting_variant/look/<look>/paintings` (namespace `cityworld`) | from 7.4: the paintings CityWorld hangs, in place of the game's, of any size: a picture is hung only where its whole rectangle is clear wall, and a bigger one is likelier than a small one where both fit (the look's tag first, then the general one, then every placeable painting) | this row |
 | `cityworld/wrap` | a tree, a boulevard's trees or a piece of plaza art stood as a block of yours (from 7.4): a hologram of it | [Things as a block of yours](#things-as-a-block-of-yours-wraps-from-74) |
+| `cityworld/room` | a room laid out by a file, from a structure template, pieces, or both (from 7.4), beside CityWorld's own rooms | [Rooms as data](#rooms-as-data-rooms-from-74) |
 | `cityworld/airborne` | a structure template in place of CityWorld's hot-air balloon or flying saucer (from 7.4), on a tether from a base if you like | [What flies](#what-flies-airborne-from-74) |
 | `cityworld/schematic_fitout` | block swaps and item frames inside a schematic building | [Schematic fit-outs](#schematic-fit-outs) |
 | `cityworld/shop_kind` | a shop trade under another name: its sign, counter, wares, stock and keeper | [Kinds of shop](#kinds-of-shop-from-74) |

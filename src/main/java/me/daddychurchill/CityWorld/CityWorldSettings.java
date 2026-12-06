@@ -64,6 +64,8 @@ public class CityWorldSettings {
     public double oddsOfTreasureInBunkers = Odds.oddsLikely;
     public double oddsOfAlcoveInMines = Odds.oddsLikely;
     public double oddsOfFinds = Odds.oddsVeryUnlikely;
+    /** How rooms are dressed: the second pass's share, pets, room files (7.4). */
+    public CityWorldSettingsData.Interiors interiors = CityWorldSettingsData.Interiors.DEFAULT;
     public boolean includeSewers = true;
     public boolean treasuresInSewers = true;
     public boolean spawnersInSewers = true;
@@ -747,6 +749,7 @@ public class CityWorldSettings {
         oddsOfTreasureInBuildings = r.oddsOfTreasureInBuildings();
         oddsOfAlcoveInMines = r.oddsOfAlcoveInMines();
         oddsOfFinds = r.oddsOfFinds();
+        interiors = r.interiors();
 
         CityWorldSettingsData.World w = data.world();
         useModdedBiomes = w.useModdedBiomes();
@@ -836,7 +839,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.Treasures treasures = new CityWorldSettingsData.Treasures(
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines, oddsOfTreasureInBunkers,
-                oddsOfTreasureInSewers, oddsOfTreasureInBuildings, oddsOfAlcoveInMines, oddsOfFinds);
+                oddsOfTreasureInSewers, oddsOfTreasureInBuildings, oddsOfAlcoveInMines, oddsOfFinds, interiors);
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees, subSurfaceStyle, ruralnessLevel, maxBuildingFloors, broadcastSpecialPlaces,
                 java.util.List.copyOf(announcedLandmarks), useModdedBiomes, wildDecoration, climateWarmth, biomeScale,

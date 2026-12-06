@@ -9,6 +9,18 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Rooms as data** (registry `cityworld:room`, from GitHub issue #11): a room of a building's floor or of a house laid
+  out by a file, from a structure template, from pieces ("this pool or block, at this cell, facing so"), or both,
+  offered by weight beside CityWorld's own rooms. A room names what it may be (`flat`, `office/private`,
+  `house/kitchen`...), the least size it needs, mods it requires, looks, styles and districts. Every cell it fills
+  must be open floor that no stair, doorway or door keeps clear; doorways an interior wall may still be given are
+  known before the rooms are drawn. Chosen from the seed and the place, never the lot's dice: no file offered, no
+  roll. Four ship for Yuushya Townscape (a study, a television lounge, a kitchenette, a meeting room). PALETTES
+  "Rooms as data".
+- **Settings `treasures.interiors`**: `clutter` (the share of the second furnishing pass, 1 = as ever), `pets` (1 in 8)
+  and `roomFiles` (on); Customize **Clutter**, **Pets**, **Room files** under Treasures.
+- **Pool `#cityworld:decor/pet`**: a home's pet on open floor in one home in eight, by the seed and the place. Filled
+  for Yuushya with its four cats (tabby, black, orange, white) and its two fish tanks.
 - **Yuushya Townscape, finished** (YUUSHYA-PLAN.md section 8; every block read from its jar into
   `YUUSHYA-INVENTORY.md` and `scripts/yuushya_inventory.json`). New hooks, each for any mod:
   - **Roof kits**: `#cityworld:fittings/roof_kit` (a slope that is not stair-shaped) with its corner and ridge pieces
