@@ -245,7 +245,7 @@ windows, a bed, the water cooler, the showroom of lights, signs and lines., and 
 Probed with Yuushya 2.3.0 on 26.1 (NeoForge, its jar needs no Architectury; in the dev server) and 1.20.1 (Forge,
 with Architectury 9.2.14), 17 by 17 chunks each, FAILED 0. **1.20.1 cannot be probed in the dev runtime**:
 Architectury's SRG-named mixins do not apply there (`@Shadow field f_31946_ was not located`), so it ran on a real
-Forge 1.20.1 server with the reobfuscated jar (the session scratchpad's `forge120/`: installer 47.4.10
+Forge 1.20.1 server with the reobfuscated jar (`scripts/forge120-probe.sh`, written from it: installer 47.4.10
 `--installServer`, `eula.txt`, `server.properties` with `level-type=cityworld\:city`, the seed and
 `max-tick-time=-1`, and a `go.sh` that starts it under `setsid` with the probe options in `JAVA_TOOL_OPTIONS` and
 kills the group at `PROBE complete`); its only errors are Yuushya's own (recipes for Create). Counted: 26.1 241
