@@ -51,7 +51,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   watchdog under load inside `checkForecast`'s wild-chunk generation; set to -1.** The PC suspended overnight
   (23:55–06:45): background self-tests simply resumed.
 - **The cyberpunk mod** (owner's next project; memory `cityworld-cyberpunk-mod-notes.md` has his whole brief):
-  repo `../CityWorld-Cyberpunk` (LOCAL ONLY, no remote; working title/id `cityworld_cyberpunk`, NeoForge 1.21.11
+  repo `../CityWorld-Cyberpunk` (GitHub **Sablednah/CityWorld-Cyberpunk, PRIVATE** since 2026-12-06, all six branches pushed; working title/id `cityworld_cyberpunk`, NeoForge 1.21.11
   first), `PLAN.md` = brief, who-owns-what, hook list, obstacle log, decisions for the owner; `docs/research/` =
   the research report (107 sources) and notes; `scripts/gen_blocks.py` (23 placeholder blocks + textures + Java
   registry from one table), `scripts/gen_data.py` (palettes by district, spawn files, settings, world preset).
@@ -840,6 +840,53 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   model must never take a vanilla shape model as its parent: a resource pack can replace it.** The 1.21.1
   slowness he saw was chunk saving while flying plus villager AI (server 128 ms a tick) and shaders (17 fps), not
   CityWorld or the mod. The 1.20.1 cyberpunk jar `e7d335d9` is in `1.20.1  Forge` (not run in game by me).
+- **▶ Resume here (morning 2026-12-06): Yuushya Stage 3 is BUILT on all six lines (owner at bedtime: "work through
+  all the yuu stuff and get is as good as you can for morning").** Read `YUUSHYA-PLAN.md` "Stage 3 as built" (it has
+  the hook table and the numbers) and `YUUSHYA-INVENTORY.md`. Heads: hooks-7.4 `271706f0` + `8ce84109`; `mc1.21.1`
+  `2ea7dd02`, `mc26.1` `d8e6d664`, `mc26.2` `a1589dfa`, `mc26.3` `766936e2`, `mc1.20.1` `a4c35575` (one commit
+  each, the hooks by patch, data by `scripts/gen_yuushya_tags.py`); master `d4775b48` (table, plan, inventory),
+  `57bb31f5` (`scripts/forge120-probe.sh`). New hooks for any mod: furniture-map `top` (the water cooler's
+  bottle), a layout part's `"block"` (bed frame + mattress, a car's two halves), low pieces only atop a stack
+  (`SupportBlocks.isLowPiece`), roof kits (`fittings/roof_kit`, `cities.lots.roofKits` 1/3), block cars
+  (`fittings/block_car`, also half the bays a vehicle mod's real cars leave empty), spawn `pad` (his "vending machine
+  looks perched"), **overhead lines** (`fittings/utility_pole` + `utility_pole/<ns>/<pole>/arm|wire`,
+  `cities.lots.utilityPoles` 0.5, lower-built districts: the wire's `distance`/`facing`/`isend` laid as Yuushya's
+  `CableBlock.updateDistanceFromPost` works them out; only a `CablePostBlock` is a post, the deployed service drop
+  beside the pole is the crossarm) and **traffic lights** (`fittings/traffic_light` + `traffic_light/<ns>/<head>/post`,
+  `cities.lots.trafficLights` 0.6, built-up junctions, on the two corners WITHOUT a street lamp: the lamp corners
+  hold a ring of name signs). `Lots` has eleven fields. Yuushya's traffic signs are not used (60/90 only; no stop or
+  dead end). Measured (1.21.1 21x21 chunks, FAILED 0): parcel-on-parcel 101 -> 0, fridges 0 -> 10, beds whole, 11
+  poles / 90 wires (every span 0..7..0), signals at two junctions; 26.1 and 1.20.1 probed WITH Yuushya 2.3.0
+  (downloaded from Modrinth into the scratchpad `dl-y261/`, `dl-y1201/`), FAILED 0, the same pieces placed.
+  **1.20.1 + Yuushya cannot run in the dev runtime** (Architectury's SRG mixins): `scripts/forge120-probe.sh` runs a
+  real Forge server. Seen on the 1.21.1 rig: poles with the wire sagging down a street, a signal facing its lane,
+  roofs, cars in bays, the vending machine's pad, a bed, the cooler. Rig: `CityWorld-Cyberpunk-worktrees/mc1.21.1/
+  devtools/shotmod-1.21.1/` (not committed in the mod's repo yet; its `run/mods` holds this build as
+  `cityworld-stage3+mc1.21.1.jar`, the old one in `run/mods-aside/`; save `gen` is the probe world, `gen.old` the
+  previous). The cyberpunk mod's locker + ladder fixes are on its four other branches (mc26.1 `77cc8d6a`, mc26.2
+  `c5bf8897`, mc26.3 `8d7a4628`, mc1.20.1 `aeffd007`; on 1.20.1 git's rename detection put a generated tag edit on
+  the wrong district: regenerate after any pick there). **Self-tests PASS on
+  all six heads** (1.21.1 and 26.1 WITH Yuushya in `run/mods`, plans unchanged: 1.21.1 MODERN `f29cd995` APOCALYPSE
+  `fa29df71` CLASSIC `5be00684`; the other five `c4b95b7c`/`fd6df8c0`/`5be00684`). **Deployed** (jars scanned 0/0/0;
+  1.20.1 reobfuscated, SRG names present): `1.21.1` `DEPLOYED-2ea7dd02` (his Yuushya 2.2.3: the table checks clean
+  against it), `26.1.2` `DEPLOYED-d8e6d664` + Yuushya 2.3.0 added, `1.20.1  Forge` `DEPLOYED-a4c35575` + Yuushya
+  2.3.0 added (his Architectury 9.2.14 was there), `26.2`, `26.2.test`, `BoP+Cityworld` `a1589dfa`, `26.3`
+  `766936e2`, `CityWork-ReForged` `DEPLOYED-hooks74-8ce84109` (by hand: `deploy-fleet.sh` would put master's 7.3.1
+  there). **Next: his look** in `1.21.1`, `26.1.2`, `1.20.1  Forge` (a NEW world or unexplored ground: poles in
+  neighbourhoods/lowrise/industry, signals at highrise/midrise junctions, roof kits, beds, cars in car parks); then
+  7.4.0 (hooks-7.4 to master, bump, the release recipe) and the cyberpunk release.
+- **▶ Resume here (afternoon 2026-12-06): issues #11/#12 fixed and ROOMS AS DATA built on all six lines, local.**
+  hooks-7.4 `79f7346a` (stair/door keep-out, the Yuushya batch), `ee6c1f5f`+`7570f27d` (issue #12: Apocalypse
+  overgrowth can be turned off; `CityWorldSettings.styleForcedOvergrowth` keeps pre-7.4 worlds and the twins as they
+  were), `7d3c58ab` (**`cityworld:room`**, `worldgen/RoomFiles`: format in PALETTES "Rooms as data", what differs from
+  the plan in `ROOM-TEMPLATES-PLAN.md` "As built"; `treasures.interiors` {clutter, pets, roomFiles}; pool
+  `decor/pet`, Yuushya's four cats + fish tanks; four Yuushya room files from `gen_yuushya_tags.py` `ROOMS`). Lines:
+  1.21.1 `94cb8359`, 26.1 `35c0e78c`, 26.2 `afbfd071`, 26.3 `560d7bce`, 1.20.1 `ab83e312`. hooks-7.4 self-test PASS on
+  the room code (plans unchanged, `rooms.files` 0 without Yuushya); self-test `checkRoomFiles` proves the room frame
+  against vanilla's template rotation. Measured on 1.21.1 + Yuushya (21x21 chunks, FAILED 0): 59 kitchenettes, 211
+  meeting rooms, 350 studies, 241 lounges; 24 pets, every colour. Reply drafts in the session scratchpad
+  `replies/issue11-reply.md`, `issue12-reply.md` (the owner posts). Owner's answers: room files apply to old worlds,
+  new `for` names, the #11 reporter helps after release. Terrarium highways over raised rivers (issue #12): 7.4.1.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).

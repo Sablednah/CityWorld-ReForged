@@ -84,7 +84,7 @@ def picks(items, **kw):
 
 
 # pools that have no file until a mod fills them: a shop's wares by trade (ShopFitter, 7.4)
-NEW_POOLS = ("shop/", "furniture/washer", "decor/curtain", "decor/exit_sign", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit", "fittings/block_car", "fittings/utility_pole", "utility_pole/", "fittings/traffic_light", "traffic_light/")
+NEW_POOLS = ("shop/", "furniture/washer", "decor/pet", "decor/curtain", "decor/exit_sign", "road_kit/", "street_lamp/", "roof_kit/", "fittings/roof_kit", "fittings/block_car", "fittings/utility_pole", "utility_pole/", "fittings/traffic_light", "traffic_light/")
 # pools of blocks placed as plain blocks by their own code (a roof is laid by StructureOnGroundProvider.slopeRoof, which
 # turns each piece itself): no furniture-map entry, which would also make the block count as decoration
 UNDECLARED = ("fittings/roof_kit", "roof_kit/", "fittings/window", "fittings/utility_pole", "utility_pole/", "traffic_light/")
@@ -165,8 +165,15 @@ TABLE = {
                    + [Pick("water_dispenser", top=Top("large_water_bottle", chance=0.8, form="0")),
                       Pick("large_water_bottle", form="1")]
                    + picks(each("decorative_shelf", ["raw_oak_wood", "raw_dark_oak_wood"]), wide=True)
-                   # a cat asleep somewhere (one of its three: all three made a cat in every other house), and an extinguisher by a wall (its model leans a pixel past its cell)
-                   + picks(["tabby", "fire_extinguisher"], wide=True),
+                   # an extinguisher by a wall (its model leans a pixel past its cell)
+                   + picks(["fire_extinguisher"], wide=True),
+    # a home's pet (7.4, Furniture.pet: one home in eight, treasures.interiors.pets): its four cats, and a fish tank
+    # three blocks high (a lone column of its joining tank: bottom, middle and top at xpos/zpos none). The cats were
+    # among the floor things, and one cat in the pool there made 106 in 441 chunks (owner: rarer, but all four)
+    "decor/pet": picks(["tabby", "black_cat", "orange_cat", "white_cat"], wide=True)
+                 + [Pick("fish_tank_" + t + "_bottom", xpos="none", zpos="none",
+                         parts=[Part("fish_tank_" + t + "_middle", up=1, xpos="none", zpos="none"),
+                                Part("fish_tank_" + t + "_top", up=2, xpos="none", zpos="none")]) for t in ("a", "b")],
     # ---- shops: what a trade sells, stood along its walls (ShopFitter, 7.4), and a till on its counter ----------
     "shop/newsagent/wares": picks(["goods_shelf_magazine", "magazine_shelf", "goods_shelf_candy", "goods_shelf_snack",
                                    "goods_shelf_small_soft_drink", "goods_shelf_potatochip"], stack=2) + picks(["large_magazine_shelf"], wide=True),
@@ -516,6 +523,78 @@ def build_spawns(jar, data, wrong):
     return out
 
 
+# ---- rooms as data (7.4, cityworld:room; RoomFiles): the mod's own arrangements, offered beside CityWorld's rooms of
+# a building's floor (three by three, seen from inside facing the wall: `cell` is [along, up, out]). Its pools are the
+# table's, and `requires` keeps a file to a world with the mod. A file weighs 2 against one of CityWorld's own rooms
+# unless it says (the meeting room and the kitchenette 1: 413 meeting rooms in 441 chunks at 2 was every office).
+def P(pool=None, block=None, **kw):
+    d = {}
+    if pool:
+        d["pool"] = "cityworld:" + pool
+    if block:
+        d["block"] = MOD + ":" + block
+    d.update(kw)
+    return d
+
+
+ROOMS = {
+    # a desk against the wall with a screen on it, a chair at it, a bookcase in a corner
+    "study": {"for": ["office/private", "civic/office", "flat", "library/reading"], "size": [3, 2],
+              "pieces": [P("furniture/desk", cell=[1, 0, 0], facing="out"),
+                         P("furniture/computer", cell=[1, 1, 0], facing="out", required=False),
+                         P(block="gaming_chair", cell=[1, 0, 1], facing="wall"),
+                         P("furniture/bookshelf", at="corner", facing="out", required=False),
+                         P("furniture/lamp", cell=[0, 1, 0], chance=0.5, required=False)],
+              "keep_clear": [[1, 2]]},
+    # a screen on a chest of drawers, a couch across from it, a low table between now and then
+    "tv_lounge": {"for": ["flat", "office/lounge", "library/lounge"], "size": [3, 3],
+                  "pieces": [P("furniture/drawer", cell=[1, 0, 0], facing="out"),
+                             P("furniture/tv", cell=[1, 1, 0], facing="out"),
+                             P("furniture/sofa", at="front", facing="wall", count=3),
+                             P("furniture/table", cell=[1, 0, 1], chance=0.5, required=False)]},
+    # a run of units along the wall with the cooker in it, a fridge or a microwave by it
+    "kitchenette": {"for": ["flat", "cafe"], "size": [3, 1], "weight": 1,
+                    "pieces": [P("furniture/stove", cell=[1, 0, 0], facing="out"),
+                               P("furniture/counter", cell=[0, 0, 0], facing="out"),
+                               P("furniture/sink", cell=[2, 0, 0], facing="out", required=False),
+                               P("furniture/counter", cell=[2, 0, 0], facing="out", required=False),
+                               P("decor/stove_top", cell=[1, 1, 0], chance=0.6, required=False),
+                               P("furniture/microwave", cell=[0, 1, 0], chance=0.5, required=False)]},
+    # a table with a chair on each side
+    "meeting": {"for": ["office", "civic/office", "school"], "size": [3, 3], "weight": 1,
+                "pieces": [P("furniture/table", cell=[1, 0, 1]),
+                           P("furniture/chair", cell=[0, 0, 1], facing="right", required=False),
+                           P("furniture/chair", cell=[2, 0, 1], facing="left", required=False),
+                           P("furniture/chair", cell=[1, 0, 2], facing="wall", required=False),
+                           P("furniture/chair", cell=[1, 0, 0], facing="out", required=False)]},
+}
+
+
+def build_rooms(jar, tags, wrong):
+    out = {}
+    for name, room in ROOMS.items():
+        for piece in room["pieces"]:
+            if "block" in piece and not jar.state(piece["block"].split(":", 1)[1]):
+                wrong.append(f"room {name}: no block {piece['block']}")
+            if "pool" in piece and piece["pool"].split(":", 1)[1] not in tags:
+                wrong.append(f"room {name}: the table fills no pool {piece['pool']}")
+        out[name] = dict(room, requires=[MOD], weight=room.get("weight", 2))
+    return out
+
+
+def write_rooms(root, rooms):
+    folder = os.path.join(root, "src/main/resources/data/cityworld/cityworld/room", MOD)
+    if os.path.isdir(folder):
+        for old in os.listdir(folder):
+            os.remove(os.path.join(folder, old))
+    os.makedirs(folder, exist_ok=True)
+    for name, doc in rooms.items():
+        with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=2)
+            fh.write("\n")
+    print(f"yuushya: {len(rooms)} room files under {folder}")
+
+
 def write_spawns(root, spawns):
     folder = os.path.join(root, "src/main/resources/data/cityworld/cityworld/spawn", MOD)
     if os.path.isdir(folder):
@@ -583,6 +662,7 @@ def main():
     jar = Jar(args.jar)
     tags, data, wrong, notes = build(jar)
     spawns = build_spawns(jar, data, wrong)
+    rooms = build_rooms(jar, tags, wrong)
     if args.report:
         for pool, block, have, reach in notes:
             print(f"{pool:22s} {block:40s} {','.join(have) or '-':22s} reach {'-' if reach is None else format(reach, '.0f')}"
@@ -593,6 +673,7 @@ def main():
         write(os.path.abspath(args.root), tags, data)
         if args.spawns:  # (the spots these stand at are 7.4's: not for a tree that is still 7.3)
             write_spawns(os.path.abspath(args.root), spawns)
+            write_rooms(os.path.abspath(args.root), rooms)
 
 
 if __name__ == "__main__":

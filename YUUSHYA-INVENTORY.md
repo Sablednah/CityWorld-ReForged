@@ -148,5 +148,8 @@ and its collision says so in `data/yuushya/collision/`, but the mod clips every 
 (`CollisionFileReader.restrictShape`). So the furniture map's `spread: 1` tells CityWorld, and a rug is laid once.
 Curtains (`<colour>_curtain`, 1 to 2.5 px at the back) in `decor/curtain`, at the ends of window runs. The
 `exit_sign` in `decor/exit_sign`, over the ground floor's outside doors. `mounted_clothes_*` in `shop/draper/wall`.
-A `tabby` and the `fire_extinguisher` among `decor/floor`: all three cats gave 256 in 441 chunks, one gave 106.
+The `fire_extinguisher` among `decor/floor`. Its four cats (`tabby`, `black_cat`, `orange_cat`, `white_cat`) and its
+two fish tanks (`fish_tank_a|b`, three cells high: bottom, middle, top) are `decor/pet` (7.4): one home in eight has
+one, picked by place, so every colour turns up (owner, 2026-12-06: "i wanna see black cats as well"). Among
+`decor/floor` the cats had given 256 in 441 chunks, far too many.
 Probe of 1.21.1, seed 8675309, 21 by 21 chunks: 934 curtain blocks, 57 exit signs, 13 washing machines, 2 rugs.
