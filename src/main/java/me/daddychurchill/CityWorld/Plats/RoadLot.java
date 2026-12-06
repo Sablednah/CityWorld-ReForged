@@ -1312,6 +1312,14 @@ public class RoadLot extends ConnectedLot {
 					}
 				}
 
+				// overhead lines down a street of a district with poles (7.4: a mod's utility pole, its arm and wire)
+				if (inACity)
+					drawUtilityLine(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
+
+				// traffic lights at a junction (7.4: a mod's signal head, hung on its post)
+				if (inACity && !roadsDecay(generator))
+					drawTrafficLights(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
+
 				// the road mod's signs: stop at a T, dead end, a speed limit on a straight, the town's board at its edge
 				if (inACity && (kit != null || me.daddychurchill.CityWorld.worldgen.PoleSigns.any()))
 					generateRoadSigns(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
@@ -2487,6 +2495,198 @@ public class RoadLot extends ConnectedLot {
 		int look = 1 + chunkOdds.getRandomInt(5);
 		return sign("town", me.daddychurchill.CityWorld.Support.PlaceNames.at(generator, chunkX, chunkZ),
 				"city_" + look + "_sign");
+	}
+
+	/** Where a utility pole stands down its chunk, and how many blocks of pole there are under its arm's cell. */
+	private static final int POLE_AT = 8, POLE_BLOCKS = 7;
+	/** The districts that have overhead lines: the lower-built ones (a downtown buries its cables). */
+	private static final java.util.Set<String> POLE_DISTRICTS = java.util.Set.of("neighborhood", "farm", "lowrise",
+			"industrial", "construction", "outland");
+
+	/**
+	 * Overhead lines (7.4): on a street whose roll is under {@code cities.lots.utilityPoles}, in a lower-built
+	 * district, each plain straight road chunk stands a pole of {@code #cityworld:fittings/utility_pole} on the kerb
+	 * of its west (or north) pavement, the arm from {@code #cityworld:utility_pole/<ns>/<pole>/arm} in the cell
+	 * beside its top over the road (turned to face the pole), and strings {@code /wire} through the arms along the
+	 * street to the next chunk's, where that chunk is one too and in this platmap. A wire is told how far it is from
+	 * the nearer arm by an integer property {@code distance} and faces that arm, as the mod works it out itself from
+	 * its neighbours (Yuushya's {@code CableBlock.updateDistanceFromPost}: worldgen runs no updates, so the line is
+	 * laid finished). One pole kind a world. Nothing while the pool is empty, and no dice: the street's roll is a
+	 * hash of the seed and the street.
+	 */
+	private void drawUtilityLine(CityWorldGenerator generator, RealBlocks chunk, PlatMap platmap, int platX, int platZ,
+			SurroundingRoads roads, int sidewalkLevel) {
+		java.util.List<Material> poles = me.daddychurchill.CityWorld.Support.MaterialTags
+				.resolve(me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_UTILITY_POLE);
+		if (poles.isEmpty() || !generator.buildingKinds)
+			return;
+		Boolean ns = poleRun(generator, platmap, platX, platZ, roads);
+		if (ns == null)
+			return;
+		long h = generator.getWorldSeed() ^ 0x7574696C69747950L; // "utilityP"
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		Material pole = poles.get((int) Math.floorMod(h ^ (h >>> 31), (long) poles.size()));
+		Material arm = poleKitPiece(pole, "arm"), wire = poleKitPiece(pole, "wire");
+		// the pole on the kerb cell of the west (north) pavement, the arm one cell out over the road
+		int px = ns ? sidewalkWidth - 1 : POLE_AT, pz = ns ? POLE_AT : sidewalkWidth - 1;
+		int ax = ns ? px + 1 : px, az = ns ? pz : pz + 1;
+		int armY = sidewalkLevel + POLE_BLOCKS;
+		chunk.setBlocks(px, sidewalkLevel + 1, armY + 2, pz, pole);
+		if (arm == null)
+			return;
+		chunk.setBlock(ax, armY, az, arm, ns ? BlockFace.WEST : BlockFace.NORTH);
+		if (wire == null)
+			return;
+		// this chunk's half of the span toward each neighbour along the street that stands a pole too; the arms are
+		// a chunk apart, so the wires between them are 15 long: distance 0 beside an arm, 7 in the middle
+		for (int dir = -1; dir <= 1; dir += 2) {
+			int nx = platX + (ns ? 0 : dir), nz = platZ + (ns ? dir : 0);
+			if (nx < 0 || nz < 0 || nx >= PlatMap.Width || nz >= PlatMap.Width)
+				continue;
+			if (!(platmap.getLot(nx, nz) instanceof RoadLot)
+					|| poleRun(generator, platmap, nx, nz, new SurroundingRoads(platmap, nx, nz, true)) != ns)
+				continue;
+			for (int k = POLE_AT + dir; k >= 0 && k < chunk.width; k += dir) {
+				int wx = ns ? ax : k, wz = ns ? k : az;
+				// from this arm and from the next (which stands chunk.width further along)
+				int fromHere = Math.abs(k - POLE_AT) - 1, fromThere = chunk.width - Math.abs(k - POLE_AT) - 1;
+				int distance = Math.min(15, Math.min(fromHere, fromThere));
+				// toward the nearer arm; at the middle the mod's tie goes south (east)
+				boolean towardLower = dir < 0 ? fromThere < fromHere : fromHere < fromThere;
+				BlockFace facing = ns ? (towardLower ? BlockFace.NORTH : BlockFace.SOUTH)
+						: (towardLower ? BlockFace.WEST : BlockFace.EAST);
+				boolean middle = Math.abs(fromHere - fromThere) <= 1;
+				if (chunk.isEmpty(wx, armY, wz))
+					chunk.setBlock(wx, armY, wz, wire, facing, "distance", Integer.toString(distance), "isend",
+							Boolean.toString(middle));
+			}
+		}
+	}
+
+	/**
+	 * Whether the road chunk at (platX, platZ) carries a line, and along which axis: TRUE north-south, FALSE
+	 * east-west, null for none (a junction, a bend, a bridge, a market or boulevard street, a district without
+	 * lines, or a street whose roll says no).
+	 */
+	private static Boolean poleRun(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ,
+			SurroundingRoads roads) {
+		PlatLot lot = platmap.getLot(platX, platZ);
+		if (!(lot instanceof RoadLot road) || lot.getClass() != RoadLot.class)
+			return null;
+		boolean ns = roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast();
+		boolean ew = roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth();
+		if (ns == ew)
+			return null;
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		if (district == null || !POLE_DISTRICTS.contains(district))
+			return null;
+		int chunkX = platmap.originX + platX, chunkZ = platmap.originZ + platZ;
+		long key = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(chunkX, chunkZ);
+		if (key == Long.MIN_VALUE || road.isBridge(generator, chunkX, chunkZ)
+				|| me.daddychurchill.CityWorld.worldgen.Spawns.pedestrianStreet(generator, lot, chunkX, chunkZ)
+				|| me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, lot, chunkX, chunkZ))
+			return null;
+		long h = generator.getWorldSeed() ^ 0x706F6C65735F7374L ^ key; // "poles_st"
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		return (h >>> 11) * 0x1.0p-53 < generator.getSettings().cities.lots().utilityPoles() ? ns : null;
+	}
+
+	/** The districts whose junctions may have traffic lights: the built-up ones (a neighbourhood's corners do not). */
+	private static final java.util.Set<String> SIGNAL_DISTRICTS = java.util.Set.of("highrise", "midrise", "lowrise",
+			"industrial", "municipal", "construction", "shopping");
+
+	/**
+	 * Traffic lights (7.4): at a junction of three or four streets in a built-up district whose roll is under
+	 * {@code cities.lots.trafficLights}, the two corners without a street lamp each stand a post of
+	 * {@code #cityworld:traffic_light/<light's namespace>/<its path>/post} three high, and beside its top a head
+	 * from {@code #cityworld:fittings/traffic_light} toward each of two streets (which two by
+	 * {@code roads.driveOnLeft}: every street into the junction has one, near side or far side), lamps to the
+	 * arriving traffic and back to the post (turned by the furniture map's {@code facingOffset}). One head kind a junction, by position. Nothing while the pool is empty.
+	 */
+	private void drawTrafficLights(CityWorldGenerator generator, RealBlocks chunk, PlatMap platmap, int platX,
+			int platZ, SurroundingRoads roads, int sidewalkLevel) {
+		java.util.List<Material> heads = me.daddychurchill.CityWorld.Support.MaterialTags
+				.resolve(me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_TRAFFIC_LIGHT);
+		if (heads.isEmpty() || !generator.buildingKinds || getClass() != RoadLot.class
+				|| roads.getNeighborCount() < 3)
+			return;
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		if (district == null || !SIGNAL_DISTRICTS.contains(district))
+			return;
+		int chunkX = platmap.originX + platX, chunkZ = platmap.originZ + platZ;
+		if (isBridge(generator, chunkX, chunkZ))
+			return;
+		long h = generator.getWorldSeed() ^ 0x7369676E616C735FL; // "signals_"
+		h ^= chunkX * 0xC2B2AE3D27D4EB4FL ^ chunkZ * 0x165667B19E3779F9L;
+		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+		h ^= h >>> 31;
+		if ((h >>> 11) * 0x1.0p-53 >= generator.getSettings().cities.lots().trafficLights())
+			return;
+		Material head = heads.get((int) Math.floorMod(h, (long) heads.size()));
+		Material post = signalPiece(head, "post");
+		boolean left = generator.getSettings().driveOnLeft;
+		int w = chunk.width, y = sidewalkLevel;
+		// the north-west and south-east corners hold the street lamps and their name signs, so the signals stand on
+		// the other two: a post on each, and a head off it toward each street whose traffic it faces (a near-side
+		// signal for one street, a far-side one across the junction for the other)
+		if (left) {
+			signals(chunk, roads, head, post, y, w - 2, 2, BlockFace.NORTH, BlockFace.WEST);
+			signals(chunk, roads, head, post, y, 1, w - 3, BlockFace.SOUTH, BlockFace.EAST);
+		} else {
+			signals(chunk, roads, head, post, y, w - 3, 1, BlockFace.SOUTH, BlockFace.EAST);
+			signals(chunk, roads, head, post, y, 2, w - 2, BlockFace.NORTH, BlockFace.WEST);
+		}
+	}
+
+	/** A post at (postX, postZ) and a head in the cell beside it toward each of {@code lamps} with a street there. */
+	private static void signals(RealBlocks chunk, SurroundingRoads roads, Material head, Material post, int y,
+			int postX, int postZ, BlockFace... lamps) {
+		int top = y + 3;
+		java.util.List<BlockFace> hung = new java.util.ArrayList<>();
+		for (BlockFace face : lamps) {
+			boolean street = switch (face) {
+				case NORTH -> roads.toNorth();
+				case SOUTH -> roads.toSouth();
+				case EAST -> roads.toEast();
+				default -> roads.toWest();
+			};
+			if (street && chunk.isEmpty(postX + face.getModX(), top, postZ + face.getModZ()))
+				hung.add(face);
+		}
+		if (hung.isEmpty())
+			return;
+		for (int at = y + 1; at <= top; at++)
+			if (!chunk.isEmpty(postX, at, postZ))
+				return;
+		if (post != null)
+			chunk.setBlocks(postX, y + 1, top + 1, postZ, post);
+		// lamps to the traffic, back to the post (the furniture map's facingOffset turns a mod whose facing names a
+		// back: Yuushya's)
+		for (BlockFace face : hung)
+			chunk.setFurniture(postX + face.getModX(), top, postZ + face.getModZ(), head,
+					me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(head, face));
+	}
+
+	/** A traffic light's post, by tag: {@code #cityworld:traffic_light/<namespace>/<head>/<piece>}. */
+	private static Material signalPiece(Material head, String piece) {
+		var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(head.getBlock());
+		java.util.List<Material> found = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(
+				me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:traffic_light/" + id.getNamespace() + "/"
+						+ id.getPath() + "/" + piece));
+		return found.isEmpty() ? null : found.get(0);
+	}
+
+	/** A utility pole's arm or wire, by tag: {@code #cityworld:utility_pole/<namespace>/<pole>/<piece>}. */
+	private static Material poleKitPiece(Material pole, String piece) {
+		var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(pole.getBlock());
+		java.util.List<Material> found = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(
+				me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:utility_pole/" + id.getNamespace() + "/"
+						+ id.getPath() + "/" + piece));
+		return found.isEmpty() ? null : found.get(0);
 	}
 
 	/** A limit as the mod has a sign for it: 10 to 120 in tens. */

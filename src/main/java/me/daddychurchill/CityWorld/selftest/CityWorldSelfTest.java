@@ -497,13 +497,15 @@ public final class CityWorldSelfTest {
                         continue;
                     multi++;
                     var state = piece.getBlockState();
-                    boolean byName = spec.cells().stream().allMatch(c -> !c.props().isEmpty());
+                    // a cell drawn in another block (7.4: a bed frame's mattress) is not one of the piece's own
+                    var own = spec.cells().stream().filter(c -> c.block().isEmpty()).toList();
+                    boolean byName = own.size() == 1 || own.stream().allMatch(c -> !c.props().isEmpty());
                     if (byName)
                         continue; // bed contract: part/type per cell, no index
                     boolean ok = false;
                     for (var property : state.getProperties())
                         if (property.getName().equals(spec.indexProperty())
-                                && property.getPossibleValues().size() == spec.cells().size())
+                                && property.getPossibleValues().size() == own.size())
                             ok = true;
                     if (!ok)
                         badLayouts.add(blockId(piece));
@@ -3459,7 +3461,8 @@ public final class CityWorldSelfTest {
                                     net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
                             var right = facing.getCounterClockWise();
                             var back = facing.getOpposite();
-                            var cells = spec.cells();
+                            // the piece's own cells, which its index numbers (a cell of another block has none)
+                            var cells = spec.cells().stream().filter(c -> c.block().isEmpty()).toList();
                             if (index != 0) {
                                 // a non-origin cell: its origin must still be there, else it is an orphan
                                 var me = cells.get(Math.min(index, cells.size() - 1));
