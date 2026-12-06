@@ -209,11 +209,13 @@ TABLE = {
     "fittings/traffic_light": picks(["traffic_lights_1", "traffic_lights_2"], wide=True),
     "traffic_light/yuushya/traffic_lights_1/post": picks(["pole_blue_metal"], offset=0),
     "traffic_light/yuushya/traffic_lights_2/post": picks(["pole_blue_metal"], offset=0),
-    # ---- cars of blocks: a front half (`car_<paint>_part_a`) and a back half (`_part_b`) one cell behind it, each a
-    # three-cell piece (`pos` bottom, middle, top: only the middle draws), the car three wide and four long round them
-    # (rig). Parked by ParkingLot.car in the bays in place of CityWorld's own two-by-four block car.
+    # ---- cars of blocks: a front half (`car_<paint>_part_a`) and a back half (`_part_b`) THREE cells behind it, each a
+    # three-cell piece (`pos` bottom, middle, top: only the middle draws) whose model is three cells round its own
+    # block (template_car_part_a x/z -16..32 px: the front half's open end is at +2, the back half's at -1, so they
+    # meet three apart; one apart drew the wheels into each other, the owner's 1.21.1 look 2026-12-06). The car is
+    # three wide and six long. Parked by ParkingLot.blockCar nose to the kerb, in place of CityWorld's own block car.
     "fittings/block_car": [Pick(f"car_{c}_part_a", tall=True, wide=True, offset=0,
-                                parts=[Part(f"car_{c}_part_b", back=1, up=u, pos=p) for u, p in enumerate(("bottom", "middle", "top"))])
+                                parts=[Part(f"car_{c}_part_b", back=3, up=u, pos=p) for u, p in enumerate(("bottom", "middle", "top"))])
                            for c in CAR_PAINTS],
     # ---- windows: a frame in each cell, which joins along and up into one pane (`pos`, `ypos`; rig: four by three
     # of one block is one window). A building whose glass is the pane kind (half of them, FinishedBuildingLot
