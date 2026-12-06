@@ -1,0 +1,15 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:graffiti_1",
+  "at": "facade:1-6",
+  "odds": 0.2,
+  "count": 1,
+  "styles": [
+    "apocalypse"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true
+}

@@ -148,6 +148,25 @@ public final class ShopFitter {
                     stood++;
             }
         }
+        // 7.4: what a trade hangs on its walls at head height (#cityworld:shop/<trade>/wall: clothes on hooks in a
+        // draper's; empty as shipped, and then nothing is looked for), over bare floor, never by a door; which piece
+        // and where by place, so the lot's dice are not touched
+        List<Material> hung = MaterialTags.resolve(TRADE_WALL.get(shop.trade()));
+        if (!hung.isEmpty()) {
+            int count = 0;
+            for (int[] spot : againstWall) {
+                if (count >= WALL_PIECES)
+                    break;
+                int hx = spot[0], hy = spot[1], hz = spot[2];
+                if (Math.floorMod(hx * 5 + hz * 11 + chunk.sectionX * 3 + chunk.sectionZ, 2) != 0
+                        || !chunk.isEmpty(hx, hy, hz) || isDoor(chunk, hx + 1, hy, hz) || isDoor(chunk, hx - 1, hy, hz)
+                        || isDoor(chunk, hx, hy, hz + 1) || isDoor(chunk, hx, hy, hz - 1))
+                    continue;
+                Material piece = hung.get(Math.floorMod(hx * 13 + hz * 7 + chunk.sectionX + chunk.sectionZ * 5, hung.size()));
+                if (Furniture.hangOnWall(chunk, hx, hy + 1, hz, piece))
+                    count++;
+            }
+        }
         List<Material> tills = MaterialTags.resolve(SHOP_TILL);
         if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z)) {
             Material till = tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size()));
@@ -219,10 +238,18 @@ public final class ShopFitter {
             .key("cityworld:shop/wares");
     private static final java.util.Map<ShopTrade, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>> TRADE_WARES = new java.util.EnumMap<>(
             ShopTrade.class);
+    private static final java.util.Map<ShopTrade, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>> TRADE_WALL = new java.util.EnumMap<>(
+            ShopTrade.class);
     static {
-        for (ShopTrade trade : ShopTrade.values())
-            TRADE_WARES.put(trade, MaterialTags.key("cityworld:shop/" + trade.name().toLowerCase(java.util.Locale.ROOT) + "/wares"));
+        for (ShopTrade trade : ShopTrade.values()) {
+            String name = trade.name().toLowerCase(java.util.Locale.ROOT);
+            TRADE_WARES.put(trade, MaterialTags.key("cityworld:shop/" + name + "/wares"));
+            TRADE_WALL.put(trade, MaterialTags.key("cityworld:shop/" + name + "/wall"));
+        }
     }
+
+    /** How many of a trade's wall pieces a shop's chunk hangs, at most. */
+    private static final int WALL_PIECES = 4;
 
     /**
      * What a trade sells, as blocks to stand in its shop: {@code #cityworld:shop/<trade>/wares} (the trade's

@@ -24,6 +24,10 @@
     {
       "id": "fantasyfurniture_decorations:spider_web_wide",
       "required": false
+    },
+    {
+      "id": "yuushya:water_stain_bottom",
+      "required": false
     }
   ]
 }

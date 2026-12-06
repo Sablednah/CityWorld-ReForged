@@ -44,6 +44,26 @@
     {
       "id": "farmersdelight:half_tatami_mat",
       "required": false
+    },
+    {
+      "id": "yuushya:carpet_0",
+      "required": false
+    },
+    {
+      "id": "yuushya:carpet_3",
+      "required": false
+    },
+    {
+      "id": "yuushya:carpet_7",
+      "required": false
+    },
+    {
+      "id": "yuushya:carpet_10",
+      "required": false
+    },
+    {
+      "id": "yuushya:carpet_13",
+      "required": false
     }
   ]
 }
