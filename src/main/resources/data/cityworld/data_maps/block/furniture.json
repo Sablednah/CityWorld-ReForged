@@ -16852,17 +16852,6 @@
         "facingOffset": 180
       }
     },
-    "yuushya:black_cat": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180
-      }
-    },
     "yuushya:blender": {
       "neoforge:conditions": [
         {
@@ -17007,17 +16996,6 @@
       }
     },
     "yuushya:calendar": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180
-      }
-    },
-    "yuushya:calico": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -17312,7 +17290,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:carpet_10": {
@@ -17323,7 +17302,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:carpet_13": {
@@ -17334,7 +17314,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:carpet_3": {
@@ -17345,7 +17326,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:carpet_7": {
@@ -17356,7 +17338,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:casserole_0": {

@@ -42,7 +42,7 @@ public final class Overgrowth {
         int oX = real.getOriginX(), oZ = real.getOriginZ();
         int floor = generator.streetLevel - 6; // below this is basement/underground, left to the mines
         // density multiplier — 1.0 default, cranked up by the overgrowthIntensity setting for a heavier look
-        double intensity = Math.max(0.1, Math.min(6.0, generator.getSettings().overgrowthIntensity));
+        double intensity = Math.max(0.1, Math.min(6.0, generator.overgrowthIntensity()));
         // cap the OUTER wall strings with a glow lichen at their bottom so live vine growth can't run them
         // longer over time (and it reads as a lit tip)
         boolean capVines = generator.getSettings().capVines;

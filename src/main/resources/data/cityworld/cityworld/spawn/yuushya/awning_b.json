@@ -6,7 +6,9 @@
   "count": 1,
   "districts": [
     "shopping",
-    "lowrise"
+    "lowrise",
+    "midrise",
+    "highrise"
   ],
   "lots": [
     "structure",
