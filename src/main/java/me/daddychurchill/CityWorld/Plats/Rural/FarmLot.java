@@ -921,9 +921,11 @@ public class FarmLot extends ConnectedLot {
 				// a stack is a little ragged at its top
 				if (Math.floorMod((h >>> 16) + x * 31L + z * 17L, 5) == 0)
 					high--;
+				// a low crate (SupportBlocks.isLowPiece) carries nothing: barrels under it, it on top
+				boolean low = crates && SupportBlocks.isLowPiece(barrel);
 				for (int y = cropY; y < cropY + high; y++)
 					if (chunk.isEmpty(x, y, z))
-						chunk.setBlock(x, y, z, crates ? barrel : bale);
+						chunk.setBlock(x, y, z, !crates ? bale : low && y < cropY + high - 1 ? Material.of("minecraft:barrel") : barrel);
 			}
 	}
 

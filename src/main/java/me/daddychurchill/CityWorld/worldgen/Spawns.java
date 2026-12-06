@@ -67,7 +67,7 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded) {
+            int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded, int pad) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,12 +91,12 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false, 0)));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
                 Optional<String> structureBottom, Optional<String> structureTop, int every, int fan, int spread,
-                int per, boolean whole, boolean windows, int view, boolean grounded) {
+                int per, boolean whole, boolean windows, int view, boolean grounded, int pad) {
             static final com.mojang.serialization.MapCodec<Layout> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                     Codec.intRange(1, 24).optionalFieldOf("row", 1).forGetter(Layout::row),
                     Codec.intRange(1, 16).optionalFieldOf("stack", 1).forGetter(Layout::stack),
@@ -112,7 +112,10 @@ public final class Spawns {
                     Codec.BOOL.optionalFieldOf("whole", false).forGetter(Layout::whole),
                     Codec.BOOL.optionalFieldOf("windows", false).forGetter(Layout::windows),
                     Codec.intRange(0, 16).optionalFieldOf("view", 0).forGetter(Layout::view),
-                    Codec.BOOL.optionalFieldOf("grounded", false).forGetter(Layout::grounded))
+                    Codec.BOOL.optionalFieldOf("grounded", false).forGetter(Layout::grounded),
+                    // 7.4: a slab pavement made whole this many cells either side of what stands on it too, for a
+                    // model wider than its block (a vending machine two cells wide perched on a one-cell step)
+                    Codec.intRange(0, 2).optionalFieldOf("pad", 0).forGetter(Layout::pad))
                     .apply(i, Layout::new));
         }
 
@@ -120,14 +123,14 @@ public final class Spawns {
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded())))
+                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded(), sp.pad())))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
                     l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
-                    l.whole(), l.windows(), l.view(), l.grounded());
+                    l.whole(), l.windows(), l.view(), l.grounded(), l.pad());
         }
     }
 
@@ -1220,12 +1223,17 @@ public final class Spawns {
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
             // a thing stood on a bottom slab (a slab pavement) would float half a block: the slab under it is made
             // whole, a step up under the thing alone
+            // whole, a step up under the thing alone (and under the cells beside it, by the file's `pad`, when its
+            // model is wider than its block: owner, 2026-12-05, a vending machine "looks like its perched")
             if (lift == 0 && step >= 0)
                 for (int[] c : cells)
-                    if (bottomSlab(chunk, c[0], y - 1, c[1]))
-                        chunk.getActualBlock(c[0], y - 1, c[1]).setBlockData(chunk.getActualBlock(c[0], y - 1, c[1])
-                                .getBlockData().setValue(BlockStateProperties.SLAB_TYPE,
-                                        net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), false);
+                    for (int p = -b.spawn().pad(); p <= b.spawn().pad(); p++) {
+                        int px = c[0] + face.getClockWise().getStepX() * p, pz = c[1] + face.getClockWise().getStepZ() * p;
+                        if (chunk.insideXYZ(px, y - 1, pz) && bottomSlab(chunk, px, y - 1, pz))
+                            chunk.getActualBlock(px, y - 1, pz).setBlockData(chunk.getActualBlock(px, y - 1, pz)
+                                    .getBlockData().setValue(BlockStateProperties.SLAB_TYPE,
+                                            net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), false);
+                    }
             for (int r = 0; r < rows; r++)
             for (int k = 0; k < cells.size(); k++) {
                 int yr = y + r * step;

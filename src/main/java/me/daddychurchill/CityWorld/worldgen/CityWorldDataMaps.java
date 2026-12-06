@@ -87,7 +87,13 @@ public final class CityWorldDataMaps {
      * measured from {@code BathBlock.setPlacedBy}, and exactly the vanilla bed contract.
      */
     public record Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props,
-            List<String> vary, String indexProperty, boolean reconnect) {
+            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top) {
+
+        /** Every field but the companion: the shape every declaration had before 7.4. */
+        public Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props, List<String> vary,
+                String indexProperty, boolean reconnect) {
+            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty());
+        }
 
         public static final Codec<Facing> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("facingOffset", 0).forGetter(Facing::facingOffset),
@@ -97,7 +103,8 @@ public final class CityWorldDataMaps {
                         .forGetter(Facing::props),
                 Codec.STRING.listOf().optionalFieldOf("vary", List.of()).forGetter(Facing::vary),
                 Codec.STRING.optionalFieldOf("indexProperty", "multi_block_index").forGetter(Facing::indexProperty),
-                Codec.BOOL.optionalFieldOf("reconnect", false).forGetter(Facing::reconnect)
+                Codec.BOOL.optionalFieldOf("reconnect", false).forGetter(Facing::reconnect),
+                Top.CODEC.optionalFieldOf("top").forGetter(Facing::top)
         ).apply(i, Facing::new));
 
         /** The single-cell, undeclared piece. */
@@ -134,17 +141,43 @@ public final class CityWorldDataMaps {
      * way because the mods rotate their local layouts by {@code facing}, and so does CityWorld.
      * {@code props} are property values set on this cell only (a bed's {@code part=head}).
      */
-    public record Part(int right, int up, int back, Map<String, String> props) {
+    public record Part(int right, int up, int back, Map<String, String> props, Optional<Block> block) {
+
+        /** A cell of the piece's own block: every layout before 7.4. */
+        public Part(int right, int up, int back, Map<String, String> props) {
+            this(right, up, back, props, Optional.empty());
+        }
 
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("right", 0).forGetter(Part::right),
                 Codec.INT.optionalFieldOf("up", 0).forGetter(Part::up),
                 Codec.INT.optionalFieldOf("back", 0).forGetter(Part::back),
                 Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("props", Map.of())
-                        .forGetter(Part::props)
+                        .forGetter(Part::props),
+                // 7.4: a cell drawn in ANOTHER block, turned with the piece: a bed frame's mattress beside it, a
+                // block car's back half behind its front (Yuushya builds both from two blocks)
+                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(Part::block)
         ).apply(i, Part::new));
 
         public static final Part ORIGIN = new Part(0, 0, 0, Map.of());
+    }
+
+    /**
+     * A piece's companion (7.4): the block that belongs in the cell above it, placed with it when that cell is
+     * free — a water cooler's bottle, a lamp on its table, a pot on its stove. {@code props} are set on it and
+     * {@code vary} chosen by position like the piece's own; {@code chance} is how often it is there, decided by
+     * the cell's position, never by the lot's dice (so a pack that adds one changes nothing else in the room). It
+     * turns with the piece.
+     */
+    public record Top(Block block, Map<String, String> props, List<String> vary, float chance) {
+
+        public static final Codec<Top> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Top::block),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("props", Map.of())
+                        .forGetter(Top::props),
+                Codec.STRING.listOf().optionalFieldOf("vary", List.of()).forGetter(Top::vary),
+                Codec.FLOAT.optionalFieldOf("chance", 1.0f).forGetter(Top::chance)
+        ).apply(i, Top::new));
     }
 
     /**

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:traffic_lights_1",
+      "required": false
+    },
+    {
+      "id": "yuushya:traffic_lights_2",
+      "required": false
+    }
+  ]
+}
