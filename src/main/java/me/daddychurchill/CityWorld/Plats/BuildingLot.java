@@ -315,24 +315,52 @@ public abstract class BuildingLot extends ConnectedLot {
 	}
 
 	/**
-	 * Keep every cell of a floor that has no ceiling over it (at {@code floorAt + floorHeight}, the next floor's floor
-	 * or the roof) free of rooms and furniture: it is out of doors (7.4). A floor with almost nothing over it is left
-	 * alone: its ceiling is not where it was looked for.
+	 * Keep every cell of a floor that is out of doors free of rooms and furniture (7.4): a cell with no ceiling over it
+	 * (at {@code floorAt + floorHeight}, the next floor's floor or the roof), and a cell from which a walk along the
+	 * floor, any of the four ways, comes out from under the ceiling before it meets a wall. The second is a ledge the
+	 * floor above juts out over (the owner's 1.21.1 look, 2026-12-07: a shop's counter and racks stood outside its wall,
+	 * under the outset floor above). Read once a floor over the chunk and four cells round it; a walk that reaches the
+	 * edge of that is taken as indoors. A floor with almost nothing over it is left alone: its ceiling is not where it
+	 * was looked for.
 	 */
 	protected final void claimOpenSky(RealBlocks chunk, int floorAt, int floorHeight) {
+		final int m = 4, w = 16 + 2 * m;
 		int ceiling = floorAt + floorHeight, open = 0;
-		boolean[] sky = new boolean[256];
-		for (int x = 0; x < 16; x++)
-			for (int z = 0; z < 16; z++)
-				if (chunk.isEmpty(x, ceiling, z)) {
-					sky[x * 16 + z] = true;
+		boolean[] roofed = new boolean[w * w], walled = new boolean[w * w];
+		for (int i = 0; i < w; i++)
+			for (int j = 0; j < w; j++) {
+				int x = i - m, z = j - m;
+				roofed[i * w + j] = !chunk.isEmpty(x, ceiling, z);
+				walled[i * w + j] = !chunk.isEmpty(x, floorAt, z) || !chunk.isEmpty(x, floorAt + 1, z);
+				if (x >= 0 && x < 16 && z >= 0 && z < 16 && !roofed[i * w + j])
 					open++;
-				}
+			}
 		if (open > 200)
 			return;
-		for (int i = 0; i < 256; i++)
-			if (sky[i])
-				stairClaim[i] = keepOut[i] = true;
+		int[][] ways = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++) {
+				int here = (x + m) * w + z + m;
+				boolean outside = !roofed[here];
+				if (!outside && !walled[here])
+					for (int[] way : ways) {
+						int i = x + m, j = z + m;
+						while (true) {
+							i += way[0];
+							j += way[1];
+							if (i < 0 || j < 0 || i >= w || j >= w || walled[i * w + j])
+								break;
+							if (!roofed[i * w + j]) {
+								outside = true;
+								break;
+							}
+						}
+						if (outside)
+							break;
+					}
+				if (outside)
+					stairClaim[x * 16 + z] = keepOut[x * 16 + z] = true;
+			}
 	}
 
 	/** Claim a placed room's footprint too (owner's cascade: each pass claims what it uses plus
