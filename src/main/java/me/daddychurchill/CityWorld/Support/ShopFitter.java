@@ -293,11 +293,28 @@ public final class ShopFitter {
     }
 
     /**
-     * Whether a floor cell is under a roof: something with a whole underside within the storey over it (7.4). A
-     * rounded corner's porch is floor inside the building's lines with the sky over it, and racks of wares stood in it
-     * out of doors (the owner's 1.21.1 look, 2026-12-06).
+     * Whether a floor cell is indoors (7.4): under a roof, and walled in, any of the four ways along the floor
+     * meeting a wall before it comes out from under the roof (within sixteen cells; further is taken as indoors). A
+     * rounded corner's porch is floor inside the building's lines with the sky over it, and a ledge the floor above juts
+     * out over has a roof and no wall: racks of wares, and once the counter, stood in both out of doors (the owner's
+     * 1.21.1 looks, 2026-12-06 and 07).
      */
     private static boolean roofed(RealBlocks chunk, int x, int y, int z) {
+        if (!under(chunk, x, y, z))
+            return false;
+        for (int[] way : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+            for (int k = 1; k <= 16; k++) {
+                int wx = x + way[0] * k, wz = z + way[1] * k;
+                if (!chunk.isEmpty(wx, y, wz) || !chunk.isEmpty(wx, y + 1, wz))
+                    break;
+                if (!under(chunk, wx, y, wz))
+                    return false;
+            }
+        return true;
+    }
+
+    /** Something with a whole underside within the storey over a floor cell. */
+    private static boolean under(RealBlocks chunk, int x, int y, int z) {
         for (int up = y + 2; up <= y + 12; up++)
             if (chunk.isSturdyBottom(x, up, z))
                 return true;

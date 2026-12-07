@@ -1219,6 +1219,23 @@ public final class Spawns {
                     for (int vy : new int[] { y, y + (rows - 1) * step })
                         if (!clearView(chunk, c[0], vy, c[1], face, b.spawn().view()))
                             return;
+            // a picture bigger than its block on a wall (the furniture map's "spread", 7.4: Yuushya's graffiti is one
+            // block drawn three by three) wants that much wall round it, clear in front: one in a nook two wide hung
+            // half in the air (owner, 2026-12-07)
+            int picture = CityWorldDataMaps.furnitureFor(me.daddychurchill.CityWorld.compat.Material.of(state.getBlock())).spread();
+            if (picture > 0 && yaw >= 0 && !across && !cells.isEmpty()) {
+                var wall = me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name());
+                var side = face.getClockWise();
+                for (int[] c : new int[][] { cells.get(0), cells.get(cells.size() - 1) })
+                    for (int d = -picture; d <= picture; d++)
+                        for (int dy = -picture; dy <= picture; dy++) {
+                            int px = c[0] + side.getStepX() * d, py = y + lift + dy, pz = c[1] + side.getStepZ() * d;
+                            if ((d != 0 || dy != 0) && !chunk.isEmpty(px, py, pz))
+                                return;
+                            if (!chunk.isWallBacking(px - face.getStepX(), py, pz - face.getStepZ(), wall))
+                                return;
+                        }
+            }
             boolean chestLike = state.hasProperty(BlockStateProperties.CHEST_TYPE)
                     && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
             // a thing stood on a bottom slab (a slab pavement) would float half a block: the slab under it is made
