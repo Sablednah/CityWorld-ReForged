@@ -1,0 +1,21 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:lengthened_rain_shed_0",
+  "at": "facade:4-4",
+  "odds": 0.12,
+  "count": 1,
+  "districts": [
+    "shopping",
+    "lowrise",
+    "midrise",
+    "highrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "row": 3,
+  "whole": true,
+  "windows": true,
+  "grounded": true
+}

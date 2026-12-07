@@ -4,6 +4,18 @@
     {
       "id": "refurbished_furniture:television",
       "required": false
+    },
+    {
+      "id": "yuushya:old_tv",
+      "required": false
+    },
+    {
+      "id": "yuushya:tv",
+      "required": false
+    },
+    {
+      "id": "yuushya:tv_online",
+      "required": false
     }
   ]
 }

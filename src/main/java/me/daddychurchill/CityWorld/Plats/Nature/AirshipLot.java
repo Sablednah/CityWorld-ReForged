@@ -32,7 +32,7 @@ import me.daddychurchill.CityWorld.Support.RealBlocks;
  */
 public class AirshipLot extends ConstructLot {
 
-    private static final String[] NAMES = { "Albatross", "Endeavour", "Zephyr", "Skylark", "Meridian", "Aurora",
+    public static final String[] NAMES = { "Albatross", "Endeavour", "Zephyr", "Skylark", "Meridian", "Aurora",
             "Nimbus", "Kestrel", "Halcyon", "Wanderer", "Northern Star", "Perseverance", "Stormcrow",
             "Brass Heron", "Cirrus", "Gossamer" };
 

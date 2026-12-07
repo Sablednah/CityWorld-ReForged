@@ -31,6 +31,15 @@ public abstract class MaterialFactory {
 		horizontalStyle = pickHorizontalStyle();
 	}
 
+	/** A wall whose rhythm is given, not rolled (a building kind's {@code walls.across} and {@code walls.up}); null rolls. */
+	MaterialFactory(Odds odds, boolean decayed, VerticalStyle up, HorizontalStyle across) {
+		super();
+		this.odds = odds;
+		this.decayed = decayed;
+		verticalStyle = up != null ? up : pickVerticalStyle();
+		horizontalStyle = across != null ? across : pickHorizontalStyle();
+	}
+
 	MaterialFactory(MaterialFactory other) {
 		super();
 		odds = other.odds;

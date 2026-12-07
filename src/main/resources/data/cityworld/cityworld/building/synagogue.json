@@ -1,0 +1,95 @@
+{
+  "districts": [
+    "municipal",
+    "lowrise",
+    "midrise",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "floors": {
+    "above": [
+      1,
+      1
+    ],
+    "ground_height": 9
+  },
+  "walls": {
+    "across": [
+      "wwg"
+    ],
+    "up": [
+      "band"
+    ],
+    "dressed": false,
+    "flat": true
+  },
+  "loot": "cityworld:chests/worship",
+  "title": "Synagogue",
+  "name": "{place} Synagogue",
+  "placement": {
+    "kind": "site",
+    "odds": 0.1,
+    "group": "cityworld:worship",
+    "width": 1
+  },
+  "roof": {
+    "styles": [
+      "edged",
+      "flat"
+    ],
+    "features": [
+      "plain"
+    ],
+    "extras": [
+      "cityworld:turrets",
+      "cityworld:tablets"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:smooth_sandstone",
+      "minecraft:cut_sandstone",
+      "minecraft:quartz_bricks"
+    ],
+    "window": [
+      "minecraft:blue_stained_glass",
+      "minecraft:white_stained_glass"
+    ],
+    "roof": [
+      "minecraft:smooth_stone",
+      "minecraft:cut_sandstone"
+    ],
+    "trim": [
+      "minecraft:chiseled_sandstone",
+      "minecraft:quartz_pillar"
+    ],
+    "floor": [
+      "minecraft:birch_planks",
+      "minecraft:smooth_stone"
+    ],
+    "foundation": [
+      "minecraft:sandstone",
+      "minecraft:smooth_stone"
+    ],
+    "door": [
+      "minecraft:spruce_door",
+      "minecraft:oak_door"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:worship",
+      "options": {
+        "style": "synagogue",
+        "accent": "minecraft:quartz_pillar",
+        "carpet": "minecraft:blue_carpet",
+        "seat": "minecraft:birch_stairs",
+        "dais": "minecraft:smooth_sandstone",
+        "rose": "minecraft:blue_stained_glass"
+      }
+    }
+  }
+}

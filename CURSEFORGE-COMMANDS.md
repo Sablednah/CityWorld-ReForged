@@ -41,6 +41,8 @@ Handy for working out *why* something generated the way it did — and for check
 
 ## `/cityfind`
 
+From 7.4 the coordinates in every answer are a link, as in vanilla's `/locate`: click them and the command that takes you there is put in your chat box (the find's own `tp` form, which lands you on the ground).
+
 Searches outward from you through the city plan, **including land nobody has explored yet**. Every form
 takes `tp` to jump straight to what it finds. The search plans on a background thread, so the server
 keeps ticking; it gives up after about 9,600 blocks or two minutes and says how far it got. Searching
@@ -54,7 +56,7 @@ name a landmark announcement shows works:
 ```
 /cityfind liberty
 > Searching for 'liberty'...
-> Nearest 'The Statue of Liberty' [Highrise] at x=1520 z=-340  (1683 blocks NE)
+> Nearest 'The Statue of Liberty' [Highrise] at [x=1520 z=-340]  (1683 blocks NE)
 
 /cityfind tp pagoda
 > Teleported to the nearest 'The Great Pagoda'.
@@ -64,7 +66,9 @@ name a landmark announcement shows works:
 
 For the generated set-pieces that aren't schematics (a zoo is a whole generated enclosure, not a pasted
 building). `<kind>` is one word, matched as part of the lot's type, so any lot works (`office`,
-`warehouse`, `hospital`); `/cityfind lots` lists the ones worth hunting for:
+`warehouse`, `hospital`); `/cityfind lots` lists the ones worth hunting for, and from 7.4 that list and the
+command's suggestions include `hospital` and every [building kind](Building-Kinds): `fire_station`,
+`police_station`, and any a pack adds:
 
 ```
 /cityfind lots
@@ -84,7 +88,7 @@ completion offers the streets of the district you are in; streets further away a
 
 ```
 /cityfind street cara samara
-> Nearest East Lower Cara Samara Gardens at x=1224 z=88  (903 blocks E)
+> Nearest East Lower Cara Samara Gardens at [x=1224 z=88]  (903 blocks E)
 ```
 
 Says **"This world has named roads turned off."** if the world's settings switched street names off.
@@ -109,7 +113,7 @@ finds `snowy_taiga`; the mod prefix is ignored, so `cherry` finds `minecraft:che
 
 ```
 /cwlocate taiga
-> Nearest 'taiga' at x=-560 z=880  (912 blocks SW)
+> Nearest 'taiga' at [x=-560 z=880]  (912 blocks SW)
 
 /cwlocate desert tp
 > Teleported to the nearest 'desert'.
@@ -177,7 +181,7 @@ X/Z.
 
 Pastes one of the bundled schematic buildings with its corner at your feet, whether or not the world
 generates schematics itself. Names are the schematic **file names**, case insensitive
-(`liberty`, `taco_church`, `gas_stop`, `chayats-bank` …); `/cityschem list` prints them all:
+(`liberty`, `lamb_of_god_church`, `gas_stop`, `chayats-bank` …); `/cityschem list` prints them all:
 
 ```
 /cityschem list

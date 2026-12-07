@@ -233,7 +233,26 @@ public final class ChunkProbe {
                     }
             return null;
         }
-        for (int ring = 0; ring <= 20; ring++)
+        if (lotClass.startsWith("district:")) {
+            // find:district:shopping — the nearest platmap dealt that district; answers its centre chunk
+            String district = lotClass.substring(9);
+            for (int ring = 0; ring <= 40; ring++)
+                for (int px = -ring; px <= ring; px++)
+                    for (int pz = -ring; pz <= ring; pz++) {
+                        if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
+                            continue;
+                        PlatMap platmap = context.getPlatMap(px * width, pz * width);
+                        if (district.equals(me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap))) {
+                            CityWorldMod.LOGGER.warn("PROBE: district {} — platmap at chunk {}, {}", district, platmap.originX,
+                                    platmap.originZ);
+                            return new int[] { platmap.originX + width / 2, platmap.originZ + width / 2 };
+                        }
+                    }
+            return null;
+        }
+        int[] skip = { Integer.getInteger("cityworld.probe.skip", 0) };
+        // -Dcityworld.probe.rings=N: how many platmaps out to look (an airship is rare: forty or more)
+        for (int ring = 0; ring <= Integer.getInteger("cityworld.probe.rings", 20); ring++)
             for (int px = -ring; px <= ring; px++)
                 for (int pz = -ring; pz <= ring; pz++) {
                     if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
@@ -250,11 +269,38 @@ public final class ChunkProbe {
                                     return new int[] { platmap.originX + x, platmap.originZ + z };
                                 continue;
                             }
+                            // find:building:fire_station — a building of a kind from data (worldgen/BuildingCatalog)
+                            if (lotClass.startsWith("building:")) {
+                                var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                                if (kindOf != null && (kindOf.id().equalsIgnoreCase(lotClass.substring(9))
+                                        || kindOf.path().equalsIgnoreCase(lotClass.substring(9)))) {
+                                    CityWorldMod.LOGGER.warn("PROBE: building {} at chunk {}, {} ({})", kindOf.id(),
+                                            platmap.originX + x, platmap.originZ + z,
+                                            me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap));
+                                    return new int[] { platmap.originX + x, platmap.originZ + z };
+                                }
+                                continue;
+                            }
                             if (lot != null && (lot.getClass().getSimpleName().equals(lotClass)
                                     || lotClass.startsWith("schematic:") // find:schematic:winchester — a placed schematic by name
                                             && lot instanceof me.daddychurchill.CityWorld.Clipboard.ClipboardLot clip
-                                            && clip.getClip().name.equalsIgnoreCase(lotClass.substring(10))))
+                                            && clip.getClip().name.equalsIgnoreCase(lotClass.substring(10)))) {
+                                // an airship whose other half was built over draws nothing: not one to look at
+                                if (lot instanceof me.daddychurchill.CityWorld.Plats.Nature.AirshipLot ship
+                                        && ship.partner(platmap, x, z) == null) {
+                                    int step = ship.isAnchor() ? 1 : -1;
+                                    int ox = ship.isAlongX() ? x + step : x, oz = ship.isAlongX() ? z : z + step;
+                                    CityWorldMod.LOGGER.warn("PROBE: airship half at chunk {}, {} ({}, {}) has no other half: there stands {}",
+                                            platmap.originX + x, platmap.originZ + z, ship.isAnchor() ? "anchor" : "second",
+                                            ship.isAlongX() ? "west-east" : "north-south",
+                                            platmap.inBounds(ox, oz) ? String.valueOf(platmap.getLot(ox, oz)).replaceAll("@.*", "") : "the next platmap");
+                                    continue;
+                                }
+                                // -Dcityworld.probe.skip=N: the one after the nearest N
+                                if (skip[0]-- > 0)
+                                    continue;
                                 return new int[] { platmap.originX + x, platmap.originZ + z };
+                            }
                         }
                 }
         return null;
@@ -1518,6 +1564,34 @@ public final class ChunkProbe {
                 findChasm(level);
                 return;
             }
+            if (spec.startsWith("survey:seas")) {
+                // -Dcityworld.probe=survey:seas[:blocks]: the share of CityWorld's own land that is under water for
+                // a run of cities.oceans.seas values, read from the terrain's height function over a square that many
+                // blocks each way (4096), every 16th column. Nothing generated; rivers and the deep oceans aside.
+                int r = spec.length() > "survey:seas:".length() ? Integer.parseInt(spec.substring("survey:seas:".length())) : 4096;
+                var g = (me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator();
+                var ctx = g.getContext(level);
+                if (!(ctx.shapeProvider instanceof me.daddychurchill.CityWorld.Plugins.ShapeProvider_Normal n)) {
+                    CityWorldMod.LOGGER.warn("SURVEY seas: not CityWorld's own land");
+                    return;
+                }
+                double[] values = { 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0 };
+                int sea = ctx.seaLevel;
+                StringBuilder out = new StringBuilder();
+                for (double v : values) {
+                    long wet = 0, all = 0;
+                    double lift = n.seaLiftFor(v);
+                    for (int x = -r; x < r; x += 16)
+                        for (int z = -r; z < r; z += 16) {
+                            all++;
+                            if (n.naturalY(ctx, x, z, lift) < sea)
+                                wet++;
+                        }
+                    out.append(String.format(java.util.Locale.ROOT, " %.1f=%.1f%%", v, 100.0 * wet / all));
+                }
+                CityWorldMod.LOGGER.warn("SURVEY seas (water share by cities.oceans.seas, {} blocks each way):{}", r, out);
+                return;
+            }
             if (spec.startsWith("survey:rigs")) {
                 // -Dcityworld.probe=survey:rigs[:platmaps]: oil rigs planned over a square of platmaps, against how many
                 // of its chunks lie in a 7.0 ocean — plans only, nothing generated
@@ -1549,6 +1623,76 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("survey:highways")) {
                 surveyHighways(level);
+                return;
+            }
+            if (spec.startsWith("survey:buildings")) {
+                // -Dcityworld.probe=survey:buildings[:platmaps]: every building kind from data the plan places over
+                // a square of platmaps, against the platmaps of each district; the nearest few of each, for a look.
+                int r = spec.length() > "survey:buildings:".length() ? Integer.parseInt(spec.substring("survey:buildings:".length())) : 20;
+                var g = (me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator();
+                var ctx = g.getContext(level);
+                java.util.TreeMap<String, Integer> byKind = new java.util.TreeMap<>(), platmapsByDistrict = new java.util.TreeMap<>();
+                java.util.TreeMap<String, java.util.List<String>> where = new java.util.TreeMap<>();
+                java.util.TreeMap<String, java.util.TreeMap<String, Integer>> lines = new java.util.TreeMap<>();
+                for (int ring = 0; ring < r; ring++)
+                    for (int px = -ring; px <= ring; px++)
+                        for (int pz = -ring; pz <= ring; pz++) {
+                            if (Math.max(Math.abs(px), Math.abs(pz)) != ring)
+                                continue;
+                            var map = ctx.getPlatMap(px * 10, pz * 10);
+                            platmapsByDistrict.merge(String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map)), 1, Integer::sum);
+                            // overhead lines (7.4): a district's plain straight road chunks, and those with a line
+                            String dname = String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                            for (int lx = 0; lx < 10; lx++)
+                                for (int lz = 0; lz < 10; lz++) {
+                                    String kind = me.daddychurchill.CityWorld.Plats.RoadLot.utilityLineSurvey(ctx, map, lx, lz);
+                                    if (kind != null)
+                                        lines.computeIfAbsent(dname, k -> new java.util.TreeMap<>()).merge(kind, 1, Integer::sum);
+                                }
+                            // an airship along one of its streets (cities.lots.streetAirships)
+                            int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(ctx, map,
+                                    ctx.getSettings().cities.lots().streetAirships());
+                            if (ship != null) {
+                                byKind.merge("street airship", 1, Integer::sum);
+                                var list = where.computeIfAbsent("street airship", k -> new java.util.ArrayList<>());
+                                if (list.size() < 8)
+                                    list.add((map.originX + ship[0]) + "," + (map.originZ + ship[1]) + (ship[2] == 1 ? " west-east" : " north-south")
+                                            + " in " + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                            }
+                            for (int dx = 0; dx < 10; dx++)
+                                for (int dz = 0; dz < 10; dz++)
+                                    if (map.getLot(dx, dz) instanceof me.daddychurchill.CityWorld.Plats.Urban.DataBuildingLot d) {
+                                        String id = d.entry().id();
+                                        byKind.merge(id, 1, Integer::sum);
+                                        var list = where.computeIfAbsent(id, k -> new java.util.ArrayList<>());
+                                        if (list.size() < 8)
+                                            list.add((map.originX + dx) + "," + (map.originZ + dz) + " " + d.describe() + " in "
+                                                    + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                                    } else if (map.getLot(dx, dz) instanceof me.daddychurchill.CityWorld.Plats.Urban.PyramidLot d) {
+                                        String id = d.entry().id();
+                                        byKind.merge(id, 1, Integer::sum);
+                                        var list = where.computeIfAbsent(id, k -> new java.util.ArrayList<>());
+                                        if (d.describe().contains("chunk 1,1 of")) // one line a pyramid, widest first
+                                            list.add((d.describe().contains("of 2x2") ? "~" : "") + (map.originX + dx) + ","
+                                                    + (map.originZ + dz) + " " + d.describe() + " in "
+                                                    + me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                                    }
+                        }
+                CityWorldMod.LOGGER.warn("SURVEY buildings over {}x{} platmaps (kinds on: {}) — platmaps by district: {}", 2 * r - 1,
+                        2 * r - 1, ctx.buildingKinds, platmapsByDistrict);
+                CityWorldMod.LOGGER.warn("SURVEY buildings: chunks by kind {}", byKind);
+                CityWorldMod.LOGGER.warn("SURVEY buildings: road chunks by district (line = carries an overhead line) {}", lines);
+                // the districts as a map, a row of platmaps a line (north first), for choosing where to measure
+                for (int pz = -Math.min(r - 1, 6); pz <= Math.min(r - 1, 6); pz++) {
+                    StringBuilder row = new StringBuilder();
+                    for (int px = -Math.min(r - 1, 6); px <= Math.min(r - 1, 6); px++)
+                        row.append(String.format("%-13s", me.daddychurchill.CityWorld.Support.Palettes
+                                .districtOf(ctx.getPlatMap(px * 10, pz * 10))));
+                    CityWorldMod.LOGGER.warn("SURVEY districts pz {}: {}", String.format("%3d", pz), row);
+                }
+                for (var e : where.entrySet())
+                    for (String at : e.getValue())
+                        CityWorldMod.LOGGER.warn("SURVEY buildings: {} at chunk {}", e.getKey(), at);
                 return;
             }
             if (spec.startsWith("survey:schematics")) {

@@ -1,0 +1,15 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:vending_machine_red_v",
+  "at": "sidewalk",
+  "odds": 0.025,
+  "count": 1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal"
+  ],
+  "pad": 1
+}

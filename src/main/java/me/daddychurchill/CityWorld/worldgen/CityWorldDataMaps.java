@@ -78,7 +78,13 @@ public final class CityWorldDataMaps {
      * measured from {@code BathBlock.setPlacedBy}, and exactly the vanilla bed contract.
      */
     public record Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props,
-            List<String> vary, String indexProperty, boolean reconnect) {
+            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top, int spread) {
+
+        /** Every field but the companion: the shape every declaration had before 7.4. */
+        public Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props, List<String> vary,
+                String indexProperty, boolean reconnect) {
+            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty(), 0);
+        }
 
         public static final Codec<Facing> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("facingOffset", 0).forGetter(Facing::facingOffset),
@@ -88,7 +94,11 @@ public final class CityWorldDataMaps {
                         .forGetter(Facing::props),
                 Codec.STRING.listOf().optionalFieldOf("vary", List.of()).forGetter(Facing::vary),
                 Codec.STRING.optionalFieldOf("indexProperty", "multi_block_index").forGetter(Facing::indexProperty),
-                Codec.BOOL.optionalFieldOf("reconnect", false).forGetter(Facing::reconnect)
+                Codec.BOOL.optionalFieldOf("reconnect", false).forGetter(Facing::reconnect),
+                Top.CODEC.optionalFieldOf("top").forGetter(Facing::top),
+                // 7.4: how many cells the piece's model reaches round its own block, all ways (a rug drawn three by
+                // three is 1): it is placed once where all those cells are free, never once a cell
+                Codec.INT.optionalFieldOf("spread", 0).forGetter(Facing::spread)
         ).apply(i, Facing::new));
 
         /** The single-cell, undeclared piece. */
@@ -125,17 +135,43 @@ public final class CityWorldDataMaps {
      * way because the mods rotate their local layouts by {@code facing}, and so does CityWorld.
      * {@code props} are property values set on this cell only (a bed's {@code part=head}).
      */
-    public record Part(int right, int up, int back, Map<String, String> props) {
+    public record Part(int right, int up, int back, Map<String, String> props, Optional<Block> block) {
+
+        /** A cell of the piece's own block: every layout before 7.4. */
+        public Part(int right, int up, int back, Map<String, String> props) {
+            this(right, up, back, props, Optional.empty());
+        }
 
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("right", 0).forGetter(Part::right),
                 Codec.INT.optionalFieldOf("up", 0).forGetter(Part::up),
                 Codec.INT.optionalFieldOf("back", 0).forGetter(Part::back),
                 Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("props", Map.of())
-                        .forGetter(Part::props)
+                        .forGetter(Part::props),
+                // 7.4: a cell drawn in ANOTHER block, turned with the piece: a bed frame's mattress beside it, a
+                // block car's back half behind its front (Yuushya builds both from two blocks)
+                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(Part::block)
         ).apply(i, Part::new));
 
         public static final Part ORIGIN = new Part(0, 0, 0, Map.of());
+    }
+
+    /**
+     * A piece's companion (7.4): the block that belongs in the cell above it, placed with it when that cell is
+     * free — a water cooler's bottle, a lamp on its table, a pot on its stove. {@code props} are set on it and
+     * {@code vary} chosen by position like the piece's own; {@code chance} is how often it is there, decided by
+     * the cell's position, never by the lot's dice (so a pack that adds one changes nothing else in the room). It
+     * turns with the piece.
+     */
+    public record Top(Block block, Map<String, String> props, List<String> vary, float chance) {
+
+        public static final Codec<Top> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Top::block),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("props", Map.of())
+                        .forGetter(Top::props),
+                Codec.STRING.listOf().optionalFieldOf("vary", List.of()).forGetter(Top::vary),
+                Codec.FLOAT.optionalFieldOf("chance", 1.0f).forGetter(Top::chance)
+        ).apply(i, Top::new));
     }
 
     /**
@@ -520,9 +556,36 @@ public final class CityWorldDataMaps {
     public static net.minecraft.world.level.block.state.BlockState substitute(
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
             me.daddychurchill.CityWorld.compat.Environment realm, boolean lightsOn) {
+        return substitute(state, pos, realm, lightsOn, joined(state));
+    }
+
+    /** Whether a block is placed joined to a neighbour: a fence, bars or a pane with any of its four sides set. */
+    public static boolean joined(net.minecraft.world.level.block.state.BlockState state) {
+        for (var side : SIDES)
+            if (state.hasProperty(side) && state.getValue(side))
+                return true;
+        return false;
+    }
+
+    private static final net.minecraft.world.level.block.state.properties.BooleanProperty[] SIDES = {
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH,
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST };
+
+    /** As above, told whether the block stands in a run (a look's {@code joined} swaps: worldgen/LookSwaps). */
+    public static net.minecraft.world.level.block.state.BlockState substitute(
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
+            me.daddychurchill.CityWorld.compat.Environment realm, boolean lightsOn, boolean inRun) {
         if (!lightsOn)
             state = unlit(state);
-        Substitute swap = state.getBlock().builtInRegistryHolder().getData(SUBSTITUTE);
+        // the look's own swap first (cityworld:look_swap, 7.4: only in worlds that name the look), then the pack's
+        String look = me.daddychurchill.CityWorld.Support.MaterialTags.currentLook();
+        Substitute swap = inRun ? LookSwaps.joinedFor(look, state.getBlock()) : null;
+        if (swap == null)
+            swap = LookSwaps.swapFor(look, state.getBlock());
+        if (swap == null || !swap.appliesIn(realm))
+            swap = state.getBlock().builtInRegistryHolder().getData(SUBSTITUTE);
         if (swap == null || !swap.appliesIn(realm))
             return state;
         Block with = swap.pick(pos);

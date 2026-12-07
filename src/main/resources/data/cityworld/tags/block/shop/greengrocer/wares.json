@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:goods_shelf_jam",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_milk",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_soft_drink",
+      "required": false
+    },
+    {
+      "id": "yuushya:packed_apple_crate",
+      "required": false
+    },
+    {
+      "id": "yuushya:packed_green_apple_crate",
+      "required": false
+    },
+    {
+      "id": "yuushya:packed_crate",
+      "required": false
+    }
+  ]
+}

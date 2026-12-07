@@ -8,6 +8,18 @@
     {
       "id": "refurbished_furniture:light_toaster",
       "required": false
+    },
+    {
+      "id": "yuushya:blender",
+      "required": false
+    },
+    {
+      "id": "yuushya:coffee_machine",
+      "required": false
+    },
+    {
+      "id": "yuushya:electric_steamer",
+      "required": false
     }
   ]
 }

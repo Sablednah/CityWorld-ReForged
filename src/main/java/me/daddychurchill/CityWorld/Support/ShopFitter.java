@@ -31,7 +31,17 @@ public final class ShopFitter {
         ShopType shop = lot.getShopType();
         if (shop == null)
             return;
+        // a kind of shop from data (cityworld:shop_kind, 7.4): this trade under another name, with its own counter,
+        // mat, wares, stock and keeper where its file names them; null for the plain trade
+        me.daddychurchill.CityWorld.worldgen.ShopKinds.Entry kindOf = me.daddychurchill.CityWorld.worldgen.ShopKinds
+                .pick(generator, shop.trade(), chunk.sectionX, chunk.sectionZ);
+        me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind kind = kindOf == null ? null : kindOf.kind();
         Material jobBlock = jobBlockFor(shop.trade());
+        if (kind != null && kind.counter().isPresent()) {
+            List<Material> counters = me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(kind.counter().get());
+            if (!counters.isEmpty())
+                jobBlock = counters.get(Math.floorMod(chunk.sectionX * 31 + chunk.sectionZ, counters.size()));
+        }
         if (jobBlock == null)
             return;
 
@@ -64,13 +74,19 @@ public final class ShopFitter {
 
         // A trade-coloured mat in front of the counter, where a shopper would stand.
         Material mat = matFor(shop.trade());
+        if (kind != null && kind.mat().isPresent()) {
+            List<Material> mats = me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(kind.mat().get());
+            if (!mats.isEmpty())
+                mat = mats.get(0);
+        }
         int fx = x + facing.getModX(), fz = z + facing.getModZ();
         if (mat != null && inChunk(fx, fz) && chunk.isEmpty(fx, y, fz) && solid(chunk, fx, y - 1, fz))
             chunk.setBlock(fx, y, fz, mat);
 
         // and the shopkeeper — an employed villager of the trade, tending the counter
         int wx = inChunk(fx, fz) ? fx : x, wz = inChunk(fx, fz) ? fz : z;
-        generator.spawnProvider.spawnWorker(generator, chunk, odds, wx, y, wz, shop.trade().profession());
+        generator.spawnProvider.spawnWorker(generator, chunk, odds, wx, y, wz,
+                kind != null ? kind.professionId(shop.trade()) : shop.trade().profession());
 
         // storage/wares flanking the counter (both perpendicular sides): a barrel one side, and a
         // decorated pot or a second barrel the other, so it reads as a stocked counter
@@ -79,7 +95,8 @@ public final class ShopFitter {
             chunk.setChest(generator, sx, y, sz, facing, odds, generator.lootProvider,
                     LootProvider.LootLocation.SHOP, Material.BARREL);
             // the trade's own stock (chests/shop_<trade>); the generic shop table stays if a pack removed it
-            ContainerLoot.restockAt(chunk, sx, y, sz, shop.stockTable(), odds);
+            ContainerLoot.restockAt(chunk, sx, y, sz, kind != null && kind.loot().isPresent() ? kind.loot().get()
+                    : shop.stockTable(), odds);
         }
         int sx2 = x + facing.getModZ(), sz2 = z - facing.getModX();
         if (inChunk(sx2, sz2) && chunk.isEmpty(sx2, y, sz2) && solid(chunk, sx2, y - 1, sz2)) {
@@ -87,14 +104,78 @@ public final class ShopFitter {
             // a greengrocer shows a crate of produce when a mod supplies them (#cityworld:farm/produce)
             java.util.List<Material> produce = shop.trade() == me.daddychurchill.CityWorld.api.ShopTrade.GREENGROCER
                     ? MaterialTags.resolve(MaterialTags.FARM_PRODUCE) : java.util.List.of();
-            if (!produce.isEmpty())
+            // a kind's own wares (a rack, a crate, a machine), faced as the counter is
+            List<Material> wares = new ArrayList<>();
+            if (kind != null)
+                for (String name : kind.wares())
+                    wares.addAll(me.daddychurchill.CityWorld.worldgen.ShopKinds.Kind.blocks(name));
+            // or the trade's own, from a pool (#cityworld:shop/<trade>/wares; empty as shipped)
+            if (wares.isEmpty())
+                wares.addAll(tradeWares(shop.trade()));
+            if (!wares.isEmpty()) {
+                // a pooled piece is turned by its facingOffset (setFurniture does not: Yuushya's racks faced the wall)
+                Material shown = wares.get(Math.floorMod(chunk.sectionX * 17 + chunk.sectionZ * 5, wares.size()));
+                chunk.setBlock(sx2, y, sz2, shown, FurnitureTags.facingFor(shown, facing));
+            }
+            else if (!produce.isEmpty())
                 chunk.setBlock(sx2, y, sz2, produce.get(odds.getRandomInt(produce.size())));
             else
                 chunk.setBlock(sx2, y, sz2, ware, facing);
         }
 
+        // More of the trade's wares along the walls, and a till on the counter, where a pack fills the pools
+        // (#cityworld:shop/<trade>/wares, #cityworld:shop/wares, #cityworld:shop/till: all empty as shipped, and
+        // then nothing here is drawn and no roll is made). A rack stands with its back to a wall, never by a door
+        // or in front of the counter; which rack is by its place, so the lot's dice are not touched.
+        List<Material> racks = tradeWares(shop.trade());
+        if (!racks.isEmpty()) {
+            int stood = 0;
+            for (int[] spot : againstWall) {
+                if (stood >= RACKS)
+                    break;
+                int rx = spot[0], ry = spot[1], rz = spot[2];
+                // one cell in three, so a wall is not solid racks; and not the counter's own cells
+                if (Math.floorMod(rx * 7 + rz * 13 + chunk.sectionX + chunk.sectionZ, 3) != 0
+                        || Math.abs(rx - x) + Math.abs(rz - z) <= 1 || (rx == fx && rz == fz) || !chunk.isEmpty(rx, ry, rz)
+                        || !chunk.isEmpty(rx, ry + 1, rz))
+                    continue;
+                BlockFace back = wallBehind(chunk, rx, ry, rz);
+                if (back == null || isDoor(chunk, rx + 1, ry, rz) || isDoor(chunk, rx - 1, ry, rz)
+                        || isDoor(chunk, rx, ry, rz + 1) || isDoor(chunk, rx, ry, rz - 1))
+                    continue;
+                Material rack = racks.get(Math.floorMod(rx * 31 + rz * 17 + chunk.sectionX * 5 + chunk.sectionZ * 3, racks.size()));
+                if (chunk.setFurniture(rx, ry, rz, rack, FurnitureTags.facingFor(rack, back.getOppositeFace())))
+                    stood++;
+            }
+        }
+        // 7.4: what a trade hangs on its walls at head height (#cityworld:shop/<trade>/wall: clothes on hooks in a
+        // draper's; empty as shipped, and then nothing is looked for), over bare floor, never by a door; which piece
+        // and where by place, so the lot's dice are not touched
+        List<Material> hung = MaterialTags.resolve(TRADE_WALL.get(shop.trade()));
+        if (!hung.isEmpty()) {
+            int count = 0;
+            for (int[] spot : againstWall) {
+                if (count >= WALL_PIECES)
+                    break;
+                int hx = spot[0], hy = spot[1], hz = spot[2];
+                if (Math.floorMod(hx * 5 + hz * 11 + chunk.sectionX * 3 + chunk.sectionZ, 2) != 0
+                        || !chunk.isEmpty(hx, hy, hz) || isDoor(chunk, hx + 1, hy, hz) || isDoor(chunk, hx - 1, hy, hz)
+                        || isDoor(chunk, hx, hy, hz + 1) || isDoor(chunk, hx, hy, hz - 1))
+                    continue;
+                Material piece = hung.get(Math.floorMod(hx * 13 + hz * 7 + chunk.sectionX + chunk.sectionZ * 5, hung.size()));
+                if (Furniture.hangOnWall(chunk, hx, hy + 1, hz, piece))
+                    count++;
+            }
+        }
+        List<Material> tills = MaterialTags.resolve(SHOP_TILL);
+        if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z)) {
+            Material till = tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size()));
+            chunk.setFurniture(x, y + 1, z, till, FurnitureTags.facingFor(till, facing));
+        }
+
         // the shop's name (one name, used on both signs)
-        String[] name = generator.odonymProvider.generateShopName(generator, odds, shop.trade().displayName());
+        String[] name = generator.odonymProvider.generateShopName(generator, odds,
+                kind != null ? kind.name() : shop.trade().displayName());
 
         // The sign board: oak, or — for half the shops, when a mod supplies them — a painted one from
         // #cityworld:fittings/shop_sign (Farmer's Delight's canvas signs), the same colour inside and out.
@@ -148,6 +229,49 @@ public final class ShopFitter {
 
     /** Any DoorBlock — the shop fronts come from a pool now, and a fixed list of six wood doors lost every
      *  shop its sign the day Macaw's doors arrived (owner, 2026-09-18). */
+    /** How many racks of wares a shop's chunk takes along its walls, at most. */
+    private static final int RACKS = 4;
+    /** What stands on a shop's counter: {@code #cityworld:shop/till} (a till, a card reader). Empty as shipped. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SHOP_TILL = MaterialTags
+            .key("cityworld:shop/till");
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SHOP_WARES = MaterialTags
+            .key("cityworld:shop/wares");
+    private static final java.util.Map<ShopTrade, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>> TRADE_WARES = new java.util.EnumMap<>(
+            ShopTrade.class);
+    private static final java.util.Map<ShopTrade, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>> TRADE_WALL = new java.util.EnumMap<>(
+            ShopTrade.class);
+    static {
+        for (ShopTrade trade : ShopTrade.values()) {
+            String name = trade.name().toLowerCase(java.util.Locale.ROOT);
+            TRADE_WARES.put(trade, MaterialTags.key("cityworld:shop/" + name + "/wares"));
+            TRADE_WALL.put(trade, MaterialTags.key("cityworld:shop/" + name + "/wall"));
+        }
+    }
+
+    /** How many of a trade's wall pieces a shop's chunk hangs, at most. */
+    private static final int WALL_PIECES = 4;
+
+    /**
+     * What a trade sells, as blocks to stand in its shop: {@code #cityworld:shop/<trade>/wares} (the trade's
+     * name in lower case: {@code bookshop}, {@code newsagent}, {@code greengrocer}...), and where that is empty
+     * {@code #cityworld:shop/wares}, which any shop takes. Both ship empty: a mod with shop fittings fills them
+     * (Yuushya Townscape's goods shelves, 7.4).
+     */
+    static List<Material> tradeWares(ShopTrade trade) {
+        List<Material> own = MaterialTags.resolve(TRADE_WARES.get(trade));
+        return own.isEmpty() ? MaterialTags.resolve(SHOP_WARES) : own;
+    }
+
+    /** The side of a cell that has a wall behind it, floor to head: null where none has. */
+    private static BlockFace wallBehind(RealBlocks chunk, int x, int y, int z) {
+        for (BlockFace side : new BlockFace[] { BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST }) {
+            int wx = x + side.getModX(), wz = z + side.getModZ();
+            if (solid(chunk, wx, y, wz) && solid(chunk, wx, y + 1, wz) && !isDoor(chunk, wx, y, wz))
+                return side;
+        }
+        return null;
+    }
+
     private static boolean isDoor(RealBlocks chunk, int x, int y, int z) {
         return chunk.isDoor(x, y, z);
     }
@@ -164,8 +288,37 @@ public final class ShopFitter {
     private static int floorY(RealBlocks chunk, int x, int z, int streetLevel) {
         for (int y = streetLevel + 1; y < streetLevel + 4; y++)
             if (chunk.isEmpty(x, y, z) && chunk.isEmpty(x, y + 1, z) && !chunk.isEmpty(x, y - 1, z))
-                return y;
+                return roofed(chunk, x, y, z) ? y : -1;
         return -1;
+    }
+
+    /**
+     * Whether a floor cell is indoors (7.4): under a roof, and walled in, any of the four ways along the floor
+     * meeting a wall before it comes out from under the roof (within sixteen cells; further is taken as indoors). A
+     * rounded corner's porch is floor inside the building's lines with the sky over it, and a ledge the floor above juts
+     * out over has a roof and no wall: racks of wares, and once the counter, stood in both out of doors (the owner's
+     * 1.21.1 looks, 2026-12-06 and 07).
+     */
+    private static boolean roofed(RealBlocks chunk, int x, int y, int z) {
+        if (!under(chunk, x, y, z))
+            return false;
+        for (int[] way : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+            for (int k = 1; k <= 16; k++) {
+                int wx = x + way[0] * k, wz = z + way[1] * k;
+                if (!chunk.isEmpty(wx, y, wz) || !chunk.isEmpty(wx, y + 1, wz))
+                    break;
+                if (!under(chunk, wx, y, wz))
+                    return false;
+            }
+        return true;
+    }
+
+    /** Something with a whole underside within the storey over a floor cell. */
+    private static boolean under(RealBlocks chunk, int x, int y, int z) {
+        for (int up = y + 2; up <= y + 12; up++)
+            if (chunk.isSturdyBottom(x, up, z))
+                return true;
+        return false;
     }
 
     private static boolean solid(RealBlocks chunk, int x, int y, int z) {

@@ -5,6 +5,380 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.4.0 (unreleased)
+
+### Added
+
+- **Rooms as data** (registry `cityworld:room`, from GitHub issue #11): a room of a building's floor or of a house laid
+  out by a file, from a structure template, from pieces ("this pool or block, at this cell, facing so"), or both,
+  offered by weight beside CityWorld's own rooms. A room names what it may be (`flat`, `office/private`,
+  `house/kitchen`...), the least size it needs, mods it requires, looks, styles and districts. Every cell it fills
+  must be open floor that no stair, doorway or door keeps clear; doorways an interior wall may still be given are
+  known before the rooms are drawn. Chosen from the seed and the place, never the lot's dice: no file offered, no
+  roll. Four ship for Yuushya Townscape (a study, a television lounge, a kitchenette, a meeting room). PALETTES
+  "Rooms as data". A building kind may name a furnisher of its own (`"floors": ["yourpack:lab"]`): an interior made
+  only of the room files `for` it (`Rooms/Populators/FileRooms`).
+- **Settings `treasures.interiors`**: `clutter` (the share of the second furnishing pass, 1 = as ever), `pets` (1 in 8)
+  and `roomFiles` (on); Customize **Clutter**, **Pets**, **Room files** under Treasures.
+- **Pool `#cityworld:decor/pet`**: a home's pet on open floor in one home in eight, by the seed and the place. Filled
+  for Yuushya with its four cats (tabby, black, orange, white) and its two fish tanks.
+- **Yuushya Townscape, finished** (YUUSHYA-PLAN.md section 8; every block read from its jar into
+  `YUUSHYA-INVENTORY.md` and `scripts/yuushya_inventory.json`). New hooks, each for any mod:
+  - **Roof kits**: `#cityworld:fittings/roof_kit` (a slope that is not stair-shaped) with its corner and ridge pieces
+    by tag, `#cityworld:roof_kit/<namespace>/<slope>/outer|inner|ridge`, for a share of pitched house roofs
+    (`cities.lots.roofKits`, a third). Yuushya's four full-pitch roofs are one.
+  - **A companion** in the furniture map, `top`: a block stood in the cell above a piece when it is free, there or
+    not by position (the water cooler's bottle, owner's find).
+  - **A layout cell of another block** (`"block"` in a layout part): a bed frame with its mattress beside it, a car's
+    back half behind its front.
+  - **Low pieces go on top**: a piece whose collision tops out under a block (a 12-pixel parcel) is only the top of
+    a stack, in warehouses, workshops and barns ("packages stacked in a warehouse float", owner).
+  - **Cars of blocks**: `#cityworld:fittings/block_car`, parked in car park bays in place of the two-by-four block car,
+    and in the bays a real vehicle mod leaves empty (half of them).
+  - **Overhead lines**: `#cityworld:fittings/utility_pole` stood on the kerb of a street in the lower-built districts
+    (neighbourhoods, farms, lowrise, industry, construction, outland), an arm beside its top from
+    `#cityworld:utility_pole/<namespace>/<pole>/arm` and a wire from `/wire` strung through the arms down the street,
+    each wire laid with its sag (`distance`) worked out as the mod does (`cities.lots.utilityPoles`: seven streets in
+    ten there). A line goes on through a junction or round a bend that two lines run into: straight over where it only
+    crosses, on a corner pole where it turns; east-west lines hang a block above north-south ones. Yuushya's pole,
+    service-drop arm and wire are one. Which districts have lines is `cities.lots.utilityPoleDistricts`, and which have
+    traffic lights `cities.lots.trafficLightDistricts`.
+  - **Traffic lights**: `#cityworld:fittings/traffic_light` at the built-up districts' junctions, a post from
+    `#cityworld:traffic_light/<namespace>/<head>/post` on the two corners without a street lamp and a head toward each
+    street, near side or far side, by `roads.driveOnLeft` (`cities.lots.trafficLights`, 0.6). Yuushya's two signals.
+  - Yuushya's traffic signs are not used: its limits are 60 and 90 and it has no stop or dead-end sign.
+  - **Spawn `pad`**: a slab pavement made whole beside a wide piece too (a vending machine looked perched on a one-cell
+    step, owner).
+  - Yuushya's beds, cars, framed windows (`fittings/window`), flat screens, ceiling fan and coffee machine are used,
+    and the bottle stands on the water cooler.
+  - **A toilet and its cistern**: a piece whose layout reaches behind its own block stands that far off the wall,
+    and a bathroom picks a toilet two cells deep ("Did your toilets get plumbed in?", owner). Yuushya's toilet has its
+    cistern built in, so it stands alone.
+  - **Rugs drawn three by three**: the furniture map's `spread`, the cells a model reaches round its block; such a
+    piece is laid once where all of them are floor.
+  - **Pools `furniture/washer`** (a washing machine against a kitchen's free wall, one kitchen in two; Yuushya's is
+    not in it, being a cell and a half wide and two high),
+    **`decor/curtain`** (curtains at the ends of each run of window), **`decor/exit_sign`** (over the ground floor's
+    outside doors) and **`shop/<trade>/wall`** (clothes on hooks in a draper's), all empty as shipped.
+  - From Yuushya also: a cat and a fire extinguisher among the floor things, water stains on a ruin's walls, and spawn
+    files for awnings over shopfronts (three long rain sheds joined, over the shop's doors), burglar mesh on
+    ground-floor windows and graffiti in alleys and on a ruin's walls.
+- **A shop counter's till** is a mod's till where `#cityworld:shop/till` has one (Yuushya's checkout computer and card
+  reader), in place of the quartz stair that stood for it.
+- **Out of doors is not a room**: a floor cell with no ceiling over it (a rounded corner's porch behind its columns, a
+  strip past a wall that the floor above does not cover) takes no room, furniture or shop rack, and nor does a ledge the
+  floor above juts out over (roofed, but a walk along the floor comes out from under the roof before it meets a wall:
+  a shop's counter and racks stood outside its wall there).
+- A spawn file's picture bigger than its block (the furniture map's `spread`) hangs only on a wall that stands behind
+  all of it: Yuushya's graffiti, three cells wide, hung half in the air from a nook two wide.
+- Glasshouse and barn double doors have both leaves (the second cell's post was drawn over one).
+- A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long), and
+  a fridge three cells tall (it took two at most, so Yuushya's never stood).
+
+- **Yuushya Townscape** (Forge 1.20.1, NeoForge 1.21.1 and 26.1: the versions it exists for). With it installed
+  the city's rooms are furnished from its chairs, tables, couches, desks, bookcases, cabinets, kitchen units,
+  cooker, fridges, screens, lamps, kitchenware and wall art; shops stock its goods shelves by trade with a till on
+  the counter; parks seat on its benches; and about half of all walls are built of its bricks, tiles, marble,
+  cobbles, worn concretes, metal sheet, framed woods and striped cloth; and the streets get its hydrants, bins,
+  mailboxes, poster stands, parked scooters and vending machines, with its air-conditioner units up the walls
+  and satellite dishes on the roofs; a world may take its asphalt for its roads, with its own centre line and
+  crossings, and its lantern on a post for its street lamps. 302 hand-picked entries in 48 pools and 22 spawn
+  files; nothing changes without the mod. Its cars, traffic signs, windows and roofs are to come.
+- **For furniture mods and packs:** a piece marked `reconnect` in the furniture map now joins its neighbours as
+  it is placed, in every role (bookcases, benches, counters: before, only sofa runs and wall shelves were
+  joined, and a row of anything else stood as separate pieces until a player placed a block beside it); a
+  hanging light takes the map's `props` and `vary` (for a light told where it is by a property of its own); and
+  new pools, empty as shipped: **`cityworld:shop/<trade>/wares`** and `cityworld:shop/wares` (what a shop sells,
+  stood by its counter and along its walls) and **`cityworld:shop/till`** (what stands on the counter) A block a
+  spawn file places is turned by its furniture-map `facingOffset`, and one with a `layout` is stood whole. A road
+  surface's pieces can be named by tag where the mod's names do not follow CityWorld's rule
+  (`cityworld:road_kit/<namespace>/<path>/<piece>`), and a street lamp that is a head on a post of another block
+  names its post (`cityworld:street_lamp/<namespace>/<path>/post`).
+- **Fire stations and police stations.** New worlds get both, here and there in the built-up districts. A fire
+  station has engine bays open to the street with the kerb dropped in front, an engine in each (Immersive
+  Vehicles' fire truck or Ultimate Car Mod's red transporter where either mod is installed, else one built of
+  blocks), lockers and an alarm bell, a watch's quarters
+  upstairs and a hose tower on the roof. A police station has double doors between blue lamps, a waiting room
+  and counter, two cells behind bars, an evidence chest and a weapon rack, offices above and holding cells on the
+  top floor. Each carries its place's name on its front and its own loot (`chests/fire_station`,
+  `chests/police_station`). `/cityfind lot fire_station` and `police_station` find them. Worlds made before 7.4
+  are left as they were planned.
+- **Statues from skins.** A player's skin dropped in `config/cityworld/statues/` as `<name>.png` becomes a statue
+  of them in roundabouts and parks: a block for each pixel, in the nearest of ninety common blocks, 32 tall on a
+  stone plinth, solid inside. Nothing is downloaded; the wiki's *Custom Schematics* page has the details. Two
+  come with CityWorld: Sablednah (in place of his hand-built statue) and Ed Churchill, who wrote CityWorld. The
+  hand-built player statues are filled in (they were hollow shells). A fit-out file may name a family of
+  schematics by the start of their name (`"schematic": "statue_*"`).
+- **Greenhouses and zen gardens.** In a world made with 7.4 a tenth of crop fields stand under glass, the whole
+  field one house (`cities.lots.greenhouses`), and about one park chunk in sixteen is a zen garden: raked sand
+  and rocks, moss and bamboo, a blossom tree, a pond, a stone lantern (`cities.lots.zenGardens`). Six palette
+  parts (`farm/greenhouse_*`, `park/zen_*`) let a pack choose their blocks. A quarter of the glasshouses of
+  low crops are vertical farms: the bed stacked three to five high on lit decks (`cities.lots.verticalFarms`;
+  `verticalFarmTiers` raises the most to twelve). A glasshouse's walls stand a cell in from the lot's edge with
+  the pavement run up to them, and it has a doorway only toward a road (`farm/greenhouse_door` hangs a pack's
+  doors in it). Palette part `farm/soil` lays every tilled field in a pack's own bed in place of farmland: the
+  whole bed, with no earth between the rows and no water channels. `park/zen_step` is a zen garden's stepping
+  stones (a thin piece is laid on the sand), a raked block with an `axis` is turned the way the rake ran, and the
+  garden's tree answers to a pack's `tree` wraps.
+- **Hay barns** (`cities.lots.barns`, off as shipped): a field of stacked hay as a barn, the hay to its rafters
+  among barrels of what the farms grow. Palette parts `farm/barn_frame`, `barn_wall`, `barn_roof`, `barn_crate`.
+- **A city with people in it.** "Beings" barely worked: a street's residents were refused before their odds
+  were looked at (the roll asked for a spot that was solid and then for the same spot to be empty; the original
+  plugin reads the same), so "Always" put 48 villagers in 961 chunks of city. That is fixed, and how many are
+  tried for is now yours to set: **People on streets** and **People indoors** in Customize
+  (`spawns.residents.streets`, `floors`; `places` by datapack), from None to Crowded. Offices, flats, shops and
+  works have people on their floors for the first time. The defaults give a little more than before (42 against
+  33 on the same ground); everything turned up gives 1,170. New chunks only. Witches are no longer one resident
+  in ten: they are baddies.
+- **Customize, regrouped.** The same options in sections that say what they are: World (climate, biomes,
+  trees), Terrain, Features (streets, buildings, out of town, under the street), Decay and light, Spawns,
+  Treasures (each place's chests beside their odds, then the spawners), and a new **Mod support** section for
+  everything that only does something with another mod installed (Cobblemon, cash machines, the train mods,
+  vehicles, bridges, biome mods), each with a tooltip naming its mod.
+- **Pyramids as building kinds.** `"type": "cityworld:pyramid"` in a building kind file is a stepped pyramid over
+  a square of chunks, two to four a side: tiers from the kind's palette with terraces between, stairs up the
+  middle, each tier furnished, lit and looted as a floor of any building, double doors on its road. A tier may
+  be one open floor instead of rooms: `cityworld:lobby`, `cityworld:desk_rows`, `cityworld:boardroom`. See
+  Building-Kinds.
+- **A market in a roundabout's middle** (`cities.lots.marketRoundabouts`, off as shipped): the island paved flat
+  with no statue, and `market` spots round its edge for a pack's stalls. Spawn files can name it
+  (`"lots": ["RoundaboutMarket"]`).
+- **Across a street from wall to wall.** Spawn spot kind `overstreet`: a street with a building either side, each
+  up to four cells back from the road's chunk. The road's chunk draws the girder (`run: across`) or strings the
+  wire (`run: span`), so it no longer matters that neither wall is flush with a chunk's edge. A span's bracket
+  and a row's block entities may now stand just past the chunk that draws them.
+- **What flies, from a pack** (registry `cityworld:airborne`): a structure template in place of CityWorld's hot-air
+  balloon or flying saucer, with a base on the ground and a tether up to it if the file names them. An airship takes
+  a screen down each flank and lights along its belly from pools (`fittings/airship_screen`, `light/airship`). A
+  spawn file's `structure` with a `lift` hovers over its spot. CityWorld ships none of it: its own sky is as it was.
+- **Airships over the city.** In a Modern world made with 7.4 about one district in twenty-five has an airship
+  flying along one of its streets, between the buildings (`cities.lots.streetAirships`, `0` for none; other
+  styles ship without). The wild's airship is sited over two wild chunks, and
+  where a city is later laid a road or a quay takes one half and neither is drawn, so a built-up world had none.
+- **A mod's world type can have the Customize button.** A world type built on CityWorld's generator had no
+  Customize button unless it was one of CityWorld's own. A mod now asks for it in its `neoforge.mods.toml`:
+  `[modproperties.<modid>]` with `cityworld_customize = "<modid>:<world preset>"`. The screen opens on that
+  world type's own settings, with the style held.
+- **A spawn file may keep to what stands on the ground** (`grounded`): its signs are not hung on an airship, a
+  balloon or anything else a pack flies. Files without it are placed as before.
+- **Farms, for a pack that builds them its own way.** `cities.lots.fallowFields` (off: no field is left
+  fallow); a `farm/soil` palette is laid under crops only (a paddock keeps its grass, an orchard its earth); a
+  glasshouse has a doorway in every wall where the strip outside is paved, raised on a sill on a pavement of
+  slabs; a vertical farm has a ladder up through its racks; a barn has a doorway in every wall; and the small
+  barn every farm district has is built of `farm/barn_wall` and `farm/barn_roof` where a pack names them.
+- **A fit-out file can leave a schematic out of a world** (`leave_out`): a pack keeps a bundled schematic, or
+  every schematic of a name, out of its own style or look.
+- **A look's swaps tell a railing from a post.** A `look_swap` file's new `joined` map is used for a block that
+  stands in a run (placed joined to a neighbour, or a schematic's fence with another beside it); `swaps` is then
+  for the ones that stand alone.
+- **A zoo's fence from a pack** (`#cityworld:fittings/zoo_fence`): the fence round every pen, with its own gate
+  where the block has one by name. Empty as shipped (each habitat keeps its own fence).
+- **Park benches from a pack** (`#cityworld:fittings/park_bench`): a stairs-like block in place of the wooden
+  stairs a park uses for seats.
+- **`NoLoot` in a schematic's sidecar**: containers that stay as built (`NoLoot: "*_shelf"`, or `all`). The
+  bundled church's cross of shelves is no longer stocked.
+- **`/cityfind` and `/cwlocate` answers are links.** The coordinates are green and clickable, as vanilla's
+  `/locate` shows them: a click puts the command that goes there in the chat box.
+- **Paintings by look, and of every size.** A pack's paintings replace the game's on CityWorld's walls:
+  painting-variant tag `cityworld:paintings`, or `cityworld:look/<look>/paintings` for a world of one look.
+  CityWorld hung only one-block paintings; it now hangs any size that fits the wall it has found (every cell of
+  the picture clear, with wall behind it), so new chunks have the game's big pictures too.
+- **A drive across a slab pavement lies flush.** Where a building's forecourt crosses a pavement of slabs (a
+  fire station's bays, a schematic's path) and the road's surface has a slab of its own (`<surface>_slab`), the
+  drive is laid in that slab, level with the pavement. It was full blocks, half a step proud.
+- **A shop kind's name on the shop line.** F3, `/cityinfo` and the map's hover named a shop of a kind from data
+  on the interior line and its base trade on the shop line; both name the kind now.
+- **Cell bars meet their doors.** Iron bars beside a cell's door now run up to it (bars do not join a door of
+  themselves, which left a slit beside every one).
+- **Boulevards.** In a world made with 7.4, one city street in ten is lined with small trees, two to a chunk
+  down each pavement (`cities.boulevards`, `0` for none).
+- **Wraps** (`cityworld:wrap`): a datapack file stands a tree, a boulevard's trees or a piece of plaza art as a
+  block of the pack's own, which is told the block it stands in for: a park with some of its trees as holograms.
+- **Places of worship.** About one built-up district in ten has a church (a pitched roof and a steeple with a
+  bell, pews and an altar), a synagogue (twin towers and a round window over its doors, a reading platform and
+  an ark), a mosque (a dome and a minaret, prayer rugs and a niche) or a temple (tiered eaves under a glazed
+  lantern, cushions, a bell and an altar): one of the four, never two in a district. The church is open to its
+  rafters, the mosque to its dome and the temple to its lantern, with lamps on chains. Each is a data file like the stations, with its own loot (`chests/worship`); `/cityfind lot church`
+  and the rest find them. The bundled **Lamb of God Church** schematic replaces the old taco church.
+- **Building kinds: a building from one data file** (`cityworld:building`, the new wiki page *Building Kinds*).
+  A datapack or mod describes a kind of building (which districts, how often, floors and their heights, walls,
+  window rhythm, roof, a palette for any part, what furnishes each floor, loot, a name) and CityWorld builds it
+  as it builds its own, sited beside a road or as a share of a district's ordinary buildings. The two stations
+  are kinds: a pack changes them, switches them off, or adds its own. Spawn files target a kind by id.
+- **`/cityfind lot` suggests more:** `hospital`, and every building kind.
+
+- **A wall dressed to its top** (`per`): a spawn file's odds and count for each so many blocks of a `facade`
+  band, and a band may run past any roof. The chunk's walls are read once for every file (they were read again
+  for each band).
+- **Palette part `street/bridge`:** a bridge's deck and ramps, a slab.
+- **Girders and cables reach the far wall:** a row run `across` may go four cells into the next chunk to a
+  wall set back from its edge (`row` up to 24), a `gap`'s far wall may stand in the next chunk, and a
+  `structure` piece may overhang the next chunk by four cells (a fire escape over the pavement).
+- **More wires from a span** (`fan`, `spread`, `run: drape`): several spans from one block to far ends close
+  together, at an angle across a street, or slung along the same wall; `cityworld_spans` lists every far end.
+- **Spawn files stand things on slabs:** a bottom slab counts as a floor, and is made whole under what stands on
+  it; a slab market paving is laid whole along the kerbs, where the stalls stand.
+- **Spawn files place structure templates** (`structure`, `structure_bottom`, `structure_top`, `every`): pieces
+  stacked up a wall while it lasts — a fire escape from the alley to the roof, a piece per floor.
+- **A look for one world type.** A world's settings can name its look (`world.look`), and its buildings then read
+  `#cityworld:palette/look/<name>/<part>` before every other palette; a spawn file that lists the name under
+  `styles` applies to that world type only. A mod or pack can ship a world type with its own look and leave Modern
+  as it is.
+- **Every pool, for a look.** A world that names a look reads `#cityworld:look/<look>/<pool path>` before the
+  shared pool, for every block pool there is: fences, doors, street lamps, furniture, decoration, crops.
+- **Block swaps for a look** (registry `cityworld:look_swap`): like the substitute data map, but only in worlds
+  that name the look. The catch-all for a look that wants, say, no wood anywhere.
+- **Facade and alley spots see a wall in the next chunk**, so a building flush with its chunk's edge is dressed
+  on that side too.
+- **Spawn files: `gap`, `lift` and `run`.** `at: gap` is the narrow slot between two buildings; `lift` raises a
+  placement above its spot; `run: across` lays a row away from the wall until it meets something (a cable from wall
+  to wall); `run: span` places a block on each of two facing walls and tells the first where the second is
+  (`cityworld_span` in its block entity), for a mod to draw a slung cable between.
+- **Street dressing keeps off monuments:** nothing is hung on a roundabout's statue or a road's booth, and a row of
+  wall pieces needs a wall behind every one. A quay's derrick has palette parts `quay/crane_mast` and `quay/crane_arm`.
+- Signs from a pool: `#cityworld:fittings/sign` replaces every standing and wall sign CityWorld writes (street
+  names, plaques, station boards), `#cityworld:fittings/hanging_sign` every hanging sign (shops, mine mouths, the
+  vault); one picked by position, the wall form found by name. Empty, so nothing changes until a pack fills them.
+- **Pedestrian market streets: `cities.marketStreets`.** That share of streets is paved over at the sidewalk's level
+  (palette part `street/pedestrian`, the sidewalk's paving otherwise) and a `market` file's stalls stand in a row
+  along each kerb, facing the middle.
+- **Ruins by district: `cities.districtRuin`.** In a world whose buildings stand, the chance a building of a
+  district is a ruin anyway (`"lowrise": 0.05`).
+- **A road's centre line in two halves.** A road mod surface with `<surface>_half_broken_line` (or `_half_line`)
+  draws its centre line from two of them, stripes meeting in the middle.
+- **Spawn files: `row`, `stack`, and two-high blocks.** `"row": n` stands blocks side by side along a wall and
+  `"stack": n` repeats the row upward; placed blocks join up as a player's do; chest-like
+  blocks pair up (a double chest, a double dumpster); a door or anything else with a lower and upper half is placed
+  whole. A spawned block no longer lands on a cell another file has already filled.
+- **Palettes by district.** Any part's palette can be given for one district (`palette/district/<district>/<part>`,
+  or `palette/look/<look>/district/<district>/<part>` inside a set): dark glass downtown, rusted sheet at the edge.
+- **A new palette part, `building/trim`:** a course round the outside of a building at every floor line. Nothing
+  is drawn there unless a pack fills it; filled with a light it is a strip of neon up the tower.
+- **A new palette part, `building/post`:** the thin posts at a building's stepped corners and its roof aerial,
+  which were always spruce fence and cobblestone wall.
+- **Districts re-dealt: `cities.districtMix`.** A world type can say what each district becomes
+  (`"farm": {"industrial": 2, "lowrise": 1}`): no farms and more industry, without touching where CityWorld puts
+  its districts. On both lands.
+- **Dressing the street: four more places a spawn file can put things** (`at`): `facade` (against a building's
+  outside wall above the shopfronts, or `facade:8-20` for a band of your own), `alley` (at the foot of a wall
+  between buildings), `sidewalk` (on a road's pavement) and `roof`. A block with a horizontal facing is turned to
+  face away from the wall it is against. Signs, air-conditioners, bins, stalls and aerials need nothing else.
+- **Market streets:** a spawn file's `at: "market"` puts things on the roadway of a street that is a market.
+  `odds` is the share of streets, and every market file agrees which streets those are, so one file's stalls and
+  another's crates fill the same street, both sides, facing a lane down the middle.
+- **Buildings in a mod or a datapack.** Schematics can now be shipped as datapack files
+  (`data/<namespace>/cityworld/schematics/<family>/<name>.schem`, sidecar beside it), not only dropped in the
+  config folder; and a sidecar's new `Look:` line keeps a building to named styles or to one world type.
+- **A spawn file's block can leave a property open:** `"block": "mymod:neon_sign[design=*]"` places any of the
+  sign's designs, picked afresh each time.
+
+- **Bridges carry the street over.** A bridge's pavements are the world's sidewalk slabs, its rails a palette part
+  of their own (`street/bridge_rail`), and its centre line and kerbs come from two pieces found from the deck
+  slab's id by name (`<deck>_half_broken_line`, `<deck>_kerb`), as a road kit's are from its surface.
+- **Cranes for a look.** Pools `fittings/crane_hook` (what hangs from a quay's derrick and a construction crane:
+  one pick a crane), `fittings/crane_line` (the line it hangs by) and `light/warning` (the lamp on a construction
+  crane's head and at the tip of a roof's tallest mast). All ship empty and draw what was drawn before.
+- **A newer game's schematic in an older game.** A block the game does not have is swapped for the nearest it
+  has instead of loading as air (rules in the jar's `cityworld/schematic_standins.json`), signs keep their words,
+  and the log says once what was swapped and what was left out. A game that has every block is untouched.
+- **The Lamb of God church** replaces `taco_church`: one chunk, turned to its road, in lowrise, municipal and
+  suburban districts.
+- **Any mod's own vehicles.** A `cityworld:vehicle` file whose `vehicle` is an entity type parks that entity
+  (with its `data`, painted from `paints`) wherever CityWorld parks that kind: car parks, kerbs, engine bays.
+- **A square from a building kind.** `"type": "cityworld:square"`: an open paved lot beside a road in place of a
+  building, which every `market` spawn file dresses as it does a market street.
+- **Kinds of shop.** `cityworld:shop_kind`: a file makes some or all of a trade's shops a kind of its own, with
+  its name on the sign, its own counter block, wares, stock table and keeper, by look, style and district. A
+  street doc is an apothecary; the API and the Compass still see the trade.
+- **A schematic stood as your block.** A fit-out file's `wrap` pastes a schematic with every block replaced by
+  a block of the pack's, whose block entity is told the block it stands in for (`cityworld_wrapped`): a statue
+  as a hologram, by odds and by look.
+- **Pools by district.** Any block pool has a copy for a district, read while a chunk there is drawn:
+  `look/<look>/district/<district>/<pool>` in a world that names the look, `district/<district>/<pool>` in any
+  world. Furniture, fittings, lights and decoration can differ between the towers and the sprawl.
+- **Spawn files: things that stand.** A `structure` at a spot that is not a wall's (`market`, `sidewalk`,
+  `roof`…) stands on the ground, turned to the spot's heading: a kiosk, a parked truck, a stall with a corner.
+  `roof:40` is a roof at least that far above the street; a `sidewalk` spot faces its road. `whole` lays all of
+  a row and stack or none of it. `windows` lets a wall file cover glass. `view` asks for open air in front: a
+  screen is not hung facing a wall across a gap, and a board stood on a roof turns to a side with a view.
+
+- **A shopping district.** `shopping`: a mid-rise quarter where three buildings in four are stores. CityWorld
+  deals none itself; a world type's `cities.districtMix` turns a share of another district into one, and its
+  palettes, spawn files and schematics (family `shopping`) dress it.
+- **Less open sea.** `cities.oceans.seas` (1 by default: as ever) keeps less of the ordinary seas and lakes of
+  CityWorld's own land: the shallows fill in to buildable ground and the deeper water stays.
+
+- **A city of only your own buildings.** `world.schematics` (and the Schematics button on the Customize screen,
+  now Off / All / Mine only / Mine, nothing else): `own` leaves CityWorld's bundled schematics out; `only` builds
+  none of CityWorld's own buildings either, and fills every district from your schematics.
+
+### Fixed
+
+- **Furniture blocking stairs and doorways** (GitHub issue #11). The stairwell was claimed with the floor's height
+  less one while the stairs were drawn with the full height, so for a stairwell measured from the west or north the
+  claim sat a cell off and a bookcase could stand at the head of the stairs; and the top floor, which has no flight of
+  its own, claimed nothing, so its rooms were drawn over the stairwell. Now the claim uses the drawn height and also
+  covers the head of the flight coming up from below. Every door's way through (its cell and one each side, across
+  its wall) is kept clear: the lot's doors as they are cut, any other door standing on the floor before the second
+  furnishing pass, and the front door is cut before that pass instead of after it. A piece that blocks nobody (no
+  collision, under two pixels high, or under two pixels thick against a side: a rug, a stain) may still go there.
+  Measured over 25 by 25 chunks of Modern: furniture on a staircase or in its headroom 34 -> 0, floor lamps and plants
+  in front of doors 64 -> 26, and to none once every standing door is kept clear: what a door still opens onto is a
+  closet's own cupboard (a chest or shelves behind its door, as designed).
+- **Overgrowth could not be turned off in an Apocalypse world** (GitHub issue #12: "the moss carpets and vines still
+  generate"). The style forced it on after the settings were read; it is now the style's default (on, intensity 3).
+  An Apocalypse world made before 7.4 keeps it on, so its overgrown ruins do not stop at the edge of new ground.
+- **A bare stretch of road each side of some crossroads in a farm district.** A farm district turns a planned
+  roundabout back into a crossroads, and left its four arms marked as part of a ring, which has no centre line
+  (since 5.16) and no kerb (a road mod's, since 6.13). In worlds made with 7.4 they are plain streets again.
+
+### Fixed (in 7.4's own additions, before release)
+
+- A pyramid's stairs: the floor above is open over four steps, not three (the fourth was at head height).
+
+- A boulevard's trees: persistent leaves (a tree of five leaves lost them), a trunk of three to five under a
+  crown that grows with it, a species by the street, a block nearer the kerb and a block either way along.
+- A road kit's kerb lip was left standing in the corner columns where a driveway or a schematic's drive dropped
+  the kerb.
+- Holding cells: bars across the front only (they did not join round a cell's sides); the police front's bars
+  join.
+- A fire engine stands a block taller.
+- F3 and `/cityinfo` name a shop by its shop kind where one applies.
+
+- A building that thins as it drops (its upper floors standing out over the lower) had its lower walls left bare
+  by `facade` spawn files: a wall up to three cells in under the floors above is an outside wall, where nothing
+  stands in the eight cells below. The band between two ledges of a wall that goes in and out is as it was. A
+  multi-storey car park's top deck is no `roof`.
+- With a road kit that has a kerb piece (Macaw's `sidewalk_step`, or a pack's own), no vehicle was ever parked at a
+  kerb: the kerb's lip lay in the lane the parking check wants clear. The lip no longer counts.
+- API: `CityWorldAPI.drivesOnLeft(level)` answers the side of the road the world's traffic keeps to (the
+  `roads.driveOnLeft` setting, Customize's **Drive on**), so a mod that drives the streets or draws a vehicle with
+  its steering wheel on one side can agree with the road signs and the parked cars.
+- Customize: **People on streets** at Busy or Crowded, and **People indoors** at Many or more, are written in a
+  warning colour, and their tip says why: that many villagers can be more than the game keeps up with.
+- A surface car park's lamp posts stand on the painted lines between bays, no longer in the aisle. A real vehicle
+  is wider than the two-block cars the car park was drawn for: one parked beside a post could not back out past
+  it, and nothing wider than two blocks could drive the aisle. (New chunks only.)
+- **Multi-storey car parks are laid out again for real vehicles** (worlds made with 7.4; an older world keeps the
+  layout its car parks were begun with). The old decks were drawn for the two-by-four block car: bays four deep,
+  an aisle two wide, and the only way from a ramp to the aisle through a bay. A real vehicle (Immersive Vehicles,
+  Ultimate Car Mod, a mod's own) overhung its bay and could not pass along the aisle. Now each deck has, north to
+  south, two ramp lanes three wide, an aisle five wide and one row of four bays five deep. The way up from one
+  deck is the outer lane and from the next the inner, so a climb goes up one, across at the end and back up the
+  other without crossing the aisle; each ramp leaves four or five flat cells at either end to turn in. Decks are
+  four blocks apart (they were five). Every edge has a rail on the very edge of its cell, an iron trapdoor stood
+  open, in place of the one-block parapet: the ramps' sides, the wells the ramps come up through, the open sides.
+  The ways in at street level are the aisle's end (a road east or west), the foot of the outer ramp (north) and
+  the first bay, kept empty (south). The ladder stands on a bay line. A deck holds four vehicles a chunk, not
+  eight. Lights under each deck now show (they were covered by the floor laid after them).
+- A spawn file's row run `across` a street exactly as wide as its `row` was never placed (the far wall was not
+  looked at). A kerb, a planter or a park's low wall no longer counts as a wall for `facade` and `alley`; a
+  `stack` on a wall stops where the wall does; a span's far end is never below its band; a bridge takes no
+  `sidewalk`, `market` or `facade` spawn. A post (a crane's mast, a pole) no longer counts as a wall. Nor does a wall in the next chunk when that chunk is another district's:
+  each district's files dress its own buildings. Nor does the inside of a chimney or
+  light well. Spawn files
+  dress walls and roofs to the world's own top (they stopped at y 254, and a roof spot at 160 above the street).
+
 ## 7.3.1 (2026-11-24)
 
 ### Added

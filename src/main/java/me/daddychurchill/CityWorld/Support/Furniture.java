@@ -212,7 +212,7 @@ public final class Furniture {
         for (int cx = x1 + 1; cx <= x2 - 1; cx++)
             for (int cz = z1 + 1; cz <= z2 - 1; cz++)
                 if (chunk.isEmpty(cx, y, cz) && !chunk.isEmpty(cx, y - 1, cz) && chunk.isEmpty(cx, y + 2, cz)
-                        && sturdyWall(chunk, cx, y + 2, cz) != null)
+                        && !keptClear(cx, cz) && sturdyWall(chunk, cx, y + 2, cz) != null)
                     cells.add(new int[] { cx, cz });
         if (cells.isEmpty())
             return;
@@ -237,6 +237,82 @@ public final class Furniture {
             wallArt(chunk, odds, c[0], y, c[1]);
         }
         }
+    }
+
+    /**
+     * 7.4: curtains drawn back at the ends of a window — a piece from {@code #cityworld:decor/curtain} (empty as
+     * shipped: then nothing is rolled) in the cell inside the glass at each end of a run of it, at window height,
+     * its back to the glass. A run is ended by wall either side. Floors of a building's chunk ask for this once.
+     */
+    public static void curtains(RealBlocks chunk, Odds odds, int x1, int x2, int y, int z1, int z2) {
+        if (!FurnitureTags.has(FurnitureTags.CURTAIN) || !odds.playOdds(0.5))
+            return;
+        Material curtain = FurnitureTags.pick(FurnitureTags.CURTAIN, odds);
+        if (curtain == null)
+            return;
+        int hung = 0;
+        for (int cx = Math.max(0, x1); cx <= Math.min(15, x2); cx++)
+            for (int cz = Math.max(0, z1); cz <= Math.min(15, z2); cz++) {
+                if (hung >= 6 || !floorFor(chunk, cx, y, cz) || keptClear(cx, cz))
+                    continue;
+                for (BlockFace glass : HORIZONTALS) {
+                    int gx = cx + glass.getModX(), gz = cz + glass.getModZ();
+                    if (gx < 0 || gx > 15 || gz < 0 || gz > 15 || !chunk.isGlass(gx, y + 1, gz))
+                        continue;
+                    // the end of the run: glass one way along the wall, and the wall (not glass, not open) the other
+                    BlockFace along = BlockFace.fromDirection(glass.toDirection().getClockWise());
+                    boolean endHere = false;
+                    for (int sign : new int[] { 1, -1 }) {
+                        int ax = gx + along.getModX() * sign, az = gz + along.getModZ() * sign;
+                        int bx = gx - along.getModX() * sign, bz = gz - along.getModZ() * sign;
+                        if (ax >= 0 && ax <= 15 && az >= 0 && az <= 15 && bx >= 0 && bx <= 15 && bz >= 0 && bz <= 15
+                                && chunk.isGlass(ax, y + 1, az) && !chunk.isGlass(bx, y + 1, bz)
+                                && !chunk.isEmpty(bx, y + 1, bz))
+                            endHere = true;
+                    }
+                    if (!endHere)
+                        continue;
+                    BlockFace facing = FurnitureTags.facingFor(curtain, glass.getOppositeFace());
+                    if (chunk.setFurniture(cx, y + 1, cz, curtain, facing)) {
+                        hung++;
+                        if (chunk.isGlass(gx, y + 2, gz) && chunk.isEmpty(cx, y + 2, cz))
+                            chunk.setFurniture(cx, y + 2, cz, curtain, facing);
+                    }
+                    break;
+                }
+            }
+    }
+
+    /**
+     * 7.4: a sign over the way out — a piece from {@code #cityworld:decor/exit_sign} (empty as shipped) hung inside
+     * on the wall over each door in the chunk's outer cells at floor {@code y}, back to the wall. Nothing is rolled.
+     */
+    public static void exitSigns(RealBlocks chunk, int y) {
+        if (!FurnitureTags.has(FurnitureTags.EXIT_SIGN))
+            return;
+        var signs = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(FurnitureTags.EXIT_SIGN);
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                if (!chunk.isDoor(x, y, z) || x > 1 && x < 14 && z > 1 && z < 14)
+                    continue;
+                for (BlockFace in : HORIZONTALS) {
+                    int ix = x + in.getModX(), iz = z + in.getModZ(), ox = x - in.getModX(), oz = z - in.getModZ();
+                    // inside is toward the chunk's middle; the door must be in a wall (solid over it)
+                    if (ix < 0 || ix > 15 || iz < 0 || iz > 15
+                            || Math.abs(ix - 7.5) + Math.abs(iz - 7.5) >= Math.abs(ox - 7.5) + Math.abs(oz - 7.5)
+                            || chunk.isEmpty(x, y + 2, z) || !chunk.isEmpty(ix, y + 2, iz))
+                        continue;
+                    Material sign = signs.get(Math.floorMod(x * 7 + z * 13 + chunk.sectionX * 3 + chunk.sectionZ, signs.size()));
+                    mountOnWall(chunk, ix, y + 2, iz, sign, in);
+                    break;
+                }
+            }
+    }
+
+    /** Hang {@code piece} on the wall behind (x, y, z), back to it, every cell of it backed (7.4, for shops). */
+    public static boolean hangOnWall(RealBlocks chunk, int x, int y, int z, Material piece) {
+        BlockFace out = sturdyWall(chunk, x, y, z);
+        return out != null && chunk.isEmpty(x, y, z) && mountOnWall(chunk, x, y, z, piece, out);
     }
 
     /** What ends up inside an item frame — the "nice things" of the owner's brief. */
@@ -273,28 +349,15 @@ public final class Furniture {
         // ⚠ Never call Painting.create or survives() here: both run collision and entity queries
         // against the real ServerLevel, and from the worldgen thread that blocks on unloaded
         // chunks until the watchdog kills the server (observed, not hypothetical). We verified
-        // the wall and the air cell ourselves; construct directly and only ever hang 1x1 pieces,
-        // which is exactly the space we checked.
-        if (odds.flipCoin()) {
-            var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>>();
-            server.getLevel().registryAccess()
-                    .lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT)
-                    .getTagOrEmpty(net.minecraft.tags.PaintingVariantTags.PLACEABLE)
-                    .forEach(holder -> {
-                        if (holder.value().width() == 1 && holder.value().height() == 1)
-                            variants.add(holder);
-                    });
-            if (variants.isEmpty())
-                return false;
-            var painting = new net.minecraft.world.entity.decoration.painting.Painting(server.getLevel(), pos, dir,
-                    variants.get(odds.getRandomInt(variants.size())));
-            server.addFreshEntityWithPassengers(painting);
-            return true;
-        }
+        // the wall and the air cell ourselves; construct directly, and a picture bigger than a block
+        // only where WallDecor.hangPainting has checked every cell of it the same way.
+        if (odds.flipCoin())
+            return WallDecor.hangPainting(chunk, odds, x, y + 2, z, out);
         var frame = new net.minecraft.world.entity.decoration.ItemFrame(server.getLevel(), pos, dir);
         frame.setSilent(true); // setItem would otherwise playSound on the real level mid-worldgen
         frame.setItem(new net.minecraft.world.item.ItemStack(FRAMED[odds.getRandomInt(FRAMED.length)]), false);
         server.addFreshEntityWithPassengers(frame);
+        WallDecor.taken(chunk, x, y + 2, z);
         return true;
     }
 
@@ -454,6 +517,36 @@ public final class Furniture {
         return null;
     }
 
+    /**
+     * Now and then a home has a pet (7.4): one piece from {@code #cityworld:decor/pet} on open floor inside
+     * {@code x1}..{@code x2}, {@code z1}..{@code z2}, at the odds {@code treasures.interiors.pets}. Whether, which and
+     * where come from the seed and the place, never the dice; with the pool empty (as shipped) nothing is asked.
+     */
+    public static void pet(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1, int z2) {
+        double odds = generator.getSettings().interiors.pets();
+        if (odds <= 0 || x2 < x1 || z2 < z1 || MaterialTags.resolve(FurnitureTags.PET).isEmpty())
+            return;
+        long key = me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x706574L,
+                chunk.getBlockX(x1), y, chunk.getBlockZ(z1));
+        if (me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(key) >= odds)
+            return;
+        Odds dice = new Odds(key);
+        Material pet = FurnitureTags.pick(FurnitureTags.PET, dice, 1, 1, 3);
+        if (pet == null)
+            return;
+        BlockFace facing = FurnitureTags.facingFor(pet, anyFacing(dice));
+        for (int tries = 0; tries < 24; tries++) {
+            int x = x1 + dice.getRandomInt(x2 - x1 + 1), z = z1 + dice.getRandomInt(z2 - z1 + 1);
+            if (!clearFloor(chunk, x, y, z))
+                continue;
+            boolean room = true;
+            for (int[] c : chunk.furnitureCells(x, y, z, pet, facing))
+                room &= chunk.isEmpty(c[0], c[1], c[2]) && !keptClear(c[0], c[2]);
+            if (room && chunk.setFurniture(x, y, z, pet, facing))
+                return;
+        }
+    }
+
     /** A potted plant (or anything else from the floor pool) — instant "someone lives here". */
     public static void pottedPlant(RealBlocks chunk, Odds odds, int x, int y, int z) {
         floorPiece(chunk, odds, x, y, z, false);
@@ -536,8 +629,12 @@ public final class Furniture {
             }
             int fridgeAt = cookerAt - 1;
             int appliancesFrom = cookerAt; // the worktop ends here: nothing is stood on the cooker or the fridge
-            Material fridge = FurnitureTags.pick(FurnitureTags.FRIDGE, odds);
-            if (fridge != null && x1 + 4 <= fridgeAt && placeFacing(chunk, fridgeAt, y, z, fridge, BlockFace.SOUTH)) {
+            // up to three cells tall: a fridge to the ceiling (Yuushya's are three-cell pieces, which the two-high
+            // default never picked); setFurniture places it only where every cell is clear
+            Material fridge = FurnitureTags.pick(FurnitureTags.FRIDGE, odds, 1, 1, 3);
+            // room for the cabinet and one cell of worktop before it (7.4: it wanted two cells of worktop, so a kitchen
+            // needed a wall seven long for one, and no fridge stood in eight probed kitchens: YUUSHYA-PLAN 8.3)
+            if (fridge != null && x1 + 3 <= fridgeAt && placeFacing(chunk, fridgeAt, y, z, fridge, BlockFace.SOUTH)) {
                 appliancesFrom = fridgeAt;
                 Material freezer = FurnitureTags.pick(FurnitureTags.FREEZER, odds);
                 if (freezer != null && chunk.isEmpty(fridgeAt, y + 1, z))
@@ -578,6 +675,14 @@ public final class Furniture {
                         chunk.setBlock(tx, y + 1, z, topper, FurnitureTags.facingFor(topper, BlockFace.SOUTH));
                         break;
                     }
+            // 7.4: a washing machine against the wall facing the run, now and then (a mod's: no roll without one)
+            if (FurnitureTags.has(FurnitureTags.WASHER) && odds.flipCoin()) {
+                Material washer = FurnitureTags.pick(FurnitureTags.WASHER, odds);
+                for (int wx : new int[] { x2 - 1, x1 + 1, mid })
+                    if (washer != null && chunk.isEmpty(wx, y + 2, z2 - 1)
+                            && placeFacing(chunk, wx, y, z2 - 1, washer, BlockFace.NORTH))
+                        break;
+            }
         accentRoom(generator, chunk, odds, x1 + 1, y, z1 + 1, x2 - x1 - 1, z2 - z1 - 1);
         wallDecor(generator, chunk, odds, x1, x2, y, z1, z2); // after the accents: a chandelier's chain is a block, a painting is not
             return;
@@ -827,9 +932,50 @@ public final class Furniture {
         Material carpet = FurnitureTags.pick(FurnitureTags.RUG_DECOR, odds);
         if (carpet == null)
             carpet = RUGS[odds.getRandomInt(RUGS.length)];
+        int spread = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(carpet).spread();
+        if (spread > 0) {
+            // one block that lies over the cells round its own (the furniture map's `spread`: Yuushya's rugs are
+            // three by three): one rug, where all of them are floor
+            for (int dx = -spread; dx <= spread; dx++)
+                for (int dz = -spread; dz <= spread; dz++)
+                    if (!floorFor(chunk, x + dx, y, z + dz))
+                        return;
+            chunk.setFurniture(x, y, z, carpet, anyFacing(odds));
+            return;
+        }
+        // a rug is walked over: it may lie in a doorway's way through and at the head of the stairs
         for (int[] c : new int[][] { { x, z }, { x + 1, z }, { x - 1, z }, { x, z + 1 }, { x, z - 1 } })
-            if (clearFloor(chunk, c[0], y, c[1]))
+            if (floorFor(chunk, c[0], y, c[1]))
                 chunk.setBlock(c[0], y, c[1], carpet);
+    }
+
+    /** Air at foot and head height over a floor: room for a piece that blocks nobody's way (see walkThrough). */
+    private static boolean floorFor(RealBlocks chunk, int x, int y, int z) {
+        return x >= 0 && x < 16 && z >= 0 && z < 16 && chunk.isEmpty(x, y, z) && chunk.isEmpty(x, y + 1, z)
+                && !chunk.isEmpty(x, y - 1, z);
+    }
+
+    /** A block's collision box in its own cell's terms (a mod's may reach past the cell), or null for none. */
+    private static net.minecraft.world.phys.AABB collisionBox(Material piece) {
+        if (piece == null || piece.getBlock() == null)
+            return null;
+        var shape = piece.getBlock().defaultBlockState().getCollisionShape(
+                net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
+        return shape.isEmpty() ? null : shape.bounds();
+    }
+
+    /**
+     * Whether a piece blocks nobody's way (7.4, issue #11): no collision, or under two pixels high (a rug), or under
+     * two pixels thick against a side of its cell (a stain, a poster). Such a piece may go where the lot keeps the
+     * way clear, as the owner put it: "the water stains CAN go in as it doesn't block".
+     */
+    public static boolean walkThrough(Material piece) {
+        var box = collisionBox(piece);
+        if (box == null)
+            return true;
+        double px = 2.0 / 16;
+        return box.maxY <= px || box.getXsize() <= px && (box.minX <= 0.01 || box.maxX >= 0.99)
+                || box.getZsize() <= px && (box.minZ <= 0.01 || box.maxZ >= 0.99);
     }
 
     /**
@@ -932,7 +1078,8 @@ public final class Furniture {
     public static void bathroom(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
             int z1, int z2) {
         Material bath = FurnitureTags.pick(FurnitureTags.BATH, odds, 1, 2, 1); // baths are two long
-        Material toilet = FurnitureTags.pick(FurnitureTags.TOILET, odds);
+        // two deep: a toilet whose cistern is a block of its own (7.4) stands a cell off the wall with it behind
+        Material toilet = FurnitureTags.pick(FurnitureTags.TOILET, odds, 1, 2, 2);
         Material basin = FurnitureTags.pick(FurnitureTags.SINK, odds);
         if (bath != null || toilet != null || basin != null) {
             // A plumbed bathroom, spread around the room — everything on one wall read as a
@@ -1084,7 +1231,7 @@ public final class Furniture {
      * stairwell or poke through a wall simply is not placed, and the caller hears about it.
      */
     private static boolean placeIfClear(RealBlocks chunk, int x, int y, int z, Material mat, BlockFace facing) {
-        if (!clearFloor(chunk, x, y, z))
+        if (!(walkThrough(mat) ? floorFor(chunk, x, y, z) : clearFloor(chunk, x, y, z)))
             return false;
         return chunk.setFurniture(x, y, z, mat, facing);
     }
@@ -1136,9 +1283,21 @@ public final class Furniture {
             int z1, int z2) {
         int[] s = wallSpot(wall, x1, x2, z1, z2, t);
         BlockFace front = intoRoom(wall);
+        // 7.4: a piece whose layout reaches behind its own block (a toilet and its cistern, a cell further back)
+        // stands that far out from the wall, so what is behind it is against the wall and not in it
+        int behind = reachBehind(chunk, s[0], y, s[1], piece, front);
+        s = new int[] { s[0] + front.getModX() * behind, s[1] + front.getModZ() * behind };
         if (!clearFloor(chunk, s[0] + front.getModX(), y, s[1] + front.getModZ()))
             return false;
         return placeFacing(chunk, s[0], y, s[1], piece, front);
+    }
+
+    /** How many cells a piece placed fronting {@code front} at (x, z) reaches behind its own block. */
+    private static int reachBehind(RealBlocks chunk, int x, int y, int z, Material piece, BlockFace front) {
+        int most = 0;
+        for (int[] cell : chunk.furnitureCells(x, y, z, piece, FurnitureTags.facingFor(piece, front)))
+            most = Math.max(most, -((cell[0] - x) * front.getModX() + (cell[2] - z) * front.getModZ()));
+        return most;
     }
 
     /** Which wall carries a door, or -1 — askable because furnishing runs after the doors are cut. */
@@ -1167,7 +1326,32 @@ public final class Furniture {
      */
     private static boolean clearFloor(RealBlocks chunk, int x, int y, int z) {
         return chunk.isEmpty(x, y, z) && chunk.isEmpty(x, y + 1, z) && !chunk.isEmpty(x, y - 1, z)
-                && !chunk.isBesideDoor(x, y, z);
+                && !chunk.isBesideDoor(x, y, z) && !keptClear(x, z);
+    }
+
+    // 7.4 (GitHub issue #11): the cells a lot keeps free while it furnishes — its stairwells and its doorways' way
+    // through, which it knows and an emptiness probe cannot see (the cell at the head of a flight is air on a floor,
+    // a doorway with no door is a gap in a wall). Set around a furnishing pass by keepingClear; none outside one.
+    private static final ThreadLocal<java.util.function.BiPredicate<Integer, Integer>> KEEP_CLEAR = new ThreadLocal<>();
+
+    /** Run {@code furnish} with the cells {@code keep} names (chunk x, z) left free by every placer here. */
+    public static void keepingClear(java.util.function.BiPredicate<Integer, Integer> keep, Runnable furnish) {
+        var before = KEEP_CLEAR.get();
+        KEEP_CLEAR.set(keep);
+        try {
+            furnish.run();
+        } finally {
+            if (before == null)
+                KEEP_CLEAR.remove();
+            else
+                KEEP_CLEAR.set(before);
+        }
+    }
+
+    /** Whether the furnishing pass running keeps this cell free. */
+    public static boolean keptClear(int x, int z) {
+        var keep = KEEP_CLEAR.get();
+        return keep != null && keep.test(x, z);
     }
 
     /** Whether a horizontal neighbour is solid — a piece here backs onto a wall/shelf, not marooned. */

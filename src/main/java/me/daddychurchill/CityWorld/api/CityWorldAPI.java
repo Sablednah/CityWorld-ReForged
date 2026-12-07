@@ -273,6 +273,10 @@ public final class CityWorldAPI {
             var clip = me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get(name);
             out.add(new Findable("building:" + name.toLowerCase(Locale.ROOT), "building", clip == null ? name : clip.title));
         }
+        // kinds of building from data (7.4) are places too: a fire station, a police station, a pack's own
+        for (var kind : me.daddychurchill.CityWorld.worldgen.BuildingCatalog.all())
+            if (PLACES.stream().noneMatch(p -> p.key().equals(kind.path())))
+                out.add(new Findable("place:" + kind.path(), "place", kind.kind().title()));
         return out;
     }
 
@@ -299,6 +303,11 @@ public final class CityWorldAPI {
             for (Place p : PLACES)
                 if (p.key().equals(k))
                     wanted = (pm, lot) -> placeMatches(p, lot);
+            if (wanted == null && me.daddychurchill.CityWorld.worldgen.BuildingCatalog.get(k) != null)
+                wanted = (pm, lot) -> {
+                    var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                    return kindOf != null && (kindOf.id().equals(k) || kindOf.path().equals(k));
+                };
         } else if (key.startsWith("shop:")) {
             for (ShopTrade t : ShopTrade.values())
                 if (t.name().equalsIgnoreCase(key.substring(5)))
@@ -307,6 +316,12 @@ public final class CityWorldAPI {
             for (var family : DISTRICTS.keySet())
                 if (family.name().equalsIgnoreCase(key.substring(9)))
                     wanted = (pm, lot) -> pm.context.getSchematicFamily() == family;
+        } else if (key.startsWith("kind:")) {
+            String kind = key.substring(5);
+            wanted = (pm, lot) -> {
+                var kindOf = me.daddychurchill.CityWorld.worldgen.BuildingCatalog.entryOf(lot);
+                return kindOf != null && (kindOf.id().equals(kind) || kindOf.path().equals(kind));
+            };
         } else if (key.startsWith("building:")) {
             String name = key.substring(9);
             wanted = (pm, lot) -> lot instanceof ClipboardLot clip && clip.getClip().name.equalsIgnoreCase(name);
@@ -628,6 +643,17 @@ public final class CityWorldAPI {
         return context == null ? java.util.OptionalInt.empty() : java.util.OptionalInt.of(context.streetLevel);
     }
 
+    /**
+     * The side of the road a CityWorld level's traffic keeps to: true the left (the UK), false the right (the US,
+     * most of the world). It is the world's {@code roads.driveOnLeft}, the Customize screen's "Drive on": the side
+     * CityWorld stands its road signs on and parks its vehicles along, so a mod that drives the streets, or draws
+     * a vehicle with its wheel on one side, can agree with it. Empty off a non-CityWorld level.
+     */
+    public static java.util.Optional<Boolean> drivesOnLeft(ServerLevel level) {
+        CityWorldGenerator context = contextFor(level);
+        return context == null ? java.util.Optional.empty() : java.util.Optional.of(context.getSettings().driveOnLeft);
+    }
+
     /** True if a subway station or line is under the chunk holding {@code pos}. */
     public static boolean isSubway(ServerLevel level, BlockPos pos) {
         return subwayAt(level, pos).map(SubwayInfo::any).orElse(false);
@@ -732,7 +758,19 @@ public final class CityWorldAPI {
         if (i.schematicName() != null)
             m.put("schematic", i.schematicName());
         if (i.shop() != null)
-            m.put("shop", i.shop().describe());
+            m.put("shop", shopLine(i));
         return m;
+    }
+
+    /**
+     * A shop's line for F3 and {@code /cityinfo}: its trade and scale, or, where the shop is of a kind from data
+     * ({@code cityworld:shop_kind}), the kind's name in the trade's place. The interior line said "Cyberdecks"
+     * while this one still said "Ironmonger" (owner, 2026-11-28).
+     */
+    public static String shopLine(LotInfo info) {
+        if (info.shop() == null)
+            return null;
+        return me.daddychurchill.CityWorld.worldgen.ShopKinds.named(info.interior())
+                ? info.interior() + " (" + info.shop().scale().displayName() + ")" : info.shop().describe();
     }
 }

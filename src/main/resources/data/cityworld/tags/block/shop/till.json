@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:checkout_computer",
+      "required": false
+    },
+    {
+      "id": "yuushya:digital_payment",
+      "required": false
+    }
+  ]
+}

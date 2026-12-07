@@ -19,6 +19,9 @@
     "enabled": true
   },
   "cities": {
-    "rivers": true
+    "rivers": true,
+    "lots": {
+      "streetAirships": 0.04
+    }
   }
 }

@@ -238,11 +238,36 @@ public abstract class BuildingLot extends ConnectedLot {
 	// places furniture asks first.
 
 	private final boolean[] stairClaim = new boolean[256];
+	// 7.4 (GitHub issue #11): the cells nothing that blocks may stand in — the stairwells and a door's way through —
+	// as against the claim above, which also holds rooms already placed. Furniture asks it through
+	// Furniture.keepingClear, so a lot's own placers and the shared furnishers keep the same cells free.
+	private final boolean[] keepOut = new boolean[256];
+	// the last flight drawn, which arrives on the floor above it: the top floor has no flight of its own, and the
+	// ground floor's flight is not as long as the next one's, so the cell you step off on was nobody's
+	private int flightLength;
+	private StairWell flightWhere = StairWell.NONE;
+
+	/**
+	 * Claim this floor's stairwell (the flight up from it, {@code stairLength} = the height drawStairs is given) and,
+	 * when {@code arriving}, the top of the flight that comes up from the floor below. 7.4: the claim used to be made
+	 * with the floor's height less one while the stairs were drawn with the full height, which put it a cell off for
+	 * every stairwell measured from the west or north: the cell at the head of the stairs was a bookcase's.
+	 */
+	protected void claimStairs(RealBlocks chunk, int stairLength, StairWell where, boolean arriving) {
+		claimStairs(chunk, stairLength, where);
+		if (arriving && flightWhere != StairWell.NONE)
+			claimFlight(chunk, flightLength, flightWhere);
+	}
 
 	protected void claimStairs(RealBlocks chunk, int stairLength, StairWell where) {
 		java.util.Arrays.fill(stairClaim, false);
+		java.util.Arrays.fill(keepOut, false);
 		if (where == StairWell.NONE)
 			return;
+		claimFlight(chunk, stairLength, where);
+	}
+
+	private void claimFlight(RealBlocks chunk, int stairLength, StairWell where) {
 		StairAt at = new StairAt(chunk, stairLength, where);
 		// The REAL footprint, measured from the drawing code: nothing ever places beyond
 		// at.X+3 / at.Z+4 — tall floors switchback within it. Claiming stairLength (= floor
@@ -251,12 +276,91 @@ public abstract class BuildingLot extends ConnectedLot {
 		for (int x = at.X - 1; x <= at.X + 4; x++)
 			for (int z = at.Z - 1; z <= at.Z + 5; z++)
 				if (x >= 0 && x < 16 && z >= 0 && z < 16)
-					stairClaim[x * 16 + z] = true;
+					stairClaim[x * 16 + z] = keepOut[x * 16 + z] = true;
 	}
 
-	/** Whether the stairwell claims this cell — footprint plus the approach ring. */
+	/** Whether this cell is claimed: a stairwell (footprint plus the approach ring), a doorway, or a room placed. */
 	protected final boolean isStairClaimed(int x, int z) {
-		return x >= 0 && x < 16 && z >= 0 && z < 16 && stairClaim[x * 16 + z];
+		return x >= 0 && x < 16 && z >= 0 && z < 16 && (stairClaim[x * 16 + z] || keepOut[x * 16 + z]);
+	}
+
+	/** Whether this cell must be left free to walk through: a stairwell or a doorway (rooms are not in it). */
+	public final boolean isKeptClear(int x, int z) {
+		return x >= 0 && x < 16 && z >= 0 && z < 16 && keepOut[x * 16 + z];
+	}
+
+	/**
+	 * Every door already standing at {@code y} keeps its way through clear (7.4): a lot's own doors are kept as they
+	 * are drawn, and this catches the rest (a building kind's hall, a room's own closet door).
+	 */
+	protected final void keepDoorsClear(RealBlocks chunk, int y) {
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++) {
+				var state = chunk.getActualBlock(x, y, z).getBlockData();
+				if (state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+						&& state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
+					keepDoorwayClear(x, z, state.getValue(
+							net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+							.getAxis() == net.minecraft.core.Direction.Axis.X);
+			}
+	}
+
+	/** A doorway's way through: the door's own cell and the cell each side of it, across its wall (7.4). */
+	protected final void keepDoorwayClear(int x, int z, boolean wallRunsNorthSouth) {
+		for (int d = -1; d <= 1; d++) {
+			int cx = wallRunsNorthSouth ? x + d : x, cz = wallRunsNorthSouth ? z : z + d;
+			if (cx >= 0 && cx < 16 && cz >= 0 && cz < 16)
+				keepOut[cx * 16 + cz] = true;
+		}
+	}
+
+	/**
+	 * Keep every cell of a floor that is out of doors free of rooms and furniture (7.4): a cell with no ceiling over it
+	 * (at {@code floorAt + floorHeight}, the next floor's floor or the roof), and a cell from which a walk along the
+	 * floor, any of the four ways, comes out from under the ceiling before it meets a wall. The second is a ledge the
+	 * floor above juts out over (the owner's 1.21.1 look, 2026-12-07: a shop's counter and racks stood outside its wall,
+	 * under the outset floor above). Read once a floor over the chunk and four cells round it; a walk that reaches the
+	 * edge of that is taken as indoors. A floor with almost nothing over it is left alone: its ceiling is not where it
+	 * was looked for.
+	 */
+	protected final void claimOpenSky(RealBlocks chunk, int floorAt, int floorHeight) {
+		final int m = 4, w = 16 + 2 * m;
+		int ceiling = floorAt + floorHeight, open = 0;
+		boolean[] roofed = new boolean[w * w], walled = new boolean[w * w];
+		for (int i = 0; i < w; i++)
+			for (int j = 0; j < w; j++) {
+				int x = i - m, z = j - m;
+				roofed[i * w + j] = !chunk.isEmpty(x, ceiling, z);
+				walled[i * w + j] = !chunk.isEmpty(x, floorAt, z) || !chunk.isEmpty(x, floorAt + 1, z);
+				if (x >= 0 && x < 16 && z >= 0 && z < 16 && !roofed[i * w + j])
+					open++;
+			}
+		if (open > 200)
+			return;
+		int[][] ways = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++) {
+				int here = (x + m) * w + z + m;
+				boolean outside = !roofed[here];
+				if (!outside && !walled[here])
+					for (int[] way : ways) {
+						int i = x + m, j = z + m;
+						while (true) {
+							i += way[0];
+							j += way[1];
+							if (i < 0 || j < 0 || i >= w || j >= w || walled[i * w + j])
+								break;
+							if (!roofed[i * w + j]) {
+								outside = true;
+								break;
+							}
+						}
+						if (outside)
+							break;
+					}
+				if (outside)
+					stairClaim[x * 16 + z] = keepOut[x * 16 + z] = true;
+			}
 	}
 
 	/** Claim a placed room's footprint too (owner's cascade: each pass claims what it uses plus
@@ -291,6 +395,8 @@ public abstract class BuildingLot extends ConnectedLot {
 
 	protected void drawStairs(CityWorldGenerator generator, RealBlocks chunk, int y1, int floorHeight, StairWell where,
 			Material stairMaterial, Material platformMaterial) {
+		flightLength = floorHeight; // arrives on the floor above (claimStairs ... arriving)
+		flightWhere = where;
 		StairAt at = new StairAt(chunk, floorHeight, where);
 		switch (stairStyle) {
 		case CROSSED:

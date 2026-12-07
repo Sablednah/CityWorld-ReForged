@@ -29,6 +29,21 @@ a PC, a Create workshop or a Farmer's Delight kitchen all work, because a schema
 CityWorld creates the folder, with a `README.txt` in it, the first time it runs. The path is the same on every
 Minecraft version and both loaders.
 
+## Shipping buildings in a mod or a datapack (from 7.4)
+
+The config folder is for a player's own install. A **mod or datapack** ships schematics as datapack files:
+
+```
+data/<your namespace>/cityworld/schematics/<family>/<name>.schem        (or .nbt, .litematic, .schematic)
+data/<your namespace>/cityworld/schematics/<family>/<name>.schem.yml    (the sidecar, optional)
+```
+
+The family folder is the same list as below, **in lower case** here (`midrise`, not `Midrise`): Minecraft refuses a
+datapack path with a capital in it, and says so in the log ("Invalid path in datapack"). Everything else is the
+same: the sidecar's lines, the formats, the fit-outs. The log line `SchematicLibrary: +N schematics from datapacks`
+confirms they were found, and `-Dcityworld.probe=survey:schematics:12` counts how often each was placed. Give a
+building `Look:` in its sidecar to keep it to your own world type.
+
 ## The family folders: which district a building appears in
 
 The folder name decides where the building can land. Capitals don't matter (`Lowrise`, `lowrise`). A building
@@ -79,7 +94,9 @@ The sidecar is a plain text file with the building's own name plus `.yml`: `poke
 | `Ocean` | `false` | An offshore build (a rig, a ship): placed only in deep open sea, floating at the waterline. Put it in `Nature`. `GroundLevelY` is then how far the hull or legs go under water. |
 | `Anchor` | `false` | With `Ocean`: run each leg down to the sea floor. |
 | `Loot` | — | A loot table for every container in it, e.g. `Loot: mypack:chests/pokecenter`. Without it, see [Loot](#loot-and-what-is-inside). |
+| `NoLoot` | — | From 7.4. Containers CityWorld leaves empty, by block id, names or patterns with `*`, comma separated: `NoLoot: "*_shelf, minecraft:decorated_pot"`. `NoLoot: all` for every container in the build. For a container that is part of the look (a cross built of shelves) and not a store. |
 | `Biome` | — | The biomes this building belongs to; it then appears **only** where its site stands in one of them (without the line it appears in every biome, as always). A list with commas: a word covers every biome with it in its name, from any mod (`Biome: desert, badlands`), a full id one biome (`minecraft:snowy_taiga`), `#` a biome tag (`"#minecraft:is_jungle"`, in quotes), a `!` in front takes biomes back out (`Biome: forest, !dark`). Several lines add up. The biome is the one at the centre of the building's footprint; on vanilla land, the one at the centre of its city. Same list as a [biome palette theme](Building-Palettes#palettes-by-biome-from-73). |
+| `Look` | — | From 7.4. The worlds this building belongs to: style names (`modern`, `apocalypse` ...) or a world type's own look (`world.look`), separated by commas. It then appears **only** in those worlds. Without the line it appears in every world, as before. How a mod's world type keeps its buildings to itself: `Look: cyberpunk`. |
 | `Driveway` | — | Where the build's own ground meets its edge for vehicles (a car park, a forecourt, a drive): a side, then the blocks along that edge, e.g. `Driveway: south 16-22`. CityWorld turns and sites the build so that a driveway meets one of the district's roads wherever its roads allow (a build without one lands anywhere it fits, facing any way); the road there surfaces its sidewalk like the road — with a slab ramp at the kerb when the build's drive is floored at the pavement's height, or the sidewalk cut down to the road when the drive is at road level (its floor sunk by `GroundLevelY`) — and CityWorld paves from the build's edge out to the road. Several on one line with commas (`north 2-6, north 9-13, west`) or on more lines; a side alone opens its whole edge. Counted in the schematic as built (before any turning or mirroring), from the west end of a north or south edge and the north end of an east or west one, starting at 0. |
 
 ```yaml
@@ -127,7 +144,66 @@ You want a Pokémon Center to turn up in most towns, and a gym now and then.
 Odds of `0.3` in two districts give roughly one Center for every two or three city squares. If they come up too
 often or too rarely, change the number. It only affects land that hasn't been generated yet.
 
+## A statue of a player, from their skin (from 7.4)
+
+Put a player's skin in `config/cityworld/statues/` as `<name>.png` and CityWorld builds a statue of it: one block
+for each pixel of the skin, 32 blocks tall on a round stone plinth, in the nearest of some ninety common blocks
+(wool, concrete, terracotta, planks, worked stone; nothing rare), solid inside. It stands where the hand-built
+statues do, in roundabouts and parks of new chunks, about as often as one of them.
+
+- **The picture** is the skin file Minecraft itself uses: 64 by 64 pixels (the old 64 by 32 works too), the one
+  you upload at minecraft.net or download from a skin site. Its second layer (a hat, a jacket) is built where it
+  is painted. A slim skin's arms come out three blocks wide.
+- **Its name** is `statue_<name>`: `/cityschem statue_<name>` pastes one, `/cityfind statue_<name>` finds one.
+- **Its sidecar**, if you want one, is `statue_<name>.yml` beside the picture, with any of the keys below
+  (`OddsOfAppearance`, `Title`, `Biome`…). Without one it is as rare as CityWorld's own statues (`0.02`) and
+  titled *Statue of <Name>*.
+- CityWorld carries two of its own: `statue_sablednah` (in place of the hand-built statue of him) and
+  `statue_echurchill`, Ed Churchill, who wrote CityWorld. A skin of yours named like one of CityWorld's
+  Roundabout or Park statues (`joster.png`) takes that statue's place.
+- Nothing is downloaded. The picture is a file on the server, so the same seed builds the same statue for
+  everyone who has it, and a statue is only ever of someone whose skin you put there.
+
+A pack reaches every one of them at once with a fit-out whose `schematic` is `statue_*`
+([Building Palettes](Building-Palettes#schematic-fit-outs)): that is how a pack stands them as holograms.
+
+## A city of only your own buildings (from 7.4)
+
+By default your schematics join CityWorld's: its bundled classic buildings, and the buildings it generates itself.
+The **Schematics** button on the Customize screen (when you create the world) now has four positions:
+
+| Schematics | In a settings datapack | What the city is built from |
+|---|---|---|
+| Off | `"features": { "includeSchematics": false }` | CityWorld's generated buildings only |
+| All | `"world": { "schematics": "all" }` | generated buildings, CityWorld's bundled schematics and yours (as before) |
+| Mine only | `"world": { "schematics": "own" }` | generated buildings and **your** schematics; the bundled ones are left out |
+| Mine, nothing else | `"world": { "schematics": "only" }` | roads and **your schematics alone** |
+
+("Yours" is everything in the `config/cityworld/schematics` folder and anything a datapack or a mod ships; the
+datapack lines also need `"includeSchematics": true`.)
+
+With **Mine, nothing else** CityWorld builds none of its own buildings anywhere: no offices, shops, houses, malls,
+stations, farmsteads or wild outposts. Each district is filled from its own family folder instead, your builds laid
+again and again (each as often as its `OddsOfAppearance` says, compared with the others) until no lot is left that
+one of them fits. So:
+
+- **Give every district something.** A district whose family folder is empty stays open ground. The city has
+  `Highrise`, `Midrise`, `Lowrise`, `Neighborhood`, `Municipal`, `Industrial`, `Construction`, `Park` and `Farm`
+  districts; a copy of a building may go in several folders.
+- **Have a small one.** Between the roads a district has blocks four chunks by four and strips two chunks wide.
+  One-chunk and two-by-two builds fill what the big ones leave; with only large builds there are gaps.
+- Roads, roundabouts, street lamps, sewers and the wild are still CityWorld's. The Customize screen and the
+  settings switch each of those off separately (`includeSewers`, `includeMines`, `includeBunkers`…).
+
 ## Good to know
+
+- **A building drawn in a newer Minecraft works in an older one** (from 7.4). Minecraft can bring an old
+  building up to date but not a new one down: a block the game does not have used to load as air, silently. Now
+  each such block is swapped for the nearest the game has (pale oak for birch, a shelf for an open trapdoor, tuff
+  bricks for stone bricks, copper doors and trapdoors for iron, wildflowers for pink petals, and so on), a sign
+  keeps its words, and the log says once, for that building, what was swapped and what had no stand-in and was
+  left out. Nothing changes in a game that has every block: draw in the newest version you like, and the same
+  file serves every version.
 
 - **Schematics must be switched on for the world.** They are on in the **Modern** (the default CityWorld
   type) and **Apocalypse** presets and off in the other styles. Turn them on with **Schematics** in the

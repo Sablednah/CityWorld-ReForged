@@ -6,6 +6,7 @@ import me.daddychurchill.CityWorld.Plats.IsolatedLot;
 import me.daddychurchill.CityWorld.Plats.PlatLot;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
+import me.daddychurchill.CityWorld.Support.MaterialTags;
 import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -15,7 +16,7 @@ import me.daddychurchill.CityWorld.compat.Material;
 
 /**
  * A car park, one chunk: asphalt at road level, two rows of bays with painted lines either side of
- * an aisle, lamp posts down the aisle, a planted verge on any side that is not a road, the mall or more
+ * an aisle, lamp posts on the lines, a planted verge on any side that is not a road, the mall or more
  * car park — and cars in some of the bays, abandoned in a ruined world. Open to the road on every side
  * that fronts one, so the roads run straight in. A mall's ({@code mall} set) or a district's own (null:
  * {@code roads.carParks}, picked in place of a building and flood-filled like one).
@@ -90,6 +91,9 @@ public class ParkingLot extends IsolatedLot {
         return lot instanceof ParkingLot || lot instanceof MallLot || platmap.isExistingRoad(x, z);
     }
 
+    /** Where the lamp posts stand: x, z in the chunk. On the bay lines (x a multiple of four), never in the aisle. */
+    static final int[][] LAMP_POSTS = { { 4, 5 }, { 12, 10 } };
+
     static final Material[] CAR_PAINT = { Material.RED_CONCRETE, Material.BLUE_CONCRETE, Material.WHITE_CONCRETE,
             Material.BLACK_CONCRETE, Material.LIGHT_GRAY_CONCRETE, Material.GREEN_CONCRETE, Material.YELLOW_CONCRETE };
 
@@ -126,10 +130,13 @@ public class ParkingLot extends IsolatedLot {
             if (!open[3])
                 vergeX(chunk, odds, 0, stand, i);
         }
-        // lamp posts down the aisle
-        for (int x : new int[] { 3, 11 }) {
-            chunk.setBlocks(x, stand, stand + 4, 7, Material.COBBLESTONE_WALL);
-            chunk.setBlock(x, stand + 4, 7, Material.SEA_LANTERN);
+        // Lamp posts on the painted lines between bays, one by each row. They stood in the aisle (x 3 and 11, z 7),
+        // which a two-wide block car passes; a real vehicle is wider, and one parked in the bay beside a post could
+        // not back out past it, nor drive the aisle (the cyberpunk mod's hover cars, driven by villagers, 2026-12-02).
+        // On a line a post is clear of both bays beside it and of the whole aisle.
+        for (int[] post : LAMP_POSTS) {
+            chunk.setBlocks(post[0], stand, stand + 4, post[1], Material.COBBLESTONE_WALL);
+            chunk.setBlock(post[0], stand + 4, post[1], Material.SEA_LANTERN);
         }
         // cars in some bays, nose to the kerb: Immersive Vehicles' when a vehicle pack is installed (a ruin keeps its
         // wrecks), each centred in its bay (three cells between the lines, five long) with the brake on. Real
@@ -153,6 +160,14 @@ public class ParkingLot extends IsolatedLot {
                         row == 0 ? 180 : 0, settings.vehicleFuelFor(car), car))
                     car(chunk, odds, x0, stand, row == 0 ? 1 : 11, CAR_PAINT[odds.getRandomInt(CAR_PAINT.length)], false);
             }
+            // the bays real vehicles leave empty take cars of blocks where a mod has some (7.4: they cost no frames);
+            // their own dice, and none at all while the pool is empty, so a world without one draws as before
+            if (!MaterialTags.resolve(MaterialTags.FITTINGS_BLOCK_CAR).isEmpty()) {
+                Odds blocks = odds.fork();
+                for (int at = 0; at < 8; at++)
+                    if (!taken[at] && blocks.playOdds(0.5))
+                        blockCar(chunk, blocks, (at % 4) * 4 + 1, stand, at / 4 == 0 ? 1 : 11);
+            }
         } else
             for (int bay = 0; bay < 4; bay++)
                 for (int row = 0; row < 2; row++) {
@@ -160,9 +175,9 @@ public class ParkingLot extends IsolatedLot {
                         continue;
                     car(chunk, odds, bay * 4 + 1, stand, row == 0 ? 1 : 11, CAR_PAINT[odds.getRandomInt(CAR_PAINT.length)], ruined);
                 }
-        // a sign for the mall at one corner
+        // a sign for the mall at one corner, on the verge (at 1,1 it stood in the first bay, inside a parked car)
         if (!open[3] && !open[0])
-            chunk.setSignPost(1, stand, 1, Material.OAK_SIGN, BlockFace.SOUTH, mall == null
+            chunk.setSignPost(0, stand, 1, Material.OAK_SIGN, BlockFace.SOUTH, mall == null
                     ? new String[] { "Public", "Car Park", "Pay & Display" } : new String[] { mall.name, "Customer", "Parking" });
         chunk.reconnect(0, 16, stand, stand + 4, 0, 16);
     }
@@ -185,8 +200,29 @@ public class ParkingLot extends IsolatedLot {
             chunk.setBlock(x, stand, z, Material.GRASS);
     }
 
+    /** A mod's car of blocks from {@code fittings/block_car} in the bay whose corner is (x0, z0), nose to the
+     *  kerb, laid out by the furniture map; false (nothing drawn) while the pool is empty or it does not fit.
+     *  Yuushya's car is three wide and six long (each half a model three cells round its own block): its front
+     *  block stands on the bay's first row, so its back ends at the aisle and its nose reaches over the edge cell. */
+    static boolean blockCar(RealBlocks chunk, Odds odds, int x0, int stand, int z0) {
+        Material model = MaterialTags.pick(MaterialTags.FITTINGS_BLOCK_CAR, odds, null);
+        if (model == null)
+            return false;
+        boolean north = z0 < 8;
+        int front = north ? z0 : z0 + 3, edge = north ? 0 : 15;
+        if (!chunk.setFurniture(x0 + 1, stand, front, model, north ? BlockFace.NORTH : BlockFace.SOUTH))
+            return false;
+        // the nose over the edge cell, up to its roof: no verge plant (an azalea, a tree's leaves) through the bumper
+        chunk.clearBlocks(x0, x0 + 3, stand, stand + 3, edge, edge + 1);
+        return true;
+    }
+
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
     static void car(RealBlocks chunk, Odds odds, int x0, int stand, int z0, Material paint, boolean ruined) {
+        // a mod's car of blocks, laid out by the furniture map, nose toward the bay's end (7.4); a ruin keeps the
+        // wreck below, and an empty pool draws nothing (MaterialTags.pick rolls only for a pool with something in it)
+        if (!ruined && blockCar(chunk, odds, x0, stand, z0))
+            return;
         for (int x = x0; x <= x0 + 1; x++)
             for (int z = z0; z <= z0 + 3; z++) {
                 boolean wheel = z == z0 || z == z0 + 3;

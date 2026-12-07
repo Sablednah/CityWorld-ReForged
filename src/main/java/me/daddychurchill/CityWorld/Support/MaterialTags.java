@@ -97,7 +97,8 @@ public final class MaterialTags {
     /** Pools that are empty unless a mod fills them — said once at INFO, like a furniture role, not WARNed
      *  about like a build palette that has lost its contents. */
     private static final java.util.Set<String> OPTIONAL_POOLS = java.util.Set.of("farm/soil", "farm/compost",
-            "farm/produce", "farm/bales", "farm/paddy", "decor/feast", "decor/stove_top");
+            "farm/produce", "farm/bales", "farm/paddy", "decor/feast", "decor/stove_top", "fittings/park_bench",
+            "fittings/zoo_fence", "fittings/airship_screen", "light/airship");
 
     /**
      * Fittings — the joinery a build is finished with: doors, trapdoors, windows, fences, roofs.
@@ -153,10 +154,32 @@ public final class MaterialTags {
     /** Stair-shaped sloped roof blocks (Macaw's {@code *_roof}); the house roof pass matches one to the
      *  roof material by name, else picks at random, else uses the vanilla stairs of that material. */
     public static final TagKey<Block> FITTINGS_ROOF = key("cityworld:fittings/roof");
+    /** Roof kits (7.4): a mod's slope that is not stair-shaped, with its own corner and ridge pieces found by tag,
+     *  {@code #cityworld:roof_kit/<slope's namespace>/<its path>/outer|inner|ridge}. Drawn for a share of the
+     *  pitched house roofs ({@code cities.lots.roofKits}); empty as shipped. */
+    public static final TagKey<Block> FITTINGS_ROOF_KIT = key("cityworld:fittings/roof_kit");
+    /** Cars made of blocks (7.4): a piece the furniture map lays out (Yuushya's cars are a front and a back half,
+     *  each three cells high), parked in a car park's bays in place of CityWorld's own two-by-four block car.
+     *  Drawn facing into the bay, nose toward the car park's edge. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_BLOCK_CAR = key("cityworld:fittings/block_car");
+    /** Utility poles (7.4): a pole block stood on the kerb of the lower-built districts' streets, its top and the
+     *  wire strung along the street from {@code #cityworld:utility_pole/<ns>/<pole>/top|wire}. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_UTILITY_POLE = key("cityworld:fittings/utility_pole");
+    /** Traffic lights (7.4): a signal head hung beside its post from {@code #cityworld:traffic_light/<ns>/<head>/post}
+     *  on the corners of a built-up district's junctions. Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_TRAFFIC_LIGHT = key("cityworld:fittings/traffic_light");
     /** Cash machines, set against an inside wall on the ground floor of a city hall or courthouse, screen to the
      *  room, at the odds {@code shops.oddsOfAtmInCivic} (Modernlife's ATM ships in it, optional). Empty = none. */
     /** A paved walkway (parks and gardens): Macaw's Paths' pavings; empty without it, the grass path otherwise. */
     public static final TagKey<Block> FITTINGS_PATH = key("cityworld:fittings/path");
+    /** A park's seats (7.4): a stairs-like block (facing, half, shape) stood where the park's wooden stairs are. */
+    public static final TagKey<Block> FITTINGS_PARK_BENCH = key("cityworld:fittings/park_bench");
+    /** A screen down each flank of an airship (7.4): a block with a facing, a rectangle fourteen long and four high. */
+    public static final TagKey<Block> FITTINGS_AIRSHIP_SCREEN = key("cityworld:fittings/airship_screen");
+    /** A strip of light along each side of an airship's belly (7.4). */
+    public static final TagKey<Block> LIGHT_AIRSHIP = key("cityworld:light/airship");
+    /** The fence round a zoo's pens (7.4), in place of each habitat's own: a fence, bars or a wall, which joins. */
+    public static final TagKey<Block> FITTINGS_ZOO_FENCE = key("cityworld:fittings/zoo_fence");
     /** A country track (farm dividers, the farmyard, campground trails): Macaw's Paths' gravel/dirt path blocks. */
     public static final TagKey<Block> FITTINGS_TRACK = key("cityworld:fittings/track");
     /** A road mod's surface (Macaw's Roads' asphalt): the kit the streets are dressed from, see {@code Support/RoadKit}. */
@@ -191,6 +214,10 @@ public final class MaterialTags {
      *  one per dye). The sign on the wall outside is the same block's wall form, found by name
      *  ({@code red_hanging_canvas_sign} → {@code red_wall_hanging_canvas_sign}). Ships empty. */
     public static final TagKey<Block> FITTINGS_SHOP_SIGN = key("cityworld:fittings/shop_sign");
+    /** Every sign CityWorld writes (street names, plaques, station boards): a standing sign, its wall form by name. */
+    public static final TagKey<Block> FITTINGS_SIGN = key("cityworld:fittings/sign");
+    /** Every hanging sign CityWorld writes (shops, mine mouths, the vault): its wall form by name. */
+    public static final TagKey<Block> FITTINGS_HANGING_SIGN = key("cityworld:fittings/hanging_sign");
 
     /** Stackable street-lamp posts: one block id placed four high, the mod deriving base/middle/top
      *  from the stack ({@code RoadLot.generateLightPost}). Ships empty: the fence-and-glowstone post is
@@ -200,6 +227,18 @@ public final class MaterialTags {
     public static final TagKey<Block> LIGHT_TIKI = key("cityworld:light/tiki");
     /** One-block garden lights on the gate posts of a park entrance. Ships empty. */
     public static final TagKey<Block> LIGHT_GARDEN = key("cityworld:light/garden");
+    /**
+     * A warning light (7.4): the lamp on a construction crane's head (a torch without one) and at the tip of a
+     * roof's tallest mast (an end rod without one). Ships empty.
+     */
+    public static final TagKey<Block> LIGHT_WARNING = key("cityworld:light/warning");
+    /**
+     * What hangs from a crane (7.4): one pick for each crane. A quay's derrick hangs a lantern without one; a
+     * construction crane hangs nothing. Ships empty.
+     */
+    public static final TagKey<Block> FITTINGS_CRANE_HOOK = key("cityworld:fittings/crane_hook");
+    /** The line a crane's hook hangs by (7.4): an iron chain unless filled (a derrick's fence with no hook pool). */
+    public static final TagKey<Block> FITTINGS_CRANE_LINE = key("cityworld:fittings/crane_line");
 
     /** A block tag key from a namespaced id, e.g. {@code "minecraft:planks"} or {@code "c:stones"}. */
     public static TagKey<Block> key(String id) {
@@ -218,7 +257,65 @@ public final class MaterialTags {
     public static List<Material> resolve(TagKey<Block> tag) {
         if (tag == null)
             return List.of();
+        // a world with a look of its own (settings world.look, 7.4) reads that look's copy of any pool first:
+        // #cityworld:look/<look>/<the pool's path> — fences, doors, street lamps, furniture, crops, the lot
+        String look = LOOK.get();
+        boolean shared = tag.location().getNamespace().equals("cityworld") && !tag.location().getPath().startsWith("look/")
+                && !tag.location().getPath().startsWith("district/");
+        // ...and, while a chunk is being drawn, the copy for the district it stands in (7.4): the look's own
+        // (#cityworld:look/<look>/district/<district>/<pool>), then any world's
+        // (#cityworld:district/<district>/<pool>). Steel desks in the sprawl and glass ones in the towers.
+        String district = shared ? Palettes.drawingDistrict() : null;
+        if (district != null) {
+            if (look != null) {
+                List<Material> own = CACHE.computeIfAbsent(
+                        key("cityworld:look/" + look + "/district/" + district + "/" + tag.location().getPath()),
+                        MaterialTags::load);
+                if (!own.isEmpty())
+                    return own;
+            }
+            List<Material> own = CACHE.computeIfAbsent(key("cityworld:district/" + district + "/" + tag.location().getPath()),
+                    MaterialTags::load);
+            if (!own.isEmpty())
+                return own;
+        }
+        if (look != null && shared) {
+            List<Material> own = CACHE.computeIfAbsent(key("cityworld:look/" + look + "/" + tag.location().getPath()),
+                    MaterialTags::load);
+            if (!own.isEmpty())
+                return own;
+        }
         return CACHE.computeIfAbsent(tag, MaterialTags::load);
+    }
+
+    /**
+     * The look of the world this thread is planning or drawing for, or null. Pools are asked for from all over the
+     * drawing code with no generator in hand, so the world's look rides on the thread: set where a platmap is
+     * planned and where a chunk is drawn ({@link #enterLook}), and put back after.
+     */
+    private static final ThreadLocal<String> LOOK = new ThreadLocal<>();
+
+    /** The look of the world this thread is planning or drawing for, or null. */
+    public static String currentLook() {
+        return LOOK.get();
+    }
+
+    /** Sets this thread's look for the work that follows and answers the one it had, for {@link #exitLook}. */
+    public static String enterLook(me.daddychurchill.CityWorld.CityWorldGenerator generator) {
+        String before = LOOK.get();
+        String look = generator == null ? null : Palettes.lookOf(generator);
+        if (look == null)
+            LOOK.remove();
+        else
+            LOOK.set(look);
+        return before;
+    }
+
+    public static void exitLook(String before) {
+        if (before == null)
+            LOOK.remove();
+        else
+            LOOK.set(before);
     }
 
     /**
@@ -277,6 +374,45 @@ public final class MaterialTags {
         return wall == Material.AIR ? null : wall;
     }
 
+    /**
+     * The sign to write in place of {@code sign} (7.4): when {@code fittings/sign} (standing and wall signs) or
+     * {@code fittings/hanging_sign} (hanging signs) holds anything, one of its blocks picked by position, in the same
+     * form as {@code sign} — a wall sign's {@code wall_} form is found by name. A sign already in the pool, a pool
+     * with nothing, or a pool block with no wall form leaves {@code sign} as it is. No random draw: a lot's dice
+     * do not move.
+     */
+    public static Material signFor(Material sign, int x, int y, int z) {
+        Block block = sign.getBlock();
+        boolean hanging = block instanceof net.minecraft.world.level.block.CeilingHangingSignBlock
+                || block instanceof net.minecraft.world.level.block.WallHangingSignBlock;
+        boolean wall = block instanceof net.minecraft.world.level.block.WallSignBlock
+                || block instanceof net.minecraft.world.level.block.WallHangingSignBlock;
+        if (!(block instanceof net.minecraft.world.level.block.SignBlock))
+            return sign;
+        List<Material> pool = resolve(hanging ? FITTINGS_HANGING_SIGN : FITTINGS_SIGN);
+        if (pool.isEmpty())
+            return sign;
+        for (Material m : pool)
+            if (m == sign || (wall && (hanging ? wallHangingSign(m) : wallSign(m)) == sign))
+                return sign;
+        int h = (x * 73428767) ^ (y * 912931) ^ (z * 1283713);
+        Material pick = pool.get(Math.floorMod(h ^ (h >>> 13), pool.size()));
+        if (!wall)
+            return pick;
+        Material onWall = hanging ? wallHangingSign(pick) : wallSign(pick);
+        return onWall == null ? sign : onWall;
+    }
+
+    /** A standing sign's wall form by name ({@code x_sign} → {@code x_wall_sign}), or null. */
+    public static Material wallSign(Material standing) {
+        var id = BuiltInRegistries.BLOCK.getKey(standing.getBlock());
+        String path = id.getPath();
+        if (!path.endsWith("sign"))
+            return null;
+        Material wall = Material.of(id.getNamespace() + ":" + path.substring(0, path.length() - 4) + "wall_sign");
+        return wall == Material.AIR ? null : wall;
+    }
+
     /** {@code base} followed by every block of {@code tag} whose id path passes {@code keep} (null = all). */
     public static Material[] withPool(Material[] base, TagKey<Block> tag, java.util.function.Predicate<String> keep) {
         List<Material> all = new ArrayList<>(List.of(base));
@@ -329,8 +465,14 @@ public final class MaterialTags {
 
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
-            if (path.startsWith("palette/")) {
-                // per-part palettes ship empty and mean "keep what CityWorld picks": nothing to say
+            if (path.startsWith("palette/") || path.startsWith("look/") || path.startsWith("district/")
+                    || path.startsWith("shop/") || path.startsWith("road_kit/") || path.startsWith("street_lamp/")
+                    || path.startsWith("roof_kit/") || path.equals("fittings/roof_kit")
+                    || path.equals("fittings/block_car") || path.equals("fittings/utility_pole")
+                    || path.startsWith("utility_pole/") || path.equals("fittings/traffic_light")
+                    || path.startsWith("traffic_light/")) {
+                // per-part palettes, shop wares and a road's or lamp's own pieces ship empty (or hold only a mod's
+                // blocks) and mean "keep what CityWorld picks": nothing to say
             } else if (path.startsWith("furniture/") || path.startsWith("fittings/") || path.startsWith("light/")
                     || OPTIONAL_POOLS.contains(path)) {
                 // Expected on any world without a furniture mod: every furniture role is optional and

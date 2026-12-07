@@ -20,6 +20,11 @@ public abstract class RoomProvider extends Provider {
 		roomTypes = new ArrayList<>();
 	}
 
+	/** How many rooms this provider picks among (what its own rooms weigh against a room file's: RoomFiles). */
+	public int roomCount() {
+		return roomTypes.size();
+	}
+
 	private PlatRoom getRandomRoomGenerator(Odds odds) {
 		int index = odds.getRandomInt(roomTypes.size());
 		return roomTypes.get(index);

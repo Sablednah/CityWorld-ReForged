@@ -3,6 +3,20 @@
 *Read-only design, 2026-11-08. Grounded in master (1.21.11). File paths are under
 `src/main/java/me/daddychurchill/CityWorld/` unless absolute.*
 
+> **Status, 2026-11-26: phases 0 and 1 are built for 7.4** (branch `hooks-7.4`), with these differences from
+> the plan below. The format as built is `BUILDINGS.md`; read that, not section 2, for field names.
+> - One type, `cityworld:tower` (`Plats/Urban/DataBuildingLot`). There is no `campus` type: a station is a tower
+>   with a **hall** (`interior.hall`: `cityworld:engine_bay`, `cityworld:police_front`), sited `width` chunks along
+>   its road. The police yard with cars was not built.
+> - Placement is `site` (claimed beside a road, own dice per kind) or `infill` (a share of the district's picks);
+>   `weight` became `placement.odds`.
+> - Kinds are gated on the world's stamp (`made_with` >= 74), so no plan of an older world moves and shipping the
+>   stations changes nothing for existing worlds.
+> - A fire engine is built of blocks unless a vehicle pack has a `fire_engine` kind. `hose_tower` is a roof
+>   `extras` entry, not a `RoofFeature`.
+> - Not built: `/citybuildings interiors` and a generated examples folder (BUILDINGS.md lists the furnishers),
+>   `kit` and `schematic` types, outland placement, the airport, style as data.
+
 ## 0. What exists, in one paragraph
 
 A platmap (10×10 chunks, `Support/PlatMap`) gets a `Context` from the nature ladder

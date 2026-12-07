@@ -1,0 +1,95 @@
+{
+  "districts": [
+    "municipal",
+    "lowrise",
+    "midrise",
+    "shopping"
+  ],
+  "styles": [
+    "modern",
+    "apocalypse"
+  ],
+  "floors": {
+    "above": [
+      1,
+      1
+    ],
+    "ground_height": 10
+  },
+  "walls": {
+    "across": [
+      "wwg"
+    ],
+    "up": [
+      "band"
+    ],
+    "dressed": false,
+    "flat": true
+  },
+  "loot": "cityworld:chests/worship",
+  "title": "Church",
+  "name": "{place} Church",
+  "placement": {
+    "kind": "site",
+    "odds": 0.1,
+    "group": "cityworld:worship",
+    "width": 1
+  },
+  "roof": {
+    "styles": [
+      "flat"
+    ],
+    "features": [
+      "plain"
+    ],
+    "extras": [
+      "cityworld:gable",
+      "cityworld:steeple"
+    ]
+  },
+  "palette": {
+    "wall": [
+      "minecraft:stone_bricks",
+      "minecraft:bricks",
+      "minecraft:cobbled_deepslate",
+      "minecraft:polished_andesite"
+    ],
+    "window": [
+      "minecraft:light_blue_stained_glass",
+      "minecraft:yellow_stained_glass",
+      "minecraft:red_stained_glass"
+    ],
+    "roof": [
+      "minecraft:deepslate_tiles",
+      "minecraft:dark_oak_planks",
+      "minecraft:spruce_planks"
+    ],
+    "trim": [
+      "minecraft:stone_bricks"
+    ],
+    "floor": [
+      "minecraft:polished_andesite",
+      "minecraft:spruce_planks"
+    ],
+    "foundation": [
+      "minecraft:stone_bricks",
+      "minecraft:cobblestone"
+    ],
+    "door": [
+      "minecraft:dark_oak_door",
+      "minecraft:spruce_door"
+    ]
+  },
+  "interior": {
+    "hall": {
+      "type": "cityworld:worship",
+      "options": {
+        "style": "church",
+        "accent": "minecraft:polished_andesite",
+        "carpet": "minecraft:red_carpet",
+        "seat": "minecraft:spruce_stairs",
+        "dais": "minecraft:stone_bricks"
+      }
+    }
+  }
+}

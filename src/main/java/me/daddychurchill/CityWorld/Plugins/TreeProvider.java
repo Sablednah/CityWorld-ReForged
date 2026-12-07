@@ -126,7 +126,67 @@ public abstract class TreeProvider {
 
 	public final void generateMiniTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
 			TreeType treeType) {
-		generateMiniTree(generator, chunk, x, y, z, treeType, true);
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.TREE,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(x), y, chunk.getBlockZ(z)),
+				() -> generateMiniTree(generator, chunk, x, y, z, treeType, true));
+	}
+
+	/**
+	 * A tree of a boulevard (cities.boulevards, 7.4): a small one, and {@code street} is its street's number, so a
+	 * pack's {@code street_tree} wrap takes every tree of a street or none of them.
+	 */
+	public final void generateStreetTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
+			TreeType treeType, long street) {
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.STREET_TREE, street,
+				() -> drawStreetTree(generator, chunk, x, y, z, street));
+	}
+
+	private static final String[][] STREET_TREES = { { "oak_log", "oak_leaves" }, { "oak_log", "oak_leaves" },
+			{ "birch_log", "birch_leaves" }, { "birch_log", "birch_leaves" }, { "cherry_log", "cherry_leaves" },
+			{ "dark_oak_log", "dark_oak_leaves" } };
+
+	/**
+	 * A street tree: a clear trunk three high (sometimes four, now and then five) under a round crown that grows
+	 * with it, every leaf set to stay. The small tree it was drawn as has five leaves that fall off at the first
+	 * random tick (owner, 2026-11-27: "missing leaves ... sometimes 1 block bigger trunk - rarely 2, and sometimes
+	 * more leaves accordingly so it's less regimented"). One kind of tree to a street; each tree's own shape from
+	 * the seed and where it stands.
+	 */
+	private void drawStreetTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z, long street) {
+		String[] kind = STREET_TREES[(int) Math.floorMod(street >>> 9, (long) STREET_TREES.length)];
+		Material log = Material.of("minecraft:" + kind[0]), leaves = Material.of("minecraft:" + kind[1]);
+		Odds own = new Odds(generator.getWorldSeed() ^ (street * 0x9E3779B97F4A7C15L)
+				^ net.minecraft.core.BlockPos.asLong(chunk.getBlockX(x), y, chunk.getBlockZ(z)));
+		int tall = 3 + (own.playOdds(0.35) ? 1 : 0) + (own.playOdds(0.1) ? 1 : 0);
+		int wide = tall >= 4 ? 2 : 1;
+		chunk.setBlocks(x, y, y + tall, z, log);
+		// the crown: a layer round the trunk's top, a full one over it, a smaller one on that, a cap on a tall tree
+		int[] radius = { wide, wide, tall >= 4 ? 1 : 0, tall >= 5 ? 0 : -1 };
+		for (int layer = 0; layer < radius.length; layer++) {
+			int r = radius[layer], at = y + tall - 1 + layer;
+			for (int dx = -r; dx <= r; dx++)
+				for (int dz = -r; dz <= r; dz++) {
+					boolean corner = r > 0 && Math.abs(dx) == r && Math.abs(dz) == r;
+					if ((dx == 0 && dz == 0 && layer == 0) || (corner && (r == 2 || own.flipCoin())))
+						continue; // the trunk; a corner rounded off
+					if (r == 2 && (Math.abs(dx) == 2 || Math.abs(dz) == 2) && own.playOdds(0.15))
+						continue; // a gap in the edge
+					if (chunk.insideXYZ(x + dx, at, z + dz) && chunk.isEmpty(x + dx, at, z + dz))
+						chunk.setLeaf(x + dx, at, z + dz, leaves, true);
+				}
+		}
+	}
+
+	/**
+	 * Draws a tree, as a pack's block where a wrap file says so (worldgen/Wraps: a hologram of a tree), with the
+	 * file's block under it in place of the soil.
+	 */
+	private void wrapped(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z, String target, long key,
+			Runnable draw) {
+		net.minecraft.world.level.block.state.BlockState under = me.daddychurchill.CityWorld.worldgen.Wraps.draw(generator,
+				target, key, draw);
+		if (under != null && !chunk.isEmpty(x, y - 1, z))
+			chunk.getActualBlock(x, y - 1, z).setBlockData(under);
 	}
 
 	private void generateMiniTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
@@ -344,7 +404,9 @@ public abstract class TreeProvider {
 
 	public final void generateNormalTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
 			TreeType treeType) {
-		generateNormalTree(generator, chunk, x, y, z, treeType, true);
+		wrapped(generator, chunk, x, y, z, me.daddychurchill.CityWorld.worldgen.Wraps.TREE,
+				me.daddychurchill.CityWorld.worldgen.Wraps.keyOf(chunk.getBlockX(x), y, chunk.getBlockZ(z)),
+				() -> generateNormalTree(generator, chunk, x, y, z, treeType, true));
 	}
 
 	private void generateNormalTree(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,

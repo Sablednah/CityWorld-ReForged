@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "yuushya:goods_shelf_books",
+      "required": false
+    },
+    {
+      "id": "yuushya:goods_shelf_magazine",
+      "required": false
+    },
+    {
+      "id": "yuushya:magazine_shelf",
+      "required": false
+    },
+    {
+      "id": "yuushya:large_magazine_shelf",
+      "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_oak_wood",
+      "required": false
+    },
+    {
+      "id": "yuushya:bookshelf_raw_dark_oak_wood",
+      "required": false
+    }
+  ]
+}

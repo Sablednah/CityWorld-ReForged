@@ -8,6 +8,10 @@
     {
       "id": "refurbished_furniture:light_microwave",
       "required": false
+    },
+    {
+      "id": "yuushya:microwaver",
+      "required": false
     }
   ]
 }

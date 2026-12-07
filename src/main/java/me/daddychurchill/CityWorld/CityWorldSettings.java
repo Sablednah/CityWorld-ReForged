@@ -64,6 +64,8 @@ public class CityWorldSettings {
     public double oddsOfTreasureInBunkers = Odds.oddsLikely;
     public double oddsOfAlcoveInMines = Odds.oddsLikely;
     public double oddsOfFinds = Odds.oddsVeryUnlikely;
+    /** How rooms are dressed: the second pass's share, pets, room files (7.4). */
+    public CityWorldSettingsData.Interiors interiors = CityWorldSettingsData.Interiors.DEFAULT;
     public boolean includeSewers = true;
     public boolean treasuresInSewers = true;
     public boolean spawnersInSewers = true;
@@ -111,6 +113,12 @@ public class CityWorldSettings {
      * itself chewed up), and works with or without decay on — an "overgrown" look in its own right.
      */
     public boolean includeOvergrowth = false;
+
+    /**
+     * Runtime only: the style forced overgrowth on here before 7.4 (APOCALYPSE, not its pristine twin nor the ruined
+     * Nether). A world made before 7.4 still overgrows where this is set ({@code CityWorldGenerator.overgrows}).
+     */
+    public boolean styleForcedOvergrowth = false;
 
     /** Overgrowth density multiplier: 1.0 = tuned default, higher = more and longer vines/plants. */
     public double overgrowthIntensity = CityWorldSettingsData.Overgrowth.DEFAULT_INTENSITY;
@@ -164,6 +172,21 @@ public class CityWorldSettings {
     public String packPreset = CityWorldSettingsData.World.DEFAULT_PACK_PRESET;
     /** Cell a mod's biome must also win at the centre of; see {@code World.DEFAULT_MODDED_GRAIN}. */
     public int moddedBiomeGrain = CityWorldSettingsData.World.DEFAULT_MODDED_GRAIN;
+
+    /** The world's palette set ({@code world.look}, 7.4): tags under {@code cityworld:palette/look/<name>/}. */
+    public String look = "";
+    /** Which schematics this world builds with: {@code all}, {@code own} or {@code only} (settings world.schematics). */
+    public String schematics = CityWorldSettingsData.World.DEFAULT_SCHEMATICS;
+
+    /** Only the player's and datapacks' schematics: CityWorld's bundled ones are left out. */
+    public boolean ownSchematics() {
+        return "own".equalsIgnoreCase(schematics) || schematicsOnly();
+    }
+
+    /** Only those, and nothing else in the city: no buildings of CityWorld's own, the lots filled from the schematics. */
+    public boolean schematicsOnly() {
+        return "only".equalsIgnoreCase(schematics);
+    }
 
     /** Whether vanilla's biome features run on wild land. */
     public boolean vanillaDecoratesWild() {
@@ -237,6 +260,8 @@ public class CityWorldSettings {
 
     /** Who turns up, and how often. {@code SpawnProvider} branches on all of these. */
     public double spawnBeings = Odds.oddsLikely;
+    /** How many residents are tried for (settings {@code spawns.residents}, 7.4): see the record. */
+    public CityWorldSettingsData.Residents residents = CityWorldSettingsData.Residents.DEFAULT;
     public double spawnBaddies = Odds.oddsPrettyUnlikely;
     public double spawnAnimals = Odds.oddsVeryLikely;
     public double spawnVagrants = Odds.oddsSomewhatUnlikely;
@@ -285,6 +310,7 @@ public class CityWorldSettings {
         includeDecayedBuildings = true;
         includeDecayedRoads = true;
         includeOvergrowth = false;
+        styleForcedOvergrowth = false;
         includeFires = true;
         includeDecayedFires = true;
         buildingDecayIntensity = Math.max(1.2, buildingDecayIntensity * 2.0);
@@ -482,6 +508,7 @@ public class CityWorldSettings {
                 // Before the fall: no reclaiming greenery, and no apocalypse-strength hostiles either.
                 pristine = true;
                 includeOvergrowth = false;
+                styleForcedOvergrowth = false;
                 spawnBaddies = dataSpawnBaddies;
             }
         });
@@ -511,6 +538,9 @@ public class CityWorldSettings {
         if (style == WorldStyle.APOCALYPSE) {
             s.includeAirborneStructures = false;
             s.includeWorkingLights = false;
+            // the greenery reclaiming the ruins, fairly heavy (it was forced on until 7.4)
+            s.includeOvergrowth = true;
+            s.overgrowthIntensity = 3.0;
             // survivors string bridges between the towers to get about; a working city has no need
             s.includeSkybridges = true;
         }
@@ -703,6 +733,7 @@ public class CityWorldSettings {
         showVillagersNames = s.showVillagersNames();
         wildAnimals = s.wildAnimals();
         cityAnimals = s.cityAnimals();
+        residents = s.residents();
 
         CityWorldSettingsData.Treasures r = data.treasures();
         treasuresInMines = r.treasuresInMines();
@@ -718,6 +749,7 @@ public class CityWorldSettings {
         oddsOfTreasureInBuildings = r.oddsOfTreasureInBuildings();
         oddsOfAlcoveInMines = r.oddsOfAlcoveInMines();
         oddsOfFinds = r.oddsOfFinds();
+        interiors = r.interiors();
 
         CityWorldSettingsData.World w = data.world();
         useModdedBiomes = w.useModdedBiomes();
@@ -727,6 +759,12 @@ public class CityWorldSettings {
         moddedBiomeShare = w.moddedBiomeShare();
         packPreset = w.packPreset();
         moddedBiomeGrain = w.moddedBiomeGrain();
+        look = w.look();
+        schematics = w.schematics();
+        // "only": a city of the player's schematics alone, so none of CityWorld's own buildings anywhere (the
+        // malls, stations, farmsteads and wild outposts that setting gates go with them)
+        if (includeSchematics && schematicsOnly())
+            includeBuildings = false;
         treeStyle = w.treeStyle();
         spawnTrees = w.spawnTrees();
         subSurfaceStyle = w.subSurfaceStyle();
@@ -797,15 +835,15 @@ public class CityWorldSettings {
                 windingCaves, largeCaverns);
         CityWorldSettingsData.Spawns spawns = new CityWorldSettingsData.Spawns(
                 spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants, nameVillagers, showVillagersNames,
-                wildAnimals, cityAnimals);
+                wildAnimals, cityAnimals, residents);
         CityWorldSettingsData.Treasures treasures = new CityWorldSettingsData.Treasures(
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines, oddsOfTreasureInBunkers,
-                oddsOfTreasureInSewers, oddsOfTreasureInBuildings, oddsOfAlcoveInMines, oddsOfFinds);
+                oddsOfTreasureInSewers, oddsOfTreasureInBuildings, oddsOfAlcoveInMines, oddsOfFinds, interiors);
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees, subSurfaceStyle, ruralnessLevel, maxBuildingFloors, broadcastSpecialPlaces,
                 java.util.List.copyOf(announcedLandmarks), useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
-                moddedBiomeShare, packPreset, moddedBiomeGrain);
+                moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics);
         CityWorldSettingsData.Radius radius = new CityWorldSettingsData.Radius(
                 centerPointOfChunkRadiusX, centerPointOfChunkRadiusZ, constructChunkRadius, roadChunkRadius,
                 cityChunkRadius, buildOutsideRadius, minInbetweenChunkDistanceOfCities);
@@ -976,8 +1014,11 @@ public class CityWorldSettings {
             includeDecayedNature = false; // DIFFERENT — keep the wet green world
             includeDecayedFires = false; // DIFFERENT — no burning-debris fires in the ruins (campfires stay)
 
-            includeOvergrowth = true; // DIFFERENT
-            overgrowthIntensity = 3.0; // DIFFERENT — fairly heavy
+            // overgrowth on, fairly heavy, is the style's DEFAULT (styleDefaults, apocalypse.json), no longer forced
+            // here: "Whenever I disable overgrowth in an apocalypse preset the moss carpets and vines still generate"
+            // (issue #12). A world made before 7.4 keeps it forced (CityWorldGenerator.overgrows): its half-grown
+            // ruins would otherwise stop at a chunk edge.
+            styleForcedOvergrowth = true;
 
             // A slow, gentle decay the greenery is reclaiming (I Am Legend, not Mad Max): light collapse,
             // no burning ruins (fires already off above), and a fair few roads still usable.

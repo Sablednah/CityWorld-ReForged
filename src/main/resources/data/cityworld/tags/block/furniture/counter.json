@@ -828,6 +828,22 @@
     {
       "id": "mcwfurnitures:warped_drawer_counter",
       "required": false
+    },
+    {
+      "id": "yuushya:raw_dark_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_dark_oak_vertical_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_oak_vertical_drawer",
+      "required": false
     }
   ]
 }

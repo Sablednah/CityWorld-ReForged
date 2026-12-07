@@ -97,7 +97,7 @@ public class ConcreteLot extends BuildingLot {
 		case ART_ZONE:
 			generateSittingArea(chunk, sidewalkLevel, atmosphere, underneath);
 			chunk.setBlocks(6, 10, sidewalkLevel, 6, 10, Material.QUARTZ_BLOCK);
-			RoundaboutCenterLot.generateArt(chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
+			RoundaboutCenterLot.generateArt(generator, chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
 			break;
 		case UPWARD_POND:
 			chunk.setBlocks(3, 13, sidewalkLevel, 3, 13, Material.STONE_SLAB, SlabType.DOUBLE);
@@ -131,7 +131,7 @@ public class ConcreteLot extends BuildingLot {
 				randomFountain(chunk, 9, sidewalkLevel, 6, fluid);
 				randomFountain(chunk, 9, sidewalkLevel, 9, fluid);
 			} else {
-				RoundaboutCenterLot.generateArt(chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
+				RoundaboutCenterLot.generateArt(generator, chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
 			}
 			break;
 		case PYRAMID_POND:
@@ -162,7 +162,7 @@ public class ConcreteLot extends BuildingLot {
 				randomFountain(chunk, 9, sidewalkLevel, 6, fluid);
 				randomFountain(chunk, 9, sidewalkLevel, 9, fluid);
 			} else {
-				RoundaboutCenterLot.generateArt(chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
+				RoundaboutCenterLot.generateArt(generator, chunk, chunkOdds, 6, sidewalkLevel, 6, Material.QUARTZ_BLOCK);
 			}
 			break;
 		case CHECKER_POND:

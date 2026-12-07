@@ -234,7 +234,7 @@ public final class FurnitureSets {
         if (indexValues == 0) {
             // the vocabulary says multi-block, the block is a plain one — take the block's word
             return new Facing(facing.facingOffset(), 1, List.of(), facing.props(), facing.vary(),
-                    facing.indexProperty(), facing.reconnect());
+                    facing.indexProperty(), facing.reconnect(), facing.top(), facing.spread());
         }
         List<me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.Part> measured = apexcoreLayout(block);
         if (measured == null || measured.size() != indexValues) {
@@ -244,7 +244,7 @@ public final class FurnitureSets {
         }
         notes.add(id + " — shape taken from the block itself (" + measured.size() + " cells)");
         return new Facing(facing.facingOffset(), 1, measured, facing.props(), facing.vary(), facing.indexProperty(),
-                facing.reconnect());
+                facing.reconnect(), facing.top(), facing.spread());
     }
 
     /** The block's own multi-block cells, via apexcore's API by reflection, or {@code null}. */

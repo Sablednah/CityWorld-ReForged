@@ -15,6 +15,7 @@ import me.daddychurchill.CityWorld.Support.AbstractBlocks;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
 import me.daddychurchill.CityWorld.Support.Odds;
+import me.daddychurchill.CityWorld.Support.Palettes;
 import me.daddychurchill.CityWorld.compat.EntityType;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -147,6 +148,15 @@ public abstract class PlatLot {
 	 * it runs. {@code CityWorldAPI} reads this one, so {@code /cityinfo}, F3 and the map all see it.
 	 */
 	public String getInteriorDescription(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		// a shop of a kind from data (cityworld:shop_kind) goes by the kind's name: F3 and /cityinfo said
+		// "apothecary" inside a Street Doc (owner, 2026-11-27)
+		me.daddychurchill.CityWorld.api.ShopType shop = getShopType();
+		if (shop != null) {
+			var kind = me.daddychurchill.CityWorld.worldgen.ShopKinds.pick(generator, shop.trade(), platmap.originX + platX,
+					platmap.originZ + platZ);
+			if (kind != null)
+				return kind.kind().name();
+		}
 		return getInteriorDescription();
 	}
 
@@ -366,7 +376,7 @@ public abstract class PlatLot {
 		// here, AFTER the lot's own decoration and any decay above, so the greenery isn't itself
 		// decayed. Buildings/roads/roundabouts/schematics only (nature lots grow their own cover).
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 3);
-		if (generator.getSettings().includeOvergrowth
+		if (generator.overgrows()
 				&& (style == LotStyle.STRUCTURE || style == LotStyle.ROAD || style == LotStyle.ROUNDABOUT))
 			me.daddychurchill.CityWorld.Support.Overgrowth.apply(generator, this, chunk, chunkOdds);
 
@@ -455,6 +465,11 @@ public abstract class PlatLot {
 	 * the whole chunk — a mall's containers take the table of the shop they stand in. Default: {@link
 	 * #ownLootTable()}. Used only if a table by that id exists.
 	 */
+	/** Whether a container of this block is left empty by the end-of-lot loot pass (a schematic's NoLoot: sidecar line). */
+	public boolean keepsEmpty(net.minecraft.world.level.block.state.BlockState state) {
+		return false;
+	}
+
 	public String lootTableAt(int x, int y, int z) {
 		return ownLootTable();
 	}
@@ -918,7 +933,7 @@ public abstract class PlatLot {
 		}
 
 		// overgrown worlds: dripstone reclaiming the abandoned shaft (stalactites/stalagmites/clumps)
-		if (generator.getSettings().includeOvergrowth)
+		if (generator.overgrows())
 			withForkedDice(() -> me.daddychurchill.CityWorld.Support.Overgrowth.dripstoneMine(chunk, floorY, chunkOdds));
 
 		// copper-age shoring: cut-copper support frames with a dangling chain cable, patinated by depth
@@ -1515,8 +1530,25 @@ public abstract class PlatLot {
 	 * agrees — it is wholly pristine or wholly decayed, never half-and-half.
 	 */
 	public boolean buildingsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedBuildings)
-			return false;
+		if (!generator.getSettings().includeDecayedBuildings) {
+			// a world that keeps its buildings can still lose one now and then in a district that names a chance
+			// (cities.districtRuin, 7.4): rolled once per building, like the pristine roll; only while a chunk is
+			// being drawn, when the district is known
+			var ruin = generator.getSettings().cities.districtRuin();
+			if (ruin.isEmpty())
+				return false;
+			if (decayThisLot == null) {
+				String district = Palettes.drawingDistrict();
+				if (district == null)
+					return false;
+				double odds = ruin.getOrDefault(district, 0.0);
+				long key = getConnectedKey();
+				if (key == -1L)
+					key = chunkX * 341873128712L + chunkZ * 132897987541L;
+				decayThisLot = odds > 0.0 && new Odds(generator.getWorldSeed() ^ (key * 0x2545F4914F6CDD1DL)).playOdds(odds);
+			}
+			return decayThisLot;
+		}
 		if (decayThisLot == null) {
 			double pristine = generator.getSettings().oddsOfPristineBuilding;
 			long key = getConnectedKey();

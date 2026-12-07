@@ -167,6 +167,28 @@ public class CityWorldGenerator {
     public volatile boolean vanillaLand;
 
     /**
+     * Whether this world plans building kinds from data ({@code worldgen/BuildingCatalog}): a world made with 7.4 or
+     * later. Off for an older world, whose half-built districts were planned without them, and for a planner made
+     * without a world behind it.
+     */
+    public volatile boolean buildingKinds;
+
+    /**
+     * Whether the overgrowth pass runs: the setting, except that an APOCALYPSE world made before 7.4 has it on
+     * whatever the setting says, as that style forced it then (issue #12: a player turned it off and still had moss).
+     * Not its pristine twin ({@code /cityworld}) nor the ruined Nether, which never overgrew
+     * ({@code CityWorldSettings.styleForcedOvergrowth} is cleared where they turn it off).
+     */
+    public boolean overgrows() {
+        return getSettings().includeOvergrowth || getSettings().styleForcedOvergrowth && !buildingKinds;
+    }
+
+    /** How heavy the overgrowth is: the setting, or 3 for an APOCALYPSE world made before 7.4 (forced then). */
+    public double overgrowthIntensity() {
+        return getSettings().styleForcedOvergrowth && !buildingKinds ? 3.0 : getSettings().overgrowthIntensity;
+    }
+
+    /**
      * The biome a building at a chunk stands in, bound by the chunk generator (null until then, and in a realm
      * that has none to give): what palette themes and a schematic's {@code Biome:} line go by.
      */

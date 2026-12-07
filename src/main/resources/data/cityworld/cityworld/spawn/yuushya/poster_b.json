@@ -1,0 +1,13 @@
+{
+  "requires_mod": "yuushya",
+  "block": "yuushya:small_poster_1[form=*]",
+  "at": "alley",
+  "odds": 0.1,
+  "count": 1,
+  "count_max": 2,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "lift": 1
+}

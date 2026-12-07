@@ -60,6 +60,8 @@ public final class FurnitureTags {
     public static final TagKey<Block> COMPUTER = key("computer");
     public static final TagKey<Block> CRATE = key("crate");
     public static final TagKey<Block> WORKBENCH = key("workbench");
+    /** 7.4: a washing machine, stood against a kitchen's free wall now and then. Empty as shipped. */
+    public static final TagKey<Block> WASHER = key("washer");
 
     // the Fantasy's Furniture round: beds join a pool (vanilla seeds + modded singles and 2×2
     // doubles), freestanding floor lamps, and wall shelves that something can stand on
@@ -92,6 +94,12 @@ public final class FurnitureTags {
     public static final TagKey<Block> GRIM_FLOOR = decorKey("grim_floor");
     public static final TagKey<Block> GRIM_SURFACE = decorKey("grim_surface");
     public static final TagKey<Block> GRIM_WALL = decorKey("grim_wall");
+    /** 7.4: a curtain, hung inside a window at each end of its run of glass. Empty as shipped. */
+    public static final TagKey<Block> CURTAIN = decorKey("curtain");
+    /** A home's pet (7.4): a cat, a dog's basket, a fish tank. Placed by Furniture.pet, rarely; empty as shipped. */
+    public static final TagKey<Block> PET = decorKey("pet");
+    /** 7.4: what hangs inside over a building's way out (an exit sign). Empty as shipped. */
+    public static final TagKey<Block> EXIT_SIGN = decorKey("exit_sign");
     /** A dish stood on a dining table (Farmer's Delight's feasts and pies). Ships with no vanilla seed on
      *  purpose: an empty pool draws no odds, so a world without such a mod is built exactly as before. */
     public static final TagKey<Block> FEAST = decorKey("feast");

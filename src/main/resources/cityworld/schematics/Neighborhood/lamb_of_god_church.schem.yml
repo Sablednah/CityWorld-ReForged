@@ -1,0 +1,13 @@
+# CityWorld/WorldEdit schematic configuration
+# The Lamb of God church: one chunk, its door and porch on the west edge (the Driveway line turns it to a road).
+# Drawn in Minecraft 1.21.11; on an older game the blocks it lacks are stood in for (Clipboard/StandIns).
+GroundLevelY: 1
+FlipableX: false
+FlipableZ: false
+OddsOfAppearance: 0.08
+BroadcastLocation: false
+Decayable: true
+Title: "Lamb of God Church"
+Driveway: west 6-8
+# the cross over the door is built of shelves: they are part of the look, not a store
+NoLoot: "*_shelf"

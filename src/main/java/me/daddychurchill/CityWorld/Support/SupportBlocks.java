@@ -225,6 +225,12 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		return block.getBlockData().isFaceSturdy(block.getLevel(), block.getPos(), Direction.UP);
 	}
 
+	/** Whether the block here has a whole underside: a ceiling (a slab floor's too), not a lamp or a sign. */
+	public final boolean isSturdyBottom(int x, int y, int z) {
+		Block block = getActualBlock(x, y, z);
+		return block.getBlockData().isFaceSturdy(block.getLevel(), block.getPos(), Direction.DOWN);
+	}
+
 	public abstract boolean isSurroundedByEmpty(int x, int y, int z);
 
 	public final boolean isWater(int x, int y, int z) {
@@ -361,7 +367,17 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	/** A lantern (or soul/copper lantern) hung <em>under</em> a block or chain — sets the HANGING state so
 	 *  it dangles instead of standing (a plain {@code setBlock} gives the floor-standing variant). */
 	public final void setHangingLantern(int x, int y, int z, Material material) {
-		setActualBlock(x, y, z, with(stateOf(material), BlockStateProperties.HANGING, true));
+		BlockState state = with(stateOf(material), BlockStateProperties.HANGING, true);
+		// A mod's light may be told where it is by a property of its own and not by the game's `hanging`
+		// (Yuushya's hanging and ring lights: `face` = floor, wall or ceiling; left as they came they stood on
+		// the air under the ceiling, 1,132 of them in one probe, 2026-12-04). What the furniture map says of the
+		// block is set here as it is for any piece of furniture: `props`, and `vary`.
+		var spec = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(material);
+		for (var prop : spec.props().entrySet())
+			state = withNamedValue(state, prop.getKey(), prop.getValue());
+		if (!spec.vary().isEmpty())
+			state = withVaried(state, spec.vary(), x, y, z);
+		setActualBlock(x, y, z, state);
 	}
 
 	/** A trapdoor set OPEN — it stands vertical on its {@code facing} side, a raised panel: a toilet lid, a
@@ -526,7 +542,8 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		setBlocks(x - 1, y, y + 8, z, Material.IRON_BARS, BlockFace.EAST); // 1.9 shows iron fences very thin now
 		setBlocks(x, y + 8, y + 10, z, Material.STONE);
 		setBlocks(x - 1, y + 8, y + 10, z, Material.STONE_SLAB);
-		setBlock(x, y + 10, z, context.torchMat, BlockFace.UP);
+		// the lamp on its head: a look's warning light (pool light/warning, 7.4), the context's torch without one
+		setBlock(x, y + 10, z, MaterialTags.pick(MaterialTags.LIGHT_WARNING, odds, context.torchMat), BlockFace.UP);
 
 		// horizontal bit
 		setBlock(x + 1, y + 8, z, Material.GLASS);
@@ -534,6 +551,23 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		setBlock(x + 10, y + 8, z, Material.IRON_BARS, BlockFace.WEST);
 		setBlocks(x + 1, x + 10, y + 9, y + 10, z, z + 1, Material.STONE_SLAB);
 		setBlock(x + 10, y + 9, z, Material.STONE_BRICK_STAIRS, BlockFace.WEST);
+
+		// something on the hook (pool fittings/crane_hook, 7.4; nothing without one): one pick for this crane, on
+		// a line let down from somewhere along the jib. Rolled whether or not it fits, so what follows is the same.
+		java.util.List<Material> hooks = MaterialTags.resolve(MaterialTags.FITTINGS_CRANE_HOOK);
+		if (!hooks.isEmpty()) {
+			Material hook = hooks.get(odds.getRandomInt(hooks.size()));
+			Material line = MaterialTags.pick(MaterialTags.FITTINGS_CRANE_LINE, odds, Material.IRON_CHAIN);
+			int hx = x + 5 + odds.getRandomInt(5), drop = 1 + odds.getRandomInt(3);
+			boolean free = true;
+			for (int i = 1; i <= drop + 1; i++)
+				free &= isEmpty(hx, y + 8 - i, z);
+			if (free) {
+				for (int i = 1; i <= drop; i++)
+					setBlock(hx, y + 8 - i, z, line);
+				setBlock(hx, y + 7 - drop, z, hook);
+			}
+		}
 
 		// counter weight
 		setBlock(x - 2, y + 9, z, Material.STONE_SLAB);
@@ -761,6 +795,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setWallSign(int x, int y, int z, Material sign, BlockFace facing, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		setActualBlock(x, y, z, withDirection(stateOf(sign), facing));
 		setSignText(getActualBlock(x, y, z), lines);
 	}
@@ -770,6 +805,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	}
 
 	public final void setSignPost(int x, int y, int z, Material sign, BlockFace rotation, String... lines) {
+		sign = MaterialTags.signFor(sign, getBlockX(x), y, getBlockZ(z)); // fittings/sign, fittings/hanging_sign (7.4)
 		BlockState state = stateOf(sign);
 		Direction direction = rotation.toDirection();
 		if (direction != null && direction.getAxis().isHorizontal())
@@ -937,6 +973,15 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		var cells = spec.cells();
 		if (cells.size() == 1) {
 			setActualBlock(x, y, z, base);
+			// A piece that joins its neighbours (the map's `reconnect`) is joined as it is placed, whatever
+			// placed it: a bookcase beside a bookcase, a bench beside a bench. A mod works its joins out when a
+			// block beside one changes, and nothing changes beside a block during generation, so a row stood as
+			// so many separate pieces until someone placed a block next to it (owner, 2026-12-04, of Yuushya's
+			// bookshelves: "not joining till i placed another and triggered block updates"). The piece asks its
+			// own block for its shape, and so does each one like it on the four sides and above and below.
+			if (spec.reconnect())
+				joinFurniture(x, y, z, base.getBlock());
+			placeCompanion(x, y + 1, z, spec, base);
 			return true;
 		}
 		int[][] at = furnitureCells(x, y, z, piece, facing);
@@ -948,15 +993,80 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			if (grounded && cells.get(i).up() == 0 && isEmpty(px, py - 1, pz))
 				return false;
 		}
-		for (int i = 0; i < cells.size(); i++) {
-			BlockState state = withNamedValue(base, spec.indexProperty(), Integer.toString(i));
+		for (int i = 0, own = 0; i < cells.size(); i++) {
+			var other = cells.get(i).block();
+			// the piece's own cells are numbered among themselves: a cell of another block takes no index
+			BlockState state = other.isPresent() ? partOf(other.get(), base)
+					: withNamedValue(base, spec.indexProperty(), Integer.toString(own++));
 			for (var prop : cells.get(i).props().entrySet())
 				state = withNamedValue(state, prop.getKey(), prop.getValue());
 			setActualBlock(at[i][0], at[i][1], at[i][2], state);
 			if (i > 0)
 				dropPlaceholderBlockEntity(at[i][0], at[i][1], at[i][2], state);
 		}
+		int topY = y;
+		for (int[] cell : at)
+			if (cell[0] == x && cell[2] == z)
+				topY = Math.max(topY, cell[1]);
+		placeCompanion(x, topY + 1, z, spec, base);
 		return true;
+	}
+
+	/** A layout cell drawn in another block: that block, turned and dry like the piece it belongs to. */
+	private static BlockState partOf(net.minecraft.world.level.block.Block block, BlockState piece) {
+		BlockState state = block.defaultBlockState();
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && piece.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+			state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, piece.getValue(BlockStateProperties.HORIZONTAL_FACING));
+		if (state.hasProperty(BlockStateProperties.WATERLOGGED))
+			state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+		return state;
+	}
+
+	/**
+	 * A piece's companion (the furniture map's {@code top}) in the cell above it: a water cooler's bottle, a lamp
+	 * on its table. Only into a free cell of this chunk; turned the way the piece is turned; there or not by the
+	 * cell's position and the companion's {@code chance}, never by the lot's dice.
+	 */
+	private void placeCompanion(int x, int y, int z, me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.Facing spec,
+			BlockState piece) {
+		if (spec.top().isEmpty() || !insideXYZ(x, y, z) || !isEmpty(x, y, z))
+			return;
+		var top = spec.top().get();
+		if (top.chance() < 1.0f) {
+			var pos = getActualBlock(x, y, z).getPos();
+			long seed = Mth.getSeed(pos.getX(), pos.getY() * 31 + 7, pos.getZ());
+			if (Math.floorMod(seed >> 8, 1000) >= top.chance() * 1000)
+				return;
+		}
+		BlockState state = partOf(top.block(), piece);
+		for (var prop : top.props().entrySet())
+			state = withNamedValue(state, prop.getKey(), prop.getValue());
+		if (!top.vary().isEmpty())
+			state = withVaried(state, top.vary(), x, y, z);
+		setActualBlock(x, y, z, state);
+	}
+
+	/**
+	 * Whether a piece is LOW: its collision shape tops out under a full block (or it has none), so nothing stood
+	 * on it rests on it — a crate set on a 12-pixel parcel floats a quarter of a block over it ("tilt packages
+	 * stacked in a warehouse float", owner, 2026-12-05). A low piece goes on the floor or on top of a stack.
+	 */
+	public static boolean isLowPiece(Material piece) {
+		if (piece == null)
+			return false;
+		var shape = stateOf(piece).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+				net.minecraft.core.BlockPos.ZERO);
+		return shape.isEmpty() || shape.max(Direction.Axis.Y) < 1.0 - 1.0e-4;
+	}
+
+	/** Joins a just-placed piece to the pieces of the same block beside it, above and below, inside this chunk. */
+	private void joinFurniture(int x, int y, int z, net.minecraft.world.level.block.Block block) {
+		reconnect(x, y, z);
+		for (int[] d : new int[][] { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 } }) {
+			int nx = x + d[0], ny = y + d[1], nz = z + d[2];
+			if (insideXYZ(nx, ny, nz) && getActualBlock(nx, ny, nz).getBlockData().getBlock() == block)
+				reconnect(nx, ny, nz);
+		}
 	}
 
 	/**

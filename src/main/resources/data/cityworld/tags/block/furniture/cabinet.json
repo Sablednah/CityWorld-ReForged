@@ -1072,6 +1072,30 @@
     {
       "id": "refurbished_furniture:yellow_kitchen_storage_cabinet",
       "required": false
+    },
+    {
+      "id": "yuushya:display_cabinet",
+      "required": false
+    },
+    {
+      "id": "yuushya:glass_showcase",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_birch_vertical_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_dark_oak_vertical_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_oak_vertical_drawer",
+      "required": false
+    },
+    {
+      "id": "yuushya:raw_spruce_vertical_drawer",
+      "required": false
     }
   ]
 }
