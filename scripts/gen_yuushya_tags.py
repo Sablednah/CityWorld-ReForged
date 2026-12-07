@@ -308,8 +308,9 @@ SPAWNS = {
                             styles=["apocalypse"], per=16, grounded=True),
     "ventilator": spawn("ventilator", "facade:4-30", 0.2, districts=["industrial"], per=16, grounded=True),
     "cctv": spawn("cctv_camera", "facade:3-4", 0.06, districts=["municipal", "industrial", "shopping", "highrise"], grounded=True),
-    "poster": spawn("small_poster_0", "alley", 0.15, 1, 2),
-    "poster_b": spawn("small_poster_1", "alley", 0.1, 1, 2),
+    # (a block up: on the alley's floor cell the poster's foot was at the pavement, owner 2026-12-07)
+    "poster": spawn("small_poster_0", "alley", 0.15, 1, 2, lift=1),
+    "poster_b": spawn("small_poster_1", "alley", 0.1, 1, 2, lift=1),
     "satellite_dish": spawn("satellite_dish", "roof", 0.12, districts=["lowrise", "midrise", "neighborhood"]),
     # an awning over a shopfront: three of its long rain sheds side by side, joined, over the doors (probe, seed
     # 8675309: 57 in 17 by 17 chunks at odds 1, every one a joined left/middle/right run). At street + 3 its cell is the
@@ -321,11 +322,14 @@ SPAWNS = {
     # bars over a ground floor's windows, in the lower-built districts
     "burglar_mesh": spawn("burglar_mesh", "facade:1-2", 0.06, districts=["lowrise", "industrial", "neighborhood"],
                           windows=True, grounded=True),
-    # graffiti (one block drawn three by three on its wall) in the alleys and on the ground floors
-    "graffiti": spawn("graffiti_0", "alley", 0.06, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True),
-    "graffiti_b": spawn("graffiti_1", "alley", 0.05, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True),
-    "graffiti_ruin": spawn("graffiti_0", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True),
-    "graffiti_ruin_b": spawn("graffiti_1", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True),
+    # graffiti (one block drawn three by three on its wall) in the alleys and on the ground floors; `picture` 1 = it
+    # wants wall a cell round it, clear in front (one in a nook two wide hung half in the air, owner 2026-12-07)
+    "graffiti": spawn("graffiti_0", "alley", 0.06, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True,
+                      picture=1),
+    "graffiti_b": spawn("graffiti_1", "alley", 0.05, districts=["industrial", "lowrise", "midrise"], lift=1, grounded=True,
+                        picture=1),
+    "graffiti_ruin": spawn("graffiti_0", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True, picture=1),
+    "graffiti_ruin_b": spawn("graffiti_1", "facade:1-6", 0.2, styles=["apocalypse"], grounded=True, picture=1),
 }
 
 # pools whose blocks must be whole cubes with one state (a wall is built of them)
@@ -509,6 +513,8 @@ def build_spawns(jar, data, wrong):
             value["props"] = {p: v for p, v in ALONE.items() if p in have}
         if sp.get("join"):
             value["reconnect"] = True
+        if sp["more"].get("picture"):  # a picture drawn bigger than its block: the wall it needs round it (7.4)
+            value["spread"] = sp["more"]["picture"]
         data[f"{MOD}:{block}"] = value
         doc = {"requires_mod": MOD, "block": f"{MOD}:{block}" + ("[form=*]" if "form" in have else ""), "at": sp["at"],
                "odds": sp["odds"], "count": sp["count"]}
@@ -521,7 +527,7 @@ def build_spawns(jar, data, wrong):
         # counted as a wall, and an air-conditioner stood on a hillside among the sheep (seen on the 1.21.1 rig).
         if sp["at"].split(":")[0] in ("facade", "alley", "roof"):
             doc["lots"] = ["structure", "road"]
-        doc.update(sp["more"])
+        doc.update({k: v for k, v in sp["more"].items() if k != "picture"})
         out[name] = doc
     return out
 
