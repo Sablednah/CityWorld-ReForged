@@ -2670,6 +2670,22 @@ public class RoadLot extends ConnectedLot {
 		return Integer.bitCount(sides) >= 2 ? sides : 0;
 	}
 
+	/**
+	 * For a survey (the probe's {@code survey:buildings}): "line" for a road chunk that carries an overhead line,
+	 * "straight" for a plain straight road chunk that does not, "road" for any other road chunk, null for none.
+	 */
+	public static String utilityLineSurvey(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		PlatLot lot = platmap.getLot(platX, platZ);
+		if (!(lot instanceof RoadLot))
+			return null;
+		if (lineOf(generator, platmap, platX, platZ) != null)
+			return "line";
+		SurroundingRoads roads = new SurroundingRoads(platmap, platX, platZ, true);
+		boolean straight = (roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast())
+				|| (roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth());
+		return straight && lot.getClass() == RoadLot.class ? "straight" : "road";
+	}
+
 	private static Boolean lineOf(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
 		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
 				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
