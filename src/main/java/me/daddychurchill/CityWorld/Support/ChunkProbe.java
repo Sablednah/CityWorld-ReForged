@@ -1634,6 +1634,7 @@ public final class ChunkProbe {
                 var ctx = g.getContext(level);
                 java.util.TreeMap<String, Integer> byKind = new java.util.TreeMap<>(), platmapsByDistrict = new java.util.TreeMap<>();
                 java.util.TreeMap<String, java.util.List<String>> where = new java.util.TreeMap<>();
+                java.util.TreeMap<String, java.util.TreeMap<String, Integer>> lines = new java.util.TreeMap<>();
                 for (int ring = 0; ring < r; ring++)
                     for (int px = -ring; px <= ring; px++)
                         for (int pz = -ring; pz <= ring; pz++) {
@@ -1641,6 +1642,14 @@ public final class ChunkProbe {
                                 continue;
                             var map = ctx.getPlatMap(px * 10, pz * 10);
                             platmapsByDistrict.merge(String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map)), 1, Integer::sum);
+                            // overhead lines (7.4): a district's plain straight road chunks, and those with a line
+                            String dname = String.valueOf(me.daddychurchill.CityWorld.Support.Palettes.districtOf(map));
+                            for (int lx = 0; lx < 10; lx++)
+                                for (int lz = 0; lz < 10; lz++) {
+                                    String kind = me.daddychurchill.CityWorld.Plats.RoadLot.utilityLineSurvey(ctx, map, lx, lz);
+                                    if (kind != null)
+                                        lines.computeIfAbsent(dname, k -> new java.util.TreeMap<>()).merge(kind, 1, Integer::sum);
+                                }
                             // an airship along one of its streets (cities.lots.streetAirships)
                             int[] ship = me.daddychurchill.CityWorld.Plats.RoadLot.streetAirship(ctx, map,
                                     ctx.getSettings().cities.lots().streetAirships());
@@ -1673,6 +1682,7 @@ public final class ChunkProbe {
                 CityWorldMod.LOGGER.warn("SURVEY buildings over {}x{} platmaps (kinds on: {}) — platmaps by district: {}", 2 * r - 1,
                         2 * r - 1, ctx.buildingKinds, platmapsByDistrict);
                 CityWorldMod.LOGGER.warn("SURVEY buildings: chunks by kind {}", byKind);
+                CityWorldMod.LOGGER.warn("SURVEY buildings: road chunks by district (line = carries an overhead line) {}", lines);
                 // the districts as a map, a row of platmaps a line (north first), for choosing where to measure
                 for (int pz = -Math.min(r - 1, 6); pz <= Math.min(r - 1, 6); pz++) {
                     StringBuilder row = new StringBuilder();
