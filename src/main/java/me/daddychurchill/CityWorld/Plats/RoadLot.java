@@ -2508,11 +2508,16 @@ public class RoadLot extends ConnectedLot {
 	 * district, each plain straight road chunk stands a pole of {@code #cityworld:fittings/utility_pole} on the kerb
 	 * of its west (or north) pavement, the arm from {@code #cityworld:utility_pole/<ns>/<pole>/arm} in the cell
 	 * beside its top over the road (turned to face the pole), and strings {@code /wire} through the arms along the
-	 * street to the next chunk's, where that chunk is one too and in this platmap. A wire is told how far it is from
-	 * the nearer arm by an integer property {@code distance} and faces that arm, as the mod works it out itself from
-	 * its neighbours (Yuushya's {@code CableBlock.updateDistanceFromPost}: worldgen runs no updates, so the line is
-	 * laid finished). One pole kind a world. Nothing while the pool is empty, and no dice: the street's roll is a
-	 * hash of the seed and the street.
+	 * street to the next arm, in this platmap. A wire is told how far it is from the nearer arm by an integer property
+	 * {@code distance} and faces that arm, as the mod works it out itself from its neighbours (Yuushya's
+	 * {@code CableBlock.updateDistanceFromPost}: worldgen runs no updates, so the line is laid finished). One pole kind
+	 * a world. Nothing while the pool is empty, and no dice: the street's roll is a hash of the seed and the street.
+	 * <p>
+	 * A junction or bend that two or more lines run into carries them on (the owner's 1.21.1 look, 2026-12-06: "can
+	 * they do corners? they seem to go short runs"): lines that only cross it go straight over, and where a line
+	 * turns, or north-south lines meet east-west ones, a pole stands on the north-west corner in the street lamp's
+	 * place (the street names stay on it) with an arm for each. East-west lines hang a block above north-south ones, so
+	 * two lines crossing a junction pass.
 	 */
 	private void drawUtilityLine(CityWorldGenerator generator, RealBlocks chunk, PlatMap platmap, int platX, int platZ,
 			SurroundingRoads roads, int sidewalkLevel) {
@@ -2521,48 +2526,155 @@ public class RoadLot extends ConnectedLot {
 		if (poles.isEmpty() || !generator.buildingKinds)
 			return;
 		Boolean ns = poleRun(generator, platmap, platX, platZ, roads);
-		if (ns == null)
+		int junction = ns == null ? junctionLines(generator, platmap, platX, platZ) : 0;
+		if (ns == null && junction == 0)
 			return;
 		long h = generator.getWorldSeed() ^ 0x7574696C69747950L; // "utilityP"
 		h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
 		h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
 		Material pole = poles.get((int) Math.floorMod(h ^ (h >>> 31), (long) poles.size()));
 		Material arm = poleKitPiece(pole, "arm"), wire = poleKitPiece(pole, "wire");
-		// the pole on the kerb cell of the west (north) pavement, the arm one cell out over the road
-		int px = ns ? sidewalkWidth - 1 : POLE_AT, pz = ns ? POLE_AT : sidewalkWidth - 1;
-		int ax = ns ? px + 1 : px, az = ns ? pz : pz + 1;
-		int armY = sidewalkLevel + POLE_BLOCKS;
-		footing(chunk, px, sidewalkLevel, pz);
-		chunk.setBlocks(px, sidewalkLevel + 1, armY + 2, pz, pole);
-		if (arm == null)
-			return;
-		chunk.setBlock(ax, armY, az, arm, ns ? BlockFace.WEST : BlockFace.NORTH);
-		if (wire == null)
-			return;
-		// this chunk's half of the span toward each neighbour along the street that stands a pole too; the arms are
-		// a chunk apart, so the wires between them are 15 long: distance 0 beside an arm, 7 in the middle
-		for (int dir = -1; dir <= 1; dir += 2) {
-			int nx = platX + (ns ? 0 : dir), nz = platZ + (ns ? dir : 0);
-			if (nx < 0 || nz < 0 || nx >= PlatMap.Width || nz >= PlatMap.Width)
-				continue;
-			if (!(platmap.getLot(nx, nz) instanceof RoadLot)
-					|| poleRun(generator, platmap, nx, nz, new SurroundingRoads(platmap, nx, nz, true)) != ns)
-				continue;
-			for (int k = POLE_AT + dir; k >= 0 && k < chunk.width; k += dir) {
-				int wx = ns ? ax : k, wz = ns ? k : az;
-				// from this arm and from the next (which stands chunk.width further along)
-				int fromHere = Math.abs(k - POLE_AT) - 1, fromThere = chunk.width - Math.abs(k - POLE_AT) - 1;
-				int distance = Math.min(15, Math.min(fromHere, fromThere));
-				// toward the nearer arm; at the middle the mod's tie goes south (east)
-				boolean towardLower = dir < 0 ? fromThere < fromHere : fromHere < fromThere;
-				BlockFace facing = ns ? (towardLower ? BlockFace.NORTH : BlockFace.SOUTH)
-						: (towardLower ? BlockFace.WEST : BlockFace.EAST);
-				boolean middle = Math.abs(fromHere - fromThere) <= 1;
-				if (chunk.isEmpty(wx, armY, wz))
-					chunk.setBlock(wx, armY, wz, wire, facing, "distance", Integer.toString(distance), "isend",
-							Boolean.toString(middle));
+		int lineNS = sidewalkLevel + POLE_BLOCKS, lineEW = lineNS + 1;
+		if (ns != null) {
+			// the pole on the kerb cell of the west (north) pavement, the arm one cell out over the road
+			int px = ns ? sidewalkWidth - 1 : POLE_AT, pz = ns ? POLE_AT : sidewalkWidth - 1;
+			int ax = ns ? px + 1 : px, az = ns ? pz : pz + 1;
+			int armY = ns ? lineNS : lineEW;
+			footing(chunk, px, sidewalkLevel, pz);
+			chunk.setBlocks(px, sidewalkLevel + 1, armY + 2, pz, pole);
+			if (arm == null)
+				return;
+			chunk.setBlock(ax, armY, az, arm, ns ? BlockFace.WEST : BlockFace.NORTH);
+			if (wire == null)
+				return;
+			// this chunk's half of the span toward each neighbour along the street that carries the line on
+			for (int dir = -1; dir <= 1; dir += 2) {
+				int nx = platX + (ns ? 0 : dir), nz = platZ + (ns ? dir : 0);
+				if (!carriesOn(generator, platmap, nx, nz, ns))
+					continue;
+				for (int k = POLE_AT + dir; k >= 0 && k < chunk.width; k += dir)
+					layWire(generator, chunk, platmap, platX, platZ, ns, k, wire, armY);
 			}
+			return;
 		}
+		// a junction or bend: N 1, S 2, W 4, E 8, the sides a line comes in by
+		boolean north = (junction & 1) != 0, south = (junction & 2) != 0, west = (junction & 4) != 0,
+				east = (junction & 8) != 0;
+		int line = sidewalkWidth, corner = sidewalkWidth - 1; // the lines' cells across, and the corner pole's cell
+		boolean turns = (north || south) && (west || east);
+		if (turns) {
+			// the corner's street lamp gives way to the pole, which is taller than it (its name signs hang on)
+			footing(chunk, corner, sidewalkLevel, corner);
+			chunk.setBlocks(corner, sidewalkLevel + 1, lineEW + 2, corner, pole);
+			if (arm == null)
+				return;
+			chunk.setBlock(line, lineNS, corner, arm, BlockFace.WEST);
+			chunk.setBlock(corner, lineEW, line, arm, BlockFace.NORTH);
+		}
+		if (wire == null || arm == null)
+			return;
+		for (int k = 0; k < chunk.width; k++) {
+			// north-south down the line's column: from the north edge to the arm, from the arm to the south edge, or
+			// right over where a line only crosses
+			if (turns ? (k < corner ? north : k > corner && south) : (north && south))
+				layWire(generator, chunk, platmap, platX, platZ, true, k, wire, lineNS);
+			if (turns ? (k < corner ? west : k > corner && east) : (west && east))
+				layWire(generator, chunk, platmap, platX, platZ, false, k, wire, lineEW);
+		}
+	}
+
+	/**
+	 * One cell of wire along a line, at {@code k} down this chunk ({@code ns}: down its z, at x = the line's column;
+	 * else down its x): its {@code distance} from the nearer arm and its facing toward it, from where the arms stand
+	 * up and down the line (within two chunks each way, in this platmap).
+	 */
+	private void layWire(CityWorldGenerator generator, RealBlocks chunk, PlatMap platmap, int platX, int platZ,
+			boolean ns, int k, Material wire, int y) {
+		int before = Integer.MIN_VALUE, after = Integer.MAX_VALUE;
+		for (int c = -2; c <= 2; c++) {
+			int at = armAlong(generator, platmap, platX + (ns ? 0 : c), platZ + (ns ? c : 0), ns);
+			if (at < 0)
+				continue;
+			int g = c * chunk.width + at;
+			if (g < k)
+				before = Math.max(before, g);
+			else if (g > k)
+				after = Math.min(after, g);
+		}
+		if (before == Integer.MIN_VALUE || after == Integer.MAX_VALUE)
+			return;
+		int fromBefore = k - before - 1, fromAfter = after - k - 1;
+		int distance = Math.min(15, Math.min(fromBefore, fromAfter));
+		// toward the nearer arm; at the middle the mod's tie goes south (east)
+		boolean towardLower = fromBefore < fromAfter;
+		BlockFace facing = ns ? (towardLower ? BlockFace.NORTH : BlockFace.SOUTH)
+				: (towardLower ? BlockFace.WEST : BlockFace.EAST);
+		boolean middle = Math.abs(fromBefore - fromAfter) <= 1;
+		int wx = ns ? sidewalkWidth : k, wz = ns ? k : sidewalkWidth;
+		if (chunk.isEmpty(wx, y, wz))
+			chunk.setBlock(wx, y, wz, wire, facing, "distance", Integer.toString(distance), "isend",
+					Boolean.toString(middle));
+	}
+
+	/** Where the arm of a line along {@code ns} stands down the road chunk at (platX, platZ): -1 for none. */
+	private static int armAlong(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, boolean ns) {
+		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
+				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
+			return -1;
+		Boolean run = poleRun(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
+		if (run != null)
+			return run == ns ? POLE_AT : -1;
+		int sides = junctionLines(generator, platmap, platX, platZ);
+		boolean turns = (sides & 3) != 0 && (sides & 12) != 0;
+		return turns ? sidewalkWidth - 1 : -1;
+	}
+
+	/** Whether the road chunk at (platX, platZ) carries a line along {@code ns} on from a neighbour's. */
+	private static boolean carriesOn(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, boolean ns) {
+		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
+				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
+			return false;
+		Boolean run = poleRun(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
+		if (run != null)
+			return run == ns;
+		return junctionLines(generator, platmap, platX, platZ) != 0;
+	}
+
+	/**
+	 * The sides a junction or bend at (platX, platZ) takes a line in by (north 1, south 2, west 4, east 8): each side
+	 * whose neighbour is a straight chunk with a line along the way in, when there are two or more; else 0 (a line
+	 * that only runs into it ends at its last pole, as it always did).
+	 */
+	private static int junctionLines(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		PlatLot lot = platmap.getLot(platX, platZ);
+		if (!(lot instanceof RoadLot road) || lot.getClass() != RoadLot.class || road.roundaboutRoad)
+			return 0;
+		SurroundingRoads roads = new SurroundingRoads(platmap, platX, platZ, true);
+		boolean straight = (roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast())
+				|| (roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth());
+		if (straight || roads.getNeighborCount() < 2)
+			return 0;
+		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+		if (district == null || !POLE_DISTRICTS.contains(district)
+				|| road.isBridge(generator, platmap.originX + platX, platmap.originZ + platZ))
+			return 0;
+		int sides = 0;
+		if (roads.toNorth() && lineOf(generator, platmap, platX, platZ - 1) == Boolean.TRUE)
+			sides |= 1;
+		if (roads.toSouth() && lineOf(generator, platmap, platX, platZ + 1) == Boolean.TRUE)
+			sides |= 2;
+		if (roads.toWest() && lineOf(generator, platmap, platX - 1, platZ) == Boolean.FALSE)
+			sides |= 4;
+		if (roads.toEast() && lineOf(generator, platmap, platX + 1, platZ) == Boolean.FALSE)
+			sides |= 8;
+		return Integer.bitCount(sides) >= 2 ? sides : 0;
+	}
+
+	private static Boolean lineOf(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
+				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
+			return null;
+		return poleRun(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
 	}
 
 	/**
