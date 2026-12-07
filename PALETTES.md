@@ -468,7 +468,9 @@ Three more optional keys, all per block:
 - `spread` (from 7.4) — how many cells the piece's model reaches round its own block, every way: `1` for a rug drawn
   three by three from its middle cell. Such a piece is placed once, where all those cells are free, and never once a
   cell (nine rugs each drawn three by three over each other). Needed because a mod may clip its collision to its own
-  cell (Yuushya does), so CityWorld cannot tell from the block.
+  cell (Yuushya does), so CityWorld cannot tell from the block. A spawn file's block with a `spread` hung on a wall (a picture
+  drawn bigger than its block: Yuushya's graffiti) is placed only where the wall stands behind every cell the picture
+  covers and those cells are clear in front.
 
 A layout cell may also be drawn in **another block** (from 7.4): `{"right": 1, "block": "yourmod:mattress"}`. It
 turns with the piece and is placed with it or not at all, and takes no index (the piece's own cells are numbered

@@ -65,7 +65,11 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **A shop counter's till** is a mod's till where `#cityworld:shop/till` has one (Yuushya's checkout computer and card
   reader), in place of the quartz stair that stood for it.
 - **Out of doors is not a room**: a floor cell with no ceiling over it (a rounded corner's porch behind its columns, a
-  strip past a wall that the floor above does not cover) takes no room, furniture or shop rack.
+  strip past a wall that the floor above does not cover) takes no room, furniture or shop rack, and nor does a ledge the
+  floor above juts out over (roofed, but a walk along the floor comes out from under the roof before it meets a wall:
+  a shop's counter and racks stood outside its wall there).
+- A spawn file's picture bigger than its block (the furniture map's `spread`) hangs only on a wall that stands behind
+  all of it: Yuushya's graffiti, three cells wide, hung half in the air from a nook two wide.
 - Glasshouse and barn double doors have both leaves (the second cell's post was drawn over one).
 - A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long), and
   a fridge three cells tall (it took two at most, so Yuushya's never stood).
