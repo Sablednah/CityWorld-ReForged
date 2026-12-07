@@ -163,6 +163,14 @@ generated city, more ground than all of Greater London and two and a half New Yo
 - **Every structure, in the wild** (7.3) — a new world places every vanilla and mod structure set but mineshafts,
   all between the cities; Customize's **Terrain from** builds cities on Amplified, Large Biomes or a terrain mod's
   world (Terrarium Expanded's Earth).
+- **Building kinds** (7.4) — fire stations, police stations, churches, synagogues, mosques and temples in new
+  worlds, each one data file (`cityworld:building`); a pack adds its own the same way. Rooms are data too
+  (`cityworld:room`), and a world type can have a **look** of its own: block swaps, palettes and pools by district,
+  dressing for walls, alleys, pavements and roofs, what flies. The **CityWorld: Cyberpunk** mod is built on these.
+- **Yuushya Townscape** (7.4; 1.20.1, 1.21.1, 26.1) — its furniture in every room, shops with tills and goods, block
+  cars, roof kits, power lines down the suburbs' streets and traffic lights at the busy junctions.
+- **People and places** (7.4) — residents on the streets and in the towers (Customize: People on streets, People
+  indoors), boulevards, greenhouses, zen gardens, airships over the streets, statues from players' skins.
 - **LootLinker** (7.2, add-on, [download](https://www.curseforge.com/minecraft/mc-mods/cityworld-lootlinker)) — vanilla's chest loot, and every loot mod's additions to it,
   in the city's chests.
 - **Shopping malls** (MODERN/APOCALYPSE) — rare, sprawling, at the edge of town: an atrium in wings,

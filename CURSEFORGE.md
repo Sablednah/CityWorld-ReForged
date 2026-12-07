@@ -32,6 +32,19 @@ out for the server.
 
 ## Latest Changes and New Features
 
+**New in 7.4.0: fire stations, police stations and churches, people in the streets, and a city any pack can
+rebuild.** New worlds get **fire stations** (engines in the bays, a hose tower on the roof), **police stations** (a
+front desk and cells), and **churches, synagogues, mosques and temples**. Streets have **boulevards** of trees,
+farms have **greenhouses** and parks **zen gardens**, and now and then an **airship** drifts down a street between
+the towers. The streets and buildings finally have **people in them** (Customize: People on streets, People
+indoors), and **Customize is regrouped** into sections that say what they are. **Yuushya Townscape** (1.20.1,
+1.21.1, 26.1) furnishes it all: kitchens, bathrooms and bedrooms, shops with tills and racks of goods, cars in the
+car parks, **power lines** strung down the streets of the suburbs and **traffic lights** at the busy junctions. Drop
+a skin into `config/cityworld/statues/` and it becomes a **statue** in the parks. For packs and modders, almost
+everything is now data: **building kinds** (a fire station is one file), **rooms**, **looks** (a whole world's
+blocks swapped by name), palettes by district, dressing for walls, alleys and pavements, what flies, and a mod's
+own world type with its own Customize button. The new **CityWorld: Cyberpunk** mod is built on nothing else.
+
 **New in 7.3.0: cities that match their biome, and every structure in the wild.** A datapack can now give the
 buildings in a biome their own look, and the new **Biome Palettes** add-on (below) does it for you: a desert city in
 sandstone, a taiga town in spruce and stone, mud brick in the savanna, your biome mod's biomes included. A custom
