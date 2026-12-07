@@ -921,6 +921,25 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   26.2 (plans unchanged: `f29cd995`, `c4b95b7c`); the other lines compiled and built only. Kerb cars: his save holds 147
   hover cars, 21 at kerb spots in 32 platmaps (the mod's 3 a platmap at 0.6; villagers drive them off); his instance has
   no vehicle mod, so the hover car is the only one. Not seen in a client: any of it.
+- **2026-12-07 morning (his 1.21.1 look: overhangs, posters, graffiti, kerb cars, sporadic lines): hooks-7.4 `6d0a030c`
+  `297de04f` `10248934` `66a0aaae`; lines 1.21.1 `d081caf2`, 26.1 `5bb0f657`, 26.2 `9a95e278`, 26.3 `989df018`, 1.20.1
+  `cac85160`; master `68061642` (table); mod main `928e32a1`, mc1.21.1 `a33b9e6d`, 26.1 `d16a9442`, 26.2 `ddc5efaf`, 26.3
+  `2b29ebf5`, 1.20.1 `1c90bf8d`. In his `1.21.1` instance (`DEPLOYED-d081caf2` + the mod `a33b9e6d`); nothing else
+  deployed.** Indoors = roofed AND walled: a walk along the floor any of four ways meets a wall before it leaves the
+  ceiling (`BuildingLot.claimOpenSky`, `ShopFitter.roofed`): a ledge under the outset floor above took a shop's counter
+  and racks. A spawn file's block whose furniture map has `spread` hangs only with wall behind all its picture
+  (Yuushya graffiti 3x3; table key `picture`). Yuushya posters `lift=1`. **Settings `cities.lots.utilityPoleDistricts`
+  / `trafficLightDistricts`** (`Lots` has thirteen fields). Probe `survey:buildings` counts road chunks with lines by
+  district: on a cyberpunk world (41x41 platmaps) 46% of straight streets in the six line districts, none in the
+  1,016 platmaps of midrise/highrise/municipal/shopping/park, 17% overall; the mod now adds midrise. Mod: **graffiti**
+  (`scripts/graffiti.py`: a plate on its wall, twelve 32-px tags as a blockstate variant list, a CLUTTER row
+  own_model; spawn files `slum_graffiti*`, `alley_graffiti`, `midrise_graffiti`), kerb cars `streetVehicles` 10 at
+  odds 1. Probe 1.21.1 + Yuushya + the mod (21x21 chunks, 0 FAILED): 486 graffiti, 1 Yuushya graffiti, posters at
+  y 67, 109 pole columns / 633 wires; 17 kerb and car-park vehicles, 16 of them IV's (IV is in that bed and shares the
+  kind "car"). Self-test PASS on hooks-7.4 `66a0aaae` (plans unchanged). On the mod's 1.21.1 branch the regeneration
+  turned kiosk and market_stall into composite variants (`mc1211.py`'s multipart limit; they were stale since
+  12-05): not seen in a client. The 1.21.1 probe bed's `run/` is on the cyberpunk type with the mod in `run/mods`
+  (set `level-type=cityworld\:city` and move the mod out for a self-test).
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
