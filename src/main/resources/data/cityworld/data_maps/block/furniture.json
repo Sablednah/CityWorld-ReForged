@@ -18515,7 +18515,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:graffiti_1": {
@@ -18526,7 +18527,8 @@
         }
       ],
       "value": {
-        "facingOffset": 180
+        "facingOffset": 180,
+        "spread": 1
       }
     },
     "yuushya:guitar": {
