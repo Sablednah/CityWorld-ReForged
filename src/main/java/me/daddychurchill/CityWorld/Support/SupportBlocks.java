@@ -226,6 +226,12 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		return block.getBlockData().isFaceSturdy(block.getLevel(), block.getPos(), Direction.UP);
 	}
 
+	/** Whether the block here has a whole underside: a ceiling (a slab floor's too), not a lamp or a sign. */
+	public final boolean isSturdyBottom(int x, int y, int z) {
+		Block block = getActualBlock(x, y, z);
+		return block.getBlockData().isFaceSturdy(block.getLevel(), block.getPos(), Direction.DOWN);
+	}
+
 	public abstract boolean isSurroundedByEmpty(int x, int y, int z);
 
 	public final boolean isWater(int x, int y, int z) {

@@ -1205,6 +1205,10 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		for (int[] at : atria) // the corner room it replaces, walls and all
 			claimRect(at[0] == 1 ? 11 : 0, at[1] == 1 ? 11 : 0, at[0] == 1 ? 15 : 4, at[1] == 1 ? 15 : 4);
 		claimExtra(floor);
+		// and every cell with no ceiling over it, which is out of doors: a rounded corner's porch behind its screen of
+		// columns, a strip past a wall that the floor above does not cover (the owner's 1.21.1 look, 2026-12-06: "room
+		// items leaking outside the buildings ... sometimes theres a pillar in the corner - so more building is outside")
+		claimOpenSky(chunk, floorAt, floorHeight);
 
 		// calculate initial door state
 		DoorStyle drawInteriorDoors = DoorStyle.NONE;

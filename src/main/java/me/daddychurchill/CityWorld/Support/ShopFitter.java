@@ -288,8 +288,20 @@ public final class ShopFitter {
     private static int floorY(RealBlocks chunk, int x, int z, int streetLevel) {
         for (int y = streetLevel + 1; y < streetLevel + 4; y++)
             if (chunk.isEmpty(x, y, z) && chunk.isEmpty(x, y + 1, z) && !chunk.isEmpty(x, y - 1, z))
-                return y;
+                return roofed(chunk, x, y, z) ? y : -1;
         return -1;
+    }
+
+    /**
+     * Whether a floor cell is under a roof: something with a whole underside within the storey over it (7.4). A
+     * rounded corner's porch is floor inside the building's lines with the sky over it, and racks of wares stood in it
+     * out of doors (the owner's 1.21.1 look, 2026-12-06).
+     */
+    private static boolean roofed(RealBlocks chunk, int x, int y, int z) {
+        for (int up = y + 2; up <= y + 12; up++)
+            if (chunk.isSturdyBottom(x, up, z))
+                return true;
+        return false;
     }
 
     private static boolean solid(RealBlocks chunk, int x, int y, int z) {
