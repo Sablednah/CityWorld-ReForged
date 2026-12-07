@@ -2499,10 +2499,6 @@ public class RoadLot extends ConnectedLot {
 
 	/** Where a utility pole stands down its chunk, and how many blocks of pole there are under its arm's cell. */
 	private static final int POLE_AT = 8, POLE_BLOCKS = 7;
-	/** The districts that have overhead lines: the lower-built ones (a downtown buries its cables). */
-	private static final java.util.Set<String> POLE_DISTRICTS = java.util.Set.of("neighborhood", "farm", "lowrise",
-			"industrial", "construction", "outland");
-
 	/**
 	 * Overhead lines (7.4): on a street whose roll is under {@code cities.lots.utilityPoles}, in a lower-built
 	 * district, each plain straight road chunk stands a pole of {@code #cityworld:fittings/utility_pole} on the kerb
@@ -2655,7 +2651,7 @@ public class RoadLot extends ConnectedLot {
 		if (straight || roads.getNeighborCount() < 2)
 			return 0;
 		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
-		if (district == null || !POLE_DISTRICTS.contains(district)
+		if (district == null || !generator.getSettings().cities.lots().utilityPoleDistricts().contains(district)
 				|| road.isBridge(generator, platmap.originX + platX, platmap.originZ + platZ))
 			return 0;
 		int sides = 0;
@@ -2708,7 +2704,7 @@ public class RoadLot extends ConnectedLot {
 		if (ns == ew)
 			return null;
 		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
-		if (district == null || !POLE_DISTRICTS.contains(district))
+		if (district == null || !generator.getSettings().cities.lots().utilityPoleDistricts().contains(district))
 			return null;
 		int chunkX = platmap.originX + platX, chunkZ = platmap.originZ + platZ;
 		long key = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(chunkX, chunkZ);
@@ -2722,10 +2718,6 @@ public class RoadLot extends ConnectedLot {
 		h ^= h >>> 31;
 		return (h >>> 11) * 0x1.0p-53 < generator.getSettings().cities.lots().utilityPoles() ? ns : null;
 	}
-
-	/** The districts whose junctions may have traffic lights: the built-up ones (a neighbourhood's corners do not). */
-	private static final java.util.Set<String> SIGNAL_DISTRICTS = java.util.Set.of("highrise", "midrise", "lowrise",
-			"industrial", "municipal", "construction", "shopping");
 
 	/**
 	 * Traffic lights (7.4): at a junction of three or four streets in a built-up district whose roll is under
@@ -2743,7 +2735,7 @@ public class RoadLot extends ConnectedLot {
 				|| roads.getNeighborCount() < 3)
 			return;
 		String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
-		if (district == null || !SIGNAL_DISTRICTS.contains(district))
+		if (district == null || !generator.getSettings().cities.lots().trafficLightDistricts().contains(district))
 			return;
 		int chunkX = platmap.originX + platX, chunkZ = platmap.originZ + platZ;
 		if (isBridge(generator, chunkX, chunkZ))
