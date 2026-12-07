@@ -2618,7 +2618,8 @@ public class RoadLot extends ConnectedLot {
 
 	/** Where the arm of a line along {@code ns} stands down the road chunk at (platX, platZ): -1 for none. */
 	private static int armAlong(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, boolean ns) {
-		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width)
+		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
+				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
 			return -1;
 		Boolean run = poleRun(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
 		if (run != null)
@@ -2670,7 +2671,8 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	private static Boolean lineOf(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
-		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width)
+		if (platX < 0 || platZ < 0 || platX >= PlatMap.Width || platZ >= PlatMap.Width
+				|| !(platmap.getLot(platX, platZ) instanceof RoadLot))
 			return null;
 		return poleRun(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
 	}

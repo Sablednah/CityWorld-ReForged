@@ -38,8 +38,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   - **Overhead lines**: `#cityworld:fittings/utility_pole` stood on the kerb of a street in the lower-built districts
     (neighbourhoods, farms, lowrise, industry, construction, outland), an arm beside its top from
     `#cityworld:utility_pole/<namespace>/<pole>/arm` and a wire from `/wire` strung through the arms down the street,
-    each wire laid with its sag (`distance`) worked out as the mod does (`cities.lots.utilityPoles`: half the streets
-    there). Yuushya's pole, service-drop arm and wire are one.
+    each wire laid with its sag (`distance`) worked out as the mod does (`cities.lots.utilityPoles`: seven streets in
+    ten there). A line goes on through a junction or round a bend that two lines run into: straight over where it only
+    crosses, on a corner pole where it turns; east-west lines hang a block above north-south ones. Yuushya's pole,
+    service-drop arm and wire are one.
   - **Traffic lights**: `#cityworld:fittings/traffic_light` at the built-up districts' junctions, a post from
     `#cityworld:traffic_light/<namespace>/<head>/post` on the two corners without a street lamp and a head toward each
     street, near side or far side, by `roads.driveOnLeft` (`cities.lots.trafficLights`, 0.6). Yuushya's two signals.
@@ -49,15 +51,22 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   - Yuushya's beds, cars, framed windows (`fittings/window`), flat screens, ceiling fan and coffee machine are used,
     and the bottle stands on the water cooler.
   - **A toilet and its cistern**: a piece whose layout reaches behind its own block stands that far off the wall,
-    and a bathroom picks a toilet two cells deep ("Did your toilets get plumbed in?", owner).
+    and a bathroom picks a toilet two cells deep ("Did your toilets get plumbed in?", owner). Yuushya's toilet has its
+    cistern built in, so it stands alone.
   - **Rugs drawn three by three**: the furniture map's `spread`, the cells a model reaches round its block; such a
     piece is laid once where all of them are floor.
-  - **Pools `furniture/washer`** (a washing machine against a kitchen's free wall, one kitchen in two),
+  - **Pools `furniture/washer`** (a washing machine against a kitchen's free wall, one kitchen in two; Yuushya's is
+    not in it, being a cell and a half wide and two high),
     **`decor/curtain`** (curtains at the ends of each run of window), **`decor/exit_sign`** (over the ground floor's
     outside doors) and **`shop/<trade>/wall`** (clothes on hooks in a draper's), all empty as shipped.
   - From Yuushya also: a cat and a fire extinguisher among the floor things, water stains on a ruin's walls, and spawn
-    files for awnings over shopfronts (three long rain sheds joined, at the top of the shopfront), burglar mesh on
+    files for awnings over shopfronts (three long rain sheds joined, over the shop's doors), burglar mesh on
     ground-floor windows and graffiti in alleys and on a ruin's walls.
+- **A shop counter's till** is a mod's till where `#cityworld:shop/till` has one (Yuushya's checkout computer and card
+  reader), in place of the quartz stair that stood for it.
+- **Out of doors is not a room**: a floor cell with no ceiling over it (a rounded corner's porch behind its columns, a
+  strip past a wall that the floor above does not cover) takes no room, furniture or shop rack.
+- Glasshouse and barn double doors have both leaves (the second cell's post was drawn over one).
 - A kitchen fits a fridge with one cell of worktop beside it (it wanted two, so a fridge needed a wall seven long), and
   a fridge three cells tall (it took two at most, so Yuushya's never stood).
 
