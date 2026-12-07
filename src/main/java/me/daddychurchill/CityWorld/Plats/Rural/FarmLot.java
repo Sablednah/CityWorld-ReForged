@@ -833,8 +833,10 @@ public class FarmLot extends ConnectedLot {
 						chunk.setBlock(x, cropY, z, frame);
 					chunk.setBlocks(x, sill, sill + 2, z, Material.AIR);
 					chunk.setBlock(x, sill + 2, z, frame);
-					if (door != null && i == 7)
-						chunk.setDoubleDoor(x, sill, z, door, out);
+					// the pair from the second cell: drawn from the first, the second cell's post went over its leaf
+					// (the owner's glasshouse and barn doors "still missing one side", 2026-12-06)
+					if (door != null && i == 8)
+						chunk.setDoubleDoor(alongX ? x - 1 : x, sill, alongX ? z : z - 1, door, out);
 					// a step down inside, of the pavement's own slab
 					if (sill > cropY)
 						chunk.setBlock(x - out.getModX(), cropY, z - out.getModZ(), paving);
