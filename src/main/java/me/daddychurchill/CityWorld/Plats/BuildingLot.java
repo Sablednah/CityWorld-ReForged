@@ -314,6 +314,27 @@ public abstract class BuildingLot extends ConnectedLot {
 		}
 	}
 
+	/**
+	 * Keep every cell of a floor that has no ceiling over it (at {@code floorAt + floorHeight}, the next floor's floor
+	 * or the roof) free of rooms and furniture: it is out of doors (7.4). A floor with almost nothing over it is left
+	 * alone: its ceiling is not where it was looked for.
+	 */
+	protected final void claimOpenSky(RealBlocks chunk, int floorAt, int floorHeight) {
+		int ceiling = floorAt + floorHeight, open = 0;
+		boolean[] sky = new boolean[256];
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				if (chunk.isEmpty(x, ceiling, z)) {
+					sky[x * 16 + z] = true;
+					open++;
+				}
+		if (open > 200)
+			return;
+		for (int i = 0; i < 256; i++)
+			if (sky[i])
+				stairClaim[i] = keepOut[i] = true;
+	}
+
 	/** Claim a placed room's footprint too (owner's cascade: each pass claims what it uses plus
 	 *  access, and smaller passes fill what remains). Shares the stair mask — one claim grid. */
 	protected final void claimRect(int x1, int z1, int x2, int z2) {

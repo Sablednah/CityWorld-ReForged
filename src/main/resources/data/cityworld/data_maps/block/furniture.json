@@ -19949,14 +19949,7 @@
         }
       ],
       "value": {
-        "facingOffset": 180,
-        "layout": [
-          {},
-          {
-            "back": -1,
-            "block": "yuushya:toilet_water_tank"
-          }
-        ]
+        "facingOffset": 180
       }
     },
     "yuushya:traffic_lights_1": {
@@ -20119,28 +20112,6 @@
       }
     },
     "yuushya:vinyl_record_player": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180
-      }
-    },
-    "yuushya:washing_machine": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "yuushya"
-        }
-      ],
-      "value": {
-        "facingOffset": 180
-      }
-    },
-    "yuushya:washing_machine_sym": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
