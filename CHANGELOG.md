@@ -41,7 +41,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
     each wire laid with its sag (`distance`) worked out as the mod does (`cities.lots.utilityPoles`: seven streets in
     ten there). A line goes on through a junction or round a bend that two lines run into: straight over where it only
     crosses, on a corner pole where it turns; east-west lines hang a block above north-south ones. Yuushya's pole,
-    service-drop arm and wire are one.
+    service-drop arm and wire are one. Which districts have lines is `cities.lots.utilityPoleDistricts`, and which have
+    traffic lights `cities.lots.trafficLightDistricts`.
   - **Traffic lights**: `#cityworld:fittings/traffic_light` at the built-up districts' junctions, a post from
     `#cityworld:traffic_light/<namespace>/<head>/post` on the two corners without a street lamp and a head toward each
     street, near side or far side, by `roads.driveOnLeft` (`cities.lots.trafficLights`, 0.6). Yuushya's two signals.
