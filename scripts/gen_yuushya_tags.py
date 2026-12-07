@@ -122,12 +122,12 @@ TABLE = {
     "furniture/freezer": picks(["freezer"], wide=True),
     # a park's seats (7.4's pool): CityWorld writes a stair's facing there, which is its back, as Yuushya's is
     "fittings/park_bench": picks(each("park_bench", WOODS), join=True, pos="none"),
-    # ---- a toilet and its cistern (`toilet_water_tank`), which stands in the cell behind it (rig). The toilet's
-    # `facing` is its back, so `back: -1` is the cell toward the wall; 7.4's placeOnWall stands a piece that reaches
-    # behind its block that far out from the wall (owner, 2026-12-06: "Did you toilets get plumbed in?").
-    "furniture/toilet": [Pick("toilet", parts=[Part("toilet_water_tank", back=-1)])],
-    # its washing machine, a cell and a half wide and two high: against a kitchen's free wall now and then (7.4)
-    "furniture/washer": picks(["washing_machine", "washing_machine_sym"], wide=True),
+    # ---- a toilet: its model has its cistern built in (24 px high, reaching 4 px behind its block). It once took
+    # `toilet_water_tank` in the cell behind it too, a second cistern (owner, 2026-12-06: "toilets have sistern built in
+    # dont need one behind"). Its `facing` is its back. Its washing machine is not used: drawn a cell and a half wide and
+    # two high, it dwarfs a room and seems to stand in the doorway beside it (owner, 2026-12-06: "washing machine are
+    # huge!!").
+    "furniture/toilet": picks(["toilet"]),
     "furniture/sink": picks(["sink"], wide=True),
     "furniture/lamp": picks(["desk_lamp_0", "desk_lamp_1", "desk_lamp_2"]),
     "furniture/microwave": picks(["microwaver"]),
@@ -311,11 +311,12 @@ SPAWNS = {
     "poster": spawn("small_poster_0", "alley", 0.15, 1, 2),
     "poster_b": spawn("small_poster_1", "alley", 0.1, 1, 2),
     "satellite_dish": spawn("satellite_dish", "roof", 0.12, districts=["lowrise", "midrise", "neighborhood"]),
-    # an awning over a shopfront: three of its long rain sheds side by side, joined, just above the doors (probe,
-    # seed 8675309: 57 in 17 by 17 chunks at odds 1, every one a joined left/middle/right run at street + 3)
-    "awning": spawn("lengthened_rain_shed_0", "facade:3-3", 0.12, districts=["shopping", "lowrise", "midrise", "highrise"],
+    # an awning over a shopfront: three of its long rain sheds side by side, joined, over the doors (probe, seed
+    # 8675309: 57 in 17 by 17 chunks at odds 1, every one a joined left/middle/right run). At street + 3 its cell is the
+    # doors' top, and the shed sloping out from the wall hid them (owner, 2026-12-06: "awnings 1 block too low"): + 4.
+    "awning": spawn("lengthened_rain_shed_0", "facade:4-4", 0.12, districts=["shopping", "lowrise", "midrise", "highrise"],
                     join=True, row=3, whole=True, windows=True, grounded=True),
-    "awning_b": spawn("lengthened_rain_shed_2", "facade:3-3", 0.08, districts=["shopping", "lowrise", "midrise", "highrise"],
+    "awning_b": spawn("lengthened_rain_shed_2", "facade:4-4", 0.08, districts=["shopping", "lowrise", "midrise", "highrise"],
                       join=True, row=3, whole=True, windows=True, grounded=True),
     # bars over a ground floor's windows, in the lower-built districts
     "burglar_mesh": spawn("burglar_mesh", "facade:1-2", 0.06, districts=["lowrise", "industrial", "neighborhood"],
