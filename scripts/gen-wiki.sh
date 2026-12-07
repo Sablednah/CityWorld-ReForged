@@ -51,7 +51,9 @@ emit() {
 }
 
 emit EXAMPLES.md                 "Examples" \
-    "> Worked examples: add a block to the buildings, take one out, a new building, spawns, loot, zoos, structures, settings. Source: \`EXAMPLES.md\`."
+    "> Worked examples: add a block to the buildings, take one out, a new building, spawns, loot, zoos, structures, settings, rooms, a world type with its own look, districts, dressing walls and streets, shop kinds, what flies, wraps, poles and traffic lights. Source: \`EXAMPLES.md\`."
+emit MODDING.md                  "Make-a-City-of-Your-Own" \
+    "> A whole city restyled from data, step by step, with the CityWorld: Cyberpunk mod as the worked example: a world type and its look, palettes and pools by district, look swaps, the district mix, spawn files, building kinds, shop kinds, what flies, wraps, vehicles. Source: \`MODDING.md\`."
 emit DATAPACKS.md                "Beginners-Guide-to-Datapacks" \
     "> New to datapacks? Where a pack goes, the folder names per version, and a first pack that proves yours works. Source: \`DATAPACKS.md\`."
 emit CURSEFORGE-CONFIGURATION.md "Configuring-CityWorld" \
@@ -87,9 +89,14 @@ MinecraftForge on 1.20.1.
 - **[Beginner's guide to datapacks](Beginners-Guide-to-Datapacks)** — never made a datapack? Where one goes
   (single player or server), the folder names that differ between Minecraft versions, the three rules that
   catch everyone, and a first pack that proves yours is being read.
+- **[Make a city of your own](Make-a-City-of-Your-Own)** — from 7.4: a whole city restyled from data, walked through
+  file by file with the CityWorld: Cyberpunk mod as the example.
 - **[Examples](Examples)** — somewhere to start: complete, one-thing-each recipes for adding a block to the
   buildings or taking one out, a building of your own, what spawns in a lot or a schematic, an item in the loot, a
-  zoo animal, villages and other structures, and a setting for a world type.
+  zoo animal, villages and other structures, and a setting for a world type. From 7.4: a room laid out by a file, a
+  world type of your own with its own look and a Customize button, blocks and a mix by district, dressing for
+  walls, alleys, pavements and roofs, a kind of shop, what flies, things as a block of yours, and a mod's utility
+  poles and traffic lights.
 
 ## Advanced configuration
 

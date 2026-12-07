@@ -10,9 +10,10 @@ read the [Beginner's guide to datapacks](Beginners-Guide-to-Datapacks) first; fo
 1. **Only new chunks change, and only after the world restarts.** Quit to the title and reopen (or restart the
    server); `/reload` is not enough for palettes, settings and schematics. The cleanest test is a fresh world with
    the pack already in `datapacks/`.
-2. **Folder names differ by Minecraft version.** Below, `tags/block/`, `tags/item/` and `loot_table/` are the
-   1.21+ names; on **1.20.1** they are `tags/blocks/`, `tags/items/` and `loot_tables/`. A pack for both carries
-   both. Data maps and `cityworld/…` registries use the same path everywhere.
+2. **Folder names differ by Minecraft version.** Below, `tags/block/`, `tags/item/`, `loot_table/` and
+   `structure/` are the 1.21+ names; on **1.20.1** they are `tags/blocks/`, `tags/items/`, `loot_tables/` and
+   `structures/`. A pack for both carries both. Data maps and `cityworld/…` registries use the same path
+   everywhere.
 3. **Other mods' blocks go in as optional.** `{ "id": "mod:block", "required": false }` in a tag, or a
    `neoforge:mod_loaded` condition in a data map or registry file. One required id that does not exist throws the
    **whole tag** away.
@@ -133,9 +134,10 @@ Apocalypse office walls in weathered brick, every style's roads in blackstone:
 { "values": [ "minecraft:blackstone" ] }
 ```
 
-The 30 parts (`building/wall`, `house/roof`, `shack/floor`, `factory/smokestack`, `street/sidewalk`…) are listed
+The 48 parts (`building/wall`, `house/roof`, `shack/floor`, `factory/smokestack`, `street/sidewalk`…) are listed
 under [Per-part palettes](Building-Palettes#per-part-palettes-from-614). A tag has no weights: for "mostly A, some
-B" add a weighted substitute (example 3) on top.
+B" add a weighted substitute (example 3) on top. The same parts can be given for one biome (example 13), one world
+type's look (example 17) or one district (example 18).
 
 ## 5. Add a building of your own
 
@@ -171,6 +173,22 @@ Driveway: south 4-9
 Every key is on [Custom Schematics](Custom-Schematics#the-sidecar-odds-depth-and-a-title). **Check:** the log lists
 every schematic it indexed at startup (`SchematicLibrary: indexed …`); `/cityschem mybank` pastes it by hand;
 `/cityfind "First National"` finds a placed one.
+
+### Or ship it in a datapack or a mod (from 7.4)
+
+The config folder is one player's install. To ship a building in a datapack or a mod's jar, put the same two files
+under `data/`, with the family folder **in lower case** (Minecraft refuses a capital in a datapack path):
+
+```
+data/mypack/cityworld/schematics/
+└── lowrise/
+    ├── mybank.schem
+    └── mybank.schem.yml
+```
+
+The sidecar is the schematic's whole file name plus `.yml`, and takes every key above. One more is for a mod with a
+world type of its own (example 16): `Look: brutalist` keeps the building to worlds of that look, and out of every
+other world. **Check:** the log's `SchematicLibrary: +1 schematics from datapacks` at world start.
 
 ### Or describe it instead of building it (from 7.4)
 
@@ -267,6 +285,7 @@ CityWorld ships none. Three files, one thing each:
   `districts` are the building families; `schematics` are file names without the extension; `places` are the
   town or district names from `naming`; `styles`, `environments` and `land` narrow further.
 - `at` is `outdoors` (ground, roof or road), `indoors` (a floor with something over it), `anywhere`, or `driveway`.
+  From 7.4 it can also be a place on the outside of the city: a wall, an alley, a pavement, a roof (example 19).
 - `odds` is **per matching chunk** — a district has a hundred — so start low.
 - Entities are written into the chunk as saved data, not spawned: give a mob its gear in the data, and mods that
   react to spawns do not see it.
@@ -517,7 +536,9 @@ Pointers, because each has its own worked example:
 
 - **A parked vehicle** from an Immersive Vehicles pack or Ultimate Car Mod: one file in `cityworld/vehicle/`, or
   let `scripts/gen_iv_vehicles.py` write it from the pack's jar —
-  [Parked vehicles](Building-Palettes#parked-vehicles-immersive-vehicles).
+  [Parked vehicles](Building-Palettes#parked-vehicles-immersive-vehicles). From 7.4 the vehicle may simply be an
+  entity of your own mod (`"vehicle": "mymod:hover_car"`): [Any mod's own
+  vehicles](Building-Palettes#any-mods-own-vehicles-from-74).
 - **Road signs** on IV poles from another sign pack: one file in `cityworld/pole_signs/` —
   [Road signs](Building-Palettes#road-signs-on-immersive-vehicles-poles-from-70).
 - **Force a biome** CityWorld's climate never picks, **give a biome its ground**, or point CityWorld at a biome
@@ -525,10 +546,505 @@ Pointers, because each has its own worked example:
 - **A whole look** — plainer cities, no free iron — is the Neutral Palette add-on, a pack of substitutes you can
   copy and change.
 
+## 15. A room laid out by a file
+
+A `cityworld:room` file lays out one room of a building's floor, or of a house, and is offered beside CityWorld's
+own rooms. A reading corner for flats and reading rooms, in plain blocks:
+
+`data/mypack/cityworld/room/reading_corner.json`
+
+```json
+{
+  "for": ["flat", "library/reading"],
+  "weight": 2,
+  "size": [3, 3],
+  "pieces": [
+    { "block": "minecraft:bookshelf", "at": "wall", "count": 3 },
+    { "block": "minecraft:bookshelf", "at": "wall", "y": 1, "count": 3 },
+    { "block": "minecraft:lectern", "cell": [1, 0, 1], "facing": "out" },
+    { "block": "minecraft:lantern", "at": "wall", "y": 2, "chance": 0.5, "required": false }
+  ],
+  "keep_clear": [[1, 2]]
+}
+```
+
+- A room is seen from inside, **facing its wall**. A `cell` is `[along, up, out]`: along the wall from the left, up
+  from the floor, and out from the wall (0 is against it). A building's rooms are three by three; a house's are its
+  own rooms, and the file is tried against each of their walls.
+- `at` places a piece by a keyword instead of a cell: `wall` (the row against it), `front` (the far row), `corner`,
+  `side`, `middle` or `any`. `y` lifts it, so the second row of shelves stands on the first. `count` places that many,
+  each in its own cell.
+- `facing` is the way the piece looks: `out` (the default), `wall`, `left` or `right`. A block keeps the meaning of
+  its own `facing` property, so a vanilla stair used as a seat with its back to the wall is `"facing": "wall"`.
+- `pool` in place of `block` takes one block from a tag: `"pool": "cityworld:furniture/sofa"` seats the room on
+  whatever furniture mod is installed.
+- `required` (the default) means the room is not drawn if that piece has nowhere to stand; CityWorld's own room goes
+  there instead. A `block` whose id does not exist drops the whole file, so a mod's block needs `"requires":
+  ["mymod"]` (a list of mod ids).
+- `weight` is its share: each of CityWorld's own rooms of the kind weighs 1 (a floor of flats has seven), a house
+  room's own furnishing 3. `"builtin": "replace"` leaves CityWorld's rooms out wherever the file is offered.
+- `for` names: `flat`, `office`, `office/private`, `office/lounge`, `library/reading`, `store/books`, `warehouse`,
+  `school`, `station/cells`, `house/kitchen`, `house/bedroom`, and the rest on
+  [Rooms as data](Building-Palettes#rooms-as-data-rooms-from-74). `any` is every one of them.
+
+**From a template.** Build the room's contents, save them with a structure block, and name the file. A tea corner
+three wide and two deep:
+
+`data/mypack/cityworld/room/tea_corner.json`
+
+```json
+{ "for": ["flat", "office/lounge"], "size": [3, 2], "template": "mypack:rooms/tea_corner" }
+```
+
+The template is `data/mypack/structure/rooms/tea_corner.nbt` (1.20.1: `structures/`). Build it with its front to
+the north: its back row (the highest z) is the one that stands against the wall. It must fit the room (three by
+three at most in a building) and be lower than the ceiling. It is placed as built, with no swaps or palettes, and a
+file may give `pieces` as well, placed after it.
+
+**A floor of your own building kind.** A building kind (example 5) can name an interior made only of room files.
+Give it a name with your namespace:
+
+`data/mypack/cityworld/building/labs.json`
+
+```json
+{
+  "title": "Research labs",
+  "districts": ["industrial"],
+  "placement": { "kind": "infill", "odds": 0.1 },
+  "floors": { "above": [3, 5] },
+  "interior": { "floors": ["mypack:lab"] }
+}
+```
+
+`data/mypack/cityworld/room/lab_bench.json`
+
+```json
+{
+  "for": ["mypack:lab"],
+  "size": [3, 3],
+  "pieces": [
+    { "block": "minecraft:brewing_stand", "at": "wall", "count": 2 },
+    { "block": "minecraft:cauldron", "at": "corner" },
+    { "block": "minecraft:crafting_table", "at": "front", "required": false }
+  ]
+}
+```
+
+Only files `for` `mypack:lab` (or `any`) are drawn on those floors, and CityWorld's own rooms never compete there. A
+room no file fits is left bare, and a floor name no file answers is logged once.
+
+**Check:** the log's `CityWorld rooms: N file(s)` when a world loads. A file missing from the count was dropped (a
+`block` that does not exist, or a mod in `requires` that is not installed). `treasures.interiors.roomFiles: false`
+in a world's settings turns every room file off; the kind's floors are then bare.
+
+## 16. A world type of your own, with a Customize button
+
+A world type is a world preset, a settings entry for it and a name. These files make "CityWorld: Brutalist" in the
+World Type button:
+
+`data/mypack/worldgen/world_preset/brutalist.json`: a copy of CityWorld's own
+[`city.json`](https://github.com/Sablednah/CityWorld-ReForged/blob/master/src/main/resources/data/cityworld/worldgen/world_preset/city.json)
+with one line changed in the overworld:
+
+```json
+"settings": "mypack:brutalist",
+```
+
+Leave `"made_with"` as it is in the copy. It is the CityWorld version the world was made with, and features from
+7.4 (building kinds, overhead lines, traffic lights, boulevards) are only planned in worlds stamped 74 or later.
+
+`data/minecraft/tags/worldgen/world_preset/normal.json` puts it in the list:
+
+```json
+{ "replace": false, "values": ["mypack:brutalist"] }
+```
+
+`data/mypack/cityworld/world_settings/brutalist.json` is its settings: copy `modern.json` from
+`config/cityworld/settings-example/` (a setting left out takes CityWorld's built-in default, not Modern's), and
+give the world a look in its `world` group (example 17):
+
+```json
+"world": { "...": "as in modern.json", "look": "brutalist" }
+```
+
+`assets/mypack/lang/en_us.json` names it:
+
+```json
+{ "generator.mypack.brutalist": "CityWorld: Brutalist" }
+```
+
+**The Customize button** comes with CityWorld's own world types only, unless a mod asks for it. Ask in your mod's
+`neoforge.mods.toml` (`META-INF/mods.toml` on Forge 1.20.1); it is a declaration, so a mod with no code can too:
+
+```toml
+[modproperties.mypack]
+cityworld_customize = "mypack:brutalist"
+```
+
+The screen opens on your settings, and its Style row is held, because a change of style would load that style's
+settings in place of yours. A datapack can carry the three `data/` files (chosen on the Create World screen's Data
+Packs page), but not the name, which is a resource, nor a `mods.toml`: its world type shows its raw key and has no
+Customize button.
+
+**Check:** your name in the World Type list, and the log's `CityWorld: Customize is offered for the world type
+mypack:brutalist` when the game starts. The [CityWorld: Cyberpunk](https://github.com/Sablednah/CityWorld-Cyberpunk)
+mod is a whole world type built this way, on nothing but the surfaces in examples 15 to 23: its own blocks, and
+everything about where they go in data files. [Make a city of your own](Make-a-City-of-Your-Own) walks through it file
+by file.
+
+## 17. A look for your world type
+
+A world whose settings name a look (`"look": "brutalist"`, example 16) reads that look's palettes, pools and block
+swaps before anyone else's. Worlds that do not name it are untouched, so a Modern world on the same install stays
+Modern. The name is lower-case letters, digits, `_`, `-` and `.`.
+
+**Its buildings.** Any part from example 4, under `palette/look/<look>/`:
+
+`data/cityworld/tags/block/palette/look/brutalist/building/wall.json`
+
+```json
+{ "values": ["minecraft:gray_concrete", "minecraft:light_gray_concrete", "minecraft:polished_andesite"] }
+```
+
+`data/cityworld/tags/block/palette/look/brutalist/building/window.json`
+
+```json
+{ "values": ["minecraft:gray_stained_glass"] }
+```
+
+**Any other pool.** A copy of a pool under `look/<look>/` replaces it in that world: fences, doors, lamps, furniture,
+decor. Every park fence in concrete country made of nether brick:
+
+`data/cityworld/tags/block/look/brutalist/fittings/fence.json`
+
+```json
+{ "values": ["minecraft:nether_brick_fence"] }
+```
+
+An empty or missing copy falls back to the shared pool, so a look names only what it changes.
+
+**Every block of one kind, swapped.** CityWorld stands many small things from blocks it names itself (a sign's post,
+a railing, a pit prop). A `look_swap` file swaps them in that look's worlds only:
+
+`data/mypack/cityworld/look_swap/no_wood.json`
+
+```json
+{
+  "look": "brutalist",
+  "swaps": {
+    "minecraft:oak_fence": "minecraft:andesite_wall",
+    "minecraft:spruce_fence": [ { "block": "minecraft:andesite_wall", "weight": 3 }, { "block": "minecraft:cobblestone_wall" } ]
+  },
+  "joined": {
+    "minecraft:oak_fence": "minecraft:iron_bars",
+    "minecraft:spruce_fence": "minecraft:iron_bars"
+  }
+}
+```
+
+`swaps` is for a block standing alone, `joined` for one that is part of a run (a railing, a pen, a fence in a
+schematic with another beside it). Without `joined`, a swap to a block that does not join the same way breaks every
+railing into posts. Properties both blocks share carry over, so a fence swapped for iron bars stays joined up. Every
+block id must exist, or the file is not read: a mod's blocks go in a mod's own file.
+
+The same name keeps other files to this world type: `"looks": ["brutalist"]` in a room, wrap, shop kind or flying
+thing, `"styles": ["brutalist"]` in a spawn file, `Look: brutalist` in a schematic's sidecar.
+
+**Check:** the log's `CityWorld look swaps: N block(s) for look(s) [brutalist]`, then a new world of your type.
+Full rules: [A look for one world type](Building-Palettes#a-look-for-one-world-type-and-palettes-by-district-from-74).
+
+## 18. Districts: their own blocks, and a different mix
+
+A city is dealt districts: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`,
+`neighborhood`, `farm`, `park`, `outland`, `nature`, and `shopping` (only where a mix deals it). F3 shows the one you
+stand in.
+
+**A palette for one district, in every world.** Glass towers downtown:
+
+`data/cityworld/tags/block/palette/district/highrise/building/window.json`
+
+```json
+{ "values": ["minecraft:light_blue_stained_glass", "minecraft:cyan_stained_glass"] }
+```
+
+Inside a look, `palette/look/<look>/district/<district>/<part>` does the same for that world type only. The order a
+part is read in, first filled tag wins: the look's district, the look, the biome theme, the district, the style, the
+general palette.
+
+**Any pool for one district.** `district/<district>/<pool>`, read while a chunk of that district is drawn. To add to a
+pool rather than replace it, name the pool itself among the values. Cacti and bamboo among the lowrise flats' pot
+plants:
+
+`data/cityworld/tags/block/district/lowrise/decor/floor.json`
+
+```json
+{ "values": ["#cityworld:decor/floor", "minecraft:potted_cactus", "minecraft:potted_bamboo"] }
+```
+
+A pool a lot picks while it is still being planned (its fence, its door) has no district yet and reads the look's
+copy or the shared pool.
+
+**A different mix of districts.** `cities.districtMix` in a settings entry re-deals them. CityWorld's own rule (how
+wild the ground is, or on vanilla land how far from the middle) still decides where each district falls; the mix
+says what it becomes. Two farms in three become lowrise, and one tower district in four a shopping district:
+
+```json
+"cities": {
+  "...": "as in modern.json",
+  "districtMix": {
+    "farm": { "lowrise": 2, "farm": 1 },
+    "highrise": { "highrise": 3, "shopping": 1 }
+  },
+  "districtGrain": 2
+}
+```
+
+Weights are whole numbers; a district names itself to keep a share, and one the mix does not name is left alone.
+`districtGrain` (1 to 8) deals the mix to squares of that many districts a side, so the shops come in clumps.
+**Check:** F3's district on a new world.
+
+## 19. Dress the outside of buildings: walls, alleys, pavements, roofs
+
+A spawn file (example 7) from 7.4 can place on the outside of the city: `facade` (against a building's outside wall),
+`alley` (at ground level against a building's wall in its own lot), `sidewalk` (on a road's pavement, facing the
+road), `roof`, `market`, `gap` and `overstreet`. A block with a horizontal `facing` is turned away from its wall, so
+one file serves all four sides.
+
+**Banners above the shopfronts** — `data/mypack/cityworld/spawn/shop_banners.json`
+
+```json
+{
+  "block": "minecraft:red_wall_banner",
+  "districts": ["lowrise", "midrise"],
+  "at": "facade",
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 3,
+  "grounded": true
+}
+```
+
+`facade` alone is 3 to 6 blocks above the street, above the doors and clear of heads. `grounded` keeps the banner off
+anything that is not standing on the ground (an airship's flank is a wall too).
+
+**Vent panels all the way up a tower** — `data/mypack/cityworld/spawn/tower_vents.json`
+
+```json
+{
+  "block": "minecraft:iron_trapdoor[open=true]",
+  "districts": ["highrise"],
+  "at": "facade:8-250",
+  "per": 24,
+  "odds": 0.5,
+  "count": 1,
+  "count_max": 2,
+  "row": 2,
+  "stack": 2,
+  "whole": true
+}
+```
+
+`facade:8-250` is the band, in blocks above the street; it ends where the wall does. `per: 24` gives the `odds` and
+`count` to each 24 blocks of the band, so the top of a tower is dressed like its bottom. `row` and `stack` make each
+one two wide and two high, and `whole` places all four or none. An open trapdoor turned away from the wall lies flat
+against it.
+
+**Barrels in the alleys** — `data/mypack/cityworld/spawn/alley_barrels.json`
+
+```json
+{
+  "block": "minecraft:barrel[facing=up]{LootTable:\"cityworld:chests/building\"}",
+  "districts": ["lowrise", "industrial"],
+  "at": "alley",
+  "odds": 0.4,
+  "row": 2
+}
+```
+
+A barrel's `facing` is not horizontal, so it is not turned; its data rolls a loot table when it is opened.
+
+More in one line each:
+
+- Pots on the pavement: `{ "block": "minecraft:potted_azalea_bush", "at": "sidewalk", "odds": 0.2 }`.
+- Aerials on tall roofs only: `{ "block": "minecraft:lightning_rod", "at": "roof:20", "odds": 0.5, "count": 1, "count_max": 3 }`
+  (`roof` alone is anything 8 or more above the street).
+- A girder across a street between two walls: `{ "block": "minecraft:polished_blackstone_wall", "at": "overstreet:9-14", "row": 24, "run": "across", "odds": 0.1 }`.
+- A fire escape up a wall from three templates of your own:
+  `{ "structure": "mypack:fire_escape/middle", "structure_bottom": "mypack:fire_escape/bottom", "structure_top": "mypack:fire_escape/top", "every": 4, "stack": 16, "at": "alley", "odds": 0.3 }`.
+  Each piece is saved as if against a wall on its south side; it climbs until the wall ends.
+
+`market`, `gap`, cables strung between walls (`run: span`), `view`, `windows`, `pad` and the rest:
+[Spawns](Building-Palettes#putting-anything-in-the-city-spawns-from-70). **Check:** `CityWorld spawns:` in the log,
+then a new district.
+
+## 20. A kind of shop
+
+A shop kind is one of CityWorld's fifteen trades under another name, with its own counter, wares and stock. One
+greengrocer in three becomes a florist:
+
+`data/mypack/cityworld/shop_kind/florist.json`
+
+```json
+{
+  "trade": "greengrocer",
+  "name": "Florist",
+  "mat": "minecraft:pink_carpet",
+  "wares": ["minecraft:potted_red_tulip", "minecraft:potted_azure_bluet", "minecraft:potted_oxeye_daisy"],
+  "loot": "mypack:chests/shop_florist",
+  "share": 0.33
+}
+```
+
+`data/mypack/loot_table/chests/shop_florist.json` (1.20.1: `loot_tables/`; 26.3's format differs, see example 8)
+
+```json
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 3, "max": 6 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:poppy" },
+        { "type": "minecraft:item", "name": "minecraft:dandelion" },
+        { "type": "minecraft:item", "name": "minecraft:lilac" },
+        { "type": "minecraft:item", "name": "minecraft:peony" }
+      ]
+    }
+  ]
+}
+```
+
+- `trade` is one of `newsagent`, `greengrocer`, `fishmonger`, `butcher`, `apothecary`, `bookshop`, `cartographer`,
+  `fletcher`, `builders_merchant`, `armourer`, `toolsmith`, `weaponsmith`, `cobbler`, `draper` (and `pokemart` with
+  Cobblemon). The shop stays that trade to the API and `/cityfind`.
+- `counter` (an id or `#tag`), `mat`, `wares` (ids or `#tags`, stood beside the counter), `loot` and `profession`
+  each default to the trade's own; `share` is how many of the trade's shops become this kind.
+- `looks`, `styles`, `districts` and `requires_mod` narrow it.
+
+**Check:** the log's `CityWorld shop kinds: 1 for 1 trade(s)`; a florist's signs say "Florist", and F3 and
+`/cityinfo` name the kind. Every field: [Kinds of shop](Building-Palettes#kinds-of-shop-from-74).
+
+## 21. What flies over the wild
+
+CityWorld's hot-air balloons and flying saucers can be a build of yours. Build it (24 by 24 at most), save it with a
+structure block as `data/mypack/structure/zeppelin.nbt` (1.20.1: `structures/`), and name it:
+
+`data/mypack/cityworld/airborne/zeppelin.json`
+
+```json
+{
+  "stands_for": "balloon",
+  "structure": "mypack:zeppelin",
+  "height": [28, 44],
+  "tether": "minecraft:chain",
+  "title": "Zeppelin",
+  "weight": 1
+}
+```
+
+- `stands_for` is `balloon` or `saucer`. Once a file fits a world, every balloon (or saucer) there is one of the
+  files, picked by `weight` from the seed and where it flies: CityWorld's own takes no share. To leave other worlds
+  theirs, keep the file to a look (`"looks": ["brutalist"]`) or a style.
+- `height` is how far its lowest layer hangs above the ground: a number or `[min, max]`.
+- `tether` runs a block up the middle to its underside (build something at the middle of its lowest layer for it to
+  meet), from `base` if you name one: a template stood on the ground under it, a mooring mast.
+- It is set over the middle of its chunk and turned one of four ways.
+
+They fly only where airborne structures are on (`features.includeAirborneStructures`, off in Apocalypse). **Check:**
+the log's `CityWorld airborne: 1 file(s)`, then `/cityfind lot balloon` in a new world. A template that cannot be
+found, or one over 24 blocks across, is logged, and CityWorld's own balloon flies in its place.
+
+## 22. Things as a block of yours (wraps)
+
+A wrap file stands something CityWorld draws as one block of yours: every block of a park tree, a boulevard's trees,
+or a plaza's sculpture. A glass tree on a lamp, in one park tree in five:
+
+`data/mypack/cityworld/wrap/glass_trees.json`
+
+```json
+{
+  "target": "tree",
+  "block": "minecraft:white_stained_glass",
+  "odds": 0.2,
+  "under": "minecraft:sea_lantern",
+  "districts": ["park"]
+}
+```
+
+- `target` is `tree` (a tree CityWorld plants, one roll a tree), `street_tree` (a boulevard's trees, one roll a
+  street, so they match) or `art` (a plaza's or a roundabout's sculpture, and what stands on a monument's base).
+- `block` is a block id, placed as it is (no properties). If it has a block entity, that is told the block it stands
+  in for under `cityworld_wrapped`, so a mod's hologram block can draw the tree it replaces.
+- `under` replaces what the tree stood on (trees only). `looks`, `styles` and `districts` narrow it.
+- Files are read in id order; the first that fits and whose roll comes up wins.
+
+**Check:** the log's `CityWorld wraps: 1 file(s)`, then the parks of a new world. Every field: [Things as a block of
+yours](Building-Palettes#things-as-a-block-of-yours-wraps-from-74).
+
+## 23. Overhead lines and traffic lights (mod authors)
+
+A mod with a utility pole and a wire, or a traffic signal, has them stood in the streets by tags. Everything below is
+in the `cityworld` namespace and marked optional.
+
+**Poles and wires.** The pole, then its arm and wire in tags named after the pole:
+
+`data/cityworld/tags/block/fittings/utility_pole.json`
+
+```json
+{ "replace": false, "values": [ { "id": "mymod:wooden_pole", "required": false } ] }
+```
+
+`data/cityworld/tags/block/utility_pole/mymod/wooden_pole/arm.json`
+
+```json
+{ "replace": false, "values": [ { "id": "mymod:crossarm", "required": false } ] }
+```
+
+`data/cityworld/tags/block/utility_pole/mymod/wooden_pole/wire.json`
+
+```json
+{ "replace": false, "values": [ { "id": "mymod:power_line", "required": false } ] }
+```
+
+One pole kind is picked for a world. It stands on the kerb of a street with its arm beside its top, over the road,
+`facing` the pole. The wire is strung through the arms down the street, through junctions and round bends. Each cell
+of wire is set with `facing` toward the nearer arm, an integer property `distance` (how many cells from that arm, at
+most 15) and a boolean `isend` (true at the middle of the span), as a mod that works out its own sag needs; a property
+your block does not have is left alone. With no arm the pole stands alone; with no wire there is no line.
+
+**Traffic lights.** The head, then its post in a tag named after the head:
+
+`data/cityworld/tags/block/fittings/traffic_light.json`
+
+```json
+{ "replace": false, "values": [ { "id": "mymod:signal_head", "required": false } ] }
+```
+
+`data/cityworld/tags/block/traffic_light/mymod/signal_head/post.json`
+
+```json
+{ "replace": false, "values": [ "minecraft:polished_blackstone_wall" ] }
+```
+
+A post three blocks high stands on each of a junction's two corners without a street lamp, and a head at its top
+toward each street, its back to the post. A mod whose `facing` is the head's back says so with a `facingOffset` in
+the furniture data map (example 12). Give every head a post: without one the heads hang in the air at the post's
+height.
+
+**How many.** In a world's settings, `cities.lots`: `utilityPoles` (0.7, the share of streets with lines) and
+`utilityPoleDistricts` (neighbourhoods, farms, lowrise, industry, construction and outland), `trafficLights` (0.6,
+the share of junctions) and `trafficLightDistricts` (the built-up districts). Both are planned only in worlds made with
+7.4 or later.
+
+**Check:** a new world with your mod, on a neighbourhood street (lines) and a downtown junction (lights).
+[Fittings](Building-Palettes#fittings) lists every pool.
+
 ## Checking that a pack is being read
 
 - **The log** at world start: `CityWorld spawns:`, `CityWorld fit-outs:`, `SchematicLibrary: indexed` and the
-  furniture pool counts. A file that did not parse is named there once.
+  furniture pool counts; from 7.4 also `CityWorld buildings:`, `CityWorld rooms:`, `CityWorld look swaps:`,
+  `CityWorld shop kinds:`, `CityWorld airborne:`, `CityWorld wraps:` and `SchematicLibrary: +N schematics from
+  datapacks`. A file that did not parse is named there once.
 - **`/loot give @s loot cityworld:chests/<table>`** rolls a loot table on the spot.
 - **`/cwlocate structure <id>`** says whether a structure set is in the world at all.
 - **`/cityschem <name>`** pastes a schematic, fit-out included, where you stand.
