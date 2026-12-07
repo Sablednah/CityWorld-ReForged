@@ -906,6 +906,21 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   whose cell has no whole top. Probed on 1.21.1 + Yuushya (FAILED 0): 5 cars whole of 5, 9 posts all on smooth stone.
   Heads hooks-7.4 `fa561d40`, 1.21.1 `42b13ea7`, 26.1 `1d3faac8`, 26.2 `66f3927d`, 26.3 `4a36c803`, 1.20.1 `81fad2e0`
   (not self-tested: road dressing and the car park only), all deployed; master `bdf25967` (the table).
+- **Night of 2026-12-06/07 (his 1.21.1 look, save `New World (21)`): hooks-7.4 `7e874704` + `b92f39dc`; lines 1.21.1
+  `22522488`, 26.1 `156bee4e`, 26.2 `bc6e3589`, 26.3 `dc330925`, 1.20.1 `d9cec64b`; master `76a73b50` (the table); all
+  deployed (`CityWork-ReForged` `DEPLOYED-hooks74-b92f39dc`; stamps live in each instance's `mods/`).** A floor cell with
+  no ceiling over it is claimed (`BuildingLot.claimOpenSky`: a rounded corner's porch, a strip past a wall), and the shop
+  fitter's cells must be roofed (`ShopFitter.roofed`, `SupportBlocks.isSturdyBottom`); `RegisterRoom`'s quartz-stair till
+  is a `#cityworld:shop/till` piece where one exists; glasshouse/barn double doors drawn from cell 8 (cell 8 is a post,
+  drawn over the leaf); **overhead lines through junctions and bends** (`junctionLines`, `armAlong`, `layWire`: straight
+  over a crossing, a pole on the NW corner in the lamp's place where a line turns, east-west lines one block above
+  north-south), `cities.lots.utilityPoles` 0.5 -> 0.7; Yuushya: toilet alone (cistern built in), no washing machine
+  (1.5 x 2 cells), awnings `facade:4-4`. Probe 1.21.1 + Yuushya (21x21, FAILED 0): pole columns 11 -> 45, wires 90 -> 267,
+  runs up to 31 through junctions, 0 vanilla tills, awnings at y 68. **Trap: `new SurroundingRoads` on a lot that is not a
+  road NPEs (`getNeighborPlatLots` is null there)** and the probe died at its first wire. Self-tests PASS on 1.21.1 and
+  26.2 (plans unchanged: `f29cd995`, `c4b95b7c`); the other lines compiled and built only. Kerb cars: his save holds 147
+  hover cars, 21 at kerb spots in 32 platmaps (the mod's 3 a platmap at 0.6; villagers drive them off); his instance has
+  no vehicle mod, so the hover car is the only one. Not seen in a client: any of it.
 - **Queued after the cyberpunk mod (owner, 2026-11-24): police stations and fire stations** (BUILT 2026-11-26 as
   building kinds, see above; read
   `BUILDING-DATAPACKS-PLAN.md` first).
