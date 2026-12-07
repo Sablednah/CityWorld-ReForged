@@ -478,8 +478,15 @@ public record CityWorldSettingsData(
      */
     public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
             int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields, double roofKits, double utilityPoles,
-            double trafficLights) {
-        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true, 1.0 / 3, 0.7, 0.6);
+            double trafficLights, List<String> utilityPoleDistricts, List<String> trafficLightDistricts) {
+        /** The districts with overhead lines as shipped: the lower-built ones (a downtown buries its cables). */
+        public static final List<String> POLE_DISTRICTS = List.of("neighborhood", "farm", "lowrise", "industrial",
+                "construction", "outland");
+        /** The districts whose junctions may have traffic lights as shipped: the built-up ones. */
+        public static final List<String> SIGNAL_DISTRICTS = List.of("highrise", "midrise", "lowrise", "industrial",
+                "municipal", "construction", "shopping");
+        public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true, 1.0 / 3, 0.7, 0.6,
+                POLE_DISTRICTS, SIGNAL_DISTRICTS);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
@@ -504,7 +511,10 @@ public record CityWorldSettingsData(
                 // roof blocks (owner, 2026-12-04: Yuushya "about a third" where others have a piece too)
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("roofKits", 1.0 / 3).forGetter(Lots::roofKits),
                     Codec.doubleRange(0.0, 1.0).optionalFieldOf("utilityPoles", 0.7).forGetter(Lots::utilityPoles),
-                    Codec.doubleRange(0.0, 1.0).optionalFieldOf("trafficLights", 0.6).forGetter(Lots::trafficLights))
+                    Codec.doubleRange(0.0, 1.0).optionalFieldOf("trafficLights", 0.6).forGetter(Lots::trafficLights),
+                // which districts have them: by name, as cities.districtMix names them
+                Codec.STRING.listOf().optionalFieldOf("utilityPoleDistricts", POLE_DISTRICTS).forGetter(Lots::utilityPoleDistricts),
+                Codec.STRING.listOf().optionalFieldOf("trafficLightDistricts", SIGNAL_DISTRICTS).forGetter(Lots::trafficLightDistricts))
                 .apply(i, Lots::new));
     }
 
