@@ -4,7 +4,7 @@
       "type": "minecraft:overworld",
       "generator": {
         "type": "cityworld:city",
-        "made_with": 74,
+        "made_with": 75,
         "settings": "cityworld:default",
         "style": "maze",
         "biome_source": {

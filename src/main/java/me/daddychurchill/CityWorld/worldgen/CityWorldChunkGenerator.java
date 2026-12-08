@@ -182,7 +182,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * The stamp a world made now carries ({@link #madeWith}): 73, for 7.3. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
-    public static final int MADE_WITH = 74;
+    public static final int MADE_WITH = 75;
+
+    /**
+     * The first stamp whose highways meet water at its own height (7.5): a terrain mod's lakes and rivers and its own
+     * sea level (Terrarium's, GitHub issue #12), and the glass tubes under long crossings.
+     */
+    public static final int MADE_WITH_REAL_WATER = 75;
 
     /** The first stamp whose worlds plan building kinds from data: 7.4. */
     public static final int MADE_WITH_BUILDING_KINDS = 74;
@@ -768,7 +774,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // Vanilla's raw ground, the one thing a site is judged by: the top solid block, water not counted.
                     BiomeSource land = inner;
                     net.minecraft.world.level.biome.Climate.Sampler climate = shared;
-                    citySites = new CitySites(levelSeed, UPSTREAM_SEA_LEVEL + 1, settings.value().seaLevel(),
+                    // the land's own sea level: a terrain mod may move it (Terrarium's Earth answers its preset's)
+                    boolean realWater = madeWith() >= MADE_WITH_REAL_WATER;
+                    int landSea = realWater ? built.getSeaLevel() : settings.value().seaLevel();
+                    citySites = new CitySites(levelSeed, UPSTREAM_SEA_LEVEL + 1, landSea,
                             (x, z) -> built.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, bounds, random) - 1,
                             (x, z) -> {
                                 var found = land.createResolver(climate).getNoiseBiome(x >> 2, UPSTREAM_SEA_LEVEL >> 2, z >> 2);
@@ -776,7 +785,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                 return key == net.minecraft.world.level.biome.Biomes.RIVER
                                         || key == net.minecraft.world.level.biome.Biomes.FROZEN_RIVER;
                             },
-                            citiesConfig(), oceansStamped());
+                            citiesConfig(), oceansStamped(),
+                            // where the towns are, if a mod knows (api.CitySettlements): read with the plan's settings
+                            me.daddychurchill.CityWorld.api.CitySettlements.find(new me.daddychurchill.CityWorld.api.CitySettlements.Land(
+                                    land, levelSeed, (presetTwin != null ? presetTwin : this).resolvedSettings().addons(),
+                                    madeWith())));
                     // the route search reads vanilla's own cheap estimate of the surface, microseconds a column where an
                     // exact height costs milliseconds
                     // (26.3: the router's chunkSurfaceLevel, sampled through the random state)
@@ -785,7 +798,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // a world made before 7.0 has none: new chunks would meet a road that stops at the ones already made
                     var roads = citiesConfig().highways();
                     highways = roads.enabled() && oceansStamped() && !Boolean.getBoolean("cityworld.highways.off")
-                            ? new Highways(citySites, (x, z) -> (int) Math.floor(sampling.sampleBlockValueUncached(surface, x, 0, z)), roads)
+                            ? new Highways(citySites, (x, z) -> (int) Math.floor(sampling.sampleBlockValueUncached(surface, x, 0, z)), roads,
+                                    TerrariumBridge.waterOf(land), realWater)
                             : null;
                     vanillaOverworld = local = built;
                 }
@@ -841,6 +855,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         BlockState rail = net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL.defaultBlockState();
         BlockState masonry = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
         BlockState light = net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState();
+        BlockState tubeGlass = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
         int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
         double deckEdge = half + 0.5;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -892,6 +907,58 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab,
                                 lines, edge, false, rail);
                     roadBed(chunk, cursor, bx, bz, deck, stone);
+                    continue;
+                }
+                if (kind == Highways.Kind.TUBE) {
+                    // under the water (7.5): a box round the deck and its kerbs, two blocks of wall either side, glass
+                    // wherever water or air stood outside it and masonry where ground did, lit down its crown
+                    if (d > deckEdge + 2)
+                        continue;
+                    boolean wall = d > deckEdge + 1;
+                    int roof = deck + Highways.TUBE_HEIGHT;
+                    // A ramp down to the water runs through its banks below the water's level, and a bank may be a flat
+                    // a block above the sea (Terrarium's coast): with no water in this column and open air above its
+                    // ground, the road is an open cut, held by a masonry wall to its ground, and only the water gets glass
+                    boolean wetColumn = false;
+                    for (int y = deck - 1; y <= roof + Highways.TUBE_COVER && !wetColumn; y++) {
+                        BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
+                        wetColumn = !was.getFluidState().isEmpty() || was.is(tubeGlass.getBlock());
+                    }
+                    if (!wetColumn && top < roof) {
+                        for (int y = Math.max(sky, deck + 6); y > deck; y--)
+                            chunk.setBlockState(cursor.set(bx, y, bz), wall && y <= top ? masonry : air);
+                        if (wall)
+                            chunk.setBlockState(cursor.set(bx, deck, bz), masonry);
+                        else
+                            drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement,
+                                    pavementSlab, lines, edge, false, rail);
+                        roadBed(chunk, cursor, bx, bz, deck, stone);
+                        continue;
+                    }
+                    for (int y = deck - 1; y <= roof; y++) {
+                        boolean inside = !wall && y > deck && y < roof;
+                        if (inside) {
+                            chunk.setBlockState(cursor.set(bx, y, bz), air);
+                            continue;
+                        }
+                        if (!wall && y >= deck - 1 && y <= deck)
+                            continue; // the deck and its bed: drawn below
+                        BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
+                        boolean open = was.isAir() || !was.getFluidState().isEmpty() || was.is(tubeGlass.getBlock());
+                        chunk.setBlockState(cursor, open ? tubeGlass : masonry);
+                    }
+                    if (!wall && d < 0.75 && ((int) near.along()) % 12 < 2)
+                        chunk.setBlockState(cursor.set(bx, roof, bz), light);
+                    if (!wall) {
+                        drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab,
+                                lines, edge, false, rail);
+                        chunk.setBlockState(cursor.set(bx, deck - 1, bz), masonry);
+                        // piers every sixteen blocks down to the bed, under each side
+                        double m = near.along() % 16;
+                        if ((m < 1.0 || m > 15.0) && d > half - 1.5 && d <= deckEdge)
+                            for (int y = deck - 2; y > top && y > floor; y--)
+                                chunk.setBlockState(cursor.set(bx, y, bz), masonry);
+                    }
                     continue;
                 }
                 boolean bridge = kind == Highways.Kind.BRIDGE;
@@ -990,12 +1057,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     highwayGantry(context, chunk, link, k + dir * 24, -dir, end == 0 ? 0 : n - 1, side, left);
             }
             for (int k = 0; k < n; ) {
-                if (link.kind()[k] != Highways.Kind.TUNNEL) {
+                if (link.kind()[k] != Highways.Kind.TUNNEL && link.kind()[k] != Highways.Kind.TUBE) {
                     k++;
                     continue;
                 }
                 int e = k;
-                while (e < n && link.kind()[e] == Highways.Kind.TUNNEL)
+                while (e < n && (link.kind()[e] == Highways.Kind.TUNNEL || link.kind()[e] == Highways.Kind.TUBE))
                     e++;
                 spots.add(new Object[] { k - 6, 1, "tunnel" });
                 spots.add(new Object[] { e - 1 + 6, -1, "tunnel" });
@@ -1280,7 +1347,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                 for (int y = to + 1; y <= Math.min(ceiling - 1, deck + CANOPY_CLEAR); y++)
                                     if (treePart(level.getBlockState(cursor.set(bx, y, bz))))
                                         level.setBlock(cursor, air, 2);
-                        } else if (kind != Highways.Kind.BRIDGE) {
+                        } else if (kind != Highways.Kind.BRIDGE && kind != Highways.Kind.TUBE) {
+                            // (a tube holds its own water back: the sea beside it stays sea)
                             // lava level with the deck, right beside it (a lava lake against the kerb): stone
                             if (level.getFluidState(cursor.set(bx, deck, bz)).is(net.minecraft.tags.FluidTags.LAVA))
                                 level.setBlock(cursor, stone, 2);
@@ -4128,7 +4196,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (sites != null) {
             // Only what is already known: this runs on the render thread, and judging a cell costs ~0.5 s.
             CitySites.Verdict verdict = sites.knownVerdictAt(pos.getX(), pos.getZ());
-            CitySites.Site site = verdict == null ? null : verdict.site();
+            CitySites.Site site = verdict == null ? null : sites.knownSiteAt(pos.getX(), pos.getZ());
             info.add(verdict == null ? "CityWorld: this cell is not judged yet"
                     : site == null ? "CityWorld: no city in this cell"
                     : String.format("CityWorld: %s, city at %d, %d — %d districts, streets at y %d, edge %+d blocks",
