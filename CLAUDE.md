@@ -24,7 +24,21 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-08)
 
-**▶ Resume here (2026-12-08): v7.4.0 is RELEASED, and CityWorld: Cyberpunk 1.0.0 with it.**
+**▶ Resume here (2026-12-08, later): 7.5 is BUILT, committed locally, NOT pushed or released** (owner: "commit and
+cherry-pick, call it 7.5"). Issue #12 (highways into Terrarium's raised water: bridges over the real water level +
+glass tubes under long deep crossings, `highways.underwater`, `made_with` 75) and real-world cities through hooks
+`api.CitySettlements` / `api.CustomizeRows` / settings `addons`. Master `4e183887` (code), `18b37532` (docs),
+`2c0b228a` (no `Math.ceilDiv`: Java 17); picked into all five lines (1.21.1 `41015ecb`+`6681194d`, 1.20.1 `deeb32c0`
+(ceilDiv folded in), 26.1 `e79d5e01`+`876fd254`, 26.2 `41e07ec6`+`f955fb23`, 26.3 `fc5154ae`+`70c903af`); on
+1.21.1/1.20.1 the tube's `setBlockState` takes `, false` and the Customize screen uses `header()`. Master self-test
+PASS, plans unchanged (c4b95b7c / 5be00684 / fd6df8c0); 1.20.1 and 1.21.1 PASS, plans unchanged. **Version still says 7.4.0 in gradle.properties: bump at
+release.** The add-on is a new repo **`../CityWorld-Terrarium`** ("CityWorld: Terrarium Compatibility", mod
+`cityworld_terrarium`, `main` = 1.21.11 + worktree `../CityWorld-Terrarium-worktrees/mc1.21.1`; not on GitHub yet; the
+owner is making the CurseForge project) — its CLAUDE.md has the design and the Earth test recipe. Not yet run: either
+line on a 1.21.1 Terrarium (none on this machine), zooms above 8. Before release: the Cyberpunk mod's presets to
+`made_with` 75, wiki (`gen-wiki.sh`), WEBSITE.md note, the issue #12 reply (it promised 7.4.1).
+
+**Before that (2026-12-08): v7.4.0 is RELEASED, and CityWorld: Cyberpunk 1.0.0 with it.**
 - Owner: "lets get cityworld 7.4 and cyberpunk on all versions - make sure they run and then out the door".
   hooks-7.4 merged into master (`45cea106`), docs (`5b1aa84d`, `64dba02f`, `19411422`), bumps master `f19a3047`,
   1.21.1 `be5b1ad7`, 26.1 `55f1302f`, 26.2 `da91159f`, 26.3 `7f6b80ad`, 1.20.1 `92e2b453`. Tag `v7.4.0` at
