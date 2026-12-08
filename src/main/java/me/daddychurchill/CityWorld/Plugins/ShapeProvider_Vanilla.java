@@ -98,6 +98,8 @@ public class ShapeProvider_Vanilla extends ShapeProvider_Normal {
 		var settings = platmap.generator.getSettings();
 		// the platmap the centre falls in is always downtown, however the disc sits on the platmap grid
 		boolean holdsCentre = Math.abs(dx) <= PlatMap.Width * 8 && Math.abs(dz) <= PlatMap.Width * 8;
+		if (sites(platmap.generator).followsSettlements())
+			return settledContext(platmap, holdsCentre, odds, settings);
 		if (holdsCentre || out < 0.35)
 			return odds.playOdds(Odds.oddsUnlikely) ? parkContext : highriseContext;
 		if (out < 0.80) {
@@ -121,6 +123,56 @@ public class ShapeProvider_Vanilla extends ShapeProvider_Normal {
 			return lowriseContext;
 		}
 		return settings.includeFarms ? farmContext : neighborhoodContext;
+	}
+
+	/**
+	 * A platmap's district from the settlement map (api.CitySettlements, 7.5): what lies under most of its densest
+	 * quarter — read on a five-by-five grid, the sixth-highest of the twenty-five — so a city's centre gets its towers,
+	 * its dense town the working quarters, its suburbs houses, and the land between fields. The platmap holding the
+	 * city's centre is one step up the ladder, so a town has a middle.
+	 */
+	private DataContext settledContext(PlatMap platmap, boolean holdsCentre, Odds odds,
+			me.daddychurchill.CityWorld.CityWorldSettings settings) {
+		CitySites sites = sites(platmap.generator);
+		int[] found = new int[25];
+		int k = 0;
+		for (int i = 0; i < 5; i++)
+			for (int j = 0; j < 5; j++)
+				found[k++] = sites.settlementAt(platmap.originX * 16 + 16 + i * 32, platmap.originZ * 16 + 16 + j * 32)
+						.ordinal();
+		java.util.Arrays.sort(found);
+		int level = found[found.length - 6];
+		var ladder = me.daddychurchill.CityWorld.api.CitySettlements.Settlement.values();
+		if (holdsCentre)
+			level = Math.max(level + 1, me.daddychurchill.CityWorld.api.CitySettlements.Settlement.TOWN.ordinal());
+		level = Math.min(level, ladder.length - 1);
+		double roll = odds.getRandomDouble();
+		switch (ladder[level]) {
+			case CITY:
+				return roll < 0.08 ? parkContext : highriseContext;
+			case TOWN:
+				if (roll < 0.35)
+					return midriseContext;
+				if (roll < 0.50 && settings.includeMunicipalities)
+					return municipalContext;
+				if (roll < 0.62)
+					return constructionContext;
+				if (roll < 0.78 && settings.includeIndustrialSectors)
+					return industrialContext;
+				return lowriseContext;
+			case OUTSKIRTS:
+				if (roll < 0.50)
+					return lowriseContext;
+				if (roll < 0.75 && settings.includeIndustrialSectors)
+					return industrialContext;
+				return neighborhoodContext;
+			case SUBURB:
+				return roll < 0.70 ? neighborhoodContext : lowriseContext;
+			case VILLAGE:
+				return roll < 0.50 || !settings.includeFarms ? neighborhoodContext : farmContext;
+			default:
+				return settings.includeFarms ? farmContext : neighborhoodContext;
+		}
 	}
 
 	/**
