@@ -31,6 +31,59 @@ public final class TerrariumBridge {
         return source != null && source.getClass().getName().equals(SOURCE);
     }
 
+    private static final String TERRAIN = "com.github.intplex.earth.terrain.TerrainService";
+
+    /**
+     * Terrarium's inland water as the highways' planner reads it (GitHub issue #12): per column, the first y above its
+     * lake or river's surface, or {@link Integer#MIN_VALUE} where it has none — or null, not its Earth, or a version of
+     * the mod whose names have moved. Its lakes and rivers keep the height of the land they lie in (a river at y 150
+     * in the hills), and it pours them in after the carvers, so neither the sea level nor a height query sees them.
+     * Read from its {@code TerrainService}, the same per-column answer its own refill pours by.
+     */
+    public static CitySites.@Nullable Water waterOf(@Nullable BiomeSource source) {
+        if (!isEarth(source))
+            return null;
+        try {
+            Class<?> service = Class.forName(TERRAIN, true, source.getClass().getClassLoader());
+            var lookup = java.lang.invoke.MethodHandles.publicLookup();
+            var kindAt = lookup.findStatic(service, "inlandWaterKindAtXZ", java.lang.invoke.MethodType.methodType(
+                    Class.forName(TERRAIN.replace("TerrainService", "WaterBodyKind"), true, service.getClassLoader()),
+                    int.class, int.class));
+            var surfaceAt = lookup.findStatic(service, "inlandWaterSurfaceYAtXZ",
+                    java.lang.invoke.MethodType.methodType(int.class, int.class, int.class));
+            var enabled = lookup.findStatic(service, "inlandWaterEnabled", java.lang.invoke.MethodType.methodType(boolean.class));
+            return new CitySites.Water() {
+                private volatile boolean warned;
+
+                @Override
+                public int surface(int blockX, int blockZ) {
+                    try {
+                        if (!(boolean) enabled.invoke())
+                            return Integer.MIN_VALUE;
+                        Object kind = kindAt.invoke(blockX, blockZ);
+                        if (kind == null || "NONE".equals(((Enum<?>) kind).name()))
+                            return Integer.MIN_VALUE;
+                        // its surface is the top water block; the planner counts from the first y that is not water
+                        return (int) surfaceAt.invoke(blockX, blockZ) + 1;
+                    } catch (Throwable e) {
+                        if (!warned) {
+                            warned = true;
+                            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                                    "CityWorld: could not read Terrarium Expanded's inland water ({}); highways treat "
+                                            + "its lakes and rivers as land", e.toString());
+                        }
+                        return Integer.MIN_VALUE;
+                    }
+                }
+            };
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                    "CityWorld: could not find Terrarium Expanded's inland water ({}); highways treat its lakes and "
+                            + "rivers as land", e.toString());
+            return null;
+        }
+    }
+
     /**
      * The block Terrarium's own preset spawns a player at (its latitude and longitude, at sea level), or null: not
      * its Earth, or a version of the mod whose names have moved.

@@ -144,6 +144,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
 
     /** Cities in a vanilla world and their spacing, size and level range (settings "cities"). */
     private CityWorldSettingsData.Cities cities;
+    /** Other mods' settings ({@code "addons"}), their rows' values among them (api.CustomizeRows). */
+    private final java.util.Map<String, java.util.Map<String, String>> addons = new java.util.LinkedHashMap<>();
+    /** Each add-on group's buttons, greyed while the group says they mean nothing here. */
+    private final java.util.Map<me.daddychurchill.CityWorld.api.CustomizeRows.Group, List<AbstractWidget>> addonWidgets =
+            new java.util.LinkedHashMap<>();
 
     /** True when a modpack lock fixes the world type: the style picker is shown but greyed out. */
     private final boolean styleLocked;
@@ -164,6 +169,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         this.styleBases = styleBases;
         this.structures = initial.structures();
         this.cities = initial.cities();
+        for (var entry : initial.addons().entrySet())
+            this.addons.put(entry.getKey(), new java.util.LinkedHashMap<>(entry.getValue()));
         this.styleLocked = styleLocked;
         // A pack lock wins over whatever the world carried.
         this.ruinedNether = CityWorldPackConfig.lockedRuinedNether().orElse(ruinedNether);
@@ -358,6 +365,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             Terrain current = choices.stream().filter(t -> t.id().equals(packPreset)).findFirst().orElse(choices.get(0));
             CycleButton<Terrain> terrain = cycle("Terrain from", choices.toArray(new Terrain[0]), current, Terrain::name, v -> {
                 packPreset = v.id();
+                applyAddons();
                 // a preset CityWorld's own land cannot take biomes from only means something on vanilla land
                 if (!v.feedsCityLand() && !cities.vanillaTerrain()) {
                     land.setValue(true);
@@ -448,6 +456,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "own level, so a coastal city takes a bite out of the ocean; \"none\" keeps cities off "
                         + "the water (an inlet narrower than the points it is judged by can still be filled).")));
         addRow(coast, null);
+        addAddonRows();
         cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, coast));
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
@@ -833,8 +842,16 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData data = new CityWorldSettingsData(
                 features, terrain, spawns, treasures, world, radius, naming, mobs, overgrowth, shops, decay,
-                caves, subways, structures, cities, roads);
+                caves, subways, structures, cities, roads, copyAddons());
         return new Result(style, data, ruinedNether, cityWorldEnd);
+    }
+
+    private java.util.Map<String, java.util.Map<String, String>> copyAddons() {
+        java.util.Map<String, java.util.Map<String, String>> copy = new java.util.LinkedHashMap<>();
+        for (var entry : addons.entrySet())
+            if (!entry.getValue().isEmpty())
+                copy.put(entry.getKey(), java.util.Map.copyOf(entry.getValue()));
+        return java.util.Map.copyOf(copy);
     }
 
     /**
@@ -872,6 +889,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     radius, naming, mobs, defaults.overgrowth(), defaults.shops(), defaults.decay(), caves,
                     defaults.subways(), structures, cities, roads);
         }
+        carried = carried.withAddons(copyAddons());
         this.minecraft.setScreen(new CityWorldCustomizeScreen(this.lastScreen, newStyle, carried, this.ruinedNether, this.cityWorldEnd, this.styleLocked, this.structureEntries, this.styleBases, this.onDone)
                 .withTerrains(this.terrains));
     }
@@ -1166,6 +1184,62 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         for (var entry : byLabel.entrySet())
             if (VANILLA_LAND_IGNORES.contains(entry.getKey()))
                 entry.getValue().active = !lockedKeys.contains(entry.getKey()) && !cities.vanillaTerrain();
+        applyAddons();
+    }
+
+    /**
+     * Other mods' rows (api.CustomizeRows), each group under its heading. Every row's value is written into the world,
+     * its default when untouched: a world made here has its add-ons' settings, one made without the screen has none.
+     */
+    private void addAddonRows() {
+        for (var group : me.daddychurchill.CityWorld.api.CustomizeRows.groups()) {
+            if (group.rows().isEmpty())
+                continue;
+            header(group.heading());
+            java.util.Map<String, String> mine = addons.computeIfAbsent(group.modId(), k -> new java.util.LinkedHashMap<>());
+            List<AbstractWidget> widgets = new ArrayList<>();
+            List<AbstractWidget> pending = new ArrayList<>();
+            for (var r : group.rows()) {
+                if (r.choices().isEmpty())
+                    continue;
+                var choices = r.choices().toArray(new me.daddychurchill.CityWorld.api.CustomizeRows.Choice[0]);
+                String now = mine.getOrDefault(r.key(), r.defaultValue());
+                var current = java.util.Arrays.stream(choices).filter(c -> c.value().equals(now)).findFirst()
+                        .orElseGet(() -> java.util.Arrays.stream(choices).filter(c -> c.value().equals(r.defaultValue()))
+                                .findFirst().orElse(choices[0]));
+                mine.put(r.key(), current.value());
+                CycleButton<me.daddychurchill.CityWorld.api.CustomizeRows.Choice> button = cycle(r.label().getString(),
+                        choices, current, me.daddychurchill.CityWorld.api.CustomizeRows.Choice::label,
+                        v -> mine.put(r.key(), v.value()));
+                if (r.tooltip() != null)
+                    button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(r.tooltip()));
+                widgets.add(button);
+                pending.add(button);
+                if (pending.size() == 2) {
+                    addRow(pending.get(0), pending.get(1));
+                    pending.clear();
+                }
+            }
+            if (!pending.isEmpty())
+                addRow(pending.get(0), null);
+            addonWidgets.put(group, widgets);
+        }
+        applyAddons();
+    }
+
+    private void applyAddons() {
+        var shown = new me.daddychurchill.CityWorld.api.CustomizeRows.Shown(cities.vanillaTerrain(),
+                packPreset == null ? "" : packPreset);
+        for (var entry : addonWidgets.entrySet()) {
+            boolean on;
+            try {
+                on = entry.getKey().active().test(shown);
+            } catch (RuntimeException e) {
+                on = true;
+            }
+            for (AbstractWidget w : entry.getValue())
+                w.active = on;
+        }
     }
 
     /** Buffers widgets two-to-a-row, flushing a full pair to the list. */

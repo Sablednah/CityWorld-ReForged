@@ -54,6 +54,14 @@ public final class CitySites {
     }
 
     /**
+     * Water a terrain mod keeps above the sea (Terrarium's lakes and rivers in the hills): at a column, the first y
+     * above its surface, or {@link Integer#MIN_VALUE} where there is none. Read on the planning threads.
+     */
+    public interface Water {
+        int surface(int blockX, int blockZ);
+    }
+
+    /**
      * One city: the centre and radius of its disc, and the y of its ground's top block.
      *
      * @param districts how many platmaps across it was rolled to be
@@ -113,6 +121,17 @@ public final class CitySites {
      */
     public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
             CityWorldSettingsData.Cities config, boolean fitToCell) {
+        this(seed, streetLevel, seaLevel, heights, rivers, config, fitToCell, null);
+    }
+
+    /**
+     * @param settlements where the towns are (api.CitySettlements, 7.5), or null: each cell then takes its biggest
+     *                    settlement for its city rather than rolling a spot
+     */
+    public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
+            CityWorldSettingsData.Cities config, boolean fitToCell,
+            me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements) {
+        this.settlements = settlements;
         this.fitToCell = fitToCell;
         this.seed = seed;
         this.config = config;
@@ -366,7 +385,69 @@ public final class CitySites {
 
     /** The city whose cell holds this column, or null. A city never reaches outside its own cell. */
     public Site siteAt(int blockX, int blockZ) {
-        return verdictAt(blockX, blockZ).site();
+        Site own = verdictAt(blockX, blockZ).site();
+        if (settlements == null || own != null && covers(own, blockX, blockZ))
+            return own;
+        // A real town keeps its own middle, which may lie near its cell's edge: its ground then reaches into the next
+        // cells (judgeBySettlements keeps two from meeting). Only a column within a city's reach of a neighbour is
+        // checked against it.
+        int spacing = config.spacing();
+        int cellX = Math.floorDiv(blockX, spacing), cellZ = Math.floorDiv(blockZ, spacing);
+        int inX = blockX - cellX * spacing, inZ = blockZ - cellZ * spacing;
+        int far = maxReach();
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0)
+                    continue;
+                int gapX = dx < 0 ? inX : dx > 0 ? spacing - 1 - inX : 0;
+                int gapZ = dz < 0 ? inZ : dz > 0 ? spacing - 1 - inZ : 0;
+                if (gapX > far || gapZ > far)
+                    continue;
+                Site next = cellSite(cellX + dx, cellZ + dz);
+                if (next != null && covers(next, blockX, blockZ))
+                    return next;
+            }
+        return own;
+    }
+
+    /**
+     * {@link #siteAt} from what is already judged, for the render thread: the column's own cell's city, or a judged
+     * neighbour's whose ground reaches it; null when neither is known to cover it.
+     */
+    public Site knownSiteAt(int blockX, int blockZ) {
+        Verdict own = knownVerdictAt(blockX, blockZ);
+        if (own != null && own.site() != null && (settlements == null || covers(own.site(), blockX, blockZ)))
+            return own.site();
+        if (settlements != null) {
+            int spacing = config.spacing();
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dz == 0)
+                        continue;
+                    Verdict next = knownVerdictAt(blockX + dx * spacing, blockZ + dz * spacing);
+                    if (next != null && next.site() != null && covers(next.site(), blockX, blockZ))
+                        return next.site();
+                }
+        }
+        return own == null ? null : own.site();
+    }
+
+    /** The city a cell itself holds (at its centre or not), or null. */
+    public Site cellSite(int cellX, int cellZ) {
+        int spacing = config.spacing();
+        return verdictAt(cellX * spacing + spacing / 2, cellZ * spacing + spacing / 2).site();
+    }
+
+    private static boolean covers(Site site, int blockX, int blockZ) {
+        long dx = blockX - site.centreX(), dz = blockZ - site.centreZ();
+        long reach = site.reach() + 12;
+        return dx * dx + dz * dz <= reach * reach;
+    }
+
+    /** The farthest any city's ground reaches from its middle, at the biggest size this spacing allows. */
+    private int maxReach() {
+        int districts = Math.max(1, Math.min(8, largestThatFits(config.spacing())));
+        return (int) Math.ceil(districts * DISTRICT / 2 * (1.0 + WOBBLE)) + APRON + TAPER_MAX + 12;
     }
 
     /**
@@ -387,7 +468,7 @@ public final class CitySites {
                 for (int dz = -ring; dz <= ring; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != ring)
                         continue;
-                    Site site = siteAt((cellX + dx) * config.spacing(), (cellZ + dz) * config.spacing());
+                    Site site = cellSite(cellX + dx, cellZ + dz);
                     if (site == null)
                         continue;
                     double distance = Math.hypot(site.centreX() - blockX, site.centreZ() - blockZ);
@@ -572,7 +653,192 @@ public final class CitySites {
         return 2 * marginFor(districts) + 1;
     }
 
+    /** Where the towns are, when a mod knows ({@link #CitySites(long, int, int, Heights, Rivers, CityWorldSettingsData.Cities, boolean, me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap)}). */
+    private final me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements;
+
+    /** Whether the cities follow a settlement map. */
+    public boolean followsSettlements() {
+        return settlements != null;
+    }
+
+    /** What the settlement map says is at a column; NONE without one. */
+    public me.daddychurchill.CityWorld.api.CitySettlements.Settlement settlementAt(int blockX, int blockZ) {
+        if (settlements == null)
+            return me.daddychurchill.CityWorld.api.CitySettlements.Settlement.NONE;
+        var found = settlements.at(blockX, blockZ);
+        return found == null ? me.daddychurchill.CityWorld.api.CitySettlements.Settlement.NONE : found;
+    }
+
+    /** Sampling a cell's settlements: the step's bounds (blocks), the most samples across, towns tried per cell. */
+    private static final int SETTLED_STEP_MIN = 4, SETTLED_STEP_MAX = 32, SETTLED_SAMPLES_MAX = 512, SETTLED_TRIES = 6;
+
+    /**
+     * A cell's city from the settlement map: its biggest town — the connected places of city size and up, weighed by
+     * how dense they are (a class counts as its square, so a city's core outweighs a sprawl of small towns) — centred
+     * on that core's densest ground and sized to it and the suburbs within twice its radius. A town whose middle lies
+     * in the next cell is that cell's, so a city on a cell edge is planned once; a town's ground may still reach over
+     * the edge ({@link #siteAt} looks next door), unless a higher-ranked neighbour's city is there ({@link #clash}).
+     * The ground's own tests (sea, height, roughness) still stand: a refused town is tried a size smaller before the
+     * next town is tried.
+     */
+    private Verdict judgeBySettlements(int cellX, int cellZ) {
+        java.util.List<Town> towns = townsOf(cellX, cellZ);
+        if (towns.isEmpty())
+            return new Verdict(null, "no " + settlements.smallestCity().name().toLowerCase(java.util.Locale.ROOT)
+                    + " or bigger in the cell; ");
+        int spacing = config.spacing();
+        StringBuilder refusals = new StringBuilder();
+        for (int t = 0; t < Math.min(SETTLED_TRIES, towns.size()); t++) {
+            Town town = towns.get(t);
+            if (Math.floorDiv(town.centreX(), spacing) != cellX || Math.floorDiv(town.centreZ(), spacing) != cellZ) {
+                refusals.append("a town centred in the next cell; ");
+                continue;
+            }
+            for (int size = town.districts(); size >= 1; size--) {
+                // where the town is, whatever its cell's edge: siteAt reads a neighbour's city where its ground reaches
+                Site clash = clash(cellX, cellZ, town.centreX(), town.centreZ(), size);
+                if (clash != null) {
+                    refusals.append("(").append(town.centreX()).append(", ").append(town.centreZ()).append(") x")
+                            .append(size).append(" meets the city at ").append(clash.centreX()).append(", ")
+                            .append(clash.centreZ()).append("; ");
+                    continue;
+                }
+                Site site = tryAt(town.centreX(), town.centreZ(), size, refusals);
+                if (site != null)
+                    return new Verdict(site, refusals.toString());
+            }
+        }
+        return new Verdict(null, refusals.toString());
+    }
+
+    /** A town on the settlement map: its middle (blocks), how much dense ground it has, how many districts wide. */
+    private record Town(int centreX, int centreZ, long mass, int districts) {}
+
+    private final ConcurrentHashMap<Long, java.util.List<Town>> towns = new ConcurrentHashMap<>();
+
+    /**
+     * Every town with ground in a cell, biggest first: its core (connected places of city size and up) weighed by
+     * how dense it is — a class counts as its square — centred on that core's densest ground, and sized to the core
+     * and the suburbs within twice its radius, so a countryside settled far and wide does not join every town into
+     * one. From the map alone (no heights), so it is worked out once per cell and kept.
+     */
+    private java.util.List<Town> townsOf(int cellX, int cellZ) {
+        long key = cellKey(cellX, cellZ);
+        java.util.List<Town> known = towns.get(key);
+        if (known != null)
+            return known;
+        java.util.List<Town> found = findTowns(cellX, cellZ);
+        java.util.List<Town> raced = towns.putIfAbsent(key, found);
+        return raced != null ? raced : found;
+    }
+
+    private java.util.List<Town> findTowns(int cellX, int cellZ) {
+        int spacing = config.spacing();
+        int townClass = Math.max(1, settlements.smallestCity().ordinal());
+        // a town's suburbs: down to suburbs, or to villages when villages are cities themselves
+        int floor = Math.max(1, Math.min(townClass, me.daddychurchill.CityWorld.api.CitySettlements.Settlement.SUBURB.ordinal()));
+        // the cell and half a cell round it, so a town across the cell's edge is seen whole
+        int step = Math.max(SETTLED_STEP_MIN, Math.min(SETTLED_STEP_MAX, settlements.resolution()));
+        step = Math.max(step, (2 * spacing + SETTLED_SAMPLES_MAX - 1) / SETTLED_SAMPLES_MAX); // a ceiling (Math.ceilDiv is Java 18)
+        int n = 2 * spacing / step;
+        int x0 = cellX * spacing - spacing / 2, z0 = cellZ * spacing - spacing / 2;
+        byte[] grid = new byte[n * n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                grid[i * n + j] = (byte) settlementAt(x0 + i * step + step / 2,
+                        z0 + j * step + step / 2).ordinal();
+        record Found(int i, int j, long mass, int core, int firstI, int firstJ) {}
+        java.util.List<Found> cores = new java.util.ArrayList<>();
+        boolean[] seen = new boolean[n * n];
+        int inner0 = n / 4, inner1 = n / 4 + n / 2;
+        for (int i0 = inner0; i0 < inner1; i0++)
+            for (int j0 = inner0; j0 < inner1; j0++) {
+                int start = i0 * n + j0;
+                if (seen[start] || grid[start] < townClass)
+                    continue;
+                java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+                queue.add(start);
+                seen[start] = true;
+                int count = 0;
+                long mass = 0;
+                double sumI = 0, sumJ = 0;
+                while (!queue.isEmpty()) {
+                    int at = queue.poll(), i = at / n, j = at % n;
+                    int c = grid[at];
+                    count++;
+                    mass += (long) c * c;
+                    sumI += (double) i * c * c;
+                    sumJ += (double) j * c * c;
+                    for (int k = 0; k < 4; k++) {
+                        int a = i + (k == 0 ? 1 : k == 1 ? -1 : 0), b = j + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                        if (a >= 0 && b >= 0 && a < n && b < n && !seen[a * n + b] && grid[a * n + b] >= townClass) {
+                            seen[a * n + b] = true;
+                            queue.add(a * n + b);
+                        }
+                    }
+                }
+                cores.add(new Found((int) Math.round(sumI / mass), (int) Math.round(sumJ / mass), mass, count, i0, j0));
+            }
+        cores.sort((p, q) -> p.mass() != q.mass() ? Long.compare(q.mass(), p.mass())
+                : p.firstI() != q.firstI() ? Integer.compare(p.firstI(), q.firstI()) : Integer.compare(p.firstJ(), q.firstJ()));
+        java.util.List<Town> out = new java.util.ArrayList<>(cores.size());
+        int largest = Math.min(8, largestThatFits(spacing));
+        for (Found core : cores) {
+            int reach = (int) Math.ceil(2 * Math.sqrt(core.core() / Math.PI)) + 1;
+            int area = 0;
+            for (int i = Math.max(0, core.i() - reach); i <= Math.min(n - 1, core.i() + reach); i++)
+                for (int j = Math.max(0, core.j() - reach); j <= Math.min(n - 1, core.j() + reach); j++) {
+                    int di = i - core.i(), dj = j - core.j();
+                    if (di * di + dj * dj <= reach * reach && grid[i * n + j] >= floor)
+                        area++;
+                }
+            double radius = Math.sqrt(Math.max(area, core.core()) * step * (double) step / Math.PI);
+            int districts = Math.max(1, Math.min(largest, (int) Math.round(2 * radius / DISTRICT)));
+            out.add(new Town(x0 + core.i() * step + step / 2, z0 + core.j() * step + step / 2, core.mass(), districts));
+        }
+        return java.util.List.copyOf(out);
+    }
+
+    /**
+     * A neighbouring cell's city this one's ground would meet, if that cell comes first: the cell whose biggest town
+     * is bigger (a seed hash breaks ties). A cell only ever waits on cells that come before it — whose own judging
+     * never waits on it — so two towns either side of a cell edge are planned once, the bigger one's, and no judging
+     * waits in a ring.
+     */
+    private Site clash(int cellX, int cellZ, int centreX, int centreZ, int districts) {
+        double reach = Math.ceil(districts * DISTRICT / 2 * (1.0 + WOBBLE)) + APRON + TAPER_MAX;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0 || !before(cellX + dx, cellZ + dz, cellX, cellZ))
+                    continue;
+                Site other = cellSite(cellX + dx, cellZ + dz);
+                if (other != null && Math.hypot(other.centreX() - centreX, other.centreZ() - centreZ) < reach + other.reach())
+                    return other;
+            }
+        return null;
+    }
+
+    /** Whether cell a is judged before cell b when their towns meet: a bigger biggest town, then the seed's hash. */
+    private boolean before(int ax, int az, int bx, int bz) {
+        java.util.List<Town> ta = townsOf(ax, az), tb = townsOf(bx, bz);
+        long ma = ta.isEmpty() ? -1 : ta.get(0).mass(), mb = tb.isEmpty() ? -1 : tb.get(0).mass();
+        if (ma != mb)
+            return ma > mb;
+        return rank(ax, az) > rank(bx, bz);
+    }
+
+    private long rank(int cellX, int cellZ) {
+        long h = seed ^ 0x72616e6bL; // "rank"
+        h ^= cellX * 0xC2B2AE3D27D4EB4FL;
+        h ^= cellZ * 0x165667B19E3779F9L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
+    }
+
     private Verdict judge(int cellX, int cellZ) {
+        if (settlements != null)
+            return judgeBySettlements(cellX, cellZ);
         java.util.Random roll = new java.util.Random(seed * 31L + cellX * 341873128712L + cellZ * 132897987541L);
         StringBuilder refusals = new StringBuilder();
         for (int attempt = 0; attempt < TRIES; attempt++) {
@@ -594,50 +860,61 @@ public final class CitySites {
             }
             int centreX = cellX * config.spacing() + margin + roll.nextInt(room);
             int centreZ = cellZ * config.spacing() + margin + roll.nextInt(room);
-            // on a chunk corner, so the disc is symmetric about the chunk grid the city is planned on
-            centreX = Math.floorDiv(centreX, 16) * 16;
-            centreZ = Math.floorDiv(centreZ, 16) * 16;
-
-            // Vanilla's ground under the disc, on a grid: enough columns to judge by, few enough to afford
-            // (vanilla answers a column in a millisecond or so, and this is asked once per cell).
-            int step = Math.max(16, radius / 4);
-            java.util.List<Integer> tops = new java.util.ArrayList<>();
-            int wet = 0;
-            for (int dx = -radius; dx <= radius; dx += step)
-                for (int dz = -radius; dz <= radius; dz += step) {
-                    if ((long) dx * dx + (long) dz * dz > (long) radius * radius)
-                        continue;
-                    int top = heights.top(centreX + dx, centreZ + dz);
-                    tops.add(top);
-                    if (top < seaLevel - 1)
-                        wet++;
-                }
-            double water = wet / (double) tops.size();
-            java.util.List<Integer> sorted = new java.util.ArrayList<>(tops);
-            java.util.Collections.sort(sorted);
-            int median = sorted.get(sorted.size() / 2);
-            String where = "(" + centreX + ", " + centreZ + ") x" + districts;
-            if (water > config.maxWater()) {
-                refusals.append(where).append(" water ").append(Math.round(water * 100)).append("%; ");
-                continue;
-            }
-            if (median > streetLevel + config.levelRange()) {
-                refusals.append(where).append(" too high (y ").append(median).append("); ");
-                continue;
-            }
-            int level = Math.max(streetLevel, median);
-            int close = 0;
-            for (int top : tops)
-                if (Math.abs(top - level) <= NEAR)
-                    close++;
-            double near = close / (double) tops.size();
-            if (near < config.minNear()) {
-                refusals.append(where).append(" too rough (").append(Math.round(near * 100)).append("% near y ")
-                        .append(level).append("); ");
-                continue;
-            }
-            return new Verdict(new Site(centreX, centreZ, radius, level, districts, water, near), refusals.toString());
+            Site site = tryAt(centreX, centreZ, districts, refusals);
+            if (site != null)
+                return new Verdict(site, refusals.toString());
         }
         return new Verdict(null, refusals.toString());
+    }
+
+    /**
+     * A city of {@code districts} across centred here, if the ground takes it: not too much sea, not too high, level
+     * enough; else null, with the reason added to {@code refusals}.
+     */
+    private Site tryAt(int centreX, int centreZ, int districts, StringBuilder refusals) {
+        int radius = districts * DISTRICT / 2;
+        // on a chunk corner, so the disc is symmetric about the chunk grid the city is planned on
+        centreX = Math.floorDiv(centreX, 16) * 16;
+        centreZ = Math.floorDiv(centreZ, 16) * 16;
+
+        // Vanilla's ground under the disc, on a grid: enough columns to judge by, few enough to afford
+        // (vanilla answers a column in a millisecond or so, and this is asked once per cell).
+        int step = Math.max(16, radius / 4);
+        java.util.List<Integer> tops = new java.util.ArrayList<>();
+        int wet = 0;
+        for (int dx = -radius; dx <= radius; dx += step)
+            for (int dz = -radius; dz <= radius; dz += step) {
+                if ((long) dx * dx + (long) dz * dz > (long) radius * radius)
+                    continue;
+                int top = heights.top(centreX + dx, centreZ + dz);
+                tops.add(top);
+                if (top < seaLevel - 1)
+                    wet++;
+            }
+        double water = wet / (double) tops.size();
+        java.util.List<Integer> sorted = new java.util.ArrayList<>(tops);
+        java.util.Collections.sort(sorted);
+        int median = sorted.get(sorted.size() / 2);
+        String where = "(" + centreX + ", " + centreZ + ") x" + districts;
+        if (water > config.maxWater()) {
+            refusals.append(where).append(" water ").append(Math.round(water * 100)).append("%; ");
+            return null;
+        }
+        if (median > streetLevel + config.levelRange()) {
+            refusals.append(where).append(" too high (y ").append(median).append("); ");
+            return null;
+        }
+        int level = Math.max(streetLevel, median);
+        int close = 0;
+        for (int top : tops)
+            if (Math.abs(top - level) <= NEAR)
+                close++;
+        double near = close / (double) tops.size();
+        if (near < config.minNear()) {
+            refusals.append(where).append(" too rough (").append(Math.round(near * 100)).append("% near y ")
+                    .append(level).append("); ");
+            return null;
+        }
+        return new Site(centreX, centreZ, radius, level, districts, water, near);
     }
 }

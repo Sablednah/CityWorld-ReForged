@@ -519,7 +519,16 @@ public final class ChunkProbe {
                 || cw.highways() == null)
             throw new IllegalStateException("no highways: a vanilla-terrain CityWorld made with 7.0, highways on");
         int cells = Integer.getInteger("cityworld.probe.cells", 2);
-        return cw.highways().linksOfCells(-cells, -cells, cells - 1, cells - 1);
+        // -Dcityworld.probe.at=<x>,<z>: the cells around that block instead of the origin (Terrarium's Earth: the
+        // origin is open sea)
+        int cx = 0, cz = 0;
+        String at = System.getProperty("cityworld.probe.at");
+        if (at != null) {
+            String[] xz = at.split(",");
+            cx = Math.floorDiv(Integer.parseInt(xz[0].trim()), cw.citySites().cell());
+            cz = Math.floorDiv(Integer.parseInt(xz[1].trim()), cw.citySites().cell());
+        }
+        return cw.highways().linksOfCells(cx - cells, cz - cells, cx + cells - 1, cz + cells - 1);
     }
 
     /**
@@ -672,7 +681,8 @@ public final class ChunkProbe {
                 overBuilt, wiggles, crooked);
         int i = 0;
         for (var link : links) {
-            int n = link.x().length, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, bridge = 0, tunnel = 0, steepest = 0;
+            int n = link.x().length, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, bridge = 0, tunnel = 0, tube = 0, steepest = 0;
+            int tubeAt = -1;
             for (int k = 0; k < n; k++) {
                 lo = Math.min(lo, link.y()[k]);
                 hi = Math.max(hi, link.y()[k]);
@@ -680,6 +690,11 @@ public final class ChunkProbe {
                     bridge++;
                 if (link.kind()[k] == me.daddychurchill.CityWorld.worldgen.Highways.Kind.TUNNEL)
                     tunnel++;
+                if (link.kind()[k] == me.daddychurchill.CityWorld.worldgen.Highways.Kind.TUBE) {
+                    tube++;
+                    if (tubeAt < 0 || Math.abs(k - n / 2) < Math.abs(tubeAt - n / 2))
+                        tubeAt = k;
+                }
                 if (k >= 8)
                     steepest = Math.max(steepest, Math.abs(link.y()[k] - link.y()[k - 8]));
             }
@@ -708,12 +723,35 @@ public final class ChunkProbe {
                 profile.append(link.y()[k]).append(switch (link.kind()[k]) {
                     case BRIDGE -> "b ";
                     case TUNNEL -> "t ";
+                    case TUBE -> "u ";
                     default -> " ";
                 });
             CityWorldMod.LOGGER.warn("SURVEY highway {}: ({},{}) y{} -> ({},{}) y{}; {} blocks; deck y{}..{}; steepest {} in 16; "
                     + "bridge {}%; tunnel {}%; planned in {} ms; middle /tp {} {} {}; profile {}", i++, link.a().centreX(), link.a().centreZ(),
                     link.a().level(), link.b().centreX(), link.b().centreZ(), link.b().level(), link.length(), lo, hi, steepest,
                     bridge * 100 / n, tunnel * 100 / n, link.planMs(), (int) link.x()[mid], link.y()[mid] + 2, (int) link.z()[mid], profile);
+            var lakes = hw.waterForSurvey();
+            if (lakes != null) {
+                // every crossing of a terrain mod's lake or river: its water's height against the deck over it
+                StringBuilder crossings = new StringBuilder();
+                int shown = 0;
+                for (int k = 0; k < n && shown < 6; k++) {
+                    int wx = (int) Math.floor(link.x()[k]), wz = (int) Math.floor(link.z()[k]);
+                    int lake = lakes.surface(wx, wz);
+                    if (lake == Integer.MIN_VALUE)
+                        continue;
+                    crossings.append(String.format("(%d,%d) water<%d deck%d %s; ", wx, wz, lake, link.y()[k], link.kind()[k]));
+                    shown++;
+                    while (k + 1 < n && lakes.surface((int) Math.floor(link.x()[k + 1]), (int) Math.floor(link.z()[k + 1])) != Integer.MIN_VALUE)
+                        k++;
+                }
+                if (shown > 0)
+                    CityWorldMod.LOGGER.warn("SURVEY highway {}: over a lake or river: {}", i - 1, crossings);
+            }
+            if (tube > 0)
+                CityWorldMod.LOGGER.warn("SURVEY highway {}: under water {} blocks; /tp {} {} {}", i - 1,
+                        tube * me.daddychurchill.CityWorld.worldgen.Highways.STEP, (int) link.x()[tubeAt], link.y()[tubeAt] + 2,
+                        (int) link.z()[tubeAt]);
         }
         CityWorldMod.LOGGER.warn("SURVEY costs so far: {}", hw.sitesForSurvey().costs());
         CityWorldMod.LOGGER.warn("SURVEY highways: {} links in {} ms; rough ground bias {}", links.size(), (System.nanoTime() - started) / 1_000_000,
@@ -733,9 +771,17 @@ public final class ChunkProbe {
         java.util.Map<Integer, Integer> bySize = new java.util.TreeMap<>(), byLevel = new java.util.TreeMap<>();
         me.daddychurchill.CityWorld.worldgen.CitySites.Site nearest = null;
         long started = System.nanoTime();
-        for (int cz = -cells; cz <= cells; cz++) {
+        // -Dcityworld.probe.at=x,z: the cells around that block (Terrarium's Earth: the origin is open sea)
+        int ox = 0, oz = 0;
+        String around = System.getProperty("cityworld.probe.at");
+        if (around != null) {
+            String[] p = around.split(",");
+            ox = Math.floorDiv(Integer.parseInt(p[0].trim()), cell);
+            oz = Math.floorDiv(Integer.parseInt(p[1].trim()), cell);
+        }
+        for (int cz = oz - cells; cz <= oz + cells; cz++) {
             StringBuilder row = new StringBuilder();
-            for (int cx = -cells; cx <= cells; cx++) {
+            for (int cx = ox - cells; cx <= ox + cells; cx++) {
                 var verdict = sites.verdictAt(cx * cell + cell / 2, cz * cell + cell / 2);
                 var site = verdict.site();
                 total++;
