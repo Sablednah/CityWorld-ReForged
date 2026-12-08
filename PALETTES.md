@@ -804,7 +804,7 @@ are facings: CityWorld turns the building to fit its lot and turns the fit-out w
   "odds": 0.5, "looks": ["cyberpunk"], "from_layer": 1 }`. Every block of the schematic from `from_layer` up
   (counted from its ground layer; 1 leaves the plinth's foot and the paving real) is placed as `block`, which must
   have a block entity, and that block entity is handed the block it stands in for under `cityworld_wrapped`, in
-  the form a block state is saved in (`{Name:"minecraft:stone_bricks",Properties:{...}}`), already turned as the
+  the form a block state is saved in (`{Name:"minecraft:stone_bricks",Properties:{...}}`; `{id, properties}` on 26.3), already turned as the
   building is. What your block does with it is yours: draw it as a hologram, a ghost, a scaffold. `odds` is the
   share of placements wrapped (one roll for each, by where it stands, so every chunk of it agrees); `looks` keeps
   it to worlds that name one of those looks (`world.look`); a later file's `wrap` replaces an earlier one's.
@@ -1350,7 +1350,7 @@ CityWorld draws itself: `data/<ns>/cityworld/wrap/<name>.json`.
 | Field | What it does |
 |---|---|
 | `target` | `tree`: a tree CityWorld plants (a park's, a garden's), one roll a tree. `street_tree`: the trees of a boulevard (`cities.boulevards`), one roll a street, so a street's trees are all wrapped or none. `art`: the sculpture of a plaza or a roundabout, and what stands on a monument's base, one roll each. |
-| `block` | Your block. Every block of the thing is placed as it; if it has a block entity, that is handed the block it stands in for under `cityworld_wrapped`, as `/setblock` writes a block state (`{Name:"minecraft:oak_log",Properties:{axis:"y"}}`). |
+| `block` | Your block. Every block of the thing is placed as it; if it has a block entity, that is handed the block it stands in for under `cityworld_wrapped`, as `/setblock` writes a block state (`{Name:"minecraft:oak_log",Properties:{axis:"y"}}`; on 26.3 the game's own form there, `{id:"minecraft:oak_log",properties:{axis:"y"}}`). Read it with the game's `BlockState.CODEC`, and if your block entity is also saved in a structure template made on an older version, accept both forms (`Codec.withAlternative`). |
 | `odds` | The share wrapped, `0`–`1` (default `1`). The roll comes from the seed and where the thing stands. |
 | `under` | A block to put under the thing in place of what it stood on (a projector under a tree of light). Trees only. |
 | `looks`, `styles`, `districts` | Where it applies: world looks (`world.look`), world styles, districts. Each empty list is "any". |
