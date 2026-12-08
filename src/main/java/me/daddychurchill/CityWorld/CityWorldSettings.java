@@ -626,7 +626,7 @@ public class CityWorldSettings {
                 d.shops().gymLeaderLevel());
         CityWorldSettingsData.Subways sw = new CityWorldSettingsData.Subways(v, v);
         return new CityWorldSettingsData(f, t2, d.spawns(), d.treasures(), d.world(), d.radius(), d.naming(),
-                d.mobs(), og2, sh, d.decay(), d.caves(), sw, d.structures(), d.cities(), d.roads());
+                d.mobs(), og2, sh, d.decay(), d.caves(), sw, d.structures(), d.cities(), d.roads(), d.addons());
     }
 
     /**
@@ -693,6 +693,7 @@ public class CityWorldSettings {
         smoothBends = data.subways().smoothBends();
         electricSubways = data.subways().electric();
         stationCharge = data.subways().stationCharge();
+        addons = data.addons();
         driveOnLeft = data.roads().driveOnLeft();
         speedLimitUrban = data.roads().speedLimitUrban();
         speedLimitRural = data.roads().speedLimitRural();
@@ -870,8 +871,11 @@ public class CityWorldSettings {
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
                         carParkMinLevels, carParkMaxLevels));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, structures, cities, roads);
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, addons);
     }
+
+    /** Other mods' settings for this world ({@code "addons"}, 7.5): carried through untouched. */
+    public java.util.Map<String, java.util.Map<String, String>> addons = java.util.Map.of();
 
     private static List<String> ids(List<EntityType> types) {
         return types.stream().map(EntityType::toString).toList();
