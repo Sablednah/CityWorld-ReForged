@@ -56,8 +56,7 @@ its entry there before acting):
   better biome blending (not scoped); the ruined Nether twin's rivers (lava / dry ravines / none, no pick yet).
 - **Compat to look at:** Modern Life (WITH a space, Modrinth `modern-life`, furniture; same mod id `modernlife` as the
   Modernlife economy mod 6.10 supports, so the two cannot share a pack).
-- **CityWorld Compass:** the search hardening `e9f6d91` (2026-10-20) is pushed but unreleased; ship it as 1.0.1 with the
-  Compass's next real change.
+- **CityWorld Compass 1.0.1 released** (2026-12-08, CF 10139901–10139906): the search hardening, built against 7.4.0.
 - **Waiting on the owner:** the old statue players' real account names or skin PNGs (Joster, Judgement, Knife, Richard,
   Spiritwind, L88t, Carasamara; their hand-built schematics stay meanwhile). Issue #10 (Abyssia) is on hold.
 - **Building kinds, not built in 7.4:** kinds in neighbourhoods and farms (only `UrbanContext` deals them), a police
