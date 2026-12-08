@@ -133,6 +133,16 @@ MinecraftForge on 1.20.1.
 HOME
 printf '  %-34s -> %s\n' "(written here)" "Home.md"
 
+# The footer GitHub shows under every wiki page (a page named _Footer). Links only: keep it to three short lines.
+cat > "$WORK/_Footer.md" <<'FOOTER'
+**[Home](Home)** · [Examples](Examples) · [Configuring CityWorld](Configuring-CityWorld) · [Building Palettes](Building-Palettes) · [Custom Schematics](Custom-Schematics) · [Building Kinds](Building-Kinds) · [Make a city of your own](Make-a-City-of-Your-Own) · [Commands](Commands) · [Changelog](https://github.com/Sablednah/CityWorld-ReForged/blob/master/CHANGELOG.md)
+
+**Get CityWorld:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cityworld-reforged) · [GitHub releases](https://github.com/Sablednah/CityWorld-ReForged/releases) · **Contact:** [report a bug or ask a question](https://github.com/Sablednah/CityWorld-ReForged/issues) · [sablecraft.co.uk](https://sablecraft.co.uk/cityworld-reforged/) · [Discord](https://discord.gg/hfgjYSgE7m)
+
+**Follow:** [Bluesky](https://bsky.app/profile/sablednah.bsky.social) · [Mastodon](https://dice.camp/@SableDnah) · [Tumblr](https://sablednah.tumblr.com) · [Instagram](https://www.instagram.com/sablednah) · [Threads](https://www.threads.com/@sablednah) · Facebook ([SableCraft](https://www.facebook.com/sablecraftuk/), [Sable](https://www.facebook.com/SableDnah/)) · **Support:** ☕ [Ko-fi](https://ko-fi.com/sablednah)
+FOOTER
+printf '  %-34s -> %s\n' "(written here)" "_Footer.md"
+
 echo
 git -C "$WORK" add -A
 if git -C "$WORK" diff --cached --quiet; then
