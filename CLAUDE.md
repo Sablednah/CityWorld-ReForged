@@ -47,7 +47,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `scripts/curseforge-upload.sh` (CityWorld ReForged required, WATERMeDIA optional). Toml needs CityWorld `[7.4,)`.
   In the six instances that had it. Announcer: added to `projects.json` (release-announcer `13437ee`).
 - **The owner pastes** `CURSEFORGE.md` (7.4.0 headline) into CityWorld's page and the mod's `CURSEFORGE.md` into
-  project 1859853, and posts the issue #11/#12 replies (scratchpad drafts are gone with the scratchpad: rewrite).
+  project 1859853, and posts the issue #11/#12 replies (drafts in the session scratchpad `replies/issue11-reply.md`, `issue12-reply.md`; they promise 7.4, which is out).
   The `hooks-7.4` branch and worktree are merged and can go. Next: nothing queued.
 
 **▶ Resume here (2026-11-23 evening): v7.3.0 is RELEASED — palettes by biome, every structure in the wild.**
