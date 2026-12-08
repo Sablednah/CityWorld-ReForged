@@ -241,7 +241,7 @@ fit-outs](Building-Palettes#schematic-fit-outs) has the rest, including a mod bl
 ## 7. Spawn something in a lot, a district or a schematic
 
 The `cityworld:spawn` registry puts an entity, a parked vehicle or a block with its data wherever you say.
-CityWorld ships none. Three files, one thing each:
+CityWorld ships none. Four files, one thing each:
 
 **Guards inside civic and office buildings** — `data/mypack/cityworld/spawn/guards.json`
 
@@ -280,6 +280,22 @@ CityWorld ships none. Three files, one thing each:
   "odds": 0.3
 }
 ```
+
+**Zombie spawners in a ruined city** — `data/mypack/cityworld/spawn/zombie_spawners.json`
+
+```json
+{
+  "block": "minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}}}",
+  "lots": ["structure"],
+  "styles": ["apocalypse"],
+  "at": "indoors",
+  "odds": 0.1
+}
+```
+
+The zombies CityWorld puts in the streets are placed once, and vanilla removes them once no player is near; a
+spawner keeps making them. What an Apocalypse world does already, and how to have more people on its streets:
+[More zombies in an Apocalypse city](Configuring-CityWorld#recipes).
 
 - `lots` are lot class names exactly as F3 shows them, or the kinds `structure`, `road`, `roundabout`, `nature`;
   `districts` are the building families; `schematics` are file names without the extension; `places` are the

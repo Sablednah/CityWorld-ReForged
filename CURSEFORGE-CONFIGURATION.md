@@ -146,6 +146,52 @@ too, or every chunk is still in range of a city:
 }
 ```
 
+**More zombies in an Apocalypse city.** What a ruined world already does: every street resident CityWorld puts down is
+a hostile from the `baddies` list, never a villager. Each chunk of a ruined building hides one or two zombie spawners in its
+cellar, about half of them sealed under the floor until the dead dig up. Mines, sewers and bunkers have spawners, and
+the street lights are off by default, so vanilla's own night spawning works in the streets.
+
+Two things keep the streets quieter than that sounds. **A resident is placed once**, when its chunk is made, and is
+not kept: vanilla removes a hostile mob that is more than 128 blocks from every player, so the ones in a city you
+walk to from far off are mostly gone before you arrive. And **a spawner wakes only with a player within 16 blocks**,
+so the cellar spawners keep their dead in the cellars. A spawner is the only thing that keeps making them.
+
+More residents on the streets, in your `apocalypse.json`:
+
+```json
+{
+  "spawns": {
+    "spawnBeings": 1.0,
+    "residents": { "streets": 1 }
+  },
+  "mobs": {
+    "baddies": ["minecraft:zombie", "minecraft:zombie", "minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager"]
+  }
+}
+```
+
+`spawnBaddies` does nothing here: in a ruin every resident is a baddie already. `residents.floors` does nothing either,
+because a ruined building has no one placed on its floors.
+
+More spawners in the buildings, as one more thing the ruins are dressed with: a
+[spawn file](Building-Palettes#putting-anything-in-the-city-spawns-from-70), in any datapack, at
+`data/mypack/cityworld/spawn/zombie_spawners.json`:
+
+```json
+{
+  "block": "minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}}}",
+  "lots": ["structure"],
+  "styles": ["apocalypse"],
+  "at": "indoors",
+  "odds": 0.1
+}
+```
+
+That is a zombie spawner standing on a floor in one building chunk in ten (`odds` is per chunk, and a district has a
+hundred, so start low). Swap the mob id for any other (`minecraft:husk`, or a mod's), narrow it with `districts`
+(`["highrise", "midrise"]`) or `lots` (`["HospitalLot"]`), and add `"count": 2` for two at a time. A spawn file needs no
+settings file and works beside the CityWorld spawners. It touches only chunks made after it is installed.
+
 **Skyscraper city — taller buildings than the MODERN default:**
 
 ```json
