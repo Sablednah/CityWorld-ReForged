@@ -24,6 +24,32 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-10-15)
 
+**▶ Resume here (2026-12-08): v7.4.0 is RELEASED, and CityWorld: Cyberpunk 1.0.0 with it.**
+- Owner: "lets get cityworld 7.4 and cyberpunk on all versions - make sure they run and then out the door".
+  hooks-7.4 merged into master (`45cea106`), docs (`5b1aa84d`, `64dba02f`, `19411422`), bumps master `f19a3047`,
+  1.21.1 `be5b1ad7`, 26.1 `55f1302f`, 26.2 `da91159f`, 26.3 `7f6b80ad`, 1.20.1 `92e2b453`. Tag `v7.4.0` at
+  `19411422` (docs after the bump), GitHub release with six jars (`--latest`), CurseForge 10125159–10125164, fleet
+  `DEPLOYED-v7.4.0` on 11 (ZARP opts out), wiki pushed (+1,752 lines: new page **Make-a-City-of-Your-Own** from
+  `MODDING.md`, Examples 15–23), announcer, WEBSITE.md. Gates: six self-tests PASS (245 checks on 1.21.x) with
+  plans unchanged, `--compare` five-way (1.21.1 by Cobblemon), CI 47952596006 green, scan 0/0/0 on all twelve jars
+  (CityWorld + mod) after a fresh positive (2/1), 1.20.1 SRG 50. **`selftest-one.sh` on 1.21.11/1.21.1 now takes
+  over 45 minutes with two at once: never wrap it in `timeout 2700`** (it cut both runs off; the servers finished
+  on their own and were judged by hand).
+- **Smoke runs, CityWorld 7.4.0 + Cyberpunk 1.0.0, fresh cyberpunk world, seed 8675309, 13x13 chunks, every line**
+  (scratchpad `smoke.sh`; 1.20.1 on a real Forge server via `scripts/forge120-probe.sh` with Yuushya): no error
+  from either mod. **Found and fixed on 26.3:** the mod's holograms from its own templates read `{Name}` and 26.3's
+  codec wants `{id}` (290 decode failures, holograms quartz): `HologramBlockEntity.SHOWN =
+  withAlternative(BlockState.CODEC, LEGACY)`, mod `mc26.3` `6334c9b8`; PALETTES notes the 26.3 form of
+  `cityworld_wrapped`.
+- **CityWorld: Cyberpunk 1.0.0**: repo PUBLIC (owner, 2026-12-07), tag `v1.0.0` at main `297df6a6`, GitHub release
+  with six jars, CurseForge project **1859853** (owner made it; `CURSEFORGE_TOKEN` secret + `CURSEFORGE_PROJECT_ID`
+  variable on the mod repo), files 10125166–10125172 via the mod's own `.github/workflows/curseforge.yml` +
+  `scripts/curseforge-upload.sh` (CityWorld ReForged required, WATERMeDIA optional). Toml needs CityWorld `[7.4,)`.
+  In the six instances that had it. Announcer: added to `projects.json` (release-announcer `13437ee`).
+- **The owner pastes** `CURSEFORGE.md` (7.4.0 headline) into CityWorld's page and the mod's `CURSEFORGE.md` into
+  project 1859853, and posts the issue #11/#12 replies (scratchpad drafts are gone with the scratchpad: rewrite).
+  The `hooks-7.4` branch and worktree are merged and can go. Next: nothing queued.
+
 **▶ Resume here (2026-11-23 evening): v7.3.0 is RELEASED — palettes by biome, every structure in the wild.**
 - Owner: "all ok and ready to release once tests are done". Tag `v7.3.0` at the master bump `f48dfdae` (docs before
   it; branch bumps 50cea528/962de44a/fad6f635/e9b2770b/92b10a70), GitHub release with six jars (`--latest`),
