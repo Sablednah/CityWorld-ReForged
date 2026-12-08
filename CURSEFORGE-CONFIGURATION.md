@@ -188,9 +188,11 @@ More spawners in the buildings, as one more thing the ruins are dressed with: a
 ```
 
 That is a zombie spawner standing on a floor in one building chunk in ten (`odds` is per chunk, and a district has a
-hundred, so start low). Swap the mob id for any other (`minecraft:husk`, or a mod's), narrow it with `districts`
-(`["highrise", "midrise"]`) or `lots` (`["HospitalLot"]`), and add `"count": 2` for two at a time. A spawn file needs no
-settings file and works beside the CityWorld spawners. It touches only chunks made after it is installed.
+hundred, so start low). `count` and `count_max` put that many in the chunk, each at its own random spot on any floor
+from the basements to the top, so `"count": 1, "count_max": 3` spreads one to three up a tower, and a spawner is
+never far off as you climb. Swap the mob id for any other (`minecraft:husk`, or a mod's), and narrow it with `districts`
+(`["highrise", "midrise"]`) or `lots` (`["HospitalLot"]`). A spawn file needs no settings file and works beside the
+CityWorld spawners. It touches only chunks made after it is installed.
 
 **Skyscraper city — taller buildings than the MODERN default:**
 
