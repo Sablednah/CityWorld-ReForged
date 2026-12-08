@@ -1,5 +1,8 @@
 # Yuushya Townscape in CityWorld: survey and plan (1.21.1 first)
 
+> **Released in 7.4.0 (2026-12-08)** on 1.20.1, 1.21.1 and 26.1 (Yuushya has no 1.21.11, 26.2 or 26.3 build).
+> The survey below says "nothing is built": that was 2026-12-04; section 8 onward records what was built.
+
 *Survey and plan, 2026-12-04, on the owner's ask ("is this easy to support? ... looks like a good fit for cities";
 then "yes plan yuushya support on 1.21.1"). Nothing is built. Every fact below about the mod was read from its 2.3.0
 jars (Modrinth `yuushya-townscape`: NeoForge 1.21.1, NeoForge 26.1, Forge 1.20.1), not from its wiki, and nothing

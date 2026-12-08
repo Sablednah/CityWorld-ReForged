@@ -1,5 +1,8 @@
 # Building datapacks for CityWorld — a plan
 
+> **Released in 7.4.0 (2026-12-08)** on all six lines: building kinds, fire and police stations. The status box below
+> was written on `hooks-7.4` before the release; "built for 7.4" now means shipped.
+
 *Read-only design, 2026-11-08. Grounded in master (1.21.11). File paths are under
 `src/main/java/me/daddychurchill/CityWorld/` unless absolute.*
 

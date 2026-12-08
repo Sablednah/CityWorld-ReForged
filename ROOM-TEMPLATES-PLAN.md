@@ -1,5 +1,7 @@
 # Rooms as data — a plan, and what was built
 
+> **Released in 7.4.0 (2026-12-08)** on all six lines. Documented for users in `EXAMPLES.md` §15 and `BUILDINGS.md`.
+
 From GitHub issue #11 ("data-driven room templates (longer-term)"), and the owner's note that it "pairs well with
 per-mod layouts". Written 2026-12-06 after the stair/door keep-out was fixed in 7.4.0, and **built the same day for
 7.4.0** (owner: "impliment the plan"). The plan is kept below as written; "As built" says where it went otherwise.
