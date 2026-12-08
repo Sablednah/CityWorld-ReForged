@@ -48,7 +48,16 @@ public final class Highways {
     /** Every this many samples the ground under the centreline is read exactly; between, it is interpolated. */
     static final int EXACT = 4;
 
-    public enum Kind { GROUND, BRIDGE, TUNNEL }
+    /**
+     * {@link #TUBE} (7.5): the road enclosed under water, in a glass tube where water stands outside it and masonry where
+     * ground does, from the portal on one bank to the portal on the other.
+     */
+    public enum Kind { GROUND, BRIDGE, TUNNEL, TUBE }
+
+    /** The shortest crossing of deep water that may go under it, in blocks; and how deep "deep" is. */
+    static final int TUBE_MIN = 96, TUBE_DEPTH = 10;
+    /** The tube's height inside, deck to roof, and how much water is kept over its roof. */
+    public static final int TUBE_HEIGHT = 6, TUBE_COVER = 2;
 
     /**
      * One highway: the centreline as samples ({@code x}, {@code z}, deck {@code y}, {@link Kind}), and the box
@@ -83,6 +92,20 @@ public final class Highways {
     private final double grade;
 
     public Highways(CitySites sites, CitySites.Heights rough, CityWorldSettingsData.Highways settings) {
+        this(sites, rough, settings, null, false);
+    }
+
+    /**
+     * @param water     a terrain mod's lakes and rivers above the sea ({@link TerrariumBridge#waterOf}), or null
+     * @param realWater a world made with 7.5 or later: water is bridged at its own height, by {@code water} where
+     *                  there is one (a river biome no longer counts as sea-level water there), and a long crossing of
+     *                  deep water may go under it ({@link Kind#TUBE}). Off, a world plans its highways as 7.4 did.
+     */
+    public Highways(CitySites sites, CitySites.Heights rough, CityWorldSettingsData.Highways settings,
+            CitySites.Water water, boolean realWater) {
+        this.realWater = realWater;
+        this.water = realWater ? water : null;
+        this.underwater = realWater ? settings.underwater() : 0;
         this.sites = sites;
         this.seaLevel = sites.seaLevel();
         this.rough = rough != null ? rough : sites.heights();
@@ -96,6 +119,10 @@ public final class Highways {
 
     /** How many cells a highway may reach past empty ones to the next city ({@code highways.reach}). */
     private final int reach;
+    /** See the constructor: a 7.5 world's water, and the chance a long deep crossing is a tube. */
+    private final boolean realWater;
+    private final CitySites.Water water;
+    private final double underwater;
 
     /** Half the deck's width: the deck is {@code 2 * halfWidth() + 1} blocks wide, plus a kerb each side. */
     public int halfWidth() {
@@ -113,6 +140,11 @@ public final class Highways {
      * that, so it is the median gap over sixteen exact heights near the origin rather than a constant.
      */
     private volatile Integer bias;
+
+    /** The terrain mod's water the plan reads (null without one, or in a world made before 7.5), for the survey. */
+    public CitySites.Water waterForSurvey() {
+        return water;
+    }
 
     public CitySites sitesForSurvey() {
         return sites;
@@ -158,8 +190,7 @@ public final class Highways {
      * The city in the cell a site stands in (cells are {@code sites.cell()} blocks), or null.
      */
     private CitySites.Site site(int cx, int cz) {
-        int cell = sites.cell();
-        return sites.siteAt(cx * cell + cell / 2, cz * cell + cell / 2);
+        return sites.cellSite(cx, cz);
     }
 
     /** Cell + direction (0 east, 1 south) to the cell its highway runs to; an empty array for none. */
@@ -623,28 +654,82 @@ public final class Highways {
 
         // the ground under the centreline: read exactly every EXACT samples (a vanilla height costs milliseconds) and
         // interpolated between; a river narrower than that is caught by its biome, which is cheap, on every sample
-        double[] ground = new double[n];
+        // (level: where wet, the first y above the water — the sea's, or a terrain mod's lake at its own height; floor:
+        // the ground itself, wet or not)
+        double[] ground = new double[n], level = new double[n], floor = new double[n];
         boolean[] wet = new boolean[n];
         int last = -1;
         for (int i = 0; i < n; i++) {
             if (i % EXACT != 0 && i != n - 1)
                 continue;
-            int top = shaped((int) Math.floor(xs[i]), (int) Math.floor(zs[i]), sites.heights().top((int) Math.floor(xs[i]),
-                    (int) Math.floor(zs[i])));
-            wet[i] = top < seaLevel - 1;
-            ground[i] = wet[i] ? seaLevel + clearance : top;
+            int bx = (int) Math.floor(xs[i]), bz = (int) Math.floor(zs[i]);
+            int top = shaped(bx, bz, sites.heights().top(bx, bz));
+            int lake = water != null ? water.surface(bx, bz) : Integer.MIN_VALUE;
+            floor[i] = top;
+            if (lake > top + 1) {
+                wet[i] = true;
+                level[i] = lake;
+            } else {
+                wet[i] = top < seaLevel - 1;
+                level[i] = seaLevel;
+            }
+            ground[i] = wet[i] ? level[i] + clearance : top;
             if (last >= 0)
                 for (int j = last + 1; j < i; j++) {
                     double f = (j - last) / (double) (i - last);
                     ground[j] = ground[last] + (ground[i] - ground[last]) * f;
+                    floor[j] = floor[last] + (floor[i] - floor[last]) * f;
+                    level[j] = level[last] + (level[i] - level[last]) * f;
                     wet[j] = wet[last] && wet[i];
                 }
             last = i;
         }
-        for (int i = 0; i < n; i++)
-            if (!wet[i] && sites.isRiverColumn((int) Math.floor(xs[i]), (int) Math.floor(zs[i]))) {
+        for (int i = 0; i < n; i++) {
+            if (wet[i])
+                continue;
+            int bx = (int) Math.floor(xs[i]), bz = (int) Math.floor(zs[i]);
+            if (water != null) {
+                // the terrain mod's own water is the truth: a river between two exact samples is caught by it, and a
+                // river biome without water (its banks) is land; a river biome at y 150 is not the sea (issue #12)
+                int lake = water.surface(bx, bz);
+                if (lake != Integer.MIN_VALUE) {
+                    wet[i] = true;
+                    level[i] = lake;
+                    ground[i] = lake + clearance;
+                }
+            } else if (sites.isRiverColumn(bx, bz)) {
                 wet[i] = true;
+                level[i] = seaLevel;
                 ground[i] = seaLevel + clearance;
+            }
+        }
+        // A long crossing of deep water may go under it (7.5): the deck is lowered to keep the tube's roof under the
+        // water's lowest surface along it, and the grade below makes the ramps down to it, from the banks
+        boolean[] tube = new boolean[n];
+        double[] tubeSurface = new double[n];
+        if (underwater > 0)
+            for (int i = 0; i < n;) {
+                if (!wet[i]) {
+                    i++;
+                    continue;
+                }
+                int j = i, deep = 0;
+                double surface = Double.MAX_VALUE;
+                while (j < n && wet[j]) {
+                    if (level[j] - floor[j] >= TUBE_DEPTH)
+                        deep++;
+                    surface = Math.min(surface, level[j]);
+                    j++;
+                }
+                if ((j - i) * STEP >= TUBE_MIN && deep * 2 >= j - i && tubeRoll(a, b, i) < underwater) {
+                    double bottom = surface - 1 - TUBE_COVER - TUBE_HEIGHT;
+                    for (int t = i; t < j; t++) {
+                        tube[t] = true;
+                        tubeSurface[t] = surface;
+                        ground[t] = bottom;
+                    }
+                }
+                i = j;
             }
         // smoothed, then held to the grade and pinned to each city's level at its gate
         double[] deck = new double[n];
@@ -668,6 +753,22 @@ public final class Highways {
             deck[i] = Math.max(deck[i - 1] - perStep, Math.min(deck[i - 1] + perStep, deck[i]));
         for (int i = n - 2; i >= 0; i--)
             deck[i] = Math.max(deck[i + 1] - perStep, Math.min(deck[i + 1] + perStep, deck[i]));
+        // A 7.5 bridge stands clearance over its water: the smoothing averages a narrow river's banks into it, and a
+        // river in the hills then had its deck at the water or a block under it (issue #12). Each crossing's floor is
+        // raised with ramps at the grade either side of it; the gates' own levels still win.
+        if (realWater) {
+            double[] lift = new double[n];
+            for (int i = 0; i < n; i++)
+                lift[i] = wet[i] && !tube[i] ? level[i] + clearance : Double.NEGATIVE_INFINITY;
+            for (int i = 1; i < n; i++)
+                lift[i] = Math.max(lift[i], lift[i - 1] - perStep);
+            for (int i = n - 2; i >= 0; i--)
+                lift[i] = Math.max(lift[i], lift[i + 1] - perStep);
+            for (int i = 0; i < n; i++) {
+                double upper = Math.min(a.level() + i * perStep, b.level() + (n - 1 - i) * perStep);
+                deck[i] = Math.max(deck[i], Math.min(lift[i], upper));
+            }
+        }
         int[] ys = new int[n];
         for (int i = 0; i < n; i++)
             ys[i] = (int) Math.round(deck[i]);
@@ -675,7 +776,7 @@ public final class Highways {
         // the kind of each sample, then runs shorter than a few samples merged into their neighbours
         boolean[] over = new boolean[n], under = new boolean[n];
         for (int i = 0; i < n; i++) {
-            over[i] = wet[i] || ys[i] - ground[i] > fillMax;
+            over[i] = !tube[i] && (wet[i] || ys[i] - ground[i] > fillMax);
             under[i] = !wet[i] && ground[i] - ys[i] > tunnel;
         }
         // a bridge reaches onto its banks: widened from the raw answer, never from its own output (which ran the
@@ -701,6 +802,26 @@ public final class Highways {
                     kind[t] = Kind.GROUND;
             i = j;
         }
+        // a tube runs on from its water for as long as its deck stays under the water's surface: those ramps are below
+        // the lake beside them, and enclosed they cannot flood
+        for (int i = 0; i < n;) {
+            if (!tube[i]) {
+                i++;
+                continue;
+            }
+            int j = i;
+            while (j < n && tube[j])
+                j++;
+            // (a stretch the grade could not take down, beside a city's gate, is a bridge over the same water)
+            double surface = tubeSurface[i];
+            for (int t = i; t < j; t++)
+                kind[t] = ys[t] <= surface ? Kind.TUBE : Kind.BRIDGE;
+            for (int t = i - 1; t >= 0 && ys[t] <= surface; t--)
+                kind[t] = Kind.TUBE;
+            for (int t = j; t < n && ys[t] <= surface; t++)
+                kind[t] = Kind.TUBE;
+            i = j;
+        }
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         int reach = halfWidth + SIDE + 2;
         for (int i = 0; i < n; i++) {
@@ -710,6 +831,20 @@ public final class Highways {
             maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]) + reach);
         }
         return new Link(a, b, xs, zs, ys, deck, kind, minX, minZ, maxX, maxZ, (System.nanoTime() - started) / 1_000_000);
+    }
+
+    /** Whether the crossing that starts at sample {@code start} of the link from a to b goes under the water: [0, 1). */
+    private double tubeRoll(CitySites.Site a, CitySites.Site b, int start) {
+        long h = sites.seed() ^ 0x7475626573L; // "tubes"
+        h = h * 31 + a.centreX();
+        h = h * 31 + a.centreZ();
+        h = h * 31 + b.centreX();
+        h = h * 31 + b.centreZ();
+        h = h * 31 + start;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return (h >>> 11) * 0x1.0p-53;
     }
 
     /** What a turn of one offset step costs, in the same units as a block of ground off the road's level. */
@@ -733,15 +868,32 @@ public final class Highways {
             double x = x0 + (x1 - x0) * f, z = z0 + (z1 - z0) * f;
             double want = a.level() + (b.level() - a.level()) * (t0 + (t1 - t0) * f);
             int top = gridTop(x, z);
+            int lake = water != null ? gridWater(x, z) : Integer.MIN_VALUE;
             // a city's ground is the city's: a route back across it is drawn under its buildings and trees
             if (sites.isCityChunk(Math.floorDiv((int) Math.floor(x), 16), Math.floorDiv((int) Math.floor(z), 16)))
                 cost += CITY_COST;
-            if (top < seaLevel - 1)
+            if (lake > top + 1)
+                cost += WATER_COST + Math.abs(lake + clearance - want);
+            else if (top < seaLevel - 1)
                 cost += WATER_COST + Math.abs(seaLevel + clearance - want);
             else
                 cost += Math.abs(top - want);
         }
         return cost * run / (samples + 1) + run;
+    }
+
+    private final ConcurrentHashMap<Long, Integer> gridWater = new ConcurrentHashMap<>();
+
+    /** A terrain mod's water on the route search's grid ({@link #water}; only where there is one). */
+    private int gridWater(double x, double z) {
+        int gx = (int) Math.round(x / GRID), gz = (int) Math.round(z / GRID);
+        long key = ((long) gx << 32) ^ (gz & 0xffffffffL);
+        Integer known = gridWater.get(key);
+        if (known != null)
+            return known;
+        int lake = water.surface(gx * GRID, gz * GRID);
+        gridWater.putIfAbsent(key, lake);
+        return lake;
     }
 
     private int gridTop(double x, double z) {

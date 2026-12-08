@@ -56,12 +56,30 @@ public record CityWorldSettingsData(
         Subways subways,
         Structures structures,
         Cities cities,
-        Roads roads) {
+        Roads roads,
+        java.util.Map<String, java.util.Map<String, String>> addons) {
+
+    /**
+     * Before {@code addons} (7.5): another mod's settings, {@code "addons": {"<mod id>": {"<key>": "<value>"}}}, written
+     * by its rows on the Customize screen and read by it ({@code CitySettlements.Land#addon}). None here.
+     */
+    public CityWorldSettingsData(Features features, Terrain terrain, Spawns spawns, Treasures treasures, World world,
+            Radius radius, Naming naming, Mobs mobs, Overgrowth overgrowth, Shops shops, Decay decay, Caves caves,
+            Subways subways, Structures structures, Cities cities, Roads roads) {
+        this(features, terrain, spawns, treasures, world, radius, naming, mobs, overgrowth, shops, decay, caves, subways,
+                structures, cities, roads, java.util.Map.of());
+    }
+
+    /** These settings with another add-on's settings map (the Customize screen's add-on rows). */
+    public CityWorldSettingsData withAddons(java.util.Map<String, java.util.Map<String, String>> chosen) {
+        return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, chosen);
+    }
 
     /** These settings with another structure choice (the Customize screen's Structures page). */
     public CityWorldSettingsData withStructures(Structures chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, chosen, cities, roads);
+                overgrowth, shops, decay, caves, subways, chosen, cities, roads, addons);
     }
 
     /**
@@ -78,13 +96,13 @@ public record CityWorldSettingsData(
                 t.includeDecayedBuildings(), t.includeDecayedNature(), t.oddsOfPristineBuilding(), t.windingCaves(),
                 t.largeCaverns());
         return new CityWorldSettingsData(features, lit, spawns, treasures, world, radius, naming, own.mobs(),
-                own.overgrowth(), shops, decay, caves, subways, structures, cities, roads);
+                own.overgrowth(), shops, decay, caves, subways, structures, cities, roads, addons);
     }
 
     /** These settings with another land choice (the Customize screen keeps it across a style change). */
     public CityWorldSettingsData withCities(Cities chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, structures, chosen, roads);
+                overgrowth, shops, decay, caves, subways, structures, chosen, roads, addons);
     }
 
     /** 1875000 chunks — the modern world-format radius ceiling (30,000,000 blocks / 16). */
@@ -94,6 +112,16 @@ public record CityWorldSettingsData(
             Features.DEFAULT, Terrain.DEFAULT, Spawns.DEFAULT, Treasures.DEFAULT, World.DEFAULT, Radius.DEFAULT,
             Naming.DEFAULT, Mobs.DEFAULT, Overgrowth.DEFAULT, Shops.DEFAULT, Decay.DEFAULT, Caves.DEFAULT,
             Subways.DEFAULT, Structures.DEFAULT, Cities.DEFAULT, Roads.DEFAULT);
+
+    /** The last of the top-level fields, grouped to stay under RecordCodecBuilder's sixteen. */
+    private record Tail(Roads roads, java.util.Map<String, java.util.Map<String, String>> addons) {
+    }
+
+    private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
+            Roads.CODEC.optionalFieldOf("roads", Roads.DEFAULT).forGetter(Tail::roads),
+            Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.STRING))
+                    .optionalFieldOf("addons", java.util.Map.of()).forGetter(Tail::addons)
+    ).apply(i, Tail::new));
 
     public static final Codec<CityWorldSettingsData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Features.CODEC.optionalFieldOf("features", Features.DEFAULT).forGetter(CityWorldSettingsData::features),
@@ -111,9 +139,11 @@ public record CityWorldSettingsData(
             Subways.CODEC.optionalFieldOf("subways", Subways.DEFAULT).forGetter(CityWorldSettingsData::subways),
             Structures.CODEC.optionalFieldOf("structures", Structures.DEFAULT).forGetter(CityWorldSettingsData::structures),
             Cities.CODEC.optionalFieldOf("cities", Cities.DEFAULT).forGetter(CityWorldSettingsData::cities),
-            // ⚠ sixteen fields: the top-level codec is at RecordCodecBuilder's cap — the next group nests
-            Roads.CODEC.optionalFieldOf("roads", Roads.DEFAULT).forGetter(CityWorldSettingsData::roads)
-    ).apply(i, CityWorldSettingsData::new));
+            // ⚠ sixteen fields: the top-level codec is at RecordCodecBuilder's cap, so the last one is a group of its
+            // own (still flat in the JSON: "roads" and "addons" sit beside the rest)
+            TAIL.forGetter(d -> new Tail(d.roads(), d.addons()))
+    ).apply(i, (f, t, sp, tr, w, ra, na, mo, ov, sh, de, ca, su, st, ci, tail) -> new CityWorldSettingsData(f, t, sp, tr, w,
+            ra, na, mo, ov, sh, de, ca, su, st, ci, tail.roads(), tail.addons())));
 
     // --- what gets built ----------------------------------------------------------------------
 
@@ -641,12 +671,15 @@ public record CityWorldSettingsData(
      * the road mod's signs). {@code surface}: the deck's block where no road mod gives the street one (a block with a
      * slab, so the climbs match it: cobbled deepslate; the street's own terracotta has no slab, and deepslate steps on
      * it stood out — the owner's look). With Macaw's Roads the deck is its asphalt and its slab whatever this says.
+     * {@code underwater} (7.5): the chance a long crossing of deep water goes under it in a glass tube rather than over
+     * it on a bridge — in a world made with 7.5 or later, which also bridges a terrain mod's lakes and rivers at their
+     * own height (Terrarium's, GitHub issue #12).
      */
     public record Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
-            int reach, String surface) {
+            int reach, String surface, double underwater) {
 
         public static final String DEFAULT_SURFACE = "minecraft:cobbled_deepslate";
-        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE);
+        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5);
         public static final Highways OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Highways> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -658,15 +691,23 @@ public record CityWorldSettingsData(
                 Codec.intRange(8, 128).optionalFieldOf("tunnel", 12).forGetter(Highways::tunnel),
                 Codec.intRange(10, 120).optionalFieldOf("speedLimit", 70).forGetter(Highways::speedLimit),
                 Codec.intRange(1, 6).optionalFieldOf("reach", 3).forGetter(Highways::reach),
-                Codec.STRING.optionalFieldOf("surface", DEFAULT_SURFACE).forGetter(Highways::surface)
+                Codec.STRING.optionalFieldOf("surface", DEFAULT_SURFACE).forGetter(Highways::surface),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("underwater", 0.5).forGetter(Highways::underwater)
         ).apply(i, Highways::new));
 
+        /** The 7.4 shape, for callers from before {@code underwater}: the default chance. */
+        public Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
+                int reach, String surface) {
+            this(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, 0.5);
+        }
+
         public Highways withEnabled(boolean v) {
-            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface);
+            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater);
         }
 
         public Highways withReach(int v) {
-            return new Highways(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, Math.max(1, Math.min(6, v)), surface);
+            return new Highways(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, Math.max(1, Math.min(6, v)), surface,
+                    underwater);
         }
     }
 
