@@ -739,7 +739,7 @@ public final class CitySites {
         int floor = Math.max(1, Math.min(townClass, me.daddychurchill.CityWorld.api.CitySettlements.Settlement.SUBURB.ordinal()));
         // the cell and half a cell round it, so a town across the cell's edge is seen whole
         int step = Math.max(SETTLED_STEP_MIN, Math.min(SETTLED_STEP_MAX, settlements.resolution()));
-        step = Math.max(step, Math.ceilDiv(2 * spacing, SETTLED_SAMPLES_MAX));
+        step = Math.max(step, (2 * spacing + SETTLED_SAMPLES_MAX - 1) / SETTLED_SAMPLES_MAX); // a ceiling (Math.ceilDiv is Java 18)
         int n = 2 * spacing / step;
         int x0 = cellX * spacing - spacing / 2, z0 = cellZ * spacing - spacing / 2;
         byte[] grid = new byte[n * n];
