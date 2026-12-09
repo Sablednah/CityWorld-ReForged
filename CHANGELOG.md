@@ -18,8 +18,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 - **Underwater highways**: a long, deep crossing (water 96 blocks across or more, mostly 10 deep or more) goes under
   the water in a lit glass tube at the share `cities.highways.underwater` (default one in two; rivers and narrow
-  water are always bridged). Glass where the water is, masonry into the bank, piers to the bed, an open cut where it
-  comes up on a dry shore; tunnel signs at each end. The chunk probe's `survey:highways` lists the crossings.
+  water are always bridged). The tube follows the sea bed down and up at the highway's grade, under the land
+  tunnel's arch: glass where the water is, masonry into the bed or the bank, the bed built up under it where it runs above, an open cut where
+  it comes up on a dry shore; tunnel signs at each end. The chunk probe's `survey:highways` lists the crossings.
 - **Settlement maps** (`api.CitySettlements`): a mod can say where a world's real towns are, and vanilla-land cities
   follow it — each city spacing's biggest town (its dense core, weighed by how dense) becomes its city, centred on
   that core and sized to it and its suburbs, and its districts are dealt by what the map says is there (towers at a
@@ -27,9 +28,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   may reach over it; where two would meet, the bigger keeps its ground. A world made before keeps its cities.
 - **Add-on settings** (`addons` in a world's settings, `api.CustomizeRows`): an add-on keeps its own settings in the
   world and puts its own rows on the Customize screen under its own heading.
+- **Adjusting the borrowed preset** (`api.LandPresets`): on vanilla land that takes its terrain from another mod's
+  world preset ("Terrain from"), an add-on may change that preset's overworld before CityWorld builds on it, from its
+  own settings — the Terrarium add-on sets the Earth's zoom and spawn point this way.
+- **F3 names the city** you are in on vanilla land (its name, middle, districts, streets' level and how far its edge
+  is), and on a settlement map what the real place under you is.
 - **CityWorld: Terrarium** (a separate add-on, 1.0.0): cities where the real world's are on Terrarium Expanded's
-  Earth, from the Global Human Settlement Layer (bundled; nothing downloaded). Its Customize row **Real towns**:
-  cities and towns (default), down to villages, big cities only, or off.
+  Earth, from the Global Human Settlement Layer (bundled; nothing downloaded). Its Customize rows: **Real towns**
+  (cities and towns, the default; down to villages; big cities only; off), and Terrarium's own **Zoom** (8 to 12; a
+  new world starts at 10, where a big city spreads over several districts) and **Spawn** (Terrarium's own point, or
+  one of thirteen big cities), which a CityWorld world could not set before.
 
 ## 7.4.0 (2026-12-07)
 

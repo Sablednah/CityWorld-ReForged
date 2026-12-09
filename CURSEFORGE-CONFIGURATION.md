@@ -612,7 +612,7 @@ lowrise districts (the mall keeps its own whatever these say).
 | `grade` | `0.1` | The steepest climb: blocks up per block along (`0.1` is one in ten). The steps are half slabs where the surface has a slab. `0.02`–`0.5`. |
 | `fillMax` | `8` | The deepest a road is banked up on the ground; deeper than this it is a bridge. `0`–`32`. |
 | `clearance` | `5` | How high a bridge deck stands above the water it crosses. From 7.5, in worlds made with it, that is the water that is there — a lake or river above sea level too, Terrarium Expanded's Earth included — and the deck climbs to it at `grade` from either bank; before, it was the sea's level, so a highway over high water ran into it. `1`–`32`. |
-| `underwater` | `0.5` | From 7.5, in worlds made with it. The share of long, deep crossings (water at least 96 blocks across and mostly 10 or more deep) that go **under** the water in a glass tube instead of over it on a bridge: a lit tunnel with a glass roof and walls where the water is, masonry where it runs into the bank, piers to the bed, and an open cut where it comes up on a dry shore. Rivers and narrow water are always bridged. `0` bridges everything; `1` tunnels every crossing that qualifies. `0`–`1`. |
+| `underwater` | `0.5` | From 7.5, in worlds made with it. The share of long, deep crossings (water at least 96 blocks across and mostly 10 or more deep) that go **under** the water in a glass tube instead of over it on a bridge: a lit tunnel under the land tunnel's arch that follows the sea bed down and up at the highway's `grade`, glass where the water is, masonry where it runs into the bed or the bank, the bed built up under it where it runs above it, and an open cut where it comes up on a dry shore. Rivers and narrow water are always bridged. `0` bridges everything; `1` tunnels every crossing that qualifies. `0`–`1`. |
 | `tunnel` | `12` | How far the ground must stand above the road for a tunnel; less is a cut with sloped sides. `8`–`128`. |
 | `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
 | `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. **Highway reach** in Customize (from 7.3), beside Highways; picking Terrarium Expanded's Earth as the terrain sets it to 1. |
@@ -761,14 +761,21 @@ Each list is empty by default (= keep the built-in bag). List entity ids to **re
 A world's settings carry a block for each add-on that asks for one, under the add-on's mod id:
 
 ```json
-"addons": { "cityworld_terrarium": { "cities": "towns" } }
+"addons": { "cityworld_terrarium": { "cities": "towns", "zoom": "10", "spawn": "london" } }
 ```
 
 CityWorld keeps these for the add-on and does nothing else with them. An add-on can put its own rows on the
 Customize screen (under its own heading), which write here; its page lists its keys. Today that is
-**CityWorld: Terrarium** — `cities`: `towns` (default), `villages`, `cities` or `off`, which real-world places
-become cities on Terrarium Expanded's Earth. Like the `cities` group, it decides where cities go, so **set it
-before the world is made**.
+**CityWorld: Terrarium**, for Terrarium Expanded's Earth:
+
+| Key | Values | |
+|---|---|---|
+| `cities` | `towns` (default), `villages`, `cities`, `off` | which real-world places become cities |
+| `zoom` | `8` to `12`, or `preset` | Terrarium's zoom: 611 m a block at the equator at 8, half that at each step up. Missing: the preset's own (8); the Customize screen starts a new world at 10 |
+| `spawn` | `preset`, `london`, `new_york`, `tokyo`, `paris`, `berlin`, `moscow`, `cairo`, `cape_town`, `sydney`, `rio`, `san_francisco`, `mumbai`, `singapore` | where a new world's players arrive. Missing or `preset`: Terrarium's own point, by Lake Victoria |
+
+Like the `cities` group, these decide where cities and land go, so **set them before the world is made**: a
+world's zoom changed afterwards puts new land at a different scale beside the old.
 
 ---
 
