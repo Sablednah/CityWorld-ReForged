@@ -93,6 +93,15 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
                 else if (lastTheme != null)
                     displayer.addLine("[CityWorld] palette theme " + lastTheme);
             }
+            // the city this column belongs to (vanilla land), or the place's name: cheap reads of what is already
+            // judged, asked again whenever the column changes (so "not judged yet" clears as soon as it is)
+            long columnKey = net.minecraft.world.level.ChunkPos.asLong(pos.getX(), pos.getZ());
+            if (columnKey != cityKey || cityLines == null) {
+                cityKey = columnKey;
+                cityLines = cw.cityLines(pos.getX(), pos.getZ());
+            }
+            for (String line : cityLines)
+                displayer.addLine("[CityWorld] " + line);
             // Two lines, not one: the single combined line ran past the width of the F3 overlay.
             displayer.addLine(String.format("[CityWorld] street %d  sea %d  maxFloors %d",
                     context.streetLevel, context.seaLevel, context.getSettings().maxBuildingFloors));
@@ -117,7 +126,8 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
     // the F3 readout is drawn every frame: remember the last chunk's answer, and which chunk is being warmed
     private long lastChunkKey = Long.MIN_VALUE, warmingKey = Long.MIN_VALUE;
     private LotInfo lastInfo;
-    private long themeKey = Long.MIN_VALUE;
+    private long themeKey = Long.MIN_VALUE, cityKey = Long.MIN_VALUE;
+    private java.util.List<String> cityLines;
     private String lastTheme;
 
     private static String buildStamp() {
