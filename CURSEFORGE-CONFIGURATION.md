@@ -484,7 +484,9 @@ number in its generator, which the world presets and Customize write (`73` from 
 that ships its own world preset or dimension file** carries the number it was written with: change it to `73` to
 give new worlds these defaults, or leave it and set the two switches outright. From 7.4 the number is `74`, and a
 world with `74` or more also plans [building kinds](Building-Kinds) (the fire and police stations, and a pack's
-own); a world with less never does, so its half-built districts stay as they were planned. `/cityexport` writes both answers as
+own); a world with less never does, so its half-built districts stay as they were planned. From 7.5 it is `75`: highways
+meet water at its own height (a terrain mod's lakes, rivers and sea level) and may go under long crossings in glass
+tubes (`cities.highways.underwater`); a world with less keeps its bridges as they were. `/cityexport` writes both answers as
 the world it is run in resolves them.
 
 Ids are sets (`data/<namespace>/worldgen/structure_set/`), not single structures. An id whose mod is not installed

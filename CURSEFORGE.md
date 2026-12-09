@@ -32,6 +32,14 @@ out for the server.
 
 ## Latest Changes and New Features
 
+**New in 7.5.0: the real world's cities, and highways under the sea.** On **Terrarium Expanded**'s Earth the new
+**CityWorld: Terrarium** add-on (below) puts each city where a real one is, sized to it and named after it: London is
+London, its districts Watford, Brent and Sutton, and a market town keeps its own name. Highways now cross the water
+that is really there, a terrain mod's lakes and rivers included, and a long, deep crossing goes **under** the sea in
+a lit **glass tube** that follows the sea bed under the land tunnel's arch. F3 and JourneyMap's info line say which
+city and district you are in. For modders: settlement maps, add-on settings with their own Customize rows, and
+adjusting a borrowed world preset.
+
 **New in 7.4.0: fire stations, police stations and churches, people in the streets, and a city any pack can
 rebuild.** New worlds get **fire stations** (engines in the bays, a hose tower on the roof), **police stations** (a
 front desk and cells), and **churches, synagogues, mosques and temples**. Streets have **boulevards** of trees,
@@ -61,18 +69,6 @@ track all the way, batteries in every station that the city keeps charged, and n
 locomotive** waiting at the platform for you to start. **Choo Choo**'s trains stand coupled at some stations, and
 **Improvement Minecarts** gets a stop at every platform with the station's name on it. And the new **LootLinker**
 add-on (below) brings vanilla's chest loot, and everything your loot mods add to it, into the city's chests.
-
-**New in 7.1.0: Cobblemon.** With Cobblemon installed (fully on 1.21.1; on 1.20.1 the buildings, with villagers for the nurse and gym
-leader; Cobblemon has a release for 1.21.1 and 1.20.1 only) the city grows **Pokémon Centers** on its
-streets — a nurse and the healing machine at the counter, a bank of PCs, beds upstairs, a pasture out the back —
-**gyms** in the municipal districts, typed fire to psychic with a **gym leader** waiting behind the arena to
-battle, and **Poké Marts** among the street shops and in the mall. The city tells Cobblemon's spawner where it is:
-Meowth, Growlithe and Trubbish on the streets, Grimer and Koffing round the factories, Rattata and Zubat in the
-sewers and subway, Chansey by the hospitals, Mareep and Wooloo on the farms, Pidove and Spearow on the highrise
-roofs (and a city street no longer reads to Cobblemon as a jungle temple). Villages and Cobblemon's own structures
-come to the wild between the cities, apricorn trees grow in the orchards and its berries in the fields. Every piece
-of it is data a pack can change: the NPC classes, the dialogue, the spawn pools, the loot. Without Cobblemon,
-nothing changes.
 
 ![A mall and its car park, lit for the night](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/cityworld-shopping-mall-and-car-park-by-night.jpg)
 
@@ -358,6 +354,18 @@ in the mine chests, Farmer's Delight's food in the vault. Drop it in `mods` besi
 works on every Minecraft version. Every link is a small JSON file a pack can change or remove.
 **→ [Get it on CurseForge](https://www.curseforge.com/minecraft/mc-mods/cityworld-lootlinker)** · [or from GitHub](https://github.com/Sablednah/CityWorld-ReForged/releases/tag/lootlinker-1.0.0)
 
+### The real world's cities: the Terrarium add-on
+
+**Terrarium Expanded** builds the real Earth in Minecraft, and CityWorld can build its cities on it (pick it as
+**Terrain from** in Customize). The **CityWorld: Terrarium Compatibility** add-on puts those cities where the real
+ones are: each comes from the Global Human Settlement Layer (bundled, nothing downloaded), centred on the town's
+dense core, as big as the town and its suburbs, with towers in the middle, shops and offices round them, houses in
+the suburbs and farms beyond. Each city takes its **real name**, and each district of a big city the name of a real
+place inside it (GeoNames, bundled). Its rows in Customize: **Real towns** (cities and towns, down to villages, big
+cities only, or off), and Terrarium's own **Zoom** and **Spawn** (one of thirteen big cities), which a CityWorld world
+could not set before. Needs CityWorld 7.5.0 or later; for 1.21.1 and 1.21.11, like Terrarium Expanded.
+**→ [Get it on CurseForge](https://www.curseforge.com/projects/1862339)**
+
 ### And your biome mod's biomes
 
 Install **Biomes O' Plenty** — or anything else built on **TerraBlender** (Oh The Biomes We've Gone, Nyctophobia,
@@ -443,7 +451,7 @@ with none installed nothing changes.
 | **Ultimate Car Mod** | Its asphalt roads and text signs, its cars parked in the city, its gas stations with free bio diesel, canola on the farms, its fluids in the industrial tanks. Pairs well with Macaw's Roads and Streets. |
 | **Biomes O' Plenty** / **TerraBlender** | Its biomes generate in the overworld, the ruined Nether and the End, with their own ground blocks. |
 | **Terralith**, **Dreamwoods**, **Regions Unexplored** and other datapack / Lithostitched biome mods | Their biomes and terrain reach CityWorld's land and vanilla land. |
-| **Terrarium Expanded** (1.21.1, 1.21.11) | Cities and highways on its real Earth: pick it as **Terrain from** in Customize. |
+| **Terrarium Expanded** (1.21.1, 1.21.11) | Cities and highways on its real Earth: pick it as **Terrain from** in Customize. Highways bridge its raised lakes and rivers at their real level. With the **CityWorld: Terrarium Compatibility** add-on, the cities are the real world's, with their real names. |
 | **Alex's Caves** (1.20.1) | Five of its cave biomes join the underground, in its own rock, with its cave structures; the abyssal chasm opens under the deep oceans. |
 | **Pam's HarvestCraft 2** (Crops, Trees) | Its crops grow in the fields and its fruit trees in the orchards, by climate. |
 | **Farmer's Delight** (1.20.1, 1.21.1) | Kitchens built from its cabinets, stove, pots and cutting boards; feasts on dining tables; rice paddies; rich soil, compost, crates and bales on the farms; canvas shop signs. |

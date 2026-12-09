@@ -249,6 +249,28 @@ The mod's villagers drive hover cars along the real streets. They read CityWorld
 nothing but the loader. An API call never generates a chunk on the server thread: `lotAtIfPlanned` answers only
 what is already planned, and `lotAtAsync` plans in the background.
 
+## 11. Real places: settlement maps, add-on settings (7.5)
+
+A mod that knows where a world's towns really are can hand CityWorld a map of them, and vanilla-land cities follow
+it. This is how the **CityWorld: Terrarium Compatibility** add-on puts London where London is on Terrarium
+Expanded's Earth. Three hooks in `me.daddychurchill.CityWorld.api`, all registered from your mod's constructor:
+
+- **`CitySettlements.register(Source)`**: given the world (`Land`: its land's biome source, seed, your settings and the
+  CityWorld version that made it), answer a `SettlementMap` or null. The map says how settled each column is
+  (`Settlement.NONE` to `CITY`); each spacing cell's biggest town becomes its city, sized to it and its suburbs, and
+  its districts are dealt by what the map says is there. `placeName` names a city after the real place and
+  `districtName` each district of a big one; return null for either to keep CityWorld's own names. A map is read
+  from any planning thread and must answer the same every time: bundle your data, never fetch it on demand. A world
+  made before 7.5 (`Land.isNew()` false) keeps its cities unless its settings ask otherwise.
+- **`CustomizeRows.register(Group)`**: rows of buttons under your own heading on the Customize screen. Each row writes
+  one key of your settings, kept in the world under `"addons": { "<your mod id>": { ... } }` and handed back to you
+  in `Land.addon(modId)`.
+- **`LandPresets.register(modId, Adjuster)`**: on vanilla land that borrows another mod's world preset ("Terrain
+  from"), change that preset's overworld before CityWorld builds on it, from your settings. The Terrarium add-on sets
+  the Earth's zoom and spawn point this way.
+
+`CityWorldAPI.placeName` and `cityName` read the names back: the district's, and its city's.
+
 ## Checking your work
 
 - **F3** names the district, the lot and, for a shop, its kind.
