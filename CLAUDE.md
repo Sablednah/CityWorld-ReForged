@@ -22,9 +22,36 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Where this is, and what's next (2026-12-08)
+## ▶ Where this is, and what's next (2026-12-09)
 
-**▶ Resume here (2026-12-08, later): 7.5 is BUILT, committed locally, NOT pushed or released** (owner: "commit and
+**▶ Resume here (2026-12-09): v7.5.0 is RELEASED, and CityWorld: Terrarium Compatibility 1.0.0 with it.**
+- **CityWorld 7.5.0**: issue #12 (highways meet a terrain mod's real water level; glass tubes on the sea bed under
+  the land tunnel's arch, `highways.underwater`, `made_with` 75), settlement maps (`api.CitySettlements`, real city
+  and district names), add-on settings + Customize rows (`api.CustomizeRows`, settings `addons`), `api.LandPresets`,
+  F3 city line, JourneyMap info line leads with the place (and follows the player again: it stuck on the last
+  hovered chunk, and dropped requests were never re-asked). Bumps: master `6fe60a45`, 1.21.1 `ac78150f`, 1.20.1
+  `c69386f1`, 26.1 `291421e9`, 26.2 `97ecce2e`, 26.3 `2d71816b`; tag `v7.5.0` at `6fe60a45`; GitHub release (six
+  jars, `--latest`); CurseForge 10173340–10173347 (run 48404653312); CI 48396390347 green on the bump heads; scan
+  0/0/0 on all six after a fresh positive (2/2), 1.20.1 SRG present; wiki pushed (+49: tubes, `addons`, stamp 75,
+  MODDING section 11); announcer run 48405038124 green; WEBSITE.md noted. Fleet `DEPLOYED-v7.5.0` on 10;
+  **CityWork-ReForged was SKIPPED (game open): it still runs `c53f7a5b`** (same code) — deploy when closed, and swap
+  its add-on jar for the release one.
+- **CityWorld: Terrarium Compatibility 1.0.0** (repo `../CityWorld-Terrarium`, `main` + worktree mc1.21.1): tag
+  `v1.0.0` at `802d4a3`, GitHub release (two jars), CurseForge project 1862339 files 10173371/10173372. **The repo is
+  still PRIVATE** (owner's call to make public, as with Cyberpunk); the add-on was NOT sent to the announcer (its
+  release page 404s while private).
+- **CI fix**: `scripts/selftest.sh` sets `max-tick-time=300000` (run 48032882418: 1.21.1's ancient-city check loaded a
+  chunk on the server thread past vanilla's 60 s watchdog on a slow runner).
+- **Not done, deliberately:** the Cyberpunk mod's preset stays `made_with` 74 (it gets 7.4's bridges, no tubes;
+  moving it is a Cyberpunk 1.0.1 release). The issue #12 reply is the owner's to post.
+- **NEXT RELEASE (owner):** settlement cities spill over their spacing cell (see open items).
+- **Tubes on the owner's world** (seed 1234, zoom 12, spacing 1024, reach 1): none in 162 UK highways (estuaries too
+  shallow at zoom 12); two by Sicily: `/tp 43560 49 -120976` (702 blocks, N of Sicily) and `/tp 45119 42 -119159`
+  (1,694 blocks, E coast). Recipe: copy the save's `level.dat` to `run/<name>/`, level-name, test jars in run/mods,
+  `survey:highways` with `probe.at` + `probe.cells=2` (~5 min an area at zoom 12, tile downloads).
+
+**Before that (2026-12-08, later): 7.5 was built locally** (the record of that arc, kept):
+7.5 built (owner: "commit and
 cherry-pick, call it 7.5"). Issue #12 (highways into Terrarium's raised water: bridges over the real water level +
 glass tubes under long deep crossings, `highways.underwater`, `made_with` 75) and real-world cities through hooks
 `api.CitySettlements` / `api.CustomizeRows` / settings `addons`. Master `4e183887` (code), `18b37532` (docs),
