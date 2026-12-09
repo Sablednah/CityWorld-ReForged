@@ -75,6 +75,17 @@ public final class CitySettlements {
         default String placeName(int centreX, int centreZ, int radius) {
             return null;
         }
+
+        /**
+         * The real place one district of a city is named after (7.5), or null to call it by its city's name. A
+         * district is a square of the world, {@code minX..maxX} and {@code minZ..maxZ} in blocks (a platmap: 160
+         * blocks across); {@code city} is the name {@link #placeName} gave its city, which a district should not
+         * repeat. Asked only for a city of two districts across or more, once per district, from any thread; answer
+         * the same for the same arguments. A place whose point lies in one square names only that district.
+         */
+        default String districtName(int minX, int minZ, int maxX, int maxZ, String city) {
+            return null;
+        }
     }
 
     /**

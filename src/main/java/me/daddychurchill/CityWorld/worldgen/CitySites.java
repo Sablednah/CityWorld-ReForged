@@ -681,6 +681,35 @@ public final class CitySites {
         return name.isEmpty() ? null : name;
     }
 
+    /** Each district's real name, by its platmap's origin chunk: "" where the map has none. */
+    private final java.util.concurrent.ConcurrentHashMap<Long, String> districtNames = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The real place the district (platmap) at this origin chunk is named after ({@code SettlementMap.districtName}),
+     * or null: no map, a one-district city (its district is the city), or nothing named there.
+     */
+    public String realDistrictName(Site site, int originChunkX, int originChunkZ) {
+        if (settlements == null || site == null || site.districts() < 2)
+            return null;
+        String city = realName(site);
+        if (city == null)
+            return null;
+        long key = ((long) originChunkX << 32) ^ (originChunkZ & 0xffffffffL);
+        String name = districtNames.computeIfAbsent(key, k -> {
+            int minX = originChunkX * 16, minZ = originChunkZ * 16;
+            int width = me.daddychurchill.CityWorld.Support.PlatMap.Width * 16;
+            try {
+                String found = settlements.districtName(minX, minZ, minX + width - 1, minZ + width - 1, city);
+                return found == null || found.isBlank() || found.strip().equalsIgnoreCase(city) ? "" : found.strip();
+            } catch (RuntimeException e) {
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("CityWorld: the settlement map could not name the "
+                        + "district at chunk {}, {} ({})", originChunkX, originChunkZ, e.toString());
+                return "";
+            }
+        });
+        return name.isEmpty() ? null : name;
+    }
+
     public boolean followsSettlements() {
         return settlements != null;
     }
