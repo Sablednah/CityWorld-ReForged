@@ -35,10 +35,10 @@ PASS, plans unchanged (c4b95b7c / 5be00684 / fd6df8c0); all six lines PASS 2026-
 release.** The add-on is a new repo **`../CityWorld-Terrarium`** ("CityWorld: Terrarium Compatibility", mod
 `cityworld_terrarium`, `main` = 1.21.11 + worktree `../CityWorld-Terrarium-worktrees/mc1.21.1`; GitHub
 `Sablednah/CityWorld-Terrarium` PRIVATE, both branches pushed; CurseForge 1862339 `cityworld-terrarium-compat`, repo
-variable set, token secret still to add) — its CLAUDE.md has the design and the Earth test recipe. Owner trying it in
+variable and CURSEFORGE_TOKEN secret set 2026-12-09) — its CLAUDE.md has the design and the Earth test recipe. Owner trying it in
 CityWork-ReForged (`DEPLOYED-a1c817a9`, add-on test jar built with range [7.4,), Terrarium + architectury re-enabled). Not yet run: either
 line on a 1.21.1 Terrarium (none on this machine), zooms above 8. Before release: the Cyberpunk mod's presets to
-`made_with` 75, wiki (`gen-wiki.sh`), WEBSITE.md note, the issue #12 reply (it promised 7.4.1).
+`made_with` 75, wiki (`gen-wiki.sh`), WEBSITE.md note, the issue #12 reply is the owner's, once 7.5 is out.
 
 **Before that (2026-12-08): v7.4.0 is RELEASED, and CityWorld: Cyberpunk 1.0.0 with it.**
 - Owner: "lets get cityworld 7.4 and cyberpunk on all versions - make sure they run and then out the door".
