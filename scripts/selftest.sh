@@ -137,6 +137,11 @@ set_prop "online-mode" "false"
 # which reads exactly like a CityWorld fault and is not one (see CLAUDE.md). Override with
 # CITYWORLD_SELFTEST_PORT if 25599 is taken too.
 set_prop "server-port" "${CITYWORLD_SELFTEST_PORT:-25599}"
+# The harness loads chunks on the server thread on purpose (an ancient city's chunk at FULL, a museum district by
+# forced tickets), and on a 4-core CI runner one such load outlasted vanilla's 60 s watchdog: 1.21.1 was killed
+# mid-check on 2026-12-08 (run 48032882418; the 7.4.0 release run on the same code passed). Five minutes still
+# turns a real deadlock into a crash report, without failing a slow machine.
+set_prop "max-tick-time" "300000"
 
 echo ">> Running (generates a world, verifies, then this script stops it)..."
 LOG="$ROOT/build/selftest/$VERSION.log"
