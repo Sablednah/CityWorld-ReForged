@@ -36,7 +36,8 @@ release.** The add-on is a new repo **`../CityWorld-Terrarium`** ("CityWorld: Te
 `cityworld_terrarium`, `main` = 1.21.11 + worktree `../CityWorld-Terrarium-worktrees/mc1.21.1`; GitHub
 `Sablednah/CityWorld-Terrarium` PRIVATE, both branches pushed; CurseForge 1862339 `cityworld-terrarium-compat`, repo
 variable and CURSEFORGE_TOKEN secret set 2026-12-09) — its CLAUDE.md has the design and the Earth test recipe. Owner trying it in
-CityWork-ReForged (`DEPLOYED-6bef97c7`, add-on test jar built with range [7.4,), Terrarium + architectury re-enabled). **2026-12-09, after the owner's first play:** F3 city line (`49f4352d`/`67c8a385`), tubes on the sea bed under the land tunnel's arch + `api.LandPresets` (`6bef97c7`), add-on Zoom/Spawn rows (`2c2ddd0`); all picked into the five lines, all six self-tests PASS with plans unchanged; add-on mc1.21.1 `f06410d`, both add-on branches pushed. **Real city names** (owner: "go ahead"): `0696c6be` (`SettlementMap.placeName`, `CitySites.realName`, picked into the five) + add-on `77b0fa9` (GeoNames cities1000, CC BY 4.0, `places.bin`); deployed `DEPLOYED-0696c6be`. Clash fix `f941ea9f` (a cell weighs only the biggest town centred in it: London 4 districts at zoom 10, was 2), picked into the five; deployed with district names: CityWorld `0311543e` (`districtName`, `PlaceNames.cityAt` for gantries) + add-on `9c0ec2b` (PPLX kept as rank -1 for districts) + `58bb7fc` (city name searched to 2r, weighted by distance: Gainsborough read "Canal Street"); `DEPLOYED-0311543e`. Not yet run: either
+CityWork-ReForged (`DEPLOYED-6bef97c7`, add-on test jar built with range [7.4,), Terrarium + architectury re-enabled). **2026-12-09, after the owner's first play:** F3 city line (`49f4352d`/`67c8a385`), tubes on the sea bed under the land tunnel's arch + `api.LandPresets` (`6bef97c7`), add-on Zoom/Spawn rows (`2c2ddd0`); all picked into the five lines, all six self-tests PASS with plans unchanged; add-on mc1.21.1 `f06410d`, both add-on branches pushed. **Real city names** (owner: "go ahead"): `0696c6be` (`SettlementMap.placeName`, `CitySites.realName`, picked into the five) + add-on `77b0fa9` (GeoNames cities1000, CC BY 4.0, `places.bin`); deployed `DEPLOYED-0696c6be`. Clash fix `f941ea9f` (a cell weighs only the biggest town centred in it: London 4 districts at zoom 10, was 2), picked into the five; deployed with district names: CityWorld `0311543e` (`districtName`, `PlaceNames.cityAt` for gantries) + add-on `9c0ec2b` (PPLX kept as rank -1 for districts) + `58bb7fc` (city name searched to 2r, weighted by distance: Gainsborough read "Canal Street"); `DEPLOYED-0311543e`. JourneyMap info line leads with the place ("Brent, London · ...", `api.CityWorldAPI.cityName`,
+`f7e56ba9`, picked into the five). Not yet run: either
 line on a 1.21.1 Terrarium (none on this machine), zooms above 8. Before release: the Cyberpunk mod's presets to
 `made_with` 75, wiki (`gen-wiki.sh`), WEBSITE.md note, the issue #12 reply is the owner's, once 7.5 is out.
 
@@ -75,6 +76,9 @@ its entry there before acting):
 - **CityWorld Compass 1.0.1 released** (2026-12-08, CF 10139901–10139906): the search hardening, built against 7.4.0.
 - **Waiting on the owner:** the old statue players' real account names or skin PNGs (Joster, Judgement, Knife, Richard,
   Spiritwind, L88t, Carasamara; their hand-built schematics stay meanwhile). Issue #10 (Abyssia) is on hold.
+- **NEXT RELEASE after 7.5 (owner, 2026-12-09):** a settlement map's biggest cities spill over their `spacing`
+  cell instead of being capped by it (today 1024 fits 4 across, 1536 6, 2048 8), so a low spacing can make every
+  market town a city at zoom 12 without cutting Leeds or London down. Memory `cityworld-terrarium-settlements-arc`.
 - **Building kinds, not built in 7.4:** kinds in neighbourhoods and farms (only `UrbanContext` deals them), a police
   yard with cars.
 
