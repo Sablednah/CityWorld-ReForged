@@ -4239,19 +4239,37 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 context.shapeProvider.getCollectionName(),
                 context.shapeProvider.findBlockY(context, pos.getX(), pos.getZ()),
                 context.streetLevel, context.seaLevel));
+        for (String line : cityLines(pos.getX(), pos.getZ()))
+            info.add("CityWorld: " + line);
+    }
+
+    /**
+     * Which city a column belongs to, for F3 (the client's {@code CityWorldDebugEntry} and the generator's own debug
+     * hook): its name, middle, size, streets' level and how far the column is from its edge; on land that follows
+     * a settlement map ({@code api.CitySettlements}), what the map says is here too. Only what is already known —
+     * this runs on the render thread, and judging a cell costs ~0.5 s — so an unjudged cell says so. On CityWorld's
+     * own land, the place's name. Empty before the generator has its context.
+     */
+    public List<String> cityLines(int blockX, int blockZ) {
+        CityWorldGenerator context = context();
+        if (context == null)
+            return List.of();
         CitySites sites = citySites;
-        if (sites != null) {
-            // Only what is already known: this runs on the render thread, and judging a cell costs ~0.5 s.
-            CitySites.Verdict verdict = sites.knownVerdictAt(pos.getX(), pos.getZ());
-            CitySites.Site site = verdict == null ? null : sites.knownSiteAt(pos.getX(), pos.getZ());
-            info.add(verdict == null ? "CityWorld: this cell is not judged yet"
-                    : site == null ? "CityWorld: no city in this cell"
-                    : String.format("CityWorld: %s, city at %d, %d — %d districts, streets at y %d, edge %+d blocks",
-                            me.daddychurchill.CityWorld.Support.PlaceNames.ofCity(context, site),
-                            site.centreX(), site.centreZ(), site.districts(), site.level() + 1,
-                            (int) sites.edgeDistance(site, pos.getX(), pos.getZ())));
-        } else
-            info.add("CityWorld: " + me.daddychurchill.CityWorld.Support.PlaceNames.at(context, pos.getX() >> 4, pos.getZ() >> 4));
+        if (sites == null)
+            return List.of(me.daddychurchill.CityWorld.Support.PlaceNames.at(context, blockX >> 4, blockZ >> 4));
+        List<String> lines = new java.util.ArrayList<>(2);
+        CitySites.Verdict verdict = sites.knownVerdictAt(blockX, blockZ);
+        CitySites.Site site = sites.knownSiteAt(blockX, blockZ);
+        if (site != null)
+            lines.add(String.format("city %s at %d, %d: %d district%s, streets y %d, edge %+d",
+                    me.daddychurchill.CityWorld.Support.PlaceNames.ofCity(context, site), site.centreX(), site.centreZ(),
+                    site.districts(), site.districts() == 1 ? "" : "s", site.level() + 1,
+                    (int) sites.edgeDistance(site, blockX, blockZ)));
+        else
+            lines.add(verdict == null ? "city: this cell is not judged yet" : "city: none in this cell");
+        if (sites.followsSettlements())
+            lines.add("real place here: " + sites.settlementAt(blockX, blockZ).name().toLowerCase(java.util.Locale.ROOT));
+        return lines;
     }
 
     /** The context if it has been built, else null — for diagnostics that must not force creation. */
