@@ -32,7 +32,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   districts too.
 - **The place on the map's info line.** JourneyMap's CityWorld info slot (the minimap's info line, and the hover line
   on the fullscreen map) starts with where you are: the district and its city where they differ ("Brent, London"),
-  else the place's name; nothing in the wild between cities. `api.CityWorldAPI.cityName` gives the city's.
+  else the place's name; nothing in the wild between cities. `api.CityWorldAPI.cityName` gives the city's. The line
+  now follows the player again after the fullscreen map closes (it kept the last chunk hovered), and a chunk whose
+  question the server dropped (one at a time per player) is asked again, where it used to stay blank.
 - **Add-on settings** (`addons` in a world's settings, `api.CustomizeRows`): an add-on keeps its own settings in the
   world and puts its own rows on the Customize screen under its own heading.
 - **Adjusting the borrowed preset** (`api.LandPresets`): on vanilla land that takes its terrain from another mod's
