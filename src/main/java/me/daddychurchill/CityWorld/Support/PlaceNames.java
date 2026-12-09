@@ -20,14 +20,39 @@ public final class PlaceNames {
     private PlaceNames() {
     }
 
-    /** The name of the place holding this chunk. */
+    /**
+     * The name of the place holding this chunk: on vanilla land, the real district's where a settlement map names one
+     * (7.5: Camden, in London), else its city's.
+     */
     public static String at(CityWorldGenerator generator, int chunkX, int chunkZ) {
         var sites = generator.citySites;
         if (sites != null) { // vanilla land: the city whose cell this is (a cell with none: named like a district)
             var site = sites.siteAt(chunkX * 16 + 8, chunkZ * 16 + 8);
+            if (site != null) {
+                String district = sites.realDistrictName(site, Math.floorDiv(chunkX, PlatMap.Width) * PlatMap.Width,
+                        Math.floorDiv(chunkZ, PlatMap.Width) * PlatMap.Width);
+                return district != null ? district : ofCity(generator, site);
+            }
+        }
+        return district(generator, chunkX, chunkZ);
+    }
+
+    /**
+     * The city holding this chunk, never one of its districts: for a sign pointing the way to it. Off vanilla land,
+     * the same as {@link #at}.
+     */
+    public static String cityAt(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        var sites = generator.citySites;
+        if (sites != null) {
+            var site = sites.siteAt(chunkX * 16 + 8, chunkZ * 16 + 8);
             if (site != null)
                 return ofCity(generator, site);
         }
+        return district(generator, chunkX, chunkZ);
+    }
+
+    /** CityWorld's own name for the district holding this chunk. */
+    private static String district(CityWorldGenerator generator, int chunkX, int chunkZ) {
         int size = Math.max(1, generator.getSettings().districtSize) * 10; // in chunks
         long dx = Math.floorDiv(chunkX, size), dz = Math.floorDiv(chunkZ, size);
         return named(generator, 0x44495354L ^ ((dx << 32) ^ (dz & 0xffffffffL)), false);

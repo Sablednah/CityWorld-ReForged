@@ -1158,7 +1158,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             sx = -sx;
             sz = -sz;
         }
-        String city = me.daddychurchill.CityWorld.Support.PlaceNames.at(context,
+        String city = me.daddychurchill.CityWorld.Support.PlaceNames.cityAt(context,
                 Math.floorDiv((int) Math.floor(link.x()[toward]), 16), Math.floorDiv((int) Math.floor(link.z()[toward]), 16));
         me.daddychurchill.CityWorld.compat.BlockFace facing = against(tx, tz);
         int deck = link.y()[k], bar = deck + GANTRY_CLEARANCE;
@@ -4256,12 +4256,17 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         List<String> lines = new java.util.ArrayList<>(2);
         CitySites.Verdict verdict = sites.knownVerdictAt(blockX, blockZ);
         CitySites.Site site = sites.knownSiteAt(blockX, blockZ);
-        if (site != null)
+        if (site != null) {
             lines.add(String.format("city %s at %d, %d: %d district%s, streets y %d, edge %+d",
                     me.daddychurchill.CityWorld.Support.PlaceNames.ofCity(context, site), site.centreX(), site.centreZ(),
                     site.districts(), site.districts() == 1 ? "" : "s", site.level() + 1,
                     (int) sites.edgeDistance(site, blockX, blockZ)));
-        else
+            int width = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+            String district = sites.realDistrictName(site, Math.floorDiv(blockX >> 4, width) * width,
+                    Math.floorDiv(blockZ >> 4, width) * width);
+            if (district != null)
+                lines.add("district " + district);
+        } else
             lines.add(verdict == null ? "city: this cell is not judged yet" : "city: none in this cell");
         if (sites.followsSettlements())
             lines.add("real place here: " + sites.settlementAt(blockX, blockZ).name().toLowerCase(java.util.Locale.ROOT));
