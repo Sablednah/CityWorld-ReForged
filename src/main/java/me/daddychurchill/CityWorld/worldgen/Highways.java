@@ -56,8 +56,11 @@ public final class Highways {
 
     /** The shortest crossing of deep water that may go under it, in blocks; and how deep "deep" is. */
     static final int TUBE_MIN = 96, TUBE_DEPTH = 10;
-    /** The tube's height inside, deck to roof, and how much water is kept over its roof. */
-    public static final int TUBE_HEIGHT = 6, TUBE_COVER = 2;
+    /**
+     * How far the tube's top stands over its deck — the land tunnel's arch, crown and its two-block shell (the generator's
+     * {@code TUNNEL_ROOF} + 1) — and how much water is kept over it.
+     */
+    public static final int TUBE_HEIGHT = 9, TUBE_COVER = 2;
 
     /**
      * One highway: the centreline as samples ({@code x}, {@code z}, deck {@code y}, {@link Kind}), and the box
@@ -703,8 +706,9 @@ public final class Highways {
                 ground[i] = seaLevel + clearance;
             }
         }
-        // A long crossing of deep water may go under it (7.5): the deck is lowered to keep the tube's roof under the
-        // water's lowest surface along it, and the grade below makes the ramps down to it, from the banks
+        // A long crossing of deep water may go under it (7.5): the deck follows the sea bed, held down to keep the tube's
+        // roof under the water's lowest surface along it (it cuts through a shallow bank instead); the smoothing and the
+        // grade below make the ramps down to it from the banks, and where they keep it above the bed the bed is built up under it
         boolean[] tube = new boolean[n];
         double[] tubeSurface = new double[n];
         if (underwater > 0)
@@ -726,7 +730,7 @@ public final class Highways {
                     for (int t = i; t < j; t++) {
                         tube[t] = true;
                         tubeSurface[t] = surface;
-                        ground[t] = bottom;
+                        ground[t] = Math.min(floor[t] + 1, bottom);
                     }
                 }
                 i = j;
