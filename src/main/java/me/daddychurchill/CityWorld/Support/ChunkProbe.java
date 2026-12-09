@@ -819,6 +819,16 @@ public final class ChunkProbe {
                         site.centreX(), site.centreZ(), site.districts(), site.level(),
                         Math.round(site.water() * 100), Math.round(site.near() * 100),
                         verdict.refusals().isEmpty() ? "" : " (after: " + verdict.refusals() + ")");
+                if (site.districts() >= 2) { // its districts' real names, platmap by platmap (7.5)
+                    StringBuilder names = new StringBuilder();
+                    int w = PlatMap.Width, r = site.radius() >> 4;
+                    for (int pz = Math.floorDiv((site.centreZ() >> 4) - r, w) * w; pz <= (site.centreZ() >> 4) + r; pz += w)
+                        for (int px = Math.floorDiv((site.centreX() >> 4) - r, w) * w; px <= (site.centreX() >> 4) + r; px += w) {
+                            String d = sites.realDistrictName(site, px, pz);
+                            names.append(d == null ? "-" : d).append(px + w > (site.centreX() >> 4) + r ? " | " : ", ");
+                        }
+                    CityWorldMod.LOGGER.warn("SITE districts (rows north to south): {}", names);
+                }
             }
             CityWorldMod.LOGGER.warn("CELLS {}", row);
         }

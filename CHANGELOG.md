@@ -26,8 +26,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   that core and sized to it and its suburbs, and its districts are dealt by what the map says is there (towers at a
   real city's centre, shops and offices in dense town, houses in suburbs, farms beyond). A town near a cell's edge
   may reach over it; where two would meet, the bigger keeps its ground. A world made before keeps its cities. A map
-  may also name each city after the real place (`placeName`): every sign, F3, `/cityinfo` and the map overlays
-  take it.
+  may also name each city after the real place (`placeName`), and each district of a bigger city after a real
+  place inside it (`districtName`: Watford, Sutton, in London): town boards, building signs, F3, `/cityinfo` and the
+  map overlays take the district's name, highway signs the city's, and a spawn rule for a city matches its
+  districts too.
 - **Add-on settings** (`addons` in a world's settings, `api.CustomizeRows`): an add-on keeps its own settings in the
   world and puts its own rows on the Customize screen under its own heading.
 - **Adjusting the borrowed preset** (`api.LandPresets`): on vanilla land that takes its terrain from another mod's
@@ -40,7 +42,7 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   (cities and towns, the default; down to villages; big cities only; off), and Terrarium's own **Zoom** (8 to 12; a
   new world starts at 10, where a big city spreads over several districts) and **Spawn** (Terrarium's own point, or
   one of thirteen big cities), which a CityWorld world could not set before. Each city takes its **real name**
-  (GeoNames, bundled): London is London.
+  (GeoNames, bundled): London is London, and its districts are Watford, Brent, Sutton.
 
 ## 7.4.0 (2026-12-07)
 
