@@ -44,6 +44,11 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   chunk on the server thread past vanilla's 60 s watchdog on a slow runner).
 - **Not done, deliberately:** the Cyberpunk mod's preset stays `made_with` 74 (it gets 7.4's bridges, no tubes;
   moving it is a Cyberpunk 1.0.1 release). The issue #12 reply is the owner's to post.
+- **7.5.0 HANG, fixed in `41c6f1c4` (all six lines, pushed), NOT yet released as 7.5.1:** a settlement map's cell
+  judging waits on its neighbours, and `judgeAll` queued ~800 cells on `Planners.BURST` whose threads all waited on
+  neighbours still queued (owner's New World (178): spacing 1024, highway reach 6, "Loading terrain" forever). A/B
+  on its level.dat: 7.5.0 never completes in 15 min, the fix in 3. Deployed `DEPLOYED-41c6f1c4` with the release
+  add-on jar.
 - **NEXT RELEASE (owner):** settlement cities spill over their spacing cell (see open items).
 - **Tubes on the owner's world** (seed 1234, zoom 12, spacing 1024, reach 1): none in 162 UK highways (estuaries too
   shallow at zoom 12); two by Sicily: `/tp 43560 49 -120976` (702 blocks, N of Sicily) and `/tp 45119 42 -119159`
