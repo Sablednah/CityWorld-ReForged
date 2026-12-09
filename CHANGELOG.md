@@ -30,6 +30,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   place inside it (`districtName`: Watford, Sutton, in London): town boards, building signs, F3, `/cityinfo` and the
   map overlays take the district's name, highway signs the city's, and a spawn rule for a city matches its
   districts too.
+- **The place on the map's info line.** JourneyMap's CityWorld info slot (the minimap's info line, and the hover line
+  on the fullscreen map) starts with where you are: the district and its city where they differ ("Brent, London"),
+  else the place's name; nothing in the wild between cities. `api.CityWorldAPI.cityName` gives the city's.
 - **Add-on settings** (`addons` in a world's settings, `api.CustomizeRows`): an add-on keeps its own settings in the
   world and puts its own rows on the Customize screen under its own heading.
 - **Adjusting the borrowed preset** (`api.LandPresets`): on vanilla land that takes its terrain from another mod's
