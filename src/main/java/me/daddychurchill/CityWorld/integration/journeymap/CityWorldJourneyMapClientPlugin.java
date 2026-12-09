@@ -180,7 +180,7 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
         // The mouse only points at the map while a screen (the fullscreen map) is open. Back in the game the
         // minimap's line follows the player: the last hovered chunk used to stick there for good, because nothing
         // tells us the fullscreen map closed.
-        if (net.minecraft.client.Minecraft.getInstance().screen == null) {
+        if (net.minecraft.client.Minecraft.getInstance().gui.screen() == null) { // 26.2 moved the open screen onto Gui
             at = Long.MIN_VALUE;
             hovered = Long.MIN_VALUE;
         }
