@@ -97,7 +97,7 @@ public class CityWorldDebugEntry {
                 cityLines = cw.cityLines(pos.getX(), pos.getZ());
             }
             for (String line : cityLines)
-                displayer.addLine("[CityWorld] " + line);
+                displayer.accept("[CityWorld] " + line);
             // Two lines, not one: the single combined line ran past the width of the F3 overlay.
             displayer.accept(String.format("[CityWorld] street %d  sea %d  maxFloors %d",
                     context.streetLevel, context.seaLevel, context.getSettings().maxBuildingFloors));
