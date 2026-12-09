@@ -237,7 +237,7 @@ public final class Spawns {
         List<Bound> list = bound;
         if (list.isEmpty() || lot == null)
             return;
-        String place = null;
+        String place = null, city = null;
         java.util.Map<String, List<int[]>> found = new java.util.HashMap<>(); // the cells, read once per kind of spot
         Scan scan = new Scan(); // and the chunk's walls, read once for every band of them
         for (Bound b : list) {
@@ -245,9 +245,12 @@ public final class Spawns {
             if (!matches(generator, platmap, lot, s))
                 continue;
             if (!s.places().isEmpty()) {
-                if (place == null)
+                if (place == null) {
                     place = PlaceNames.at(generator, chunk.sectionX, chunk.sectionZ);
-                if (!containsIgnoreCase(s.places(), place))
+                    // a real district (7.5) is in its city too: a rule for London spawns in Camden
+                    city = PlaceNames.cityAt(generator, chunk.sectionX, chunk.sectionZ);
+                }
+                if (!containsIgnoreCase(s.places(), place) && !containsIgnoreCase(s.places(), city))
                     continue;
             }
             Odds odds = new Odds(generator.getWorldSeed() ^ ((long) chunk.sectionX * 341873128712L)
