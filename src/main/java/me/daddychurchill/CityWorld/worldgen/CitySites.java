@@ -657,6 +657,30 @@ public final class CitySites {
     private final me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements;
 
     /** Whether the cities follow a settlement map. */
+    /** Each city's real name, by its centre: "" where the map has none. */
+    private final java.util.concurrent.ConcurrentHashMap<Long, String> realNames = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The real place a city is named after, from the settlement map ({@code SettlementMap.placeName}); null when the
+     * land follows none, or the map names nothing there (CityWorld then names it itself).
+     */
+    public String realName(Site site) {
+        if (settlements == null || site == null)
+            return null;
+        long key = ((long) site.centreX() << 32) ^ (site.centreZ() & 0xffffffffL);
+        String name = realNames.computeIfAbsent(key, k -> {
+            try {
+                String found = settlements.placeName(site.centreX(), site.centreZ(), site.radius());
+                return found == null || found.isBlank() ? "" : found.strip();
+            } catch (RuntimeException e) {
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("CityWorld: the settlement map could not name the city at "
+                        + "{}, {} ({})", site.centreX(), site.centreZ(), e.toString());
+                return "";
+            }
+        });
+        return name.isEmpty() ? null : name;
+    }
+
     public boolean followsSettlements() {
         return settlements != null;
     }
