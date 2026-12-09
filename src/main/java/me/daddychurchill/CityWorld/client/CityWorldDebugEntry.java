@@ -91,7 +91,7 @@ public class CityWorldDebugEntry {
             }
             // the city this column belongs to (vanilla land), or the place's name: cheap reads of what is already
             // judged, asked again whenever the column changes (so "not judged yet" clears as soon as it is)
-            long columnKey = net.minecraft.world.level.ChunkPos.asLong(pos.getX(), pos.getZ());
+            long columnKey = ((long) pos.getX() << 32) ^ (pos.getZ() & 0xffffffffL);
             if (columnKey != cityKey || cityLines == null) {
                 cityKey = columnKey;
                 cityLines = cw.cityLines(pos.getX(), pos.getZ());
