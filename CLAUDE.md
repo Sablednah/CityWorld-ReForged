@@ -36,7 +36,7 @@ release.** The add-on is a new repo **`../CityWorld-Terrarium`** ("CityWorld: Te
 `cityworld_terrarium`, `main` = 1.21.11 + worktree `../CityWorld-Terrarium-worktrees/mc1.21.1`; GitHub
 `Sablednah/CityWorld-Terrarium` PRIVATE, both branches pushed; CurseForge 1862339 `cityworld-terrarium-compat`, repo
 variable and CURSEFORGE_TOKEN secret set 2026-12-09) — its CLAUDE.md has the design and the Earth test recipe. Owner trying it in
-CityWork-ReForged (`DEPLOYED-6bef97c7`, add-on test jar built with range [7.4,), Terrarium + architectury re-enabled). **2026-12-09, after the owner's first play:** F3 city line (`49f4352d`/`67c8a385`), tubes on the sea bed under the land tunnel's arch + `api.LandPresets` (`6bef97c7`), add-on Zoom/Spawn rows (`2c2ddd0`); all picked into the five lines; the add-on's mc1.21.1 branch still needs `2c2ddd0`. Not yet run: either
+CityWork-ReForged (`DEPLOYED-6bef97c7`, add-on test jar built with range [7.4,), Terrarium + architectury re-enabled). **2026-12-09, after the owner's first play:** F3 city line (`49f4352d`/`67c8a385`), tubes on the sea bed under the land tunnel's arch + `api.LandPresets` (`6bef97c7`), add-on Zoom/Spawn rows (`2c2ddd0`); all picked into the five lines, all six self-tests PASS with plans unchanged; add-on mc1.21.1 `f06410d`, both add-on branches pushed. Not yet run: either
 line on a 1.21.1 Terrarium (none on this machine), zooms above 8. Before release: the Cyberpunk mod's presets to
 `made_with` 75, wiki (`gen-wiki.sh`), WEBSITE.md note, the issue #12 reply is the owner's, once 7.5 is out.
 
