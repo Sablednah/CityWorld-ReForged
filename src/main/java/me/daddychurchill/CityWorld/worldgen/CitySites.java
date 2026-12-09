@@ -293,7 +293,26 @@ public final class CitySites {
     }
 
     /** A cell being judged right now, so two threads never judge the same one and anyone may wait for it. */
-    private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<Verdict>> pending = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Claim> pending = new ConcurrentHashMap<>();
+
+    /**
+     * A cell queued for judging, or being judged: its verdict to come, and whether a thread has started on it. Only a
+     * started cell is ever waited for. One still in {@link me.daddychurchill.CityWorld.Support.Planners#BURST}'s queue
+     * is judged by whoever needs it first — the queued task then finds it started and does nothing. Waiting for a
+     * queued one starved the pool: a settlement map's cell asks its neighbours first ({@link #clash}), and with every
+     * burst thread waiting on a neighbour still queued behind it, nothing ran again (the owner's zoom-12 Earth at
+     * spacing 1024 hung at "Loading terrain", 2026-12-09: 20 burst threads in clash, 24 chunk workers behind them).
+     * A started cell waits only on cells before it ({@link #before}), so a chain of waits always ends at a running one.
+     */
+    private static final class Claim {
+        final java.util.concurrent.CompletableFuture<Verdict> verdict = new java.util.concurrent.CompletableFuture<>();
+        private final java.util.concurrent.atomic.AtomicBoolean started = new java.util.concurrent.atomic.AtomicBoolean();
+
+        /** Takes the judging of this cell on; false when another thread has. */
+        boolean start() {
+            return started.compareAndSet(false, true);
+        }
+    }
 
     private static long cellKey(int cellX, int cellZ) {
         return ((long) cellX << 32) ^ (cellZ & 0xffffffffL);
@@ -308,7 +327,7 @@ public final class CitySites {
      * again.
      */
     public void judgeAll(List<int[]> squares) {
-        List<java.util.concurrent.CompletableFuture<Verdict>> waiting = new java.util.ArrayList<>();
+        List<long[]> waiting = new java.util.ArrayList<>();
         java.util.Set<Long> seen = new java.util.HashSet<>();
         for (int[] sq : squares)
             for (int cx = sq[0]; cx <= sq[2]; cx++)
@@ -318,21 +337,23 @@ public final class CitySites {
                         continue;
                     var known = pending.get(key);
                     if (known != null) {
-                        waiting.add(known);
+                        waiting.add(new long[] { key, cx, cz });
                         continue;
                     }
-                    var mine = new java.util.concurrent.CompletableFuture<Verdict>();
+                    var mine = new Claim();
                     var raced = pending.putIfAbsent(key, mine);
-                    if (raced != null) {
-                        waiting.add(raced);
-                        continue;
+                    if (raced == null) {
+                        int x = cx, z = cz;
+                        me.daddychurchill.CityWorld.Support.Planners.BURST.execute(() -> {
+                            if (mine.start())
+                                judgeInto(key, x, z, mine);
+                        });
                     }
-                    int x = cx, z = cz;
-                    me.daddychurchill.CityWorld.Support.Planners.BURST.execute(() -> judgeInto(key, x, z, mine));
-                    waiting.add(mine);
+                    waiting.add(new long[] { key, cx, cz });
                 }
-        for (var w : waiting)
-            Waiting.join(w);
+        // wait for each, judging here any the pool has not started yet
+        for (long[] w : waiting)
+            verdictOf(w[0], (int) w[1], (int) w[2]);
     }
 
     /** {@link #judgeAll(List)} for one square. */
@@ -340,8 +361,9 @@ public final class CitySites {
         judgeAll(List.of(new int[] { cellX0, cellZ0, cellX1, cellZ1 }));
     }
 
-    /** Judge a claimed cell, remember it, and release everyone waiting for it. */
-    private void judgeInto(long key, int cellX, int cellZ, java.util.concurrent.CompletableFuture<Verdict> mine) {
+    /** Judge a claimed (started) cell, remember it, and release everyone waiting for it. */
+    private void judgeInto(long key, int cellX, int cellZ, Claim claim) {
+        java.util.concurrent.CompletableFuture<Verdict> mine = claim.verdict;
         try {
             long t = System.nanoTime();
             Verdict verdict = judge(cellX, cellZ);
@@ -353,25 +375,37 @@ public final class CitySites {
             mine.completeExceptionally(e);
             throw e;
         } finally {
-            pending.remove(key, mine);
+            pending.remove(key, claim);
         }
     }
 
     /** The verdict for the cell holding this column (computed on first ask, on this thread unless another has it). */
     public Verdict verdictAt(int blockX, int blockZ) {
         int cellX = Math.floorDiv(blockX, config.spacing()), cellZ = Math.floorDiv(blockZ, config.spacing());
-        long key = cellKey(cellX, cellZ);
+        return verdictOf(cellKey(cellX, cellZ), cellX, cellZ);
+    }
+
+    /**
+     * One cell's verdict: known, or judged on this thread, or waited for while another thread judges it. Outside any
+     * map lock: judging a site asks vanilla for heights, which is slow, and the answer is the same whichever thread
+     * works it out — so one does, and the rest wait for it. A cell only queued (not started) is taken on here.
+     */
+    private Verdict verdictOf(long key, int cellX, int cellZ) {
         Verdict known = cells.get(key);
         if (known != null)
             return known;
-        // Outside any map lock: judging a site asks vanilla for heights, which is slow, and the answer is the same
-        // whichever thread works it out — so one does, and the rest wait for it
-        var mine = new java.util.concurrent.CompletableFuture<Verdict>();
-        var raced = pending.putIfAbsent(key, mine);
-        if (raced != null)
-            return Waiting.join(raced);
-        judgeInto(key, cellX, cellZ, mine);
-        return mine.join();
+        Claim claim = pending.get(key);
+        if (claim == null) {
+            Claim mine = new Claim();
+            claim = pending.putIfAbsent(key, mine);
+            if (claim == null)
+                claim = mine;
+        }
+        if (claim.start()) {
+            judgeInto(key, cellX, cellZ, claim);
+            return claim.verdict.join();
+        }
+        return Waiting.join(claim.verdict); // started elsewhere: that thread is running it
     }
 
     /**
