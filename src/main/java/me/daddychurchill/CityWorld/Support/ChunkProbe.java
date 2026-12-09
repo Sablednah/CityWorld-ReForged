@@ -814,8 +814,9 @@ public final class ChunkProbe {
                 byLevel.merge(site.level() / 8 * 8, 1, Integer::sum);
                 if (nearest == null || Math.hypot(site.centreX(), site.centreZ()) < Math.hypot(nearest.centreX(), nearest.centreZ()))
                     nearest = site;
-                CityWorldMod.LOGGER.warn("SITE cell {},{}: city at {}, {} — {} districts, ground y {}, water {}%, near-level {}%{}",
-                        cx, cz, site.centreX(), site.centreZ(), site.districts(), site.level(),
+                CityWorldMod.LOGGER.warn("SITE cell {},{}: {} at {}, {} — {} districts, ground y {}, water {}%, near-level {}%{}",
+                        cx, cz, me.daddychurchill.CityWorld.Support.PlaceNames.ofCity(cw.getContext(level), site),
+                        site.centreX(), site.centreZ(), site.districts(), site.level(),
                         Math.round(site.water() * 100), Math.round(site.near() * 100),
                         verdict.refusals().isEmpty() ? "" : " (after: " + verdict.refusals() + ")");
             }

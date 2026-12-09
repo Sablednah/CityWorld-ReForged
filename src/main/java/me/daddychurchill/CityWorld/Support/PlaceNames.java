@@ -33,8 +33,12 @@ public final class PlaceNames {
         return named(generator, 0x44495354L ^ ((dx << 32) ^ (dz & 0xffffffffL)), false);
     }
 
-    /** A vanilla-land city's name. */
+    /** A vanilla-land city's name: the real place's, where the land follows a settlement map that knows it (7.5). */
     public static String ofCity(CityWorldGenerator generator, me.daddychurchill.CityWorld.worldgen.CitySites.Site site) {
+        var sites = generator.citySites;
+        String real = sites == null ? null : sites.realName(site);
+        if (real != null)
+            return real;
         return named(generator, 0x43495459L ^ (((long) site.centreX() << 32) ^ (site.centreZ() & 0xffffffffL)), true);
     }
 

@@ -65,6 +65,16 @@ public final class CitySettlements {
         default int resolution() {
             return 16;
         }
+
+        /**
+         * The real place a city centred here is named after (7.5), or null to let CityWorld name it as it always has.
+         * {@code radius} is how far the city spreads, in blocks. Every name CityWorld shows for the city takes this —
+         * signs, F3, {@code /cityinfo}, the map overlays — so answer the same for the same arguments. Asked once per
+         * city, from any thread.
+         */
+        default String placeName(int centreX, int centreZ, int radius) {
+            return null;
+        }
     }
 
     /**

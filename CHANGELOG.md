@@ -25,7 +25,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   follow it — each city spacing's biggest town (its dense core, weighed by how dense) becomes its city, centred on
   that core and sized to it and its suburbs, and its districts are dealt by what the map says is there (towers at a
   real city's centre, shops and offices in dense town, houses in suburbs, farms beyond). A town near a cell's edge
-  may reach over it; where two would meet, the bigger keeps its ground. A world made before keeps its cities.
+  may reach over it; where two would meet, the bigger keeps its ground. A world made before keeps its cities. A map
+  may also name each city after the real place (`placeName`): every sign, F3, `/cityinfo` and the map overlays
+  take it.
 - **Add-on settings** (`addons` in a world's settings, `api.CustomizeRows`): an add-on keeps its own settings in the
   world and puts its own rows on the Customize screen under its own heading.
 - **Adjusting the borrowed preset** (`api.LandPresets`): on vanilla land that takes its terrain from another mod's
@@ -37,7 +39,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   Earth, from the Global Human Settlement Layer (bundled; nothing downloaded). Its Customize rows: **Real towns**
   (cities and towns, the default; down to villages; big cities only; off), and Terrarium's own **Zoom** (8 to 12; a
   new world starts at 10, where a big city spreads over several districts) and **Spawn** (Terrarium's own point, or
-  one of thirteen big cities), which a CityWorld world could not set before.
+  one of thirteen big cities), which a CityWorld world could not set before. Each city takes its **real name**
+  (GeoNames, bundled): London is London.
 
 ## 7.4.0 (2026-12-07)
 
