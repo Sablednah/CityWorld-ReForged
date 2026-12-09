@@ -65,6 +65,52 @@ public final class PresetBiomes {
     }
 
     /**
+     * The preset's overworld after every add-on's adjuster ({@link me.daddychurchill.CityWorld.api.LandPresets}) has
+     * seen it, each handed its own entry of the world's {@code addons} settings. The generator goes out through
+     * {@code ChunkGenerator.CODEC} and comes back the same way, so a mod's biome source is rebuilt with the changed
+     * values by its own codec; when no adjuster changes anything, or the result does not read back as a noise
+     * generator, the preset's own is returned.
+     */
+    public static NoiseBasedChunkGenerator adjusted(RegistryAccess registries, String presetId,
+            NoiseBasedChunkGenerator generator, java.util.Map<String, java.util.Map<String, String>> addons) {
+        var adjusters = me.daddychurchill.CityWorld.api.LandPresets.adjusters();
+        if (adjusters.isEmpty())
+            return generator;
+        try {
+            RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+            JsonElement encoded = net.minecraft.world.level.chunk.ChunkGenerator.CODEC.encodeStart(ops, generator)
+                    .result().orElse(null);
+            if (!(encoded instanceof JsonObject json))
+                return generator;
+            boolean changed = false;
+            for (var entry : adjusters) {
+                try {
+                    var mine = addons == null ? null : addons.get(entry.modId());
+                    changed |= entry.adjuster().adjust(presetId, json, mine == null ? java.util.Map.of() : java.util.Map.copyOf(mine));
+                } catch (RuntimeException e) {
+                    me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("CityWorld: {}'s adjustment of world preset {} failed ({})",
+                            entry.modId(), presetId, e.toString());
+                }
+            }
+            if (!changed)
+                return generator;
+            var parsed = net.minecraft.world.level.chunk.ChunkGenerator.CODEC.parse(ops, json);
+            var result = parsed.result().orElse(null);
+            if (result instanceof NoiseBasedChunkGenerator noise) {
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.info("CityWorld: world preset {} as adjusted by add-ons: {}",
+                        presetId, json.get("biome_source"));
+                return noise;
+            }
+            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("CityWorld: world preset {} did not read back after add-ons "
+                    + "adjusted it ({}); using it as it is", presetId, parsed.error().map(Object::toString).orElse("not a noise generator"));
+        } catch (RuntimeException e) {
+            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("CityWorld: could not adjust world preset {} ({})", presetId,
+                    e.toString());
+        }
+        return generator;
+    }
+
+    /**
      * Every {@code (climate point, biome)} the preset's overworld biome source declares — a
      * {@code MultiNoiseBiomeSource}'s list, whether it names a registry parameter list or writes its
      * biomes inline. Empty for any other kind of source, or when the preset is absent.

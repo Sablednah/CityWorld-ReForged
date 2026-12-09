@@ -706,7 +706,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // the preset from its own entry, and stood on vanilla's terrain beside a pack's
                     CityWorldChunkGenerator presetTwin = twinSource(false);
                     String presetId = (presetTwin != null ? presetTwin : this).resolvedSettings().world().packPreset();
-                    var packOverworld = PresetBiomes.overworldOf(registries, presetId);
+                    // as the add-ons adjust it (api.LandPresets: Terrarium's zoom and spawn point, from their rows)
+                    var packOverworld = PresetBiomes.overworldOf(registries, presetId).map(g -> PresetBiomes.adjusted(
+                            registries, presetId, g, (presetTwin != null ? presetTwin : this).resolvedSettings().addons()));
                     if (packOverworld.isPresent()) {
                         settings = packOverworld.get().generatorSettings();
                         packSource = packOverworld.get().getBiomeSource();
@@ -899,12 +901,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     continue;
                 }
                 if (kind == Highways.Kind.TUBE) {
-                    // under the water (7.5): a box round the deck and its kerbs, two blocks of wall either side, glass
-                    // wherever water or air stood outside it and masonry where ground did, lit down its crown
+                    // under the water (7.5): the land tunnel's arch (tunnelRoof: high enough for a truck down the middle,
+                    // stepping down to the kerbs, a two-block shell), glass wherever water or air stood outside it and
+                    // masonry where ground did, lit down its crown, on the sea bed
                     if (d > deckEdge + 2)
                         continue;
                     boolean wall = d > deckEdge + 1;
-                    int roof = deck + Highways.TUBE_HEIGHT;
+                    int roof = deck + Highways.TUBE_HEIGHT; // the top of the shell over the crown
                     // A ramp down to the water runs through its banks below the water's level, and a bank may be a flat
                     // a block above the sea (Terrarium's coast): with no water in this column and open air above its
                     // ground, the road is an open cut, held by a masonry wall to its ground, and only the water gets glass
@@ -924,12 +927,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         roadBed(chunk, cursor, bx, bz, deck, stone);
                         continue;
                     }
-                    for (int y = deck - 1; y <= roof; y++) {
-                        boolean inside = !wall && y > deck && y < roof;
-                        if (inside) {
-                            chunk.setBlockState(cursor.set(bx, y, bz), air, false);
+                    // the arch: air under it, its shell to the tunnel's own thickness, the outer columns solid to their
+                    // neighbour's shell; and a bed under it all
+                    int arch = wall ? deck + 1 : deck + tunnelRoof(d, deckEdge);
+                    int shellTop = wall ? deck + TUNNEL_ROOF - 2 : arch + 1;
+                    for (int y = deck + 1; y < arch; y++)
+                        chunk.setBlockState(cursor.set(bx, y, bz), air, false);
+                    for (int y = deck - 1; y <= shellTop; y++) {
+                        if (y > deck && y < arch)
                             continue;
-                        }
                         if (!wall && y >= deck - 1 && y <= deck)
                             continue; // the deck and its bed: drawn below
                         BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
@@ -937,16 +943,21 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         chunk.setBlockState(cursor, open ? tubeGlass : masonry, false);
                     }
                     if (!wall && d < 0.75 && ((int) near.along()) % 12 < 2)
-                        chunk.setBlockState(cursor.set(bx, roof, bz), light, false);
+                        chunk.setBlockState(cursor.set(bx, arch, bz), light, false);
                     if (!wall) {
                         drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab,
                                 lines, edge, false, rail);
                         chunk.setBlockState(cursor.set(bx, deck - 1, bz), masonry, false);
-                        // piers every sixteen blocks down to the bed, under each side
-                        double m = near.along() % 16;
-                        if ((m < 1.0 || m > 15.0) && d > half - 1.5 && d <= deckEdge)
-                            for (int y = deck - 2; y > top && y > floor; y--)
-                                chunk.setBlockState(cursor.set(bx, y, bz), masonry, false);
+                    }
+                    // it lies on the sea bed: where the grade keeps it above the bed (its ramps, a trench), the bed is
+                    // built up under it, as a road on land is banked; not a bridge on piers
+                    // (down through the water to whatever is solid, not to the heightmap: on the pass after the carvers
+                    // that counts the tube's own blocks)
+                    for (int y = deck - 2; y > floor; y--) {
+                        BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
+                        if (!was.isAir() && was.getFluidState().isEmpty() && !was.canBeReplaced())
+                            break;
+                        chunk.setBlockState(cursor, stone, false);
                     }
                     continue;
                 }
