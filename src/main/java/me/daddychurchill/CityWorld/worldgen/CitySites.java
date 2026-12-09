@@ -844,11 +844,27 @@ public final class CitySites {
 
     /** Whether cell a is judged before cell b when their towns meet: a bigger biggest town, then the seed's hash. */
     private boolean before(int ax, int az, int bx, int bz) {
-        java.util.List<Town> ta = townsOf(ax, az), tb = townsOf(bx, bz);
-        long ma = ta.isEmpty() ? -1 : ta.get(0).mass(), mb = tb.isEmpty() ? -1 : tb.get(0).mass();
+        long ma = ownMass(ax, az), mb = ownMass(bx, bz);
         if (ma != mb)
             return ma > mb;
         return rank(ax, az) > rank(bx, bz);
+    }
+
+    /**
+     * The mass of the biggest town a cell could build: the first of its towns centred in it. Not simply its biggest
+     * town, which may be the neighbour's spilling over the edge — London's east end counted for the cell beside it,
+     * and Southend-on-Sea there then outranked London and cut it from 4 districts to 2. One number per cell either
+     * way, so the order stays strict and judging never waits in a cycle.
+     */
+    private long ownMass(int cellX, int cellZ) {
+        java.util.List<Town> towns = townsOf(cellX, cellZ);
+        int spacing = config.spacing();
+        for (int t = 0; t < Math.min(SETTLED_TRIES, towns.size()); t++) {
+            Town town = towns.get(t);
+            if (Math.floorDiv(town.centreX(), spacing) == cellX && Math.floorDiv(town.centreZ(), spacing) == cellZ)
+                return town.mass();
+        }
+        return -1;
     }
 
     private long rank(int cellX, int cellZ) {
