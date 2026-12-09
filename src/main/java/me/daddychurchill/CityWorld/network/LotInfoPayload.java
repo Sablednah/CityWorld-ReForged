@@ -17,6 +17,9 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record LotInfoPayload(int chunkX, int chunkZ, String summary) implements CustomPacketPayload {
 
+    /** The longest summary carried, in characters. */
+    public static final int MAX = 256;
+
     public static final Type<LotInfoPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "lot_info"));
 
@@ -24,9 +27,9 @@ public record LotInfoPayload(int chunkX, int chunkZ, String summary) implements 
             (buf, p) -> {
                 buf.writeVarInt(p.chunkX);
                 buf.writeVarInt(p.chunkZ);
-                buf.writeUtf(p.summary, 256);
+                buf.writeUtf(p.summary, MAX);
             },
-            buf -> new LotInfoPayload(buf.readVarInt(), buf.readVarInt(), buf.readUtf(256)));
+            buf -> new LotInfoPayload(buf.readVarInt(), buf.readVarInt(), buf.readUtf(MAX)));
 
     @Override
     public Type<LotInfoPayload> type() {

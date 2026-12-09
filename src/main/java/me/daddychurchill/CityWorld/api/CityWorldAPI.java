@@ -355,6 +355,18 @@ public final class CityWorldAPI {
     }
 
     /**
+     * The name of the city holding a position (7.5): the same as {@link #placeName} except on vanilla land that
+     * follows a settlement map, where {@link #placeName} gives the real district (Brent) and this its city
+     * (London). The same name the highway signs carry; same threading as {@link #placeName}.
+     */
+    public static Optional<String> cityName(ServerLevel level, BlockPos pos) {
+        CityWorldGenerator generator = contextFor(level);
+        if (generator == null)
+            return Optional.empty();
+        return Optional.of(me.daddychurchill.CityWorld.Support.PlaceNames.cityAt(generator, pos.getX() >> 4, pos.getZ() >> 4));
+    }
+
+    /**
      * The middle of the nearest city, at street level, within {@code maxBlocks}. In a vanilla-land world that is the
      * nearest city site; on CityWorld's own land, where city is everywhere it is not wild, it is the nearest chunk of
      * a built-up district (anything but nature and farmland). Plan only; call it off the server thread.
