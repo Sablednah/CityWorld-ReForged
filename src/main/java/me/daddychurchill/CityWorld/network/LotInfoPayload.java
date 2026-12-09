@@ -12,13 +12,16 @@ import net.minecraft.network.FriendlyByteBuf;
  */
 public record LotInfoPayload(int chunkX, int chunkZ, String summary) {
 
+    /** The longest summary carried, in characters. */
+    public static final int MAX = 256;
+
     public static void encode(LotInfoPayload payload, FriendlyByteBuf buf) {
         buf.writeVarInt(payload.chunkX);
         buf.writeVarInt(payload.chunkZ);
-        buf.writeUtf(payload.summary, 256);
+        buf.writeUtf(payload.summary, MAX);
     }
 
     public static LotInfoPayload decode(FriendlyByteBuf buf) {
-        return new LotInfoPayload(buf.readVarInt(), buf.readVarInt(), buf.readUtf(256));
+        return new LotInfoPayload(buf.readVarInt(), buf.readVarInt(), buf.readUtf(MAX));
     }
 }

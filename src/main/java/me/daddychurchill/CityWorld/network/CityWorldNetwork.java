@@ -126,7 +126,21 @@ public final class CityWorldNetwork {
             return "";
         LotInfo info = maybe.get();
         String district = title(info.contextFamily().name());
-        StringBuilder text = new StringBuilder(district);
+        StringBuilder text = new StringBuilder();
+        // where it is (7.5): the district and its city where they differ ("Brent, London"), else the place; the
+        // wild between cities is nobody's, as on the map overlay
+        if (!"NATURE".equals(info.contextFamily().name())) {
+            BlockPos at = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);
+            String place = CityWorldAPI.placeName(level, at).orElse(null);
+            String city = CityWorldAPI.cityName(level, at).orElse(null);
+            if (place != null && !place.isBlank()) {
+                text.append(place);
+                if (city != null && !city.isBlank() && !city.equalsIgnoreCase(place))
+                    text.append(", ").append(city);
+                text.append(" · ");
+            }
+        }
+        text.append(district);
         // "Farm · farm · Potato field" says farm twice; a lot named after its own district adds
         // nothing, so it steps aside for what the lot actually holds.
         String kind = readable(info.lotClass());
@@ -138,7 +152,8 @@ public final class CityWorldNetwork {
             text.append(" · ").append(me.daddychurchill.CityWorld.api.CityWorldAPI.shopLine(info));
         if (info.interior() != null)
             text.append(" · ").append(info.interior());
-        return text.toString();
+        // the payload carries at most 256 characters, and writing more throws
+        return text.length() <= LotInfoPayload.MAX ? text.toString() : text.substring(0, LotInfoPayload.MAX - 1) + "…";
     }
 
     /** {@code HIGHRISE} -> {@code Highrise}. */
