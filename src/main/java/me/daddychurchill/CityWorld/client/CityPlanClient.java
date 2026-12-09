@@ -2,7 +2,6 @@ package me.daddychurchill.CityWorld.client;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import me.daddychurchill.CityWorld.CityWorldMod;
@@ -36,8 +35,15 @@ public final class CityPlanClient {
                 }
             });
 
-    /** Chunks already asked about, so a mouse resting on one chunk asks once, not once per frame. */
-    private static final Set<Long> ASKED = ConcurrentHashMap.newKeySet();
+    /**
+     * Chunks asked about and not yet answered, with when: a mouse resting on one chunk asks once a
+     * {@link #RETRY_MS}, not once per frame. Asked again after that because the server answers one request per
+     * player at a time and drops the rest, so a player walking from chunk to chunk had most of them dropped,
+     * and a chunk asked only once stayed blank all session.
+     */
+    private static final Map<Long, Long> ASKED = new ConcurrentHashMap<>();
+
+    private static final long RETRY_MS = 1500;
 
     /** Server's answer for a chunk, or null if it has not answered yet. Empty string = nothing there. */
     public static String infoFor(int chunkX, int chunkZ) {
@@ -50,8 +56,13 @@ public final class CityPlanClient {
      */
     public static void request(int chunkX, int chunkZ) {
         long key = key(chunkX, chunkZ);
-        if (KNOWN.containsKey(key) || !ASKED.add(key))
+        if (KNOWN.containsKey(key))
             return;
+        long now = System.currentTimeMillis();
+        Long asked = ASKED.get(key);
+        if (asked != null && now - asked < RETRY_MS)
+            return;
+        ASKED.put(key, now);
         // Hop to the client thread: a map mod may poll its info slots from a timer of its own, and
         // sending a packet from there is not safe.
         send(() -> {
@@ -64,7 +75,9 @@ public final class CityPlanClient {
 
     /** An answer arrived. */
     public static void accept(LotInfoPayload payload) {
-        KNOWN.put(key(payload.chunkX(), payload.chunkZ()), payload.summary());
+        long key = key(payload.chunkX(), payload.chunkZ());
+        KNOWN.put(key, payload.summary());
+        ASKED.remove(key);
     }
 
     /** Tells the server this client's plan settings, as set in its map mod's UI. */
