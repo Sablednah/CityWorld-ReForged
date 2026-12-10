@@ -458,6 +458,28 @@ public final class MaterialTags {
         CACHE.clear();
     }
 
+    /** The pools whose blocks are whole opaque cubes: what walls, floors and roofs are made of. */
+    private static final java.util.Set<String> WHOLE_CUBES = java.util.Set.of("build/planks", "build/wool",
+            "build/concrete", "build/concrete_powder", "build/terracotta", "build/glazed_terracotta",
+            "build/modern_stones", "build/end_stones", "build/plaza");
+
+    /** Whether a pool (or a look's or a district's copy of it) is one of {@link #WHOLE_CUBES}. */
+    private static boolean wholeCubes(String path) {
+        int at = path.indexOf("build/");
+        return at >= 0 && (at == 0 || path.charAt(at - 1) == '/') && WHOLE_CUBES.contains(path.substring(at));
+    }
+
+    /** A block that hides what is behind it and fills its cell: judged by its default state, in no world. */
+    private static boolean wholeCube(Block block) {
+        var state = block.defaultBlockState();
+        try {
+            return state.canOcclude() && state.isCollisionShapeFullBlock(
+                    net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
+        } catch (RuntimeException e) {
+            return true; // (a mod's shape that wants a world: not judged)
+        }
+    }
+
     private static List<Material> load(TagKey<Block> tag) {
         List<Block> blocks = new ArrayList<>();
         for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(tag))
@@ -466,6 +488,23 @@ public final class MaterialTags {
         for (Block block : FurnitureSets.extra(tag))
             if (!blocks.contains(block))
                 blocks.add(block);
+
+        // A wall is built of whole blocks (7.6). A mod may list in one of the game's own tags a block that is no
+        // cube: Cluttered's fabric bolts and spools of thread are in #minecraft:wool, and CityWorld built towers of
+        // them (owner, 2026-12-10). From the pools that walls, floors and roofs are drawn from, a block that is not
+        // a whole opaque cube is left out, whatever mod it is from. (The server has no models: a cube whose mod
+        // says it hides nothing behind it goes too, as Cluttered's fluorescent planks do.)
+        if (wholeCubes(tag.location().getPath())) {
+            List<Block> odd = new ArrayList<>();
+            for (Block block : blocks)
+                if (!wholeCube(block))
+                    odd.add(block);
+            if (!odd.isEmpty()) {
+                blocks.removeAll(odd);
+                CityWorldMod.LOGGER.info("CityWorld: #{} leaves out {} that are not whole opaque cubes: {}", tag.location(),
+                        odd.size(), odd.stream().map(b -> BuiltInRegistries.BLOCK.getKey(b).toString()).sorted().toList());
+            }
+        }
 
         if (blocks.isEmpty()) {
             String path = tag.location().getPath();
