@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:glassshards_2",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "requires_mod": "doomsday_decoration"
+}

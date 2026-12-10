@@ -4,7 +4,7 @@
   "styles": [
     "apocalypse"
   ],
-  "odds": 0.08,
+  "odds": 0.12,
   "count": 1,
   "count_max": 2,
   "requires_mod": "doomsday_decoration"

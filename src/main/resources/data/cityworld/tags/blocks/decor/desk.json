@@ -166,46 +166,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:phone",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:folder_1",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:folder_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:book",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bookpile",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bookpile_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:globe",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:radio",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:microphone",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:tablelamp",
-      "required": false
-    },
-    {
       "id": "dustydecorations:books",
       "required": false
     },
@@ -263,6 +223,46 @@
     },
     {
       "id": "whimsy_deco:vintage_globe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:phone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:folder_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:folder_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:book",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bookpile",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bookpile_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:globe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:radio",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:microphone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp",
       "required": false
     }
   ]

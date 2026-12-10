@@ -4,7 +4,7 @@
   "styles": [
     "apocalypse"
   ],
-  "odds": 0.015,
+  "odds": 0.03,
   "districts": [
     "neighborhood",
     "lowrise"

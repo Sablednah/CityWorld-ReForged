@@ -242,30 +242,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:fluorescentlamp_1",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:fluorescentlamp_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:fluorescentlamp_3",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:roundlamps",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:roundlamps_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:roundlamps_3",
-      "required": false
-    },
-    {
       "id": "dustydecorations:paper_lantern",
       "required": false
     },
@@ -331,6 +307,30 @@
     },
     {
       "id": "unusual_furniture:copper_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps_3",
       "required": false
     }
   ]

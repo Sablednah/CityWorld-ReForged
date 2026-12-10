@@ -34,15 +34,15 @@
       "required": false
     },
     {
+      "id": "dustydecorations:equine_skull",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fishbones",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:blood",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blood_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blood_3",
       "required": false
     },
     {
@@ -135,14 +135,6 @@
     },
     {
       "id": "doomsday_decoration:trashbag_3",
-      "required": false
-    },
-    {
-      "id": "dustydecorations:equine_skull",
-      "required": false
-    },
-    {
-      "id": "dustydecorations:fishbones",
       "required": false
     }
   ]

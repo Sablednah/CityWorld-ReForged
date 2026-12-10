@@ -8,18 +8,6 @@
     {
       "id": "yuushya:goods_shelf_mini_boxes",
       "required": false
-    },
-    {
-      "id": "cluttered:gumball_machine_red",
-      "required": false
-    },
-    {
-      "id": "cluttered:gumball_machine_blue",
-      "required": false
-    },
-    {
-      "id": "cluttered:gumball_machine_purple",
-      "required": false
     }
   ]
 }

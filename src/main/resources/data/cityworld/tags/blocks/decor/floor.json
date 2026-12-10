@@ -138,10 +138,6 @@
       "required": false
     },
     {
-      "id": "cluttered:sewing_mannequin",
-      "required": false
-    },
-    {
       "id": "decocraft:backpack_black",
       "required": false
     },
@@ -183,62 +179,6 @@
     },
     {
       "id": "decocraft:standing_mirror_white",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blackluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blueluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:greenluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:greyluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:khakiluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:redluggage",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:knapsack",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:teddybear",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:toolbox",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bucket",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:pottedplant",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:pottedplant_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:printer",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:waterdispenser",
       "required": false
     },
     {
@@ -323,6 +263,62 @@
     },
     {
       "id": "urban_decor:toolbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blueluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greenluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greyluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:khakiluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:knapsack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:teddybear",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:toolbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bucket",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:pottedplant",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:pottedplant_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:printer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:waterdispenser",
       "required": false
     }
   ]

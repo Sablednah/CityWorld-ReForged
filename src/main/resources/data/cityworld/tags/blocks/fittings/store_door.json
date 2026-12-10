@@ -59,6 +59,26 @@
     {
       "id": "wooddye:fireproof_spruce_door",
       "required": false
+    },
+    {
+      "id": "create:andesite_door",
+      "required": false
+    },
+    {
+      "id": "create:brass_door",
+      "required": false
+    },
+    {
+      "id": "create:copper_door",
+      "required": false
+    },
+    {
+      "id": "create:framed_glass_door",
+      "required": false
+    },
+    {
+      "id": "create:train_door",
+      "required": false
     }
   ]
 }

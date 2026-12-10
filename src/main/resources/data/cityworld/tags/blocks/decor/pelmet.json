@@ -1,0 +1,53 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "another_furniture:white_curtain",
+      "required": false
+    },
+    {
+      "id": "another_furniture:red_curtain",
+      "required": false
+    },
+    {
+      "id": "another_furniture:blue_curtain",
+      "required": false
+    },
+    {
+      "id": "another_furniture:yellow_curtain",
+      "required": false
+    },
+    {
+      "id": "another_furniture:cyan_curtain",
+      "required": false
+    },
+    {
+      "id": "another_furniture:green_curtain",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_white",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_red",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_blue",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_yellow",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_cyan",
+      "required": false
+    },
+    {
+      "id": "furniture:curtain_green",
+      "required": false
+    }
+  ]
+}

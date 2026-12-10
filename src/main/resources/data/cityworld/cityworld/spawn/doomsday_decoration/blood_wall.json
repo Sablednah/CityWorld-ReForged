@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:blood_2",
+  "at": "facade:1-2",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

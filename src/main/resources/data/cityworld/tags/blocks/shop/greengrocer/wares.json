@@ -30,6 +30,10 @@
       "required": false
     },
     {
+      "id": "cluttered:gumball_machine_red",
+      "required": false
+    },
+    {
       "id": "decocraft:barrel_apples_red",
       "required": false
     },

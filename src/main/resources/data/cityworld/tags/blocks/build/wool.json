@@ -68,5 +68,39 @@
       "id": "yuushya:decorative_pink_wool_plain",
       "required": false
     }
+  ],
+  "remove": [
+    {
+      "id": "cluttered:fabric_bolts",
+      "required": false
+    },
+    {
+      "id": "cluttered:sand_seal_plush_blue",
+      "required": false
+    },
+    {
+      "id": "cluttered:sand_seal_plush_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:sand_seal_plush_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_pink",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_purple",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_yellow",
+      "required": false
+    }
   ]
 }

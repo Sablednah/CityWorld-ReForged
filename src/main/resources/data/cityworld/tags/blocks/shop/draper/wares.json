@@ -10,11 +10,35 @@
       "required": false
     },
     {
+      "id": "cluttered:spool_of_thread_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_pink",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_purple",
+      "required": false
+    },
+    {
+      "id": "cluttered:spool_of_thread_yellow",
+      "required": false
+    },
+    {
+      "id": "cluttered:fabric_bolts",
+      "required": false
+    },
+    {
       "id": "decocraft:clothes_rack_1",
       "required": false
     },
     {
       "id": "decocraft:clothes_rack_2",
+      "required": false
+    },
+    {
+      "id": "furniture:sewing_kit",
       "required": false
     }
   ]
