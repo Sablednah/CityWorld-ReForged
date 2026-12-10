@@ -654,6 +654,86 @@
       "required": false
     },
     {
+      "id": "valhelsia_furniture:acacia_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_desk_drawer",
+      "required": false
+    },
+    {
       "id": "yuushya:classroom_desk",
       "required": false
     }
