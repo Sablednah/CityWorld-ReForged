@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:dark_freezer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_freezer",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_freezer",
       "required": false
     },

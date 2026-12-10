@@ -20206,6 +20206,2491 @@
       "value": {
         "facingOffset": 180
       }
+    },
+    "cobblefurnies:acacia_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:acacia_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:acacia_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:acacia_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:bamboo_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:bamboo_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:bamboo_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:bamboo_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:birch_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:birch_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:birch_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:birch_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:black_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:blue_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:blue_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:blue_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:blue_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:brown_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:brown_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:brown_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:brown_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:brown_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:brown_stool": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:brown_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:brown_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:cherry_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:cherry_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:cherry_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:cherry_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:crimson_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:crimson_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:crimson_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:crimson_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:cyan_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:cyan_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:dark_freezer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:dark_fridge": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:dark_oak_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:dark_oak_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:dark_oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:dark_toilet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:gray_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:gray_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:gray_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:gray_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:gray_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:gray_stool": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:gray_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:gray_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:green_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:green_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:green_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:green_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:jungle_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:jungle_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:jungle_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:jungle_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_blue_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_freezer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:light_fridge": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:light_gray_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_gray_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:light_gray_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:light_gray_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:light_gray_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_gray_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_gray_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_gray_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:light_toilet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:lime_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:magenta_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:mangrove_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:mangrove_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:mangrove_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:mangrove_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:oak_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:oak_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:orange_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:pink_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:potted_pothos": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:purple_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:red_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:red_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:red_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_stool": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:red_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:red_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:spruce_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:spruce_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:spruce_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:tv": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "channel"
+        ]
+      }
+    },
+    "cobblefurnies:warped_cabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:warped_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:warped_nightstand": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "vary": [
+          "concrete_color"
+        ]
+      }
+    },
+    "cobblefurnies:warped_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:white_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:white_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:white_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_stool": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:white_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:white_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_cabinetry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "cobblefurnies:yellow_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "true"
+        },
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "open": "false"
+        }
+      }
+    },
+    "cobblefurnies:yellow_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "props": {
+          "lit": "true",
+          "mount_type": "floor"
+        }
+      }
+    },
+    "cobblefurnies:yellow_sink": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_sofa": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "cobblefurnies:yellow_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "cobblefurnies"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:acacia_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:acacia_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:acacia_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:acacia_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:birch_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:blue_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:cherry_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:cherry_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:cherry_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:cherry_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:crimson_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:dark_oak_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:gray_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:green_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:jungle_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:jungle_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:jungle_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:jungle_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:light_gray_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:mangrove_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:mangrove_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:mangrove_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:mangrove_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:oak_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_blue_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_cyan_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_green_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_red_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_white_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_yellow_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:red_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:red_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:red_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:red_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:spruce_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:spruce_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:spruce_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:warped_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:white_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:white_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:white_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:white_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:yellow_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
     }
   }
 }

@@ -2,6 +2,30 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:blue_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_lamp",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:black_lamp",
       "required": false
     },
@@ -63,6 +87,38 @@
     },
     {
       "id": "refurbished_furniture:yellow_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:blue_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:light_gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:yellow_fabric_desk_lamp",
       "required": false
     },
     {

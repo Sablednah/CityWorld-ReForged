@@ -100,6 +100,10 @@
     {
       "id": "yuushya:fire_extinguisher",
       "required": false
+    },
+    {
+      "id": "cobblefurnies:potted_pothos",
+      "required": false
     }
   ]
 }

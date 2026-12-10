@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:tv",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:television",
       "required": false
     },

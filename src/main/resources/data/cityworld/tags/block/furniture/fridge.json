@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:dark_fridge",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_fridge",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_fridge",
       "required": false
     },

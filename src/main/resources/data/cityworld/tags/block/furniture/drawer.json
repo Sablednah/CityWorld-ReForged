@@ -2,6 +2,82 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:acacia_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:bamboo_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:birch_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:brown_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:cherry_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:crimson_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:dark_oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:gray_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:jungle_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:mangrove_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:spruce_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:warped_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_drawer",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:drawer",
       "required": false
     },

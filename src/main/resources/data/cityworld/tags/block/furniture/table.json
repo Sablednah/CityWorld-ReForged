@@ -2,6 +2,82 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:acacia_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:bamboo_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:birch_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:brown_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:cherry_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:crimson_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:dark_oak_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:gray_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:jungle_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:mangrove_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:oak_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:spruce_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:warped_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_table",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_table",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:table",
       "required": false
     },
@@ -827,6 +903,46 @@
     },
     {
       "id": "refurbished_furniture:warped_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_table",
       "required": false
     },
     {

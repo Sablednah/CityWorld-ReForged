@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:dark_toilet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_toilet",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:acacia_toilet",
       "required": false
     },
