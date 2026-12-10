@@ -24,7 +24,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-10)
 
-**▶ Resume here (2026-12-10, later): THE FURNITURE UPDATE (7.6) IS BUILT AND UNCOMMITTED IN ALL SIX CHECKOUTS.**
+**▶ Resume here (2026-12-10, evening): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING.**
 Owner: a big "furniture compatibility" update before the other to-dos (issue #13 and CurseForge comments): thirteen
 mods, most of them 1.20.1/1.21.1 only. Another Furniture, CobbleFurnies, Unusual Furniture, Handcrafted, Urban Decor,
 Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhelsia Furniture, Dusty Decorations,
@@ -45,10 +45,15 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   post-processing list, so sofas whose mod answers nothing during generation join when the chunk first ticks).
   **⚠ That last method is `markPosForPostprocessing` up to 26.1 and `markPosForPostProcessing` on 26.2 and 26.3**:
   the two worktrees have the capital P, a cherry-pick of master's will not compile there until it is changed.
-- **Nothing is committed** (the owner had not been asked): master and all five worktrees are dirty with the same
-  change. To commit: master first, then in each worktree `git checkout -- src/main/java && git cherry-pick <sha>`
-  for the Java (the generated data there is already that line's own: keep it, resolve data conflicts `--ours`),
-  then the capital P on 26.2/26.3.
+- **Committed 2026-12-10 (owner: "commit away"), NOT pushed** (he has not asked): master `259c84d8` (code,
+  tables, generator), `b7cf6033` (Decocraft data for 1.21.11), `b67de316` (docs). The code commit picked into
+  each line, then that line's own data: 1.20.1 `647a820c` + `383c0d65`, 1.21.1 `ab0c4382` + `7a0b0ecb`, 26.1
+  `2505a1eb` + `f2b1dd99`, 26.2 `4268642b` + `6aa798bd`, 26.3 `75536480` + `cd8b2cf8` (the two 26.x picks amended
+  for the capital P). Version is still 7.5.1 in `gradle.properties`: bump at release.
+- **Deployed for his testing:** fleet `DEPLOYED-<the sha above>` on 12 instances. The mods themselves are NOT in
+  his instances: each line's jars and libraries are in that checkout's `run/mods-aside/furniture/` (1.21.1 also
+  needs `kotlinforforge` and `architectury`, which his `1.21.1` instance has, the first disabled). Best pair to
+  test: `1.21.1` (all thirteen) and `1.20.1  Forge` (twelve, where the real-server bugs were).
 - **Seen working:** every kind of piece of all thirteen on the 1.21.1 screenshot rig (fronts, multi-cell pieces,
   cars). **Real servers, twelve mods (Dusty cannot load on a 1.21.1 server), seed 8675309:** Forge 1.20.1
   (`scripts/forge120-probe.sh`, mod jars as ABSOLUTE paths) and NeoForge 1.21.1 (installed in the session
