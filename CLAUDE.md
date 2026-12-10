@@ -64,8 +64,9 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   Furniture fails to load 3 times of 3, its own load-order race) and 26.3 with CobbleFurnies on NeoForge
   26.3.0.64-beta (1,518 and 3,296).
 - **Self-tests:** all six lines PASS on the final code (2026-12-10, 17:11 to 17:48), plans unchanged
-  (fd6df8c0 / 5be00684 / c4b95b7c; 1.21.1 its own fa29df71 / f29cd995). Each worktree's `build/libs` holds the
-  RELEASED 7.5.1 jar again (two were overwritten by test builds and fetched back from the GitHub release).
+  (fd6df8c0 / 5be00684 / c4b95b7c; 1.21.1 its own fa29df71 / f29cd995). ⚠ After the play-test round every checkout's `build/libs/cityworld-7.5.1+*.jar` is a TEST build of that round
+  (Build-Commit = the line's sha below), not the released 7.5.1: fetch a release jar back with
+  `gh release download v7.5.1 -R Sablednah/CityWorld-ReForged` before anything needs one.
 - **Play-test round 1 (owner on the `1.21.1` instance, 2026-12-10 late), committed, NOT pushed:** master
   `5e5f42df` (code, tables, generator) + `cb03797f` (docs); picked into the lines as 1.20.1 `7b4bfc09` (+ data
   `b074fb38`), 1.21.1 `55b732f6` (+ data `4b684d36`), 26.1 `6b602259`, 26.2 `457820ba`, 26.3 `1ede8a62`. What it
