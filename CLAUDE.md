@@ -45,7 +45,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 - **CI fix**: `scripts/selftest.sh` sets `max-tick-time=300000` (run 48032882418: 1.21.1's ancient-city check loaded a
   chunk on the server thread past vanilla's 60 s watchdog on a slow runner).
 - **Not done, deliberately:** the Cyberpunk mod's preset stays `made_with` 74 (it gets 7.4's bridges, no tubes;
-  moving it is a Cyberpunk 1.0.1 release). The issue #12 reply is the owner's to post.
+  moving it is a Cyberpunk 1.0.1 release). Owner pasted both CurseForge pages and replied on issue #12 (2026-12-10); the issue is left open for the reporter.
 - **v7.5.1 RELEASED 2026-12-09/10** (the hang below): tag `v7.5.1` at master bump `82110250` (1.21.1 `372dafd0`,
   1.20.1 `60c440b2`, 26.1 `2b4f1ea0`, 26.2 `95162d14`, 26.3 `6ab5ba40`); CurseForge 10179367–10179373 (run
   48435519698); CI 48431298269 green on the bump heads; scan 0/0/0 after the positive; fleet `DEPLOYED-v7.5.1` on 11
