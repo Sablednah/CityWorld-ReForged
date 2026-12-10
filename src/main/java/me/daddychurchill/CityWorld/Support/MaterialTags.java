@@ -162,6 +162,10 @@ public final class MaterialTags {
      *  each three cells high), parked in a car park's bays in place of CityWorld's own two-by-four block car.
      *  Drawn facing into the bay, nose toward the car park's edge. Empty as shipped. */
     public static final TagKey<Block> FITTINGS_BLOCK_CAR = key("cityworld:fittings/block_car");
+    /** Wrecked cars made of blocks (7.6): what a RUINED car park's bays take in place of CityWorld's own rusted
+     *  block wreck, laid out and parked as a {@link #FITTINGS_BLOCK_CAR} is (Doomsday Decoration's discarded cars).
+     *  Empty as shipped. */
+    public static final TagKey<Block> FITTINGS_BLOCK_CAR_WRECK = key("cityworld:fittings/block_car_wreck");
     /** Utility poles (7.4): a pole block stood on the kerb of the lower-built districts' streets, its top and the
      *  wire strung along the street from {@code #cityworld:utility_pole/<ns>/<pole>/top|wire}. Empty as shipped. */
     public static final TagKey<Block> FITTINGS_UTILITY_POLE = key("cityworld:fittings/utility_pole");
