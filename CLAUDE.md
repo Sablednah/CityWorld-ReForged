@@ -66,6 +66,21 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
 - **Self-tests:** all six lines PASS on the final code (2026-12-10, 17:11 to 17:48), plans unchanged
   (fd6df8c0 / 5be00684 / c4b95b7c; 1.21.1 its own fa29df71 / f29cd995). Each worktree's `build/libs` holds the
   RELEASED 7.5.1 jar again (two were overwritten by test builds and fetched back from the GitHub release).
+- **Play-test round 1 (owner on the `1.21.1` instance, 2026-12-10 late), committed, NOT pushed:** master
+  `5e5f42df` (code, tables, generator) + `cb03797f` (docs); picked into the lines as 1.20.1 `7b4bfc09` (+ data
+  `b074fb38`), 1.21.1 `55b732f6` (+ data `4b684d36`), 26.1 `6b602259`, 26.2 `457820ba`, 26.3 `1ede8a62`. What it
+  is: a wall shelf's topper faces the room; `decor/pelmet` (a top-strip curtain hangs in the window's top row
+  only); the `build/*` whole-block pools drop non-opaque-cubes (`MaterialTags.load`, Cluttered's spools in
+  `#minecraft:wool`) and the generator writes `remove` lists for them; sewing pieces to the draper's, gumball
+  machines out of the any-trade `shop/wares`; Doomsday's partition desks as single / closed pair / closed three;
+  spawn spots `window[:a-b]` and `door`; a multi-cell spawn piece needs whole ground under its foot and clears
+  vanilla cover (`Spawns.footing`, `uncovered`: an Apocalypse road is strewn with moss carpet, and NO wreck found
+  a place on one until it cleared it); Doomsday outdoors for Apocalypse (boards on windows and doors, blood,
+  cracks, more remains and litter, odds raised: 62 spawn files). Probe, seed 8675309, 17x17, Apocalypse, 1.21.1
+  with 19 furniture jars: no `FAILED`, 28 wrecks all on whole roadway, 14 boards (11 glass, 3 doors).
+  **Instance `1.21.1 Doomsday`** (made for him: the `1.21.1` instance's own mods + Doomsday alone). **Open
+  question put to him:** a per-piece `weight` in the furniture map (tags have no weights, so a piece in six
+  colours is six times as likely). Self-tests of this round: see the session's last report.
 - **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
   #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
   (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;
