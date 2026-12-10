@@ -58,6 +58,14 @@
       "required": false
     },
     {
+      "id": "dustydecorations:canine_skull",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fish_bones",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:drug",
       "required": false
     },
@@ -75,14 +83,6 @@
     },
     {
       "id": "doomsday_decoration:ammunitionbox",
-      "required": false
-    },
-    {
-      "id": "dustydecorations:canine_skull",
-      "required": false
-    },
-    {
-      "id": "dustydecorations:fish_bones",
       "required": false
     }
   ]

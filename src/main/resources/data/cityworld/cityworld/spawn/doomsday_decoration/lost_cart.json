@@ -7,6 +7,6 @@
   "styles": [
     "apocalypse"
   ],
-  "odds": 0.03,
+  "odds": 0.05,
   "requires_mod": "doomsday_decoration"
 }

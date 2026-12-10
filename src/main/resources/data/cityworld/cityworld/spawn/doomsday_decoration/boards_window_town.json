@@ -1,0 +1,21 @@
+{
+  "block": "doomsday_decoration:board",
+  "at": "window:1-2",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.2,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "midrise",
+    "shopping",
+    "municipal"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

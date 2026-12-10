@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:sandbag_2",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "row": 4,
+  "districts": [
+    "municipal",
+    "midrise",
+    "highrise",
+    "shopping"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -346,38 +346,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:calendar",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:calendar_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:corkboard",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:mirror",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blackboard",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blackboard_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:fire_extinguisher",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:radiator",
-      "required": false
-    },
-    {
       "id": "dustydecorations:small_bookshelf",
       "required": false
     },
@@ -499,6 +467,38 @@
     },
     {
       "id": "whimsy_deco:golden_horseshoe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:calendar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:calendar_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:corkboard",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mirror",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fire_extinguisher",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:radiator",
       "required": false
     }
   ]

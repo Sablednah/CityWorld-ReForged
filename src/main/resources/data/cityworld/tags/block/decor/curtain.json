@@ -70,30 +70,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:whitecurtains",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:greycurtains",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bluecurtains",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:greencurtains",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:redcurtains",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:yellowcurtains",
-      "required": false
-    },
-    {
       "id": "furniture:curtain_white",
       "required": false
     },
@@ -163,6 +139,30 @@
     },
     {
       "id": "valhelsia_furniture:open_green_curtain",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:whitecurtains",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greycurtains",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bluecurtains",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greencurtains",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redcurtains",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:yellowcurtains",
       "required": false
     }
   ]

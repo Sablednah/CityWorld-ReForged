@@ -1,0 +1,15 @@
+{
+  "block": "doomsday_decoration:warningline",
+  "at": "door",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "districts": [
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:newspaper_2",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "requires_mod": "doomsday_decoration"
+}

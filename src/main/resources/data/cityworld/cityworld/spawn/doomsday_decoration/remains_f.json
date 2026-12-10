@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:remains_8",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.05,
+  "requires_mod": "doomsday_decoration"
+}

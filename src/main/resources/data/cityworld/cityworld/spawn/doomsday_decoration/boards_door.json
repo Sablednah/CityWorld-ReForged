@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:board",
+  "at": "door",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.25,
+  "districts": [
+    "neighborhood",
+    "lowrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:crack",
+  "at": "facade:1-8",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.12,
+  "count": 1,
+  "count_max": 3,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

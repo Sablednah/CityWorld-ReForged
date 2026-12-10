@@ -1,0 +1,9 @@
+{
+  "block": "cluttered:gumball_machine_blue",
+  "lots": [
+    "MallLot"
+  ],
+  "at": "indoors",
+  "odds": 0.08,
+  "requires_mod": "cluttered"
+}

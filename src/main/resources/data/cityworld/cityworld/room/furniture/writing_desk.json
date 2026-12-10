@@ -1,0 +1,56 @@
+{
+  "for": [
+    "flat"
+  ],
+  "weight": 1,
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:furniture/desk",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out"
+    },
+    {
+      "block": "furniture:sewing_kit",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.3,
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        1,
+        0,
+        1
+      ],
+      "facing": "wall"
+    },
+    {
+      "pool": "cityworld:furniture/drawer",
+      "at": "corner",
+      "facing": "out",
+      "required": false
+    }
+  ],
+  "keep_clear": [
+    [
+      1,
+      2
+    ]
+  ],
+  "requires": [
+    "furniture"
+  ]
+}

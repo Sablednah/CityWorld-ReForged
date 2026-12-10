@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:trafficcone_3",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "requires_mod": "doomsday_decoration"
+}

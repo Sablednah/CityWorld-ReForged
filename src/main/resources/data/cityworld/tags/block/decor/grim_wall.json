@@ -30,6 +30,10 @@
       "required": false
     },
     {
+      "id": "dustydecorations:bovine_skull",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:bullethole",
       "required": false
     },
@@ -42,7 +46,11 @@
       "required": false
     },
     {
-      "id": "dustydecorations:bovine_skull",
+      "id": "doomsday_decoration:blood_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_3",
       "required": false
     }
   ]

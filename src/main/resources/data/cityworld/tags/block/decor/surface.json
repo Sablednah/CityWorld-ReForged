@@ -598,50 +598,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:cup",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:cup_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bottle",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:bottle_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:plate",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:kettle",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:teapot",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:jar",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:ziptopcan",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:firstaidkit",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:coffee",
-      "required": false
-    },
-    {
       "id": "dustydecorations:jars",
       "required": false
     },
@@ -663,10 +619,6 @@
     },
     {
       "id": "furniture:boat_in_a_jar",
-      "required": false
-    },
-    {
-      "id": "furniture:sewing_kit",
       "required": false
     },
     {
@@ -751,6 +703,50 @@
     },
     {
       "id": "whimsy_deco:recorder",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cup",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cup_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:plate",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:kettle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:teapot",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:jar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ziptopcan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:firstaidkit",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:coffee",
       "required": false
     }
   ]
