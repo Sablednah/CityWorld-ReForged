@@ -205,7 +205,13 @@ public class ParkingLot extends IsolatedLot {
      *  Yuushya's car is three wide and six long (each half a model three cells round its own block): its front
      *  block stands on the bay's first row, so its back ends at the aisle and its nose reaches over the edge cell. */
     static boolean blockCar(RealBlocks chunk, Odds odds, int x0, int stand, int z0) {
-        Material model = MaterialTags.pick(MaterialTags.FITTINGS_BLOCK_CAR, odds, null);
+        return blockCar(chunk, odds, x0, stand, z0, false);
+    }
+
+    /** The same, from {@code fittings/block_car_wreck} when the car park is a ruin (7.6). */
+    static boolean blockCar(RealBlocks chunk, Odds odds, int x0, int stand, int z0, boolean ruined) {
+        Material model = MaterialTags.pick(ruined ? MaterialTags.FITTINGS_BLOCK_CAR_WRECK : MaterialTags.FITTINGS_BLOCK_CAR,
+                odds, null);
         if (model == null)
             return false;
         boolean north = z0 < 8;
@@ -219,9 +225,10 @@ public class ParkingLot extends IsolatedLot {
 
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
     static void car(RealBlocks chunk, Odds odds, int x0, int stand, int z0, Material paint, boolean ruined) {
-        // a mod's car of blocks, laid out by the furniture map, nose toward the bay's end (7.4); a ruin keeps the
-        // wreck below, and an empty pool draws nothing (MaterialTags.pick rolls only for a pool with something in it)
-        if (!ruined && blockCar(chunk, odds, x0, stand, z0))
+        // a mod's car of blocks, laid out by the furniture map, nose toward the bay's end (7.4); a ruin takes a
+        // mod's wreck (7.6) or keeps the one below, and an empty pool draws nothing (MaterialTags.pick rolls only
+        // for a pool with something in it)
+        if (blockCar(chunk, odds, x0, stand, z0, ruined))
             return;
         for (int x = x0; x <= x0 + 1; x++)
             for (int z = z0; z <= z0 + 3; z++) {
