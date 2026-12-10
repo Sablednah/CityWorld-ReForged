@@ -1,0 +1,13 @@
+{
+  "block": "decocraft:trash_bag",
+  "at": "alley",
+  "odds": 0.12,
+  "count": 1,
+  "count_max": 2,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "industrial"
+  ],
+  "requires_mod": "decocraft"
+}

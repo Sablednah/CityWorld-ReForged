@@ -8,6 +8,58 @@
     {
       "id": "yuushya:digital_payment",
       "required": false
+    },
+    {
+      "id": "decocraft:cash_register",
+      "required": false
+    },
+    {
+      "id": "decocraft:vintage_cash_register",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cashregister",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:vintage_cash_register",
+      "required": false
+    },
+    {
+      "id": "furniture:cash_register",
+      "required": false
+    },
+    {
+      "id": "urban_decor:cash_register",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:black_cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:gray_cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:copper_curio_cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:iron_curio_cash_register",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:gold_curio_cash_register",
+      "required": false
     }
   ]
 }

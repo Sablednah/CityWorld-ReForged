@@ -2,6 +2,74 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:kitchen_set_brown_counter",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_light_green_counter",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_white_counter",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_yellow_counter",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:brown_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:gray_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_cabinetry",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_cabinetry",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_white",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:counter",
       "required": false
     },
@@ -59,6 +127,50 @@
     },
     {
       "id": "farmersdelight:warped_cabinet",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_counter",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_counter",
       "required": false
     },
     {
@@ -827,6 +939,14 @@
     },
     {
       "id": "mcwfurnitures:warped_drawer_counter",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_dishwasher",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dishwasher",
       "required": false
     },
     {

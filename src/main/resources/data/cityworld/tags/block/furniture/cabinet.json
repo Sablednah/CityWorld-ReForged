@@ -2,6 +2,114 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:china_cabinet",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:acacia_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:apricorn_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:bamboo_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:birch_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:cherry_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:crimson_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:dark_oak_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:jungle_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:mangrove_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:oak_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:saccharine_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:spruce_cabinet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:warped_cabinet",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wine_cabinet_1_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:wine_cabinet_1_oak",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metalcabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metalcabinet_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodencabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodencabinet_2",
+      "required": false
+    },
+    {
       "id": "farmersdelight:acacia_cabinet",
       "required": false
     },
@@ -43,6 +151,82 @@
     },
     {
       "id": "farmersdelight:warped_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:acacia_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:birch_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:cherry_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:jungle_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:mangrove_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_cabinet",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_cabinet",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_cupboard",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_cupboard",
       "required": false
     },
     {
@@ -1071,6 +1255,14 @@
     },
     {
       "id": "refurbished_furniture:yellow_kitchen_storage_cabinet",
+      "required": false
+    },
+    {
+      "id": "urban_decor:cupboard",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_cupboard",
       "required": false
     },
     {

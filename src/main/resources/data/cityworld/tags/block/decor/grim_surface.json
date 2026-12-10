@@ -56,6 +56,34 @@
     {
       "id": "fantasyfurniture_decorations:soul_gems_light",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:drug",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ziptopcan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ammunitionbox",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:canine_skull",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fish_bones",
+      "required": false
     }
   ]
 }

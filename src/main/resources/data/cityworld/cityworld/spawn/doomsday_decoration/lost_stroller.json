@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:stroller",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.015,
+  "districts": [
+    "neighborhood",
+    "lowrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -2,6 +2,30 @@
   "replace": false,
   "values": [
     {
+      "id": "cobblefurnies:dark_toilet",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_toilet",
+      "required": false
+    },
+    {
+      "id": "decocraft:toilet_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:toilet_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:toilet_white",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:closestool",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:acacia_toilet",
       "required": false
     },
@@ -107,6 +131,14 @@
     },
     {
       "id": "refurbished_furniture:yellow_toilet",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_toilet",
+      "required": false
+    },
+    {
+      "id": "urban_decor:toilet",
       "required": false
     },
     {

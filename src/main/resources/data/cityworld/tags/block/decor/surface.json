@@ -512,6 +512,246 @@
     {
       "id": "yuushya:vinyl_record_player",
       "required": false
+    },
+    {
+      "id": "cluttered:assorted_glass_jars",
+      "required": false
+    },
+    {
+      "id": "cluttered:wine_bottles",
+      "required": false
+    },
+    {
+      "id": "cluttered:salt_pepper_shakers",
+      "required": false
+    },
+    {
+      "id": "cluttered:flower_tea_kettle",
+      "required": false
+    },
+    {
+      "id": "cluttered:cat_mugs_cluttered",
+      "required": false
+    },
+    {
+      "id": "cluttered:croissant",
+      "required": false
+    },
+    {
+      "id": "cluttered:cinnamon_bun",
+      "required": false
+    },
+    {
+      "id": "cluttered:mini_cactus_set",
+      "required": false
+    },
+    {
+      "id": "cluttered:glass_vase_of_flowers",
+      "required": false
+    },
+    {
+      "id": "cluttered:traditional_radio",
+      "required": false
+    },
+    {
+      "id": "cluttered:record_player_brown",
+      "required": false
+    },
+    {
+      "id": "cluttered:jam_jars",
+      "required": false
+    },
+    {
+      "id": "decocraft:fruit_bowl",
+      "required": false
+    },
+    {
+      "id": "decocraft:tea_set_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:tea_set_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_2",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_4",
+      "required": false
+    },
+    {
+      "id": "decocraft:alarm_clock_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:rotary_phone_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:disposable_coffee",
+      "required": false
+    },
+    {
+      "id": "decocraft:globe_antique",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cup",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cup_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bottle_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:plate",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:kettle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:teapot",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:jar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ziptopcan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:firstaidkit",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:coffee",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:jars",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:honey_jar",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:decorative_bowl",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:gourd",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:plushie",
+      "required": false
+    },
+    {
+      "id": "furniture:boat_in_a_jar",
+      "required": false
+    },
+    {
+      "id": "furniture:sewing_kit",
+      "required": false
+    },
+    {
+      "id": "handcrafted:wood_plate",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_plate",
+      "required": false
+    },
+    {
+      "id": "handcrafted:white_plate",
+      "required": false
+    },
+    {
+      "id": "handcrafted:wood_cup",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_cup",
+      "required": false
+    },
+    {
+      "id": "handcrafted:wood_bowl",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_bowl",
+      "required": false
+    },
+    {
+      "id": "handcrafted:wood_crockery_combo",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_crockery_combo",
+      "required": false
+    },
+    {
+      "id": "handcrafted:white_crockery_combo",
+      "required": false
+    },
+    {
+      "id": "handcrafted:berry_jam_jar",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:black_phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:red_phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:blue_phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:vintage_globe",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:antique_vintage_globe",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:lucky_cat",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:gold_lucky_cat",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:matryoshka_doll",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:recorder",
+      "required": false
     }
   ]
 }

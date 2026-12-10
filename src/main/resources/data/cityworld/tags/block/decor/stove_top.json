@@ -28,6 +28,22 @@
     {
       "id": "yuushya:casserole_1",
       "required": false
+    },
+    {
+      "id": "cluttered:flower_tea_kettle",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:pots_and_pans",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:big_cooking_pot",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:iron_frying_pan",
+      "required": false
     }
   ]
 }

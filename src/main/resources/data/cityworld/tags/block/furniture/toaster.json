@@ -2,11 +2,47 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:retro_toaster_black",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_toaster_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_toaster_turquoise",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_toaster_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_cream",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_silver",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_toaster",
       "required": false
     },
     {
       "id": "refurbished_furniture:light_toaster",
+      "required": false
+    },
+    {
+      "id": "urban_decor:toaster",
       "required": false
     },
     {

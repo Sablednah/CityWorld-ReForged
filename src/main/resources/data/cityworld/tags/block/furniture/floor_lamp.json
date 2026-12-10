@@ -2,6 +2,54 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:black_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "another_furniture:brown_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "another_furniture:light_gray_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "another_furniture:orange_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "another_furniture:white_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "another_furniture:yellow_lamp_connector",
+      "required": false
+    },
+    {
+      "id": "cluttered:antique_standing_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:cottage_standing_lamp",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_gold_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_silver_on",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:floor_light",
       "required": false
     },
@@ -15,6 +63,22 @@
     },
     {
       "id": "fantasyfurniture_royal:floor_light",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_blue",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_brown",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_green",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_orange",
       "required": false
     },
     {
@@ -79,6 +143,34 @@
     },
     {
       "id": "mcwlights:yellow_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:black_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:brown_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cyan_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:gray_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:orange_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:pink_table_lamp",
+      "required": false
+    },
+    {
+      "id": "urban_decor:floor_lamp",
       "required": false
     }
   ]

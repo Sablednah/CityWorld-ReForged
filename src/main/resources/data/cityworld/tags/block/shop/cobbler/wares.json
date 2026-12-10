@@ -8,6 +8,14 @@
     {
       "id": "yuushya:goods_shelf_mini_boxes",
       "required": false
+    },
+    {
+      "id": "decocraft:closet_1_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_1_white",
+      "required": false
     }
   ]
 }

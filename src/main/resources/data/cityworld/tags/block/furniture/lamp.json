@@ -2,6 +2,142 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:blue_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:green_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:light_gray_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:red_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:white_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:yellow_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:blue_mushroom_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:flower_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:honeycomb_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:red_mushroom_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_lamp",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_lamp",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_clay_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_gray_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_tall_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_tall_white_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_white_on",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp_4",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:hazel_seaglass_lamp",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:honey_seaglass_lamp",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:mint_seaglass_lamp",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:teal_seaglass_lamp",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_light_gray",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_red",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_white",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_yellow",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:black_lamp",
       "required": false
     },
@@ -63,6 +199,62 @@
     },
     {
       "id": "refurbished_furniture:yellow_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:blue_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:green_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:light_gray_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:red_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:white_table_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:yellow_table_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:blue_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:light_gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:yellow_fabric_desk_lamp",
       "required": false
     },
     {

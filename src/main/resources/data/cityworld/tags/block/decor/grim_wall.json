@@ -28,6 +28,22 @@
     {
       "id": "yuushya:water_stain_bottom",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:bullethole",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:crack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:missingpersonnotice",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:bovine_skull",
+      "required": false
     }
   ]
 }

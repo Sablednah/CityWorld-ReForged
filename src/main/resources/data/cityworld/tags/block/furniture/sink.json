@@ -2,6 +2,90 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:kitchen_set_brown_counter_sink",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_light_green_counter_sink",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_white_counter_sink",
+      "required": false
+    },
+    {
+      "id": "cluttered:kitchen_set_yellow_counter_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:brown_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:gray_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_sink",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_sink",
+      "required": false
+    },
+    {
+      "id": "decocraft:bathroom_counter_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bathroom_counter_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_white",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:washbasin",
+      "required": false
+    },
+    {
       "id": "mcwbiomesoplenty:dead_kitchen_sink",
       "required": false
     },
@@ -407,6 +491,14 @@
     },
     {
       "id": "refurbished_furniture:yellow_kitchen_sink",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_sink",
+      "required": false
+    },
+    {
+      "id": "urban_decor:sink",
       "required": false
     },
     {

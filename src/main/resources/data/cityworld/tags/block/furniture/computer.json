@@ -2,6 +2,42 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:laptop_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:laptop_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:monitor_1_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:monitor_1_white",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:crt",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:crt_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:crt_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:monitor",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:monitor_2",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:computer",
       "required": false
     },

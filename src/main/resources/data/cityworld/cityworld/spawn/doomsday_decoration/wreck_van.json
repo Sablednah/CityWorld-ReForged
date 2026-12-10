@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:discardyellowvan_1[facing=*]",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.2,
+  "count": 1,
+  "requires_mod": "doomsday_decoration"
+}

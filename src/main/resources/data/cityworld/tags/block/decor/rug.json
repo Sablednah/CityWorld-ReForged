@@ -64,6 +64,10 @@
     {
       "id": "yuushya:carpet_13",
       "required": false
+    },
+    {
+      "id": "dustydecorations:cowhide_rug",
+      "required": false
     }
   ]
 }

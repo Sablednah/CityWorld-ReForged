@@ -2,6 +2,202 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:acacia_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:bamboo_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:birch_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:cherry_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:crimson_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:dark_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:jungle_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:mangrove_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:oak_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:spruce_drawer",
+      "required": false
+    },
+    {
+      "id": "another_furniture:warped_drawer",
+      "required": false
+    },
+    {
+      "id": "cluttered:black_cat_counter_drawers",
+      "required": false
+    },
+    {
+      "id": "cluttered:mermaid_dresser",
+      "required": false
+    },
+    {
+      "id": "cluttered:nightstand_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:sweetheart_counter_drawers",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:acacia_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:apricorn_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:bamboo_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:birch_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:blue_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:brown_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:cherry_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:crimson_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:dark_oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:gray_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:green_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:jungle_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:light_gray_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:mangrove_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:red_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:saccharine_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:spruce_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:warped_nightstand",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:white_drawer",
+      "required": false
+    },
+    {
+      "id": "cobblefurnies:yellow_drawer",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_white",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metaldrawer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metaldrawer_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:officedrawers_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:officedrawers_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodendrawer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodendrawer_2",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:drawer",
       "required": false
     },
@@ -31,6 +227,126 @@
     },
     {
       "id": "fantasyfurniture_royal:dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:acacia_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:birch_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:cherry_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:jungle_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:mangrove_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_dresser",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_dresser",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_nightstand",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_drawer",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_nightstand",
       "required": false
     },
     {
@@ -1527,6 +1843,50 @@
     },
     {
       "id": "refurbished_furniture:yellow_kitchen_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_drawer",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_drawer",
       "required": false
     },
     {

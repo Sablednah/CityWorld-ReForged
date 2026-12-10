@@ -24,6 +24,54 @@
     {
       "id": "yuushya:packed_crate",
       "required": false
+    },
+    {
+      "id": "cluttered:basket_of_produce",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_green",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_mix",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_carrots",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_potatoes",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:apple_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:carrot_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:potato_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:beetroot_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:apple_wicker_basket",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:carrot_wicker_basket",
+      "required": false
     }
   ]
 }

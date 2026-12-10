@@ -2,6 +2,62 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:dorado_cabinet",
+      "required": false
+    },
+    {
+      "id": "cluttered:havana_cabinet",
+      "required": false
+    },
+    {
+      "id": "cluttered:murex_cabinet",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_wardrobe",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_2_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_2_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_6_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_6_oak",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:lockers",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:lockers_2",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:wardrobe",
       "required": false
     },
@@ -15,6 +71,38 @@
     },
     {
       "id": "fantasyfurniture_royal:wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:acacia_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:birch_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:cherry_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:jungle_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:mangrove_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_wardrobe",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_wardrobe",
       "required": false
     },
     {

@@ -244,6 +244,262 @@
     {
       "id": "yuushya:decoration_bookshelf_raw_spruce_wood",
       "required": false
+    },
+    {
+      "id": "another_furniture:orange_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:brown_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:gray_lamp",
+      "required": false
+    },
+    {
+      "id": "another_furniture:black_lamp",
+      "required": false
+    },
+    {
+      "id": "cluttered:darkwood_clock",
+      "required": false
+    },
+    {
+      "id": "cluttered:hanging_shelves_pottery",
+      "required": false
+    },
+    {
+      "id": "cluttered:hanging_shelves_plants",
+      "required": false
+    },
+    {
+      "id": "cluttered:row_of_small_books_shelved",
+      "required": false
+    },
+    {
+      "id": "cluttered:mini_hanging_terrariums",
+      "required": false
+    },
+    {
+      "id": "cluttered:colosseo_wall_lantern",
+      "required": false
+    },
+    {
+      "id": "cluttered:polaroids_a",
+      "required": false
+    },
+    {
+      "id": "cluttered:polaroids_b",
+      "required": false
+    },
+    {
+      "id": "cluttered:antique_map",
+      "required": false
+    },
+    {
+      "id": "cluttered:bulletin_board",
+      "required": false
+    },
+    {
+      "id": "cluttered:bulletin_board_cluttered",
+      "required": false
+    },
+    {
+      "id": "decocraft:calendar",
+      "required": false
+    },
+    {
+      "id": "decocraft:cork_board",
+      "required": false
+    },
+    {
+      "id": "decocraft:dartboard",
+      "required": false
+    },
+    {
+      "id": "decocraft:cuckoo_clock",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_1_silver_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_1_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_2_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:round_mirror_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:rectangular_mirror_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:arch_mirror_gold",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:calendar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:calendar_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:corkboard",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mirror",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fire_extinguisher",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:radiator",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:small_bookshelf",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:treasure_map",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:posters",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fairy_lights",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:cluttered_small_shelf",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_wall_white",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_wall_yellow",
+      "required": false
+    },
+    {
+      "id": "furniture:lamp_wall_orange",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_clock",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_clock",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_clock",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_mirror",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_mirror",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_mirror",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bear_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:fox_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:goat_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:salmon_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:wolf_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:pufferfish_trophy",
+      "required": false
+    },
+    {
+      "id": "handcrafted:tropical_fish_trophy",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:wooden_clock",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:poster",
+      "required": false
+    },
+    {
+      "id": "urban_decor:wall_clock",
+      "required": false
+    },
+    {
+      "id": "urban_decor:oak_calendar",
+      "required": false
+    },
+    {
+      "id": "urban_decor:spruce_calendar",
+      "required": false
+    },
+    {
+      "id": "urban_decor:birch_calendar",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_oak_calendar",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:dartboard",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:horseshoe",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:golden_horseshoe",
+      "required": false
     }
   ]
 }

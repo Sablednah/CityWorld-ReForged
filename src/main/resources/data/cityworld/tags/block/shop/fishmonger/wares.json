@@ -8,6 +8,22 @@
     {
       "id": "yuushya:goods_shelf_boxes",
       "required": false
+    },
+    {
+      "id": "dustydecorations:cod_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:salmon_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:cod_wicker_basket",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:salmon_wicker_basket",
+      "required": false
     }
   ]
 }

@@ -72,6 +72,194 @@
     {
       "id": "yuushya:tissue",
       "required": false
+    },
+    {
+      "id": "cluttered:stack_of_books",
+      "required": false
+    },
+    {
+      "id": "cluttered:row_of_small_books",
+      "required": false
+    },
+    {
+      "id": "cluttered:book_open",
+      "required": false
+    },
+    {
+      "id": "cluttered:paper_pile",
+      "required": false
+    },
+    {
+      "id": "cluttered:envelope_stack",
+      "required": false
+    },
+    {
+      "id": "cluttered:office_supplies_a",
+      "required": false
+    },
+    {
+      "id": "cluttered:office_supplies_b",
+      "required": false
+    },
+    {
+      "id": "cluttered:yellow_notepad",
+      "required": false
+    },
+    {
+      "id": "cluttered:sketchbook_single",
+      "required": false
+    },
+    {
+      "id": "cluttered:filing_box",
+      "required": false
+    },
+    {
+      "id": "cluttered:lunar_observatory_globe",
+      "required": false
+    },
+    {
+      "id": "cluttered:rover_mug",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_phone_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_phone_beige",
+      "required": false
+    },
+    {
+      "id": "decocraft:rotary_phone_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:notebook_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:notebook_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_3",
+      "required": false
+    },
+    {
+      "id": "decocraft:laptop_closed_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:typewriter_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:printer_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:globe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:phone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:folder_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:folder_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:book",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bookpile",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bookpile_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:globe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:radio",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:microphone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:tablelamp",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:books",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:vintage_globe",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:book_stack",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:scattered_papers",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:paper_stack",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:ink_and_quill",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:globe",
+      "required": false
+    },
+    {
+      "id": "furniture:blueprints",
+      "required": false
+    },
+    {
+      "id": "handcrafted:stackable_book",
+      "required": false
+    },
+    {
+      "id": "urban_decor:desk_fan",
+      "required": false
+    },
+    {
+      "id": "urban_decor:stapler",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:black_phone",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:vintage_globe",
+      "required": false
     }
   ]
 }

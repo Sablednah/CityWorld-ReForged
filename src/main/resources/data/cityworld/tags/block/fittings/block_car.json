@@ -20,6 +20,158 @@
     {
       "id": "yuushya:car_yellow_part_a",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:black_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blue_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:brown_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:green_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:grey_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:red_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:white_jeep_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackvan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bluevan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greenvan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greyvan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redvan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:whitevan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:yellowvan_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontblacksedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontgraysedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontgreensedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontkhakisedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontredsedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:frontwhitesedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:front_blue_sedan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:policecar_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:policecar_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:taxi_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackpickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bluepickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:brownpickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greenpickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greypickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redpickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:whitepickuptruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackstationwagon",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bluestationwagon",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:khakistationwagon",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redstationwagon",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:whitestationwagon",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greentravelcar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greywagon",
+      "required": false
     }
   ]
 }

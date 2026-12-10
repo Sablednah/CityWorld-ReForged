@@ -2,11 +2,23 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:microwave",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:microwaveoven",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_microwave",
       "required": false
     },
     {
       "id": "refurbished_furniture:light_microwave",
+      "required": false
+    },
+    {
+      "id": "urban_decor:microwave",
       "required": false
     },
     {
