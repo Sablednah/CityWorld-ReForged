@@ -22,9 +22,18 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Where this is, and what's next (2026-12-09)
+## ▶ Where this is, and what's next (2026-12-10)
 
-**▶ Resume here (2026-12-09): v7.5.0 is RELEASED, and CityWorld: Terrarium Compatibility 1.0.0 with it.**
+**▶ Resume here (2026-12-10): ALL CLEAR. v7.5.1 is the latest release (7.5.0 + its loading-hang fix), with CityWorld:
+Terrarium Compatibility 1.0.0 (public repo). Every repo and worktree is committed and pushed; the owner pasted both
+CurseForge pages and answered issue #12 (left open for the reporter); fleet on `DEPLOYED-v7.5.1`. Nothing is half
+done. Next batch, the owner's pick:** (1) settlement cities spill over their spacing cell (the next release's
+headline, owner 2026-12-09); (2) optional Cyberpunk 1.0.1 (`made_with` 75 for tubes); (3) the standing to-dos under
+"Open items" below. A player's comment on issue #12 (interiors "liminal", loot "always bones") was answered by the
+owner: Apocalypse's everyday tables are junk by design, finds are 1 in 13 of any container (`treasures.oddsOfFinds`),
+LootLinker, rooms as data — no code change asked.
+
+**The 7.5 record (2026-12-09): v7.5.0 RELEASED, and CityWorld: Terrarium Compatibility 1.0.0 with it.**
 - **CityWorld 7.5.0**: issue #12 (highways meet a terrain mod's real water level; glass tubes on the sea bed under
   the land tunnel's arch, `highways.underwater`, `made_with` 75), settlement maps (`api.CitySettlements`, real city
   and district names), add-on settings + Customize rows (`api.CustomizeRows`, settings `addons`), `api.LandPresets`,
