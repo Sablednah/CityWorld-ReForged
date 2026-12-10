@@ -996,7 +996,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		for (int i = 0, own = 0; i < cells.size(); i++) {
 			var other = cells.get(i).block();
 			// the piece's own cells are numbered among themselves: a cell of another block takes no index
-			BlockState state = other.isPresent() ? partOf(other.get(), base)
+			BlockState state = other.isPresent() ? partOf(other.get(), base, cells.get(i).turn())
 					: withNamedValue(base, spec.indexProperty(), Integer.toString(own++));
 			for (var prop : cells.get(i).props().entrySet())
 				state = withNamedValue(state, prop.getKey(), prop.getValue());
@@ -1012,11 +1012,18 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		return true;
 	}
 
-	/** A layout cell drawn in another block: that block, turned and dry like the piece it belongs to. */
-	private static BlockState partOf(net.minecraft.world.level.block.Block block, BlockState piece) {
+	/**
+	 * A layout cell drawn in another block: that block, turned and dry like the piece it belongs to, and then
+	 * turned on by the cell's own {@code turn} (degrees clockwise; a car's back half that faces its tail).
+	 */
+	private static BlockState partOf(net.minecraft.world.level.block.Block block, BlockState piece, int turn) {
 		BlockState state = block.defaultBlockState();
-		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && piece.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
-			state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, piece.getValue(BlockStateProperties.HORIZONTAL_FACING));
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && piece.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+			var facing = piece.getValue(BlockStateProperties.HORIZONTAL_FACING);
+			for (int quarter = Math.floorMod(turn, 360) / 90; quarter > 0; quarter--)
+				facing = facing.getClockWise();
+			state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+		}
 		if (state.hasProperty(BlockStateProperties.WATERLOGGED))
 			state = state.setValue(BlockStateProperties.WATERLOGGED, false);
 		return state;
@@ -1038,7 +1045,7 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			if (Math.floorMod(seed >> 8, 1000) >= top.chance() * 1000)
 				return;
 		}
-		BlockState state = partOf(top.block(), piece);
+		BlockState state = partOf(top.block(), piece, 0);
 		for (var prop : top.props().entrySet())
 			state = withNamedValue(state, prop.getKey(), prop.getValue());
 		if (!top.vary().isEmpty())
@@ -1062,11 +1069,36 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	/** Joins a just-placed piece to the pieces of the same block beside it, above and below, inside this chunk. */
 	private void joinFurniture(int x, int y, int z, net.minecraft.world.level.block.Block block) {
 		reconnect(x, y, z);
+		boolean beside = false;
 		for (int[] d : new int[][] { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 } }) {
 			int nx = x + d[0], ny = y + d[1], nz = z + d[2];
-			if (insideXYZ(nx, ny, nz) && getActualBlock(nx, ny, nz).getBlockData().getBlock() == block)
+			if (insideXYZ(nx, ny, nz) && getActualBlock(nx, ny, nz).getBlockData().getBlock() == block) {
 				reconnect(nx, ny, nz);
+				joinWhenFinished(nx, ny, nz);
+				beside = true;
+			}
 		}
+		if (beside)
+			joinWhenFinished(x, y, z);
+	}
+
+	/**
+	 * Has the game ask this block for its shape once more when its chunk is finished and first ticks, in the real
+	 * world (7.6). Some mods work a join out from a finished world only: Another Furniture's and CobbleFurnies'
+	 * sofas answer nothing to the region a chunk is made in, so a run of them stood as so many single pieces (60
+	 * pairs of Another Furniture sofas side by side in a 13 by 13 chunk probe, every one {@code type=single}; on
+	 * a server whose chunks had ticked, 124 pairs of 124 joined). This is vanilla's own list for a block whose
+	 * shape waits on its neighbours, kept with the chunk and worked through before a player is sent it. Only a
+	 * piece with one like it beside it is listed, and never one its own block would take away here. It does
+	 * nothing for a piece its mod joins only as a player places it (Valhelsia's desks).
+	 */
+	private void joinWhenFinished(int x, int y, int z) {
+		Block block = getActualBlock(x, y, z);
+		BlockState state = block.getBlockData();
+		if (shapedByNeighbours(state, block.getLevel(), block.getPos()).isAir())
+			return;
+		if (block.getLevel().getChunk(block.getPos()) instanceof net.minecraft.world.level.chunk.ProtoChunk making)
+			making.markPosForPostprocessing(block.getPos());
 	}
 
 	/**
@@ -1178,10 +1210,25 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	public final void reconnect(int x, int y, int z) {
 		Block block = getActualBlock(x, y, z);
 		BlockState current = block.getBlockData();
-		BlockState updated = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(current,
-				block.getLevel(), block.getPos());
+		BlockState updated = shapedByNeighbours(current, block.getLevel(), block.getPos());
 		if (updated != current && !updated.isAir())
 			block.setBlockData(updated);
+	}
+
+	/**
+	 * A block's state as its neighbours shape it, or the state as it is when the block cannot answer during
+	 * generation (7.6): Another Furniture 3 on 1.20.1 casts the level its sofas and chairs are handed to a
+	 * {@code Level}, generation hands every block a {@code WorldGenRegion}, and the cast stopped a Forge
+	 * server while it made its spawn. Such a piece stands as it was placed until its chunk is finished
+	 * ({@link #joinWhenFinished}).
+	 */
+	public static BlockState shapedByNeighbours(BlockState state, net.minecraft.world.level.LevelAccessor level,
+			net.minecraft.core.BlockPos pos) {
+		try {
+			return net.minecraft.world.level.block.Block.updateFromNeighbourShapes(state, level, pos);
+		} catch (ClassCastException notALevel) {
+			return state;
+		}
 	}
 
 	/** The horizontal facing of the block here, or null when it has none — which way a stair's high side is. */
