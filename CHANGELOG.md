@@ -25,16 +25,32 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   world gets its blood, remains, broken glass, old newspapers, bullet holes and missing-person notices indoors,
   and on the streets its **wrecked cars**, an abandoned ambulance in the civic district, sandbags, barriers, oil
   drums, rubbish bags, a body bag, lost pushchairs and wheelchairs, and gravestones in the parks. Its whole cars
-  park in the car parks of any city, and its wrecks in a ruined one's.
+  park in the car parks of any city, and its wrecks in a ruined one's. On the outside of a ruin: boards across
+  ground-floor windows and doors (most on houses and low buildings), hazard tape across a door in town, blood and
+  cracks on the walls, fallen cones, road barrels, a road block, gas bottles, generators and floodlights. A wreck
+  stands on the roadway, on whole ground under all of it, and clears the moss and litter where it stands.
+- **Spawn files: `"at": "window"` and `"at": "door"`**: a cell against a window's glass (1 to 3 blocks above the
+  street, or `window:a-b`), and the cell outside a door level with its upper half. For boards, shutters, tape.
 - **Wider couches in the lounge**: a couch that is one piece two or three cells wide (Cluttered's, Decocraft's) is
   now among those a lounge can take, where its wall has the room.
 - For pack makers: a furniture layout cell can be **turned** from its piece (`"turn": 180`: a car whose back half
   faces the other way), a cell of level-0 `minecraft:light` holds a cell that a one-block model is drawn into, and
   the pool `cityworld:fittings/block_car_wreck` fills a ruined car park's bays. A spawn file's piece of several
   cells written `[facing=*]` is tried all four ways round before it is given up. See PALETTES.md.
+- For pack makers: the pool **`cityworld:decor/pelmet`**. A curtain that is only a strip along the top, listed
+  there as well as in `decor/curtain`, is hung in the top row of a window alone ([Let's Do] Furniture's and
+  Another Furniture's are).
 
 ### Fixed
 
+- **A mod's block that is not a whole cube is no longer a wall**: a mod that lists such a block in a vanilla tag
+  (Cluttered's spools of thread and bolts of cloth in `#minecraft:wool`) had it built into walls and floors. The
+  whole-block pools (`build/planks`, `wool`, `concrete`, `concrete_powder`, `terracotta`, `glazed_terracotta`,
+  `modern_stones`, `end_stones`, `plaza`) now leave out anything that is not a whole opaque cube, and say so once
+  in the log.
+- **A spawn file's piece of several cells stands on whole ground**: one laid out by the furniture map over
+  several cells (a car, a bench) needs a whole block under each cell of its foot; a small one (up to three cells)
+  may stand on a slab pavement, and every slab under it is made whole, not only the one under its own block.
 - **A spawn file's block stands dry**: a mod block whose default state is waterlogged (one that never says it is
   not) was placed full of water and flooded the pavement. It is dry unless the file says `waterlogged=true`.
 - **A mod's block that needs a finished world to join its neighbours no longer stops generation**: Another
@@ -47,6 +63,9 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   `reconnect` pieces, not only the new ones.
 - **No "Tried to load a block entity ... but failed" line for a mod block that has no block entity**: a mod whose
   every block is of a kind that could have one (Decocraft) logged that line once for each block CityWorld placed.
+
+- **What stands on a wall shelf faces the room**: a piece from `decor/surface` on a shelf was turned any of the
+  four ways, so a radio showed the room its back or its side three times in four.
 
 ### Notes
 
