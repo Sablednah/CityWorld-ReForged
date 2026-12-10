@@ -2,11 +2,63 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:retro_fridge_black",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_fridge_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_fridge_turquoise",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_fridge_white",
+      "required": false
+    },
+    {
+      "id": "cluttered:retro_fridge_yellow",
+      "required": false
+    },
+    {
+      "id": "decocraft:fridge_small_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:fridge_small_cream",
+      "required": false
+    },
+    {
+      "id": "decocraft:fridge_small_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:fridge_small_silver",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fridge",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fridge_2",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_fridge",
       "required": false
     },
     {
       "id": "refurbished_furniture:light_fridge",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_fridge",
+      "required": false
+    },
+    {
+      "id": "urban_decor:fridge",
       "required": false
     },
     {

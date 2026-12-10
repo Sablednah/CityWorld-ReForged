@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "dustydecorations:hanging_knives",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:wedged_cleaver",
+      "required": false
+    }
+  ]
+}

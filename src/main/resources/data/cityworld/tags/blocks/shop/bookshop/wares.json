@@ -24,6 +24,14 @@
     {
       "id": "yuushya:bookshelf_raw_dark_oak_wood",
       "required": false
+    },
+    {
+      "id": "cluttered:small_bookcase",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:bookstack",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "block": "decocraft:vending_machine_soda",
+  "at": "sidewalk",
+  "odds": 0.03,
+  "districts": [
+    "shopping",
+    "lowrise",
+    "midrise"
+  ],
+  "requires_mod": "decocraft"
+}

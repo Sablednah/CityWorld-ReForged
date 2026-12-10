@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:gravestone",
+  "at": "outdoors",
+  "lots": [
+    "ParkLot"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "count": 1,
+  "count_max": 4,
+  "requires_mod": "doomsday_decoration"
+}

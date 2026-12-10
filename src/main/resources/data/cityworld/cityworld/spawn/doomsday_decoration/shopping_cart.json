@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:shopping_cart",
+  "at": "sidewalk",
+  "odds": 0.04,
+  "districts": [
+    "shopping"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

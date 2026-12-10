@@ -1,0 +1,109 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "decocraft:bus_stop_sign",
+      "required": false
+    },
+    {
+      "id": "decocraft:vending_machine_soda",
+      "required": false
+    },
+    {
+      "id": "decocraft:mailbox_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:mailbox_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:trash_can",
+      "required": false
+    },
+    {
+      "id": "decocraft:rolling_bin_green",
+      "required": false
+    },
+    {
+      "id": "decocraft:rolling_bin_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:trash_bag",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ambulance_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:publictelephone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bodybag",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodenpallets",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sandbag",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fire_hydrant",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trafficcone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:oildrum",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shopping_cart",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:stroller",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wheelchair",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:gravestone",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashcan_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashcan_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:warningpost",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:isolationbarrier_1",
+      "required": false
+    }
+  ]
+}

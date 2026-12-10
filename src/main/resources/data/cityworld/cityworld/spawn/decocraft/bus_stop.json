@@ -1,0 +1,13 @@
+{
+  "block": "decocraft:bus_stop_sign",
+  "at": "sidewalk",
+  "odds": 0.04,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal"
+  ],
+  "requires_mod": "decocraft"
+}

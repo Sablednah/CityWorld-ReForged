@@ -2,6 +2,34 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:bamboo_bookshelf",
+      "required": false
+    },
+    {
+      "id": "cluttered:cottage_bookcase",
+      "required": false
+    },
+    {
+      "id": "cluttered:darkwood_cabinet",
+      "required": false
+    },
+    {
+      "id": "cluttered:small_bookcase",
+      "required": false
+    },
+    {
+      "id": "decocraft:filing_cabinet_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:filing_cabinet_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:filing_cabinet_white",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:bookshelf",
       "required": false
     },

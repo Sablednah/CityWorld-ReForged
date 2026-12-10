@@ -1,0 +1,11 @@
+{
+  "block": "decocraft:rolling_bin_blue",
+  "at": "alley",
+  "odds": 0.15,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "neighborhood"
+  ],
+  "requires_mod": "decocraft"
+}

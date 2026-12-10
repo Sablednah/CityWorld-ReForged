@@ -4,6 +4,18 @@
     {
       "id": "yuushya:exit_sign",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:exit",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:exit_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:exit_3",
+      "required": false
     }
   ]
 }

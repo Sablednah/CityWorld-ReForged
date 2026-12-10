@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:wheelchair",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.3,
+  "lots": [
+    "HospitalLot"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

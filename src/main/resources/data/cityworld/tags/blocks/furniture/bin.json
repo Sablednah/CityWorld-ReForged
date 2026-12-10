@@ -2,7 +2,43 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:pedal_trash_can",
+      "required": false
+    },
+    {
+      "id": "decocraft:waste_basket_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:waste_basket_silver",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:indoorgarbagebin",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashcan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashcan_2",
+      "required": false
+    },
+    {
+      "id": "furniture:bin",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:recycle_bin",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:trash",
+      "required": false
+    },
+    {
+      "id": "urban_decor:trash_can",
       "required": false
     },
     {

@@ -100,6 +100,230 @@
     {
       "id": "yuushya:fire_extinguisher",
       "required": false
+    },
+    {
+      "id": "cluttered:small_bush",
+      "required": false
+    },
+    {
+      "id": "cluttered:plant_ladder",
+      "required": false
+    },
+    {
+      "id": "cluttered:seaweed_planter",
+      "required": false
+    },
+    {
+      "id": "cluttered:cat_plant_pot_black",
+      "required": false
+    },
+    {
+      "id": "cluttered:cat_plant_pot_orange",
+      "required": false
+    },
+    {
+      "id": "cluttered:steampunk_globe",
+      "required": false
+    },
+    {
+      "id": "cluttered:newspaper_pile_tall",
+      "required": false
+    },
+    {
+      "id": "cluttered:teddy_bear",
+      "required": false
+    },
+    {
+      "id": "cluttered:cardboard_box_open",
+      "required": false
+    },
+    {
+      "id": "cluttered:sewing_mannequin",
+      "required": false
+    },
+    {
+      "id": "decocraft:backpack_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:backpack_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:teddy_bear_brown",
+      "required": false
+    },
+    {
+      "id": "decocraft:laundry_basket_rattan",
+      "required": false
+    },
+    {
+      "id": "decocraft:tall_book_stack_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:tall_book_stack_messy_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:pet_bed",
+      "required": false
+    },
+    {
+      "id": "decocraft:coat_stand_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:coat_stand_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:standing_mirror_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:standing_mirror_white",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blueluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greenluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:greyluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:khakiluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redluggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:knapsack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:teddybear",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:toolbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bucket",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:pottedplant",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:pottedplant_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:printer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:waterdispenser",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:ceramic_pot",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:glazed_ceramic_pot",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:burlap_sack",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:lilac_wicker_basket",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:peony_wicker_basket",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:rope_coil",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_medium_pot",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_wide_pot",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_thick_pot",
+      "required": false
+    },
+    {
+      "id": "handcrafted:terracotta_thin_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:greek_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:stone_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:huge_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:blackstone_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:fudge_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:tall_clay_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:vintage_flower_pot",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cat_plush",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cow_plush",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:pig_plush",
+      "required": false
+    },
+    {
+      "id": "urban_decor:toolbox",
+      "required": false
     }
   ]
 }

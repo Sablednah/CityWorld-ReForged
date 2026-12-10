@@ -32,6 +32,118 @@
     {
       "id": "fantasyfurniture_decorations:gravestone",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blood_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_7",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_8",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_9",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_10",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassshards",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassshards_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassshards_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:newspaper",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:newspaper_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wastepaper_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wastepaper_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag_3",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:equine_skull",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fishbones",
+      "required": false
     }
   ]
 }

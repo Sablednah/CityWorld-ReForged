@@ -1,0 +1,18 @@
+{
+  "block": "urban_decor:air_conditioner",
+  "at": "facade:4-60",
+  "odds": 0.3,
+  "per": 16,
+  "grounded": true,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "neighborhood"
+  ],
+  "requires_mod": "urban_decor"
+}

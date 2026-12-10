@@ -2,6 +2,162 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:acacia_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:bamboo_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:birch_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:blue_stool",
+      "required": false
+    },
+    {
+      "id": "another_furniture:brown_stool",
+      "required": false
+    },
+    {
+      "id": "another_furniture:cherry_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:crimson_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:jungle_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:light_gray_stool",
+      "required": false
+    },
+    {
+      "id": "another_furniture:mangrove_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:oak_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:red_stool",
+      "required": false
+    },
+    {
+      "id": "another_furniture:spruce_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:warped_chair",
+      "required": false
+    },
+    {
+      "id": "another_furniture:white_stool",
+      "required": false
+    },
+    {
+      "id": "cluttered:button_stool",
+      "required": false
+    },
+    {
+      "id": "cluttered:cottage_chair",
+      "required": false
+    },
+    {
+      "id": "cluttered:cottage_chair_cushioned",
+      "required": false
+    },
+    {
+      "id": "cluttered:darkwood_stool",
+      "required": false
+    },
+    {
+      "id": "cluttered:imperial_chair",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_chair",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_stool",
+      "required": false
+    },
+    {
+      "id": "cluttered:rover_stool",
+      "required": false
+    },
+    {
+      "id": "decocraft:bistro_chair",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:stool_3_oak",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:chair",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:classroomchairs",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:office_chair",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:plasticchair",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_decorations:floor_cushion",
       "required": false
     },
@@ -67,6 +223,82 @@
     },
     {
       "id": "fantasyfurniture_royal:stool",
+      "required": false
+    },
+    {
+      "id": "furniture:acacia_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:birch_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:cherry_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:jungle_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:mangrove_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_desk_chair",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_desk_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_chair",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_chair",
       "required": false
     },
     {
@@ -943,6 +1175,250 @@
     },
     {
       "id": "refurbished_furniture:yellow_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_stool",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_chair",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:blue_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:blue_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:blue_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_stool",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_upholstered_dark_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_upholstered_oak_chair",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_upholstered_spruce_chair",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:rattan_stool",
       "required": false
     },
     {

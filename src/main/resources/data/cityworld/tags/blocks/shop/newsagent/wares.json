@@ -28,6 +28,14 @@
     {
       "id": "yuushya:large_magazine_shelf",
       "required": false
+    },
+    {
+      "id": "cluttered:newspaper_pile_tall",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:stacked_paper",
+      "required": false
     }
   ]
 }

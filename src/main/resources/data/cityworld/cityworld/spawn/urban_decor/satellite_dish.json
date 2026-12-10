@@ -1,0 +1,11 @@
+{
+  "block": "urban_decor:satellite_dish",
+  "at": "roof",
+  "odds": 0.12,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "neighborhood"
+  ],
+  "requires_mod": "urban_decor"
+}

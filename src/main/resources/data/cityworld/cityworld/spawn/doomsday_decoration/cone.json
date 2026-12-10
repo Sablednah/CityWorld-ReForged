@@ -1,0 +1,11 @@
+{
+  "block": "doomsday_decoration:trafficcone",
+  "at": "sidewalk",
+  "odds": 0.25,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "construction"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:pastel_bed",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bed",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:medical_bed",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:bed_double",
       "required": false
     },
@@ -31,6 +43,50 @@
     },
     {
       "id": "fantasyfurniture_royal:bed_single",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_fancy_bed",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_fancy_bed",
       "required": false
     },
     {

@@ -2,6 +2,78 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:acacia_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:bamboo_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:birch_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:cherry_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:crimson_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:dark_oak_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:jungle_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:mangrove_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:oak_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:spruce_shelf",
+      "required": false
+    },
+    {
+      "id": "another_furniture:warped_shelf",
+      "required": false
+    },
+    {
+      "id": "cluttered:small_shelf",
+      "required": false
+    },
+    {
+      "id": "cluttered:small_shelf_pink",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:birch_large_shelf",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:cherry_large_shelf",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:dark_oak_large_shelf",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:oak_large_shelf",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:spruce_large_shelf",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:shelf",
       "required": false
     },
@@ -15,6 +87,50 @@
     },
     {
       "id": "fantasyfurniture_royal:shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_shelf",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_shelf",
       "required": false
     },
     {
@@ -63,6 +179,50 @@
     },
     {
       "id": "minecraft:warped_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_shelf",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_shelf",
       "required": false
     }
   ]

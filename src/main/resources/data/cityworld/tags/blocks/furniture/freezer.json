@@ -2,11 +2,23 @@
   "replace": false,
   "values": [
     {
+      "id": "doomsday_decoration:freezer",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_freezer",
       "required": false
     },
     {
       "id": "refurbished_furniture:light_freezer",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_freezer",
+      "required": false
+    },
+    {
+      "id": "urban_decor:freezer",
       "required": false
     },
     {

@@ -2,6 +2,70 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:desk_brown",
+      "required": false
+    },
+    {
+      "id": "cluttered:desk_brown_cluttered",
+      "required": false
+    },
+    {
+      "id": "cluttered:desk_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:desk_green_cluttered",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_oak",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:classroomdesk",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:officepartitiondesk",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:officepartitiondesk_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:officepartitiondesk_3",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:desk_left",
       "required": false
     },
@@ -31,6 +95,82 @@
     },
     {
       "id": "fantasyfurniture_royal:desk_right",
+      "required": false
+    },
+    {
+      "id": "furniture:acacia_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:birch_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:cherry_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:dark_oak_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:jungle_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:mangrove_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:oak_desk",
+      "required": false
+    },
+    {
+      "id": "furniture:spruce_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_desk",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_desk",
       "required": false
     },
     {
@@ -651,6 +791,86 @@
     },
     {
       "id": "refurbished_furniture:warped_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_desk_drawer",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_desk",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_desk_drawer",
       "required": false
     },
     {

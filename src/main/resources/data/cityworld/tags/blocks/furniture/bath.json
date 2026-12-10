@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     {
+      "id": "doomsday_decoration:bathtub",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:acacia_bath",
       "required": false
     },
@@ -107,6 +111,14 @@
     },
     {
       "id": "refurbished_furniture:yellow_bath",
+      "required": false
+    },
+    {
+      "id": "urban_decor:bathtub",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_bathtub",
       "required": false
     }
   ]

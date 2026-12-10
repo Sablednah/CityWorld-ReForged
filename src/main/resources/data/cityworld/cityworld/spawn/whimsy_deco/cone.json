@@ -1,0 +1,11 @@
+{
+  "block": "whimsy_deco:traffic_cone",
+  "at": "sidewalk",
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "construction"
+  ],
+  "requires_mod": "whimsy_deco"
+}

@@ -1,0 +1,16 @@
+{
+  "block": "urban_decor:wall_satellite_dish",
+  "at": "facade:6-40",
+  "odds": 0.1,
+  "grounded": true,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "districts": [
+    "lowrise",
+    "midrise",
+    "neighborhood"
+  ],
+  "requires_mod": "urban_decor"
+}

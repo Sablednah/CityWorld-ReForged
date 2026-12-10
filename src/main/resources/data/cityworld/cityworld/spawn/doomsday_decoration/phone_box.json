@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:publictelephone",
+  "at": "sidewalk",
+  "odds": 0.03,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "shopping",
+    "municipal"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

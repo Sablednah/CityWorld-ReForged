@@ -1,0 +1,11 @@
+{
+  "block": "doomsday_decoration:trashbag",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "count": 1,
+  "count_max": 3,
+  "requires_mod": "doomsday_decoration"
+}

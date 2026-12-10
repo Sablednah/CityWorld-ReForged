@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:ambulance_1[facing=*]",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.3,
+  "count": 1,
+  "districts": [
+    "municipal"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

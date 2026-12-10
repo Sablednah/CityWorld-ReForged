@@ -56,6 +56,66 @@
     {
       "id": "yuushya:chocolate_cake",
       "required": false
+    },
+    {
+      "id": "cluttered:berry_cake",
+      "required": false
+    },
+    {
+      "id": "cluttered:pancake_stack",
+      "required": false
+    },
+    {
+      "id": "cluttered:croissant",
+      "required": false
+    },
+    {
+      "id": "cluttered:chocolate_croissant",
+      "required": false
+    },
+    {
+      "id": "cluttered:blueberry_muffin",
+      "required": false
+    },
+    {
+      "id": "cluttered:sliced_bread",
+      "required": false
+    },
+    {
+      "id": "cluttered:ham_sandwich",
+      "required": false
+    },
+    {
+      "id": "decocraft:apple_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:blueberry_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:pumpkin_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:raspberry_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:spaghetti",
+      "required": false
+    },
+    {
+      "id": "decocraft:salad",
+      "required": false
+    },
+    {
+      "id": "decocraft:cheese_board",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:sweet_berry_pie",
+      "required": false
     }
   ]
 }

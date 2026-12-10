@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "dustydecorations:life_preserver",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:fishing_lures",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:wooden_buoy",
+      "required": false
+    }
+  ]
+}

@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     {
+      "id": "dustydecorations:cuttingboard",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:knife_and_cutting_board",
+      "required": false
+    },
+    {
       "id": "farmersdelight:cutting_board",
       "required": false
     },

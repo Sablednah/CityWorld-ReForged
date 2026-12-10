@@ -1,0 +1,9 @@
+{
+  "block": "decocraft:mailbox_black",
+  "at": "sidewalk",
+  "odds": 0.1,
+  "districts": [
+    "neighborhood"
+  ],
+  "requires_mod": "decocraft"
+}

@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:tarrytown_stove",
+      "required": false
+    },
+    {
+      "id": "decocraft:stove",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:electricoven",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:oven",
       "required": false
     },
@@ -22,11 +34,23 @@
       "required": false
     },
     {
+      "id": "handcrafted:oven",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_stove",
       "required": false
     },
     {
       "id": "refurbished_furniture:light_stove",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_oven",
+      "required": false
+    },
+    {
+      "id": "urban_decor:oven",
       "required": false
     },
     {

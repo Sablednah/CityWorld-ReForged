@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:remains_5",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "requires_mod": "doomsday_decoration"
+}

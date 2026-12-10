@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:fire_hydrant",
+  "at": "sidewalk",
+  "odds": 0.05,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "neighborhood"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

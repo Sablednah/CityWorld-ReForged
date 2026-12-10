@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:discardredcar_1[facing=*]",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.3,
+  "count": 1,
+  "requires_mod": "doomsday_decoration"
+}

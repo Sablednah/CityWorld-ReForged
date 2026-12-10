@@ -2,6 +2,134 @@
   "replace": false,
   "values": [
     {
+      "id": "another_furniture:acacia_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:bamboo_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:birch_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:cherry_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:crimson_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:dark_oak_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:jungle_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:mangrove_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:oak_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:spruce_table",
+      "required": false
+    },
+    {
+      "id": "another_furniture:warped_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:cottage_side_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:darkwood_endtable",
+      "required": false
+    },
+    {
+      "id": "cluttered:darkwood_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:endtable_charcoal",
+      "required": false
+    },
+    {
+      "id": "cluttered:endtable_wood",
+      "required": false
+    },
+    {
+      "id": "cluttered:imperial_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:lunar_observatory_pedestal_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:lunar_observatory_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:rose_end_table",
+      "required": false
+    },
+    {
+      "id": "cluttered:table",
+      "required": false
+    },
+    {
+      "id": "cluttered:table_with_white_tablecloth",
+      "required": false
+    },
+    {
+      "id": "decocraft:kitchen_table_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:kitchen_table_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:kitchen_table_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:restaurant_table_1_gray",
+      "required": false
+    },
+    {
+      "id": "decocraft:restaurant_table_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_ebony",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:table",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:table",
       "required": false
     },
@@ -15,6 +143,50 @@
     },
     {
       "id": "fantasyfurniture_royal:table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:acacia_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:bamboo_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:birch_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:cherry_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:crimson_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:dark_oak_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:jungle_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:mangrove_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oak_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:spruce_table",
+      "required": false
+    },
+    {
+      "id": "handcrafted:warped_table",
       "required": false
     },
     {
@@ -827,6 +999,90 @@
     },
     {
       "id": "refurbished_furniture:warped_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_coffee_table",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_coffee_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:acacia_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:birch_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:cherry_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:crimson_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:dark_oak_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:jungle_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:mangrove_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:oak_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:spruce_table",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:warped_table",
       "required": false
     },
     {

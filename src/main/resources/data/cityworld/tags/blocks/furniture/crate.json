@@ -2,6 +2,50 @@
   "replace": false,
   "values": [
     {
+      "id": "doomsday_decoration:carton",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:carton_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:plasticbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:plasticbox_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:weaponbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:woodencrate",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:apple_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:empty_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:potato_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:sweet_berries_barrel",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:wicker_basket",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:chest",
       "required": false
     },

@@ -180,6 +180,158 @@
     {
       "id": "yuushya:ring_light_quartz_acrylic",
       "required": false
+    },
+    {
+      "id": "cluttered:osson_pendant_white",
+      "required": false
+    },
+    {
+      "id": "cluttered:osson_pendant_black",
+      "required": false
+    },
+    {
+      "id": "cluttered:osson_pendant_brown",
+      "required": false
+    },
+    {
+      "id": "cluttered:osson_pendant_sage_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:osson_pendant_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:sea_gem_lantern",
+      "required": false
+    },
+    {
+      "id": "cluttered:hoppin_park_lantern",
+      "required": false
+    },
+    {
+      "id": "cluttered:pastel_light",
+      "required": false
+    },
+    {
+      "id": "cluttered:caged_bulb",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_white_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_silver_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:hanging_lamp_2_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:hanging_lamp_3_brass_on",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fluorescentlamp_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:roundlamps_3",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:paper_lantern",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:orchid_paper_lantern",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:sakura_paper_lantern",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:taiga_paper_lantern",
+      "required": false
+    },
+    {
+      "id": "dustydecorations:copper_light_on",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:oak_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:spruce_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:birch_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:jungle_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:acacia_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:dark_oak_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:mangrove_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:cherry_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:bamboo_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:crimson_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:warped_celling_lamp",
+      "required": false
+    },
+    {
+      "id": "unusual_furniture:copper_celling_lamp",
+      "required": false
     }
   ]
 }

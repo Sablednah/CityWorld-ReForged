@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:discardpolicecar_1[facing=*]",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "count": 1,
+  "requires_mod": "doomsday_decoration"
+}

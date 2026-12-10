@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:ceiling_fan_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:ceiling_fan_oak_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:ceiling_fan_white_on",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ceilingfan",
+      "required": false
+    },
+    {
       "id": "mcwlights:acacia_ceiling_fan_light",
       "required": false
     },

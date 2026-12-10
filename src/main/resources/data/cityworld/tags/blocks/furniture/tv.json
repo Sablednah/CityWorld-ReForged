@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "cluttered:blue_mushroom_tv",
+      "required": false
+    },
+    {
+      "id": "cluttered:red_mushroom_tv",
+      "required": false
+    },
+    {
+      "id": "decocraft:crt_tv",
+      "required": false
+    },
+    {
+      "id": "decocraft:tv_old",
+      "required": false
+    },
+    {
+      "id": "decocraft:tv_small",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:oldtv",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:oldtv_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:oldtv_3",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:television",
       "required": false
     },

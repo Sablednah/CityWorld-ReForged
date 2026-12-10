@@ -1,4 +1,41 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    {
+      "id": "decocraft:dishwasher",
+      "required": false
+    },
+    {
+      "id": "decocraft:dryer",
+      "required": false
+    },
+    {
+      "id": "decocraft:washer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:washingmachine",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_dryer",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dark_washing_machine",
+      "required": false
+    },
+    {
+      "id": "urban_decor:dryer",
+      "required": false
+    },
+    {
+      "id": "urban_decor:washing_machine",
+      "required": false
+    },
+    {
+      "id": "whimsy_deco:washing_machine",
+      "required": false
+    }
+  ]
 }

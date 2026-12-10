@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:glassshards",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "districts": [
+    "midrise",
+    "highrise",
+    "shopping"
+  ],
+  "requires_mod": "doomsday_decoration"
+}
