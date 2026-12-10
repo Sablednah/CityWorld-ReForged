@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:toilet_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:toilet_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:toilet_white",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:acacia_toilet",
       "required": false
     },

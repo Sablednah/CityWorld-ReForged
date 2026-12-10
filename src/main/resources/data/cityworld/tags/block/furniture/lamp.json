@@ -2,6 +2,30 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:table_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_clay_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_gray_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_tall_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_tall_white_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:table_lamp_white_on",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:black_lamp",
       "required": false
     },

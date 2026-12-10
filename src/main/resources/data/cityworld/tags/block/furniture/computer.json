@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:laptop_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:laptop_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:monitor_1_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:monitor_1_white",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:computer",
       "required": false
     },

@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:modular_desk_drawers_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_drawers_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:modular_desk_right_oak",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:desk_left",
       "required": false
     },

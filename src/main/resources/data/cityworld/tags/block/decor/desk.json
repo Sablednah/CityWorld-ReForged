@@ -72,6 +72,50 @@
     {
       "id": "yuushya:tissue",
       "required": false
+    },
+    {
+      "id": "decocraft:office_phone_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_phone_beige",
+      "required": false
+    },
+    {
+      "id": "decocraft:rotary_phone_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:notebook_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:notebook_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_3",
+      "required": false
+    },
+    {
+      "id": "decocraft:laptop_closed_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:typewriter_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:printer_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:globe",
+      "required": false
     }
   ]
 }

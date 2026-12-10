@@ -2,6 +2,46 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:armchair_dark_gray",
+      "required": false
+    },
+    {
+      "id": "decocraft:armchair_green",
+      "required": false
+    },
+    {
+      "id": "decocraft:armchair_leather_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_middle_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_middle_cream",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_middle_gray",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_middle_leather_brown",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_right_gray",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_right_leather_brown",
+      "required": false
+    },
+    {
+      "id": "decocraft:couch_right_red",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:sofa",
       "required": false
     },

@@ -244,6 +244,46 @@
     {
       "id": "yuushya:decoration_bookshelf_raw_spruce_wood",
       "required": false
+    },
+    {
+      "id": "decocraft:calendar",
+      "required": false
+    },
+    {
+      "id": "decocraft:cork_board",
+      "required": false
+    },
+    {
+      "id": "decocraft:dartboard",
+      "required": false
+    },
+    {
+      "id": "decocraft:cuckoo_clock",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_1_silver_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_1_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:sconce_2_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:round_mirror_silver",
+      "required": false
+    },
+    {
+      "id": "decocraft:rectangular_mirror_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:arch_mirror_gold",
+      "required": false
     }
   ]
 }

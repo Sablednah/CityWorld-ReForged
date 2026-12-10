@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:stove",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:oven",
       "required": false
     },

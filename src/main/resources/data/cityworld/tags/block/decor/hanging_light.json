@@ -180,6 +180,30 @@
     {
       "id": "yuushya:ring_light_quartz_acrylic",
       "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_white_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_silver_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:pendant_lamp_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:hanging_lamp_2_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:hanging_lamp_3_brass_on",
+      "required": false
     }
   ]
 }

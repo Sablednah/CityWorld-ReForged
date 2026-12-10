@@ -24,6 +24,26 @@
     {
       "id": "yuushya:packed_crate",
       "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_green",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_apples_mix",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_carrots",
+      "required": false
+    },
+    {
+      "id": "decocraft:barrel_potatoes",
+      "required": false
     }
   ]
 }

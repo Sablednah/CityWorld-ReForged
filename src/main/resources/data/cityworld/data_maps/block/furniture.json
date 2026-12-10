@@ -20206,6 +20206,2559 @@
       "value": {
         "facingOffset": 180
       }
+    },
+    "decocraft:alarm_clock_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:apple_pie": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:arch_mirror_gold": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:armchair_dark_gray": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:armchair_green": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:armchair_leather_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:backpack_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:backpack_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:barrel_apples_green": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:barrel_apples_mix": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:barrel_apples_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:barrel_carrots": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:barrel_potatoes": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bathroom_counter_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "decocraft:round_sink_silver"
+          }
+        ]
+      }
+    },
+    "decocraft:bathroom_counter_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "decocraft:square_sink_black"
+          }
+        ]
+      }
+    },
+    "decocraft:bedside_table_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bedside_table_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bedside_table_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bedside_table_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bistro_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:blueberry_pie": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:book_stack_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:book_stack_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:book_stack_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:book_stack_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_1_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_1_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_1_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_1_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_1_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_2_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_2_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_2_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_2_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bottom_cabinet_2_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:bus_stop_sign": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:calendar": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:cash_register": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:ceiling_fan_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:ceiling_fan_oak_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:ceiling_fan_white_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_1_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_1_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_1_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_2_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_2_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:chair_2_cherry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:cheese_board": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_1_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_1_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_2_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_2_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_2_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_3_cherry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_3_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_3_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:closet_4_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_4_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_4_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_6_ebony": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:closet_6_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:clothes_rack_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:clothes_rack_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:coat_stand_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:coat_stand_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:cork_board": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:couch_middle_blue": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:couch_middle_cream": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:couch_middle_gray": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:couch_middle_leather_brown": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:couch_right_gray": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:couch_middle_gray"
+          },
+          {
+            "right": 2,
+            "block": "decocraft:couch_left_gray"
+          }
+        ]
+      }
+    },
+    "decocraft:couch_right_leather_brown": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:couch_middle_leather_brown"
+          },
+          {
+            "right": 2,
+            "block": "decocraft:couch_left_leather_brown"
+          }
+        ]
+      }
+    },
+    "decocraft:couch_right_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:couch_middle_red"
+          },
+          {
+            "right": 2,
+            "block": "decocraft:couch_left_red"
+          }
+        ]
+      }
+    },
+    "decocraft:crt_tv": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:cuckoo_clock": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:dartboard": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:dishwasher": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:disposable_coffee": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:dryer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:filing_cabinet_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:filing_cabinet_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:filing_cabinet_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:floor_lamp_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:floor_lamp_brass_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:floor_lamp_gold_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:floor_lamp_silver_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:fridge_small_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:fridge_small_cream": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:fridge_small_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:fridge_small_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:fruit_bowl": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:globe": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:globe_antique": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:hanging_lamp_2_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:hanging_lamp_3_brass_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:kitchen_table_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:kitchen_table_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:kitchen_table_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:laptop_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:laptop_closed_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:laptop_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:laundry_basket_rattan": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:mailbox_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:mailbox_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:microwave": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:modular_desk_drawers_cherry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_cherry"
+          }
+        ]
+      }
+    },
+    "decocraft:modular_desk_drawers_ebony": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_ebony"
+          }
+        ]
+      }
+    },
+    "decocraft:modular_desk_drawers_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:modular_desk_drawers_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:modular_desk_drawers_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_white"
+          }
+        ]
+      }
+    },
+    "decocraft:modular_desk_right_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_birch"
+          }
+        ]
+      }
+    },
+    "decocraft:modular_desk_right_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_black"
+          }
+        ]
+      }
+    },
+    "decocraft:modular_desk_right_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "decocraft:modular_desk_left_oak"
+          }
+        ]
+      }
+    },
+    "decocraft:monitor_1_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:monitor_1_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:notebook_blue": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:notebook_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:office_chair_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:office_chair_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:office_chair_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:office_phone_beige": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:office_phone_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pedal_trash_can": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pendant_lamp_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pendant_lamp_brass_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pendant_lamp_silver_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pendant_lamp_white_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pet_bed": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:printer_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:pumpkin_pie": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:raspberry_pie": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:rectangular_mirror_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:restaurant_table_1_gray": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:restaurant_table_1_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:rolling_bin_blue": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:rolling_bin_green": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:rotary_phone_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:rotary_phone_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:round_mirror_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:salad": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:sconce_1_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:sconce_1_silver_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:sconce_2_brass_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:sink_cabinet_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "decocraft:kitchen_sink_silver"
+          }
+        ]
+      }
+    },
+    "decocraft:sink_cabinet_spruce": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "decocraft:kitchen_sink_brass"
+          }
+        ]
+      }
+    },
+    "decocraft:sink_cabinet_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "block": "decocraft:kitchen_sink_black"
+          }
+        ]
+      }
+    },
+    "decocraft:spaghetti": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:standing_mirror_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:standing_mirror_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:stool_3_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:stove": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_clay_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_gray_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_tall_black_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_tall_white_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:table_lamp_white_on": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tall_book_stack_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tall_book_stack_messy_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tea_set_mint": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tea_set_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:teddy_bear_brown": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toaster_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toaster_cream": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toaster_red": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toaster_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toilet_blue": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toilet_mint": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:toilet_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:trash_bag": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:trash_can": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tv_old": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:tv_small": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:typewriter_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:vending_machine_soda": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "decocraft:vintage_cash_register": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wall_sink_blue": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wall_sink_mint": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wall_sink_white": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:washer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:waste_basket_black": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:waste_basket_silver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wine_cabinet_1_ebony": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wine_cabinet_1_oak": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wooden_table_birch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wooden_table_cherry": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "decocraft:wooden_table_ebony": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "decocraft"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
     }
   }
 }

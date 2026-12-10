@@ -56,6 +56,34 @@
     {
       "id": "yuushya:chocolate_cake",
       "required": false
+    },
+    {
+      "id": "decocraft:apple_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:blueberry_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:pumpkin_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:raspberry_pie",
+      "required": false
+    },
+    {
+      "id": "decocraft:spaghetti",
+      "required": false
+    },
+    {
+      "id": "decocraft:salad",
+      "required": false
+    },
+    {
+      "id": "decocraft:cheese_board",
+      "required": false
     }
   ]
 }

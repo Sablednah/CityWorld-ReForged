@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:filing_cabinet_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:filing_cabinet_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:filing_cabinet_white",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:bookshelf",
       "required": false
     },

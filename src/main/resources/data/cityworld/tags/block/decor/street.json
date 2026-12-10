@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "decocraft:bus_stop_sign",
+      "required": false
+    },
+    {
+      "id": "decocraft:vending_machine_soda",
+      "required": false
+    },
+    {
+      "id": "decocraft:mailbox_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:mailbox_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:trash_can",
+      "required": false
+    },
+    {
+      "id": "decocraft:rolling_bin_green",
+      "required": false
+    },
+    {
+      "id": "decocraft:rolling_bin_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:trash_bag",
+      "required": false
+    }
+  ]
+}

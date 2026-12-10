@@ -4,6 +4,14 @@
     {
       "id": "yuushya:clothes_showcase",
       "required": false
+    },
+    {
+      "id": "decocraft:clothes_rack_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:clothes_rack_2",
+      "required": false
     }
   ]
 }

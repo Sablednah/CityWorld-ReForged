@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:toaster_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_cream",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:toaster_silver",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_toaster",
       "required": false
     },

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:microwave",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:dark_microwave",
       "required": false
     },

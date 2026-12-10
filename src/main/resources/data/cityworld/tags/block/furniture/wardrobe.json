@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:closet_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_2_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_2_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_4_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_6_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_6_oak",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:wardrobe",
       "required": false
     },

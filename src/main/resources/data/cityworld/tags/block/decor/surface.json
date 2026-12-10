@@ -512,6 +512,42 @@
     {
       "id": "yuushya:vinyl_record_player",
       "required": false
+    },
+    {
+      "id": "decocraft:fruit_bowl",
+      "required": false
+    },
+    {
+      "id": "decocraft:tea_set_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:tea_set_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_2",
+      "required": false
+    },
+    {
+      "id": "decocraft:book_stack_4",
+      "required": false
+    },
+    {
+      "id": "decocraft:alarm_clock_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:rotary_phone_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:disposable_coffee",
+      "required": false
+    },
+    {
+      "id": "decocraft:globe_antique",
+      "required": false
     }
   ]
 }

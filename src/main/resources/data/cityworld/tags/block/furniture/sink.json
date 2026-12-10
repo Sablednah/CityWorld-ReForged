@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:bathroom_counter_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bathroom_counter_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:sink_cabinet_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_blue",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_mint",
+      "required": false
+    },
+    {
+      "id": "decocraft:wall_sink_white",
+      "required": false
+    },
+    {
       "id": "mcwbiomesoplenty:dead_kitchen_sink",
       "required": false
     },

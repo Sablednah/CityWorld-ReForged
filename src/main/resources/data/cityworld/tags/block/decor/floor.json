@@ -100,6 +100,50 @@
     {
       "id": "yuushya:fire_extinguisher",
       "required": false
+    },
+    {
+      "id": "decocraft:backpack_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:backpack_red",
+      "required": false
+    },
+    {
+      "id": "decocraft:teddy_bear_brown",
+      "required": false
+    },
+    {
+      "id": "decocraft:laundry_basket_rattan",
+      "required": false
+    },
+    {
+      "id": "decocraft:tall_book_stack_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:tall_book_stack_messy_1",
+      "required": false
+    },
+    {
+      "id": "decocraft:pet_bed",
+      "required": false
+    },
+    {
+      "id": "decocraft:coat_stand_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:coat_stand_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:standing_mirror_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:standing_mirror_white",
+      "required": false
     }
   ]
 }

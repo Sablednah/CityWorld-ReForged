@@ -2,6 +2,34 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:bottom_cabinet_1_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wine_cabinet_1_ebony",
+      "required": false
+    },
+    {
+      "id": "decocraft:wine_cabinet_1_oak",
+      "required": false
+    },
+    {
       "id": "farmersdelight:acacia_cabinet",
       "required": false
     },

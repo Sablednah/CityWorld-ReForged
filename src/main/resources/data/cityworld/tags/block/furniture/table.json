@@ -2,6 +2,38 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:kitchen_table_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:kitchen_table_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:kitchen_table_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:restaurant_table_1_gray",
+      "required": false
+    },
+    {
+      "id": "decocraft:restaurant_table_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:wooden_table_ebony",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:table",
       "required": false
     },

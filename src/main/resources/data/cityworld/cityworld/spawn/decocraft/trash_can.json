@@ -1,0 +1,13 @@
+{
+  "block": "decocraft:trash_can",
+  "at": "sidewalk",
+  "odds": 0.08,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal"
+  ],
+  "requires_mod": "decocraft"
+}

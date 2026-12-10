@@ -2,6 +2,34 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:bedside_table_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bedside_table_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:closet_3_white",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:drawer",
       "required": false
     },

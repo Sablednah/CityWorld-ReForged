@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:crt_tv",
+      "required": false
+    },
+    {
+      "id": "decocraft:tv_old",
+      "required": false
+    },
+    {
+      "id": "decocraft:tv_small",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:television",
       "required": false
     },

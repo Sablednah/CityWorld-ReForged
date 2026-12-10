@@ -1,4 +1,17 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    {
+      "id": "decocraft:dishwasher",
+      "required": false
+    },
+    {
+      "id": "decocraft:dryer",
+      "required": false
+    },
+    {
+      "id": "decocraft:washer",
+      "required": false
+    }
+  ]
 }

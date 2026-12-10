@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:floor_lamp_black_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_brass_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_gold_on",
+      "required": false
+    },
+    {
+      "id": "decocraft:floor_lamp_silver_on",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:floor_light",
       "required": false
     },

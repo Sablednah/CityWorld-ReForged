@@ -2,6 +2,50 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:bistro_chair",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_1_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:chair_2_cherry",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:office_chair_white",
+      "required": false
+    },
+    {
+      "id": "decocraft:stool_3_oak",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_decorations:floor_cushion",
       "required": false
     },

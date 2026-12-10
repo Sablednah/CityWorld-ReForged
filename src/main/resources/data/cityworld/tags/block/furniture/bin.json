@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:pedal_trash_can",
+      "required": false
+    },
+    {
+      "id": "decocraft:waste_basket_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:waste_basket_silver",
+      "required": false
+    },
+    {
       "id": "refurbished_furniture:recycle_bin",
       "required": false
     },

@@ -2,6 +2,26 @@
   "replace": false,
   "values": [
     {
+      "id": "decocraft:bottom_cabinet_2_birch",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_oak",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_spruce",
+      "required": false
+    },
+    {
+      "id": "decocraft:bottom_cabinet_2_white",
+      "required": false
+    },
+    {
       "id": "fantasyfurniture_dunmer:counter",
       "required": false
     },
