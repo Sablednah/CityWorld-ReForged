@@ -147,6 +147,19 @@ public final class Block {
                 }
         }
         level.setBlock(pos, state, applyPhysics ? WITH_PHYSICS : NO_PHYSICS);
+        // a block of a kind that can have a block entity and has none itself (7.6: every Decocraft block is of such
+        // a kind, and only its cupboards have one): a chunk still being made keeps a placeholder for it, and when
+        // the chunk is finished the game asks the block, is told there is none and logs "Tried to load a block
+        // entity ... but failed", once a block (1,816 lines for the spawn area of a 1.20.1 server). The
+        // placeholder goes; a finished world keeps none
+        if (state.hasBlockEntity() && !(level instanceof net.minecraft.world.level.Level)
+                && state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock maker)
+            try {
+                if (maker.newBlockEntity(pos, state) == null)
+                    level.getChunk(pos).removeBlockEntity(pos);
+            } catch (RuntimeException e) {
+                // a block that cannot say during generation keeps its placeholder, as before
+            }
 
         if (applyPhysics) {
             FluidState fluid = state.getFluidState();

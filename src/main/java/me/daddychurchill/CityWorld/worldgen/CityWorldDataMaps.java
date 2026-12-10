@@ -144,11 +144,11 @@ public final class CityWorldDataMaps {
      * way because the mods rotate their local layouts by {@code facing}, and so does CityWorld.
      * {@code props} are property values set on this cell only (a bed's {@code part=head}).
      */
-    public record Part(int right, int up, int back, Map<String, String> props, Optional<Block> block) {
+    public record Part(int right, int up, int back, Map<String, String> props, Optional<Block> block, int turn) {
 
         /** A cell of the piece's own block: every layout before 7.4. */
         public Part(int right, int up, int back, Map<String, String> props) {
-            this(right, up, back, props, Optional.empty());
+            this(right, up, back, props, Optional.empty(), 0);
         }
 
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -159,7 +159,11 @@ public final class CityWorldDataMaps {
                         .forGetter(Part::props),
                 // 7.4: a cell drawn in ANOTHER block, turned with the piece: a bed frame's mattress beside it, a
                 // block car's back half behind its front (Yuushya builds both from two blocks)
-                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(Part::block)
+                BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("block").forGetter(Part::block),
+                // 7.6: degrees clockwise (seen from above) that a cell of another block is turned from the piece.
+                // Doomsday Decoration's back half of a car has its `facing` at the TAIL, its front half at the
+                // nose: the back half is `"turn": 180`. Anything but a multiple of 90 is read as the nearest below.
+                Codec.INT.optionalFieldOf("turn", 0).forGetter(Part::turn)
         ).apply(i, Part::new));
 
         public static final Part ORIGIN = new Part(0, 0, 0, Map.of());

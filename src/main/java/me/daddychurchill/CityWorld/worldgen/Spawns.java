@@ -190,6 +190,12 @@ public final class Spawns {
                             text = star.replaceAll("").replaceAll(",\\s*]", "]").replace("[]", "");
                         var parsed = BlockStateParser.parseForBlock(blockLookup, text, true);
                         state = parsed.blockState();
+                        // a block stands dry unless the file says otherwise (7.6): a mod's default state that never
+                        // names `waterlogged` answers the property's first value, true, and the block floods the
+                        // pavement it is stood on (Urban Decor's washing machine and floor lamp do, by /setblock)
+                        if (state.hasProperty(BlockStateProperties.WATERLOGGED)
+                                && !parsed.properties().containsKey(BlockStateProperties.WATERLOGGED))
+                            state = state.setValue(BlockStateProperties.WATERLOGGED, false);
                         blockData = parsed.nbt();
                         for (String name : anyOf)
                             if (state.getBlock().getStateDefinition().getProperty(name) == null)
@@ -1275,8 +1281,14 @@ public final class Spawns {
                 // in three cells, each with its own state) is stood whole through that layout, or not at all
                 var laidOut = me.daddychurchill.CityWorld.compat.Material.of(one.getBlock());
                 if (CityWorldDataMaps.partsFor(laidOut) > 1 && one.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                    chunk.setFurniture(cells.get(k)[0], yr, cells.get(k)[1], laidOut, me.daddychurchill.CityWorld.compat.BlockFace
-                            .valueOf(one.getValue(BlockStateProperties.HORIZONTAL_FACING).name()));
+                    // a piece whose file leaves its facing open (`facing=*`) and which does not fit the way it was
+                    // turned is tried the other three ways (7.6): a car six cells long turned across a street fits
+                    // along it
+                    var way = one.getValue(BlockStateProperties.HORIZONTAL_FACING);
+                    for (int tries = b.anyOf().contains("facing") ? 4 : 1; tries > 0; tries--, way = way.getClockWise())
+                        if (chunk.setFurniture(cells.get(k)[0], yr, cells.get(k)[1], laidOut,
+                                me.daddychurchill.CityWorld.compat.BlockFace.valueOf(way.name())))
+                            break;
                     continue;
                 }
                 if (tall)
@@ -1313,7 +1325,7 @@ public final class Spawns {
                 if (placed.size() > 1 || touch.size() > placed.size())
                     for (BlockPos pos : touch) {
                         BlockState here = level.getBlockState(pos);
-                        BlockState shaped = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(here, level, pos);
+                        BlockState shaped = me.daddychurchill.CityWorld.Support.SupportBlocks.shapedByNeighbours(here, level, pos);
                         if (shaped != here && !shaped.isAir())
                             level.setBlock(pos, shaped, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
                     }
