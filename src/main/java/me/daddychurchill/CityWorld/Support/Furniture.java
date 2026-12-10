@@ -786,7 +786,9 @@ public final class Furniture {
     public static void living(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
             int z1, int z2) {
         int cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-        Material sofa = FurnitureTags.pick(FurnitureTags.SOFA, odds);
+        // a couch two or three cells wide (7.6: Cluttered's love seats, Decocraft's three-seaters) is one of the
+        // pool where the wall has the room; the run below stands as many as fit, each whole or not at all
+        Material sofa = FurnitureTags.pick(FurnitureTags.SOFA, odds, Math.max(1, Math.min(3, x2 - x1 - 1)), 1, 2);
         if (sofa != null) {
             // A sofa run against the north wall looking into the room, a table in front of it, and a
             // lamp in the corner. The sofa is told where its occupant looks, like any other seat.
