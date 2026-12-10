@@ -66,6 +66,38 @@
       "required": false
     },
     {
+      "id": "valhelsia_furniture:blue_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:brown_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:green_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:light_gray_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:red_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:white_fabric_desk_lamp",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:yellow_fabric_desk_lamp",
+      "required": false
+    },
+    {
       "id": "yuushya:desk_lamp_0",
       "required": false
     },

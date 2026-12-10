@@ -20206,6 +20206,840 @@
       "value": {
         "facingOffset": 180
       }
+    },
+    "valhelsia_furniture:acacia_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:acacia_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:acacia_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:acacia_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:birch_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:birch_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:blue_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:blue_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:brown_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:cherry_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:cherry_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:cherry_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:cherry_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:crimson_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:crimson_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:dark_oak_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:dark_oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:gray_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:gray_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:green_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:green_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:jungle_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:jungle_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:jungle_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:jungle_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:light_gray_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:mangrove_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:mangrove_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:mangrove_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:mangrove_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:oak_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:oak_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_blue_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_cyan_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_green_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_red_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_white_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:open_yellow_curtain": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:red_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:red_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:red_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:red_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:spruce_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:spruce_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:spruce_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:warped_desk": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_desk_drawer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:warped_table": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "reconnect": true
+      }
+    },
+    "valhelsia_furniture:white_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
+    },
+    "valhelsia_furniture:white_upholstered_dark_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:white_upholstered_oak_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:white_upholstered_spruce_chair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "valhelsia_furniture:yellow_fabric_desk_lamp": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "valhelsia_furniture"
+        }
+      ],
+      "value": {
+        "props": {
+          "switched_on": "true"
+        }
+      }
     }
   }
 }
