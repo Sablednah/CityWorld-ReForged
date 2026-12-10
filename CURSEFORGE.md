@@ -218,6 +218,12 @@ tankards — over a thousand modded pieces, every one facing the right way. A Fa
 released *after* this version is recognised at startup and furnished on the spot, and APOCALYPSE draws on
 a grim set of skulls, cobwebs and bone piles.
 
+From 7.6 thirteen more do the same, most of them for Minecraft 1.20.1 and 1.21.1: **Another Furniture**,
+**Handcrafted**, **Unusual Furniture**, **CobbleFurnies**, **Urban Decor**, **Whimsy Deco**, **Cluttered**,
+**Decocraft**, **Create: Interiors**, **Valhelsia Furniture**, **Dusty Decorations**, **[Let's Do] Furniture** and
+**Doomsday Decoration**, whose wrecked cars, sandbags, blood and remains turn up only in an Apocalypse world.
+Install one or several: the rooms mix them.
+
 **Doors, windows, roofs, fences, stairs and lights.** Install any of **Macaw's Doors, Windows, Fences and
 Walls, Roofs, Stairs, Trapdoors or Lights** (and its Biomes O' Plenty add-on, which joins by itself with
 every BoP wood) and the city is built with them:
@@ -445,6 +451,8 @@ with none installed nothing changes.
 | **JourneyMap** | Draws the city plan over unexplored ground, names streets, places and landmarks. |
 | **Cobblemon** (1.21.1; 1.20.1 in part) | Pokémon Centers, typed gyms with leaders to battle, Poké Marts; its spawner told where the city is (urban species on the streets, district species by district); villages and its structures in the wild; apricorn trees and berries on the farms. |
 | **Macaw's Furniture**, **MrCrayfish's Refurbished Furniture**, **Fantasy's Furniture** (all sets, Decorations) | Furnishes every interior with their pieces. |
+| **Another Furniture**, **Handcrafted**, **Unusual Furniture**, **Urban Decor**, **Whimsy Deco**, **Cluttered**, **Create: Interiors**, **Dusty Decorations**, **[Let's Do] Furniture** (1.20.1, 1.21.1); **CobbleFurnies** (1.21.1, 26.3); **Decocraft** (1.20.1, 1.21.1, 1.21.11); **Valhelsia Furniture** (1.20.1, 1.21.1, 26.1 to 26.3) | Rooms, kitchens, bathrooms and shops furnished from them; their mailboxes, bus stops, vending machines, air conditioners and dishes on the streets, walls and roofs. |
+| **Doomsday Decoration** (1.20.1, 1.21.1) | Its furniture in any world and its cars in the car parks; in Apocalypse its wrecked cars, sandbags, barriers, blood, remains and notices. |
 | **Macaw's Doors, Windows, Fences and Walls, Roofs, Stairs, Trapdoors, Lights** (and the BoP add-on) | Builds the city's doors, windows, roofs, fences, stairs and lighting from them. |
 | **Macaw's Roads and Streets, Paths and Pavings, Bridges** | Street and highway surfaces, markings and road signs; park and farm paths; rope bridges in the wild and between ruined towers. |
 | **Immersive Vehicles** (+ Official Content / Signs packs) | Drivable cars in the car parks and at the kerbs, fuel pumps at the gas stations, road signs on its poles. |

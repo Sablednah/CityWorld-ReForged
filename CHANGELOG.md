@@ -5,6 +5,64 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.6.0 (unreleased)
+
+The furniture update: thirteen furniture and decoration mods players asked for, most of them only on Minecraft
+1.20.1 and 1.21.1.
+
+### Added
+
+- **Thirteen furniture and decoration mods furnish the city**, each on the Minecraft versions it has a build for:
+  **Another Furniture**, **Handcrafted**, **Unusual Furniture**, **Urban Decor**, **Whimsy Deco**, **Cluttered**,
+  **Create: Interiors**, **Dusty Decorations**, **[Let's Do] Furniture** and **Doomsday Decoration** (1.20.1 and
+  1.21.1), **CobbleFurnies** (1.21.1 and 26.3), **Decocraft** (1.20.1, 1.21.1 and 1.21.11) and **Valhelsia
+  Furniture** (1.20.1, 1.21.1, 26.1, 26.2 and 26.3). Install any of them and its chairs, tables, sofas, kitchens,
+  bathrooms, wardrobes, lamps, televisions, clocks and clutter are in the rooms, its tills and goods in the shops,
+  and its street things (mailboxes, bus stops, vending machines, hydrants, air conditioners, satellite dishes) on
+  the pavements, walls and roofs. Some 1,350 pieces on 1.21.1, every kind of them looked at on a client. They mix with each other
+  and with the furniture mods already supported; nothing changes for a mod you do not have.
+- **Doomsday Decoration for Apocalypse** (GitHub issue #13): besides its furniture in any world, an Apocalypse
+  world gets its blood, remains, broken glass, old newspapers, bullet holes and missing-person notices indoors,
+  and on the streets its **wrecked cars**, an abandoned ambulance in the civic district, sandbags, barriers, oil
+  drums, rubbish bags, a body bag, lost pushchairs and wheelchairs, and gravestones in the parks. Its whole cars
+  park in the car parks of any city, and its wrecks in a ruined one's.
+- **Wider couches in the lounge**: a couch that is one piece two or three cells wide (Cluttered's, Decocraft's) is
+  now among those a lounge can take, where its wall has the room.
+- For pack makers: a furniture layout cell can be **turned** from its piece (`"turn": 180`: a car whose back half
+  faces the other way), a cell of level-0 `minecraft:light` holds a cell that a one-block model is drawn into, and
+  the pool `cityworld:fittings/block_car_wreck` fills a ruined car park's bays. A spawn file's piece of several
+  cells written `[facing=*]` is tried all four ways round before it is given up. See PALETTES.md.
+
+### Fixed
+
+- **A spawn file's block stands dry**: a mod block whose default state is waterlogged (one that never says it is
+  not) was placed full of water and flooded the pavement. It is dry unless the file says `waterlogged=true`.
+- **A mod's block that needs a finished world to join its neighbours no longer stops generation**: Another
+  Furniture 3 on 1.20.1 does (its sofas and chairs), and a city with it installed stopped a server while it made
+  its spawn.
+- **Pieces that join only in a finished world do join**: a furniture-map piece with `reconnect` and one like it
+  beside it is now also shaped again when its chunk is finished, before a player sees it (Minecraft's own list for
+  that). Another Furniture's and CobbleFurnies' sofas stood as single seats side by side: of 90 pairs on a 1.20.1
+  server none were joined, now all are (and all 171 pairs of the two on a 1.21.1 server). For every mod's
+  `reconnect` pieces, not only the new ones.
+- **No "Tried to load a block entity ... but failed" line for a mod block that has no block entity**: a mod whose
+  every block is of a kind that could have one (Decocraft) logged that line once for each block CityWorld placed.
+
+### Notes
+
+- Whimsy Deco needs **GeckoLib** and does not say so: without it the game stops while loading, and the crash
+  report names another mod.
+- Dusty Decorations 2.3.2 for 1.21.1 does not start on a dedicated server (it reads a client setting there). That
+  is the mod's; in single player it is fine.
+- CobbleFurnies 1.2.1 for 1.21.1 needs NeoForge 21.1.265 or newer, and on 26.3 NeoForge 26.3.0.64 or newer.
+- Valhelsia Furniture 1.1.0 on 26.2 can fail to load in a big pack (it starts before Valhelsia Core is ready).
+  That is the mod's, with or without CityWorld.
+- Some pieces still stand in a row as single pieces: Valhelsia's desks and curtains, [Let's Do] Furniture's sofas
+  and desks, Create: Interiors' seats, Another Furniture's curtains (Valhelsia's desk joins only as a player
+  places one beside another).
+- Decocraft 4.0 (Minecraft 26.x) is no longer made of blocks and is not supported; 3.0 on 1.20.1, 1.21.1 and
+  1.21.11 is.
+
 ## 7.5.1 (2026-12-09)
 
 ### Fixed

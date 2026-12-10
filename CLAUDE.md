@@ -24,7 +24,51 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-10)
 
-**▶ Resume here (2026-12-10): ALL CLEAR. v7.5.1 is the latest release (7.5.0 + its loading-hang fix), with CityWorld:
+**▶ Resume here (2026-12-10, later): THE FURNITURE UPDATE (7.6) IS BUILT AND UNCOMMITTED IN ALL SIX CHECKOUTS.**
+Owner: a big "furniture compatibility" update before the other to-dos (issue #13 and CurseForge comments): thirteen
+mods, most of them 1.20.1/1.21.1 only. Another Furniture, CobbleFurnies, Unusual Furniture, Handcrafted, Urban Decor,
+Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhelsia Furniture, Dusty Decorations,
+[Let's Do] Furniture. Memory `cityworld-furniture-compat-update` has the scope, the traps and the lines each is on.
+- **How it is made:** one table a mod in `scripts/furniture_mods/<mod>.py`, written by
+  `scripts/gen_mod_furniture.py --jars <folder> --root <checkout> --version <mc>` (`--report` to look, no `--root` to
+  write nothing) into tags, furniture-map entries and spawn files. **Each line's data is made from that line's
+  jars**, which are in each checkout's git-ignored `run/mods-aside/furniture/` (libraries too). PALETTES.md has the
+  table of mods and what a pack maker needs; CHANGELOG has `7.6.0 (unreleased)`; CURSEFORGE.md has the rows.
+- **Java (master, and applied to the five worktrees BY PATCH, not cherry-pick):** a layout cell's `turn`
+  (`CityWorldDataMaps.Part`, `SupportBlocks.partOf`), `fittings/block_car_wreck` for a ruined car park
+  (`ParkingLot.blockCar`), a lounge takes couches up to three wide (`Furniture.living`), a spawn file's block stands
+  dry and a `[facing=*]` piece of several cells is tried four ways (`Spawns`); and three things only the real
+  servers found: `SupportBlocks.shapedByNeighbours` (Another Furniture 3 on 1.20.1 casts the level in `updateShape`:
+  a Forge server died making its spawn), `compat/Block.setBlockData` drops the block-entity placeholder of a block
+  that has no entity (1,816 "Tried to load a block entity" lines from Decocraft in one spawn area), and
+  `SupportBlocks.joinWhenFinished` (a `reconnect` piece with one like it beside it goes on vanilla's
+  post-processing list, so sofas whose mod answers nothing during generation join when the chunk first ticks).
+  **⚠ That last method is `markPosForPostprocessing` up to 26.1 and `markPosForPostProcessing` on 26.2 and 26.3**:
+  the two worktrees have the capital P, a cherry-pick of master's will not compile there until it is changed.
+- **Nothing is committed** (the owner had not been asked): master and all five worktrees are dirty with the same
+  change. To commit: master first, then in each worktree `git checkout -- src/main/java && git cherry-pick <sha>`
+  for the Java (the generated data there is already that line's own: keep it, resolve data conflicts `--ours`),
+  then the capital P on 26.2/26.3.
+- **Seen working:** every kind of piece of all thirteen on the 1.21.1 screenshot rig (fronts, multi-cell pieces,
+  cars). **Real servers, twelve mods (Dusty cannot load on a 1.21.1 server), seed 8675309:** Forge 1.20.1
+  (`scripts/forge120-probe.sh`, mod jars as ABSOLUTE paths) and NeoForge 1.21.1 (installed in the session
+  scratchpad): no `FAILED`, no chunk errors, no block-entity warnings, every mod places 1,400 to 2,000 blocks;
+  whole Doomsday cars in the car parks (chunks 0..6, -17..-11) and wrecks there in an Apocalypse world; Another
+  Furniture's, CobbleFurnies' and Unusual Furniture's sofas joined, every pair. Dev probes: Decocraft on 1.21.11
+  (5,329 blocks), Valhelsia on 26.1 (1,828), 26.2 (2,948, ALONE: with that worktree's 27 other mods Valhelsia
+  Furniture fails to load 3 times of 3, its own load-order race) and 26.3 with CobbleFurnies on NeoForge
+  26.3.0.64-beta (1,518 and 3,296).
+- **Self-tests:** all six lines PASS on the final code (2026-12-10, 17:11 to 17:48), plans unchanged
+  (fd6df8c0 / 5be00684 / c4b95b7c; 1.21.1 its own fa29df71 / f29cd995). Each worktree's `build/libs` holds the
+  RELEASED 7.5.1 jar again (two were overwritten by test builds and fetched back from the GitHub release).
+- **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
+  #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
+  (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;
+  floor-standing ATMs; Decocraft beds and baths.
+- **The rig for looking:** `../CityWorld-Cyberpunk-worktrees/mc1.21.1/devtools/shotmod-1.21.1`, with the thirteen in
+  its `run/mods`; run it with `-Pneo_version=21.1.268 -Pclient_heap=8G`.
+
+**Before that (2026-12-10): ALL CLEAR. v7.5.1 is the latest release (7.5.0 + its loading-hang fix), with CityWorld:
 Terrarium Compatibility 1.0.0 (public repo). Every repo and worktree is committed and pushed; the owner pasted both
 CurseForge pages and answered issue #12 (left open for the reporter); fleet on `DEPLOYED-v7.5.1`. Nothing is half
 done. Next batch, the owner's pick:** (1) settlement cities spill over their spacing cell (the next release's
