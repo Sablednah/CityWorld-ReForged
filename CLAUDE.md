@@ -29,9 +29,11 @@ Terrarium Compatibility 1.0.0 (public repo). Every repo and worktree is committe
 CurseForge pages and answered issue #12 (left open for the reporter); fleet on `DEPLOYED-v7.5.1`. Nothing is half
 done. Next batch, the owner's pick:** (1) settlement cities spill over their spacing cell (the next release's
 headline, owner 2026-12-09); (2) optional Cyberpunk 1.0.1 (`made_with` 75 for tubes); (3) the standing to-dos under
-"Open items" below. A player's comment on issue #12 (interiors "liminal", loot "always bones") was answered by the
-owner: Apocalypse's everyday tables are junk by design, finds are 1 in 13 of any container (`treasures.oddsOfFinds`),
-LootLinker, rooms as data — no code change asked.
+"Open items" below. A player's comment on the **CurseForge page** (not issue #12: interiors "liminal", loot "always
+bones") was answered there by the owner on 2026-12-10: Apocalypse's everyday tables are junk by design, finds are 1 in
+13 of any container (`treasures.oddsOfFinds`), LootLinker, rooms as data — no code change asked. ⚠ CurseForge
+comments drop a long reply silently (green "posted" flash, nothing appears): the full draft with two links vanished
+twice, a three-paragraph plain-text one with a single link posted. Keep drafts for that page short.
 
 **The 7.5 record (2026-12-09): v7.5.0 RELEASED, and CityWorld: Terrarium Compatibility 1.0.0 with it.**
 - **CityWorld 7.5.0**: issue #12 (highways meet a terrain mod's real water level; glass tubes on the sea bed under
