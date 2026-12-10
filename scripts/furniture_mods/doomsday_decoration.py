@@ -92,13 +92,24 @@ RUIN = ["apocalypse"]
 BUILT = ["lowrise", "midrise", "highrise", "shopping", "municipal", "neighborhood"]
 
 
-# a wreck needs three cells by six of whole road in one chunk, and about one try in eight finds them (measured on
-# seed 8675309, a 17 by 17 chunk Apocalypse probe: 6 wrecks from 50 road chunks at half these odds), so the odds
-# are high: these make about a wreck for every four chunks of street
+# a wreck needs three cells by six of whole roadway in one chunk (whole blocks under all of it: not a slab
+# pavement, not a pothole), and clears the moss and litter where it stands. Measured on seed 8675309, a 17 by 17
+# chunk Apocalypse probe: 28 wrecks at these odds, every one on the roadway. (Before it cleared the moss a ruin's
+# road had no free place for one at all, and the few there were stood on the pavements.)
 def wreck(block, odds):
     return {"block": f"doomsday_decoration:{block}[facing=*]", "at": "outdoors", "lots": ["road"], "styles": RUIN,
             "odds": odds, "count": 1}
 
+
+# The partition desks are three blocks that never join: a back panel alone, one with a side panel on its right as
+# you look at it (`_3`: x 0 to 2 when it faces north) and one with it on its left (`_2`). Each stood alone along a
+# row, `_2` after `_2` was a run of desks with one side each and an open end ("not joining?", owner, 2026-12-10).
+# So: the plain one alone (a row of it is one long bench), a pair closed at both ends, and a bench of three closed
+# at both ends. A block has one layout, so each of the three anchors one of them; all are two cells high.
+CUBICLES = [Pick("officepartitiondesk", room=UP),
+            Pick("officepartitiondesk_2", room=[(0, 1, 0), (1, 1, 0)], parts=[Part("officepartitiondesk_3", right=1)]),
+            Pick("officepartitiondesk_3", room=[(0, 1, 0), (-1, 1, 0), (-2, 1, 0)],
+                 parts=[Part("officepartitiondesk", right=-1), Part("officepartitiondesk_2", right=-2)])]
 
 MOD = Mod(
     "doomsday_decoration", "Doomsday Decoration", offset=0,
@@ -108,7 +119,7 @@ MOD = Mod(
         "furniture/chair": picks(["chair", "office_chair", "classroomchairs", "plasticchair"]),
         "furniture/sofa": picks(["sofa"]) + [Pick("sofa_2", room=SIDES)],
         "furniture/table": picks(["table"]),
-        "furniture/desk": picks(["classroomdesk"]) + [Pick(b, room=UP) for b in each("officepartitiondesk{}", ["", "_2", "_3"])],
+        "furniture/desk": picks(["classroomdesk"]) + CUBICLES,
         "furniture/drawer": picks(["metaldrawer", "metaldrawer_2", "woodendrawer", "woodendrawer_2", "officedrawers_1",
                                    "officedrawers_2"]),
         "furniture/cabinet": picks(["metalcabinet", "metalcabinet_2", "woodencabinet", "woodencabinet_2"])
@@ -143,13 +154,14 @@ MOD = Mod(
                              "fire_extinguisher", "radiator"]),
         "shop/till": picks(["cashregister"]),
         # ---- an Apocalypse world's own
-        "decor/grim_floor": picks(each("blood{}", ["", "_2", "_3", "_4", "_5", "_6"])
+        # (blood_2 and blood_3 are splats on a wall: with the wall pieces)
+        "decor/grim_floor": picks(each("blood{}", ["", "_4", "_5", "_6"])
                                   + each("remains_{}", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
                                   + each("glassshards{}", ["", "_2", "_3"])
                                   + ["newspaper", "newspaper_2", "wastepaper_1", "wastepaper_2", "trashbag", "trashbag_2",
                                      "trashbag_3"], wide=True),
         "decor/grim_surface": picks(["drug", "bottle", "bottle_2", "ziptopcan", "ammunitionbox"]),
-        "decor/grim_wall": picks(["bullethole", "crack", "missingpersonnotice"]),
+        "decor/grim_wall": picks(["bullethole", "crack", "missingpersonnotice", "blood_2", "blood_3"]),
         # ---- cars of blocks for a car park's bays: whole ones, and the wrecks a ruined one takes
         "fittings/block_car": RUNNING,
         "fittings/block_car_wreck": WRECKS,
@@ -177,28 +189,28 @@ MOD = Mod(
         # an ambulance left where it stopped, in the civic district (where the hospitals are)
         "abandoned_ambulance": dict(wreck("ambulance_1", 0.3), districts=["municipal"]),
         "wreck_motorcycle": {"block": "doomsday_decoration:motorcycle_2", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
-        "sandbags": {"block": "doomsday_decoration:sandbag", "at": "sidewalk", "styles": RUIN, "odds": 0.04, "row": 3,
+        "sandbags": {"block": "doomsday_decoration:sandbag", "at": "sidewalk", "styles": RUIN, "odds": 0.08, "row": 3,
                      "districts": ["municipal", "midrise", "highrise"]},
-        "barrier": {"block": "doomsday_decoration:isolationbarrier_1", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+        "barrier": {"block": "doomsday_decoration:isolationbarrier_1", "at": "sidewalk", "styles": RUIN, "odds": 0.08,
                     "row": 3, "districts": ["municipal", "midrise", "highrise", "shopping"]},
-        "oildrum": {"block": "doomsday_decoration:oildrum", "at": "alley", "styles": RUIN, "odds": 0.08, "count": 1,
+        "oildrum": {"block": "doomsday_decoration:oildrum", "at": "alley", "styles": RUIN, "odds": 0.12, "count": 1,
                     "count_max": 2},
-        "pallets": {"block": "doomsday_decoration:woodenpallets", "at": "alley", "styles": RUIN, "odds": 0.05},
-        "trashbags": {"block": "doomsday_decoration:trashbag", "at": "alley", "styles": RUIN, "odds": 0.15, "count": 1,
+        "pallets": {"block": "doomsday_decoration:woodenpallets", "at": "alley", "styles": RUIN, "odds": 0.08},
+        "trashbags": {"block": "doomsday_decoration:trashbag", "at": "alley", "styles": RUIN, "odds": 0.25, "count": 1,
                       "count_max": 3},
-        "trashbags_b": {"block": "doomsday_decoration:trashbag_2", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
-        "bodybag": {"block": "doomsday_decoration:bodybag", "at": "sidewalk", "styles": RUIN, "odds": 0.02,
+        "trashbags_b": {"block": "doomsday_decoration:trashbag_2", "at": "sidewalk", "styles": RUIN, "odds": 0.12},
+        "bodybag": {"block": "doomsday_decoration:bodybag", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
                     "districts": ["municipal", "midrise", "highrise"]},
-        "blood": {"block": "doomsday_decoration:blood", "at": "sidewalk", "styles": RUIN, "odds": 0.05},
-        "blood_b": {"block": "doomsday_decoration:blood_3", "at": "alley", "styles": RUIN, "odds": 0.05},
-        "remains": {"block": "doomsday_decoration:remains_1", "at": "alley", "styles": RUIN, "odds": 0.04},
-        "remains_b": {"block": "doomsday_decoration:remains_5", "at": "sidewalk", "styles": RUIN, "odds": 0.02},
-        "shards": {"block": "doomsday_decoration:glassshards", "at": "sidewalk", "styles": RUIN, "odds": 0.1,
+        "blood": {"block": "doomsday_decoration:blood", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
+        "blood_b": {"block": "doomsday_decoration:blood_3", "at": "alley", "styles": RUIN, "odds": 0.08},
+        "remains": {"block": "doomsday_decoration:remains_1", "at": "alley", "styles": RUIN, "odds": 0.08},
+        "remains_b": {"block": "doomsday_decoration:remains_5", "at": "sidewalk", "styles": RUIN, "odds": 0.05},
+        "shards": {"block": "doomsday_decoration:glassshards", "at": "sidewalk", "styles": RUIN, "odds": 0.12,
                    "districts": ["midrise", "highrise", "shopping"]},
-        "newspaper": {"block": "doomsday_decoration:newspaper", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
+        "newspaper": {"block": "doomsday_decoration:newspaper", "at": "sidewalk", "styles": RUIN, "odds": 0.12},
         "lost_cart": {"block": "doomsday_decoration:shopping_cart", "at": "outdoors", "lots": ["road"], "styles": RUIN,
-                      "odds": 0.03},
-        "lost_stroller": {"block": "doomsday_decoration:stroller", "at": "sidewalk", "styles": RUIN, "odds": 0.015,
+                      "odds": 0.05},
+        "lost_stroller": {"block": "doomsday_decoration:stroller", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
                           "districts": ["neighborhood", "lowrise"]},
         "lost_wheelchair": {"block": "doomsday_decoration:wheelchair", "at": "sidewalk", "styles": RUIN, "odds": 0.3,
                             "lots": ["HospitalLot"]},
@@ -208,4 +220,54 @@ MOD = Mod(
                            "odds": 0.08, "lots": ["structure", "road"], "grounded": True},
         "bullet_holes": {"block": "doomsday_decoration:bullethole", "at": "facade:1-3", "styles": RUIN, "odds": 0.06,
                          "lots": ["structure", "road"], "grounded": True},
+        # more of the ruin, and more kinds of it (owner, 2026-12-10: "the remains and lots of dilapidated items - I
+        # think we can dial up"): every entry above that is only for a ruin had its odds raised by half to double,
+        # and these are the pieces' other shapes
+        "blood_c": {"block": "doomsday_decoration:blood_4", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
+        "blood_d": {"block": "doomsday_decoration:blood_5", "at": "outdoors", "lots": ["road"], "styles": RUIN, "odds": 0.06},
+        "blood_e": {"block": "doomsday_decoration:blood_6", "at": "alley", "styles": RUIN, "odds": 0.06},
+        "remains_c": {"block": "doomsday_decoration:remains_3", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
+        "remains_d": {"block": "doomsday_decoration:remains_9", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                      "odds": 0.05},
+        "remains_e": {"block": "doomsday_decoration:remains_4", "at": "alley", "styles": RUIN, "odds": 0.06},
+        "remains_f": {"block": "doomsday_decoration:remains_8", "at": "alley", "styles": RUIN, "odds": 0.05},
+        "shards_b": {"block": "doomsday_decoration:glassshards_2", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
+        "shards_c": {"block": "doomsday_decoration:glassshards_3", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                     "odds": 0.08},
+        "newspaper_b": {"block": "doomsday_decoration:newspaper_2", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
+        "trashbags_c": {"block": "doomsday_decoration:trashbag_3", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
+        "gastank": {"block": "doomsday_decoration:gastank", "at": "alley", "styles": RUIN, "odds": 0.05},
+        "cones_down": {"block": "doomsday_decoration:trafficcone_2", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                       "odds": 0.08},
+        "cones_down_b": {"block": "doomsday_decoration:trafficcone_3", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
+        "road_barrels": {"block": "doomsday_decoration:anticollisionbucket", "at": "outdoors", "lots": ["road"],
+                         "styles": RUIN, "odds": 0.05, "count": 1, "count_max": 2},
+        "handcart": {"block": "doomsday_decoration:dolly", "at": "alley", "styles": RUIN, "odds": 0.04},
+        "medical_box": {"block": "doomsday_decoration:medicalbox", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                        "districts": ["municipal", "midrise", "highrise"]},
+        "oil_tank": {"block": "doomsday_decoration:oiltank", "at": "alley", "styles": RUIN, "odds": 0.05},
+        "generator": {"block": "doomsday_decoration:generator", "at": "alley", "styles": RUIN, "odds": 0.04},
+        "floodlight": {"block": "doomsday_decoration:floodlight", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                       "districts": ["municipal", "midrise", "highrise"]},
+        "sandbags_b": {"block": "doomsday_decoration:sandbag_2", "at": "sidewalk", "styles": RUIN, "odds": 0.06,
+                       "row": 4, "districts": ["municipal", "midrise", "highrise", "shopping"]},
+        "roadblock": {"block": "doomsday_decoration:isolationbarrier_3", "at": "outdoors", "lots": ["road"],
+                      "styles": RUIN, "odds": 0.05, "row": 4},
+        # on the outside of a ruin (owner, 2026-12-10: "the wooden boards over doors and windows ... extra good on
+        # the houses and smaller buildings", the blood): boards across ground-floor windows and doors, most of
+        # all where people lived; blood and cracks on the walls; tape across a door in town
+        "boards_window": {"block": "doomsday_decoration:board", "at": "window:1-3", "styles": RUIN, "odds": 0.5,
+                          "count": 2, "count_max": 5, "districts": ["neighborhood", "lowrise"],
+                          "lots": ["structure", "road"], "grounded": True},
+        "boards_window_town": {"block": "doomsday_decoration:board", "at": "window:1-2", "styles": RUIN, "odds": 0.2,
+                               "count": 1, "count_max": 3, "districts": ["midrise", "shopping", "municipal"],
+                               "lots": ["structure", "road"], "grounded": True},
+        "boards_door": {"block": "doomsday_decoration:board", "at": "door", "styles": RUIN, "odds": 0.25,
+                        "districts": ["neighborhood", "lowrise"]},
+        "tape_door": {"block": "doomsday_decoration:warningline", "at": "door", "styles": RUIN, "odds": 0.08,
+                      "districts": ["midrise", "highrise", "shopping", "municipal"]},
+        "blood_wall": {"block": "doomsday_decoration:blood_2", "at": "facade:1-2", "styles": RUIN, "odds": 0.06,
+                       "lots": ["structure", "road"], "grounded": True},
+        "cracks": {"block": "doomsday_decoration:crack", "at": "facade:1-8", "styles": RUIN, "odds": 0.12, "count": 1,
+                   "count_max": 3, "lots": ["structure", "road"], "grounded": True},
     })

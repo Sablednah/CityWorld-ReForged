@@ -17,6 +17,8 @@ def tall(block):
     return Pick(block, first={"half": "lower"}, cells=[(0, 1, 0, {"half": "upper"})])
 
 
+CURTAINS = picks(each("curtain_{}", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True, open="true")
+
 MOD = Mod(
     "furniture", "[Let's Do] Furniture", offset=0, subset=("1.20.1",),
     alone={"type": "none", "open": "false"},
@@ -34,9 +36,24 @@ MOD = Mod(
         "furniture/bin": picks(["bin"], fill_stage="0"),
         "decor/wall": picks(each("lamp_wall_{}", ["white", "yellow", "orange"]) + each("{}_clock", ["oak", "spruce", "dark_oak"])
                             + each("{}_mirror", ["oak", "spruce", "dark_oak"])),
-        "decor/curtain": picks(each("curtain_{}", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True,
-                               open="true"),
-        "decor/surface": picks(["boat_in_a_jar", "sewing_kit"]),
+        "decor/curtain": CURTAINS,
+        # open, it is drawn as a pelmet and nothing else (9 to 16 px for `type` none and top, no model below):
+        # in both rows of a window it was a strip across the top and another across the middle (owner, 2026-12-10)
+        "decor/pelmet": CURTAINS,
+        "decor/surface": picks(["boat_in_a_jar"]),
+        # the sewing kit stood on office shelves from the surface pool (owner, 2026-12-10): a draper sells it, and
+        # a flat has one now and then (the room below)
+        "shop/draper/wares": picks(["sewing_kit"]),
         "decor/desk": picks(["blueprints"]),
         "shop/till": picks(["cash_register"]),
+    },
+    rooms={
+        # a desk by the wall with its chair, a dresser in the corner; three times in ten a sewing kit on the desk.
+        # A floor of flats has seven rooms of CityWorld's own at weight 1 each.
+        "writing_desk": {"for": ["flat"], "weight": 1, "size": [3, 2], "pieces": [
+            {"pool": "cityworld:furniture/desk", "cell": [1, 0, 0], "facing": "out"},
+            {"block": "furniture:sewing_kit", "cell": [1, 1, 0], "facing": "out", "chance": 0.3, "required": False},
+            {"pool": "cityworld:furniture/chair", "cell": [1, 0, 1], "facing": "wall"},
+            {"pool": "cityworld:furniture/drawer", "at": "corner", "facing": "out", "required": False}],
+            "keep_clear": [[1, 2]]},
     })

@@ -18,6 +18,8 @@ stool (a bar stool, too high for a table), the service bell.
 from furniture_table import Mod, Pick, Part, picks, each
 from furniture_mods import WOODS, COLOURS, CALM
 
+CURTAINS = picks(each("{}_curtain", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True, open="true")
+
 MOD = Mod(
     "another_furniture", "Another Furniture", offset=0,
     alone={"type": "single", "horizontal": "single", "tucked": "false", "open": "false", "low": "false"},
@@ -37,6 +39,7 @@ MOD = Mod(
                                       parts=[Part(f"{c}_lamp", up=1, facing="up", base="false", lit="true")])
                                  for c in ("white", "light_gray", "yellow", "orange", "brown", "black")],
         "decor/wall": picks(each("{}_lamp", ["orange", "brown", "gray", "black"]), base="true", lit="true"),
-        "decor/curtain": picks(each("{}_curtain", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True,
-                               open="true"),
+        "decor/curtain": CURTAINS,
+        # standing single (as they do: see above) each is drawn as a pelmet, 8 to 16 px
+        "decor/pelmet": CURTAINS,
     })

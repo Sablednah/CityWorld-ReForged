@@ -304,6 +304,77 @@ def build(mod, jar, version=None):
     return tags, data, wrong, notes
 
 
+# A mod may list in one of the game's own tags a block that is not what the tag's name says: Cluttered's spools of
+# thread and seal plushes are in #minecraft:wool, and CityWorld built towers of spools (owner, 2026-12-10). A pool
+# that draws from an outside tag takes such a block out again with a `remove` entry.
+DOOR = {"facing", "half", "hinge", "open", "powered"}
+SHAPES = {"fittings/door": DOOR, "fittings/interior_door": DOOR, "fittings/store_door": DOOR,
+          "fittings/trapdoor": {"facing", "half", "open", "powered", "waterlogged"}}
+
+
+def tag_dir_of(root):
+    base = os.path.join(root, "src/main/resources/data/cityworld/tags")
+    return os.path.join(base, "block" if os.path.isdir(os.path.join(base, "block")) else "blocks")
+
+
+def misfits(root, jar):
+    """pool -> the jar's own blocks that reach it through an outside tag and do not belong: in a `build/` pool one
+    that is not a plain cube, in a door pool one with a property no door has (Create's sliding doors: `visible`)."""
+    tag_dir, out = tag_dir_of(root), {}
+    for dirpath, _, files in os.walk(tag_dir):
+        for name in files:
+            pool = os.path.relpath(os.path.join(dirpath, name), tag_dir)[:-5].replace(os.sep, "/")
+            if not (pool.startswith("build/") or pool in SHAPES):
+                continue
+            for v in json.load(open(os.path.join(dirpath, name), encoding="utf-8"))["values"]:
+                tag = v["id"] if isinstance(v, dict) else v
+                if not tag.startswith("#") or tag.startswith("#cityworld:"):
+                    continue
+                ns, path = tag[1:].split(":")
+                for sub in ("block", "blocks"):
+                    entry = f"data/{ns}/tags/{sub}/{path}.json"
+                    if entry not in jar.names:
+                        continue
+                    for w in json.loads(jar.zip.read(entry)).get("values", []):
+                        block = w["id"] if isinstance(w, dict) else w
+                        if block.startswith("#") or block.split(":")[0] not in jar.namespaces:
+                            continue
+                        if jar.state(*block.split(":", 1)) is None:
+                            continue
+                        have, _ = jar.properties(*block.split(":", 1))
+                        if pool in SHAPES:
+                            odd = bool(set(have) - SHAPES[pool])
+                        else:
+                            odd = bool(set(have) - {"facing", "axis"}) or not jar.cube(*block.split(":", 1))
+                        if odd and block not in out.setdefault(pool, []):
+                            out[pool].append(block)
+    return out
+
+
+def write_removals(root, namespaces, removals):
+    """Each pool's `remove` list: these namespaces' entries are replaced by the ones given, the rest are kept."""
+    tag_dir, prefixes, changed = tag_dir_of(root), tuple(n + ":" for n in namespaces), 0
+    for dirpath, _, files in os.walk(tag_dir):
+        for name in files:
+            path = os.path.join(dirpath, name)
+            pool = os.path.relpath(path, tag_dir)[:-5].replace(os.sep, "/")
+            doc = json.load(open(path, encoding="utf-8"))
+            before = doc.get("remove", [])
+            kept = [v for v in before if not (v["id"] if isinstance(v, dict) else v).startswith(prefixes)]
+            after = kept + [{"id": i, "required": False} for i in sorted(removals.get(pool, []))]
+            if after == before:
+                continue
+            if after:
+                doc["remove"] = after
+            else:
+                del doc["remove"]
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, indent=2)
+                fh.write("\n")
+            changed += 1
+    return changed
+
+
 def write(root, mod_ids, tags, data):
     """Writes the pools and the furniture map of the given mods into a checkout: every entry of theirs already in
     the files is taken out first, so a pick removed from a table goes from the files too; no other mod's entry is

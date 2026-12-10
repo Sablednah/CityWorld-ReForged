@@ -186,14 +186,18 @@ public final class Furniture {
         chunk.setFurniture(x, y + 1, z, piece, FurnitureTags.facingFor(piece, anyFacing(odds)));
     }
 
-    /** Whatever the surface pool offers, stood ON the block at (x,y,z) — a shelf, a counter top. */
-    private static boolean surfaceTopper(RealBlocks chunk, Odds odds, int x, int y, int z, boolean grim) {
+    /**
+     * Whatever the surface pool offers, stood ON the wall shelf at (x,y,z), its front to the room ({@code out}):
+     * turned any way, a radio on a shelf showed the room its back (owner, 2026-12-10).
+     */
+    private static boolean surfaceTopper(RealBlocks chunk, Odds odds, int x, int y, int z, boolean grim,
+            BlockFace out) {
         Material piece = grim ? FurnitureTags.pick(FurnitureTags.GRIM_SURFACE, odds) : null;
         if (piece == null)
             piece = FurnitureTags.pick(FurnitureTags.SURFACE_DECOR, odds);
         if (piece == null || !chunk.isEmpty(x, y + 1, z))
             return false;
-        return chunk.setFurniture(x, y + 1, z, piece, FurnitureTags.facingFor(piece, anyFacing(odds)));
+        return chunk.setFurniture(x, y + 1, z, piece, FurnitureTags.facingFor(piece, out));
     }
 
     /**
@@ -243,6 +247,7 @@ public final class Furniture {
      * 7.4: curtains drawn back at the ends of a window — a piece from {@code #cityworld:decor/curtain} (empty as
      * shipped: then nothing is rolled) in the cell inside the glass at each end of a run of it, at window height,
      * its back to the glass. A run is ended by wall either side. Floors of a building's chunk ask for this once.
+     * One that is also in {@code #cityworld:decor/pelmet} hangs in the top row of the glass only.
      */
     public static void curtains(RealBlocks chunk, Odds odds, int x1, int x2, int y, int z1, int z2) {
         if (!FurnitureTags.has(FurnitureTags.CURTAIN) || !odds.playOdds(0.5))
@@ -250,6 +255,9 @@ public final class Furniture {
         Material curtain = FurnitureTags.pick(FurnitureTags.CURTAIN, odds);
         if (curtain == null)
             return;
+        // a curtain that is drawn as a pelmet alone (Let's Do's open one) hung in both rows of a window: a strip
+        // across the top and another across the middle (owner, 2026-12-10)
+        boolean pelmet = MaterialTags.resolve(FurnitureTags.PELMET).contains(curtain);
         int hung = 0;
         for (int cx = Math.max(0, x1); cx <= Math.min(15, x2); cx++)
             for (int cz = Math.max(0, z1); cz <= Math.min(15, z2); cz++) {
@@ -273,7 +281,12 @@ public final class Furniture {
                     if (!endHere)
                         continue;
                     BlockFace facing = FurnitureTags.facingFor(curtain, glass.getOppositeFace());
-                    if (chunk.setFurniture(cx, y + 1, cz, curtain, facing)) {
+                    if (pelmet) {
+                        // only its top: one, in the highest row of the glass
+                        int top = chunk.isGlass(gx, y + 2, gz) ? y + 2 : y + 1;
+                        if (chunk.isEmpty(cx, top, cz) && chunk.setFurniture(cx, top, cz, curtain, facing))
+                            hung++;
+                    } else if (chunk.setFurniture(cx, y + 1, cz, curtain, facing)) {
                         hung++;
                         if (chunk.isGlass(gx, y + 2, gz) && chunk.isEmpty(cx, y + 2, cz))
                             chunk.setFurniture(cx, y + 2, cz, curtain, facing);
@@ -450,7 +463,7 @@ public final class Furniture {
         if (chosen[0] == null && chosen[1] == null && chosen[2] == null)
             chosen[1] = stock[odds.getRandomInt(stock.length)]; // never an empty shelf
         if (!chunk.stockShelf(x, y + 1, z, chosen))
-            surfaceTopper(chunk, odds, x, y + 1, z, grim);
+            surfaceTopper(chunk, odds, x, y + 1, z, grim, out);
         return true;
     }
 

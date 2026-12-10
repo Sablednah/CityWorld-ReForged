@@ -59,7 +59,7 @@ def main():
     mods = tables()
     if args.only:
         mods = {k: v for k, v in mods.items() if k in args.only}
-    jars = {}
+    jars, removals, scanned = {}, {}, set()
     for path in find_jars(args.jars):
         try:
             jar = ft.Jar(path)
@@ -68,6 +68,13 @@ def main():
             continue
         for ns in jar.namespaces & set(mods):
             jars[ns] = jar
+        # every jar given, a library too (Create's sliding doors are in #minecraft:wooden_doors): what it lists in
+        # an outside tag that a building or a door pool draws from, and is not such a block
+        if not args.only:
+            scanned |= jar.namespaces
+            for pool, blocks in ft.misfits(os.path.abspath(args.root), jar).items():
+                removals.setdefault(pool, []).extend(blocks)
+                print(f"{pool}: takes out {', '.join(blocks)}")
     all_tags, all_data, wrong, done, spawns = {}, {}, [], [], {}
     for ns, mod in sorted(mods.items()):
         if ns not in jars:
@@ -103,6 +110,7 @@ def main():
         return
     root = os.path.abspath(args.root)
     changed = ft.write(root, [m.id for m in done], all_tags, all_data)
+    changed += ft.write_removals(root, scanned, removals)
     for mod in done:
         ft.write_folder(root, "room", mod.id,
                         {n: dict(r, requires=[mod.id], weight=r.get("weight", 2)) for n, r in mod.rooms.items()})

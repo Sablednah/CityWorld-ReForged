@@ -119,8 +119,7 @@ MOD = Mod(
                              "filing_box", "lunar_observatory_globe", "rover_mug"]),
         "decor/floor": picks(["small_bush", "plant_ladder", "seaweed_planter", "cat_plant_pot_black",
                               "cat_plant_pot_orange", "steampunk_globe", "newspaper_pile_tall", "teddy_bear"])
-                       + picks(["cardboard_box_open"], offset=BACK, vary=["open_state"])
-                       + [tall("sewing_mannequin")],
+                       + picks(["cardboard_box_open"], offset=BACK, vary=["open_state"]),
         # the flat ones lie on a floor or a ceiling as well: `face` says which
         "decor/wall": picks(["darkwood_clock", "hanging_shelves_pottery", "hanging_shelves_plants",
                              "row_of_small_books_shelved", "mini_hanging_terrariums", "colosseo_wall_lantern"])
@@ -130,10 +129,22 @@ MOD = Mod(
                        + picks(["pancake_stack", "croissant", "chocolate_croissant", "blueberry_muffin",
                                 "sliced_bread", "ham_sandwich"]),
         "decor/stove_top": picks(["flower_tea_kettle"]),
-        # the machine is drawn whole by its lower cell: the upper one's model is empty
-        "shop/wares": [tall(b) for b in each("gumball_machine_{}", ["red", "blue", "purple"])],
-        "shop/draper/wares": [tall("sewing_mannequin")],
+        # the mannequin stood in offices from the floor pool, and the spools and the bolts of fabric were walls
+        # (they are in #minecraft:wool): a draper's, and nowhere else (owner, 2026-12-10)
+        "shop/draper/wares": [tall("sewing_mannequin")]
+                             + picks(each("spool_of_thread_{}", ["green", "pink", "purple", "yellow"]))
+                             + picks(["fabric_bolts"]),
         "shop/bookshop/wares": [tall("small_bookcase")],
-        "shop/newsagent/wares": picks(["newspaper_pile_tall"]),
-        "shop/greengrocer/wares": picks(["basket_of_produce"]),
+        # the gumball machines (drawn whole by the lower cell: the upper one's model is empty) were in shop/wares,
+        # which every trade without wares of its own takes: five of them in a weaponsmith's (owner, 2026-12-10).
+        # One where sweets are sold, and in malls (the spawns below).
+        "shop/newsagent/wares": picks(["newspaper_pile_tall"]) + [tall("gumball_machine_blue")],
+        "shop/greengrocer/wares": picks(["basket_of_produce"]) + [tall("gumball_machine_red")],
+    },
+    spawns={
+        # a mall has a few on its floors (odds are by the chunk of the mall)
+        "mall_gumballs_red": {"block": "cluttered:gumball_machine_red", "lots": ["MallLot"], "at": "indoors",
+                              "odds": 0.08},
+        "mall_gumballs_blue": {"block": "cluttered:gumball_machine_blue", "lots": ["MallLot"], "at": "indoors",
+                               "odds": 0.08},
     })
