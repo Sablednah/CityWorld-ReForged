@@ -37,14 +37,20 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   **CityWork-ReForged was SKIPPED (game open): it still runs `c53f7a5b`** (same code) — deploy when closed, and swap
   its add-on jar for the release one.
 - **CityWorld: Terrarium Compatibility 1.0.0** (repo `../CityWorld-Terrarium`, `main` + worktree mc1.21.1): tag
-  `v1.0.0` at `802d4a3`, GitHub release (two jars), CurseForge project 1862339 files 10173371/10173372. **The repo is
-  still PRIVATE** (owner's call to make public, as with Cyberpunk); the add-on was NOT sent to the announcer (its
-  release page 404s while private).
+  `v1.0.0` at `802d4a3`, GitHub release (two jars), CurseForge project 1862339 files 10173371/10173372. Repo made
+  PUBLIC 2026-12-09 (owner); announced (release-announcer entry added; its picture is the owner's England-and-Wales
+  map, `images/england-and-wales-on-the-map.jpg` — `screenshots/` is git-ignored there, for store uploads).
+  ⚠ Never push to release-announcer while its run is going: its "save what was announced" push then fails (the
+  posts still went out; `state/announced.json` was written by hand).
 - **CI fix**: `scripts/selftest.sh` sets `max-tick-time=300000` (run 48032882418: 1.21.1's ancient-city check loaded a
   chunk on the server thread past vanilla's 60 s watchdog on a slow runner).
 - **Not done, deliberately:** the Cyberpunk mod's preset stays `made_with` 74 (it gets 7.4's bridges, no tubes;
   moving it is a Cyberpunk 1.0.1 release). The issue #12 reply is the owner's to post.
-- **7.5.0 HANG, fixed in `41c6f1c4` (all six lines, pushed), NOT yet released as 7.5.1:** a settlement map's cell
+- **v7.5.1 RELEASED 2026-12-09/10** (the hang below): tag `v7.5.1` at master bump `82110250` (1.21.1 `372dafd0`,
+  1.20.1 `60c440b2`, 26.1 `2b4f1ea0`, 26.2 `95162d14`, 26.3 `6ab5ba40`); CurseForge 10179367–10179373 (run
+  48435519698); CI 48431298269 green on the bump heads; scan 0/0/0 after the positive; fleet `DEPLOYED-v7.5.1` on 11
+  (CityWork-ReForged included); announced; wiki unchanged.
+- **7.5.0 HANG, fixed in `41c6f1c4`, released as 7.5.1:** a settlement map's cell
   judging waits on its neighbours, and `judgeAll` queued ~800 cells on `Planners.BURST` whose threads all waited on
   neighbours still queued (owner's New World (178): spacing 1024, highway reach 6, "Loading terrain" forever). A/B
   on its level.dat: 7.5.0 never completes in 15 min, the fix in 3. Deployed `DEPLOYED-41c6f1c4` with the release

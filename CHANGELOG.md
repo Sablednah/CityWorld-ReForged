@@ -12,7 +12,7 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **A world with a settlement map could hang at "Loading terrain"** (7.5.0): on Terrarium's Earth with the Terrarium
   add-on, a small city spacing and a long highway reach (1024 and 6), the first highways asked for some 800 cells at
   once, each cell asked its neighbours first, and every planning thread ended up waiting on a neighbour still queued
-  behind it. A thread that needs a cell no one has started now judges it itself. The owner's world now loads its
+  behind it. A thread that needs a cell no one has started now judges it itself. A world that hung now loads its
   spawn in about a minute where it hung.
 
 ## 7.5.0 (2026-12-09)
