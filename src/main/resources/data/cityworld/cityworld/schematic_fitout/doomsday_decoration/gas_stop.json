@@ -1,0 +1,774 @@
+{
+  "schematic": "gas_stop",
+  "blocks": [
+    {
+      "pos": [
+        7,
+        1,
+        6
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        6
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        6
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        6
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        7
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        7
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        7
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        7
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        11
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        11
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        11
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        11
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        12
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        12
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        12
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        12
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        19
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        19
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        19
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        19
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        20
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        20
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        20
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        20
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        24
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        24
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        24
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        24
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        7,
+        1,
+        25
+      ],
+      "block": "doomsday_decoration:gasstation[facing=west]"
+    },
+    {
+      "pos": [
+        7,
+        2,
+        25
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        8,
+        1,
+        25
+      ],
+      "block": "doomsday_decoration:gasstation[facing=east]"
+    },
+    {
+      "pos": [
+        8,
+        2,
+        25
+      ],
+      "block": "minecraft:light[level=0]"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        1,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        2,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        6,
+        3,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        1,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        2,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        9,
+        3,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        6
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        7
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        11
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        12
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        19
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        20
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        24
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        7,
+        3,
+        25
+      ],
+      "block": "minecraft:air"
+    },
+    {
+      "pos": [
+        8,
+        3,
+        25
+      ],
+      "block": "minecraft:air"
+    }
+  ],
+  "requires_mod": "doomsday_decoration"
+}

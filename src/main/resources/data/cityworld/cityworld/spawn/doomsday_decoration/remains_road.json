@@ -10,5 +10,12 @@
   "odds": 0.4,
   "count": 1,
   "count_max": 2,
+  "trail": {
+    "block": "doomsday_decoration:blood_5",
+    "end": "doomsday_decoration:blood_6",
+    "min": 2,
+    "max": 5,
+    "odds": 0.5
+  },
   "requires_mod": "doomsday_decoration"
 }

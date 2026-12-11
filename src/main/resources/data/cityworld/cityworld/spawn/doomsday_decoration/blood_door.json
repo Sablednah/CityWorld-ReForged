@@ -1,0 +1,17 @@
+{
+  "block": "doomsday_decoration:blood_5",
+  "at": "doorstep",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.4,
+  "whole": true,
+  "trail": {
+    "block": "doomsday_decoration:blood_5",
+    "end": "doomsday_decoration:blood_6",
+    "min": 1,
+    "max": 4,
+    "odds": 1.0
+  },
+  "requires_mod": "doomsday_decoration"
+}
