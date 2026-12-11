@@ -52,8 +52,8 @@ final class SpawnStructures {
 
     private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    static void stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds) {
-        stackUp(chunk, spawn, x, y, z, yaw, lift, odds, false);
+    static void stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, Odds odds) {
+        stackUp(chunk, spawn, x, y, z, yaw, odds, false);
     }
 
     /**
@@ -61,7 +61,7 @@ final class SpawnStructures {
      * roof): one piece, turned to the spot's heading, every filled cell open air and every cell of its bottom layer
      * on something to stand on. A kiosk, a parked truck, a stall with a corner in it.
      */
-    static boolean stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, int lift, Odds odds,
+    static boolean stackUp(RealBlocks chunk, Spawns.Spawn spawn, int x, int y, int z, int yaw, Odds odds,
             boolean standing) {
         if (!(chunk.getWorld() instanceof WorldGenRegion region))
             return false;
@@ -122,9 +122,10 @@ final class SpawnStructures {
         for (int k = 0; k < pieces.size(); k++) {
             StructureTemplate t = pieces.get(k);
             BlockPos anchor = anchor(t);
-            BlockPos spot = new BlockPos(chunk.getBlockX(x), y + k * every + lift, chunk.getBlockZ(z));
+            // (y as the city is drawn: the region it is placed into raises it on vanilla land, as it does every block)
+            BlockPos spot = new BlockPos(chunk.getBlockX(x), y + k * every, chunk.getBlockZ(z));
             StructurePlaceSettings settings = settings(rotation, anchor);
-            if (standing && lift == 0 && !hover) {
+            if (standing && !hover) {
                 // stood on a slab pavement it would float half a block: the slabs under it are made whole
                 BlockPos origin = new BlockPos(x, y, z).subtract(anchor);
                 for (Cell cell : cells(t)) {
