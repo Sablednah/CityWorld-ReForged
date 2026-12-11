@@ -67,7 +67,8 @@ public final class Spawns {
             List<String> styles, List<String> places, List<String> environments, String land, String at,
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
-            int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded, int pad) {
+            int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded, int pad,
+            Optional<Trail> trail) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -91,7 +92,8 @@ public final class Spawns {
                 Codec.BOOL.optionalFieldOf("persistent", true).forGetter(Spawn::persistent))
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
-                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false, 0)));
+                                Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false, 0,
+                                Optional.empty())));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
@@ -120,27 +122,62 @@ public final class Spawns {
                     .apply(i, Layout::new));
         }
 
-        public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
+        public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(
+                com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
                                 sp.structure(), sp.structureBottom(), sp.structureTop(), sp.every(), sp.fan(),
-                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded(), sp.pad())))
+                                sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded(), sp.pad()))),
+                // (the thirty-third field, 7.6: both record codecs are full)
+                Trail.CODEC.optionalFieldOf("trail"))
+                .xmap(p -> p.getFirst().withTrail(p.getSecond()), sp -> com.mojang.datafixers.util.Pair.of(sp, sp.trail()))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
                     l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
-                    l.whole(), l.windows(), l.view(), l.grounded(), l.pad());
+                    l.whole(), l.windows(), l.view(), l.grounded(), l.pad(), trail);
+        }
+
+        Spawn withTrail(Optional<Trail> t) {
+            return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
+                    environments, land, at, odds, count, countMax, persistent, row, stack, lift, run, structure,
+                    structureBottom, structureTop, every, fan, spread, per, whole, windows, view, grounded, pad, t);
         }
     }
 
     public static final ResourceKey<Registry<Spawn>> SPAWNS = ResourceKey
             .createRegistryKey(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "spawn"));
 
+    /**
+     * 7.6, {@code trail}: a line of {@code block} over the ground from what a spawn file or a room's piece has just
+     * stood, its last cell {@code end} (a trail of blood from somebody's remains, or out of a door, and the smear it
+     * ends in). Between {@code min} and {@code max} cells long, as far as the way is clear, and not laid at all
+     * when fewer than {@code min} fit; {@code odds} of one for each piece stood. It runs straight out from a wall
+     * where the spot has one, and otherwise the first of the four ways that has room, from a random one. Each
+     * block of it is turned to face back the way the trail came (its front, by the furniture map's
+     * {@code facingOffset}). It lies on whole blocks only: on a pavement of slabs it would float.
+     */
+    public record Trail(String block, Optional<String> end, int min, int max, double odds) {
+        public static final Codec<Trail> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("block").forGetter(Trail::block),
+                Codec.STRING.optionalFieldOf("end").forGetter(Trail::end),
+                Codec.intRange(1, 16).optionalFieldOf("min", 2).forGetter(Trail::min),
+                Codec.intRange(1, 16).optionalFieldOf("max", 4).forGetter(Trail::max),
+                Codec.doubleRange(0, 1).optionalFieldOf("odds", 1.0).forGetter(Trail::odds))
+                .apply(i, Trail::new));
+
+        /** How long this one is to be. */
+        int length(Odds odds) {
+            return max > min ? min + odds.getRandomInt(max - min + 1) : min;
+        }
+    }
+
     /** A file, read: its id (the stream's salt), the entity's id and data or the block, already parsed. */
     record Bound(String id, Spawn spawn, String entityId, CompoundTag entityData, BlockState state,
-            CompoundTag blockData, List<String> anyOf, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool) {
+            CompoundTag blockData, List<String> anyOf, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool,
+            BlockState trail, BlockState trailEnd) {
     }
 
     private static volatile List<Bound> bound = List.of();
@@ -225,7 +262,15 @@ public final class Spawns {
                         problems.add(id + ": names no entity, vehicle, block or structure");
                         continue;
                     }
-                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf), pool));
+                    BlockState trail = null, trailEnd = null;
+                    if (s.trail().isPresent() && state != null) {
+                        trail = dry(BlockStateParser.parseForBlock(blockLookup, s.trail().get().block(), true).blockState());
+                        trailEnd = s.trail().get().end().isPresent()
+                                ? dry(BlockStateParser.parseForBlock(blockLookup, s.trail().get().end().get(), true).blockState())
+                                : trail;
+                    }
+                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf), pool, trail,
+                            trailEnd));
                 } catch (Exception ex) {
                     problems.add(id + ": " + ex.getMessage());
                 }
@@ -926,6 +971,10 @@ public final class Spawns {
         return Integer.MIN_VALUE;
     }
 
+    private static BlockState dry(BlockState state) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, false) : state;
+    }
+
     /** A spot kind with a band of heights up a wall: {@code facade}, and {@code window} (7.6). */
     private static boolean banded(String kind) {
         return kind.startsWith("facade") || kind.equals("window") || kind.startsWith("window:");
@@ -1186,10 +1235,13 @@ public final class Spawns {
         // 2026-12-11). A pavement of slabs is a floor here as it is for "sidewalk".
         boolean wallfoot = kind.equals("wallfoot");
         boolean window = kind.equals("window") || kind.startsWith("window:"), door = kind.equals("door");
-        if (!alley && !wallfoot && !window && !door && !kind.equals("facade") && !kind.startsWith("facade:"))
+        // "doorstep" (7.6): the cell on the ground outside a door, facing away from it, where that ground is a
+        // whole block (what is put there lies flat: a trail of blood out of a house)
+        boolean doorstep = kind.equals("doorstep");
+        if (!alley && !wallfoot && !window && !door && !doorstep && !kind.equals("facade") && !kind.startsWith("facade:"))
             return spots(generator, chunk, at);
         List<int[]> out = new ArrayList<>();
-        if (door) {
+        if (door || doorstep) {
             // 7.6: the cell outside a door of this chunk, level with the door's upper half and facing away from it
             // (a board nailed across a house's door). Outside: open to the sky there or within two cells further
             // out (a porch, the eaves); a door between two rooms has a ceiling on both sides.
@@ -1205,13 +1257,15 @@ public final class Spawns {
                         for (int y = street + 2; y <= street + 5; y++) {
                             if (!chunk.isDoor(dx, y, dz) || !chunk.isDoor(dx, y - 1, dz) || !chunk.isEmpty(x, y, z))
                                 continue;
+                            if (doorstep && !(free(chunk, x, y - 1, z) && chunk.isSturdyTop(x, y - 2, z)))
+                                continue;
                             boolean open = false;
                             for (int d = 0; d <= 2 && !open; d++) {
                                 int ox = x - side[0] * d, oz = z - side[1] * d;
                                 open = ox >= -1 && ox <= 16 && oz >= -1 && oz <= 16 && top(generator, chunk, scan, ox, oz) < y;
                             }
                             if (open)
-                                out.add(new int[] { x, y, z, side[2] });
+                                out.add(new int[] { x, doorstep ? y - 1 : y, z, side[2] });
                         }
                     }
             return out;
@@ -1496,6 +1550,18 @@ public final class Spawns {
             // not a strip of three, nor one panel alone
             if (b.spawn().whole() && (cells.size() < Math.max(1, b.spawn().row()) || rows < Math.max(1, b.spawn().stack())))
                 return;
+            // "trail" (7.6), and of a "whole" file its trail too: found before anything is stood, where the way
+            // it runs is known already (out from a wall)
+            List<int[]> trail = null;
+            boolean trailed = b.trail() != null && !cells.isEmpty() && odds.playOdds(b.spawn().trail().get().odds());
+            int trailLength = trailed ? b.spawn().trail().get().length(odds) : 0;
+            if (trailed && b.spawn().whole() && yaw >= 0) {
+                trail = trailCells(chunk, new int[][] { { cells.get(0)[0], y, cells.get(0)[1] } }, y, face,
+                        b.spawn().trail().get().min(), trailLength);
+                if (trail == null)
+                    return;
+            }
+            int[][] stood = null; // the cells of the first piece stood: a trail runs from it
             // "view" (7.4): open air in front of it, read at the four corners of what is placed
             if (b.spawn().view() > 0 && yaw >= 0 && !across && !cells.isEmpty())
                 for (int[] c : new int[][] { cells.get(0), cells.get(cells.size() - 1) })
@@ -1568,6 +1634,8 @@ public final class Spawns {
                                 && uncovered(chunk, cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned)
                                 && chunk.setFurniture(cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned)) {
                             wholeUnder(chunk, cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned);
+                            if (stood == null)
+                                stood = chunk.furnitureCells(cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned);
                             break;
                         }
                     }
@@ -1580,6 +1648,8 @@ public final class Spawns {
                 if (tall)
                     uncover(chunk, cells.get(k)[0], yr + 1, cells.get(k)[1]);
                 setOne(chunk, proto, b, cells.get(k)[0], yr, cells.get(k)[1], one, lift);
+                if (stood == null)
+                    stood = new int[][] { { cells.get(k)[0], yr, cells.get(k)[1] } };
                 // a two-high block (a door, a tall flower, a tall vending machine) gets its top half too
                 if (tall)
                     setOne(chunk, proto, b, cells.get(k)[0], yr + 1, cells.get(k)[1],
@@ -1615,7 +1685,54 @@ public final class Spawns {
                             level.setBlock(pos, shaped, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
                     }
             }
+            // "trail" (7.6): a line over the ground from what was stood
+            if (trailed && stood != null) {
+                int low = lowest(stood, y);
+                var way = yaw >= 0 ? face : net.minecraft.core.Direction.from2DDataValue(odds.getRandomInt(4));
+                for (int turn = yaw >= 0 ? 3 : 0; trail == null && turn < 4; turn++, way = way.getClockWise())
+                    trail = trailCells(chunk, stood, low, way, b.spawn().trail().get().min(), trailLength);
+                if (trail != null)
+                    for (int k = 0; k < trail.size(); k++) {
+                        int[] c = trail.get(k);
+                        BlockState one = k == trail.size() - 1 ? b.trailEnd() : b.trail();
+                        if (one.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                            // its front looks back the way the trail came
+                            var front = net.minecraft.core.Direction.from2DDataValue(c[2]).getOpposite();
+                            int offset = CityWorldDataMaps.facingOffsetFor(me.daddychurchill.CityWorld.compat.Material.of(one.getBlock()));
+                            for (int turned = 0; turned < (offset % 360 + 360) % 360; turned += 90)
+                                front = front.getClockWise();
+                            one = one.setValue(BlockStateProperties.HORIZONTAL_FACING, front);
+                        }
+                        uncover(chunk, c[0], low, c[1]);
+                        chunk.getActualBlock(c[0], low, c[1]).setBlockData(one, false);
+                    }
+            }
         }
+    }
+
+    /**
+     * The cells of a {@link Trail} from a piece that holds {@code foot}, the way {@code way}: from the first cell
+     * past the piece, each free (or under {@link #COVER}) over a whole block, up to {@code want} of them and no
+     * further than four cells past this chunk's edge (as a row run across goes); null when fewer than {@code min}
+     * are to be had. Each is x, z and the way's number.
+     */
+    private static List<int[]> trailCells(RealBlocks chunk, int[][] foot, int y, net.minecraft.core.Direction way,
+            int min, int want) {
+        java.util.Set<Long> own = new java.util.HashSet<>();
+        for (int[] c : foot)
+            own.add(((long) c[0] << 32) ^ (c[2] & 0xffffffffL));
+        int x = foot[0][0], z = foot[0][2];
+        do {
+            x += way.getStepX();
+            z += way.getStepZ();
+        } while (own.contains(((long) x << 32) ^ (z & 0xffffffffL)));
+        List<int[]> out = new ArrayList<>();
+        for (int k = 0; k < want; k++, x += way.getStepX(), z += way.getStepZ()) {
+            if (x < -4 || x > 19 || z < -4 || z > 19 || !free(chunk, x, y, z) || !chunk.isSturdyTop(x, y - 1, z))
+                break;
+            out.add(new int[] { x, z, way.get2DDataValue() });
+        }
+        return out.size() >= Math.max(1, min) ? out : null;
     }
 
     /**
