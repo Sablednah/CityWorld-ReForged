@@ -12,10 +12,6 @@
     {
       "id": "doomsday_decoration:parkstreetlights",
       "required": false
-    },
-    {
-      "id": "doomsday_decoration:parkstreetlights_2",
-      "required": false
     }
   ]
 }
