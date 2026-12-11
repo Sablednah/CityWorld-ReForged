@@ -150,12 +150,14 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   trails: 1,074 in 17x17, none on a slab, the anomalies all decay (71 strips cut off, 26 ends alone); only 2
   door trails at odds 0.7 (outside doors on a whole block are rare: real odds set to 0.4); pumps 14 of 16 on the
   islands. Blood 6's direction is from the model file, NOT seen on a client.
-  **Self-tests:** trails + gap fix PASS on all six (16:53 to 18:50, plans unchanged; 12 notes on every line in
-  the round before). The round on the heads above (with the biome lookup fix) was started at 18:51 and was
-  still running when this was written: read the session's last report, or run them again.
-  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-5e94f9ff`, `1.20.1  Forge` `DEPLOYED-e68e63ff`; the
-  other nine carry round 4 + notes: they have no Doomsday data, but they do NOT have the biome lookup fix yet
-  (build all six and run `scripts/deploy-fleet.sh` once the self-tests pass).
+  **Self-tests: all six PASS on the heads above** (the final code, biome lookup fix in; 2026-12-11 18:51 to
+  20:20; no failures, 12 notes on every line, no `populateLots FAILED`, plans unchanged fd6df8c0 / 5be00684 /
+  c4b95b7c, 1.21.1 its own fa29df71 / f29cd995).
+  **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-5e94f9ff`,
+  `1.20.1  Forge` `DEPLOYED-e68e63ff`, `26.1.2` `12350302`, the three 26.2 `6f303c83`, `26.3` `425e72a8`, the
+  five 1.21.11 `24d95450`. The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
+  better ... just the usual chunk lag as you fly - no lockups". He calls Doomsday done after the trail gap;
+  next he looks at the other twelve mods (`1.21.1` Modern, then `1.20.1  Forge`).
   ⚠ **A generating worker PARKED under `ServerChunkCache.getChunk` is a real-level read from generation code.**
   `RealBlocks.getBiomeKey`/`getBiomeHolder`/`isSwampBiome`, the snow test and `Overgrowth.biomeLeaves` asked
   `sla.getLevel().getBiome(pos)`: from a worker that waits for the server thread, twice a column of
