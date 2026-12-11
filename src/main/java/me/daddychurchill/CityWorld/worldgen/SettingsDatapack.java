@@ -106,6 +106,7 @@ public final class SettingsDatapack {
         overgrowth.addProperty("enabled", og.enabled());
         overgrowth.addProperty("intensity", og.intensity());
         overgrowth.addProperty("capVines", og.capVines());
+        overgrowth.addProperty("moss", og.moss());
         root.add("overgrowth", overgrowth);
 
         CityWorldSettingsData.Shops shops = d.shops();

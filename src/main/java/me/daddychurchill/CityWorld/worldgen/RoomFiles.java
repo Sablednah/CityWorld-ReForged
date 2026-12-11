@@ -84,7 +84,7 @@ public final class RoomFiles {
 
     public record Room(List<String> uses, int weight, List<Integer> size, String builtin, List<String> requires,
             List<String> looks, List<String> styles, List<String> districts, Optional<String> template,
-            List<Piece> pieces, List<List<Integer>> keepClear) {
+            List<Piece> pieces, List<List<Integer>> keepClear, double chance) {
         public static final Codec<Room> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().fieldOf("for").forGetter(Room::uses),
                 Codec.intRange(0, 1000).optionalFieldOf("weight", 1).forGetter(Room::weight),
@@ -96,7 +96,11 @@ public final class RoomFiles {
                 Codec.STRING.listOf().optionalFieldOf("districts", List.of()).forGetter(Room::districts),
                 Codec.STRING.optionalFieldOf("template").forGetter(Room::template),
                 Piece.CODEC.listOf().optionalFieldOf("pieces", List.of()).forGetter(Room::pieces),
-                Codec.INT.listOf().listOf().optionalFieldOf("keep_clear", List.of()).forGetter(Room::keepClear))
+                Codec.INT.listOf().listOf().optionalFieldOf("keep_clear", List.of()).forGetter(Room::keepClear),
+                // (7.6) how often the file is drawn where it is the one chosen, CityWorld's own room the rest of
+                // the time: a weight cannot go below one of CityWorld's own rooms, and a laboratory in one office
+                // in four of a town was a town of laboratories
+                Codec.doubleRange(0, 1).optionalFieldOf("chance", 1.0).forGetter(Room::chance))
                 .apply(i, Room::new));
     }
 
@@ -270,7 +274,7 @@ public final class RoomFiles {
         for (Bound b : offered) {
             roll -= b.room().weight();
             if (roll < 0)
-                return b;
+                return b.room().chance() >= 1.0 || unit(mix(key, 0x6368616E6365L)) < b.room().chance() ? b : null;
         }
         return null;
     }
@@ -299,6 +303,40 @@ public final class RoomFiles {
             return false;
         Frame f = new Frame(x, z, x + width - 1, z + depth - 1, y, height, wall);
         return draw(generator, chunk, b.room(), f, new Odds(mix(key, 1)), keep);
+    }
+
+    /**
+     * A room that is neither a building's grid room nor a house's (7.6: a vault's): a box of open floor
+     * ({@code x1}..{@code x2}, {@code z1}..{@code z2}, inclusive) with real walls on {@code walls} only, tried
+     * against each of them from a random one. {@code builtins} is what CityWorld's own furnishing of it weighs;
+     * the choice is keyed by ({@code keyX}, {@code y}, {@code keyZ}), so the parts of one room drawn from several
+     * chunks take the same file. True when a file drew it.
+     */
+    public static boolean drawNamedRoom(CityWorldGenerator generator, RealBlocks chunk, List<String> uses, int builtins,
+            int x1, int x2, int y, int z1, int z2, int height, List<BlockFace> walls, long keyX, long keyZ,
+            BiPredicate<Integer, Integer> keep) {
+        int w = x2 - x1 + 1, d = z2 - z1 + 1;
+        if (w < 1 || d < 1 || walls.isEmpty())
+            return false;
+        List<Bound> offered = candidates(generator, uses, Math.max(w, d), Math.max(w, d));
+        if (offered.isEmpty())
+            return false;
+        long key = mix(generator.getWorldSeed(), 0x6E616D6564L, keyX, y, keyZ);
+        Bound b = choose(offered, Math.max(0, builtins), key);
+        if (b == null)
+            return false;
+        long here = mix(key, chunk.getBlockX(x1), chunk.getBlockZ(z1));
+        int turn = new Odds(here).getRandomInt(walls.size());
+        for (int i = 0; i < walls.size(); i++) {
+            Frame f = new Frame(x1, z1, x2, z2, y, height, walls.get((turn + i) % walls.size()));
+            List<Integer> need = b.room().size();
+            int nw = need.isEmpty() ? 1 : need.get(0), nd = need.size() > 1 ? need.get(1) : nw;
+            if (nw > f.along || nd > f.deep)
+                continue;
+            if (draw(generator, chunk, b.room(), f, new Odds(mix(here, 2 + i)), keep))
+                return true;
+        }
+        return false;
     }
 
     /**
