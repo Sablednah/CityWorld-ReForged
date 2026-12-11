@@ -130,7 +130,13 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   holds for its model: his screenshots) master `bad66aed` + `cf81503e` (docs).
   Then the BIOME LOOKUP fix (not furniture: his fresh spawn on `1.21.1` crawled, see ⚠ below) master `d6f7b2d0`
   + `84cccfd5` (CHANGELOG), the lines by `fixbiome.py`-style patch.
-  **Heads** 1.21.1 `5e94f9ff`, 1.20.1 `e68e63ff`, 26.1 `12350302`, 26.2 `6f303c83`, 26.3 `425e72a8`.
+  Then Valhelsia's curtains as pelmets (table + each line's `decor/pelmet` tag, no Java: his 26.3 screenshot
+  had a rail across the middle of the glass; real 26.3.0.119 server: 433 of 1,091 stacked before, 0 of 639
+  after) master `f16bea6b`. ⚠ `gen_mod_furniture.py --only <mod>` moves that mod's entries to the END of the
+  shared files (a 4,000-line reorder of `furniture.json`): when a change adds to one tag only, keep that file
+  and `git checkout` the reordered ones after checking they are the same but for order.
+  **Heads** 1.21.1 `67c2c99d`, 1.20.1 `4c504de9`, 26.1 `6281b509`, 26.2 `6778a4a7`, 26.3 `4ca39b7b` (the
+  self-tests below ran on the commit before each: the pelmet commit is data only).
   **Round 4** (his finds): remains by pose (lying hold their cells; slumped only at a wall: spawn spot
   `wallfoot`, room piece `backed`; three on a rope: room `"at": "ceiling"`), footprints from the model
   (`scripts/model_bounds.py`; `Spawns.SLAB_FOOT` 9), desk calendar, a TV stand is one cell high, hospital beds head
@@ -153,9 +159,9 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   **Self-tests: all six PASS on the heads above** (the final code, biome lookup fix in; 2026-12-11 18:51 to
   20:20; no failures, 12 notes on every line, no `populateLots FAILED`, plans unchanged fd6df8c0 / 5be00684 /
   c4b95b7c, 1.21.1 its own fa29df71 / f29cd995).
-  **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-5e94f9ff`,
-  `1.20.1  Forge` `DEPLOYED-e68e63ff`, `26.1.2` `12350302`, the three 26.2 `6f303c83`, `26.3` `425e72a8`, the
-  five 1.21.11 `24d95450`. The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
+  **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-67c2c99d`,
+  `1.20.1  Forge` `DEPLOYED-4c504de9`, `26.1.2` `6281b509`, the three 26.2 `6778a4a7`, `26.3` `4ca39b7b`, the
+  five 1.21.11 `24d95450` (no data change there). The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
   better ... just the usual chunk lag as you fly - no lockups". He calls Doomsday done ("trails look good"),
   `1.21.1` Modern and 1.20.1 look good to him; he still means to play the newer lines "for real".
   **Real installed NeoForge servers, the built jars, his instances' loader versions (2026-12-11 evening,
