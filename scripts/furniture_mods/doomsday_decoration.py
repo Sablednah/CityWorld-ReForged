@@ -295,10 +295,13 @@ MOD = Mod(
         # a roller shutter for an industrial building's street bay (a flat panel a cell, mid-wall)
         "fittings/garage_door": picks(["shutter_1", "shutter_2"]),
         # a street lamp: the lantern head on the mod's pole (its arm lamps want a way to point, which a lamp post
-        # is not given)
-        "light/street_lamp": picks(["parkstreetlights", "parkstreetlights_2"]),
+        # is not given). ⚠ The mod's lamps come lit and unlit, and the name does not say which: read from its
+        # registrations, `parkstreetlights`, `streetlamp_1`/`_2`, `floodlight`/`_2`/`_3`, `spotlight`,
+        # `fluorescentlamp_1` and `roundlamps` give light; `parkstreetlights_2`, `streetlamp_3`/`_4`,
+        # `floodlight_4`/`_5`/`_6` and `spotlight_2` are the same lamps dead. A street's lamps must light it, so
+        # only the lit lantern is one; the dead one stands on a ruin's pavements by a spawn file.
+        "light/street_lamp": picks(["parkstreetlights"]),
         "street_lamp/doomsday_decoration/parkstreetlights/post": picks(["pole"]),
-        "street_lamp/doomsday_decoration/parkstreetlights_2/post": picks(["pole"]),
         # ---- a laboratory, an armoury, a server room and a sick bay: drawn by the room files below
         "decor/lab_bench": picks(["metalcabinet", "metalcabinet_2", "metaldrawer", "metaldrawer_2"]),
         "decor/lab_glass": picks(["beaker", "flask", "glassware", "measuringbottle", "testtube", "petridish",
@@ -361,6 +364,7 @@ MOD = Mod(
                            Pick("mortar", wide=True, room=UP),
                            # a public-address horn on a pole of three, stood from its top
                            Pick("broadcast", wide=True, parts=[Part("pole", up=-1), Part("pole", up=-2), Part("pole", up=-3)]),
+                           Pick("parkstreetlights_2", parts=[Part("pole", up=-1), Part("pole", up=-2), Part("pole", up=-3)]),
                            Pick("floodlight_3", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
                            Pick("floodlight_6", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
                            Pick("trailergenerator", room=BEHIND),
@@ -549,6 +553,8 @@ MOD = Mod(
                              "odds": 0.1, "districts": TOWN, "lots": ["structure", "road"], "grounded": True},
         "loudspeaker_floor": {"block": "doomsday_decoration:speaker", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
                               "districts": ["municipal", "shopping", "park"]},
+        "dead_lamp": {"block": "doomsday_decoration:parkstreetlights_2", "at": "sidewalk", "styles": RUIN,
+                      "odds": 0.06, "lift": 3},
         "light_tower": {"block": "doomsday_decoration:floodlight_3", "at": "sidewalk", "styles": RUIN, "odds": 0.03},
         "light_tower_b": road("doomsday_decoration:floodlight_6", 0.02),
         "work_light": {"block": "doomsday_decoration:floodlight_4", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
