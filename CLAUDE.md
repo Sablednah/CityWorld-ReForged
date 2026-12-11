@@ -156,8 +156,16 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-5e94f9ff`,
   `1.20.1  Forge` `DEPLOYED-e68e63ff`, `26.1.2` `12350302`, the three 26.2 `6f303c83`, `26.3` `425e72a8`, the
   five 1.21.11 `24d95450`. The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
-  better ... just the usual chunk lag as you fly - no lockups". He calls Doomsday done after the trail gap;
-  next he looks at the other twelve mods (`1.21.1` Modern, then `1.20.1  Forge`).
+  better ... just the usual chunk lag as you fly - no lockups". He calls Doomsday done ("trails look good"),
+  `1.21.1` Modern and 1.20.1 look good to him; he still means to play the newer lines "for real".
+  **Real installed NeoForge servers, the built jars, his instances' loader versions (2026-12-11 evening,
+  `scripts/neoforge-probe.sh`, seed 8675309, 13x13):** 1.21.11 on 21.11.45 + Decocraft (5,329 blocks of 132
+  kinds), 26.1.2 on 26.1.2.95 and 26.2 on 26.2.0.72 + Valhelsia (2,948 of 63 each), 26.3 on 26.3.0.58-beta +
+  Valhelsia (2,946), 26.3 on 26.3.0.64-beta + Valhelsia + CobbleFurnies (1,518 and 3,296 of 106): generator
+  ours, `FAILED` 0, ERROR lines 0, block-entity warnings 0 on every one. ⚠ **CobbleFurnies 1.2.1 for 26.3 needs
+  NeoForge 26.3.0.64-beta or above and his `26.3` instance is 26.3.0.58-beta**: it stops the game loading
+  there. The newer instances hold NO furniture mods (each line's jars are in `run/mods-aside/furniture/`): I
+  asked whether to copy them in, no answer yet.
   ⚠ **A generating worker PARKED under `ServerChunkCache.getChunk` is a real-level read from generation code.**
   `RealBlocks.getBiomeKey`/`getBiomeHolder`/`isSwampBiome`, the snow test and `Overgrowth.biomeLeaves` asked
   `sla.getLevel().getBiome(pos)`: from a worker that waits for the server thread, twice a column of
