@@ -98,6 +98,13 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
 
 ### Fixed
 
+- **New chunks no longer wait on the server thread for their biome**: laying a biome's ground (and the snow test
+  and overgrowth's leaves) asked the live world for the biome of each column, which from a generation thread means
+  waiting for the server thread, up to several hundred times a chunk. In a busy game (a fresh spawn in a large
+  pack) a chunk could take seconds. They now read the biome from the chunks being generated: the same answers
+  (compared at 40,000 columns), and a 24x24 chunk load on 1.21.1 a fifth quicker on an idle server (35 s against
+  45 s). An old fault (5.4 or before), on every Minecraft version.
+
 - **A mod's block that is not a whole cube is no longer a wall**: a mod that lists such a block in a vanilla tag
   (Cluttered's spools of thread and bolts of cloth in `#minecraft:wool`) had it built into walls and floors. The
   whole-block pools (`build/planks`, `wool`, `concrete`, `concrete_powder`, `terracotta`, `glazed_terracotta`,
