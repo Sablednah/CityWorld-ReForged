@@ -2923,6 +2923,11 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				// Three to seven high (the owner's first look: two was "too short — can't get in, the open
 				// door eats half a block"), one height per building, never taller than the floor.
 				BlockFace along = BlockFace.fromDirection(chunk.fixFacing(direction).toDirection().getClockWise());
+				// (7.6) a door of plain panels (no `part`: a roller shutter that is one flat block a cell, drawn
+				// across its own facing as most blocks are) fronts the way the doorway does, not along it
+				if (garageDoorMaterial.getBlockState().getProperties().stream().noneMatch(p -> p.getName().equals("part")))
+					along = me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(garageDoorMaterial,
+							chunk.fixFacing(direction));
 				int high = Math.max(2, Math.min(garageDoorHeight, y2 - y1));
 				for (int[] c : new int[][] { { x1, z1 }, { x2, z2 }, { x3, z3 } }) {
 					for (int dy = 0; dy < high - 1; dy++)

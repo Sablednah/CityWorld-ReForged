@@ -52,12 +52,16 @@ class Pick:
             block of level 0 (ROOM: nothing to see, to walk into or to break, and any block replaces it), so no
             clock is hung inside the fridge's top half. A piece whose mod gives it a block per cell wants `cells`.
     vary    properties picked by position (a chair's `variant`)
+    weight  how often it is drawn beside the others of its pools (1 unless given): a tag has no weights, so a piece
+            in six colours is six times as likely as a piece in one; `weight=0.25` on each of the six makes the
+            family count as one and a half. Written to the furniture map, so not for a `build/` pool's blocks
     only    the mod's versions ("1.20.1") this pick is for: left out of every other version's output without a
             word, whether the block is there or not; a pick without `only` that the jar lacks is an error
     """
 
     def __init__(self, block, offset=None, wide=False, join=False, cells=(), first=None, stack=1, top=None,
-                 parts=(), spread=0, vary=(), only=None, room=(), **props):
+                 parts=(), spread=0, vary=(), only=None, room=(), weight=None, **props):
+        self.weight = weight
         self.room = [tuple(cell) for cell in room]
         self.block, self.offset, self.wide, self.join = block, offset, wide, join
         self.cells, self.first, self.stack, self.top = list(cells), dict(first or {}), stack, top
@@ -243,6 +247,12 @@ def build(mod, jar, version=None):
                 value["reconnect"] = True
             if pick.spread:
                 value["spread"] = pick.spread
+            if pick.weight is not None and pick.weight != 1:
+                if not 0 <= pick.weight <= 100:
+                    wrong.append(f"{pool}: {pick.block} has a weight outside 0 to 100")
+                if value.get("weight", pick.weight) != pick.weight:
+                    wrong.append(f"{pick.block} is given two weights in two pools (the map is by block)")
+                value["weight"] = pick.weight
             if pick.top:
                 t = pick.top
                 if jar.state(ns, t.block) is None:
