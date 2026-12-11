@@ -103,15 +103,17 @@ class Mod:
     table   pool (a path under tags/block) -> picks
     rooms   name -> a cityworld:room file's body (its `requires` is added)
     spawns  name -> a cityworld:spawn file's body (its `requires_mod` is added)
+    fitouts name -> a cityworld:schematic_fitout file's body (its `requires_mod` is added): the mod's blocks at
+            cells of a shipped schematic
     subset  the mod's versions ("1.20.1") that have only some of these blocks: there a pick or a spawn whose block
             the jar lacks is left out without a word, as if each were marked `only`
     """
 
-    def __init__(self, id, name, offset=0, alone=None, table=None, rooms=None, spawns=None, subset=()):
+    def __init__(self, id, name, offset=0, alone=None, table=None, rooms=None, spawns=None, subset=(), fitouts=None):
         self.id, self.name, self.offset = id, name, offset
         self.subset = tuple(subset)  # versions whose jar has only some of the blocks: what it lacks is left out
         self.alone, self.table = dict(alone or {}), dict(table or {})
-        self.rooms, self.spawns = dict(rooms or {}), dict(spawns or {})
+        self.rooms, self.spawns, self.fitouts = dict(rooms or {}), dict(spawns or {}), dict(fitouts or {})
 
 
 class Jar:
@@ -436,7 +438,8 @@ def write(root, mod_ids, tags, data):
 
 
 def write_folder(root, kind, mod_id, docs):
-    """A mod's cityworld:room or cityworld:spawn files: its folder is emptied and written again."""
+    """A mod's cityworld:room, cityworld:spawn or cityworld:schematic_fitout files: its folder is emptied and
+    written again."""
     folder = os.path.join(root, "src/main/resources/data/cityworld/cityworld", kind, mod_id)
     if os.path.isdir(folder):
         for old in os.listdir(folder):
