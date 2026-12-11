@@ -24,7 +24,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-10)
 
-**▶ Resume here (2026-12-11, morning): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING (three play-test rounds in; the newest record is "Play-test rounds 2 and 3" below).**
+**▶ Resume here (2026-12-11, afternoon): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING (four play-test rounds in; the newest record is "Play-test round 4 and after" below).**
 Owner: a big "furniture compatibility" update before the other to-dos (issue #13 and CurseForge comments): thirteen
 mods, most of them 1.20.1/1.21.1 only. Another Furniture, CobbleFurnies, Unusual Furniture, Handcrafted, Urban Decor,
 Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhelsia Furniture, Dusty Decorations,
@@ -123,6 +123,36 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   batch): `FAILED` 0, block-entity warnings 0, 148 spawn files, the same runs across the streets, 28 lit lanterns
   and 3 dead ones on their poles. The last batch on 1.21.1 with its odds raised: 54 armed lamps on four poles, 16
   booms each with five bars across the roadway, 25 parasols, 16 big generators on asphalt.
+- **Play-test round 4 and after (2026-12-11, afternoon), committed, NOT pushed:** master `75167d84` (round 4 +
+  the notes) + `72184496` (docs), `a06863ff` (cameras at `facade:6-8`), `a3e6715a` (trails, `doorstep`, the
+  table's `fitouts`) + `dd03c8e4` (docs). The lines by PATCH, each with its data commit where it has Doomsday:
+  **heads** 1.21.1 `19c8eea4`, 1.20.1 `67c81533`, 26.1 `df5ef97c`, 26.2 `b1ba4697`, 26.3 `a93e4d47`.
+  **Round 4** (his finds): remains by pose (lying hold their cells; slumped only at a wall: spawn spot
+  `wallfoot`, room piece `backed`; three on a rope: room `"at": "ceiling"`), footprints from the model
+  (`scripts/model_bounds.py`; `Spawns.SLAB_FOOT` 9), desk calendar, a TV stand is one cell high, hospital beds head
+  to the wall, suits on walls, and **CityWorld's hospitals draw from pools** (`furniture/hospital_bed`,
+  `decor/ward`, `decor/lab_*`, `decor/sick_bay`: `HospitalLot`). **Notes** (he asked for the scientists' memos):
+  `chests/notes`, twelve written books of our own, from `scripts/gen_style_loot.py` in each line's dialect (a
+  book's pages are NBT JSON strings on 1.20.1, JSON strings in a component on 1.21.1, plain components from
+  1.21.11), linked from `apocalypse/building`, `apocalypse/nightstand`, `vault_office`, `vault_quarters`;
+  self-test `checkNotes` (`Loot.bookPages`/`bookTitle`, per line). **Then:** cameras four clear blocks up;
+  **`trail`** on a spawn file and a room piece (`Spawns.Trail`: Blood 5 in a line from remains or a `doorstep`,
+  Blood 6 its end, each turned to face back the way it came, whole blocks only: on a slab it would float);
+  **Doomsday's pump on the three gas stations** (`schematic_fitout/doomsday_decoration/*`, ids sort before `iv_*`
+  and `ucm_*`, so a vehicle mod's pump wins; ⚠ the 1.21.1 dev `run/mods` has Immersive Vehicles + three packs
+  that need it: move all four aside to see Doomsday's pumps).
+  **Probes (1.21.1, Apocalypse, seed 8675309, boosted):** round 4: `FAILED` 0, slumped 191 of 192 indoors and 62
+  of 62 outdoors with a wall behind, hanging 173 of 177 under a ceiling, a hospital with 163 medical beds;
+  trails: 1,074 in 17x17, none on a slab, the anomalies all decay (71 strips cut off, 26 ends alone); only 2
+  door trails at odds 0.7 (outside doors on a whole block are rare: real odds set to 0.4); pumps 14 of 16 on the
+  islands. Blood 6's direction is from the model file, NOT seen on a client.
+  **Self-tests:** round 4 + notes PASS on 1.21.1 and 1.20.1 (12 notes each, plans unchanged); the trail code's
+  round was still running when this was written: read the session's last report, or run them again.
+  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-19c8eea4`, `1.20.1  Forge` `DEPLOYED-67c81533`; the
+  other nine carry round 4 + notes (no cameras or trails data to gain: they have no Doomsday data).
+  ⚠ **"Locked up generating" after a compass teleport on 1.21.1 is not a hang** (memory
+  `cityworld-1211-generation-one-chunk-at-a-time`): five dumps showed one busy worker of 21; our terrain step
+  runs in line on the generation thread there. Not fixed; the owner: walking there it would be planned already.
 - **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
   #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
   (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;
