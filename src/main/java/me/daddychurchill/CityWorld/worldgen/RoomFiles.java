@@ -68,7 +68,7 @@ public final class RoomFiles {
     public static final int HOUSE_WEIGHT = 3;
 
     public record Piece(Optional<String> pool, Optional<String> block, String at, Optional<List<Integer>> cell, int y,
-            String facing, double chance, int count, boolean required, boolean backed) {
+            String facing, double chance, int count, boolean required, boolean backed, Optional<Spawns.Trail> trail) {
         public static final Codec<Piece> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("pool").forGetter(Piece::pool),
                 Codec.STRING.optionalFieldOf("block").forGetter(Piece::block),
@@ -82,7 +82,9 @@ public final class RoomFiles {
                 // (7.6) only with a wall behind it, the other way from the way it looks: a room's "wall" is the
                 // side its furniture is set against, and an office floor has no wall there one time in three
                 // (somebody slumped against nothing, a suit on its hook in mid air)
-                Codec.BOOL.optionalFieldOf("backed", false).forGetter(Piece::backed))
+                Codec.BOOL.optionalFieldOf("backed", false).forGetter(Piece::backed),
+                // (7.6) a line over the floor from the piece, as a spawn file's: blood from somebody's remains
+                Spawns.Trail.CODEC.optionalFieldOf("trail").forGetter(Piece::trail))
                 .apply(i, Piece::new));
     }
 
@@ -543,6 +545,8 @@ public final class RoomFiles {
                 }
                 placed.add(at);
                 stood++;
+                if (p.trail().isPresent() && !hung)
+                    trail(chunk, p.trail().get(), at, f.look(p.facing()), dice, keep, taken, placed);
             }
             if (stood == 0 && p.required())
                 return false;
@@ -558,6 +562,56 @@ public final class RoomFiles {
         for (Placed p : placed)
             chunk.setFurniture(p.x(), p.y(), p.z(), p.piece(), p.facing());
         return true;
+    }
+
+    /**
+     * 7.6, a piece's {@code trail} ({@link Spawns.Trail}): a line over the floor from the piece, the way it looks
+     * or, where that way is shut, the next way round that has room; over the cells kept clear too (it is no
+     * obstacle), on whole blocks, never under what is placed already.
+     */
+    private static void trail(RealBlocks chunk, Spawns.Trail t, Placed from, BlockFace look, Odds dice,
+            BiPredicate<Integer, Integer> keep, Set<Long> taken, List<Placed> placed) {
+        Block block = blockOf(t.block()), end = t.end().map(RoomFiles::blockOf).orElse(block);
+        if (block == null || end == null || !dice.playOdds(t.odds()))
+            return;
+        int want = t.max() > t.min() ? t.min() + dice.getRandomInt(t.max() - t.min() + 1) : t.min();
+        int[][] foot = chunk.furnitureCells(from.x(), from.y(), from.z(), from.piece(), from.facing());
+        int y = from.y();
+        Set<Long> own = new HashSet<>();
+        for (int[] c : foot) {
+            y = Math.min(y, c[1]);
+            own.add(cellKey(c[0], 0, c[2]));
+        }
+        BlockFace way = look;
+        for (int turn = 0; turn < 4; turn++, way = clockwise(way)) {
+            int x = from.x(), z = from.z();
+            do {
+                x += way.getModX();
+                z += way.getModZ();
+            } while (own.contains(cellKey(x, 0, z)));
+            List<int[]> cells = new ArrayList<>();
+            for (int k = 0; k < want && open(chunk, x, y, z, keep, taken, true) && chunk.isSturdyTop(x, y - 1, z);
+                    k++, x += way.getModX(), z += way.getModZ())
+                cells.add(new int[] { x, z });
+            if (cells.size() < Math.max(1, t.min()))
+                continue;
+            for (int k = 0; k < cells.size(); k++) {
+                Material one = Material.of(k == cells.size() - 1 ? end : block);
+                // (its front looks back the way the trail came)
+                placed.add(new Placed(cells.get(k)[0], y, cells.get(k)[1], one, FurnitureTags.facingFor(one, way.getOppositeFace())));
+                taken.add(cellKey(cells.get(k)[0], y, cells.get(k)[1]));
+            }
+            return;
+        }
+    }
+
+    private static BlockFace clockwise(BlockFace face) {
+        return switch (face) {
+            case NORTH -> BlockFace.EAST;
+            case EAST -> BlockFace.SOUTH;
+            case SOUTH -> BlockFace.WEST;
+            default -> BlockFace.NORTH;
+        };
     }
 
     private static Material pieceOf(Piece p, Odds dice) {
