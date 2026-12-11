@@ -88,7 +88,8 @@ def main():
             body = dict(body)
             only = body.pop("only", None)
             block = body.get("block", "").split("[")[0].split("{")[0]
-            if block and jars[ns].state(*block.split(":", 1)) is None:
+            # ("#tag": one of a block tag's blocks, 7.6: the tag is this table's own pool or another's)
+            if block and not block.startswith("#") and jars[ns].state(*block.split(":", 1)) is None:
                 if args.version not in mod.subset and (only is None or (args.version and args.version in only)):
                     wrong.append(f"{mod.name}: spawn {name}: no block {block}")
                 continue

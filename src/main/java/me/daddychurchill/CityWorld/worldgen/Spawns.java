@@ -113,8 +113,9 @@ public final class Spawns {
                     Codec.BOOL.optionalFieldOf("windows", false).forGetter(Layout::windows),
                     Codec.intRange(0, 16).optionalFieldOf("view", 0).forGetter(Layout::view),
                     Codec.BOOL.optionalFieldOf("grounded", false).forGetter(Layout::grounded),
-                    // 7.4: a slab pavement made whole this many cells either side of what stands on it too, for a
-                    // model wider than its block (a vending machine two cells wide perched on a one-cell step)
+                    // 7.4: a slab pavement made whole this many cells round what stands on it too (from 7.6 all
+                    // round; it was either side), for a model wider than its block (a vending machine two cells
+                    // wide perched on a one-cell step)
                     Codec.intRange(0, 2).optionalFieldOf("pad", 0).forGetter(Layout::pad))
                     .apply(i, Layout::new));
         }
@@ -139,7 +140,7 @@ public final class Spawns {
 
     /** A file, read: its id (the stream's salt), the entity's id and data or the block, already parsed. */
     record Bound(String id, Spawn spawn, String entityId, CompoundTag entityData, BlockState state,
-            CompoundTag blockData, List<String> anyOf) {
+            CompoundTag blockData, List<String> anyOf, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool) {
     }
 
     private static volatile List<Bound> bound = List.of();
@@ -163,6 +164,7 @@ public final class Spawns {
                     CompoundTag entityData = null, blockData = null;
                     BlockState state = null;
                     List<String> anyOf = new ArrayList<>();
+                    net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool = null;
                     if (s.entity().isPresent()) {
                         String text = s.entity().get().trim();
                         int brace = text.indexOf('{');
@@ -188,6 +190,20 @@ public final class Spawns {
                             anyOf.add(star.group(1));
                         if (!anyOf.isEmpty())
                             text = star.replaceAll("").replaceAll(",\\s*]", "]").replace("[]", "");
+                        // "#tag" (7.6): one of a block tag's blocks, picked afresh for each one placed by the
+                        // furniture map's weights: thirty shapes of a thing are one file, not thirty. Only
+                        // `name=*` may follow it. A tag with nothing in it (its mod is absent) is no file.
+                        if (text.trim().startsWith("#")) {
+                            String tag = text.trim().substring(1);
+                            if (tag.contains("["))
+                                tag = tag.substring(0, tag.indexOf('[')).trim();
+                            pool = me.daddychurchill.CityWorld.Support.MaterialTags.key(tag);
+                            var members = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(pool);
+                            if (members.isEmpty() || !members.get(0).isBlock())
+                                continue;
+                            // (the first of them stands for the file until one is picked: what it is laid out as)
+                            text = BuiltInRegistries.BLOCK.getKey(members.get(0).getBlock()).toString();
+                        }
                         var parsed = BlockStateParser.parseForBlock(blockLookup, text, true);
                         state = parsed.blockState();
                         // a block stands dry unless the file says otherwise (7.6): a mod's default state that never
@@ -198,7 +214,7 @@ public final class Spawns {
                             state = state.setValue(BlockStateProperties.WATERLOGGED, false);
                         blockData = parsed.nbt();
                         for (String name : anyOf)
-                            if (state.getBlock().getStateDefinition().getProperty(name) == null)
+                            if (pool == null && state.getBlock().getStateDefinition().getProperty(name) == null)
                                 throw new IllegalArgumentException("block " + text + " has no property '" + name + "'");
                     } else if (s.structure().isPresent()) {
                         for (String t : java.util.stream.Stream.of(s.structure(), s.structureBottom(), s.structureTop())
@@ -209,7 +225,7 @@ public final class Spawns {
                         problems.add(id + ": names no entity, vehicle, block or structure");
                         continue;
                     }
-                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf)));
+                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf), pool));
                 } catch (Exception ex) {
                     problems.add(id + ": " + ex.getMessage());
                 }
@@ -381,65 +397,80 @@ public final class Spawns {
      */
     private static boolean footing(RealBlocks chunk, int x, int y, int z,
             me.daddychurchill.CityWorld.compat.Material piece, me.daddychurchill.CityWorld.compat.BlockFace facing) {
-        if (!chunk.insideXYZ(x, y - 1, z) || chunk.isEmpty(x, y - 1, z))
+        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
+        // (a piece stood a cell up over cells it holds below its own block, a mod's raised block and a file's
+        // `lift`, has its foot down there: a hummer stood at a pavement's height with its wheels over the road)
+        int low = lowest(cells, y);
+        if (!chunk.insideXYZ(x, low - 1, z) || chunk.isEmpty(x, low - 1, z))
             return true;
         int foot = 0;
-        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
         for (int[] c : cells)
-            if (c[1] == y)
+            if (c[1] == low)
                 foot++;
         if (foot < 2)
             return true;
         for (int[] c : cells)
-            if (c[1] == y && !(chunk.insideXYZ(c[0], y - 1, c[2]) && (chunk.isSturdyTop(c[0], y - 1, c[2])
-                    || foot <= 3 && bottomSlab(chunk, c[0], y - 1, c[2]))))
+            if (c[1] == low && !(chunk.insideXYZ(c[0], low - 1, c[2]) && (chunk.isSturdyTop(c[0], low - 1, c[2])
+                    || foot <= 3 && bottomSlab(chunk, c[0], low - 1, c[2]))))
                 return false;
+        return true;
+    }
+
+    private static int lowest(int[][] cells, int y) {
+        int low = y;
+        for (int[] c : cells)
+            low = Math.min(low, c[1]);
+        return low;
+    }
+
+    /**
+     * 7.6: a piece laid out over several cells stands on the growth and litter in its way, which goes: a ruin's
+     * street is so strewn with moss carpet that a car six cells long found no clear place on any road in 289
+     * chunks, and stood only on the pavements (seed 8675309, Apocalypse). True when every cell is free or holds
+     * only {@link #COVER}, which is then cleared; nothing is touched when one cell holds anything else.
+     */
+    private static boolean uncovered(RealBlocks chunk, int x, int y, int z,
+            me.daddychurchill.CityWorld.compat.Material piece, me.daddychurchill.CityWorld.compat.BlockFace facing) {
+        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
+        for (int[] c : cells)
+            if (!chunk.insideXYZ(c[0], c[1], c[2]) || !free(chunk, c[0], c[1], c[2]))
+                return false;
+        for (int[] c : cells)
+            uncover(chunk, c[0], c[1], c[2]);
         return true;
     }
 
     /**
-     * 7.6: a piece laid out over several cells of ground stands on the growth and litter in its way, which goes: a
-     * ruin's street is so strewn with moss carpet that a car six cells long found no clear place on any road in
-     * 289 chunks, and stood only on the pavements (seed 8675309, Apocalypse). True when every cell is free or
-     * holds only such cover, which is then cleared; nothing is touched when one cell holds anything else.
+     * 7.6: the growth and litter that is no obstacle to a spawn file ({@code #cityworld:cover}: moss carpet, leaf
+     * litter, grass, ferns, small flowers, a layer of snow, vines): a cell that holds only that is as good as free,
+     * and what is placed there takes its place. An overgrown ruin's streets are strewn with it.
      */
-    private static boolean uncovered(RealBlocks chunk, int x, int y, int z,
-            me.daddychurchill.CityWorld.compat.Material piece, me.daddychurchill.CityWorld.compat.BlockFace facing) {
-        if (!laidWide(stateOfPiece(piece)))
-            return true;
-        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
-        for (int[] c : cells)
-            if (!chunk.insideXYZ(c[0], c[1], c[2]) || !(chunk.isEmpty(c[0], c[1], c[2]) || cover(chunk, c[0], c[1], c[2])))
-                return false;
-        for (int[] c : cells)
-            if (!chunk.isEmpty(c[0], c[1], c[2]))
-                chunk.getActualBlock(c[0], c[1], c[2])
-                        .setBlockData(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
-        return true;
-    }
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> COVER =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:cover");
 
-    private static BlockState stateOfPiece(me.daddychurchill.CityWorld.compat.Material piece) {
-        return piece.getBlock().defaultBlockState();
-    }
-
-    /** Growth and litter a car can stand on: a vanilla block with nothing in it that is flat or stops nobody. */
     private static boolean cover(RealBlocks chunk, int x, int y, int z) {
         BlockState state = chunk.getActualBlock(x, y, z).getBlockData();
-        if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty()
-                || !"minecraft".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace()))
-            return false;
-        try {
-            var shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
-            return shape.isEmpty() || shape.max(net.minecraft.core.Direction.Axis.Y) <= 0.07;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        return !state.isAir() && state.is(COVER);
+    }
+
+    /** Empty, or holding only {@link #COVER}. */
+    private static boolean free(RealBlocks chunk, int x, int y, int z) {
+        return chunk.isEmpty(x, y, z) || cover(chunk, x, y, z);
+    }
+
+    /** The cover in a cell that is about to be built in, taken away. */
+    private static void uncover(RealBlocks chunk, int x, int y, int z) {
+        if (chunk.insideXYZ(x, y, z) && cover(chunk, x, y, z))
+            chunk.getActualBlock(x, y, z).setBlockData(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
     }
 
     /** The bottom slabs under the foot of a piece that {@link #footing} let stand, made whole. */
     private static void wholeUnder(RealBlocks chunk, int x, int y, int z,
             me.daddychurchill.CityWorld.compat.Material piece, me.daddychurchill.CityWorld.compat.BlockFace facing) {
-        for (int[] c : chunk.furnitureCells(x, y, z, piece, facing))
+        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
+        int low = lowest(cells, y);
+        y = low;
+        for (int[] c : cells)
             if (c[1] == y && chunk.insideXYZ(c[0], y - 1, c[2]) && bottomSlab(chunk, c[0], y - 1, c[2]))
                 chunk.getActualBlock(c[0], y - 1, c[2]).setBlockData(chunk.getActualBlock(c[0], y - 1, c[2])
                         .getBlockData().setValue(BlockStateProperties.SLAB_TYPE,
@@ -465,14 +496,14 @@ public final class Spawns {
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
                 int top = high;
-                while (top > low && chunk.isEmpty(x, top, z))
+                while (top > low && free(chunk, x, top, z))
                     top--;
                 if (outdoors && top > low && top + 2 < high && (chunk.isSturdyTop(x, top, z) || bottomSlab(chunk, x, top, z)))
                     out.add(new int[] { x, top + 1, z });
                 if (!indoors)
                     continue;
                 for (int y = low + 1; y < top - 1; y++) {
-                    if (!chunk.isEmpty(x, y, z) || !chunk.isEmpty(x, y + 1, z)
+                    if (!free(chunk, x, y, z) || !free(chunk, x, y + 1, z)
                             || !(chunk.isSturdyTop(x, y - 1, z) || bottomSlab(chunk, x, y - 1, z)))
                         continue;
                     for (int up = y + 2; up < Math.min(top + 1, y + 17); up++)
@@ -725,7 +756,7 @@ public final class Spawns {
                     if (open >= top - 1)
                         continue;
                     for (int y = Math.max(street + 1, open + 1); y < top && y <= Math.min(beside[k], high); y++) {
-                        if (!chunk.isEmpty(x, y, z) || !inLee(generator, chunk, scan, x, y, z, sides[k])
+                        if (!free(chunk, x, y, z) || !inLee(generator, chunk, scan, x, y, z, sides[k])
                                 || !clearBelow(chunk, x, y, z, street)
                                 || !faces(generator, chunk, scan, x, y, z, k, sides, toward, beside[k], windows, street))
                             continue;
@@ -1097,6 +1128,40 @@ public final class Spawns {
                 }
             return out;
         }
+        if (kind.equals("roadway") || kind.startsWith("roadway:")) {
+            // the roadway of a street between two junctions (7.6), turned to look along it, so a row runs across
+            // it from kerb to kerb: a road block, a line of cones, a speed bump. The roadway is ten wide, 3 to 12
+            // across the chunk; `roadway:3-3` is the cell at one kerb (a row from there crosses the street),
+            // `roadway:7-8` the middle of it. Not a junction, a bridge, a paved market street or a road off the grid.
+            List<int[]> out = new ArrayList<>();
+            if (lot.style != PlatLot.LotStyle.ROAD || bridge(generator, lot, chunk, scan)
+                    || streetKey(chunk.sectionX, chunk.sectionZ) == Long.MIN_VALUE
+                    || pedestrianStreet(generator, lot, chunk.sectionX, chunk.sectionZ))
+                return out;
+            int from = 3, to = 12;
+            if (kind.startsWith("roadway:"))
+                try {
+                    String[] band = kind.substring("roadway:".length()).split("-");
+                    from = Integer.parseInt(band[0].trim());
+                    to = band.length > 1 ? Integer.parseInt(band[1].trim()) : from;
+                } catch (RuntimeException e) {
+                    from = 3;
+                    to = 12;
+                }
+            from = Math.max(3, Math.min(12, from));
+            to = Math.max(from, Math.min(12, to));
+            boolean alongX = Math.floorMod(chunk.sectionZ, PlatMap.Width) == 2
+                    || Math.floorMod(chunk.sectionZ, PlatMap.Width) == 7;
+            for (int[] p : spots(generator, chunk, "outdoors")) {
+                if (p[1] != street + 1) // the roadway itself
+                    continue;
+                int across = alongX ? p[2] : p[0];
+                if (across >= from && across <= to)
+                    // facing along the street, so that the row (which runs to the right of that) goes across
+                    out.add(new int[] { p[0], p[1], p[2], alongX ? 270 : 180 });
+            }
+            return out;
+        }
         if (kind.equals("sidewalk")) {
             List<int[]> out = new ArrayList<>();
             // (a bridge has no pavement: its ramp passes this level, and a bin stood on it, owner 2026-11-25)
@@ -1161,6 +1226,13 @@ public final class Spawns {
                     int wx = p.length > 3 ? (p[3] == 270 ? -1 : p[3] == 90 ? 1 : 0) : 0;
                     int wz = p.length > 3 ? (p[3] == 0 ? -1 : p[3] == 180 ? 1 : 0) : 0;
                     if ((wx == 0 && wz == 0) || !chunk.isGlass(p[0] + wx, p[1], p[2] + wz))
+                        continue;
+                    // a window is glass with wall over it: a fence of bars or panes has the sky, and a board on
+                    // it hung in the air half a block off (owner, 2026-12-10)
+                    int over = p[1] + 1;
+                    while (over < p[1] + 8 && chunk.isGlass(p[0] + wx, over, p[2] + wz))
+                        over++;
+                    if (chunk.isEmpty(p[0] + wx, over, p[2] + wz) || chunk.isGlass(p[0] + wx, over, p[2] + wz))
                         continue;
                 }
                 out.add(p);
@@ -1259,14 +1331,23 @@ public final class Spawns {
         {
             // "lift": the placement that many blocks above its spot, where every cell between is clear
             for (int up = 1; up <= b.spawn().lift(); up++)
-                if (y + up >= worldTop(chunk) || !chunk.isEmpty(x, y + up, z))
+                if (y + up >= worldTop(chunk) || !free(chunk, x, y + up, z))
                     return;
             y += b.spawn().lift();
-            if (!chunk.isEmpty(x, y, z))
+            if (!free(chunk, x, y, z))
                 return; // another file's block got here first
             BlockState state = b.state();
+            if (b.pool() != null) { // one of a tag's blocks (7.6), by the furniture map's weights
+                var one = me.daddychurchill.CityWorld.Support.MaterialTags.pick(b.pool(), odds, null);
+                if (one == null || !one.isBlock())
+                    return;
+                state = one.getBlockState();
+                if (state.hasProperty(BlockStateProperties.WATERLOGGED))
+                    state = state.setValue(BlockStateProperties.WATERLOGGED, false);
+            }
             for (String name : b.anyOf())
-                state = anyValue(state, state.getBlock().getStateDefinition().getProperty(name), odds);
+                if (state.getBlock().getStateDefinition().getProperty(name) != null)
+                    state = anyValue(state, state.getBlock().getStateDefinition().getProperty(name), odds);
             // a spot against a wall turns a block that has a horizontal facing to face away from it (a wall sign,
             // a ladder, an air-conditioner): the file says which block, the wall says which way
             // (a block the furniture map knows is turned by its `facingOffset` as a piece of furniture is: the
@@ -1314,7 +1395,7 @@ public final class Spawns {
                     anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
                 }
-                if (!chunk.isEmpty(cx, y, cz) || (tall && (y + 1 > worldTop(chunk) || !chunk.isEmpty(cx, y + 1, cz)))) {
+                if (!free(chunk, cx, y, cz) || (tall && (y + 1 > worldTop(chunk) || !free(chunk, cx, y + 1, cz)))) {
                     anchored = k > 0;
                     break;
                 }
@@ -1328,6 +1409,10 @@ public final class Spawns {
                             glassToo(b.spawn().at(), b.spawn().windows())))
                         break;
                 } else if (k > 0 && !across && !chunk.isSturdyTop(cx, y - 1, cz)
+                        // (a slab pavement is a floor for the rest of a row as it is for the first of it: each
+                        // cell's slab is made whole below. Without this a row on a pavement was one block long,
+                        // and sandbags made to join in runs stood one pile at a time: owner, 2026-12-10)
+                        && !(lift == 0 && bottomSlab(chunk, cx, y - 1, cz))
                         && chunk.isEmpty(cx - face.getStepX(), y, cz - face.getStepZ()))
                     break;
                 cells.add(new int[] { cx, cz });
@@ -1351,7 +1436,7 @@ public final class Spawns {
                 // high stood against a park's wall two high (owner's screenshot, 2026-11-25)
                 for (int[] c : cells)
                     for (int t = 0; free && t < step; t++)
-                        free = chunk.isEmpty(c[0], ry + t, c[1]) && (across || !wallMounted
+                        free = free(chunk, c[0], ry + t, c[1]) && (across || !wallMounted
                                 || backing(chunk, c[0] - face.getStepX(), ry + t, c[1] - face.getStepZ(),
                                         me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name()),
                             glassToo(b.spawn().at(), b.spawn().windows())));
@@ -1394,8 +1479,11 @@ public final class Spawns {
             // (a piece laid out over several cells of ground, 7.6, sees to its own foot when it is stood, below)
             if (lift == 0 && step >= 0 && !(laidWide(state) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)))
                 for (int[] c : cells)
-                    for (int p = -b.spawn().pad(); p <= b.spawn().pad(); p++) {
-                        int px = c[0] + face.getClockWise().getStepX() * p, pz = c[1] + face.getClockWise().getStepZ() * p;
+                    for (int p = -b.spawn().pad(); p <= b.spawn().pad(); p++)
+                    for (int q = -b.spawn().pad(); q <= b.spawn().pad(); q++) {
+                        // (all round from 7.6, not only either side: a body bag two and a half cells long lay on
+                        // a plinth of one block, owner 2026-12-10)
+                        int px = c[0] + p, pz = c[1] + q;
                         if (chunk.insideXYZ(px, y - 1, pz) && bottomSlab(chunk, px, y - 1, pz))
                             chunk.getActualBlock(px, y - 1, pz).setBlockData(chunk.getActualBlock(px, y - 1, pz)
                                     .getBlockData().setValue(BlockStateProperties.SLAB_TYPE,
@@ -1440,6 +1528,9 @@ public final class Spawns {
                 if (tall)
                     one = one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
                             net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+                uncover(chunk, cells.get(k)[0], yr, cells.get(k)[1]);
+                if (tall)
+                    uncover(chunk, cells.get(k)[0], yr + 1, cells.get(k)[1]);
                 setOne(chunk, proto, b, cells.get(k)[0], yr, cells.get(k)[1], one, lift);
                 // a two-high block (a door, a tall flower, a tall vending machine) gets its top half too
                 if (tall)

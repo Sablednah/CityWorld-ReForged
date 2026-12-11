@@ -86,6 +86,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private int trainCarriages; // carried through untouched (no picker yet)
     private int stationCharge; // carried through untouched (no picker yet)
     private double oddsOfPristineBuilding, overgrowthIntensity; // carried through untouched (no picker yet)
+    private double overgrowthMoss;
     // decay group — carried through untouched (the world style sets these; datapack tunes them, no picker yet)
     private double buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad;
     // spawns
@@ -236,6 +237,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         includeOvergrowth = og.enabled();
         overgrowthIntensity = og.intensity();
         capVines = og.capVines();
+        overgrowthMoss = og.moss();
         includeShops = data.shops().enabled();
         includeMalls = data.shops().malls();
         oddsOfAtmInCivic = Chance.nearest(data.shops().oddsOfAtmInCivic());
@@ -599,6 +601,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Decayed nature", includeDecayedNature, v -> includeDecayedNature = v));
         pair(row, onOff("Overgrowth", includeOvergrowth, v -> includeOvergrowth = v));
         pair(row, onOff("Cap vines", capVines, v -> capVines = v));
+        // 7.6: how much of overgrowth's moss carpet is laid (overgrowth.moss): the value a preset holds is kept as
+        // a choice of its own when it is none of these
+        pair(row, tip(cycle("Moss", withShare(MOSS_CHOICES, overgrowthMoss), overgrowthMoss,
+                v -> Component.literal(v >= 1.0 ? "All" : v <= 0.0 ? "None" : Math.round(v * 100) + "%"),
+                v -> overgrowthMoss = v),
+                "How much of the moss carpet that overgrowth lays on roads, roofs and ground is laid. The vines,"
+                        + " plants and mossy stone are not changed."));
         flush(row);
 
         header(Component.literal("Spawns"));
@@ -832,7 +841,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 broadcastSpecialPlaces, announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
                 moddedBiomeShare, packPreset, moddedBiomeGrain, look, schematics);
         CityWorldSettingsData.Overgrowth overgrowth = new CityWorldSettingsData.Overgrowth(
-                includeOvergrowth, overgrowthIntensity, capVines);
+                includeOvergrowth, overgrowthIntensity, capVines, overgrowthMoss);
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic.value,
                 oddsOfAtmInShops.value, oddsOfAtmInMalls.value, bankPlazaRadius, oddsOfPokecenter.value, oddsOfGym.value,
                 gymLeaderLevel);
@@ -1042,6 +1051,19 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             case 38 -> "about 13%";
             default -> "threshold 0." + threshold;
         };
+    }
+
+    private static final Double[] MOSS_CHOICES = { 0.0, 0.25, 0.5, 0.75, 1.0 };
+
+    /** The choices, and the value itself where it is none of them (a preset's 0.6 is not rounded away on save). */
+    private static Double[] withShare(Double[] choices, double value) {
+        for (Double choice : choices)
+            if (choice == value)
+                return choices;
+        Double[] widened = java.util.Arrays.copyOf(choices, choices.length + 1);
+        widened[choices.length] = value;
+        java.util.Arrays.sort(widened);
+        return widened;
     }
 
     private static Integer[] withValue(Integer[] choices, int value) {

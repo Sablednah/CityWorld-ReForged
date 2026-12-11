@@ -313,17 +313,21 @@ public record CityWorldSettingsData(
         ).apply(i, CavePatch::new));
     }
 
-    public record Overgrowth(boolean enabled, double intensity, boolean capVines) {
+    public record Overgrowth(boolean enabled, double intensity, boolean capVines, double moss) {
 
         /** Density multiplier: 1.0 = the tuned default, higher = more and longer vines/plants. */
         public static final double DEFAULT_INTENSITY = 1.0;
 
-        public static final Overgrowth DEFAULT = new Overgrowth(false, DEFAULT_INTENSITY, false);
+        /** The share of overgrowth's moss carpets that are laid (7.6): 1 all of them, 0 none. */
+        public static final double DEFAULT_MOSS = 1.0;
+
+        public static final Overgrowth DEFAULT = new Overgrowth(false, DEFAULT_INTENSITY, false, DEFAULT_MOSS);
 
         public static final Codec<Overgrowth> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Overgrowth::enabled),
                 Codec.DOUBLE.optionalFieldOf("intensity", DEFAULT_INTENSITY).forGetter(Overgrowth::intensity),
-                Codec.BOOL.optionalFieldOf("capVines", false).forGetter(Overgrowth::capVines)
+                Codec.BOOL.optionalFieldOf("capVines", false).forGetter(Overgrowth::capVines),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("moss", DEFAULT_MOSS).forGetter(Overgrowth::moss)
         ).apply(i, Overgrowth::new));
     }
 

@@ -600,7 +600,38 @@ public class VaultLot extends BunkerLot {
         // corners are multiples of 16, so hashing them raw is always even (types 7/9 never hit); divide to a
         // chunk index first so every type can occur. Mix in floorY so the type varies by level (each level
         // isn't a copy of the one above) — still coherent since a merged room lives within one level.
-        switch (Math.floorMod((cornerX / 16) * 13 + (cornerZ / 16) * 7 + floorY, 10)) {
+        int type = Math.floorMod((cornerX / 16) * 13 + (cornerZ / 16) * 7 + floorY, 10);
+        // a room file's room where this room takes one (7.6, cityworld:room): `vault/quarters`, `vault/office`,
+        // `vault/lab`, `vault/armoury`, `vault/mess`, or `vault` for any of them (not the hydroponics bay, which is
+        // its floor). The four quadrants of a merged room take the same file, each laid out against its own two
+        // walls (the corridor's); a doorway's cell is kept clear. The room keeps its loot: its chest goes in after.
+        String use = switch (type) {
+        case 0, 1, 2, 3 -> "quarters";
+        case 4, 5 -> "office";
+        case 6 -> "lab";
+        case 7 -> "armoury";
+        case 8 -> null;
+        default -> "mess";
+        };
+        if (use != null && chunk instanceof RealBlocks real && fileRoom(generator, real, use, fy, x1, x2, z1, z2,
+                cornerX, cornerZ)) {
+            LootProvider.LootLocation loot = switch (type) {
+            case 0, 1, 2, 3 -> LootProvider.LootLocation.VAULT_QUARTERS;
+            case 4, 5 -> LootProvider.LootLocation.VAULT_OFFICE;
+            case 7 -> LootProvider.LootLocation.VAULT_ARMOURY;
+            default -> null;
+            };
+            // in the first free corner, the far ones first (the near ones are the room's middle)
+            if (loot != null)
+                for (int[] c : new int[][] { { x1 == 1 ? x2 : x1, z1 == 1 ? z2 : z1 }, { x1 == 1 ? x2 : x1, z1 == 1 ? z1 : z2 },
+                        { x1 == 1 ? x1 : x2, z1 == 1 ? z2 : z1 } })
+                    if (chunk.isEmpty(c[0], fy, c[1]) && !chunk.isEmpty(c[0], fy - 1, c[1])) {
+                        putLoot(generator, odds, chunk, c[0], fy, c[1], Material.CHEST, loot, tier);
+                        break;
+                    }
+            return;
+        }
+        switch (type) {
         case 0, 1, 2, 3 -> livingQuarters(generator, odds, chunk, fy, x1, x2, z1, z2, tier);
         case 4, 5 -> office(generator, odds, chunk, fy, x1, x2, z1, z2, tier);
         case 6 -> lab(generator, odds, chunk, fy, x1, x2, z1, z2);
@@ -608,6 +639,32 @@ public class VaultLot extends BunkerLot {
         case 8 -> hydroponics(chunk, floorY, x1, x2, z1, z2, depth);
         default -> messHall(generator, odds, chunk, fy, x1, x2, z1, z2); // 9
         }
+    }
+
+    /** What a vault's own furnishing of a room weighs against the room files offered for it. */
+    private static final int OWN_ROOM_WEIGHT = 3;
+
+    /**
+     * A quadrant furnished from a room file, if this room takes one. A quadrant's real walls are the two it shares
+     * with the corridors (x 6 and 9, z 6 and 9); its other two sides are the middle of the merged room, or a wall
+     * {@link #divideQuadrant} built on the chunk's edge. A cell beside a gap in a corridor wall is a doorway's.
+     */
+    private static boolean fileRoom(CityWorldGenerator generator, RealBlocks chunk, String use, int fy, int x1, int x2,
+            int z1, int z2, int cornerX, int cornerZ) {
+        boolean west = x1 < 8, north = z1 < 8; // which quadrant: its corridor walls are on the far sides
+        int wallX = west ? x2 + 1 : x1 - 1, wallZ = north ? z2 + 1 : z1 - 1;
+        java.util.List<BlockFace> walls = java.util.List.of(west ? BlockFace.EAST : BlockFace.WEST,
+                north ? BlockFace.SOUTH : BlockFace.NORTH);
+        int height = 0;
+        while (height < 8 && chunk.isEmpty(west ? x1 : x2, fy + height, north ? z1 : z2))
+            height++;
+        if (height < 2)
+            return false;
+        return me.daddychurchill.CityWorld.worldgen.RoomFiles.drawNamedRoom(generator, chunk,
+                java.util.List.of("vault", "vault/" + use), OWN_ROOM_WEIGHT, x1, x2, fy, z1, z2, height + 1, walls,
+                cornerX, cornerZ,
+                (cx, cz) -> cx == (west ? x2 : x1) && chunk.isEmpty(wallX, fy, cz)
+                        || cz == (north ? z2 : z1) && chunk.isEmpty(cx, fy, wallZ));
     }
 
     private static void messHall(CityWorldGenerator generator, Odds odds, SupportBlocks chunk, int fy, int x1, int x2, int z1, int z2) {

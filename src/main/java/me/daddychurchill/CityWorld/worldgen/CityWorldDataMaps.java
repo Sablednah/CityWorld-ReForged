@@ -87,12 +87,18 @@ public final class CityWorldDataMaps {
      * measured from {@code BathBlock.setPlacedBy}, and exactly the vanilla bed contract.
      */
     public record Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props,
-            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top, int spread) {
+            List<String> vary, String indexProperty, boolean reconnect, Optional<Top> top, int spread, double weight) {
+
+        /** Every field but the weight (7.6): the shape of a declaration from 7.4. */
+        public Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props, List<String> vary,
+                String indexProperty, boolean reconnect, Optional<Top> top, int spread) {
+            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, top, spread, 1.0);
+        }
 
         /** Every field but the companion: the shape every declaration had before 7.4. */
         public Facing(int facingOffset, int parts, List<Part> layout, Map<String, String> props, List<String> vary,
                 String indexProperty, boolean reconnect) {
-            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty(), 0);
+            this(facingOffset, parts, layout, props, vary, indexProperty, reconnect, Optional.empty(), 0, 1.0);
         }
 
         public static final Codec<Facing> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -107,7 +113,11 @@ public final class CityWorldDataMaps {
                 Top.CODEC.optionalFieldOf("top").forGetter(Facing::top),
                 // 7.4: how many cells the piece's model reaches round its own block, all ways (a rug drawn three by
                 // three is 1): it is placed once where all those cells are free, never once a cell
-                Codec.INT.optionalFieldOf("spread", 0).forGetter(Facing::spread)
+                Codec.INT.optionalFieldOf("spread", 0).forGetter(Facing::spread),
+                // 7.6: how often the piece is drawn beside the others of a pool it is in (a tag has no weights, so
+                // a piece in six colours was six times as likely as a piece in one): 1 as any other, 0.25 a
+                // quarter as often, 3 three times, 0 never. See MaterialTags.weighted.
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("weight", 1.0).forGetter(Facing::weight)
         ).apply(i, Facing::new));
 
         /** The single-cell, undeclared piece. */

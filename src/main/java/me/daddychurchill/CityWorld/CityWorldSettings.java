@@ -199,6 +199,8 @@ public class CityWorldSettings {
     }
     /** Cap each outer wall-vine string with a glow lichen so live vine growth can't extend it. */
     public boolean capVines = false;
+    /** The share of overgrowth's moss carpets that are laid ({@code overgrowth.moss}, 7.6). */
+    public double overgrowthMoss = CityWorldSettingsData.Overgrowth.DEFAULT_MOSS;
 
     /**
      * Theme classified shops with a villager job-site block (cartography table = map seller, fletching
@@ -621,7 +623,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.Terrain t2 = new CityWorldSettingsData.Terrain(v, v, v, v, v, v, v, v, v, v, v, v, v,
                 t.oddsOfPristineBuilding(), v, v);
         CityWorldSettingsData.Overgrowth og = d.overgrowth();
-        CityWorldSettingsData.Overgrowth og2 = new CityWorldSettingsData.Overgrowth(v, og.intensity(), v);
+        CityWorldSettingsData.Overgrowth og2 = new CityWorldSettingsData.Overgrowth(v, og.intensity(), v, og.moss());
         CityWorldSettingsData.Shops sh = new CityWorldSettingsData.Shops(v, v, d.shops().oddsOfAtmInCivic(),
                 d.shops().oddsOfAtmInShops(), d.shops().oddsOfAtmInMalls(), d.shops().bankPlazaRadius(),
                 d.shops().oddsOfPokecenter(), d.shops().oddsOfGym(),
@@ -676,6 +678,7 @@ public class CityWorldSettings {
         includeOvergrowth = og.enabled();
         overgrowthIntensity = og.intensity();
         capVines = og.capVines();
+        overgrowthMoss = og.moss();
         caves = data.caves();
         structures = data.structures();
         cities = data.cities();
@@ -859,7 +862,7 @@ public class CityWorldSettings {
                 ids(mobGoodies), ids(mobBaddies), ids(mobAnimals), ids(mobSeaAnimals), ids(mobVagrants),
                 ids(mobSewers), ids(mobMine), ids(mobBunker), ids(mobWaterPit), ids(mobLavaPit), mobsAppend);
         CityWorldSettingsData.Overgrowth overgrowth = new CityWorldSettingsData.Overgrowth(
-                includeOvergrowth, overgrowthIntensity, capVines);
+                includeOvergrowth, overgrowthIntensity, capVines, overgrowthMoss);
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic,
                 oddsOfAtmInShops, oddsOfAtmInMalls, bankPlazaRadius, oddsOfPokecenter, oddsOfGym, gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
