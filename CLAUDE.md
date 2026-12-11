@@ -95,7 +95,11 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   `f6418f2c`, 1.21.1 `5c2b7852`, 26.1 `6ded399a`, 26.2 `3c9260cd`, 26.3 `5934e37e`: these are the line heads.
   ⚠ **The machine restarted overnight (Windows update, about 01:20 on 12-11)**: the self-tests of this code were
   cut off and the session scratchpad was wiped (probe logs, check scripts, my model renderer, the Forge 1.20.1
-  and NeoForge 1.21.1 test servers: `scripts/forge120-probe.sh` installs the first again). **Round 2** (his finds): the
+  and NeoForge 1.21.1 test servers: `scripts/forge120-probe.sh` installs the first again). **Self-tests run
+  again on the line heads, 2026-12-11 07:40 to 08:53: all six PASS, plans unchanged** (fd6df8c0 / 5be00684 /
+  c4b95b7c; 1.21.1 its own fa29df71 / f29cd995). Fleet on the heads' builds (`1.21.1` and `1.21.1 Doomsday`
+  `DEPLOYED-5c2b7852`, `1.20.1  Forge` `DEPLOYED-f6418f2c`; the others carry the round-three builds, whose code is
+  the same). **Round 2** (his finds): the
   furniture map's `weight` (`MaterialTags.weighted`), `overgrowth.moss` + Customize row, `#cityworld:cover` (a
   spawn block stands through moss and clears it), a window is glass with wall over it (boards went on fences),
   rows on slab pavements, `pad` all round, the camera on walls, barriers whole; ten Doomsday rear halves are drawn
