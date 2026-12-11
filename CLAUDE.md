@@ -126,7 +126,9 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
 - **Play-test round 4 and after (2026-12-11, afternoon), committed, NOT pushed:** master `75167d84` (round 4 +
   the notes) + `72184496` (docs), `a06863ff` (cameras at `facade:6-8`), `a3e6715a` (trails, `doorstep`, the
   table's `fitouts`) + `dd03c8e4` (docs). The lines by PATCH, each with its data commit where it has Doomsday:
-  **heads** 1.21.1 `19c8eea4`, 1.20.1 `67c81533`, 26.1 `df5ef97c`, 26.2 `b1ba4697`, 26.3 `a93e4d47`.
+  Then the trail's gap (a trail begins beside the body's own block, through the `minecraft:light` cells it
+  holds for its model: his screenshots) master `bad66aed` + `cf81503e` (docs).
+  **Heads** 1.21.1 `41637f82`, 1.20.1 `d4569e99`, 26.1 `c1b4e055`, 26.2 `254505a7`, 26.3 `517a2927`.
   **Round 4** (his finds): remains by pose (lying hold their cells; slumped only at a wall: spawn spot
   `wallfoot`, room piece `backed`; three on a rope: room `"at": "ceiling"`), footprints from the model
   (`scripts/model_bounds.py`; `Spawns.SLAB_FOOT` 9), desk calendar, a TV stand is one cell high, hospital beds head
@@ -146,9 +148,10 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   trails: 1,074 in 17x17, none on a slab, the anomalies all decay (71 strips cut off, 26 ends alone); only 2
   door trails at odds 0.7 (outside doors on a whole block are rare: real odds set to 0.4); pumps 14 of 16 on the
   islands. Blood 6's direction is from the model file, NOT seen on a client.
-  **Self-tests:** round 4 + notes PASS on 1.21.1 and 1.20.1 (12 notes each, plans unchanged); the trail code's
-  round was still running when this was written: read the session's last report, or run them again.
-  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-19c8eea4`, `1.20.1  Forge` `DEPLOYED-67c81533`; the
+  **Self-tests:** round 4 + notes PASS on all six (12 notes on every line, plans unchanged, 13:37 to 16:44);
+  the round on the heads above (trails + gap fix) was started at 16:53 and was still running when this
+  was written: read the session's last report, or run them again.
+  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-41637f82`, `1.20.1  Forge` `DEPLOYED-d4569e99`; the
   other nine carry round 4 + notes (no cameras or trails data to gain: they have no Doomsday data).
   ⚠ **"Locked up generating" after a compass teleport on 1.21.1 is not a hang** (memory
   `cityworld-1211-generation-one-chunk-at-a-time`): five dumps showed one busy worker of 21; our terrain step
