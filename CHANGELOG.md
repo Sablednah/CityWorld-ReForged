@@ -57,6 +57,11 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   quarters. One table, `cityworld:chests/notes`: replace it to write your own, or empty it to have none.
 - **Spawn files: `"at": "wallfoot"`**: the ground cell at the foot of any wall, facing away from it: a building's
   own yard or the pavement under it.
+- **Spawn files and room pieces: `trail`**: a line of a block over the ground from what was just stood, ending in
+  another (Doomsday Decoration's trail of blood from somebody's remains, or out of a door: the new spot
+  `"at": "doorstep"`). Whole blocks only.
+- **Doomsday Decoration's petrol pumps on the gas stations' pump islands**, where the vehicle mods' pumps go
+  (theirs take the place when one is installed too).
 - **Room files: `"at": "ceiling"`**: a piece hung under the ceiling, over floor that is then kept clear.
 - **A wide piece's footprint is its own**: a piece whose furniture-map layout covers several cells of ground has
   a slab pavement made whole under all of it, up to three cells by three (a portable toilet, a motorcycle,
