@@ -77,6 +77,7 @@ def hummer(colour, cabin, back):
 
 
 HUMMERS = [hummer("green", 2, 3), hummer("khaki", 4, 5), hummer("white", 6, 7)]
+LONG = [(0, 0, -1), (0, 0, 1)]                      # three long: the cell before it and the cell behind
 RAISED = [(0, -1, 0)]                              # a raised block of one cell: the floor cell under it
 
 
@@ -115,8 +116,35 @@ WRECKS = ([car(f"discard{c}car_1", f"discard{c}car_2") for c in ("green", "khaki
           + [tail_first(f"discard{c}stationwagon", f"discard{c}car_1")
              for c in ("black", "blue", "green", "grey", "khaki", "red", "white")])
 
-REMAINS = each("remains_{}", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 33, 44, 55, 66, 77, 88, 99,
-                               111, 222, 333, 444, 555, 666, 777, 888, 999])
+# The mod's remains are ten poses in three looks each (`remains_2`, `_22`, `_222`), and a pose says where it
+# belongs. Measured from the models (`scripts/model_bounds.py`), a piece that faces north:
+#   lying     2 (three cells by three), 3 (two by three), 5 and 9 (one by three): a road, a pavement, a floor
+#   slumped   1 (its own blood on the wall behind it), 4, 6, 8, 10 and the two seated ones: their backs are at the
+#             back of the cell, so they want a wall there ("some of the remains are posed as if they are slumped
+#             against the wall - one even had a blood stain for the wall - so mid road it's floating blood",
+#             owner, 2026-12-11)
+#   hanging   7: nothing below a third of a block up, and two cells high: under a ceiling ("remains 7/77/777
+#             are hanging - they're a ceiling decoration")
+# A lying one holds the cells its model lies over, so on a slab pavement all of them are made whole under it and
+# nothing else is stood through its legs.
+def _looks(n):
+    return [f"remains_{str(n) * k}" for k in (1, 2, 3)]
+
+
+def _lying(weight=None):
+    shapes = {2: [(r, 0, b) for r in (-1, 0, 1) for b in (-1, 0, 1) if (r, b) != (0, 0)],
+              3: [(-1, 0, -1), (0, 0, -1), (-1, 0, 0), (-1, 0, 1), (0, 0, 1)],
+              5: [(0, 0, -1), (0, 0, 1)],
+              9: [(0, 0, -1), (0, 0, 1)]}
+    return [Pick(b, wide=True, room=room, weight=weight) for n, room in shapes.items() for b in _looks(n)]
+
+
+SLUMPED = ([Pick(b, wide=True) for n in (1, 4) for b in _looks(n)]
+           + [Pick(b, wide=True, room=UP) for n in (6, 8) for b in _looks(n)]
+           + [Pick("remains_10", wide=True, room=[(0, 1, 0), (0, 0, -1)]),
+              Pick("remains_1010", wide=True, room=[(0, 1, 0), (0, 0, -1), (0, 1, -1)]),
+              Pick("remains_101010", wide=True, room=UP)])
+HANGING = [Pick(b, wide=True, room=UP) for b in _looks(7)]
 RUIN = ["apocalypse"]
 TOWN = ["lowrise", "midrise", "highrise", "shopping", "municipal", "industrial", "construction"]
 COUNTRY = ["neighborhood", "farm", "park", "nature", "outland"]
@@ -179,22 +207,51 @@ def strewn(pool, chance, count=1):
 # most of every office building (905 pieces of lab glass in a 17 by 17 chunk probe). A lab is a find, not a district.
 LAB = [bench(1, required=True), bench(0), bench(2), on("decor/lab_machine", 1), on("decor/lab_glass", 0, chance=0.9),
        on("decor/lab_glass", 2, chance=0.9)]
-OUTBREAK = [strewn("decor/remains", 0.7), strewn("decor/grim_floor", 0.8, 2),
-            stood("hangingbottlerod", "side", chance=0.4)]
+def slumped(chance):
+    """somebody against the room's wall"""
+    return {"pool": "cityworld:decor/remains_sat", "at": "wall", "facing": "out", "chance": chance, "required": False,
+            "backed": True}
+
+
+def hung(chance):
+    """somebody hanging from the ceiling (`"at": "ceiling"`)"""
+    return {"pool": "cityworld:decor/remains_hung", "at": "ceiling", "chance": chance, "required": False}
+
+
+def suit(u, chance):
+    """a protective suit on its hook: its bar is at the back of the cell, so it hangs on the wall ("hazmat suits
+    have a bar on the back where they attach to wall - meant to be hanging on walls", owner, 2026-12-11). Written
+    before the bench of the same cell, which then stands only where the suit does not."""
+    return {"block": "doomsday_decoration:chemicalprotectiveclothing", "cell": [u, 0, 0], "facing": "out",
+            "chance": chance, "required": False, "backed": True}
+
+
+def bed(u, required=False):
+    """a hospital bed with its head to the wall: the block is its foot, a cell out from the wall and looking away
+    from it, and the pillow is in the cell behind ("hospital beds are wrong way round", owner, 2026-12-11: they
+    lay feet to the wall)"""
+    return {"block": "doomsday_decoration:medical_bed", "cell": [u, 0, 1], "facing": "out", "required": required,
+            "backed": True}
+
+
+OUTBREAK = [slumped(0.6), strewn("decor/remains", 0.5), strewn("decor/grim_floor", 0.8, 2), hung(0.15),
+            stood("hangingbottlerod", "wall", chance=0.4)]
 OFFICES = ["office", "office/private", "civic/office", "school", "business", "bunker"]
 ROOMS = {
-    "research_lab": {"for": OFFICES, "weight": 1, "chance": 0.25, "size": [3, 2], "pieces": LAB + [
-        stood("chemicalprotectiveclothing", "side", chance=0.5),
+    "research_lab": {"for": OFFICES, "weight": 1, "chance": 0.25, "size": [3, 2], "pieces": [suit(2, 0.5)] + LAB + [
         {"pool": "cityworld:furniture/chair", "cell": [1, 0, 1], "facing": "wall", "chance": 0.6, "required": False}]},
     "outbreak_lab": {"for": OFFICES + ["flat"], "weight": 1, "chance": 0.5, "size": [3, 2], "styles": RUIN,
-                     "pieces": LAB + [
-        stood("chemicalprotectiveclothing", "side", chance=0.7)] + OUTBREAK},
+                     "pieces": [suit(2, 0.7)] + LAB + OUTBREAK},
+    # a room nobody left: somebody against the wall, what they dropped, and now and then somebody on a rope
+    "last_room": {"for": OFFICES + ["flat", "civic", "cafe"], "weight": 1, "chance": 0.3, "size": [3, 2],
+                  "styles": RUIN, "pieces": [
+        dict(slumped(1.0), required=True), slumped(0.3), strewn("decor/grim_floor", 0.9, 3),
+        strewn("decor/remains", 0.4), hung(0.3),
+        {"pool": "cityworld:furniture/chair", "at": "front", "facing": "left", "chance": 0.5, "required": False}]},
     "quarantine": {"for": ["flat", "civic", "school", "office/private", "bunker"], "weight": 1, "chance": 0.4,
                    "size": [3, 2], "styles": RUIN, "pieces": [
-        # (a bed is two cells long, the second behind the first: `facing` the wall, it lies out into the room.
-        # Facing out its second cell was in the wall, and the room was never drawn: 0 beds in two probes)
-        {"block": "doomsday_decoration:medical_bed", "at": "wall", "facing": "wall", "required": True},
-        stood("hangingbottlerod", "wall"), stood("chemicalprotectiveclothing", "side", chance=0.6),
+        bed(0, required=True), bed(2), stood("hangingbottlerod", "wall"),
+        stood("chemicalprotectiveclothing", "wall", chance=0.6, backed=True),
         stood("stretcher", "any", chance=0.4), stood("bodybag", "any", chance=0.5),
         strewn("decor/sick_bay", 0.6), strewn("decor/grim_floor", 0.8, 2)]},
     "server_room": {"for": ["office", "office/private", "civic/office", "business", "bunker"], "weight": 1,
@@ -205,9 +262,12 @@ ROOMS = {
         stood("host", "side", chance=0.7), stood("fan", "any", chance=0.4)]},
     "break_room": {"for": ["office/lounge", "office", "cafe", "civic/office"], "weight": 1, "chance": 0.3,
                    "size": [3, 2], "pieces": [
-        # (a vending machine is a raised block: it stands in the cell above the floor's)
-        {"pool": "cityworld:decor/vending_machine", "cell": [0, 1, 0], "facing": "out", "required": True},
-        bench(2), on("decor/break_room", 2), stood("waterdispenser", "wall"),
+        # (a vending machine is a raised block: it stands in the cell above the floor's. And it is wider than
+        # its cell, so it holds the cells either side: the middle of the wall)
+        {"pool": "cityworld:decor/vending_machine", "cell": [1, 1, 0], "facing": "out", "required": True},
+        {"pool": "cityworld:decor/lab_bench", "cell": [2, 0, 1], "facing": "left", "required": False},
+        {"pool": "cityworld:decor/break_room", "cell": [2, 1, 1], "facing": "left", "required": False},
+        stood("waterdispenser", "side"),
         {"pool": "cityworld:furniture/table", "at": "front", "required": False},
         {"pool": "cityworld:furniture/chair", "at": "front", "facing": "left", "required": False}]},
     "arcade": {"for": ["cafe", "office/lounge"], "weight": 1, "chance": 0.4, "size": [3, 2], "pieces": [
@@ -216,10 +276,11 @@ ROOMS = {
         {"pool": "cityworld:decor/arcade", "cell": [2, 0, 0], "facing": "out", "chance": 0.7, "required": False}]},
     # ---- a vault's rooms (a vault is an Apocalypse world's, so its laboratory is the outbreak's)
     "vault_lab": {"for": ["vault/lab"], "weight": 6, "size": [5, 3], "pieces": LAB + [
-        stood("insulationcabinet", "wall"), stood("chemicalprotectiveclothing", "side", count=2),
+        stood("insulationcabinet", "wall"), stood("chemicalprotectiveclothing", "wall", count=2, backed=True),
         stood("theserver", "side", chance=0.5), stood("safe", "corner", chance=0.4)] + OUTBREAK},
     "vault_armoury": {"for": ["vault/armoury"], "weight": 3, "size": [5, 3], "pieces": [
-        {"pool": "cityworld:decor/weapon_rack", "at": "wall", "facing": "out", "count": 2, "required": True},
+        {"pool": "cityworld:decor/weapon_rack", "at": "wall", "facing": "out", "count": 2, "required": True,
+         "backed": True},
         {"block": "doomsday_decoration:weaponbox", "at": "side", "count": 2, "required": False},
         {"block": "doomsday_decoration:acrate", "at": "any", "count": 2, "required": False},
         strewn("decor/military", 0.9, 3), stood("mortar", "any", chance=0.3)]},
@@ -229,10 +290,11 @@ ROOMS = {
         {"pool": "cityworld:furniture/chair", "cell": [1, 0, 1], "facing": "wall", "required": False},
         stood("host", "side", count=2), stood("safe", "corner", chance=0.5), strewn("decor/remains", 0.3)]},
     "vault_sick_bay": {"for": ["vault/quarters"], "weight": 1, "size": [5, 3], "pieces": [
-        {"block": "doomsday_decoration:medical_bed", "at": "wall", "facing": "wall", "count": 2, "required": True},
-        stood("hangingbottlerod", "wall", count=2), stood("chemicalprotectiveclothing", "side"),
+        bed(0, required=True), bed(2), bed(4), stood("hangingbottlerod", "wall", count=2),
+        stood("chemicalprotectiveclothing", "wall", backed=True),
         stood("stretcher", "any", chance=0.6), stood("bodybag", "any", chance=0.6),
-        strewn("decor/sick_bay", 0.8, 2), strewn("decor/remains", 0.5), strewn("decor/grim_floor", 0.7, 2)]},
+        strewn("decor/sick_bay", 0.8, 2), slumped(0.4), strewn("decor/remains", 0.4),
+        strewn("decor/grim_floor", 0.7, 2)]},
 }
 
 MOD = Mod(
@@ -245,12 +307,18 @@ MOD = Mod(
         "furniture/sofa": picks(["sofa"]) + [Pick("sofa_2", room=SIDES)],
         "furniture/table": picks(["table"]),
         "furniture/desk": picks(["classroomdesk"]) + CUBICLES,
-        "furniture/drawer": picks(["metaldrawer", "metaldrawer_2", "woodendrawer", "woodendrawer_2", "officedrawers_1",
-                                   "officedrawers_2"]),
+        # (the office drawers are a block and a half high: they hold the cell over them, or what is stood on a
+        # drawer stands in their top: "one of the office drawers is 1.5 block high model - so things on the 1.5
+        # one clip", owner, 2026-12-11)
+        "furniture/drawer": picks(["metaldrawer", "metaldrawer_2", "woodendrawer", "woodendrawer_2"])
+                            + [Pick(b, room=UP) for b in ("officedrawers_1", "officedrawers_2")],
         "furniture/cabinet": picks(["metalcabinet", "metalcabinet_2", "woodencabinet", "woodencabinet_2"])
                              + [Pick("cabinet", room=BESIDE_UP)],
         "furniture/wardrobe": [Pick(b, room=UP) for b in ("lockers", "lockers_2")],
-        "furniture/bed": [Pick(b, room=BEHIND) for b in ("bed", "medical_bed")],
+        "furniture/bed": [Pick("bed", room=BEHIND)],
+        # a hospital's beds (CityWorld's hospitals lay these in their wards, and the room files a sick bay's):
+        # two cells long, the second behind the first, and the pillow in the second
+        "furniture/hospital_bed": [Pick("medical_bed", room=BEHIND)],
         "furniture/bath": [Pick("bathtub", room=BEHIND)],
         "furniture/toilet": picks(["closestool"]),
         "furniture/sink": picks(["washbasin"]),
@@ -271,8 +339,9 @@ MOD = Mod(
         "decor/hanging_light": picks(each("fluorescentlamp_{}", [1, 2, 3]) + each("roundlamps{}", ["", "_2", "_3"])),
         "decor/exit_sign": picks(["exit", "exit_2", "exit_3"]),
         "decor/curtain": picks(each("{}curtains", ["white", "grey", "blue", "green", "red", "yellow"])),
+        # (`calendar_2` is a desk calendar: it hung on walls with `calendar`, which is a wall one. Owner, 2026-12-11)
         "decor/desk": picks(["phone", "folder_1", "folder_2", "book", "bookpile", "bookpile_2", "globe", "radio",
-                             "microphone", "tablelamp", "projector", "trophy", "laboratoryreport"]),
+                             "microphone", "tablelamp", "projector", "trophy", "laboratoryreport", "calendar_2"]),
         "decor/surface": picks(["cup", "cup_2", "bottle", "bottle_2", "plate", "kettle", "teapot", "jar", "ziptopcan",
                                 "firstaidkit", "coffee", "scale"]),
         # (a tag has no weights: six colours of suitcase were six entries of this pool's fourteen, and a ruin's
@@ -281,7 +350,7 @@ MOD = Mod(
                        + picks(["knapsack", "teddybear", "toolbox", "bucket", "pottedplant", "pottedplant_2", "printer",
                                 "luggage", "fan", "host", "caution_wet_floor"])
                        + [Pick("waterdispenser", room=UP), Pick("fan_2", room=UP)],
-        "decor/wall": picks(["calendar", "calendar_2", "corkboard", "mirror", "blackboard", "blackboard_2",
+        "decor/wall": picks(["calendar", "corkboard", "mirror", "blackboard", "blackboard_2",
                              "fire_extinguisher", "radiator", "watch"])
                       # (eight more blackboards and five children's drawings: a quarter each, or a wall is all boards)
                       + picks(each("blackboard_{}", [3, 4, 5, 6, 7, 8, 9, 10]), weight=0.25)
@@ -314,10 +383,17 @@ MOD = Mod(
                             Pick("hangingbottlerod", room=UP), Pick("theserver", room=UP), Pick("safe", room=UP),
                             Pick("stretcher", room=BEHIND)],
         "decor/sick_bay": picks(["medicalbox", "firstaidkit"]),
+        # along a hospital ward's wall, between the beds (a suit hangs on the wall: its back is to it)
+        "decor/ward": [Pick("hangingbottlerod", room=UP), Pick("chemicalprotectiveclothing", room=UP),
+                       Pick("insulationcabinet", room=BESIDE_UP), Pick("wheelchair", wide=True)],
         "decor/weapon_rack": [Pick(b, room=BESIDE_UP) for b in each("weapon_rack{}", ["", "_2", "_3", "_4"])],
         "decor/military": picks(["mortarmissile", "ammunitionbox"]) + [Pick("accessorybox_2", wide=True)],
         "decor/arcade": [Pick(b, room=UP) for b in each("arcadegame{}", ["", "_2", "_3", "_4", "_5"])],
-        "decor/vending_machine": [Pick(b, wide=True, room=RAISED)
+        # (a vending machine is a raised block a block and a half wide: it holds the cells either side of it,
+        # at the floor and at its own height, and the one over it. "vending machines are more than 1 block in
+        # size - need space near", owner, 2026-12-11)
+        "decor/vending_machine": [Pick(b, wide=True, room=RAISED + [(-1, -1, 0), (1, -1, 0), (-1, 0, 0), (1, 0, 0),
+                                                                    (0, 1, 0)])
                                   for b in each("vendingmachine{}", ["", "_2", "_3", "_4"])],
         "decor/break_room": [Pick("coffee_machine", wide=True)],
         # ---- an Apocalypse world's own
@@ -327,13 +403,15 @@ MOD = Mod(
                                   + ["newspaper", "newspaper_2", "wastepaper_1", "wastepaper_2", "trashbag", "trashbag_2",
                                      "trashbag_3"], wide=True)
                             # ("the remains look cool and work well - if we can have those weighted to be more
-                            # common", owner, 2026-12-10: all twenty-eight shapes of them, half each, so that half
-                            # of what lies on a ruin's floors is somebody)
-                            + picks(REMAINS, wide=True, weight=0.5),
-        # the remains alone, for the spawn files (`"block": "#cityworld:decor/remains"`: any one of them)
-        "decor/remains": picks(REMAINS, wide=True),
-        # a skeleton sat against a wall, and one stood with its gun
-        "decor/remains_sat": [Pick("remains_101010", wide=True, room=UP), Pick("remains_1010", wide=True, room=UP)],
+                            # common", owner, 2026-12-10: the twelve that lie, one each, so that half of what
+                            # lies on a ruin's floors is somebody)
+                            + _lying(),
+        # the remains that lie, alone, for the spawn files (`"block": "#cityworld:decor/remains"`: any one of them)
+        "decor/remains": _lying(),
+        # the ones slumped or sat against a wall, and the one stood with its gun: at a wall's foot
+        "decor/remains_sat": SLUMPED,
+        # and the ones on a rope: a room file's `"at": "ceiling"`
+        "decor/remains_hung": HANGING,
         "decor/rubble": picks(["hollowbrick", "redbrick", "ironrod", "steelpipe"], wide=True),
         "decor/fallen_door": [Pick(b, wide=True, room=BEHIND)
                               for b in each("damageddoor_{}", [21, 31, 41, 51, 61, 71, 81, 91, 101, 111, 121])],
@@ -350,21 +428,27 @@ MOD = Mod(
         "fittings/block_car_wreck": WRECKS,
         # ---- stood by the spawn files below (a piece is laid out by this map whatever places it)
         # the whole motorcycles, in six colours (`motorcycle_2` is the wreck)
-        "decor/motorcycle": picks(["motorcycle"] + each("motorcycle_{}", [3, 4, 5, 6, 7]), wide=True),
+        # (two and a half cells long: the cell before it and the cell behind are its own)
+        "decor/motorcycle": [Pick(b, wide=True, room=LONG) for b in ["motorcycle"] + each("motorcycle_{}", [3, 4, 5, 6, 7])],
         # a cafe's parasol: the block is the canopy with a stub of its pole, so it stands on two of the thin poles
         "decor/parasol": [Pick(f"parasol_{n}", wide=True, parts=[Part("roadsignpole", up=-1), Part("roadsignpole", up=-2)])
                           for n in range(1, 8)],
-        "decor/street": [AMBULANCE, Pick("publictelephone", room=UP), Pick("motorcycle_2", wide=True),
-                         Pick("bodybag", wide=True), Pick("woodenpallets", wide=True), Pick("sandbag", wide=True)]
+        "decor/street": [AMBULANCE, Pick("publictelephone", room=UP), Pick("motorcycle_2", wide=True, room=LONG),
+                         Pick("bodybag", wide=True, room=LONG), Pick("woodenpallets", wide=True), Pick("sandbag", wide=True)]
                         + picks(["fire_hydrant", "trafficcone", "oildrum", "shopping_cart", "stroller", "wheelchair",
-                                 "gravestone", "trashcan_3", "trashcan_4", "warningpost"], wide=True)
+                                 "gravestone", "trashcan_3", "warningpost"], wide=True)
+                        + [Pick("trashcan_4", wide=True, room=BESIDE)]
                         # a crowd barrier is three blocks: an end whose foot is on its left as you look at it
                         # (`_1`: x 15 to 16 when it faces north), a middle with none (`_2`) and the other end
                         # (`_3`). One alone is half a barrier ("needs its partner", owner, 2026-12-10): `_1` is
                         # stood as a barrier of three, `_3` as one of two
                         + HUMMERS
                         + [Pick("airdrop", wide=True, room=ground([-1, 0, 1]) + [(r, 1, b) for b in (-1, 0, 1) for r in (-1, 0, 1)]),
-                           Pick("wc", wide=True, room=RAISED + UP),
+                           # (a portable toilet is a raised block nearly two cells wide: three by three at the
+                           # ground and at its own height. "wcs need bigger footprint on slabs", owner, 2026-12-11)
+                           Pick("wc", wide=True, room=ground([-1, 0, 1]) + [(r, 0, b) for b in (-1, 0, 1)
+                                                                             for r in (-1, 0, 1) if (r, b) != (0, 0)]
+                                + UP),
                            Pick("hesco", room=[(-1, 0, 0), (0, 0, 1), (-1, 0, 1), (0, 1, 0), (-1, 1, 0), (0, 1, 1), (-1, 1, 1)]),
                            Pick("browning_m_2", wide=True, room=[(-1, 0, 0), (0, 0, 1), (-1, 0, 1), (0, 0, -1), (-1, 0, -1), (0, 1, 0)]),
                            Pick("mortar", wide=True, room=UP),
@@ -525,12 +609,15 @@ MOD = Mod(
         # actually a concrete barrier across roads would be thematic ... the remains ... more common, esp on roads
         # ... work out how to get as much doomsday into apocalypse as you can")
         # the dead: any of the twenty-eight shapes (`#tag`), most of all on the roads
-        "remains_road": dict(road("#cityworld:decor/remains", 0.35), count=1, count_max=2),
-        "remains_pavement": {"block": "#cityworld:decor/remains", "at": "sidewalk", "styles": RUIN, "odds": 0.25},
+        # (`facing=*`: lying any way round, and a pose of several cells is tried all four ways)
+        "remains_road": dict(road("#cityworld:decor/remains[facing=*]", 0.4), count=1, count_max=2),
+        "remains_pavement": {"block": "#cityworld:decor/remains", "at": "sidewalk", "styles": RUIN, "odds": 0.2},
         "remains_alley": {"block": "#cityworld:decor/remains", "at": "alley", "styles": RUIN, "odds": 0.15},
-        "remains_park": {"block": "#cityworld:decor/remains", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
-                         "odds": 0.3, "count": 1, "count_max": 3},
-        "remains_sat": {"block": "#cityworld:decor/remains_sat", "at": "alley", "styles": RUIN, "odds": 0.08},
+        "remains_park": {"block": "#cityworld:decor/remains[facing=*]", "at": "outdoors", "lots": ["ParkLot"],
+                         "styles": RUIN, "odds": 0.3, "count": 1, "count_max": 3},
+        # slumped against a wall: at the foot of one (`wallfoot`: a building's own yard, and the pavement under it)
+        "remains_sat": {"block": "#cityworld:decor/remains_sat", "at": "wallfoot", "styles": RUIN, "odds": 0.3,
+                        "count": 1, "count_max": 2},
         # road blocks, kerb to kerb (`roadway`: the roadway of a street between junctions, turned to look along it,
         # so a row runs across it). `roadway:3-3` begins at one kerb; a row of ten is the whole road, one of four
         # or five leaves a way round. Sandbag piles and concrete barriers are drawn to meet their neighbours.

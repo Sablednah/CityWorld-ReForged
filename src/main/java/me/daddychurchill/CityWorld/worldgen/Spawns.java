@@ -390,10 +390,12 @@ public final class Spawns {
 
     /**
      * 7.6: whether a piece laid out over several cells of ground may stand here: a whole block under every cell of
-     * its foot, or, for a foot of up to three cells (a bench), a bottom slab that {@link #wholeUnder} then makes
-     * whole. On a pavement of slabs the slab under a piece's own block alone was made whole, and a wrecked car six
-     * cells long stood half a block up on one stone (owner, 2026-12-10). A piece that hangs (nothing under its own
-     * block) is not judged.
+     * its foot, or, for a foot of up to nine cells (three by three: a bench, somebody's remains, a portable
+     * toilet), a bottom slab that {@link #wholeUnder} then makes whole. On a pavement of slabs the slab under a
+     * piece's own block alone was made whole, and a wrecked car six cells long stood half a block up on one stone
+     * (owner, 2026-12-10). A piece that hangs (nothing under its own block) is not judged. (Three cells until
+     * the cells a piece's model lies over were held for it: "wcs need bigger footprint on slabs. footprints in
+     * general seem a big variable", owner, 2026-12-11. A car is twelve and more: it stands on whole blocks.)
      */
     private static boolean footing(RealBlocks chunk, int x, int y, int z,
             me.daddychurchill.CityWorld.compat.Material piece, me.daddychurchill.CityWorld.compat.BlockFace facing) {
@@ -411,10 +413,13 @@ public final class Spawns {
             return true;
         for (int[] c : cells)
             if (c[1] == low && !(chunk.insideXYZ(c[0], low - 1, c[2]) && (chunk.isSturdyTop(c[0], low - 1, c[2])
-                    || foot <= 3 && bottomSlab(chunk, c[0], low - 1, c[2]))))
+                    || foot <= SLAB_FOOT && bottomSlab(chunk, c[0], low - 1, c[2]))))
                 return false;
         return true;
     }
+
+    /** The biggest foot, in cells, that a slab pavement is made whole under: three by three. */
+    private static final int SLAB_FOOT = 9;
 
     private static int lowest(int[][] cells, int y) {
         int low = y;
@@ -822,7 +827,7 @@ public final class Spawns {
      */
     private static boolean hangs(CityWorldGenerator generator, RealBlocks chunk, Scan scan, String at, int[] p) {
         String kind = at.toLowerCase(Locale.ROOT);
-        if (p.length > 3 && (onWall(kind) || kind.startsWith("alley") || kind.startsWith("gap"))) {
+        if (p.length > 3 && (onWall(kind) || kind.startsWith("alley") || kind.equals("wallfoot") || kind.startsWith("gap"))) {
             // the wall is the other way from the yaw that faces away from it: 0 south, 90 west, 180 north, 270 east
             int dx = p[3] == 270 ? -1 : p[3] == 90 ? 1 : 0, dz = p[3] == 0 ? -1 : p[3] == 180 ? 1 : 0;
             return (dx != 0 || dz != 0) && afloat(generator, chunk, scan, p[0] + dx, p[1], p[2] + dz, new int[] { dx, dz });
@@ -1175,8 +1180,13 @@ public final class Spawns {
             return out;
         }
         boolean alley = kind.equals("alley");
+        // 7.6: the ground cell at the foot of any wall, turned to face away from it: a building's own yard, as
+        // "alley", and a street's pavement under the buildings beside it (somebody slumped against a wall: the
+        // mod's seated remains lay in mid road, "then need to generate where theres a block behind them", owner,
+        // 2026-12-11). A pavement of slabs is a floor here as it is for "sidewalk".
+        boolean wallfoot = kind.equals("wallfoot");
         boolean window = kind.equals("window") || kind.startsWith("window:"), door = kind.equals("door");
-        if (!alley && !window && !door && !kind.equals("facade") && !kind.startsWith("facade:"))
+        if (!alley && !wallfoot && !window && !door && !kind.equals("facade") && !kind.startsWith("facade:"))
             return spots(generator, chunk, at);
         List<int[]> out = new ArrayList<>();
         if (door) {
@@ -1208,6 +1218,8 @@ public final class Spawns {
         }
         if (lot.style == PlatLot.LotStyle.ROAD && (alley || bridge(generator, lot, chunk, scan)))
             return out;
+        if (wallfoot)
+            return lot.style == PlatLot.LotStyle.NATURE ? out : wallFeet(generator, lot, chunk, scan);
         if (alley) {
             // the ground cell only, in the building's own lot
             if (lot.style != PlatLot.LotStyle.NATURE)
@@ -1236,6 +1248,42 @@ public final class Spawns {
                         continue;
                 }
                 out.add(p);
+            }
+        return out;
+    }
+
+    /**
+     * 7.6, {@code "at": "wallfoot"}: the open-air ground cells with a wall on one side (two cells of backing, one on
+     * the other, as {@link #walls} has it; on a road only the buildings' beyond the chunk's edge), each with the
+     * yaw that faces away from the wall. The ground is a whole block or a pavement's slab, and the moss and litter
+     * on it is no obstacle: a ruin's pavements are carpeted, and {@link #walls} reads the cell over the moss, which
+     * is not a ground cell (measured on seed 8675309, Apocalypse, 17 by 17 chunks, one file at odds 0.6: 24 pieces
+     * stood from that list, 62 from this one, every one with its wall behind it).
+     */
+    private static List<int[]> wallFeet(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Scan scan) {
+        int street = generator.streetLevel;
+        int[][] sides = { { -1, 0, 270 }, { 1, 0, 90 }, { 0, -1, 0 }, { 0, 1, 180 } };
+        me.daddychurchill.CityWorld.compat.BlockFace[] toward = { me.daddychurchill.CityWorld.compat.BlockFace.EAST,
+                me.daddychurchill.CityWorld.compat.BlockFace.WEST, me.daddychurchill.CityWorld.compat.BlockFace.SOUTH,
+                me.daddychurchill.CityWorld.compat.BlockFace.NORTH };
+        List<int[]> out = new ArrayList<>();
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int y = top(generator, chunk, scan, x, z) + 1;
+                while (y - 1 > street && cover(chunk, x, y - 1, z))
+                    y--;
+                if (y > street + 2 || !(chunk.isSturdyTop(x, y - 1, z) || bottomSlab(chunk, x, y - 1, z)))
+                    continue;
+                for (int k = 0; k < sides.length; k++) {
+                    int nx = x + sides[k][0], nz = z + sides[k][1];
+                    if (lot.style == PlatLot.LotStyle.ROAD && nx >= 0 && nx <= 15 && nz >= 0 && nz <= 15)
+                        continue; // (what stands in a road's own chunk is a statue, a booth or a sign)
+                    if (backing(chunk, nx, y, nz, toward[k], false) && backing(chunk, nx, y + 1, nz, toward[k], false)
+                            && !standsAlone(chunk, nx, y, nz, x, z)) {
+                        out.add(new int[] { x, y, z, sides[k][2] });
+                        break;
+                    }
+                }
             }
         return out;
     }
@@ -1310,7 +1358,7 @@ public final class Spawns {
         if (b.spawn().structure().isPresent()) {
             // against a wall it is stacked up it; anywhere else it stands on the ground, turned to the spot's heading
             String where = b.spawn().at().toLowerCase(Locale.ROOT);
-            boolean wall = where.startsWith("facade") || where.equals("alley") || where.startsWith("gap");
+            boolean wall = where.startsWith("facade") || where.equals("alley") || where.equals("wallfoot") || where.startsWith("gap");
             if (!wall && yaw < 0 && b.spawn().view() > 0) {
                 // a spot with no heading of its own (a roof), and a file that wants a view: the first way round
                 // from a random one that gives it one, and nowhere if none does
