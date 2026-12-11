@@ -93,7 +93,7 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   the pool `cityworld:fittings/block_car_wreck` fills a ruined car park's bays. A spawn file's piece of several
   cells written `[facing=*]` is tried all four ways round before it is given up. See PALETTES.md.
 - For pack makers: the pool **`cityworld:decor/pelmet`**. A curtain that is only a strip along the top, listed
-  there as well as in `decor/curtain`, is hung in the top row of a window alone ([Let's Do] Furniture's and
+  there as well as in `decor/curtain`, is hung in the top row of a window alone ([Let's Do] Furniture's, Valhelsia Furniture's and
   Another Furniture's are).
 
 ### Fixed
