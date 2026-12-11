@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:streetlamp_1",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "lift": 4,
+  "requires_mod": "doomsday_decoration"
+}

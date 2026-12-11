@@ -1,0 +1,9 @@
+{
+  "block": "doomsday_decoration:exhaustfan",
+  "at": "roof",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "requires_mod": "doomsday_decoration"
+}

@@ -42,10 +42,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:motorcycle",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:motorcycle_2",
       "required": false
     },
@@ -139,6 +135,18 @@
     },
     {
       "id": "doomsday_decoration:parkstreetlights_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:streetlamp_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:streetlamp_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:barriergate",
       "required": false
     },
     {

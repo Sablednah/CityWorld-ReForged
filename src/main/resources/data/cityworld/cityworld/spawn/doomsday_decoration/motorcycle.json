@@ -1,5 +1,5 @@
 {
-  "block": "doomsday_decoration:motorcycle",
+  "block": "#cityworld:decor/motorcycle",
   "at": "sidewalk",
   "odds": 0.02,
   "districts": [

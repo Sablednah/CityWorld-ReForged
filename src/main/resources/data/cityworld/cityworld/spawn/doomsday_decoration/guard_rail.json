@@ -1,0 +1,20 @@
+{
+  "block": "doomsday_decoration:guardrail",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "row": 4,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "industrial",
+    "construction"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

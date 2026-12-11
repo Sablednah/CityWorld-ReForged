@@ -1,6 +1,6 @@
 {
   "block": "doomsday_decoration:fixedgenerator",
-  "at": "sidewalk",
+  "at": "roadway:4-9",
   "styles": [
     "apocalypse"
   ],
@@ -10,6 +10,5 @@
     "municipal",
     "construction"
   ],
-  "pad": 1,
   "requires_mod": "doomsday_decoration"
 }
