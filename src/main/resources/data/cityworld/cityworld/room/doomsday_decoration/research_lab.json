@@ -1,0 +1,102 @@
+{
+  "for": [
+    "office",
+    "office/private",
+    "civic/office",
+    "school",
+    "business",
+    "bunker"
+  ],
+  "weight": 1,
+  "chance": 0.25,
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:decor/lab_bench",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": true
+    },
+    {
+      "pool": "cityworld:decor/lab_bench",
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/lab_bench",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/lab_machine",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 1.0,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/lab_glass",
+      "cell": [
+        0,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.9,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/lab_glass",
+      "cell": [
+        2,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.9,
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:chemicalprotectiveclothing",
+      "at": "side",
+      "facing": "out",
+      "required": false,
+      "chance": 0.5
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        1,
+        0,
+        1
+      ],
+      "facing": "wall",
+      "chance": 0.6,
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

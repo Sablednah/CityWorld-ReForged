@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:bodybag",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "requires_mod": "doomsday_decoration"
+}

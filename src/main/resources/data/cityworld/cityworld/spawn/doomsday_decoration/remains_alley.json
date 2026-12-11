@@ -1,0 +1,10 @@
+{
+  "block": "#cityworld:decor/remains",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

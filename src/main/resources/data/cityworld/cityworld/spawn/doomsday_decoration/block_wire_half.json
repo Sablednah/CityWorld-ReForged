@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:wiremesh",
+  "at": "roadway:5-8",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "row": 4,
+  "requires_mod": "doomsday_decoration"
+}

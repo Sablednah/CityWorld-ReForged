@@ -1,0 +1,15 @@
+{
+  "block": "doomsday_decoration:cart_2",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "districts": [
+    "construction",
+    "industrial",
+    "shopping"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

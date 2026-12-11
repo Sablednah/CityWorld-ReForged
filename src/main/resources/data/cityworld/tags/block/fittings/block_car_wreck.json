@@ -2,31 +2,11 @@
   "replace": false,
   "values": [
     {
-      "id": "doomsday_decoration:discardblackcar_1",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:discardbluecar_1",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:discardgreencar_1",
       "required": false
     },
     {
-      "id": "doomsday_decoration:discardgreycar_1",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:discardkhakicar_1",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:discardredcar_1",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:discardwhitecar_1",
       "required": false
     },
     {

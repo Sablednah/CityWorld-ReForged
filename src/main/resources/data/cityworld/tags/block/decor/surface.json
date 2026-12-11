@@ -748,6 +748,10 @@
     {
       "id": "doomsday_decoration:coffee",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:scale",
+      "required": false
     }
   ]
 }

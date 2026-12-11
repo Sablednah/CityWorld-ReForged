@@ -35101,6 +35101,215 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:accessorybox_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:airconditioning": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:airconditioning_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:airdrop": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:alightswitch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
     "doomsday_decoration:ambulance_1": {
       "neoforge:conditions": [
         {
@@ -35113,11 +35322,13 @@
         "layout": [
           {},
           {
+            "up": 1,
             "back": 3,
             "block": "doomsday_decoration:ambulance_2",
             "turn": 180
           },
           {
+            "up": 1,
             "back": 5,
             "block": "doomsday_decoration:ambulance_3",
             "turn": 180
@@ -35222,7 +35433,21 @@
             "block": "minecraft:light"
           },
           {
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
             "right": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
             "back": 5,
             "props": {
               "level": "0"
@@ -35251,6 +35476,132 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:arcadegame": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:arcadegame_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:arcadegame_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:arcadegame_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:arcadegame_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:atm": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:bathtub": {
       "neoforge:conditions": [
         {
@@ -35272,6 +35623,17 @@
         ]
       }
     },
+    "doomsday_decoration:beaker": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:bed": {
       "neoforge:conditions": [
         {
@@ -35291,6 +35653,17 @@
             "block": "minecraft:light"
           }
         ]
+      }
+    },
+    "doomsday_decoration:bench": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:black_jeep_1": {
@@ -35422,6 +35795,18 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:blackboard_10": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
     "doomsday_decoration:blackboard_2": {
       "neoforge:conditions": [
         {
@@ -35433,6 +35818,90 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:blackboard_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_7": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_8": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
+    "doomsday_decoration:blackboard_9": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.25
+      }
+    },
     "doomsday_decoration:blackluggage": {
       "neoforge:conditions": [
         {
@@ -35441,7 +35910,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:blackpickuptruck": {
@@ -36001,7 +36471,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:bluepickuptruck": {
@@ -36424,6 +36895,43 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:broadcast": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -3,
+            "block": "doomsday_decoration:pole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:broadcaster": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:brown_jeep_1": {
       "neoforge:conditions": [
         {
@@ -36534,6 +37042,64 @@
           {
             "right": 1,
             "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:browning_m_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
             "props": {
               "level": "0"
             },
@@ -36682,6 +37248,28 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:bus_stop_board": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:cabinet": {
       "neoforge:conditions": [
         {
@@ -36740,6 +37328,28 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:cart": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:cart_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:carton": {
       "neoforge:conditions": [
         {
@@ -36762,7 +37372,29 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:carton_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:cashregister": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:caution_wet_floor": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -36784,6 +37416,28 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:centralairconditioning": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:centrifuge": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:chair": {
       "neoforge:conditions": [
         {
@@ -36793,6 +37447,27 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:chemicalprotectiveclothing": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:classroomchairs": {
@@ -36829,6 +37504,28 @@
       }
     },
     "doomsday_decoration:coffee": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:coffee_machine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:constanttemperatureincubator": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -36914,6 +37611,237 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:damageddoor_101": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_111": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_121": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_21": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_31": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_41": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_51": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_61": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_71": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_81": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:damageddoor_91": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:discard_bluevan_1": {
@@ -37166,127 +38094,6 @@
           {
             "back": 3,
             "block": "doomsday_decoration:discard_white_jeep_2",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:discardblackcar_1": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:discardblackcar_2",
             "turn": 180
           },
           {
@@ -37759,124 +38566,6 @@
           {
             "back": 3,
             "block": "doomsday_decoration:discardblackvan_2",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:discardbluecar_1": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:discardbluecar_2",
             "turn": 180
           },
           {
@@ -39164,127 +39853,6 @@
         ]
       }
     },
-    "doomsday_decoration:discardgreycar_1": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:discardgreycar_2",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
     "doomsday_decoration:discardgreyjeep_1": {
       "neoforge:conditions": [
         {
@@ -40229,127 +40797,6 @@
         ]
       }
     },
-    "doomsday_decoration:discardredcar_1": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:discardredcar_2",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
     "doomsday_decoration:discardredjeep_1": {
       "neoforge:conditions": [
         {
@@ -40600,124 +41047,6 @@
           {
             "back": 3,
             "block": "doomsday_decoration:discardredcar_1",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:discardwhitecar_1": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:discardwhitecar_2",
             "turn": 180
           },
           {
@@ -41294,6 +41623,66 @@
         ]
       }
     },
+    "doomsday_decoration:draw": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
+    "doomsday_decoration:draw_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
+    "doomsday_decoration:draw_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
+    "doomsday_decoration:draw_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
+    "doomsday_decoration:draw_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
     "doomsday_decoration:drug": {
       "neoforge:conditions": [
         {
@@ -41305,7 +41694,50 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:dummymodel": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:electricbox": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:electricoven": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:emptytesttuberack": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -41349,6 +41781,49 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:extractor": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:fan": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:fan_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:fire_extinguisher": {
       "neoforge:conditions": [
         {
@@ -41380,6 +41855,222 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:fixedgenerator": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:flask": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:floodlight_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:floodlight_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:floodlight_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:floodlight_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:floodlight_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:fluorescentlamp_1": {
@@ -41435,6 +42126,141 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:foldingchair": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:foodstand_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:foodstand_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:foodstand_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:forklift": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:forklifttruck": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:freezer": {
@@ -41495,611 +42321,6 @@
           {},
           {
             "up": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:front_blue_sedan": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:rear_blue_sedan",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:frontblacksedan": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:rearblacksedan",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:frontgraysedan": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:reargraysedan",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:frontgreensedan": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:reargreensedan",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          }
-        ]
-      }
-    },
-    "doomsday_decoration:frontkhakisedan": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0,
-        "props": {
-          "parts": "0"
-        },
-        "layout": [
-          {},
-          {
-            "back": 3,
-            "block": "doomsday_decoration:rearkhakisedan",
-            "turn": 180
-          },
-          {
-            "right": -1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 1,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 2,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 3,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": -1,
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "back": 4,
-            "props": {
-              "level": "0"
-            },
-            "block": "minecraft:light"
-          },
-          {
-            "right": 1,
-            "back": 4,
             "props": {
               "level": "0"
             },
@@ -42350,6 +42571,27 @@
         ]
       }
     },
+    "doomsday_decoration:gasstation": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:glassshards": {
       "neoforge:conditions": [
         {
@@ -42383,7 +42625,84 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:glassware": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:globe": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:goodsshelves_6": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -42403,6 +42722,207 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:green_hummer_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 3,
+            "block": "doomsday_decoration:green_hummer_2"
+          },
+          {
+            "back": 5,
+            "block": "doomsday_decoration:green_hummer_3"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:green_jeep_1": {
@@ -42542,7 +43062,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:greenpickuptruck": {
@@ -43036,7 +43557,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:greypickuptruck": {
@@ -43393,6 +43915,128 @@
         ]
       }
     },
+    "doomsday_decoration:grill": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:hangingbottlerod": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:hesco": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:hollowbrick": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:host": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:indoorgarbagebin": {
       "neoforge:conditions": [
         {
@@ -43404,7 +44048,94 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:insulationcabinet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:ironrod": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:isolationbarrier_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "doomsday_decoration:isolationbarrier_2"
+          },
+          {
+            "right": 2,
+            "block": "doomsday_decoration:isolationbarrier_3"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:isolationbarrier_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "block": "doomsday_decoration:isolationbarrier_1"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:isolationcolumn": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -43437,6 +44168,207 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:khaki_hummer_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 3,
+            "block": "doomsday_decoration:khaki_hummer_4"
+          },
+          {
+            "back": 5,
+            "block": "doomsday_decoration:khaki_hummer_5"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:khakiluggage": {
       "neoforge:conditions": [
         {
@@ -43445,7 +44377,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:khakistationwagon": {
@@ -43577,6 +44510,17 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:laboratoryreport": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:lockers": {
       "neoforge:conditions": [
         {
@@ -43619,6 +44563,71 @@
         ]
       }
     },
+    "doomsday_decoration:luggage": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:mailbox_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:mailbox_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:manholecover": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:measuringbottle": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:medical_bed": {
       "neoforge:conditions": [
         {
@@ -43638,6 +44647,17 @@
             "block": "minecraft:light"
           }
         ]
+      }
+    },
+    "doomsday_decoration:medicalbox": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:metalcabinet": {
@@ -43701,6 +44721,17 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:microscope": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:microwaveoven": {
       "neoforge:conditions": [
         {
@@ -43745,7 +44776,50 @@
         "facingOffset": 0
       }
     },
-    "doomsday_decoration:monitor_2": {
+    "doomsday_decoration:monitor_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:monitor_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:mortar": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:mortarmissile": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -43776,6 +44850,27 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:mower": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:newspaper": {
@@ -43979,6 +45074,78 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:p_hmeter": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:parkbenches": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parkstreetlights": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:parkstreetlights_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:petridish": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:phone": {
       "neoforge:conditions": [
         {
@@ -43988,6 +45155,80 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:picnic_bench": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:plasticbox": {
@@ -44002,6 +45243,28 @@
       }
     },
     "doomsday_decoration:plasticbox_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:plasticbox_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:plasticbox_4": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -44270,6 +45533,27 @@
         ]
       }
     },
+    "doomsday_decoration:popcornpopper": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:pottedplant": {
       "neoforge:conditions": [
         {
@@ -44293,6 +45577,17 @@
       }
     },
     "doomsday_decoration:printer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:projector": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -44464,6 +45759,17 @@
         ]
       }
     },
+    "doomsday_decoration:redbrick": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:redcurtains": {
       "neoforge:conditions": [
         {
@@ -44483,7 +45789,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.25
       }
     },
     "doomsday_decoration:redpickuptruck": {
@@ -44848,7 +46155,8 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_10": {
@@ -44859,7 +46167,74 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_1010": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:remains_101010": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:remains_11": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_111": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_2": {
@@ -44870,7 +46245,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_22": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_222": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_3": {
@@ -44881,7 +46281,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_33": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_333": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_4": {
@@ -44892,7 +46317,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_44": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_444": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_5": {
@@ -44903,7 +46353,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_55": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_555": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_6": {
@@ -44914,7 +46389,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_66": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_666": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_7": {
@@ -44925,7 +46425,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_77": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_777": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_8": {
@@ -44936,7 +46461,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_88": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_888": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:remains_9": {
@@ -44947,7 +46497,32 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_99": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
+      }
+    },
+    "doomsday_decoration:remains_999": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.5
       }
     },
     "doomsday_decoration:roundlamps": {
@@ -44983,7 +46558,160 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:safe": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:sandbag": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:sandbag_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:sandbag_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:sandbag_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:sandbag_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:scale": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shed_7": {
       "neoforge:conditions": [
         {
           "type": "neoforge:mod_loaded",
@@ -45003,6 +46731,51 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shutter_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:shutter_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:sign": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:socket": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
       }
     },
     "doomsday_decoration:sofa": {
@@ -45036,6 +46809,115 @@
           },
           {
             "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:speaker": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:spectrophotometer": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:speedbump": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:speedlimit": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:steelpipe": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:stop": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:stretcher": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
             "props": {
               "level": "0"
             },
@@ -45242,6 +47124,93 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:testtube": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:testtuberack": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:testtuberack_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:testtuberack_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:testtuberack_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:testtuberack_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:theserver": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:toolbox": {
       "neoforge:conditions": [
         {
@@ -45251,6 +47220,49 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:trafficcone_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:trafficcone_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:trailergenerator": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:trashbag": {
@@ -45330,6 +47342,122 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:trophy": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:vendingmachine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:vendingmachine_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:vendingmachine_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:vendingmachine_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:videorecorder": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:warningpost": {
       "neoforge:conditions": [
         {
@@ -45385,6 +47513,17 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:watch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:waterdispenser": {
       "neoforge:conditions": [
         {
@@ -45397,6 +47536,178 @@
         "layout": [
           {},
           {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:wc": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:weapon_rack": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:weapon_rack_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:weapon_rack_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:weapon_rack_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
             "up": 1,
             "props": {
               "level": "0"
@@ -45426,6 +47737,207 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:white_hummer_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": 3,
+            "block": "doomsday_decoration:white_hummer_6"
+          },
+          {
+            "back": 5,
+            "block": "doomsday_decoration:white_hummer_7"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 2,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 3,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 4,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 5,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 6,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:white_jeep_1": {
@@ -45909,6 +48421,17 @@
             "block": "minecraft:light"
           }
         ]
+      }
+    },
+    "doomsday_decoration:wiremesh": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:woodencabinet": {

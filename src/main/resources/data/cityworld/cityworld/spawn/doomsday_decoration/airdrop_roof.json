@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:airdrop",
+  "at": "roof",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.01,
+  "lift": 1,
+  "requires_mod": "doomsday_decoration"
+}

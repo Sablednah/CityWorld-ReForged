@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:wc",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "lift": 1,
+  "districts": [
+    "construction",
+    "park",
+    "municipal",
+    "industrial"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

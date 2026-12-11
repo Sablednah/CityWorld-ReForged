@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:speaker",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "districts": [
+    "municipal",
+    "shopping",
+    "park"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

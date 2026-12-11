@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:hollowbrick",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:redbrick",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ironrod",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:steelpipe",
+      "required": false
+    }
+  ]
+}

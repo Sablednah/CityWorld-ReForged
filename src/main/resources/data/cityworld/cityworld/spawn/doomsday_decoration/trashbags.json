@@ -7,5 +7,6 @@
   "odds": 0.25,
   "count": 1,
   "count_max": 3,
+  "pad": 1,
   "requires_mod": "doomsday_decoration"
 }

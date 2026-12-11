@@ -1,0 +1,19 @@
+{
+  "block": "doomsday_decoration:floodlight_5",
+  "at": "facade:3-5",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "districts": [
+    "industrial",
+    "municipal",
+    "midrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

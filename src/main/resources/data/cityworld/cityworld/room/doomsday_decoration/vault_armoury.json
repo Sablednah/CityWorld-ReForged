@@ -1,0 +1,48 @@
+{
+  "for": [
+    "vault/armoury"
+  ],
+  "weight": 3,
+  "size": [
+    5,
+    3
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:decor/weapon_rack",
+      "at": "wall",
+      "facing": "out",
+      "count": 2,
+      "required": true
+    },
+    {
+      "block": "doomsday_decoration:weaponbox",
+      "at": "side",
+      "count": 2,
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:acrate",
+      "at": "any",
+      "count": 2,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/military",
+      "at": "any",
+      "chance": 0.9,
+      "count": 3,
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:mortar",
+      "at": "any",
+      "facing": "out",
+      "required": false,
+      "chance": 0.3
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

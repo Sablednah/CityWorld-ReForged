@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:stop",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:speedlimit",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:bus_stop_board",
+      "required": false
+    }
+  ]
+}

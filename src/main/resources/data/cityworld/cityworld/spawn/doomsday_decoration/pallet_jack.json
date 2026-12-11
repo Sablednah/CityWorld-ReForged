@@ -1,0 +1,15 @@
+{
+  "block": "doomsday_decoration:forklift",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "districts": [
+    "industrial",
+    "shopping",
+    "construction"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

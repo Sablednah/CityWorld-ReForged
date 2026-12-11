@@ -58,6 +58,46 @@
       "required": false
     },
     {
+      "id": "doomsday_decoration:glassshards",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassshards_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassshards_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:newspaper",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:newspaper_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wastepaper_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wastepaper_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trashbag_3",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:remains_1",
       "required": false
     },
@@ -98,43 +138,75 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:glassshards",
+      "id": "doomsday_decoration:remains_11",
       "required": false
     },
     {
-      "id": "doomsday_decoration:glassshards_2",
+      "id": "doomsday_decoration:remains_22",
       "required": false
     },
     {
-      "id": "doomsday_decoration:glassshards_3",
+      "id": "doomsday_decoration:remains_33",
       "required": false
     },
     {
-      "id": "doomsday_decoration:newspaper",
+      "id": "doomsday_decoration:remains_44",
       "required": false
     },
     {
-      "id": "doomsday_decoration:newspaper_2",
+      "id": "doomsday_decoration:remains_55",
       "required": false
     },
     {
-      "id": "doomsday_decoration:wastepaper_1",
+      "id": "doomsday_decoration:remains_66",
       "required": false
     },
     {
-      "id": "doomsday_decoration:wastepaper_2",
+      "id": "doomsday_decoration:remains_77",
       "required": false
     },
     {
-      "id": "doomsday_decoration:trashbag",
+      "id": "doomsday_decoration:remains_88",
       "required": false
     },
     {
-      "id": "doomsday_decoration:trashbag_2",
+      "id": "doomsday_decoration:remains_99",
       "required": false
     },
     {
-      "id": "doomsday_decoration:trashbag_3",
+      "id": "doomsday_decoration:remains_111",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_222",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_333",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_444",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_555",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_666",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_777",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_888",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_999",
       "required": false
     }
   ]

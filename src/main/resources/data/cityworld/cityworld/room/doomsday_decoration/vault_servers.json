@@ -1,0 +1,74 @@
+{
+  "for": [
+    "vault/office"
+  ],
+  "weight": 2,
+  "size": [
+    5,
+    3
+  ],
+  "pieces": [
+    {
+      "block": "doomsday_decoration:theserver",
+      "at": "wall",
+      "facing": "out",
+      "count": 3,
+      "required": true
+    },
+    {
+      "pool": "cityworld:decor/lab_bench",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/computer",
+      "cell": [
+        1,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 1.0,
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "cell": [
+        1,
+        0,
+        1
+      ],
+      "facing": "wall",
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:host",
+      "at": "side",
+      "facing": "out",
+      "required": false,
+      "count": 2
+    },
+    {
+      "block": "doomsday_decoration:safe",
+      "at": "corner",
+      "facing": "out",
+      "required": false,
+      "chance": 0.5
+    },
+    {
+      "pool": "cityworld:decor/remains",
+      "at": "any",
+      "chance": 0.3,
+      "count": 1,
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

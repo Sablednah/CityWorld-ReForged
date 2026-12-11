@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:weapon_rack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:weapon_rack_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:weapon_rack_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:weapon_rack_4",
+      "required": false
+    }
+  ]
+}

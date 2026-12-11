@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:isolationbarrier_1",
+  "at": "roadway:6-12",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.05,
+  "row": 1,
+  "requires_mod": "doomsday_decoration"
+}

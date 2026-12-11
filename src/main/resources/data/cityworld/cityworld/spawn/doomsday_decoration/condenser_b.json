@@ -1,0 +1,21 @@
+{
+  "block": "doomsday_decoration:airconditioning_2",
+  "at": "facade:4-8",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,14 @@
+{
+  "block": "#cityworld:decor/remains",
+  "at": "outdoors",
+  "lots": [
+    "ParkLot"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 3,
+  "requires_mod": "doomsday_decoration"
+}

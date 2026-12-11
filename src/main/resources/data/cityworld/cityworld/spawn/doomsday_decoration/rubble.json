@@ -1,0 +1,12 @@
+{
+  "block": "#cityworld:decor/rubble",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "count": 1,
+  "count_max": 2,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

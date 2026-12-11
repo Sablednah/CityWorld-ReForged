@@ -1,0 +1,15 @@
+{
+  "block": "doomsday_decoration:fixedgenerator",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "districts": [
+    "industrial",
+    "municipal",
+    "construction"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

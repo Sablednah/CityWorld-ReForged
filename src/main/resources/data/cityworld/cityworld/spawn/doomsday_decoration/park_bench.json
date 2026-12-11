@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:parkbenches",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.05,
+  "districts": [
+    "park",
+    "municipal",
+    "shopping",
+    "neighborhood"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

@@ -8,6 +8,14 @@
     {
       "id": "yuushya:medieval_street_light",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:parkstreetlights",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:parkstreetlights_2",
+      "required": false
     }
   ]
 }

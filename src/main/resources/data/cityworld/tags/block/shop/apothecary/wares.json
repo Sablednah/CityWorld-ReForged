@@ -16,6 +16,18 @@
     {
       "id": "yuushya:goods_shelf_paste",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassware",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack_3",
+      "required": false
     }
   ]
 }

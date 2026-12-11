@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:gasstation",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "districts": [
+    "industrial",
+    "lowrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

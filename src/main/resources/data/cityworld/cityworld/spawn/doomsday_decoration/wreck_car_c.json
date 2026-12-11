@@ -1,5 +1,5 @@
 {
-  "block": "doomsday_decoration:discardgreycar_1[facing=*]",
+  "block": "doomsday_decoration:discardredjeep_1[facing=*]",
   "at": "outdoors",
   "lots": [
     "road"

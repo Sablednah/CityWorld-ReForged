@@ -40,6 +40,10 @@
     {
       "id": "furniture:sewing_kit",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:dummymodel",
+      "required": false
     }
   ]
 }

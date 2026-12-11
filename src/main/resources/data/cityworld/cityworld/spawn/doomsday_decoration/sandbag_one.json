@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:sandbag_5",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,11 @@
+{
+  "block": "doomsday_decoration:khaki_hummer_1",
+  "at": "roadway:5-10",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "row": 1,
+  "lift": 1,
+  "requires_mod": "doomsday_decoration"
+}

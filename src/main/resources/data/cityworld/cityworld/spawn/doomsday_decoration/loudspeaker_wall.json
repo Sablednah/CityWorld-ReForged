@@ -1,0 +1,23 @@
+{
+  "block": "doomsday_decoration:broadcaster",
+  "at": "facade:4-5",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "industrial",
+    "construction"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

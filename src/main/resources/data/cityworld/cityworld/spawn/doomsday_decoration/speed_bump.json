@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:speedbump",
+  "at": "roadway:3-3",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "row": 10,
+  "requires_mod": "doomsday_decoration"
+}

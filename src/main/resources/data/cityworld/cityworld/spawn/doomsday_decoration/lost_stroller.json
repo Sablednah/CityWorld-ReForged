@@ -9,5 +9,6 @@
     "neighborhood",
     "lowrise"
   ],
+  "pad": 1,
   "requires_mod": "doomsday_decoration"
 }

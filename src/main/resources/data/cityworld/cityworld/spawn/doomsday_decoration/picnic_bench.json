@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:picnic_bench",
+  "at": "outdoors",
+  "lots": [
+    "ParkLot"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "requires_mod": "doomsday_decoration"
+}

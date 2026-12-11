@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:browning_m_2",
+  "at": "roadway:5-10",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "row": 1,
+  "requires_mod": "doomsday_decoration"
+}

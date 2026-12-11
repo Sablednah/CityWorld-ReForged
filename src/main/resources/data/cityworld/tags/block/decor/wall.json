@@ -500,6 +500,70 @@
     {
       "id": "doomsday_decoration:radiator",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:watch",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_7",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_8",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_9",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:blackboard_10",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:draw",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:draw_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:draw_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:draw_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:draw_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:socket",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:alightswitch",
+      "required": false
     }
   ]
 }

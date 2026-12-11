@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:sandbag_4",
+  "at": "roadway:4-7",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "row": 3,
+  "requires_mod": "doomsday_decoration"
+}

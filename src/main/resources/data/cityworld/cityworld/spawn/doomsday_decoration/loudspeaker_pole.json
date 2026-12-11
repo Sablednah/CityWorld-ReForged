@@ -1,0 +1,19 @@
+{
+  "block": "doomsday_decoration:broadcast",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.05,
+  "lift": 3,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "industrial",
+    "construction"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

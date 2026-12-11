@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:insulationcabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:chemicalprotectiveclothing",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:hangingbottlerod",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:theserver",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:safe",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:stretcher",
+      "required": false
+    }
+  ]
+}

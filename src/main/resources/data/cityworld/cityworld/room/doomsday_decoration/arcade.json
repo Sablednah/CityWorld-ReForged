@@ -1,0 +1,48 @@
+{
+  "for": [
+    "cafe",
+    "office/lounge"
+  ],
+  "weight": 1,
+  "chance": 0.4,
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:decor/arcade",
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": true
+    },
+    {
+      "pool": "cityworld:decor/arcade",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/arcade",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.7,
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

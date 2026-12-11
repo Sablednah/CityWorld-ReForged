@@ -5,5 +5,6 @@
     "apocalypse"
   ],
   "odds": 0.06,
+  "pad": 1,
   "requires_mod": "doomsday_decoration"
 }

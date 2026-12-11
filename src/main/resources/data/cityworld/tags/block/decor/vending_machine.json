@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:vendingmachine",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:vendingmachine_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:vendingmachine_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:vendingmachine_4",
+      "required": false
+    }
+  ]
+}

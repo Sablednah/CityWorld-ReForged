@@ -1,0 +1,19 @@
+{
+  "block": "#cityworld:decor/awning",
+  "at": "facade:4-4",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "row": 3,
+  "districts": [
+    "shopping",
+    "lowrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

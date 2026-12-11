@@ -260,6 +260,18 @@
     {
       "id": "doomsday_decoration:tablelamp",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:projector",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trophy",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:laboratoryreport",
+      "required": false
     }
   ]
 }

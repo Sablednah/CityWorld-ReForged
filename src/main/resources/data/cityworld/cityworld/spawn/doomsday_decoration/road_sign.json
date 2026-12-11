@@ -1,0 +1,10 @@
+{
+  "block": "#cityworld:decor/road_sign",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "lift": 2,
+  "requires_mod": "doomsday_decoration"
+}

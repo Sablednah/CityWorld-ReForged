@@ -1,0 +1,17 @@
+{
+  "block": "#cityworld:decor/vending_machine",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "lift": 1,
+  "districts": [
+    "shopping",
+    "midrise",
+    "highrise",
+    "municipal",
+    "lowrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}
