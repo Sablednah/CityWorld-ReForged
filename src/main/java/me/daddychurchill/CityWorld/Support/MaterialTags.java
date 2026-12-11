@@ -538,6 +538,50 @@ public final class MaterialTags {
         List<Material> materials = new ArrayList<>(blocks.size());
         for (Block block : blocks)
             materials.add(Material.of(block));
-        return materials;
+        return weighted(materials);
+    }
+
+    /** No pool grows past this many entries for its weights' sake. */
+    private static final int WEIGHTED_MOST = 65_536;
+
+    /**
+     * 7.6: a pool with each piece in it as many times as its {@code weight} in the furniture map asks. A tag has no
+     * weights, and everything that draws from a pool takes one entry of the list at random or by position, so the
+     * weights are put into the list itself: every draw honours them and none had to change. A pool where no piece
+     * has a weight (every pool, until a datapack gives one) is returned as it is, so nothing about it moves.
+     * Weights are told apart to a hundredth; 0 leaves the piece out of every pool.
+     */
+    private static List<Material> weighted(List<Material> pool) {
+        double[] weights = new double[pool.size()];
+        boolean plain = true;
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(pool.get(i)).weight();
+            plain &= weights[i] == 1.0;
+        }
+        if (plain)
+            return pool;
+        // the least multiplier that makes every weight a whole number of entries (halves: 2, quarters: 4, ...)
+        int scale = 100;
+        for (int candidate : new int[] { 1, 2, 4, 5, 10, 20, 25, 50 }) {
+            boolean whole = true;
+            for (double weight : weights)
+                whole &= Math.abs(weight * candidate - Math.rint(weight * candidate)) < 1e-6;
+            if (whole) {
+                scale = candidate;
+                break;
+            }
+        }
+        double total = 0;
+        for (double weight : weights)
+            total += weight * scale;
+        double shrink = total > WEIGHTED_MOST ? WEIGHTED_MOST / total : 1.0;
+        List<Material> out = new ArrayList<>();
+        for (int i = 0; i < weights.length; i++) {
+            // (a piece with any weight at all keeps one entry, however the list is shrunk)
+            int copies = weights[i] <= 0 ? 0 : Math.max(1, (int) Math.rint(weights[i] * scale * shrink));
+            for (int c = 0; c < copies; c++)
+                out.add(pool.get(i));
+        }
+        return out;
     }
 }

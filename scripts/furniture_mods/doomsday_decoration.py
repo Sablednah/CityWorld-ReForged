@@ -28,10 +28,19 @@ Three kinds of thing here:
   * street things by spawn file: wrecks, sandbags, drums and bodies for Apocalypse (`styles`), and a few for any
     city (a hydrant, a phone box, a motorbike).
 
+⚠ Thirty-five blocks stand ONE CELL ABOVE the floor they are on: the mod's own item places them a cell up
+(`RaisedBlockItem`), and their models begin at y -16. They are the ambulance's box and doors (`ambulance_2`, `_3`),
+every hummer block, the `airdrop`, the four vending machines and the portable toilet (`wc`). Here such a block
+holds the cell under it (`room` with up -1), a spawn file stands it with `"lift": 1` and a room file in a cell one up.
+
+A hummer is THREE blocks of its nine: the front (`_1`), a cabin (`_2` plain, `_4` with a gun hatch, `_6`, `_8`)
+three cells behind it and a back (`_3`, `_5`, `_7` closed, `_9` a pickup's bed) five behind, none of them turned.
+
 Not used: its ~390 building blocks (bricks, tiles, stairs, walls, doors: they are a builder's, not furniture);
-the hummer (nine blocks), the gun mounts and mortars; `atm` (two cells high on the floor:
-CityWorld's cash machines stand on a pedestal); the desks and cabinets drawn across a neighbour's cell AND out of
-their front (`desk`, `cabinet_2`, `cabinet_3`).
+the gun mounts for a vehicle's roof; `atm` in the cash machine pool (two cells high on the floor: CityWorld's cash
+machines stand on a pedestal; a ruin has it on its pavements); the desks and cabinets drawn across a neighbour's
+cell AND out of their front (`desk`, `cabinet_2`, `cabinet_3`); the warehouse racking two cells wide and high
+(`shelf`: the crate pool is drawn a cell at a time); the escalators; its joke blocks.
 """
 from furniture_table import Mod, Pick, Part, picks, each
 
@@ -52,9 +61,23 @@ def car(front, rear):
 
 # an ambulance is three blocks: the cab, the box three cells behind it and the doors two behind that, the last
 # two turned as every rear is (seen on the rig: the chevron doors look out of the back only when turned, and the
-# box's side door is then on the kerb side)
-AMBULANCE = Pick("ambulance_1", wide=True, room=CAR + [(-1, 0, 5), (1, 0, 5)],
-                 parts=[Part("ambulance_2", back=3, turn=180), Part("ambulance_3", back=5, turn=180)])
+# box's side door is then on the kerb side). The box and the doors are raised blocks (see above): a cell up, their
+# stripes meet the cab's and their wheels reach the road; on the road's own level the box was sunk to its axles.
+AMBULANCE = Pick("ambulance_1", wide=True, room=CAR + [(0, 0, 3), (-1, 0, 5), (0, 0, 5), (1, 0, 5)],
+                 parts=[Part("ambulance_2", up=1, back=3, turn=180), Part("ambulance_3", up=1, back=5, turn=180)])
+
+# the ground a raised block three cells round stands over, a row at a time from under its nose
+def ground(rows):
+    return [(r, -1, b) for b in rows for r in (-1, 0, 1)]
+
+
+def hummer(colour, cabin, back):
+    return Pick(f"{colour}_hummer_1", wide=True, room=ground(range(0, 7)),
+                parts=[Part(f"{colour}_hummer_{cabin}", back=3), Part(f"{colour}_hummer_{back}", back=5)])
+
+
+HUMMERS = [hummer("green", 2, 3), hummer("khaki", 4, 5), hummer("white", 6, 7)]
+RAISED = [(0, -1, 0)]                              # a raised block of one cell: the floor cell under it
 
 
 def tail_first(rear, front):
@@ -64,20 +87,24 @@ def tail_first(rear, front):
 
 JEEPS = ["black", "blue", "brown", "green", "grey", "red", "white"]
 VANS = ["black", "blue", "green", "grey", "red", "white", "yellow"]
-SEDANS = ["black", "gray", "green", "khaki", "red", "white"]
+# ⚠ In Doomsday Decoration 1.2.2 (both lines) ten rear halves are drawn in the clean white saloon's texture
+# whatever their name says: their models take `custom/white_car2`, whose faces use texture `#1`, and set only
+# `#0`. They are `rear{blue_,black,gray,green,khaki}sedan` and `discard{black,blue,grey,red,white}car_2`
+# ("back of car says red but it's white", owner, 2026-12-10; measured by resolving every model's face textures).
+# So the only saloons here are the red and the white, and the only wrecked ones the green and the khaki.
+SEDANS = ["red", "white"]
 PICKUPS = ["black", "blue", "brown", "green", "grey", "red", "white"]
 WAGONS = ["black", "blue", "khaki", "red", "white"]
 
 RUNNING = ([car(f"{c}_jeep_1", f"{c}_jeep_2") for c in JEEPS]
            + [car(f"{c}van_1", f"{c}van_2") for c in VANS]
            + [car(f"front{c}sedan", f"rear{c}sedan") for c in SEDANS]
-           + [car("front_blue_sedan", "rear_blue_sedan"), car("policecar_1", "policecar_2"),
-              car("policecar_3", "policecar_4"), car("taxi_1", "taxi_2")]
+           + [car("policecar_1", "policecar_2"), car("policecar_3", "policecar_4"), car("taxi_1", "taxi_2")]
            + [tail_first(f"{c}pickuptruck", f"{c}_jeep_1") for c in PICKUPS]
            + [tail_first(f"{c}stationwagon", "front_blue_sedan" if c == "blue" else f"front{c}sedan") for c in WAGONS]
            + [tail_first("greentravelcar", "frontgreensedan"), tail_first("greywagon", "frontgraysedan")])
 
-WRECKS = ([car(f"discard{c}car_1", f"discard{c}car_2") for c in ("black", "blue", "green", "grey", "khaki", "red", "white")]
+WRECKS = ([car(f"discard{c}car_1", f"discard{c}car_2") for c in ("green", "khaki")]
           + [car(f"discard{c}jeep_1", f"discard{c}jeep_2") for c in ("black", "blue", "brown", "green", "grey", "red")]
           + [car(f"discard{c}van_1", f"discard{c}van_2") for c in ("black", "green", "grey", "white", "yellow")]
           + [car("discard_white_jeep_1", "discard_white_jeep_2"), car("discard_bluevan_1", "discard_bluevan_2"),
@@ -88,7 +115,11 @@ WRECKS = ([car(f"discard{c}car_1", f"discard{c}car_2") for c in ("black", "blue"
           + [tail_first(f"discard{c}stationwagon", f"discard{c}car_1")
              for c in ("black", "blue", "green", "grey", "khaki", "red", "white")])
 
+REMAINS = each("remains_{}", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 33, 44, 55, 66, 77, 88, 99,
+                               111, 222, 333, 444, 555, 666, 777, 888, 999])
 RUIN = ["apocalypse"]
+TOWN = ["lowrise", "midrise", "highrise", "shopping", "municipal", "industrial", "construction"]
+COUNTRY = ["neighborhood", "farm", "park", "nature", "outland"]
 BUILT = ["lowrise", "midrise", "highrise", "shopping", "municipal", "neighborhood"]
 
 
@@ -111,12 +142,106 @@ CUBICLES = [Pick("officepartitiondesk", room=UP),
             Pick("officepartitiondesk_3", room=[(0, 1, 0), (-1, 1, 0), (-2, 1, 0)],
                  parts=[Part("officepartitiondesk", right=-1), Part("officepartitiondesk_2", right=-2)])]
 
+
+def road(block, odds):
+    """anywhere on a ruin's roads"""
+    return {"block": block, "at": "outdoors", "lots": ["road"], "styles": RUIN, "odds": odds}
+
+
+def across(block, band, row, odds):
+    """a row of them across a ruin's street: from `band` cells in from the chunk's edge (the roadway is 3 to 12)"""
+    return {"block": f"doomsday_decoration:{block}", "at": f"roadway:{band}", "styles": RUIN, "odds": odds, "row": row}
+
+
+def on(pool, u, v=0, chance=1.0):
+    """a thing on top of the bench in that cell (it stands only where the bench does)"""
+    return {"pool": f"cityworld:{pool}", "cell": [u, 1, v], "facing": "out", "chance": chance, "required": False}
+
+
+def bench(u, required=False):
+    return {"pool": "cityworld:decor/lab_bench", "cell": [u, 0, 0], "facing": "out", "required": required}
+
+
+def stood(block, at, **more):
+    return dict({"block": f"doomsday_decoration:{block}", "at": at, "facing": "out", "required": False}, **more)
+
+
+def strewn(pool, chance, count=1):
+    return {"pool": f"cityworld:{pool}", "at": "any", "chance": chance, "count": count, "required": False}
+
+
+# A laboratory: three benches along the wall with glassware and instruments on them, a suit, an incubator. In an
+# Apocalypse world the same room after the outbreak: somebody on the floor, blood, a drip stand. ("a lot of lab
+# equipment - what would make a great themed lab room is vaults - or even as an office-type research lab. a great
+# piece to couple with remains, blood for an outbreak", owner, 2026-12-10.) A vault's rooms are five by five
+# against the corridor's wall (`vault/lab`, `vault/armoury`, `vault/office`, `vault/quarters`).
+# `chance`: a file's weight cannot be less than one of CityWorld's own rooms, and at weight 1 each these rooms were
+# most of every office building (905 pieces of lab glass in a 17 by 17 chunk probe). A lab is a find, not a district.
+LAB = [bench(1, required=True), bench(0), bench(2), on("decor/lab_machine", 1), on("decor/lab_glass", 0, chance=0.9),
+       on("decor/lab_glass", 2, chance=0.9)]
+OUTBREAK = [strewn("decor/remains", 0.7), strewn("decor/grim_floor", 0.8, 2),
+            stood("hangingbottlerod", "side", chance=0.4)]
+OFFICES = ["office", "office/private", "civic/office", "school", "business", "bunker"]
+ROOMS = {
+    "research_lab": {"for": OFFICES, "weight": 1, "chance": 0.25, "size": [3, 2], "pieces": LAB + [
+        stood("chemicalprotectiveclothing", "side", chance=0.5),
+        {"pool": "cityworld:furniture/chair", "cell": [1, 0, 1], "facing": "wall", "chance": 0.6, "required": False}]},
+    "outbreak_lab": {"for": OFFICES + ["flat"], "weight": 1, "chance": 0.5, "size": [3, 2], "styles": RUIN,
+                     "pieces": LAB + [
+        stood("chemicalprotectiveclothing", "side", chance=0.7)] + OUTBREAK},
+    "quarantine": {"for": ["flat", "civic", "school", "office/private", "bunker"], "weight": 1, "chance": 0.4,
+                   "size": [3, 2], "styles": RUIN, "pieces": [
+        # (a bed is two cells long, the second behind the first: `facing` the wall, it lies out into the room.
+        # Facing out its second cell was in the wall, and the room was never drawn: 0 beds in two probes)
+        {"block": "doomsday_decoration:medical_bed", "at": "wall", "facing": "wall", "required": True},
+        stood("hangingbottlerod", "wall"), stood("chemicalprotectiveclothing", "side", chance=0.6),
+        stood("stretcher", "any", chance=0.4), stood("bodybag", "any", chance=0.5),
+        strewn("decor/sick_bay", 0.6), strewn("decor/grim_floor", 0.8, 2)]},
+    "server_room": {"for": ["office", "office/private", "civic/office", "business", "bunker"], "weight": 1,
+                    "chance": 0.2, "size": [3, 2], "pieces": [
+        {"block": "doomsday_decoration:theserver", "cell": [0, 0, 0], "facing": "out", "required": True},
+        {"block": "doomsday_decoration:theserver", "cell": [1, 0, 0], "facing": "out", "required": False},
+        {"block": "doomsday_decoration:theserver", "cell": [2, 0, 0], "facing": "out", "chance": 0.6, "required": False},
+        stood("host", "side", chance=0.7), stood("fan", "any", chance=0.4)]},
+    "break_room": {"for": ["office/lounge", "office", "cafe", "civic/office"], "weight": 1, "chance": 0.3,
+                   "size": [3, 2], "pieces": [
+        # (a vending machine is a raised block: it stands in the cell above the floor's)
+        {"pool": "cityworld:decor/vending_machine", "cell": [0, 1, 0], "facing": "out", "required": True},
+        bench(2), on("decor/break_room", 2), stood("waterdispenser", "wall"),
+        {"pool": "cityworld:furniture/table", "at": "front", "required": False},
+        {"pool": "cityworld:furniture/chair", "at": "front", "facing": "left", "required": False}]},
+    "arcade": {"for": ["cafe", "office/lounge"], "weight": 1, "chance": 0.4, "size": [3, 2], "pieces": [
+        {"pool": "cityworld:decor/arcade", "cell": [0, 0, 0], "facing": "out", "required": True},
+        {"pool": "cityworld:decor/arcade", "cell": [1, 0, 0], "facing": "out", "required": False},
+        {"pool": "cityworld:decor/arcade", "cell": [2, 0, 0], "facing": "out", "chance": 0.7, "required": False}]},
+    # ---- a vault's rooms (a vault is an Apocalypse world's, so its laboratory is the outbreak's)
+    "vault_lab": {"for": ["vault/lab"], "weight": 6, "size": [5, 3], "pieces": LAB + [
+        stood("insulationcabinet", "wall"), stood("chemicalprotectiveclothing", "side", count=2),
+        stood("theserver", "side", chance=0.5), stood("safe", "corner", chance=0.4)] + OUTBREAK},
+    "vault_armoury": {"for": ["vault/armoury"], "weight": 3, "size": [5, 3], "pieces": [
+        {"pool": "cityworld:decor/weapon_rack", "at": "wall", "facing": "out", "count": 2, "required": True},
+        {"block": "doomsday_decoration:weaponbox", "at": "side", "count": 2, "required": False},
+        {"block": "doomsday_decoration:acrate", "at": "any", "count": 2, "required": False},
+        strewn("decor/military", 0.9, 3), stood("mortar", "any", chance=0.3)]},
+    "vault_servers": {"for": ["vault/office"], "weight": 2, "size": [5, 3], "pieces": [
+        {"block": "doomsday_decoration:theserver", "at": "wall", "facing": "out", "count": 3, "required": True},
+        bench(1), on("furniture/computer", 1),
+        {"pool": "cityworld:furniture/chair", "cell": [1, 0, 1], "facing": "wall", "required": False},
+        stood("host", "side", count=2), stood("safe", "corner", chance=0.5), strewn("decor/remains", 0.3)]},
+    "vault_sick_bay": {"for": ["vault/quarters"], "weight": 1, "size": [5, 3], "pieces": [
+        {"block": "doomsday_decoration:medical_bed", "at": "wall", "facing": "wall", "count": 2, "required": True},
+        stood("hangingbottlerod", "wall", count=2), stood("chemicalprotectiveclothing", "side"),
+        stood("stretcher", "any", chance=0.6), stood("bodybag", "any", chance=0.6),
+        strewn("decor/sick_bay", 0.8, 2), strewn("decor/remains", 0.5), strewn("decor/grim_floor", 0.7, 2)]},
+}
+
 MOD = Mod(
     "doomsday_decoration", "Doomsday Decoration", offset=0,
     alone={"parts": "0"},
     table={
         # ---- rooms, any world
-        "furniture/chair": picks(["chair", "office_chair", "classroomchairs", "plasticchair"]),
+        "furniture/chair": picks(["chair", "office_chair", "classroomchairs", "plasticchair", "bench"])
+                           + [Pick("foldingchair", room=UP)],
         "furniture/sofa": picks(["sofa"]) + [Pick("sofa_2", room=SIDES)],
         "furniture/table": picks(["table"]),
         "furniture/desk": picks(["classroomdesk"]) + CUBICLES,
@@ -135,31 +260,85 @@ MOD = Mod(
         "furniture/stove": picks(["electricoven"]),
         "furniture/washer": picks(["washingmachine"]),
         "furniture/tv": picks(["oldtv", "oldtv_2", "oldtv_3"]),
-        "furniture/computer": picks(["crt", "crt_2", "crt_3", "monitor", "monitor_2"]),
+        # (`monitor` is a security camera on a wall bracket, `monitor_2` one under a ceiling: not screens. They
+        # stood on desks as computers: owner's screenshot, 2026-12-10)
+        "furniture/computer": picks(["crt", "crt_2", "crt_3"]),
         "furniture/lamp": picks(each("tablelamp{}", ["", "_2", "_3", "_4"])),
         "furniture/bin": picks(["trashcan", "trashcan_2", "indoorgarbagebin"]),
-        "furniture/crate": picks(["woodencrate", "weaponbox", "plasticbox", "plasticbox_2", "carton", "carton_2"]),
+        "furniture/crate": picks(["woodencrate", "weaponbox", "plasticbox", "plasticbox_2", "carton", "carton_2",
+                                  "acrate", "acrate_2", "acrate_3", "plasticbox_3", "plasticbox_4", "carton_3"]),
         "furniture/ceiling_fan": picks(["ceilingfan"], wide=True),
         "decor/hanging_light": picks(each("fluorescentlamp_{}", [1, 2, 3]) + each("roundlamps{}", ["", "_2", "_3"])),
         "decor/exit_sign": picks(["exit", "exit_2", "exit_3"]),
         "decor/curtain": picks(each("{}curtains", ["white", "grey", "blue", "green", "red", "yellow"])),
         "decor/desk": picks(["phone", "folder_1", "folder_2", "book", "bookpile", "bookpile_2", "globe", "radio",
-                             "microphone", "tablelamp"]),
+                             "microphone", "tablelamp", "projector", "trophy", "laboratoryreport"]),
         "decor/surface": picks(["cup", "cup_2", "bottle", "bottle_2", "plate", "kettle", "teapot", "jar", "ziptopcan",
-                                "firstaidkit", "coffee"]),
-        "decor/floor": picks(each("{}luggage", ["black", "blue", "green", "grey", "khaki", "red"])
-                             + ["knapsack", "teddybear", "toolbox", "bucket", "pottedplant", "pottedplant_2", "printer"])
-                       + [Pick("waterdispenser", room=UP)],
+                                "firstaidkit", "coffee", "scale"]),
+        # (a tag has no weights: six colours of suitcase were six entries of this pool's fourteen, and a ruin's
+        # floors were strewn with luggage. A quarter each makes the six count as one and a half.)
+        "decor/floor": picks(each("{}luggage", ["black", "blue", "green", "grey", "khaki", "red"]), weight=0.25)
+                       + picks(["knapsack", "teddybear", "toolbox", "bucket", "pottedplant", "pottedplant_2", "printer",
+                                "luggage", "fan", "host", "caution_wet_floor"])
+                       + [Pick("waterdispenser", room=UP), Pick("fan_2", room=UP)],
         "decor/wall": picks(["calendar", "calendar_2", "corkboard", "mirror", "blackboard", "blackboard_2",
-                             "fire_extinguisher", "radiator"]),
+                             "fire_extinguisher", "radiator", "watch"])
+                      # (eight more blackboards and five children's drawings: a quarter each, or a wall is all boards)
+                      + picks(each("blackboard_{}", [3, 4, 5, 6, 7, 8, 9, 10]), weight=0.25)
+                      + picks(each("draw{}", ["", "_2", "_3", "_4", "_5"]), weight=0.3)
+                      + picks(["socket", "alightswitch"], weight=0.3),
         "shop/till": picks(["cashregister"]),
+        # a shop's stocked shelves, any trade; a mannequin for the draper; glassware for the apothecary
+        "shop/wares": picks(each("goodsshelves{}", ["", "_2", "_3", "_4", "_5", "_6"])),
+        "shop/draper/wares": [Pick("dummymodel", room=UP)],
+        "shop/apothecary/wares": picks(["glassware", "testtuberack", "testtuberack_3"]),
+        # a roller shutter for an industrial building's street bay (a flat panel a cell, mid-wall)
+        "fittings/garage_door": picks(["shutter_1", "shutter_2"]),
+        # a street lamp: the lantern head on the mod's pole (its arm lamps want a way to point, which a lamp post
+        # is not given)
+        "light/street_lamp": picks(["parkstreetlights", "parkstreetlights_2"]),
+        "street_lamp/doomsday_decoration/parkstreetlights/post": picks(["pole"]),
+        "street_lamp/doomsday_decoration/parkstreetlights_2/post": picks(["pole"]),
+        # ---- a laboratory, an armoury, a server room and a sick bay: drawn by the room files below
+        "decor/lab_bench": picks(["metalcabinet", "metalcabinet_2", "metaldrawer", "metaldrawer_2"]),
+        "decor/lab_glass": picks(["beaker", "flask", "glassware", "measuringbottle", "testtube", "petridish",
+                                  "emptytesttuberack", "laboratoryreport"]
+                                 + each("testtuberack{}", ["", "_2", "_3", "_4", "_5"])),
+        "decor/lab_machine": picks(["microscope", "centrifuge", "spectrophotometer", "p_hmeter", "extractor",
+                                    "constanttemperatureincubator"]),
+        "decor/lab_floor": [Pick("insulationcabinet", room=BESIDE_UP), Pick("chemicalprotectiveclothing", room=UP),
+                            Pick("hangingbottlerod", room=UP), Pick("theserver", room=UP), Pick("safe", room=UP),
+                            Pick("stretcher", room=BEHIND)],
+        "decor/sick_bay": picks(["medicalbox", "firstaidkit"]),
+        "decor/weapon_rack": [Pick(b, room=BESIDE_UP) for b in each("weapon_rack{}", ["", "_2", "_3", "_4"])],
+        "decor/military": picks(["mortarmissile", "ammunitionbox"]) + [Pick("accessorybox_2", wide=True)],
+        "decor/arcade": [Pick(b, room=UP) for b in each("arcadegame{}", ["", "_2", "_3", "_4", "_5"])],
+        "decor/vending_machine": [Pick(b, wide=True, room=RAISED)
+                                  for b in each("vendingmachine{}", ["", "_2", "_3", "_4"])],
+        "decor/break_room": [Pick("coffee_machine", wide=True)],
         # ---- an Apocalypse world's own
         # (blood_2 and blood_3 are splats on a wall: with the wall pieces)
         "decor/grim_floor": picks(each("blood{}", ["", "_4", "_5", "_6"])
-                                  + each("remains_{}", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
                                   + each("glassshards{}", ["", "_2", "_3"])
                                   + ["newspaper", "newspaper_2", "wastepaper_1", "wastepaper_2", "trashbag", "trashbag_2",
-                                     "trashbag_3"], wide=True),
+                                     "trashbag_3"], wide=True)
+                            # ("the remains look cool and work well - if we can have those weighted to be more
+                            # common", owner, 2026-12-10: all twenty-eight shapes of them, half each, so that half
+                            # of what lies on a ruin's floors is somebody)
+                            + picks(REMAINS, wide=True, weight=0.5),
+        # the remains alone, for the spawn files (`"block": "#cityworld:decor/remains"`: any one of them)
+        "decor/remains": picks(REMAINS, wide=True),
+        # a skeleton sat against a wall, and one stood with its gun
+        "decor/remains_sat": [Pick("remains_101010", wide=True, room=UP), Pick("remains_1010", wide=True, room=UP)],
+        "decor/rubble": picks(["hollowbrick", "redbrick", "ironrod", "steelpipe"], wide=True),
+        "decor/fallen_door": [Pick(b, wide=True, room=BEHIND)
+                              for b in each("damageddoor_{}", [21, 31, 41, 51, 61, 71, 81, 91, 101, 111, 121])],
+        "decor/awning": picks(each("shed_{}", [1, 2, 3, 4, 5, 6, 7]), wide=True),
+        "decor/food_stand": [Pick("foodstand_1", wide=True, room=UP), Pick("foodstand_2"),
+                             Pick("foodstand_3", room=BESIDE + [(0, 1, 0), (-1, 1, 0)]),
+                             Pick("popcornpopper", wide=True, room=UP)],
+        "decor/road_sign": [Pick(b, parts=[Part("roadsignpole", up=-1), Part("roadsignpole", up=-2)])
+                            for b in ("stop", "speedlimit", "bus_stop_board")],
         "decor/grim_surface": picks(["drug", "bottle", "bottle_2", "ziptopcan", "ammunitionbox"]),
         "decor/grim_wall": picks(["bullethole", "crack", "missingpersonnotice", "blood_2", "blood_3"]),
         # ---- cars of blocks for a car park's bays: whole ones, and the wrecks a ruined one takes
@@ -169,7 +348,39 @@ MOD = Mod(
         "decor/street": [AMBULANCE, Pick("publictelephone", room=UP), Pick("motorcycle", wide=True), Pick("motorcycle_2", wide=True),
                          Pick("bodybag", wide=True), Pick("woodenpallets", wide=True), Pick("sandbag", wide=True)]
                         + picks(["fire_hydrant", "trafficcone", "oildrum", "shopping_cart", "stroller", "wheelchair",
-                                 "gravestone", "trashcan_3", "trashcan_4", "warningpost", "isolationbarrier_1"], wide=True),
+                                 "gravestone", "trashcan_3", "trashcan_4", "warningpost"], wide=True)
+                        # a crowd barrier is three blocks: an end whose foot is on its left as you look at it
+                        # (`_1`: x 15 to 16 when it faces north), a middle with none (`_2`) and the other end
+                        # (`_3`). One alone is half a barrier ("needs its partner", owner, 2026-12-10): `_1` is
+                        # stood as a barrier of three, `_3` as one of two
+                        + HUMMERS
+                        + [Pick("airdrop", wide=True, room=ground([-1, 0, 1]) + [(r, 1, b) for b in (-1, 0, 1) for r in (-1, 0, 1)]),
+                           Pick("wc", wide=True, room=RAISED + UP),
+                           Pick("hesco", room=[(-1, 0, 0), (0, 0, 1), (-1, 0, 1), (0, 1, 0), (-1, 1, 0), (0, 1, 1), (-1, 1, 1)]),
+                           Pick("browning_m_2", wide=True, room=[(-1, 0, 0), (0, 0, 1), (-1, 0, 1), (0, 0, -1), (-1, 0, -1), (0, 1, 0)]),
+                           Pick("mortar", wide=True, room=UP),
+                           # a public-address horn on a pole of three, stood from its top
+                           Pick("broadcast", wide=True, parts=[Part("pole", up=-1), Part("pole", up=-2), Part("pole", up=-3)]),
+                           Pick("floodlight_3", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
+                           Pick("floodlight_6", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
+                           Pick("trailergenerator", room=BEHIND),
+                           Pick("fixedgenerator", wide=True, room=[(-1, 0, 0), (1, 0, 0), (-1, 0, 1), (0, 0, 1), (1, 0, 1),
+                                                                   (-1, 1, 0), (0, 1, 0), (1, 1, 0), (-1, 1, 1), (0, 1, 1), (1, 1, 1)]),
+                           Pick("forklifttruck", wide=True, room=[(0, 0, -1), (0, 0, 1), (0, 1, 0)]),
+                           Pick("forklift", wide=True), Pick("cart", wide=True), Pick("cart_2", wide=True),
+                           Pick("mower", wide=True, room=BEHIND), Pick("parkbenches", wide=True, room=SIDES),
+                           Pick("picnic_bench", wide=True, room=[(r, 0, b) for b in (-1, 0, 1) for r in (-1, 0, 1) if (r, b) != (0, 0)]),
+                           Pick("gasstation", room=UP), Pick("atm", room=UP), Pick("mailbox_2", wide=True, room=UP),
+                           Pick("videorecorder", room=UP), Pick("airconditioning", wide=True),
+                           Pick("airconditioning_2", wide=True)]
+                        + picks(["trafficcone_2", "trafficcone_3", "wiremesh", "sandbag_2", "sandbag_3", "sandbag_4",
+                                 "sandbag_5", "speaker", "broadcaster", "monitor_3", "monitor_4", "sign", "manholecover",
+                                 "speedbump", "isolationcolumn", "floodlight_2", "floodlight_4", "floodlight_5",
+                                 "grill", "centralairconditioning", "electricbox", "mailbox_1"], wide=True)
+                        + [Pick("monitor"),
+                           Pick("isolationbarrier_1", parts=[Part("isolationbarrier_2", right=1),
+                                                             Part("isolationbarrier_3", right=2)]),
+                           Pick("isolationbarrier_3", parts=[Part("isolationbarrier_1", right=-1)])],
     },
     spawns={
         # any city
@@ -182,17 +393,21 @@ MOD = Mod(
         "shopping_cart": {"block": "doomsday_decoration:shopping_cart", "at": "sidewalk", "odds": 0.04,
                           "districts": ["shopping"]},
         # Apocalypse: the streets
-        "wreck_car": wreck("discardredcar_1", 0.3), "wreck_car_b": wreck("discardwhitecar_1", 0.3),
-        "wreck_car_c": wreck("discardgreycar_1", 0.3), "wreck_jeep": wreck("discardgreenjeep_1", 0.2),
+        "wreck_car": wreck("discardgreencar_1", 0.3), "wreck_car_b": wreck("discardkhakicar_1", 0.3),
+        "wreck_car_c": wreck("discardredjeep_1", 0.3), "wreck_jeep": wreck("discardgreenjeep_1", 0.2),
         "wreck_van": wreck("discardyellowvan_1", 0.2), "wreck_police": wreck("discardpolicecar_1", 0.1),
         "wreck_pickup": wreck("discardbluepickuptruck", 0.2), "wreck_wagon": wreck("discardkhakistationwagon", 0.2),
         # an ambulance left where it stopped, in the civic district (where the hospitals are)
         "abandoned_ambulance": dict(wreck("ambulance_1", 0.3), districts=["municipal"]),
         "wreck_motorcycle": {"block": "doomsday_decoration:motorcycle_2", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
-        "sandbags": {"block": "doomsday_decoration:sandbag", "at": "sidewalk", "styles": RUIN, "odds": 0.08, "row": 3,
+        # (a pile of sandbags is drawn a cell and a half wide, half a bag over each side, so piles side by side
+        # make one wall with its courses staggered: "sandbags are made to join in runs", owner, 2026-12-10)
+        "sandbags": {"block": "doomsday_decoration:sandbag", "at": "sidewalk", "styles": RUIN, "odds": 0.08, "row": 4,
                      "districts": ["municipal", "midrise", "highrise"]},
         "barrier": {"block": "doomsday_decoration:isolationbarrier_1", "at": "sidewalk", "styles": RUIN, "odds": 0.08,
-                    "row": 3, "districts": ["municipal", "midrise", "highrise", "shopping"]},
+                    "districts": ["municipal", "midrise", "highrise", "shopping"]},
+        "barrier_b": {"block": "doomsday_decoration:isolationbarrier_3", "at": "sidewalk", "styles": RUIN, "odds": 0.05,
+                      "districts": ["municipal", "midrise", "highrise", "shopping"]},
         "oildrum": {"block": "doomsday_decoration:oildrum", "at": "alley", "styles": RUIN, "odds": 0.12, "count": 1,
                     "count_max": 2},
         "pallets": {"block": "doomsday_decoration:woodenpallets", "at": "alley", "styles": RUIN, "odds": 0.08},
@@ -203,8 +418,6 @@ MOD = Mod(
                     "districts": ["municipal", "midrise", "highrise"]},
         "blood": {"block": "doomsday_decoration:blood", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
         "blood_b": {"block": "doomsday_decoration:blood_3", "at": "alley", "styles": RUIN, "odds": 0.08},
-        "remains": {"block": "doomsday_decoration:remains_1", "at": "alley", "styles": RUIN, "odds": 0.08},
-        "remains_b": {"block": "doomsday_decoration:remains_5", "at": "sidewalk", "styles": RUIN, "odds": 0.05},
         "shards": {"block": "doomsday_decoration:glassshards", "at": "sidewalk", "styles": RUIN, "odds": 0.12,
                    "districts": ["midrise", "highrise", "shopping"]},
         "newspaper": {"block": "doomsday_decoration:newspaper", "at": "sidewalk", "styles": RUIN, "odds": 0.12},
@@ -216,30 +429,47 @@ MOD = Mod(
                             "lots": ["HospitalLot"]},
         "gravestone": {"block": "doomsday_decoration:gravestone", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
                        "odds": 0.15, "count": 1, "count_max": 4},
-        "missing_notice": {"block": "doomsday_decoration:missingpersonnotice", "at": "facade:1-2", "styles": RUIN,
-                           "odds": 0.08, "lots": ["structure", "road"], "grounded": True},
+        # (a town's buildings stand a step above the street, so one block up their wall is at the pavement's foot:
+        # "missing person notice too low on non-rural buildings", owner, 2026-12-10. Two to three up in town.)
+        "missing_notice": {"block": "doomsday_decoration:missingpersonnotice", "at": "facade:2-3", "styles": RUIN,
+                           "odds": 0.08, "lots": ["structure", "road"], "grounded": True, "districts": TOWN},
+        "missing_notice_b": {"block": "doomsday_decoration:missingpersonnotice", "at": "facade:1-2", "styles": RUIN,
+                             "odds": 0.08, "lots": ["structure", "road"], "grounded": True, "districts": COUNTRY},
         "bullet_holes": {"block": "doomsday_decoration:bullethole", "at": "facade:1-3", "styles": RUIN, "odds": 0.06,
                          "lots": ["structure", "road"], "grounded": True},
+        # a security camera on the fronts of a town's buildings (the mod's "Monitor": "a camera not a screen - can
+        # you move it to outside wall decor", owner, 2026-12-10)
+        "cctv": {"block": "doomsday_decoration:monitor", "at": "facade:3-4", "odds": 0.15,
+                 "districts": ["municipal", "shopping", "midrise", "highrise"], "lots": ["structure", "road"],
+                 "grounded": True},
+        # on the roadway of a ruin, not only its pavements (owner, 2026-12-10: "traffic cones can go in the road ...
+        # even bodies and blood splats"). The roadway is whole blocks, so nothing there stands on a plinth
+        "cones_road": {"block": "doomsday_decoration:trafficcone", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                       "odds": 0.15, "count": 1, "count_max": 3},
+        "bodybag_road": {"block": "doomsday_decoration:bodybag", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                         "odds": 0.04},
+        "blood_road": {"block": "doomsday_decoration:blood", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                       "odds": 0.1, "count": 1, "count_max": 2},
+        "blood_road_b": {"block": "doomsday_decoration:blood_4", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                         "odds": 0.08},
+        "newspaper_road": {"block": "doomsday_decoration:newspaper", "at": "outdoors", "lots": ["road"],
+                           "styles": RUIN, "odds": 0.1},
+        "trash_road": {"block": "doomsday_decoration:trashbag_2", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                       "odds": 0.06},
+        "cart_road": {"block": "doomsday_decoration:shopping_cart", "at": "outdoors", "lots": ["road"], "styles": RUIN,
+                      "odds": 0.03},
         # more of the ruin, and more kinds of it (owner, 2026-12-10: "the remains and lots of dilapidated items - I
         # think we can dial up"): every entry above that is only for a ruin had its odds raised by half to double,
         # and these are the pieces' other shapes
         "blood_c": {"block": "doomsday_decoration:blood_4", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
         "blood_d": {"block": "doomsday_decoration:blood_5", "at": "outdoors", "lots": ["road"], "styles": RUIN, "odds": 0.06},
         "blood_e": {"block": "doomsday_decoration:blood_6", "at": "alley", "styles": RUIN, "odds": 0.06},
-        "remains_c": {"block": "doomsday_decoration:remains_3", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
-        "remains_d": {"block": "doomsday_decoration:remains_9", "at": "outdoors", "lots": ["road"], "styles": RUIN,
-                      "odds": 0.05},
-        "remains_e": {"block": "doomsday_decoration:remains_4", "at": "alley", "styles": RUIN, "odds": 0.06},
-        "remains_f": {"block": "doomsday_decoration:remains_8", "at": "alley", "styles": RUIN, "odds": 0.05},
         "shards_b": {"block": "doomsday_decoration:glassshards_2", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
         "shards_c": {"block": "doomsday_decoration:glassshards_3", "at": "outdoors", "lots": ["road"], "styles": RUIN,
                      "odds": 0.08},
         "newspaper_b": {"block": "doomsday_decoration:newspaper_2", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
         "trashbags_c": {"block": "doomsday_decoration:trashbag_3", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
         "gastank": {"block": "doomsday_decoration:gastank", "at": "alley", "styles": RUIN, "odds": 0.05},
-        "cones_down": {"block": "doomsday_decoration:trafficcone_2", "at": "outdoors", "lots": ["road"], "styles": RUIN,
-                       "odds": 0.08},
-        "cones_down_b": {"block": "doomsday_decoration:trafficcone_3", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
         "road_barrels": {"block": "doomsday_decoration:anticollisionbucket", "at": "outdoors", "lots": ["road"],
                          "styles": RUIN, "odds": 0.05, "count": 1, "count_max": 2},
         "handcart": {"block": "doomsday_decoration:dolly", "at": "alley", "styles": RUIN, "odds": 0.04},
@@ -251,8 +481,6 @@ MOD = Mod(
                        "districts": ["municipal", "midrise", "highrise"]},
         "sandbags_b": {"block": "doomsday_decoration:sandbag_2", "at": "sidewalk", "styles": RUIN, "odds": 0.06,
                        "row": 4, "districts": ["municipal", "midrise", "highrise", "shopping"]},
-        "roadblock": {"block": "doomsday_decoration:isolationbarrier_3", "at": "outdoors", "lots": ["road"],
-                      "styles": RUIN, "odds": 0.05, "row": 4},
         # on the outside of a ruin (owner, 2026-12-10: "the wooden boards over doors and windows ... extra good on
         # the houses and smaller buildings", the blood): boards across ground-floor windows and doors, most of
         # all where people lived; blood and cracks on the walls; tape across a door in town
@@ -270,4 +498,142 @@ MOD = Mod(
                        "lots": ["structure", "road"], "grounded": True},
         "cracks": {"block": "doomsday_decoration:crack", "at": "facade:1-8", "styles": RUIN, "odds": 0.12, "count": 1,
                    "count_max": 3, "lots": ["structure", "road"], "grounded": True},
-    })
+        # ---- round three (owner, 2026-12-10: "runs of the sandbags, the isolation barrier, the 'cone' that's
+        # actually a concrete barrier across roads would be thematic ... the remains ... more common, esp on roads
+        # ... work out how to get as much doomsday into apocalypse as you can")
+        # the dead: any of the twenty-eight shapes (`#tag`), most of all on the roads
+        "remains_road": dict(road("#cityworld:decor/remains", 0.35), count=1, count_max=2),
+        "remains_pavement": {"block": "#cityworld:decor/remains", "at": "sidewalk", "styles": RUIN, "odds": 0.25},
+        "remains_alley": {"block": "#cityworld:decor/remains", "at": "alley", "styles": RUIN, "odds": 0.15},
+        "remains_park": {"block": "#cityworld:decor/remains", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
+                         "odds": 0.3, "count": 1, "count_max": 3},
+        "remains_sat": {"block": "#cityworld:decor/remains_sat", "at": "alley", "styles": RUIN, "odds": 0.08},
+        # road blocks, kerb to kerb (`roadway`: the roadway of a street between junctions, turned to look along it,
+        # so a row runs across it). `roadway:3-3` begins at one kerb; a row of ten is the whole road, one of four
+        # or five leaves a way round. Sandbag piles and concrete barriers are drawn to meet their neighbours.
+        "block_sandbags": across("sandbag", "3-3", 10, 0.025),
+        "block_sandbags_half": across("sandbag", "3-3", 4, 0.03),
+        "block_sandbags_half_b": across("sandbag", "8-9", 4, 0.03),
+        "block_sandbags_low": across("sandbag_4", "4-7", 3, 0.02),
+        "block_concrete": across("trafficcone_3", "3-3", 10, 0.03),
+        "block_concrete_half": across("trafficcone_3", "3-4", 5, 0.03),
+        "block_concrete_half_b": across("trafficcone_3", "8-8", 5, 0.03),
+        "block_trestles": across("trafficcone_2", "4-9", 3, 0.04),
+        "block_wire": across("wiremesh", "3-3", 10, 0.02),
+        "block_wire_half": across("wiremesh", "5-8", 4, 0.02),
+        "block_barrier": across("isolationbarrier_1", "6-12", 1, 0.05),
+        "block_hesco": dict(across("hesco", "5-11", 1, 0.03), count=1, count_max=2),
+        "speed_bump": across("speedbump", "3-3", 10, 0.03),
+        # a checkpoint's leavings: a machine gun looking down the street, a hummer, a drop that nobody collected
+        "machine_gun": across("browning_m_2", "5-10", 1, 0.02),
+        "mortar": {"block": "doomsday_decoration:mortar", "at": "sidewalk", "styles": RUIN, "odds": 0.02,
+                   "districts": ["municipal", "midrise", "highrise", "park"]},
+        # (raised blocks: `lift` 1. On the roadway, looking along the street: at `outdoors` one stood at a pavement's
+        # height with its wheels over the road, seed 8675309)
+        "hummer": dict(across("green_hummer_1", "5-10", 1, 0.04), lift=1),
+        "hummer_b": dict(across("khaki_hummer_1", "5-10", 1, 0.04), lift=1),
+        "hummer_un": dict(across("white_hummer_1", "5-10", 1, 0.04), lift=1),
+        "airdrop": dict(across("airdrop", "5-10", 1, 0.02), lift=1),
+        "airdrop_park": {"block": "doomsday_decoration:airdrop", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
+                         "odds": 0.08, "lift": 1},
+        "airdrop_roof": {"block": "doomsday_decoration:airdrop", "at": "roof", "styles": RUIN, "odds": 0.01, "lift": 1},
+        "manhole_cover": road("doomsday_decoration:manholecover", 0.05),
+        "sandbags_low": {"block": "doomsday_decoration:sandbag_3", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
+        "sandbag_one": {"block": "doomsday_decoration:sandbag_5", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
+        "bollards": {"block": "doomsday_decoration:isolationcolumn", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                     "row": 3, "districts": ["municipal", "shopping", "midrise", "highrise"]},
+        # what the authorities left: loudspeakers, work lights, generators, cameras
+        "loudspeaker_pole": {"block": "doomsday_decoration:broadcast", "at": "sidewalk", "styles": RUIN, "odds": 0.05,
+                             "lift": 3, "districts": TOWN},
+        "loudspeaker_wall": {"block": "doomsday_decoration:broadcaster", "at": "facade:4-5", "styles": RUIN,
+                             "odds": 0.1, "districts": TOWN, "lots": ["structure", "road"], "grounded": True},
+        "loudspeaker_floor": {"block": "doomsday_decoration:speaker", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+                              "districts": ["municipal", "shopping", "park"]},
+        "light_tower": {"block": "doomsday_decoration:floodlight_3", "at": "sidewalk", "styles": RUIN, "odds": 0.03},
+        "light_tower_b": road("doomsday_decoration:floodlight_6", 0.02),
+        "work_light": {"block": "doomsday_decoration:floodlight_4", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
+        "wall_flood": {"block": "doomsday_decoration:floodlight_2", "at": "facade:3-5", "styles": RUIN, "odds": 0.08,
+                       "districts": ["industrial", "municipal", "construction"], "lots": ["structure", "road"],
+                       "grounded": True},
+        "wall_flood_b": {"block": "doomsday_decoration:floodlight_5", "at": "facade:3-5", "styles": RUIN, "odds": 0.06,
+                         "districts": ["industrial", "municipal", "midrise"], "lots": ["structure", "road"],
+                         "grounded": True},
+        "trailer_generator": {"block": "doomsday_decoration:trailergenerator", "at": "sidewalk", "styles": RUIN,
+                              "odds": 0.03},
+        # (three cells by two and two high: no alley had room for one in a probe that asked for it everywhere)
+        "big_generator": {"block": "doomsday_decoration:fixedgenerator", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+                          "districts": ["industrial", "municipal", "construction"]},
+        "cctv_b": {"block": "doomsday_decoration:monitor_3", "at": "facade:3-4", "odds": 0.08,
+                   "districts": ["municipal", "shopping", "midrise", "highrise", "industrial"],
+                   "lots": ["structure", "road"], "grounded": True},
+        "cctv_c": {"block": "doomsday_decoration:monitor_4", "at": "facade:3-4", "odds": 0.08,
+                   "districts": ["municipal", "shopping", "midrise", "highrise", "industrial"],
+                   "lots": ["structure", "road"], "grounded": True},
+        "news_camera": {"block": "doomsday_decoration:videorecorder", "at": "sidewalk", "styles": RUIN, "odds": 0.02,
+                        "districts": ["municipal", "midrise", "highrise"]},
+        # the street as it was: signs on their poles, stands, machines, a portable toilet (a raised block: lift 1)
+        "road_sign": {"block": "#cityworld:decor/road_sign", "at": "sidewalk", "styles": RUIN, "odds": 0.08, "lift": 2},
+        "chalkboard": {"block": "doomsday_decoration:sign", "at": "sidewalk", "styles": RUIN, "odds": 0.06,
+                       "districts": ["shopping", "lowrise"]},
+        "food_stand": {"block": "#cityworld:decor/food_stand", "at": "sidewalk", "styles": RUIN, "odds": 0.08,
+                       "districts": ["shopping", "park", "municipal", "midrise"]},
+        "vending_machine": {"block": "#cityworld:decor/vending_machine", "at": "sidewalk", "styles": RUIN, "odds": 0.08,
+                            "lift": 1, "districts": ["shopping", "midrise", "highrise", "municipal", "lowrise"]},
+        "portable_toilet": {"block": "doomsday_decoration:wc", "at": "sidewalk", "styles": RUIN, "odds": 0.06,
+                            "lift": 1, "districts": ["construction", "park", "municipal", "industrial"]},
+        "cash_machine": {"block": "doomsday_decoration:atm", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                         "districts": ["shopping", "midrise", "highrise"]},
+        "petrol_pump": {"block": "doomsday_decoration:gasstation", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+                        "districts": ["industrial", "lowrise"]},
+        "mailboxes": {"block": "doomsday_decoration:mailbox_2", "at": "alley", "styles": RUIN, "odds": 0.04,
+                      "districts": ["lowrise", "midrise", "neighborhood"]},
+        "mailbox": {"block": "doomsday_decoration:mailbox_1", "at": "facade:2-2", "styles": RUIN, "odds": 0.1,
+                    "districts": ["neighborhood", "lowrise"], "lots": ["structure", "road"], "grounded": True},
+        "park_bench": {"block": "doomsday_decoration:parkbenches", "at": "sidewalk", "styles": RUIN, "odds": 0.05,
+                       "districts": ["park", "municipal", "shopping", "neighborhood"]},
+        "picnic_bench": {"block": "doomsday_decoration:picnic_bench", "at": "outdoors", "lots": ["ParkLot"],
+                         "styles": RUIN, "odds": 0.15},
+        "grill": {"block": "doomsday_decoration:grill", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
+                  "odds": 0.1},
+        "mower": {"block": "doomsday_decoration:mower", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+                  "districts": ["neighborhood", "park"]},
+        # (bands are in blocks above the STREET, and a town's pavement is one up: `facade:3` is a walker's head.
+        # An awning, a box that stands out from the wall: four up and more)
+        "awnings": {"block": "#cityworld:decor/awning", "at": "facade:4-4", "styles": RUIN, "odds": 0.15, "row": 3,
+                    "districts": ["shopping", "lowrise"], "lots": ["structure", "road"], "grounded": True},
+        "condenser": {"block": "doomsday_decoration:airconditioning", "at": "roof", "styles": RUIN, "odds": 0.12,
+                      "count": 1, "count_max": 3},
+        "condenser_b": {"block": "doomsday_decoration:airconditioning_2", "at": "facade:4-8", "styles": RUIN,
+                        "odds": 0.1, "count": 1, "count_max": 3, "districts": ["lowrise", "midrise", "highrise"],
+                        "lots": ["structure", "road"], "grounded": True},
+        "vent": {"block": "doomsday_decoration:centralairconditioning", "at": "facade:2-4", "styles": RUIN, "odds": 0.06,
+                 "districts": TOWN, "lots": ["structure", "road"], "grounded": True},
+        "fuse_box": {"block": "doomsday_decoration:electricbox", "at": "facade:2-3", "styles": RUIN, "odds": 0.08,
+                     "lots": ["structure", "road"], "grounded": True},
+        # what fell down, and what was being built
+        "fallen_door": {"block": "#cityworld:decor/fallen_door", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
+        "rubble": {"block": "#cityworld:decor/rubble", "at": "sidewalk", "styles": RUIN, "odds": 0.1, "count": 1,
+                   "count_max": 2},
+        "rubble_road": dict(road("#cityworld:decor/rubble", 0.08), count=1, count_max=2),
+        "rubble_site": {"block": "#cityworld:decor/rubble", "at": "alley", "styles": RUIN, "odds": 0.3, "count": 1,
+                        "count_max": 3, "districts": ["construction", "industrial"]},
+        "pallet_jack": {"block": "doomsday_decoration:forklift", "at": "alley", "styles": RUIN, "odds": 0.04,
+                        "districts": ["industrial", "shopping", "construction"]},
+        "fork_lift": {"block": "doomsday_decoration:forklifttruck", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                      "districts": ["industrial", "construction"]},
+        "barrow": {"block": "doomsday_decoration:cart", "at": "alley", "styles": RUIN, "odds": 0.03},
+        "barrow_b": {"block": "doomsday_decoration:cart_2", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+                     "districts": ["construction", "industrial", "shopping"]},
+    },
+    rooms=ROOMS)
+
+# A piece whose model lies over the cells round its own (a body bag two and a half cells long) and which a spawn
+# file may stand on a slab pavement has the slabs made whole all round it, not only under its own block ("the
+# remains and body bags are doing the one-block plinth thing", owner, 2026-12-10).
+for _spawn in MOD.spawns.values():
+    if "lift" not in _spawn and _spawn["at"] in ("sidewalk", "alley") and any(
+            piece in _spawn["block"] for piece in (
+                "remains", "bodybag", "woodenpallets", "sandbag", "motorcycle", "shopping_cart", "stroller", "wheelchair",
+                "trashbag", "newspaper", "blood", "glassshards", "rubble", "fallen_door", "food_stand", "parkbenches",
+                "trailergenerator", "fixedgenerator", "floodlight_3", "forklift", "cart", "mower", "mortar")):
+        _spawn.setdefault("pad", 1)
