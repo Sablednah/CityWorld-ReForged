@@ -345,7 +345,8 @@ public final class Overgrowth {
     private static Material biomeLeaves(ServerLevelAccessor level, BlockPos pos, Odds odds) {
         ResourceKey<Biome> key;
         try {
-            key = level.getLevel().getBiome(pos).unwrapKey().orElse(null);
+            // (the accessor's own chunks, not the live level: see RealBlocks.getBiomeKey)
+            key = level.getBiome(pos).unwrapKey().orElse(null);
         } catch (Throwable t) {
             return Material.OAK_LEAVES; // off-server or mid-load: the safe default
         }
