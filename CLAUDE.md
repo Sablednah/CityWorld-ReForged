@@ -86,7 +86,16 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   colours is six times as likely). Self-tests of this round: see the session's last report.
 - **Play-test rounds 2 and 3 (2026-12-10 late / 12-11 overnight), committed, NOT pushed:** master `d6361123`
   (code, tables, generator) + `bf41c4e6` (docs); the lines by PATCH: 1.20.1 `307fb18c` (+ data `d3f354c2`), 1.21.1
-  `ae286180` (+ data `3e8495a1`), 26.1 `782c1881`, 26.2 `95ccb4d9`, 26.3 `4c6fc4b6`. **Round 2** (his finds): the
+  `ae286180` (+ data `3e8495a1`), 26.1 `782c1881`, 26.2 `95ccb4d9`, 26.3 `4c6fc4b6`; then the lamp correction
+  (only Doomsday's LIT lantern is a street lamp: the mod has each lamp lit and dead, and the name does not say
+  which) master `56785112`, 1.20.1 `7077282b`, 1.21.1 `871a8ccd`, 26.1 `e398afef`, 26.2 `f1f0c1a2`, 26.3
+  `a3521732`; then the last batch (armed street lamps on a pavement with `"lift": 4`, a checkpoint boom at
+  `roadway:12-12`, motorcycles in six colours, parasols, rails, roof fans, the big generator on the roadway:
+  a foot of more than three cells takes whole blocks only, `Spawns.footing`) master `cad81d38`, 1.20.1
+  `f6418f2c`, 1.21.1 `5c2b7852`, 26.1 `6ded399a`, 26.2 `3c9260cd`, 26.3 `5934e37e`: these are the line heads.
+  ⚠ **The machine restarted overnight (Windows update, about 01:20 on 12-11)**: the self-tests of this code were
+  cut off and the session scratchpad was wiped (probe logs, check scripts, my model renderer, the Forge 1.20.1
+  and NeoForge 1.21.1 test servers: `scripts/forge120-probe.sh` installs the first again). **Round 2** (his finds): the
   furniture map's `weight` (`MaterialTags.weighted`), `overgrowth.moss` + Customize row, `#cityworld:cover` (a
   spawn block stands through moss and clears it), a window is glass with wall over it (boards went on fences),
   rows on slab pavements, `pad` all round, the camera on walls, barriers whole; ten Doomsday rear halves are drawn
@@ -95,7 +104,7 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   an "outbreak"): spawn spot **`roadway[:a-b]`** (a row runs kerb to kerb), spawn **`block` as `#tag`**, **room
   files for a vault** (`vault/lab|armoury|office|quarters|mess`: `RoomFiles.drawNamedRoom`, `VaultLot.fileRoom`,
   own rooms weigh 3), room **`chance`**, a garage door block without `part` is a flat panel, a lifted piece's
-  footing is at its lowest cells. Doomsday is now 455 entries in 60 pools, 132 spawn files, 10 room files (475 of
+  footing is at its lowest cells. Doomsday is now 470 entries in 61 pools, 143 spawn files, 10 room files (497 of
   its 1,144 blocks). ⚠ **35 Doomsday blocks stand ONE CELL UP** (`RaisedBlockItem`: ambulance box, hummers,
   airdrop, vending machines, `wc`): `room` cell at up -1, spawn `"lift": 1`, room cell one up. ⚠ **A facade band is
   in blocks above the STREET and a town's pavement is one up**: `facade:3` is head height.
@@ -106,7 +115,10 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   labs, armouries and server rooms in the vault, loot chests kept. A test probe with every ruin file at odds
   0.5 to 0.6 and no districts stood every kind but the park ones (no park there). Pictures of the pieces came
   from my own model renderer (scratchpad, not kept): NOT yet looked at on a client. Look for a vault with
-  `-Dcityworld.probe=find:VaultLot`.
+  `-Dcityworld.probe=find:VaultLot`. A real Forge 1.20.1 server with the twelve mods (Apocalypse, before the last
+  batch): `FAILED` 0, block-entity warnings 0, 148 spawn files, the same runs across the streets, 28 lit lanterns
+  and 3 dead ones on their poles. The last batch on 1.21.1 with its odds raised: 54 armed lamps on four poles, 16
+  booms each with five bars across the roadway, 25 parasols, 16 big generators on asphalt.
 - **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
   #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
   (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;

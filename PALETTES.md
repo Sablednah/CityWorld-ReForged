@@ -684,7 +684,7 @@ its versions.
 | Handcrafted (`handcrafted`) | 1.20.1, 1.21.1 | chairs, couches, tables, desks, counters, cupboards, drawers, nightstands, shelves, ovens, trophies: 134 in 14 |
 | Urban Decor (`urban_decor`) | 1.20.1, 1.21.1 | toilets, sinks, baths, fridges, freezers, ovens, microwaves, toasters, dishwashers, washers and dryers, cupboards, a till, floor lamps, clocks; air conditioners up the walls and dishes on the roofs: 37 in 18, 3 spawn files |
 | Whimsy Deco (`whimsy_deco`) | 1.20.1, 1.21.1 | rattan stools, Moroccan sofas, a washing machine, a till, telephones, globes, a dartboard; gacha machines and cones on the pavements: 25 in 7, 2 spawn files |
-| Doomsday Decoration (`doomsday_decoration`) | 1.20.1, 1.21.1 | see below: 454 in 59, 133 spawn files, 10 room files |
+| Doomsday Decoration (`doomsday_decoration`) | 1.20.1, 1.21.1 | see below: 470 in 61, 143 spawn files, 10 room files |
 | Cluttered (`cluttered`) | 1.20.1, 1.21.1 | chairs, armchairs, sofas, tables, kitchen counters and sinks, stoves, fridges, dressers, wardrobes, cabinets, beds, clocks, televisions, toasters, lamps, shelves, posters, tills: 148 in 29 |
 | Decocraft (`decocraft`) | 1.20.1, 1.21.1, 1.21.11 | chairs, armchairs, couches, desks, kitchen cabinets, sinks, stoves, fridges, washers, toilets, basins, bedside tables, filing cabinets, televisions, monitors, laptops, tills, mirrors, lamps, bins; mailboxes, bus stop signs and vending machines on the pavements: 187 in 33, 8 spawn files. Its 4.0 for 26.x is not made of blocks and is not supported |
 | Create: Interiors (`interiors`) | 1.20.1, 1.21.1 | its sixteen chairs, which join into a sofa: 16 in 1 |
@@ -714,12 +714,16 @@ contract: `facing` runs from foot to head). Three things a pack maker meets in t
   CityWorld parks and wrecks only the saloons that are drawn right.
   **More of it for a ruin (7.6):** road blocks from kerb to kerb (`"at": "roadway:3-3"` with a `row`): walls of
   sandbags, lines of concrete barriers (the mod's "Traffic Cone 3"), trestles, coils of wire, a crowd barrier, a
-  hesco, a machine gun looking down the street, a hummer, an airdrop nobody collected. Remains in all
+  hesco, a machine gun looking down the street, a hummer, an airdrop nobody collected, a checkpoint's boom (its
+  housing at `roadway:12-12`, the bar over the five cells to its right), a big generator. Remains in all
   twenty-eight shapes (`"block": "#cityworld:decor/remains"`), most of all on the roads, and a skeleton sat against
-  a wall. What the authorities left: loudspeakers on poles and walls, light towers, generators, cameras. The
+  a wall. What the authorities left: loudspeakers on poles and walls, light towers, generators, cameras. Its
+  armed street lamps, a head on a pole of four with `"lift": 4` on a pavement, where a piece faces the road and
+  the arm reaches over it: most dead (`streetlamp_3`), one in a while burning (`streetlamp_1`). The
   street as it was: road signs on their poles, food stands, vending machines, a portable toilet, cash machines,
   a petrol pump, mailboxes, park and picnic benches, awnings over the shops, air conditioners, fuse boxes, fallen
-  doors and builder's rubble. Indoors, by room files (`cityworld/room/doomsday_decoration/`): a research
+  doors and builder's rubble, motorcycles in six colours (`decor/motorcycle`), parasols on their poles
+  (`decor/parasol`), pedestrian rails, fans on the roofs. Indoors, by room files (`cityworld/room/doomsday_decoration/`): a research
   laboratory (benches with glassware and instruments, a protective suit), the same after an outbreak in an
   Apocalypse world (somebody on the floor, blood, a drip stand), a quarantine room, a server room, a break room
   with a vending machine and an arcade; and an Apocalypse vault's laboratory, armoury, server room and sick bay

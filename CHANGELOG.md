@@ -35,14 +35,15 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
 - **Much more of Doomsday Decoration in an Apocalypse world.** Road blocks from kerb to kerb: walls of sandbags,
   lines of concrete barriers, trestles, coils of wire, a crowd barrier, a hesco, a machine gun looking down the
   street, a hummer, an airdrop nobody collected. Remains in all twenty-eight of the mod's shapes, most of all on
-  the roads, and a skeleton sat against a wall. Loudspeakers on poles and walls, light towers, generators, more
-  cameras; road signs, food stands, vending machines, portable toilets, cash machines, mailboxes, benches, awnings
+  the roads, and a skeleton sat against a wall. A checkpoint's boom over half the road. Loudspeakers on poles and
+  walls, light towers, generators, more cameras; its armed street lamps over the road, most of them dead;
+  motorcycles in six colours left where they stood; road signs, parasols, pedestrian rails, food stands, vending machines, portable toilets, cash machines, mailboxes, benches, awnings
   over the shops, air conditioners, fallen doors and rubble. Indoors: a **research laboratory** among the offices
   (benches of glassware and instruments, a protective suit), the same room **after the outbreak** (somebody on the
   floor, blood, a drip stand), a quarantine room, a server room, a break room with a vending machine and an
   arcade. A **vault's** rooms take them too: its laboratory, armoury (weapon racks), server room and sick bay. In
   any world its shelves are in the shops, a mannequin at the draper's, its roller shutters on factory bays and
-  its lantern among the street lamps. The abandoned ambulance now stands level (its box was sunk to the axles).
+  its lit lantern among the street lamps. The abandoned ambulance now stands level (its box was sunk to the axles).
 - **Spawn files: `"at": "roadway"`**: the roadway of a street between two junctions, turned to look along it, so a
   `row` runs across the street. `roadway:3-3` begins at one kerb, `roadway:7-8` is the middle of the road.
 - **Spawn files: a block tag for `block`** (`"block": "#cityworld:decor/remains"`): any one of the tag's blocks,
