@@ -62,12 +62,19 @@ public final class RealBlocks extends SupportBlocks {
 				return false;
 			net.minecraft.server.level.ServerLevel lvl = sla.getLevel();
 			net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z);
-			return lvl.getBiome(pos).value().coldEnoughToSnow(pos, lvl.getSeaLevel());
+			return sla.getBiome(pos).value().coldEnoughToSnow(pos, lvl.getSeaLevel());
 		} catch (Throwable t) {
 			return false;
 		}
 	}
 
+	// Every biome lookup in this class (the snow test above too) asks the accessor these blocks were made on (while a chunk generates, its
+	// region), never its live level: from a generation thread ServerLevel.getBiome hands the question to the
+	// server thread and waits for the answer, once a call. The ground pass asks twice a column, so a chunk waited
+	// up to 512 times on a server thread that had its own tick to run, and a new world crawled (owner's game,
+	// three thread dumps, 2026-12-11: the one generating thread parked in getBiomeHolder with no CPU used
+	// between them). The region reads the same chunks' biomes directly. A sweep run from the server thread
+	// (the probe) never showed it: there the lookup was direct.
 	/** The biome key assigned at this column, or {@code null} off the server / on any hiccup — used by
 	 *  the MODERN biome-aware surface pass to pick sand/terracotta/mycelium/etc. */
 	public net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> getBiomeKey(int x, int y,
@@ -77,7 +84,7 @@ public final class RealBlocks extends SupportBlocks {
 			if (sla == null)
 				return null;
 			net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z);
-			return sla.getLevel().getBiome(pos).unwrapKey().orElse(null);
+			return sla.getBiome(pos).unwrapKey().orElse(null);
 		} catch (Throwable t) {
 			return null;
 		}
@@ -93,7 +100,7 @@ public final class RealBlocks extends SupportBlocks {
 			ServerLevelAccessor sla = getServerLevel();
 			if (sla == null)
 				return null;
-			return sla.getLevel().getBiome(new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z));
+			return sla.getBiome(new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z));
 		} catch (Throwable t) {
 			return null;
 		}
@@ -107,7 +114,7 @@ public final class RealBlocks extends SupportBlocks {
 			if (sla == null)
 				return false;
 			net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z);
-			var key = sla.getLevel().getBiome(pos).unwrapKey().orElse(null);
+			var key = sla.getBiome(pos).unwrapKey().orElse(null);
 			return key == net.minecraft.world.level.biome.Biomes.SWAMP
 					|| key == net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP;
 		} catch (Throwable t) {
