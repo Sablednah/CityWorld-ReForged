@@ -5,6 +5,13 @@
     "apocalypse"
   ],
   "odds": 0.2,
+  "trail": {
+    "block": "doomsday_decoration:blood_5",
+    "end": "doomsday_decoration:blood_6",
+    "min": 2,
+    "max": 4,
+    "odds": 0.4
+  },
   "pad": 1,
   "requires_mod": "doomsday_decoration"
 }

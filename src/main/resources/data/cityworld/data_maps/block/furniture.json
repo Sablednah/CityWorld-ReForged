@@ -33994,28 +33994,6 @@
         "facingOffset": 0
       }
     },
-    "doomsday_decoration:blood_5": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0
-      }
-    },
-    "doomsday_decoration:blood_6": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:mod_loaded",
-          "modid": "doomsday_decoration"
-        }
-      ],
-      "value": {
-        "facingOffset": 0
-      }
-    },
     "doomsday_decoration:blue_jeep_1": {
       "neoforge:conditions": [
         {

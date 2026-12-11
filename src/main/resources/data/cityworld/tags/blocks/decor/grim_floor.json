@@ -50,14 +50,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:blood_5",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:blood_6",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:glassshards",
       "required": false
     },
