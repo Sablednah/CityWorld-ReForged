@@ -24,14 +24,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-10)
 
-**▶ Resume here (2026-12-10, evening): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING.**
+**▶ Resume here (2026-12-11, morning): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING (three play-test rounds in; the newest record is "Play-test rounds 2 and 3" below).**
 Owner: a big "furniture compatibility" update before the other to-dos (issue #13 and CurseForge comments): thirteen
 mods, most of them 1.20.1/1.21.1 only. Another Furniture, CobbleFurnies, Unusual Furniture, Handcrafted, Urban Decor,
 Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhelsia Furniture, Dusty Decorations,
 [Let's Do] Furniture. Memory `cityworld-furniture-compat-update` has the scope, the traps and the lines each is on.
 - **How it is made:** one table a mod in `scripts/furniture_mods/<mod>.py`, written by
-  `scripts/gen_mod_furniture.py --jars <folder> --root <checkout> --version <mc>` (`--report` to look, no `--root` to
-  write nothing) into tags, furniture-map entries and spawn files. **Each line's data is made from that line's
+  `scripts/gen_mod_furniture.py --jars <folder> --root <checkout> --version <mc>` (`--report` to look and write
+  nothing; **⚠ without `--root` it writes into the script's own checkout, master**: run from a worktree with master's
+  script it put 1.21.1's Doomsday data into master on 2026-12-11, undone by hand; always `--root "$PWD"`) into tags,
+  furniture-map entries, spawn files and room files. **Each line's data is made from that line's
   jars**, which are in each checkout's git-ignored `run/mods-aside/furniture/` (libraries too). PALETTES.md has the
   table of mods and what a pack maker needs; CHANGELOG has `7.6.0 (unreleased)`; CURSEFORGE.md has the rows.
 - **Java (master, and applied to the five worktrees BY PATCH, not cherry-pick):** a layout cell's `turn`
@@ -82,6 +84,29 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   **Instance `1.21.1 Doomsday`** (made for him: the `1.21.1` instance's own mods + Doomsday alone). **Open
   question put to him:** a per-piece `weight` in the furniture map (tags have no weights, so a piece in six
   colours is six times as likely). Self-tests of this round: see the session's last report.
+- **Play-test rounds 2 and 3 (2026-12-10 late / 12-11 overnight), committed, NOT pushed:** master `d6361123`
+  (code, tables, generator) + `bf41c4e6` (docs); the lines by PATCH: 1.20.1 `307fb18c` (+ data `d3f354c2`), 1.21.1
+  `ae286180` (+ data `3e8495a1`), 26.1 `782c1881`, 26.2 `95ccb4d9`, 26.3 `4c6fc4b6`. **Round 2** (his finds): the
+  furniture map's `weight` (`MaterialTags.weighted`), `overgrowth.moss` + Customize row, `#cityworld:cover` (a
+  spawn block stands through moss and clears it), a window is glass with wall over it (boards went on fences),
+  rows on slab pavements, `pad` all round, the camera on walls, barriers whole; ten Doomsday rear halves are drawn
+  white by the MOD (left out). **Round 3** (owner at bedtime: "overnight work out how to get as much doomsday into
+  apocalypse as you can"; runs across roads, more remains, lights, speakers, shutters, a lab for vaults/offices,
+  an "outbreak"): spawn spot **`roadway[:a-b]`** (a row runs kerb to kerb), spawn **`block` as `#tag`**, **room
+  files for a vault** (`vault/lab|armoury|office|quarters|mess`: `RoomFiles.drawNamedRoom`, `VaultLot.fileRoom`,
+  own rooms weigh 3), room **`chance`**, a garage door block without `part` is a flat panel, a lifted piece's
+  footing is at its lowest cells. Doomsday is now 455 entries in 60 pools, 132 spawn files, 10 room files (475 of
+  its 1,144 blocks). ⚠ **35 Doomsday blocks stand ONE CELL UP** (`RaisedBlockItem`: ambulance box, hummers,
+  airdrop, vending machines, `wc`): `room` cell at up -1, spawn `"lift": 1`, room cell one up. ⚠ **A facade band is
+  in blocks above the STREET and a town's pavement is one up**: `facade:3` is head height.
+  **Probes (1.21.1, Apocalypse, seed 8675309, Doomsday alone, final data):** 17x17 at 0,0: generator line ours,
+  `FAILED` 0, block-entity warnings 0, 161 spawn files and 14 room files loaded, 6,328 Doomsday blocks of 289
+  kinds; sandbag walls 10 and 4 long ACROSS the street, a concrete line of 5, signs and horns on their poles,
+  lanterns on poles, raised blocks over a held cell on a slab made whole. `find:VaultLot` (chunk 1,-49, radius 3):
+  labs, armouries and server rooms in the vault, loot chests kept. A test probe with every ruin file at odds
+  0.5 to 0.6 and no districts stood every kind but the park ones (no park there). Pictures of the pieces came
+  from my own model renderer (scratchpad, not kept): NOT yet looked at on a client. Look for a vault with
+  `-Dcityworld.probe=find:VaultLot`.
 - **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
   #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
   (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;
