@@ -183,6 +183,15 @@ floor. Each room kind has a table, and a deeper floor's table is that room's tab
 | `vault_floor1` · `vault_floor2` · `vault_floor3` | The depth bonus added on each deeper floor; fill these hooks to add to a whole floor at once | yes |
 | `<room>_floor1` to `<room>_floor3` (e.g. `vault_quarters_floor2`) | A room on a deeper floor: the room's table plus that floor's bonus | — (use the room's or the floor's hook) |
 
+### Notes from before (7.6)
+
+`chests/notes` is a dozen written books, one a roll: memos, lab logs and notices from the people who were there
+when it went wrong ("Day 40. Subject 12 has learned to open its own enclosure..."). A ruined **Apocalypse** world's
+drawers roll it now and then (`apocalypse/building` at 2 in 129, `apocalypse/nightstand` at 3 in 85), and the
+vault's offices and quarters more often (`vault_office` at 8 in 76, `vault_quarters` at 5 in 73). No other
+world has them. To write your own, replace `data/cityworld/loot_table/chests/notes.json` with a pool of
+`minecraft:written_book` entries; to have none, replace it with an empty table (`"pools": []`).
+
 ### The outlands and farms
 
 | Table | Where | Hook |

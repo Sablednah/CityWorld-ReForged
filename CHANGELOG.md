@@ -34,18 +34,34 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   and a middle), and the mod's security camera is on the fronts of a town's buildings in any world.
 - **Much more of Doomsday Decoration in an Apocalypse world.** Road blocks from kerb to kerb: walls of sandbags,
   lines of concrete barriers, trestles, coils of wire, a crowd barrier, a hesco, a machine gun looking down the
-  street, a hummer, an airdrop nobody collected. Remains in all twenty-eight of the mod's shapes, most of all on
-  the roads, and a skeleton sat against a wall. A checkpoint's boom over half the road. Loudspeakers on poles and
+  street, a hummer, an airdrop nobody collected. Its remains each where their pose belongs: the ones that lie on
+  the roads, pavements and floors, the ones slumped or sat only against a wall (at the foot of a building, or a
+  room's wall), the ones on a rope under a ceiling. A checkpoint's boom over half the road. Loudspeakers on poles and
   walls, light towers, generators, more cameras; its armed street lamps over the road, most of them dead;
   motorcycles in six colours left where they stood; road signs, parasols, pedestrian rails, food stands, vending machines, portable toilets, cash machines, mailboxes, benches, awnings
   over the shops, air conditioners, fallen doors and rubble. Indoors: a **research laboratory** among the offices
-  (benches of glassware and instruments, a protective suit), the same room **after the outbreak** (somebody on the
-  floor, blood, a drip stand), a quarantine room, a server room, a break room with a vending machine and an
-  arcade. A **vault's** rooms take them too: its laboratory, armoury (weapon racks), server room and sick bay. In
+  (benches of glassware and instruments, a protective suit on the wall), the same room **after the outbreak**
+  (somebody against the wall, blood, a drip stand), a quarantine room, a room nobody left, a server room, a break
+  room with a vending machine and an arcade. A **vault's** rooms take them too: its laboratory, armoury (weapon racks), server room and sick bay. In
   any world its shelves are in the shops, a mannequin at the draper's, its roller shutters on factory bays and
   its lit lantern among the street lamps. The abandoned ambulance now stands level (its box was sunk to the axles).
 - **Spawn files: `"at": "roadway"`**: the roadway of a street between two junctions, turned to look along it, so a
   `row` runs across the street. `roadway:3-3` begins at one kerb, `roadway:7-8` is the middle of the road.
+- **Doomsday Decoration in the hospitals**, any world: its hospital beds in the wards (heads where the plain
+  beds' are), drip stands, wheelchairs, sample cabinets and protective suits along the ward walls, a laboratory
+  bench with an instrument or glassware on it where a brewing stand stood, first-aid kits and medicine on the
+  desks. For pack makers these are pools any mod can fill: `cityworld:furniture/hospital_bed`, `decor/ward`,
+  `decor/lab_bench`, `decor/lab_machine`, `decor/lab_glass`, `decor/sick_bay`. A hospital without them is as it was.
+- **Notes from before, in an Apocalypse world**: a dozen written books (memos, lab logs, a canteen notice, the
+  vault's revised rules) turn up now and then in a ruin's drawers and more often in the vault's offices and
+  quarters. One table, `cityworld:chests/notes`: replace it to write your own, or empty it to have none.
+- **Spawn files: `"at": "wallfoot"`**: the ground cell at the foot of any wall, facing away from it: a building's
+  own yard or the pavement under it.
+- **Room files: `"at": "ceiling"`**: a piece hung under the ceiling, over floor that is then kept clear.
+- **A wide piece's footprint is its own**: a piece whose furniture-map layout covers several cells of ground has
+  a slab pavement made whole under all of it, up to three cells by three (a portable toilet, a motorcycle,
+  somebody lying on the pavement), and nothing else is stood in those cells. Before, a foot of more than three
+  cells could not stand on a slab pavement at all, and a wide model stood on a plinth of one block.
 - **Spawn files: a block tag for `block`** (`"block": "#cityworld:decor/remains"`): any one of the tag's blocks,
   picked for each one placed by the furniture map's weights.
 - **Room files for a vault**: `"for": ["vault/lab"]` (also `vault/quarters`, `vault/office`, `vault/armoury`,
