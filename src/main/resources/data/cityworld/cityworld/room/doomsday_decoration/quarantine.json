@@ -1,0 +1,70 @@
+{
+  "for": [
+    "flat",
+    "civic",
+    "school",
+    "office/private",
+    "bunker"
+  ],
+  "weight": 1,
+  "chance": 0.4,
+  "size": [
+    3,
+    2
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "pieces": [
+    {
+      "block": "doomsday_decoration:medical_bed",
+      "at": "wall",
+      "facing": "wall",
+      "required": true
+    },
+    {
+      "block": "doomsday_decoration:hangingbottlerod",
+      "at": "wall",
+      "facing": "out",
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:chemicalprotectiveclothing",
+      "at": "side",
+      "facing": "out",
+      "required": false,
+      "chance": 0.6
+    },
+    {
+      "block": "doomsday_decoration:stretcher",
+      "at": "any",
+      "facing": "out",
+      "required": false,
+      "chance": 0.4
+    },
+    {
+      "block": "doomsday_decoration:bodybag",
+      "at": "any",
+      "facing": "out",
+      "required": false,
+      "chance": 0.5
+    },
+    {
+      "pool": "cityworld:decor/sick_bay",
+      "at": "any",
+      "chance": 0.6,
+      "count": 1,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/grim_floor",
+      "at": "any",
+      "chance": 0.8,
+      "count": 2,
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

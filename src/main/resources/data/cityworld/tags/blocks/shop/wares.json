@@ -8,6 +8,30 @@
     {
       "id": "yuushya:goods_shelf_mini_boxes",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:goodsshelves_6",
+      "required": false
     }
   ]
 }

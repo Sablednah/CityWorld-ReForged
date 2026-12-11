@@ -1,0 +1,11 @@
+{
+  "block": "doomsday_decoration:airconditioning",
+  "at": "roof",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.12,
+  "count": 1,
+  "count_max": 3,
+  "requires_mod": "doomsday_decoration"
+}

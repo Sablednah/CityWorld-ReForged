@@ -1,0 +1,18 @@
+{
+  "block": "doomsday_decoration:mailbox_1",
+  "at": "facade:2-2",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "districts": [
+    "neighborhood",
+    "lowrise"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

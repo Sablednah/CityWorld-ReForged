@@ -1,6 +1,6 @@
 {
   "block": "doomsday_decoration:missingpersonnotice",
-  "at": "facade:1-2",
+  "at": "facade:2-3",
   "styles": [
     "apocalypse"
   ],
@@ -10,5 +10,14 @@
     "road"
   ],
   "grounded": true,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "highrise",
+    "shopping",
+    "municipal",
+    "industrial",
+    "construction"
+  ],
   "requires_mod": "doomsday_decoration"
 }

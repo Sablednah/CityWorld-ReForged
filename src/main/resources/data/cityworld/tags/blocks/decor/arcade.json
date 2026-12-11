@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:arcadegame",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:arcadegame_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:arcadegame_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:arcadegame_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:arcadegame_5",
+      "required": false
+    }
+  ]
+}

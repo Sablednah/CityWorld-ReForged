@@ -1,0 +1,10 @@
+{
+  "block": "#cityworld:decor/fallen_door",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:airdrop",
+  "at": "outdoors",
+  "lots": [
+    "ParkLot"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "lift": 1,
+  "requires_mod": "doomsday_decoration"
+}

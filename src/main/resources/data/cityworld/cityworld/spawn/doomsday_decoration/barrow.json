@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:cart",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

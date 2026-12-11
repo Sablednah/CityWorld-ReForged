@@ -1,0 +1,67 @@
+{
+  "for": [
+    "office/lounge",
+    "office",
+    "cafe",
+    "civic/office"
+  ],
+  "weight": 1,
+  "chance": 0.3,
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:decor/vending_machine",
+      "cell": [
+        0,
+        1,
+        0
+      ],
+      "facing": "out",
+      "required": true
+    },
+    {
+      "pool": "cityworld:decor/lab_bench",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/break_room",
+      "cell": [
+        2,
+        1,
+        0
+      ],
+      "facing": "out",
+      "chance": 1.0,
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:waterdispenser",
+      "at": "wall",
+      "facing": "out",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/table",
+      "at": "front",
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "at": "front",
+      "facing": "left",
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

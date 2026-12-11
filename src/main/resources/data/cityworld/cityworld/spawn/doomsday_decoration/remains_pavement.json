@@ -1,0 +1,10 @@
+{
+  "block": "#cityworld:decor/remains",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.25,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

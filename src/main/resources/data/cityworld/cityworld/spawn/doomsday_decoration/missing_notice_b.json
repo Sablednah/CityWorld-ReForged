@@ -1,0 +1,21 @@
+{
+  "block": "doomsday_decoration:missingpersonnotice",
+  "at": "facade:1-2",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "districts": [
+    "neighborhood",
+    "farm",
+    "park",
+    "nature",
+    "outland"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:forklifttruck",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "districts": [
+    "industrial",
+    "construction"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

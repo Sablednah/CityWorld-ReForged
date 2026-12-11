@@ -5,11 +5,12 @@
     "apocalypse"
   ],
   "odds": 0.08,
-  "row": 3,
+  "row": 4,
   "districts": [
     "municipal",
     "midrise",
     "highrise"
   ],
+  "pad": 1,
   "requires_mod": "doomsday_decoration"
 }

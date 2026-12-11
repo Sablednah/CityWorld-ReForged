@@ -1,0 +1,13 @@
+{
+  "block": "doomsday_decoration:sign",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "districts": [
+    "shopping",
+    "lowrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

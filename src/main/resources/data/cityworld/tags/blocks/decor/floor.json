@@ -318,7 +318,27 @@
       "required": false
     },
     {
+      "id": "doomsday_decoration:luggage",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fan",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:host",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:caution_wet_floor",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:waterdispenser",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fan_2",
       "required": false
     }
   ]

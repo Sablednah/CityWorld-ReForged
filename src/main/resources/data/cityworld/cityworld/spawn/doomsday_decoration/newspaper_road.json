@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:newspaper",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.1,
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:medicalbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:firstaidkit",
+      "required": false
+    }
+  ]
+}

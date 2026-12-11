@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:mortarmissile",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:ammunitionbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:accessorybox_2",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:trafficcone_2",
+  "at": "roadway:4-9",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "row": 3,
+  "requires_mod": "doomsday_decoration"
+}

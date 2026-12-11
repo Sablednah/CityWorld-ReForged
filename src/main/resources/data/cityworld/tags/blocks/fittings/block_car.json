@@ -78,31 +78,11 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:frontblacksedan",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:frontgraysedan",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:frontgreensedan",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:frontkhakisedan",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:frontredsedan",
       "required": false
     },
     {
       "id": "doomsday_decoration:frontwhitesedan",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:front_blue_sedan",
       "required": false
     },
     {

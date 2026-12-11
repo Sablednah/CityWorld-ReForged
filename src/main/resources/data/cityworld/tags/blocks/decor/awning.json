@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:shed_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shed_7",
+      "required": false
+    }
+  ]
+}

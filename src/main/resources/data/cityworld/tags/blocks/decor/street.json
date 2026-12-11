@@ -102,7 +102,207 @@
       "required": false
     },
     {
+      "id": "doomsday_decoration:green_hummer_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:khaki_hummer_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:white_hummer_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:airdrop",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wc",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:hesco",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:browning_m_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mortar",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:broadcast",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:floodlight_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:floodlight_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trailergenerator",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:fixedgenerator",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:forklifttruck",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:forklift",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cart",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:cart_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mower",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:parkbenches",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:picnic_bench",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:gasstation",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:atm",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mailbox_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:videorecorder",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:airconditioning",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:airconditioning_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trafficcone_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:trafficcone_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wiremesh",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sandbag_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sandbag_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sandbag_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sandbag_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:speaker",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:broadcaster",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:monitor_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:monitor_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:sign",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:manholecover",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:speedbump",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:isolationcolumn",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:floodlight_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:floodlight_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:floodlight_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:grill",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:centralairconditioning",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:electricbox",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:mailbox_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:monitor",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:isolationbarrier_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:isolationbarrier_3",
       "required": false
     }
   ]

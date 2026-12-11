@@ -1,0 +1,49 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:damageddoor_21",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_31",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_41",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_51",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_61",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_71",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_81",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_91",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_101",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_111",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:damageddoor_121",
+      "required": false
+    }
+  ]
+}

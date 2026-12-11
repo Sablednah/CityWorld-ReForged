@@ -1,0 +1,16 @@
+{
+  "block": "#cityworld:decor/food_stand",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "districts": [
+    "shopping",
+    "park",
+    "municipal",
+    "midrise"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

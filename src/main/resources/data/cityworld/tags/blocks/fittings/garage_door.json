@@ -4,6 +4,14 @@
     {
       "id": "#mcwdoors:garage_doors",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:shutter_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:shutter_2",
+      "required": false
     }
   ]
 }

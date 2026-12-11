@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:beaker",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:flask",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:glassware",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:measuringbottle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtube",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:petridish",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:emptytesttuberack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:laboratoryreport",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:testtuberack_5",
+      "required": false
+    }
+  ]
+}

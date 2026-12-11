@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:electricbox",
+  "at": "facade:2-3",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.08,
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

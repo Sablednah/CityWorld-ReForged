@@ -1,0 +1,18 @@
+{
+  "block": "doomsday_decoration:monitor_4",
+  "at": "facade:3-4",
+  "odds": 0.08,
+  "districts": [
+    "municipal",
+    "shopping",
+    "midrise",
+    "highrise",
+    "industrial"
+  ],
+  "lots": [
+    "structure",
+    "road"
+  ],
+  "grounded": true,
+  "requires_mod": "doomsday_decoration"
+}

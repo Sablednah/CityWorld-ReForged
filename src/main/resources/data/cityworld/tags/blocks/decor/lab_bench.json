@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:metalcabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metalcabinet_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metaldrawer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:metaldrawer_2",
+      "required": false
+    }
+  ]
+}

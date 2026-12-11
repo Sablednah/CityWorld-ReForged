@@ -30,14 +30,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:monitor",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:monitor_2",
-      "required": false
-    },
-    {
       "id": "refurbished_furniture:computer",
       "required": false
     },

@@ -142,11 +142,19 @@
       "required": false
     },
     {
+      "id": "doomsday_decoration:bench",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:chair",
       "required": false
     },
     {
       "id": "doomsday_decoration:classroomchairs",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:foldingchair",
       "required": false
     },
     {

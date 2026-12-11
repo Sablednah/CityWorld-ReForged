@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:mailbox_2",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "districts": [
+    "lowrise",
+    "midrise",
+    "neighborhood"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

@@ -1,0 +1,16 @@
+{
+  "block": "doomsday_decoration:isolationcolumn",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.04,
+  "row": 3,
+  "districts": [
+    "municipal",
+    "shopping",
+    "midrise",
+    "highrise"
+  ],
+  "requires_mod": "doomsday_decoration"
+}

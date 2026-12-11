@@ -1,0 +1,14 @@
+{
+  "block": "doomsday_decoration:mower",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.03,
+  "districts": [
+    "neighborhood",
+    "park"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

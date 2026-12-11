@@ -1,0 +1,12 @@
+{
+  "block": "doomsday_decoration:floodlight_6",
+  "at": "outdoors",
+  "lots": [
+    "road"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.02,
+  "requires_mod": "doomsday_decoration"
+}

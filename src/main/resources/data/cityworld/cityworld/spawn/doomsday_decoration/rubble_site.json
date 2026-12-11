@@ -1,0 +1,16 @@
+{
+  "block": "#cityworld:decor/rubble",
+  "at": "alley",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 3,
+  "districts": [
+    "construction",
+    "industrial"
+  ],
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

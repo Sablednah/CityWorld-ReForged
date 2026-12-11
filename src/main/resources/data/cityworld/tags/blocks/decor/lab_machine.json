@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:microscope",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:centrifuge",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:spectrophotometer",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:p_hmeter",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:extractor",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:constanttemperatureincubator",
+      "required": false
+    }
+  ]
+}

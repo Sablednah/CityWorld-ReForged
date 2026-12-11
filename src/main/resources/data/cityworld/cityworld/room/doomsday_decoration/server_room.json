@@ -1,0 +1,65 @@
+{
+  "for": [
+    "office",
+    "office/private",
+    "civic/office",
+    "business",
+    "bunker"
+  ],
+  "weight": 1,
+  "chance": 0.2,
+  "size": [
+    3,
+    2
+  ],
+  "pieces": [
+    {
+      "block": "doomsday_decoration:theserver",
+      "cell": [
+        0,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": true
+    },
+    {
+      "block": "doomsday_decoration:theserver",
+      "cell": [
+        1,
+        0,
+        0
+      ],
+      "facing": "out",
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:theserver",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.6,
+      "required": false
+    },
+    {
+      "block": "doomsday_decoration:host",
+      "at": "side",
+      "facing": "out",
+      "required": false,
+      "chance": 0.7
+    },
+    {
+      "block": "doomsday_decoration:fan",
+      "at": "any",
+      "facing": "out",
+      "required": false,
+      "chance": 0.4
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

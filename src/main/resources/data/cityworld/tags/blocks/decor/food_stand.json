@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:foodstand_1",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:foodstand_2",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:foodstand_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:popcornpopper",
+      "required": false
+    }
+  ]
+}
