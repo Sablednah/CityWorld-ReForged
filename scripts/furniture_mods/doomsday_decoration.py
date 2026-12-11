@@ -286,7 +286,8 @@ MOD = Mod(
                       # (eight more blackboards and five children's drawings: a quarter each, or a wall is all boards)
                       + picks(each("blackboard_{}", [3, 4, 5, 6, 7, 8, 9, 10]), weight=0.25)
                       + picks(each("draw{}", ["", "_2", "_3", "_4", "_5"]), weight=0.3)
-                      + picks(["socket", "alightswitch"], weight=0.3),
+                      # (`firehydrant_2` is a fire hose cabinet on the wall, whatever its name)
+                      + picks(["socket", "alightswitch", "firehydrant_2"], weight=0.3),
         "shop/till": picks(["cashregister"]),
         # a shop's stocked shelves, any trade; a mannequin for the draper; glassware for the apothecary
         "shop/wares": picks(each("goodsshelves{}", ["", "_2", "_3", "_4", "_5", "_6"])),
@@ -348,7 +349,12 @@ MOD = Mod(
         "fittings/block_car": RUNNING,
         "fittings/block_car_wreck": WRECKS,
         # ---- stood by the spawn files below (a piece is laid out by this map whatever places it)
-        "decor/street": [AMBULANCE, Pick("publictelephone", room=UP), Pick("motorcycle", wide=True), Pick("motorcycle_2", wide=True),
+        # the whole motorcycles, in six colours (`motorcycle_2` is the wreck)
+        "decor/motorcycle": picks(["motorcycle"] + each("motorcycle_{}", [3, 4, 5, 6, 7]), wide=True),
+        # a cafe's parasol: the block is the canopy with a stub of its pole, so it stands on two of the thin poles
+        "decor/parasol": [Pick(f"parasol_{n}", wide=True, parts=[Part("roadsignpole", up=-1), Part("roadsignpole", up=-2)])
+                          for n in range(1, 8)],
+        "decor/street": [AMBULANCE, Pick("publictelephone", room=UP), Pick("motorcycle_2", wide=True),
                          Pick("bodybag", wide=True), Pick("woodenpallets", wide=True), Pick("sandbag", wide=True)]
                         + picks(["fire_hydrant", "trafficcone", "oildrum", "shopping_cart", "stroller", "wheelchair",
                                  "gravestone", "trashcan_3", "trashcan_4", "warningpost"], wide=True)
@@ -365,6 +371,15 @@ MOD = Mod(
                            # a public-address horn on a pole of three, stood from its top
                            Pick("broadcast", wide=True, parts=[Part("pole", up=-1), Part("pole", up=-2), Part("pole", up=-3)]),
                            Pick("parkstreetlights_2", parts=[Part("pole", up=-1), Part("pole", up=-2), Part("pole", up=-3)]),
+                           # the armed street lamps: a head whose arm reaches a cell out the way it faces, on a
+                           # pole of four. A lamp post is given no way to point, a spawn file on a pavement is
+                           # (it faces the road). `_1` burns, `_3` is the same lamp dead (`_2` and `_4` have two
+                           # arms, for the middle of a road: not stood)
+                           Pick("streetlamp_1", wide=True, parts=[Part("pole", up=-n) for n in (1, 2, 3, 4)]),
+                           Pick("streetlamp_3", wide=True, parts=[Part("pole", up=-n) for n in (1, 2, 3, 4)]),
+                           # a checkpoint's boom: the housing, and its bar over the five cells on the side the
+                           # bar leaves it by (x 0 when it faces north: its right as you look at it)
+                           Pick("barriergate", parts=[Part("barriergatepole", right=n) for n in (1, 2, 3, 4, 5)]),
                            Pick("floodlight_3", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
                            Pick("floodlight_6", wide=True, room=[(0, 1, 0), (0, 0, 1), (0, 1, 1)]),
                            Pick("trailergenerator", room=BEHIND),
@@ -391,7 +406,7 @@ MOD = Mod(
         "hydrant": {"block": "doomsday_decoration:fire_hydrant", "at": "sidewalk", "odds": 0.05, "districts": BUILT},
         "phone_box": {"block": "doomsday_decoration:publictelephone", "at": "sidewalk", "odds": 0.03,
                       "districts": ["lowrise", "midrise", "shopping", "municipal"]},
-        "motorcycle": {"block": "doomsday_decoration:motorcycle", "at": "sidewalk", "odds": 0.02, "districts": BUILT},
+        "motorcycle": {"block": "#cityworld:decor/motorcycle", "at": "sidewalk", "odds": 0.02, "districts": BUILT},
         "cone": {"block": "doomsday_decoration:trafficcone", "at": "sidewalk", "odds": 0.25, "count": 1, "count_max": 3,
                  "districts": ["construction"]},
         "shopping_cart": {"block": "doomsday_decoration:shopping_cart", "at": "sidewalk", "odds": 0.04,
@@ -404,6 +419,8 @@ MOD = Mod(
         # an ambulance left where it stopped, in the civic district (where the hospitals are)
         "abandoned_ambulance": dict(wreck("ambulance_1", 0.3), districts=["municipal"]),
         "wreck_motorcycle": {"block": "doomsday_decoration:motorcycle_2", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
+        "left_motorcycle": {"block": "#cityworld:decor/motorcycle", "at": "sidewalk", "styles": RUIN, "odds": 0.05},
+        "left_motorcycle_road": road("#cityworld:decor/motorcycle", 0.04),
         # (a pile of sandbags is drawn a cell and a half wide, half a bag over each side, so piles side by side
         # make one wall with its courses staggered: "sandbags are made to join in runs", owner, 2026-12-10)
         "sandbags": {"block": "doomsday_decoration:sandbag", "at": "sidewalk", "styles": RUIN, "odds": 0.08, "row": 4,
@@ -476,6 +493,8 @@ MOD = Mod(
         "gastank": {"block": "doomsday_decoration:gastank", "at": "alley", "styles": RUIN, "odds": 0.05},
         "road_barrels": {"block": "doomsday_decoration:anticollisionbucket", "at": "outdoors", "lots": ["road"],
                          "styles": RUIN, "odds": 0.05, "count": 1, "count_max": 2},
+        "road_barrels_b": {"block": "doomsday_decoration:anticollisionbucket_2", "at": "outdoors", "lots": ["road"],
+                           "styles": RUIN, "odds": 0.04, "count": 1, "count_max": 2},
         "handcart": {"block": "doomsday_decoration:dolly", "at": "alley", "styles": RUIN, "odds": 0.04},
         "medical_box": {"block": "doomsday_decoration:medicalbox", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
                         "districts": ["municipal", "midrise", "highrise"]},
@@ -555,6 +574,21 @@ MOD = Mod(
                               "districts": ["municipal", "shopping", "park"]},
         "dead_lamp": {"block": "doomsday_decoration:parkstreetlights_2", "at": "sidewalk", "styles": RUIN,
                       "odds": 0.06, "lift": 3},
+        # the armed lamps over the road: most dead, one in a while still burning
+        "dead_street_lamp": {"block": "doomsday_decoration:streetlamp_3", "at": "sidewalk", "styles": RUIN,
+                             "odds": 0.08, "lift": 4},
+        "street_lamp_lit": {"block": "doomsday_decoration:streetlamp_1", "at": "sidewalk", "styles": RUIN,
+                            "odds": 0.02, "lift": 4},
+        # a checkpoint: the boom's housing at the far kerb, its bar over half the roadway (a roadway spot looks
+        # along the street, and a piece's right is then towards the near kerb)
+        "checkpoint": {"block": "doomsday_decoration:barriergate", "at": "roadway:12-12", "styles": RUIN, "odds": 0.04},
+        # a pedestrian rail along the pavement (the rail is at the front of its cell, the road's side)
+        "guard_rail": {"block": "doomsday_decoration:guardrail", "at": "sidewalk", "styles": RUIN, "odds": 0.04,
+                       "row": 4, "districts": TOWN, "pad": 1},
+        "parasol": {"block": "#cityworld:decor/parasol", "at": "sidewalk", "styles": RUIN, "odds": 0.05, "lift": 2,
+                    "districts": ["shopping", "lowrise", "park"]},
+        "parasol_park": {"block": "#cityworld:decor/parasol", "at": "outdoors", "lots": ["ParkLot"], "styles": RUIN,
+                         "odds": 0.15, "lift": 2},
         "light_tower": {"block": "doomsday_decoration:floodlight_3", "at": "sidewalk", "styles": RUIN, "odds": 0.03},
         "light_tower_b": road("doomsday_decoration:floodlight_6", 0.02),
         "work_light": {"block": "doomsday_decoration:floodlight_4", "at": "sidewalk", "styles": RUIN, "odds": 0.04},
@@ -566,8 +600,10 @@ MOD = Mod(
                          "grounded": True},
         "trailer_generator": {"block": "doomsday_decoration:trailergenerator", "at": "sidewalk", "styles": RUIN,
                               "odds": 0.03},
-        # (three cells by two and two high: no alley had room for one in a probe that asked for it everywhere)
-        "big_generator": {"block": "doomsday_decoration:fixedgenerator", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
+        # (three cells by two and two high. A foot of more than three cells stands on whole blocks only, the rule
+        # that keeps a car off a pavement of slabs, so no alley and no pavement took one in two probes that asked
+        # for it everywhere: it is parked in the road)
+        "big_generator": {"block": "doomsday_decoration:fixedgenerator", "at": "roadway:4-9", "styles": RUIN, "odds": 0.03,
                           "districts": ["industrial", "municipal", "construction"]},
         "cctv_b": {"block": "doomsday_decoration:monitor_3", "at": "facade:3-4", "odds": 0.08,
                    "districts": ["municipal", "shopping", "midrise", "highrise", "industrial"],
@@ -607,6 +643,7 @@ MOD = Mod(
         # An awning, a box that stands out from the wall: four up and more)
         "awnings": {"block": "#cityworld:decor/awning", "at": "facade:4-4", "styles": RUIN, "odds": 0.15, "row": 3,
                     "districts": ["shopping", "lowrise"], "lots": ["structure", "road"], "grounded": True},
+        "exhaust_fan": {"block": "doomsday_decoration:exhaustfan", "at": "roof", "styles": RUIN, "odds": 0.06},
         "condenser": {"block": "doomsday_decoration:airconditioning", "at": "roof", "styles": RUIN, "odds": 0.12,
                       "count": 1, "count_max": 3},
         "condenser_b": {"block": "doomsday_decoration:airconditioning_2", "at": "facade:4-8", "styles": RUIN,
