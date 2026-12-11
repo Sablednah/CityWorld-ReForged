@@ -567,7 +567,8 @@ public final class RoomFiles {
     /**
      * 7.6, a piece's {@code trail} ({@link Spawns.Trail}): a line over the floor from the piece, the way it looks
      * or, where that way is shut, the next way round that has room; over the cells kept clear too (it is no
-     * obstacle), on whole blocks, never under what is placed already.
+     * obstacle), on whole blocks, never under what is placed already. A cell the piece only holds for its model
+     * (a {@code minecraft:light} cell of its layout) is laid too and not counted, so the trail meets the body.
      */
     private static void trail(RealBlocks chunk, Spawns.Trail t, Placed from, BlockFace look, Odds dice,
             BiPredicate<Integer, Integer> keep, Set<Long> taken, List<Placed> placed) {
@@ -577,23 +578,30 @@ public final class RoomFiles {
         int want = t.max() > t.min() ? t.min() + dice.getRandomInt(t.max() - t.min() + 1) : t.min();
         int[][] foot = chunk.furnitureCells(from.x(), from.y(), from.z(), from.piece(), from.facing());
         int y = from.y();
-        Set<Long> own = new HashSet<>();
-        for (int[] c : foot) {
+        Set<Long> own = new HashSet<>(), held = new HashSet<>();
+        var parts = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(from.piece()).cells();
+        for (int[] c : foot)
             y = Math.min(y, c[1]);
-            own.add(cellKey(c[0], 0, c[2]));
+        for (int i = 0; i < foot.length; i++) {
+            own.add(cellKey(foot[i][0], 0, foot[i][2]));
+            if (i < parts.size() && foot[i][1] == y
+                    && parts.get(i).block().filter(b -> b == net.minecraft.world.level.block.Blocks.LIGHT).isPresent())
+                held.add(cellKey(foot[i][0], 0, foot[i][2]));
         }
         BlockFace way = look;
         for (int turn = 0; turn < 4; turn++, way = clockwise(way)) {
-            int x = from.x(), z = from.z();
-            do {
-                x += way.getModX();
-                z += way.getModZ();
-            } while (own.contains(cellKey(x, 0, z)));
+            int x = from.x() + way.getModX(), z = from.z() + way.getModZ();
             List<int[]> cells = new ArrayList<>();
+            for (; own.contains(cellKey(x, 0, z)); x += way.getModX(), z += way.getModZ())
+                if (held.contains(cellKey(x, 0, z)) && chunk.isSturdyTop(x, y - 1, z))
+                    cells.add(new int[] { x, z });
+                else
+                    cells.clear(); // a part of the piece itself: the trail begins past it
+            int under = cells.size();
             for (int k = 0; k < want && open(chunk, x, y, z, keep, taken, true) && chunk.isSturdyTop(x, y - 1, z);
                     k++, x += way.getModX(), z += way.getModZ())
                 cells.add(new int[] { x, z });
-            if (cells.size() < Math.max(1, t.min()))
+            if (cells.size() - under < Math.max(1, t.min()))
                 continue;
             for (int k = 0; k < cells.size(); k++) {
                 Material one = Material.of(k == cells.size() - 1 ? end : block);

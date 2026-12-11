@@ -1711,28 +1711,37 @@ public final class Spawns {
     }
 
     /**
-     * The cells of a {@link Trail} from a piece that holds {@code foot}, the way {@code way}: from the first cell
-     * past the piece, each free (or under {@link #COVER}) over a whole block, up to {@code want} of them and no
-     * further than four cells past this chunk's edge (as a row run across goes); null when fewer than {@code min}
-     * are to be had. Each is x, z and the way's number.
+     * The cells of a {@link Trail} from a piece that holds {@code foot} (its own block first), the way {@code way}:
+     * from the cell beside its own block, each free (or under {@link #COVER}) over a whole block, up to
+     * {@code want} of them and no further than four cells past this chunk's edge (as a row run across goes); null
+     * when fewer than {@code min} are to be had. Each is x, z and the way's number.
+     * <p>
+     * A cell the piece only holds for its model (the furniture map's {@code minecraft:light} cells: the ground
+     * somebody's legs lie over) is laid too, and is not counted: the trail began past them, a cell clear of the
+     * body ("gap in the trail", owner, 2026-12-11: he could lay blood there himself only before the body).
      */
     private static List<int[]> trailCells(RealBlocks chunk, int[][] foot, int y, net.minecraft.core.Direction way,
             int min, int want) {
         java.util.Set<Long> own = new java.util.HashSet<>();
         for (int[] c : foot)
             own.add(((long) c[0] << 32) ^ (c[2] & 0xffffffffL));
-        int x = foot[0][0], z = foot[0][2];
-        do {
-            x += way.getStepX();
-            z += way.getStepZ();
-        } while (own.contains(((long) x << 32) ^ (z & 0xffffffffL)));
+        int x = foot[0][0] + way.getStepX(), z = foot[0][2] + way.getStepZ();
         List<int[]> out = new ArrayList<>();
+        for (; own.contains(((long) x << 32) ^ (z & 0xffffffffL)); x += way.getStepX(), z += way.getStepZ()) {
+            boolean held = x >= -4 && x <= 19 && z >= -4 && z <= 19 && chunk.isSturdyTop(x, y - 1, z)
+                    && chunk.getActualBlock(x, y, z).getBlockData().is(net.minecraft.world.level.block.Blocks.LIGHT);
+            if (held)
+                out.add(new int[] { x, z, way.get2DDataValue() });
+            else
+                out.clear(); // a part of the piece itself: the trail begins past it
+        }
+        int under = out.size();
         for (int k = 0; k < want; k++, x += way.getStepX(), z += way.getStepZ()) {
             if (x < -4 || x > 19 || z < -4 || z > 19 || !free(chunk, x, y, z) || !chunk.isSturdyTop(x, y - 1, z))
                 break;
             out.add(new int[] { x, z, way.get2DDataValue() });
         }
-        return out.size() >= Math.max(1, min) ? out : null;
+        return out.size() - under >= Math.max(1, min) ? out : null;
     }
 
     /**
