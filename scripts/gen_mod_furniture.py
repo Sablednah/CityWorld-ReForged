@@ -116,6 +116,8 @@ def main():
         ft.write_folder(root, "room", mod.id,
                         {n: dict(r, requires=[mod.id], weight=r.get("weight", 2)) for n, r in mod.rooms.items()})
         ft.write_folder(root, "spawn", mod.id, {n: dict(s, requires_mod=mod.id) for n, s in spawns[mod.id].items()})
+        ft.write_folder(root, "schematic_fitout", mod.id,
+                        {n: dict(f, requires_mod=mod.id) for n, f in mod.fitouts.items()})
     print(f"{changed} tag files written under {root}")
 
 

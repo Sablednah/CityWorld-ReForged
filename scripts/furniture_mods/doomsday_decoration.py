@@ -207,10 +207,20 @@ def strewn(pool, chance, count=1):
 # most of every office building (905 pieces of lab glass in a 17 by 17 chunk probe). A lab is a find, not a district.
 LAB = [bench(1, required=True), bench(0), bench(2), on("decor/lab_machine", 1), on("decor/lab_glass", 0, chance=0.9),
        on("decor/lab_glass", 2, chance=0.9)]
+# `blood_5` is a length of a trail of blood and `blood_6` the smear it ends in ("these blood patches are meant to be a
+# trail. would look good to/from body - or leading to a door - blood 5 is the trail blood 6 the end of it", owner,
+# 2026-12-11: each lay about alone as a patch). Read from the models: the strip runs the way the block faces, and
+# the smear's wide end is at the side it faces, its point away: so a trail's blocks face back the way it came, which
+# is how a `trail` turns them.
+def trail(odds=1.0, least=2, most=4):
+    return {"block": "doomsday_decoration:blood_5", "end": "doomsday_decoration:blood_6", "min": least, "max": most,
+            "odds": odds}
+
+
 def slumped(chance):
-    """somebody against the room's wall"""
+    """somebody against the room's wall, and half the time the trail they left getting there"""
     return {"pool": "cityworld:decor/remains_sat", "at": "wall", "facing": "out", "chance": chance, "required": False,
-            "backed": True}
+            "backed": True, "trail": trail(0.5)}
 
 
 def hung(chance):
@@ -234,8 +244,33 @@ def bed(u, required=False):
             "backed": True}
 
 
-OUTBREAK = [slumped(0.6), strewn("decor/remains", 0.5), strewn("decor/grim_floor", 0.8, 2), hung(0.15),
+OUTBREAK = [slumped(0.6), dict(strewn("decor/remains", 0.5), trail=trail(0.4)), strewn("decor/grim_floor", 0.8, 2),
+            hung(0.15),
             stood("hangingbottlerod", "wall", chance=0.4)]
+# The mod's petrol pump ("Gas Station") on the pump islands of CityWorld's three gas stations, where Immersive
+# Vehicles' and Ultimate Car Mod's pumps go ("can we put the gas station blocks in gas stations schematics like the
+# vehicle mod ones do", owner, 2026-12-11): the same cells as theirs, fronts away from the island, and the cells
+# round them cleared as theirs are. The model is two cells high: the cell over it is held as the furniture map's
+# layout holds it. Fit-outs apply in id order, and these sort before `iv_*` and `ucm_*`: with one of those mods
+# installed too, its working pump stands there.
+def pumps(schematic, cells, clear):
+    blocks = []
+    for (x, y, z), facing in cells:
+        blocks.append({"pos": [x, y, z], "block": "doomsday_decoration:gasstation[facing=%s]" % facing})
+        blocks.append({"pos": [x, y + 1, z], "block": "minecraft:light[level=0]"})
+    return {"schematic": schematic, "blocks": blocks + [{"pos": list(c), "block": "minecraft:air"} for c in clear]}
+
+
+FITOUTS = {
+    "gas_stop": pumps("gas_stop",
+                      [((x, 1, z), "west" if x == 7 else "east") for z in (6, 7, 11, 12, 19, 20, 24, 25) for x in (7, 8)],
+                      [(x, y, z) for z in (6, 7, 11, 12, 19, 20, 24, 25) for x in (6, 9) for y in (1, 2, 3)]
+                      + [(x, 3, z) for z in (6, 7, 11, 12, 19, 20, 24, 25) for x in (7, 8)]),
+    "polar_gas": pumps("polar_gas", [((1, 1, 3), "east"), ((1, 1, 12), "east"), ((7, 1, 3), "west"), ((7, 1, 12), "east")],
+                       [(x, 2, z) for x in (1, 7) for z in (2, 4, 11, 13)]),
+    "g45station": pumps("G45station", [((6, 1, 7), "west"), ((7, 1, 7), "east"), ((6, 1, 8), "west"), ((7, 1, 8), "east")],
+                        [(5, 1, 7), (8, 1, 7), (5, 1, 8), (8, 1, 8)]),
+}
 OFFICES = ["office", "office/private", "civic/office", "school", "business", "bunker"]
 ROOMS = {
     "research_lab": {"for": OFFICES, "weight": 1, "chance": 0.25, "size": [3, 2], "pieces": [suit(2, 0.5)] + LAB + [
@@ -398,7 +433,8 @@ MOD = Mod(
         "decor/break_room": [Pick("coffee_machine", wide=True)],
         # ---- an Apocalypse world's own
         # (blood_2 and blood_3 are splats on a wall: with the wall pieces)
-        "decor/grim_floor": picks(each("blood{}", ["", "_4", "_5", "_6"])
+        # (blood_5 and blood_6 are a trail and its end: laid by `trail`, never alone)
+        "decor/grim_floor": picks(each("blood{}", ["", "_4"])
                                   + each("glassshards{}", ["", "_2", "_3"])
                                   + ["newspaper", "newspaper_2", "wastepaper_1", "wastepaper_2", "trashbag", "trashbag_2",
                                      "trashbag_3"], wide=True)
@@ -570,8 +606,11 @@ MOD = Mod(
         # think we can dial up"): every entry above that is only for a ruin had its odds raised by half to double,
         # and these are the pieces' other shapes
         "blood_c": {"block": "doomsday_decoration:blood_4", "at": "sidewalk", "styles": RUIN, "odds": 0.06},
-        "blood_d": {"block": "doomsday_decoration:blood_5", "at": "outdoors", "lots": ["road"], "styles": RUIN, "odds": 0.06},
-        "blood_e": {"block": "doomsday_decoration:blood_6", "at": "alley", "styles": RUIN, "odds": 0.06},
+        # a trail of blood out of a door (`doorstep`: the ground outside one, where it is a whole block), all of
+        # it or none (`whole`)
+        # (an outside door on a whole block is rare: two trails in 289 chunks at odds 0.7, seed 8675309)
+        "blood_door": {"block": "doomsday_decoration:blood_5", "at": "doorstep", "styles": RUIN, "odds": 0.4,
+                       "whole": True, "trail": trail(1.0, 1, 4)},
         "shards_b": {"block": "doomsday_decoration:glassshards_2", "at": "sidewalk", "styles": RUIN, "odds": 0.08},
         "shards_c": {"block": "doomsday_decoration:glassshards_3", "at": "outdoors", "lots": ["road"], "styles": RUIN,
                      "odds": 0.08},
@@ -613,14 +652,16 @@ MOD = Mod(
         # ... work out how to get as much doomsday into apocalypse as you can")
         # the dead: any of the twenty-eight shapes (`#tag`), most of all on the roads
         # (`facing=*`: lying any way round, and a pose of several cells is tried all four ways)
-        "remains_road": dict(road("#cityworld:decor/remains[facing=*]", 0.4), count=1, count_max=2),
-        "remains_pavement": {"block": "#cityworld:decor/remains", "at": "sidewalk", "styles": RUIN, "odds": 0.2},
+        "remains_road": dict(road("#cityworld:decor/remains[facing=*]", 0.4), count=1, count_max=2, trail=trail(0.5, 2, 5)),
+        "remains_pavement": {"block": "#cityworld:decor/remains", "at": "sidewalk", "styles": RUIN, "odds": 0.2,
+                             "trail": trail(0.4)},
         "remains_alley": {"block": "#cityworld:decor/remains", "at": "alley", "styles": RUIN, "odds": 0.15},
         "remains_park": {"block": "#cityworld:decor/remains[facing=*]", "at": "outdoors", "lots": ["ParkLot"],
-                         "styles": RUIN, "odds": 0.3, "count": 1, "count_max": 3},
+                         "styles": RUIN, "odds": 0.3, "count": 1, "count_max": 3, "trail": trail(0.4)},
         # slumped against a wall: at the foot of one (`wallfoot`: a building's own yard, and the pavement under it)
+        # (and half of them at the end of the trail that brought them there, straight out from the wall)
         "remains_sat": {"block": "#cityworld:decor/remains_sat", "at": "wallfoot", "styles": RUIN, "odds": 0.3,
-                        "count": 1, "count_max": 2},
+                        "count": 1, "count_max": 2, "trail": trail(0.5)},
         # road blocks, kerb to kerb (`roadway`: the roadway of a street between junctions, turned to look along it,
         # so a row runs across it). `roadway:3-3` begins at one kerb; a row of ten is the whole road, one of four
         # or five leaves a way round. Sandbag piles and concrete barriers are drawn to meet their neighbours.
@@ -758,7 +799,8 @@ MOD = Mod(
         "barrow_b": {"block": "doomsday_decoration:cart_2", "at": "sidewalk", "styles": RUIN, "odds": 0.03,
                      "districts": ["construction", "industrial", "shopping"]},
     },
-    rooms=ROOMS)
+    rooms=ROOMS,
+    fitouts=FITOUTS)
 
 # A piece whose model lies over the cells round its own (a body bag two and a half cells long) and which a spawn
 # file may stand on a slab pavement has the slabs made whole all round it, not only under its own block ("the
