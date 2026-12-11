@@ -1,0 +1,70 @@
+{
+  "for": [
+    "office",
+    "office/private",
+    "civic/office",
+    "school",
+    "business",
+    "bunker",
+    "flat",
+    "civic",
+    "cafe"
+  ],
+  "weight": 1,
+  "chance": 0.3,
+  "size": [
+    3,
+    2
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "pieces": [
+    {
+      "pool": "cityworld:decor/remains_sat",
+      "at": "wall",
+      "facing": "out",
+      "chance": 1.0,
+      "required": true,
+      "backed": true
+    },
+    {
+      "pool": "cityworld:decor/remains_sat",
+      "at": "wall",
+      "facing": "out",
+      "chance": 0.3,
+      "required": false,
+      "backed": true
+    },
+    {
+      "pool": "cityworld:decor/grim_floor",
+      "at": "any",
+      "chance": 0.9,
+      "count": 3,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/remains",
+      "at": "any",
+      "chance": 0.4,
+      "count": 1,
+      "required": false
+    },
+    {
+      "pool": "cityworld:decor/remains_hung",
+      "at": "ceiling",
+      "chance": 0.3,
+      "required": false
+    },
+    {
+      "pool": "cityworld:furniture/chair",
+      "at": "front",
+      "facing": "left",
+      "chance": 0.5,
+      "required": false
+    }
+  ],
+  "requires": [
+    "doomsday_decoration"
+  ]
+}

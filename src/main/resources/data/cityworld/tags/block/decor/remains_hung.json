@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:remains_7",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_77",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_777",
+      "required": false
+    }
+  ]
+}

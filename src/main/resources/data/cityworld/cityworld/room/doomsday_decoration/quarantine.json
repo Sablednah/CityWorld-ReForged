@@ -18,9 +18,25 @@
   "pieces": [
     {
       "block": "doomsday_decoration:medical_bed",
-      "at": "wall",
-      "facing": "wall",
-      "required": true
+      "cell": [
+        0,
+        0,
+        1
+      ],
+      "facing": "out",
+      "required": true,
+      "backed": true
+    },
+    {
+      "block": "doomsday_decoration:medical_bed",
+      "cell": [
+        2,
+        0,
+        1
+      ],
+      "facing": "out",
+      "required": false,
+      "backed": true
     },
     {
       "block": "doomsday_decoration:hangingbottlerod",
@@ -30,10 +46,11 @@
     },
     {
       "block": "doomsday_decoration:chemicalprotectiveclothing",
-      "at": "side",
+      "at": "wall",
       "facing": "out",
       "required": false,
-      "chance": 0.6
+      "chance": 0.6,
+      "backed": true
     },
     {
       "block": "doomsday_decoration:stretcher",

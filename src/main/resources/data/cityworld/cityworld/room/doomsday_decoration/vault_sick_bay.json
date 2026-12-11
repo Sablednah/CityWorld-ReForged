@@ -10,10 +10,36 @@
   "pieces": [
     {
       "block": "doomsday_decoration:medical_bed",
-      "at": "wall",
-      "facing": "wall",
-      "count": 2,
-      "required": true
+      "cell": [
+        0,
+        0,
+        1
+      ],
+      "facing": "out",
+      "required": true,
+      "backed": true
+    },
+    {
+      "block": "doomsday_decoration:medical_bed",
+      "cell": [
+        2,
+        0,
+        1
+      ],
+      "facing": "out",
+      "required": false,
+      "backed": true
+    },
+    {
+      "block": "doomsday_decoration:medical_bed",
+      "cell": [
+        4,
+        0,
+        1
+      ],
+      "facing": "out",
+      "required": false,
+      "backed": true
     },
     {
       "block": "doomsday_decoration:hangingbottlerod",
@@ -24,9 +50,10 @@
     },
     {
       "block": "doomsday_decoration:chemicalprotectiveclothing",
-      "at": "side",
+      "at": "wall",
       "facing": "out",
-      "required": false
+      "required": false,
+      "backed": true
     },
     {
       "block": "doomsday_decoration:stretcher",
@@ -50,9 +77,17 @@
       "required": false
     },
     {
+      "pool": "cityworld:decor/remains_sat",
+      "at": "wall",
+      "facing": "out",
+      "chance": 0.4,
+      "required": false,
+      "backed": true
+    },
+    {
       "pool": "cityworld:decor/remains",
       "at": "any",
-      "chance": 0.5,
+      "chance": 0.4,
       "count": 1,
       "required": false
     },

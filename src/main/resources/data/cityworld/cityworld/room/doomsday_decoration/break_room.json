@@ -15,7 +15,7 @@
     {
       "pool": "cityworld:decor/vending_machine",
       "cell": [
-        0,
+        1,
         1,
         0
       ],
@@ -27,9 +27,9 @@
       "cell": [
         2,
         0,
-        0
+        1
       ],
-      "facing": "out",
+      "facing": "left",
       "required": false
     },
     {
@@ -37,15 +37,14 @@
       "cell": [
         2,
         1,
-        0
+        1
       ],
-      "facing": "out",
-      "chance": 1.0,
+      "facing": "left",
       "required": false
     },
     {
       "block": "doomsday_decoration:waterdispenser",
-      "at": "wall",
+      "at": "side",
       "facing": "out",
       "required": false
     },

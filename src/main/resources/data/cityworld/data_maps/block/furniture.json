@@ -36871,7 +36871,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:book": {
@@ -44884,7 +44901,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_2": {
@@ -44895,7 +44929,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_3": {
@@ -44906,7 +44957,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_4": {
@@ -44917,7 +44985,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_5": {
@@ -44928,7 +45013,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_6": {
@@ -44939,7 +45041,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:motorcycle_7": {
@@ -44950,7 +45069,24 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:mower": {
@@ -45015,7 +45151,17 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:officedrawers_2": {
@@ -45029,7 +45175,17 @@
         "facingOffset": 0,
         "props": {
           "parts": "0"
-        }
+        },
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:officepartitiondesk": {
@@ -46425,8 +46581,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_10": {
@@ -46438,7 +46593,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_1010": {
@@ -46454,6 +46625,21 @@
           {},
           {
             "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "back": -1,
             "props": {
               "level": "0"
             },
@@ -46491,8 +46677,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_111": {
@@ -46503,8 +46688,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_2": {
@@ -46516,7 +46700,69 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_22": {
@@ -46528,7 +46774,69 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_222": {
@@ -46540,7 +46848,69 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_3": {
@@ -46552,7 +46922,46 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_33": {
@@ -46564,7 +46973,46 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_333": {
@@ -46576,7 +47024,46 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_4": {
@@ -46587,8 +47074,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_44": {
@@ -46599,8 +47085,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_444": {
@@ -46611,8 +47096,7 @@
         }
       ],
       "value": {
-        "facingOffset": 0,
-        "weight": 0.5
+        "facingOffset": 0
       }
     },
     "doomsday_decoration:remains_5": {
@@ -46624,7 +47108,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_55": {
@@ -46636,7 +47136,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_555": {
@@ -46648,7 +47164,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_6": {
@@ -46660,7 +47192,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_66": {
@@ -46672,7 +47213,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_666": {
@@ -46684,7 +47234,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_7": {
@@ -46696,7 +47255,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_77": {
@@ -46708,7 +47276,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_777": {
@@ -46720,7 +47297,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_8": {
@@ -46732,7 +47318,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_88": {
@@ -46744,7 +47339,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_888": {
@@ -46756,7 +47360,16 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_9": {
@@ -46768,7 +47381,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_99": {
@@ -46780,7 +47409,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:remains_999": {
@@ -46792,7 +47437,23 @@
       ],
       "value": {
         "facingOffset": 0,
-        "weight": 0.5
+        "layout": [
+          {},
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:roundlamps": {
@@ -47669,7 +48330,17 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          }
+        ]
       }
     },
     "doomsday_decoration:trophy": {
@@ -47700,6 +48371,43 @@
               "level": "0"
             },
             "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
           }
         ]
       }
@@ -47717,6 +48425,43 @@
           {},
           {
             "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
             "props": {
               "level": "0"
             },
@@ -47742,6 +48487,43 @@
               "level": "0"
             },
             "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
           }
         ]
       }
@@ -47759,6 +48541,43 @@
           {},
           {
             "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": 1,
             "props": {
               "level": "0"
             },
@@ -47887,7 +48706,135 @@
         "layout": [
           {},
           {
+            "right": -1,
             "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "up": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": -1,
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "back": 1,
+            "props": {
+              "level": "0"
+            },
+            "block": "minecraft:light"
+          },
+          {
+            "right": 1,
+            "back": 1,
             "props": {
               "level": "0"
             },

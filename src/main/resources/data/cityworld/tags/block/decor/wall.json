@@ -474,10 +474,6 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:calendar_2",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:corkboard",
       "required": false
     },

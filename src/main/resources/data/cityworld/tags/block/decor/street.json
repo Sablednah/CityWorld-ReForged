@@ -90,11 +90,11 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:trashcan_4",
+      "id": "doomsday_decoration:warningpost",
       "required": false
     },
     {
-      "id": "doomsday_decoration:warningpost",
+      "id": "doomsday_decoration:trashcan_4",
       "required": false
     },
     {
