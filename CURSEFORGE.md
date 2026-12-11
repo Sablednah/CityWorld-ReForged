@@ -32,6 +32,17 @@ out for the server.
 
 ## Latest Changes and New Features
 
+**New in 7.6.0: thirteen furniture mods, and an Apocalypse that looks like one.** Install **Another Furniture**,
+**Handcrafted**, **Unusual Furniture**, **Urban Decor**, **Whimsy Deco**, **Cluttered**, **Create: Interiors**,
+**Dusty Decorations**, **[Let's Do] Furniture**, **CobbleFurnies**, **Decocraft** or **Valhelsia Furniture** and its
+chairs, sofas, kitchens, bathrooms, lamps and clutter are in the rooms, its tills and goods in the shops, and its
+mailboxes, vending machines and air conditioners on the streets, walls and roofs (each on the Minecraft versions the
+mod has a build for: most are 1.20.1 and 1.21.1). **Doomsday Decoration** does the same and, in an Apocalypse
+world, much more: wrecked cars and road blocks across the streets, boarded windows, remains where they fell with
+trails of blood, a research laboratory after the outbreak, and its beds and instruments in the hospitals. A ruin's
+drawers now hold **notes from before**, a dozen written books. New chunks also generate faster in a busy pack, and
+a city on vanilla land no longer has its billboards and kiosks a block in the air.
+
 **New in 7.5.0: the real world's cities, and highways under the sea.** On **Terrarium Expanded**'s Earth the new
 **CityWorld: Terrarium** add-on (below) puts each city where a real one is, sized to it and named after it: London is
 London, its districts Watford, Brent and Sutton, and a market town keeps its own name. Highways now cross the water
@@ -61,14 +72,6 @@ except mineshafts, all in the land between the cities** — villages, mansions, 
 them leaves a gap in a city (existing worlds are not changed, and both are switches in Customize). And Customize has
 a **Terrain from** list: pick Amplified, Large Biomes or a terrain mod's world, such as **Terrarium Expanded**'s
 real Earth, and build cities on it without writing a settings file.
-
-**New in 7.2.0: trains in the subway, and vanilla's loot in the city.** Every subway bend is now a real **curve**
-of rails through a rounded tunnel, and with **Slash Rails** each one is smoothed as you explore, so carts sweep round
-instead of jolting. **Railcraft Reborn** lays its own track in the tunnels, and makes the line **electric**: electric
-track all the way, batteries in every station that the city keeps charged, and now and then an **electric
-locomotive** waiting at the platform for you to start. **Choo Choo**'s trains stand coupled at some stations, and
-**Improvement Minecarts** gets a stop at every platform with the station's name on it. And the new **LootLinker**
-add-on (below) brings vanilla's chest loot, and everything your loot mods add to it, into the city's chests.
 
 ![A mall and its car park, lit for the night](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/cityworld-shopping-mall-and-car-park-by-night.jpg)
 

@@ -5,7 +5,7 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
-## 7.6.0 (unreleased)
+## 7.6.0 (2026-12-12)
 
 The furniture update: thirteen furniture and decoration mods players asked for, most of them only on Minecraft
 1.20.1 and 1.21.1.
