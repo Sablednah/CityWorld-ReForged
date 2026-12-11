@@ -98,6 +98,12 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
 
 ### Fixed
 
+- **Cities on vanilla land ("cities apart"): structures no longer stand a block in the air, and things no longer
+  float on slab pavements.** Where a city sits at a different height from CityWorld's own level, everything a
+  spawn file places from a structure file (a billboard on its truss, a kiosk, a food truck, a fire escape) stood
+  that many blocks over its spot, and the slab under a bin or a stall was not made whole. Both since 7.4, on every
+  Minecraft version; a city at CityWorld's own level never showed it.
+
 - **New chunks no longer wait on the server thread for their biome**: laying a biome's ground (and the snow test
   and overgrowth's leaves) asked the live world for the biome of each column, which from a generation thread means
   waiting for the server thread, up to several hundred times a chunk. In a busy game (a fresh spawn in a large

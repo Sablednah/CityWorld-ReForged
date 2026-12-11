@@ -13,6 +13,8 @@
 # for "PROBE complete", and kills the server's process group. The world is left in <server dir>/world for
 # scripts/region_tally.py (26.x keeps the overworld's regions under world/dimensions/minecraft/overworld/region).
 # Set CITYWORLD_PROBE_LEVEL_TYPE (default cityworld\:city) and CITYWORLD_PROBE_PORT (default 25611) to change those.
+# Set CITYWORLD_PROBE_WORLD to a folder with a save's level.dat (26.x: and data/minecraft/world_gen_settings.dat)
+# to generate THAT world (its seed and its Customize settings) and not a fresh one.
 set -u
 dir=$1; neo=$2; jdk=$3; jar=$4; opts=$5; shift 5
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -31,6 +33,9 @@ printf 'level-type=%s\nlevel-seed=8675309\nserver-port=%s\nonline-mode=false\nma
   "${CITYWORLD_PROBE_LEVEL_TYPE:-cityworld\\:city}" "${CITYWORLD_PROBE_PORT:-25611}" > server.properties
 rm -rf mods world logs/latest.log
 mkdir mods
+# a player's world, to probe where they stood: a folder holding their save's level.dat (and on 26.x its
+# data/minecraft/world_gen_settings.dat, where the world's settings live), copied in as the new world
+[ -n "${CITYWORLD_PROBE_WORLD:-}" ] && { mkdir world; cp -r "$CITYWORLD_PROBE_WORLD"/. world/; }
 cp "$jar" mods/
 for m in "$@"; do cp "$m" mods/; done
 export JAVA_TOOL_OPTIONS="$opts"
