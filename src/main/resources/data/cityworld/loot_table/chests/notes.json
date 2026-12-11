@@ -1,0 +1,365 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Lab Notes, Day 40"
+                  },
+                  "author": "Dr. Halloran",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "Day 40.\n\nSubject 12 has learned to open its own enclosure. Dr. Voss says this is a sign of progress.\n\nI have asked for a second lock."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "Day 41.\n\nIt has learned the second lock."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Containment Memo"
+                  },
+                  "author": "The Site Director",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "TO ALL STAFF\n\nThe thing in Lab 3 is NOT to be fed after midnight, taunted, or given names.\n\nWhoever has been calling it Kevin: stop."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "Kevin is out."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Sample 7"
+                  },
+                  "author": "Dr. Castellan",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "We joined the spore to the fastest animal we had in the building.\n\nIn hindsight the greyhound was a mistake. Nobody can catch it to read the results."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "The results caught us."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Shift Handover"
+                  },
+                  "author": "Night Shift",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "NIGHT SHIFT\n\nFreezer 2 is knocking again. Maintenance says it is the compressor. Left it for the day shift."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "DAY SHIFT\n\nIt was not the compressor."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Vault Rules, Revised"
+                  },
+                  "author": "The Overseer",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "Rule 1. The door stays shut.\n\nRule 2. No exceptions to Rule 1.\n\nRule 3. If somebody outside knocks politely, see Rule 1."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "REVISED\n\nSomebody let the polite one in.\n\nThere are no more rules."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Budget Request"
+                  },
+                  "author": "Dr. Okonkwo",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "Requesting funds for: one (1) stronger cage.\n\nReason: the present cage is, according to its occupant, insulting.\n\nIt should not be able to say that."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "Request denied.\n\nOccupant informed.\n\nOccupant displeased."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Notice: Canteen"
+                  },
+                  "author": "Catering",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "The glowing mushrooms in cold storage are a RESEARCH SAMPLE.\n\nThey are not for the soup.\n\nThis is the third reminder."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "There will be no fourth reminder.\n\nThere is no longer a canteen."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Personal Log"
+                  },
+                  "author": "Unsigned",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "They said the vault would open again in six months.\n\nI have started a tally on the wall to keep count."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "I have run out of wall."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Experiment 31"
+                  },
+                  "author": "Dr. Brandt",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "HYPOTHESIS\nThe specimen cannot get through reinforced glass.\n\nMETHOD\nWe stood behind reinforced glass."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "CONCLUSION\nHypothesis rejected."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "To Whoever Finds This"
+                  },
+                  "author": "Dr. Marlowe",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "If you are reading this, the quarantine failed and you are standing in my office.\n\nThe good coffee is behind the filing cabinet. You have earned it."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "Do not open the cabinet in the lab.\n\nI mean it."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Safety Board"
+                  },
+                  "author": "Health and Safety",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "Days since the last incident: 0\n\nDays since the one before that: also 0\n\nPlease stop poking it."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": {
+                    "raw": "Field Report: Moss"
+                  },
+                  "author": "Survey Team 4",
+                  "pages": [
+                    {
+                      "raw": {
+                        "text": "The moss is spreading faster than forecast. It had the car park by Tuesday and the road by Thursday.\n\nWe are told it is harmless."
+                      }
+                    },
+                    {
+                      "raw": {
+                        "text": "It has covered Dr. Brandt.\n\nHe seems comfortable."
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
