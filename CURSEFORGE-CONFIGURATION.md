@@ -370,6 +370,7 @@ in `server.properties` instead):
 | `enabled` | `false` | Drape buildings/roads in moss, vines, leaf litter, azalea and small reclaim trees, plus dripstone in mines and basements. Works with or without decay. |
 | `intensity` | `1.0` | Density multiplier: 1.0 = default, 2–3 = heavy (more/denser vines and plants). |
 | `capVines` | `false` | Finish each outer wall-vine string with a glow lichen tip, so live vine growth can't lengthen it over time. |
+| `moss` | `1.0` | From 7.6: how much of the moss carpet overgrowth would lay is laid, 0 to 1 (0 = none, 0.25 = a quarter). The other plants, the vines and the trees are not touched. On Minecraft 1.20.1 and 1.21.1, which have no leaf litter, moss carpet stands in for it, so a ruined road there is far mossier than on the newer versions: this is the setting to turn down. Customize → Overgrowth → Moss. |
 
 ### `decay` — fine control of demolition (pairs with the `includeDecayed*` toggles above)
 

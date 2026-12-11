@@ -28,7 +28,40 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
   park in the car parks of any city, and its wrecks in a ruined one's. On the outside of a ruin: boards across
   ground-floor windows and doors (most on houses and low buildings), hazard tape across a door in town, blood and
   cracks on the walls, fallen cones, road barrels, a road block, gas bottles, generators and floodlights. A wreck
-  stands on the roadway, on whole ground under all of it, and clears the moss and litter where it stands.
+  stands on the roadway, on whole ground under all of it, and clears the moss and litter where it stands. The
+  roadway of a ruin has its share too: cones, a body bag, remains, blood, newspapers, rubbish, a shopping cart and
+  runs of sandbags. Sandbags stand in runs that join into one wall, a crowd barrier whole (both ends, or both ends
+  and a middle), and the mod's security camera is on the fronts of a town's buildings in any world.
+- **Much more of Doomsday Decoration in an Apocalypse world.** Road blocks from kerb to kerb: walls of sandbags,
+  lines of concrete barriers, trestles, coils of wire, a crowd barrier, a hesco, a machine gun looking down the
+  street, a hummer, an airdrop nobody collected. Remains in all twenty-eight of the mod's shapes, most of all on
+  the roads, and a skeleton sat against a wall. Loudspeakers on poles and walls, light towers, generators, more
+  cameras; road signs, food stands, vending machines, portable toilets, cash machines, mailboxes, benches, awnings
+  over the shops, air conditioners, fallen doors and rubble. Indoors: a **research laboratory** among the offices
+  (benches of glassware and instruments, a protective suit), the same room **after the outbreak** (somebody on the
+  floor, blood, a drip stand), a quarantine room, a server room, a break room with a vending machine and an
+  arcade. A **vault's** rooms take them too: its laboratory, armoury (weapon racks), server room and sick bay. In
+  any world its shelves are in the shops, a mannequin at the draper's, its roller shutters on factory bays and
+  its lantern among the street lamps. The abandoned ambulance now stands level (its box was sunk to the axles).
+- **Spawn files: `"at": "roadway"`**: the roadway of a street between two junctions, turned to look along it, so a
+  `row` runs across the street. `roadway:3-3` begins at one kerb, `roadway:7-8` is the middle of the road.
+- **Spawn files: a block tag for `block`** (`"block": "#cityworld:decor/remains"`): any one of the tag's blocks,
+  picked for each one placed by the furniture map's weights.
+- **Room files for a vault**: `"for": ["vault/lab"]` (also `vault/quarters`, `vault/office`, `vault/armoury`,
+  `vault/mess`, or `vault` for any) furnishes an Apocalypse vault's room from a file, beside CityWorld's own.
+- **Room files: `chance`** (0 to 1): how often a file is drawn where it is the one picked, for a room that should
+  be a find and not every third office.
+- **How mossy a ruin is: `overgrowth.moss`** (Customize → Overgrowth → Moss), 0 to 1: the share of the moss carpet
+  overgrowth would lay that is laid. Minecraft 1.20.1 and 1.21.1 have no leaf litter, so there moss carpet stands in
+  for it and a ruined road is far mossier than on the newer versions; this turns it down without touching the
+  plants, vines and trees. The default, 1, changes nothing.
+- **Spawn files stand their blocks through ground cover**: a cell holding only moss carpet, leaf litter, grass,
+  small flowers, mushrooms, snow or vines counts as free, and the cover is cleared where a block is stood. Before,
+  an overgrown street had no room for anything. The list is the tag `#cityworld:cover`.
+- **Furniture map: `weight`**. A tag has no weights, so a piece in six colours was six times as likely as a piece
+  in one. `"weight": 0.25` on a block makes it count for a quarter in every pool it is in (0 leaves it out, up to
+  100). Doomsday Decoration's six suitcases are weighted down this way, and its remains set to be half of what
+  lies on a ruin's floors.
 - **Spawn files: `"at": "window"` and `"at": "door"`**: a cell against a window's glass (1 to 3 blocks above the
   street, or `window:a-b`), and the cell outside a door level with its upper half. For boards, shutters, tape.
 - **Wider couches in the lounge**: a couch that is one piece two or three cells wide (Cluttered's, Decocraft's) is
@@ -51,6 +84,11 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
 - **A spawn file's piece of several cells stands on whole ground**: one laid out by the furniture map over
   several cells (a car, a bench) needs a whole block under each cell of its foot; a small one (up to three cells)
   may stand on a slab pavement, and every slab under it is made whole, not only the one under its own block.
+- **A row of a spawn file's blocks runs along a slab pavement**: only the first block's slab was made whole, so
+  the rest of the row had nothing to stand on and a row there was one block long. `pad` now makes the pavement
+  whole all round a piece, not only either side of it.
+- **`"at": "window"` wants wall over the glass**: a fence of iron bars or glass panes counted as a window, and a
+  board hung in the air beside it.
 - **A spawn file's block stands dry**: a mod block whose default state is waterlogged (one that never says it is
   not) was placed full of water and flooded the pavement. It is dry unless the file says `waterlogged=true`.
 - **A mod's block that needs a finished world to join its neighbours no longer stops generation**: Another
