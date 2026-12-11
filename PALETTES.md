@@ -754,9 +754,11 @@ contract: `facing` runs from foot to head). Three things a pack maker meets in t
 Four of them need telling about: Whimsy Deco needs GeckoLib and does not say so (without it the game stops
 while loading, and the crash names another mod); Dusty Decorations 2.3.2 for 1.21.1 does not start on a dedicated
 server at all (its own fault: it reads a client setting there); CobbleFurnies 1.2.1 needs NeoForge 21.1.265 or
-newer (26.3.0.64 on 26.3); and Valhelsia Furniture 1.1.0 on 26.2 can fail to load in a big pack ("has failed to
+newer (26.3.0.64 on 26.3); and Valhelsia Furniture 1.1.0 on 26.2 and 26.3 can fail to load in a big pack ("has failed to
 load correctly", a null in Valhelsia Core's `RegistryHelper`): it starts before its own library when many mods
-load at once. That is the mod's, with or without CityWorld; alone with CityWorld it loads. A mod's planks and wool that it lists in Minecraft's own tags (Cluttered's four woods, Create: Interiors'
+load at once. That is the mod's, with or without CityWorld; alone with CityWorld it loads. NeoForge's own
+`config/fml.toml` can tell it to wait: `dependencyOverrides = {valhelsia_furniture = ["+valhelsia_core"]}` (a
+26.3 pack of thirty mods that stopped twice loaded with that line). A mod's planks and wool that it lists in Minecraft's own tags (Cluttered's four woods, Create: Interiors'
 seat wood) join `build/planks` and the other wood pools like any wood mod's; take one out with a `remove` list
 (below). What a mod lists there that is not such a block is taken out already: Cluttered has its spools of thread
 and seal plushes in `#minecraft:wool` (CityWorld built walls of spools), and Create its sliding doors in

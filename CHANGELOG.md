@@ -141,8 +141,9 @@ The furniture update: thirteen furniture and decoration mods players asked for, 
 - Dusty Decorations 2.3.2 for 1.21.1 does not start on a dedicated server (it reads a client setting there). That
   is the mod's; in single player it is fine.
 - CobbleFurnies 1.2.1 for 1.21.1 needs NeoForge 21.1.265 or newer, and on 26.3 NeoForge 26.3.0.64 or newer.
-- Valhelsia Furniture 1.1.0 on 26.2 can fail to load in a big pack (it starts before Valhelsia Core is ready).
-  That is the mod's, with or without CityWorld.
+- Valhelsia Furniture 1.1.0 on 26.2 and 26.3 can fail to load in a big pack (it starts before Valhelsia Core is
+  ready). That is the mod's, with or without CityWorld. `dependencyOverrides = {valhelsia_furniture =
+  ["+valhelsia_core"]}` in NeoForge's `config/fml.toml` makes it wait.
 - Some pieces still stand in a row as single pieces: Valhelsia's desks and curtains, [Let's Do] Furniture's sofas
   and desks, Create: Interiors' seats, Another Furniture's curtains (Valhelsia's desk joins only as a player
   places one beside another).

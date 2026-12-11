@@ -164,8 +164,22 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   Valhelsia (2,946), 26.3 on 26.3.0.64-beta + Valhelsia + CobbleFurnies (1,518 and 3,296 of 106): generator
   ours, `FAILED` 0, ERROR lines 0, block-entity warnings 0 on every one. ⚠ **CobbleFurnies 1.2.1 for 26.3 needs
   NeoForge 26.3.0.64-beta or above and his `26.3` instance is 26.3.0.58-beta**: it stops the game loading
-  there. The newer instances hold NO furniture mods (each line's jars are in `run/mods-aside/furniture/`): I
-  asked whether to copy them in, no answer yet.
+  there. **He had me copy the mods in (2026-12-11 evening):** Decocraft into `CityWork-ReForged`, Valhelsia
+  into `26.1.2`, `BoP+Cityworld` and `26.3`; he then moved `26.3` to **NeoForge 26.3.0.119** himself (in the
+  app: the instance's stored loader record holds a CurseForge CDN id that cannot be derived, do not hand-edit
+  it) and I added CobbleFurnies + Architectury + Athena there.
+  **The collection on the newest 26.3 (26.3.0.119; non-beta builds begin at .76), owner: "make sure the
+  cityworld collection works on the latest 26.3 releases":** a real server with CityWorld (released 7.5.1 and
+  the 7.6 build), Compass 1.0.1, Cyberpunk 1.0.0, Zoo 1.0.0 and the four packs: clean, default and cyberpunk
+  worlds; the mc26.3 self-test with `ORG_GRADLE_PROJECT_neo_version=26.3.0.119` PASS (245 checks, plans
+  unchanged). `gradle.properties` there still says 26.3.0.58-beta: move it at release (my suggestion, not yet
+  his call). The four packs' `modLoader="lowcodefml"` draws a deprecation WARN on .119 (still loads; the same
+  jar serves the old lines, so not changed). 26.4 is in early beta (26.4.0.20-beta): no port asked for yet.
+  ⚠ **Valhelsia Furniture 1.1.0 crashed his `26.3` instance twice at load** (its dependency on Valhelsia Core
+  is `ordering = "NONE"` and mods are built in parallel: `ValhelsiaCore.INSTANCE` null). His instance's
+  `config/fml.toml` now has `dependencyOverrides = {valhelsia_furniture = ["+valhelsia_core"]}` (backup
+  beside it) and loaded with it. On a 25-mod server it failed 1 of 9 without and 0 of 9 with: too few to
+  call proof.
   ⚠ **A generating worker PARKED under `ServerChunkCache.getChunk` is a real-level read from generation code.**
   `RealBlocks.getBiomeKey`/`getBiomeHolder`/`isSwampBiome`, the snow test and `Overgrowth.biomeLeaves` asked
   `sla.getLevel().getBiome(pos)`: from a worker that waits for the server thread, twice a column of
