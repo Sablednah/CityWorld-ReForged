@@ -684,7 +684,7 @@ its versions.
 | Handcrafted (`handcrafted`) | 1.20.1, 1.21.1 | chairs, couches, tables, desks, counters, cupboards, drawers, nightstands, shelves, ovens, trophies: 134 in 14 |
 | Urban Decor (`urban_decor`) | 1.20.1, 1.21.1 | toilets, sinks, baths, fridges, freezers, ovens, microwaves, toasters, dishwashers, washers and dryers, cupboards, a till, floor lamps, clocks; air conditioners up the walls and dishes on the roofs: 37 in 18, 3 spawn files |
 | Whimsy Deco (`whimsy_deco`) | 1.20.1, 1.21.1 | rattan stools, Moroccan sofas, a washing machine, a till, telephones, globes, a dartboard; gacha machines and cones on the pavements: 25 in 7, 2 spawn files |
-| Doomsday Decoration (`doomsday_decoration`) | 1.20.1, 1.21.1 | see below: 455 in 60, 132 spawn files, 10 room files |
+| Doomsday Decoration (`doomsday_decoration`) | 1.20.1, 1.21.1 | see below: 454 in 59, 133 spawn files, 10 room files |
 | Cluttered (`cluttered`) | 1.20.1, 1.21.1 | chairs, armchairs, sofas, tables, kitchen counters and sinks, stoves, fridges, dressers, wardrobes, cabinets, beds, clocks, televisions, toasters, lamps, shelves, posters, tills: 148 in 29 |
 | Decocraft (`decocraft`) | 1.20.1, 1.21.1, 1.21.11 | chairs, armchairs, couches, desks, kitchen cabinets, sinks, stoves, fridges, washers, toilets, basins, bedside tables, filing cabinets, televisions, monitors, laptops, tills, mirrors, lamps, bins; mailboxes, bus stop signs and vending machines on the pavements: 187 in 33, 8 spawn files. Its 4.0 for 26.x is not made of blocks and is not supported |
 | Create: Interiors (`interiors`) | 1.20.1, 1.21.1 | its sixteen chairs, which join into a sofa: 16 in 1 |
@@ -724,8 +724,9 @@ contract: `facing` runs from foot to head). Three things a pack maker meets in t
   Apocalypse world (somebody on the floor, blood, a drip stand), a quarantine room, a server room, a break room
   with a vending machine and an arcade; and an Apocalypse vault's laboratory, armoury, server room and sick bay
   (`vault/lab` and the rest). In any world: shop shelves in `shop/wares`, a mannequin for the draper, roller
-  shutters for a factory's street bay (`fittings/garage_door`), and its lantern on its pole among the street
-  lamps (`light/street_lamp`). ⚠ Thirty-five of its blocks are made to stand one cell ABOVE the floor (its own
+  shutters for a factory's street bay (`fittings/garage_door`), and its lit lantern on its pole among the street
+  lamps (`light/street_lamp`; the mod has each lamp lit and dead, and `parkstreetlights_2`, `streetlamp_3` and `_4`,
+  `floodlight_4` to `_6` and `spotlight_2` are the dead ones: a ruin's, not a street lamp pool's). ⚠ Thirty-five of its blocks are made to stand one cell ABOVE the floor (its own
   item places them a cell up: the ambulance's box and doors, every hummer block, the airdrop, the vending machines
   and the portable toilet): a spawn file stands one with `"lift": 1`, a room file in a cell one up, and its
   furniture-map layout holds the floor cell under it. Every one is a file of its own under `cityworld/spawn/doomsday_decoration/`:
