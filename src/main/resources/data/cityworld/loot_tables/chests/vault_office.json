@@ -75,6 +75,11 @@
         },
         {
           "type": "minecraft:loot_table",
+          "name": "cityworld:chests/notes",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
           "name": "cityworld:chests/vault_office_extra",
           "weight": 15
         }

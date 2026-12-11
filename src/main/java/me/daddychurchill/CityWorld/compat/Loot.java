@@ -68,6 +68,32 @@ public final class Loot {
         return table.getRandomItems(params, seed);
     }
 
+    /**
+     * How many pages a written book has to read (7.6: the notes in a ruin's drawers); 0 for anything else, and for a
+     * book with a page that is not a text component (on this line a page is kept as its JSON and read when opened).
+     */
+    public static int bookPages(ItemStack stack) {
+        var tag = stack.getTag();
+        if (tag == null || !stack.is(net.minecraft.world.item.Items.WRITTEN_BOOK))
+            return 0;
+        var pages = tag.getList("pages", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < pages.size(); i++)
+            try {
+                var page = net.minecraft.network.chat.Component.Serializer.fromJson(pages.getString(i));
+                if (page == null || page.getString().isEmpty())
+                    return 0;
+            } catch (RuntimeException e) {
+                return 0;
+            }
+        return pages.size();
+    }
+
+    /** A written book's title, or nothing. */
+    public static String bookTitle(ItemStack stack) {
+        var tag = stack.getTag();
+        return tag == null ? "" : tag.getString("title");
+    }
+
     /** A mod inventory reached only through the loader's item-handler capability. */
     public interface Inventory {
         int size();
