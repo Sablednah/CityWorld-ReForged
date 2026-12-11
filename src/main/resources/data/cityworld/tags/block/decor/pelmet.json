@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "valhelsia_furniture:open_white_curtain",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:open_red_curtain",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:open_blue_curtain",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:open_yellow_curtain",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:open_cyan_curtain",
+      "required": false
+    },
+    {
+      "id": "valhelsia_furniture:open_green_curtain",
+      "required": false
+    }
+  ]
+}
