@@ -292,6 +292,7 @@ public final class CityWorldSelfTest {
             checkVaultLootTiers(server);
             checkLinkedLoot(server);
             checkStyleLootTables(server);
+            checkNotes(server);
             checkReservedSite(server); // last: it changes the plan (far from everything else checked)
             checkWorldgenJockeys(server);
             checkDirectLoad(server); // truly last: if it finds a deadlock the server thread never answers again
@@ -3841,6 +3842,40 @@ public final class CityWorldSelfTest {
         if (!me.daddychurchill.CityWorld.api.CityWorldAPI.find(level, from, "place:no_such_place", 3000, 1, 60_000).isEmpty())
             fail("findables: an unknown id found something");
         report.put("findables.subway", station.isEmpty() ? "none" : station.get(0).chunk().toString());
+    }
+
+    /**
+     * 7.6: the notes a ruin's people left ({@code chests/notes}) parse in this line's dialect (a written book's text
+     * is written three ways across the six lines), and every roll is a written book with a title and a page to read.
+     */
+    private void checkNotes(net.minecraft.server.MinecraftServer server) {
+        String result = server.submit(() -> {
+            ServerLevel level = server.overworld();
+            var table = me.daddychurchill.CityWorld.compat.Loot.table(level,
+                    me.daddychurchill.CityWorld.compat.Loot.parse("cityworld:chests/notes"));
+            if (table == null)
+                return "the table is missing or did not parse";
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                            new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            java.util.Set<String> titles = new java.util.TreeSet<>();
+            for (long seed = 1; seed <= 80; seed++) {
+                var rolled = me.daddychurchill.CityWorld.compat.Loot.roll(table, params, seed);
+                if (rolled.isEmpty())
+                    return "a roll gave nothing";
+                for (var stack : rolled) {
+                    String title = me.daddychurchill.CityWorld.compat.Loot.bookTitle(stack);
+                    if (me.daddychurchill.CityWorld.compat.Loot.bookPages(stack) < 1 || title.isEmpty())
+                        return "a roll gave " + stack + " with no title or no page";
+                    titles.add(title);
+                }
+            }
+            return titles.size() + " notes";
+        }).join();
+        report.put("loot.notes", result);
+        if (!result.endsWith(" notes") || Integer.parseInt(result.substring(0, result.indexOf(' '))) < 6)
+            fail("notes: " + result);
     }
 
     /**

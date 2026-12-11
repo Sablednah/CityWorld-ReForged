@@ -68,6 +68,18 @@ public final class Loot {
         return table.getRandomItems(params, net.minecraft.util.RandomSource.create(seed));
     }
 
+    /** How many pages a written book has to read (7.6: the notes in a ruin's drawers); 0 for anything else. */
+    public static int bookPages(ItemStack stack) {
+        var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        return book == null ? 0 : book.pages().size();
+    }
+
+    /** A written book's title, or nothing. */
+    public static String bookTitle(ItemStack stack) {
+        var book = stack.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        return book == null ? "" : book.title().raw();
+    }
+
     /** A mod inventory reached only through the loader's item-handler capability. */
     public interface Inventory {
         int size();

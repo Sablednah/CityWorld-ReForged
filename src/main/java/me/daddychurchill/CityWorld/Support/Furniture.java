@@ -825,7 +825,9 @@ public final class Furniture {
             // a television on a stand against the far wall, screen facing the sofa
             Material tv = FurnitureTags.pick(FurnitureTags.TV, odds);
             if (tv != null && z1 + 4 <= z2 - 1) {
-                Material stand = FurnitureTags.pick(FurnitureTags.DRAWER, odds);
+                // (a stand one cell high: a set stood on a chest of drawers a block and a half high stands in
+                // the top of it, owner 2026-12-11)
+                Material stand = FurnitureTags.pick(FurnitureTags.DRAWER, odds, 1, 1, 1);
                 if (stand == null)
                     stand = TABLE_TOPS[odds.getRandomInt(TABLE_TOPS.length)];
                 if (placeFacing(chunk, cx, y, z2 - 1, stand, BlockFace.NORTH)

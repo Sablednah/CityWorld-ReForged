@@ -237,10 +237,16 @@ public class HospitalLot extends IsolatedLot {
                         continue;
                     switch (Math.floorMod(wx * 13 + wz * 7 + k * 101, 10)) {
                     case 0, 1, 2, 3 -> wingBed(chunk, lx, y, lz, runZ);
-                    case 4, 5, 6 -> officeNook(chunk, lx, y, lz, runZ);
+                    case 4, 5 -> officeNook(chunk, lx, y, lz, runZ);
+                    case 6 -> {
+                        // (7.6) a drip stand, a wheelchair, a cabinet of samples against the wall, where a mod
+                        // has them (`decor/ward`); the desk as before where none does
+                        if (!wardPiece(chunk, lx, y, lz, wall))
+                            officeNook(chunk, lx, y, lz, runZ);
+                    }
                     case 7 -> generator.spawnProvider.spawnMedic(generator, chunk, chunkOdds, lx, y, lz);
                     case 8 -> medicineChest(generator, chunk, lx, y, lz);
-                    default -> chunk.setBlock(lx, y, lz, Material.BREWING_STAND); // a little lab station
+                    default -> labStation(chunk, lx, y, lz, wall); // a little lab station
                     }
                 }
             }
@@ -268,11 +274,82 @@ public class HospitalLot extends IsolatedLot {
     private void wingBed(RealBlocks chunk, int x, int y, int z, boolean runZ) {
         Material bed = BEDS[Math.floorMod(x + z, BEDS.length)];
         if (runZ) {
-            if (z + 1 < 16 && chunk.isEmpty(x, y, z + 1) && !chunk.isEmpty(x, y - 1, z))
+            if (z + 1 < 16 && chunk.isEmpty(x, y, z + 1) && !chunk.isEmpty(x, y - 1, z)
+                    && !hospitalBed(chunk, x, y, z, x, z + 1))
                 chunk.setBed(x, y, z, bed, BlockFace.SOUTH);
-        } else if (x + 1 < 16 && chunk.isEmpty(x + 1, y, z) && !chunk.isEmpty(x, y - 1, z)) {
+        } else if (x + 1 < 16 && chunk.isEmpty(x + 1, y, z) && !chunk.isEmpty(x, y - 1, z)
+                && !hospitalBed(chunk, x, y, z, x + 1, z)) {
             chunk.setBed(x, y, z, bed, BlockFace.EAST);
         }
+    }
+
+    /** A mod's hospital beds (7.6): two cells long, the second behind the first, and the pillow in the second. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> HOSPITAL_BED =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:furniture/hospital_bed");
+    /** What stands along a ward's wall beside the beds (7.6): a drip stand, a wheelchair, a cabinet. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> WARD =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:decor/ward");
+    /** A laboratory's bench, and the machines and the glass that stand on one (7.6: as a room file's laboratory). */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> LAB_BENCH =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:decor/lab_bench");
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> LAB_MACHINE =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:decor/lab_machine");
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> LAB_GLASS =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:decor/lab_glass");
+    /** What a ward keeps on its desks (7.6): a first-aid kit, a box of medicine. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SICK_BAY =
+            me.daddychurchill.CityWorld.Support.MaterialTags.key("cityworld:decor/sick_bay");
+
+    /**
+     * 7.6: a hospital bed of a mod's ({@code #cityworld:furniture/hospital_bed}) with its head at
+     * ({@code headX}, {@code headZ}) and its foot in the cell beside that; false where no mod has one (the caller
+     * lays a plain bed), or it does not fit. Such a bed is one block in two cells, the second behind the first
+     * and the pillow in the second: so the block is the foot's, and it looks away from the head. (Doomsday's lay
+     * feet to the wall in a vault's sick bay: "hospital beds are wrong way round - can they and the other medical
+     * lab stuff also go into hospitals", owner, 2026-12-11.) Which bed is by the place, not the dice: a world with
+     * no such mod draws what it drew.
+     */
+    private boolean hospitalBed(RealBlocks chunk, int headX, int y, int headZ, int footX, int footZ) {
+        var beds = me.daddychurchill.CityWorld.Support.MaterialTags.resolve(HOSPITAL_BED);
+        if (beds.isEmpty())
+            return false;
+        Material bed = beds.get(Math.floorMod(chunk.getBlockX(headX) * 31 + chunk.getBlockZ(headZ) * 17 + y, beds.size()));
+        var cells = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(bed).cells();
+        if (cells.size() != 2 || cells.get(1).right() != 0 || cells.get(1).up() != 0 || cells.get(1).back() != 1)
+            return false;
+        BlockFace look = footX > headX ? BlockFace.EAST : footX < headX ? BlockFace.WEST
+                : footZ > headZ ? BlockFace.SOUTH : BlockFace.NORTH;
+        // (the piece is turned by the way its front goes, as every pool piece is: its cells follow from that)
+        return chunk.setFurniture(footX, y, footZ, bed, me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(bed, look));
+    }
+
+    /** 7.6: a ward's equipment against the wall on {@code wall}'s side, its front to the corridor. */
+    private boolean wardPiece(RealBlocks chunk, int x, int y, int z, BlockFace wall) {
+        if (!me.daddychurchill.CityWorld.Support.FurnitureTags.has(WARD))
+            return false;
+        Material piece = me.daddychurchill.CityWorld.Support.FurnitureTags.pick(WARD, chunkOdds, 2, 1, 2);
+        return piece != null && chunk.setFurniture(x, y, z, piece, me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(piece, wall.getOppositeFace()));
+    }
+
+    /**
+     * A little lab station: a mod's laboratory bench with a machine or glassware on it (7.6), or the brewing stand
+     * it always was where no mod has a bench.
+     */
+    private void labStation(RealBlocks chunk, int x, int y, int z, BlockFace wall) {
+        if (!me.daddychurchill.CityWorld.Support.FurnitureTags.has(LAB_BENCH)) {
+            chunk.setBlock(x, y, z, Material.BREWING_STAND);
+            return;
+        }
+        Material bench = me.daddychurchill.CityWorld.Support.FurnitureTags.pick(LAB_BENCH, chunkOdds, 1, 1, 1);
+        if (bench == null || !chunk.setFurniture(x, y, z, bench, me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(bench, wall.getOppositeFace()))) {
+            if (chunk.isEmpty(x, y, z))
+                chunk.setBlock(x, y, z, Material.BREWING_STAND);
+            return;
+        }
+        var top = chunkOdds.flipCoin() ? LAB_MACHINE : LAB_GLASS;
+        Material on = me.daddychurchill.CityWorld.Support.FurnitureTags.pick(top, chunkOdds, 1, 1, 1);
+        if (on != null && chunk.isEmpty(x, y + 1, z))
+            chunk.setFurniture(x, y + 1, z, on, me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(on, wall.getOppositeFace()));
     }
 
     /** A desk with a chair drawn up to it, both hugging the wall along the wing. */
@@ -329,7 +406,9 @@ public class HospitalLot extends IsolatedLot {
         int z0 = sz < 0 ? z - 2 : z + 1; // lower of the bed's two rows
         BlockFace face = sz < 0 ? BlockFace.SOUTH : BlockFace.NORTH; // head to the outer (room) side
         if (inRange(col) && inRange(z0) && inRange(z0 + 1) && chunk.isEmpty(col, y, z0)
-                && chunk.isEmpty(col, y, z0 + 1) && !chunk.isEmpty(col, y - 1, z0))
+                && chunk.isEmpty(col, y, z0 + 1) && !chunk.isEmpty(col, y - 1, z0)
+                // (7.6: a mod's hospital bed, its head where the plain bed's is)
+                && !(sz < 0 ? hospitalBed(chunk, col, y, z0, col, z0 + 1) : hospitalBed(chunk, col, y, z0 + 1, col, z0)))
             chunk.setBed(col, y, z0, BEDS[Math.floorMod(col + z0, BEDS.length)], face);
         curtain(chunk, x + 2 * sx, y, z0); // screen on the outer side, beside the bed
     }
@@ -359,8 +438,10 @@ public class HospitalLot extends IsolatedLot {
     private void deskTopper(RealBlocks chunk, int x, int y, int z) {
         if (chunkOdds.playOdds(0.4) || !chunk.isEmpty(x, y, z))
             return; // a clear desk is a valid desk
+        // (7.6: half of them a ward's own, a first-aid kit or a box of medicine, where a mod has those)
+        boolean wards = me.daddychurchill.CityWorld.Support.FurnitureTags.has(SICK_BAY) && chunkOdds.flipCoin();
         Material piece = me.daddychurchill.CityWorld.Support.FurnitureTags.pick(
-                me.daddychurchill.CityWorld.Support.FurnitureTags.SURFACE_DECOR, chunkOdds);
+                wards ? SICK_BAY : me.daddychurchill.CityWorld.Support.FurnitureTags.SURFACE_DECOR, chunkOdds);
         chunk.setBlock(x, y, z, piece != null ? piece : Material.POTTED_FERN);
     }
 
