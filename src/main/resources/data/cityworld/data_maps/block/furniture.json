@@ -45132,7 +45132,22 @@
         }
       ],
       "value": {
-        "facingOffset": 0
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -3,
+            "block": "doomsday_decoration:pole"
+          }
+        ]
       }
     },
     "doomsday_decoration:petridish": {

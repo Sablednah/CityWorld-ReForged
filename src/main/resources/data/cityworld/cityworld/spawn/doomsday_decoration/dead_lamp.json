@@ -1,0 +1,10 @@
+{
+  "block": "doomsday_decoration:parkstreetlights_2",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.06,
+  "lift": 3,
+  "requires_mod": "doomsday_decoration"
+}

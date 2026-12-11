@@ -138,6 +138,10 @@
       "required": false
     },
     {
+      "id": "doomsday_decoration:parkstreetlights_2",
+      "required": false
+    },
+    {
       "id": "doomsday_decoration:floodlight_3",
       "required": false
     },
