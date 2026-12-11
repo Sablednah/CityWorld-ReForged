@@ -133,6 +133,11 @@
         },
         {
           "type": "minecraft:loot_table",
+          "value": "cityworld:chests/notes",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:loot_table",
           "value": "cityworld:chests/nightstand_extra",
           "weight": 15
         }

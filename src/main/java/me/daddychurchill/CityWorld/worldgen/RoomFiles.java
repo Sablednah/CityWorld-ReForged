@@ -68,7 +68,7 @@ public final class RoomFiles {
     public static final int HOUSE_WEIGHT = 3;
 
     public record Piece(Optional<String> pool, Optional<String> block, String at, Optional<List<Integer>> cell, int y,
-            String facing, double chance, int count, boolean required) {
+            String facing, double chance, int count, boolean required, boolean backed) {
         public static final Codec<Piece> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("pool").forGetter(Piece::pool),
                 Codec.STRING.optionalFieldOf("block").forGetter(Piece::block),
@@ -78,7 +78,11 @@ public final class RoomFiles {
                 Codec.STRING.optionalFieldOf("facing", "out").forGetter(Piece::facing),
                 Codec.doubleRange(0, 1).optionalFieldOf("chance", 1.0).forGetter(Piece::chance),
                 Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(Piece::count),
-                Codec.BOOL.optionalFieldOf("required", true).forGetter(Piece::required))
+                Codec.BOOL.optionalFieldOf("required", true).forGetter(Piece::required),
+                // (7.6) only with a wall behind it, the other way from the way it looks: a room's "wall" is the
+                // side its furniture is set against, and an office floor has no wall there one time in three
+                // (somebody slumped against nothing, a suit on its hook in mid air)
+                Codec.BOOL.optionalFieldOf("backed", false).forGetter(Piece::backed))
                 .apply(i, Piece::new));
     }
 
@@ -516,18 +520,27 @@ public final class RoomFiles {
                 if (piece == null)
                     break;
                 BlockFace facing = FurnitureTags.facingFor(piece, f.look(p.facing()));
+                // (7.6) "at": "ceiling": the piece hangs from the ceiling over any cell of the floor
+                boolean hung = p.cell().isEmpty() && "ceiling".equalsIgnoreCase(p.at());
                 Placed at = null;
                 for (int[] uv : spots(p, f, dice)) {
-                    int x = f.x(uv[0], uv[1]), y = f.y + (uv.length > 2 ? uv[2] : p.y()), z = f.z(uv[0], uv[1]);
-                    if (fits(chunk, piece, facing, x, y, z, f, keep, taken)) {
+                    int x = f.x(uv[0], uv[1]), z = f.z(uv[0], uv[1]);
+                    int y = hung ? hangAt(chunk, piece, facing, x, z, f) : f.y + (uv.length > 2 ? uv[2] : p.y());
+                    if ((hung ? y > f.y && hangs(chunk, piece, facing, x, y, z, f, keep, taken)
+                            : fits(chunk, piece, facing, x, y, z, f, keep, taken))
+                            && (!p.backed() || backed(chunk, piece, facing, f.look(p.facing()), x, y, z))) {
                         at = new Placed(x, y, z, piece, facing);
                         break;
                     }
                 }
                 if (at == null)
                     break;
-                for (int[] c : chunk.furnitureCells(at.x(), at.y(), at.z(), piece, facing))
+                for (int[] c : chunk.furnitureCells(at.x(), at.y(), at.z(), piece, facing)) {
                     taken.add(cellKey(c[0], c[1], c[2]));
+                    // nothing stands under what hangs
+                    for (int under = c[1] - 1; hung && under >= f.y; under--)
+                        taken.add(cellKey(c[0], under, c[2]));
+                }
                 placed.add(at);
                 stood++;
             }
@@ -614,6 +627,65 @@ public final class RoomFiles {
             long below = cellKey(c[0], c[1] - 1, c[2]);
             if (!own.contains(below) && !taken.contains(below) && !chunk.isSturdyTop(c[0], c[1] - 1, c[2]))
                 return false;
+        }
+        return true;
+    }
+
+    /**
+     * 7.6, a piece's {@code backed}: a wall behind every cell of it at its own block's height that has none of its
+     * own cells behind it (a bed two cells long has the wall behind its head), {@code look} being the way it looks.
+     */
+    private static boolean backed(RealBlocks chunk, Material piece, BlockFace facing, BlockFace look, int x, int y, int z) {
+        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
+        Set<Long> own = new HashSet<>();
+        for (int[] c : cells)
+            own.add(cellKey(c[0], c[1], c[2]));
+        for (int[] c : cells) {
+            int bx = c[0] - look.getModX(), bz = c[2] - look.getModZ();
+            if (c[1] == y && !own.contains(cellKey(bx, y, bz)) && !chunk.isWallBacking(bx, y, bz, look))
+                return false;
+        }
+        return true;
+    }
+
+    /**
+     * 7.6: where a piece that hangs has its own block over ({@code x}, {@code z}): its highest cell under the first
+     * thing over the floor there (the ceiling, whatever the room's height is said to be), or below the floor when
+     * there is no ceiling within reach.
+     */
+    private static int hangAt(RealBlocks chunk, Material piece, BlockFace facing, int x, int z, Frame f) {
+        if (x < 0 || x > 15 || z < 0 || z > 15)
+            return Integer.MIN_VALUE;
+        int ceiling = f.y;
+        while (ceiling <= f.y + f.height + 1 && chunk.isEmpty(x, ceiling, z))
+            ceiling++;
+        if (ceiling > f.y + f.height + 1)
+            return Integer.MIN_VALUE;
+        int tall = 0;
+        for (int[] c : chunk.furnitureCells(x, 0, z, piece, facing))
+            tall = Math.max(tall, c[1]);
+        return ceiling - 1 - tall;
+    }
+
+    /**
+     * 7.6: a piece that hangs (somebody's remains on a rope, a lamp): every cell of it open, inside the room and
+     * free, something over each of its highest cells to hang from, and nothing under it down to the floor.
+     */
+    private static boolean hangs(RealBlocks chunk, Material piece, BlockFace facing, int x, int y, int z, Frame f,
+            BiPredicate<Integer, Integer> keep, Set<Long> taken) {
+        int[][] cells = chunk.furnitureCells(x, y, z, piece, facing);
+        Set<Long> own = new HashSet<>();
+        for (int[] c : cells)
+            own.add(cellKey(c[0], c[1], c[2]));
+        for (int[] c : cells) {
+            if (!f.inside(c[0], c[2]) || c[1] <= f.y || !open(chunk, c[0], c[1], c[2], keep, taken, false))
+                return false;
+            if (!own.contains(cellKey(c[0], c[1] + 1, c[2]))
+                    && (chunk.isEmpty(c[0], c[1] + 1, c[2]) || taken.contains(cellKey(c[0], c[1] + 1, c[2]))))
+                return false;
+            for (int under = c[1] - 1; under >= f.y && !own.contains(cellKey(c[0], under, c[2])); under--)
+                if (!open(chunk, c[0], under, c[2], keep, taken, false))
+                    return false;
         }
         return true;
     }

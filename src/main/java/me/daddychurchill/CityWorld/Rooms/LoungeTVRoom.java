@@ -61,8 +61,9 @@ public class LoungeTVRoom extends LoungeRoom {
 				me.daddychurchill.CityWorld.Support.FurnitureTags.TV, odds);
 		if (tv == null || !chunk.isEmpty(x, y, z) || !chunk.isEmpty(x, y + 1, z))
 			return;
+		// (a stand one cell high, 7.6: the set is stood in the cell over it whatever is there)
 		Material stand = me.daddychurchill.CityWorld.Support.FurnitureTags.pick(
-				me.daddychurchill.CityWorld.Support.FurnitureTags.DRAWER, odds);
+				me.daddychurchill.CityWorld.Support.FurnitureTags.DRAWER, odds, 1, 1, 1);
 		chunk.setBlock(x, y, z, stand != null ? stand : Material.SMOOTH_QUARTZ,
 				me.daddychurchill.CityWorld.Support.FurnitureTags.facingFor(stand, front));
 		chunk.setBlock(x, y + 1, z, tv,

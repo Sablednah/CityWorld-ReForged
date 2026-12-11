@@ -82,6 +82,11 @@
         },
         {
           "type": "minecraft:loot_table",
+          "value": "cityworld:chests/notes",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
           "value": "cityworld:chests/vault_quarters_extra",
           "weight": 15
         }

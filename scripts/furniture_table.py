@@ -22,7 +22,7 @@ import zipfile
 # how far outside its cell a model may reach, in pixels, before it needs `wide=True`
 REACH = 7.0
 # pools that have no file until a mod fills them (a pool not listed here and without a file is a typo)
-NEW_POOLS = ("shop/", "furniture/washer", "decor/",
+NEW_POOLS = ("shop/", "furniture/washer", "furniture/hospital_bed", "decor/",
              "road_kit/", "street_lamp/", "roof_kit/", "fittings/", "utility_pole/", "traffic_light/")
 # what holds a cell that a one-block model fills beyond its own (Pick.room)
 ROOM = ("minecraft:light", {"level": "0"})

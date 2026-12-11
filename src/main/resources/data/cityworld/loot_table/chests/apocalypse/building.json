@@ -242,6 +242,11 @@
         },
         {
           "type": "minecraft:loot_table",
+          "value": "cityworld:chests/notes",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:loot_table",
           "value": "cityworld:chests/building_extra",
           "weight": 15
         }
