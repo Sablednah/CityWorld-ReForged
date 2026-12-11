@@ -128,7 +128,9 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   table's `fitouts`) + `dd03c8e4` (docs). The lines by PATCH, each with its data commit where it has Doomsday:
   Then the trail's gap (a trail begins beside the body's own block, through the `minecraft:light` cells it
   holds for its model: his screenshots) master `bad66aed` + `cf81503e` (docs).
-  **Heads** 1.21.1 `41637f82`, 1.20.1 `d4569e99`, 26.1 `c1b4e055`, 26.2 `254505a7`, 26.3 `517a2927`.
+  Then the BIOME LOOKUP fix (not furniture: his fresh spawn on `1.21.1` crawled, see ⚠ below) master `d6f7b2d0`
+  + `84cccfd5` (CHANGELOG), the lines by `fixbiome.py`-style patch.
+  **Heads** 1.21.1 `5e94f9ff`, 1.20.1 `e68e63ff`, 26.1 `12350302`, 26.2 `6f303c83`, 26.3 `425e72a8`.
   **Round 4** (his finds): remains by pose (lying hold their cells; slumped only at a wall: spawn spot
   `wallfoot`, room piece `backed`; three on a rope: room `"at": "ceiling"`), footprints from the model
   (`scripts/model_bounds.py`; `Spawns.SLAB_FOOT` 9), desk calendar, a TV stand is one cell high, hospital beds head
@@ -148,11 +150,21 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   trails: 1,074 in 17x17, none on a slab, the anomalies all decay (71 strips cut off, 26 ends alone); only 2
   door trails at odds 0.7 (outside doors on a whole block are rare: real odds set to 0.4); pumps 14 of 16 on the
   islands. Blood 6's direction is from the model file, NOT seen on a client.
-  **Self-tests:** round 4 + notes PASS on all six (12 notes on every line, plans unchanged, 13:37 to 16:44);
-  the round on the heads above (trails + gap fix) was started at 16:53 and was still running when this
-  was written: read the session's last report, or run them again.
-  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-41637f82`, `1.20.1  Forge` `DEPLOYED-d4569e99`; the
-  other nine carry round 4 + notes (no cameras or trails data to gain: they have no Doomsday data).
+  **Self-tests:** trails + gap fix PASS on all six (16:53 to 18:50, plans unchanged; 12 notes on every line in
+  the round before). The round on the heads above (with the biome lookup fix) was started at 18:51 and was
+  still running when this was written: read the session's last report, or run them again.
+  **Deployed:** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-5e94f9ff`, `1.20.1  Forge` `DEPLOYED-e68e63ff`; the
+  other nine carry round 4 + notes: they have no Doomsday data, but they do NOT have the biome lookup fix yet
+  (build all six and run `scripts/deploy-fleet.sh` once the self-tests pass).
+  ⚠ **A generating worker PARKED under `ServerChunkCache.getChunk` is a real-level read from generation code.**
+  `RealBlocks.getBiomeKey`/`getBiomeHolder`/`isSwampBiome`, the snow test and `Overgrowth.biomeLeaves` asked
+  `sla.getLevel().getBiome(pos)`: from a worker that waits for the server thread, twice a column of
+  `PlatLot.applyBiomeGround` (three dumps of his game, 2026-12-11; on every line since 2026-09-01). They read
+  the region now (`sla.getBiome`): both asked at 40,000 columns, 0 disagreements; a 24x24 wide load on 1.21.1
+  36.1/34.3 s against 43.1/46.3 s. A probe cannot show this class (its sweep runs FROM the server thread):
+  time with master's `scripts/wideload.sh` by absolute path. ⚠ Two runs of the same code and seed on 1.21.1
+  differ underground by 3,000 to 14,000 blocks in 17x17 (dripstone, stone varieties, cave clay and moss,
+  ores; cause not looked into): a before/after world comparison needs two controls.
   ⚠ **"Locked up generating" after a compass teleport on 1.21.1 is not a hang** (memory
   `cityworld-1211-generation-one-chunk-at-a-time`): five dumps showed one busy worker of 21; our terrain step
   runs in line on the generation thread there. Not fixed; the owner: walking there it would be planned already.
