@@ -709,7 +709,7 @@ contract: `facing` runs from foot to head). Three things a pack maker meets in t
   body bag, remains, blood, newspapers, rubbish, a shopping cart and runs of sandbags (a pile is drawn half a bag
   over each side, so `"row": 4` of them is one wall). A crowd barrier is three blocks (an end, a middle, the
   other end) and is stood whole by a layout; the mod's "Monitor" is a security camera and goes on the fronts of a
-  town's buildings (`facade:3-4`), not on a desk. ⚠ In Doomsday Decoration 1.2.2 ten rear halves of cars are drawn
+  town's buildings, four clear blocks above the pavement (`facade:6-8`), not on a desk. ⚠ In Doomsday Decoration 1.2.2 ten rear halves of cars are drawn
   as the clean white saloon whatever their colour (`rear…sedan` in blue, black, gray, green and khaki, and
   `discard…car_2` in black, blue, grey, red and white: their models set a texture their faces do not use), so
   CityWorld parks and wrecks only the saloons that are drawn right.
