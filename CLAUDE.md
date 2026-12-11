@@ -135,8 +135,20 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   after) master `f16bea6b`. ⚠ `gen_mod_furniture.py --only <mod>` moves that mod's entries to the END of the
   shared files (a 4,000-line reorder of `furniture.json`): when a change adds to one tag only, keep that file
   and `git checkout` the reordered ones after checking they are the same but for order.
-  **Heads** 1.21.1 `67c2c99d`, 1.20.1 `4c504de9`, 26.1 `6281b509`, 26.2 `6778a4a7`, 26.3 `4ca39b7b` (the
-  self-tests below ran on the commit before each: the pelmet commit is data only).
+  Then the VANILLA-LAND SHIFT fix (not furniture; in 7.4.0 to 7.5.1 on every line; owner on a cities-apart
+  cyberpunk world on 26.3: "billboard truss have 1 block gap", kiosks, food trucks, fire escapes, bins floating
+  on slab pavements) master `17ae97b4` + `f86746f0` (CHANGELOG, probe script). `SpawnStructures.stackUp` added
+  `ShiftedRegion.shiftOf` to its spot AND placed into the ShiftedRegion (which is a `WorldGenRegion`, so the
+  `instanceof` took it): every structure file stood `shift` blocks high; and `Spawns.place`'s slab checks read
+  `lift == 0` from the city's shift, not the file's `lift`, so no slab was made whole on a shifted city. The
+  local is `shift` now, the file's is `b.spawn().lift()`. ⚠ **`shift` is only for what is written straight
+  into the ProtoChunk** (block-entity position, post-processing mark, entity NBT): anything through `chunk`
+  or the region is raised already. Proof: his save (`New World (44)`: copy `level.dat` +
+  `data/minecraft/world_gen_settings.dat`, `CITYWORLD_PROBE_WORLD=<that folder> scripts/neoforge-probe.sh`)
+  on a real 26.3.0.119 server: truss feet over a block of air with 7.5.1 and the build before, on the roof
+  after; standing pieces over a bottom slab 12 -> 0. He saw it right in new chunks. ⚠ 26.3 saves a block in
+  its default state with NO properties: a slab without `type` is a BOTTOM slab (my detector read 0 until then).
+  **Heads** 1.21.1 `81d3bce2`, 1.20.1 `2a6daaa3`, 26.1 `39a3fc13`, 26.2 `77d017c2`, 26.3 `4433a902`.
   **Round 4** (his finds): remains by pose (lying hold their cells; slumped only at a wall: spawn spot
   `wallfoot`, room piece `backed`; three on a rope: room `"at": "ceiling"`), footprints from the model
   (`scripts/model_bounds.py`; `Spawns.SLAB_FOOT` 9), desk calendar, a TV stand is one cell high, hospital beds head
@@ -156,12 +168,13 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   trails: 1,074 in 17x17, none on a slab, the anomalies all decay (71 strips cut off, 26 ends alone); only 2
   door trails at odds 0.7 (outside doors on a whole block are rare: real odds set to 0.4); pumps 14 of 16 on the
   islands. Blood 6's direction is from the model file, NOT seen on a client.
-  **Self-tests: all six PASS on the heads above** (the final code, biome lookup fix in; 2026-12-11 18:51 to
-  20:20; no failures, 12 notes on every line, no `populateLots FAILED`, plans unchanged fd6df8c0 / 5be00684 /
-  c4b95b7c, 1.21.1 its own fa29df71 / f29cd995).
-  **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-67c2c99d`,
-  `1.20.1  Forge` `DEPLOYED-4c504de9`, `26.1.2` `6281b509`, the three 26.2 `6778a4a7`, `26.3` `4ca39b7b`, the
-  five 1.21.11 `24d95450` (no data change there). The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
+  **Self-tests:** all six PASS with the biome lookup fix (2026-12-11 18:51 to 20:20; no failures, 12 notes on
+  every line, no `populateLots FAILED`, plans unchanged fd6df8c0 / 5be00684 / c4b95b7c, 1.21.1 its own
+  fa29df71 / f29cd995). The round on the heads above (shift fix) was started at 23:02 and was still running
+  when this was written: read the session's last report, or run them again.
+  **Deployed (whole fleet, 12 instances, on the heads):** `1.21.1` and `1.21.1 Doomsday` `DEPLOYED-81d3bce2`,
+  `1.20.1  Forge` `DEPLOYED-2a6daaa3`, `26.1.2` `39a3fc13`, the three 26.2 `77d017c2`, `26.3` `4433a902`, the
+  five 1.21.11 `f86746f0`. The owner on `1.21.1` Modern with the thirteen mods after the biome fix: "much
   better ... just the usual chunk lag as you fly - no lockups". He calls Doomsday done ("trails look good"),
   `1.21.1` Modern and 1.20.1 look good to him; he still means to play the newer lines "for real".
   **Real installed NeoForge servers, the built jars, his instances' loader versions (2026-12-11 evening,
