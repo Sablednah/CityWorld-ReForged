@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:medical_bed",
+      "required": false
+    }
+  ]
+}

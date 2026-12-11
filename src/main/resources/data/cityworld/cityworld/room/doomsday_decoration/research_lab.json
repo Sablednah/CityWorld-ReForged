@@ -15,6 +15,18 @@
   ],
   "pieces": [
     {
+      "block": "doomsday_decoration:chemicalprotectiveclothing",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.5,
+      "required": false,
+      "backed": true
+    },
+    {
       "pool": "cityworld:decor/lab_bench",
       "cell": [
         1,
@@ -76,13 +88,6 @@
       "facing": "out",
       "chance": 0.9,
       "required": false
-    },
-    {
-      "block": "doomsday_decoration:chemicalprotectiveclothing",
-      "at": "side",
-      "facing": "out",
-      "required": false,
-      "chance": 0.5
     },
     {
       "pool": "cityworld:furniture/chair",

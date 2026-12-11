@@ -1,5 +1,5 @@
 {
-  "block": "#cityworld:decor/remains",
+  "block": "#cityworld:decor/remains[facing=*]",
   "at": "outdoors",
   "lots": [
     "road"
@@ -7,7 +7,7 @@
   "styles": [
     "apocalypse"
   ],
-  "odds": 0.35,
+  "odds": 0.4,
   "count": 1,
   "count_max": 2,
   "requires_mod": "doomsday_decoration"

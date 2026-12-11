@@ -276,6 +276,10 @@
     {
       "id": "doomsday_decoration:laboratoryreport",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:calendar_2",
+      "required": false
     }
   ]
 }

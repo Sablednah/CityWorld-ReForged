@@ -2,47 +2,7 @@
   "replace": false,
   "values": [
     {
-      "id": "doomsday_decoration:remains_1",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:remains_2",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_3",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_4",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_5",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_6",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_7",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_8",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_9",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_10",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_11",
       "required": false
     },
     {
@@ -50,39 +10,15 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:remains_33",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_44",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_55",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_66",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_77",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_88",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_99",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_111",
-      "required": false
-    },
-    {
       "id": "doomsday_decoration:remains_222",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_33",
       "required": false
     },
     {
@@ -90,7 +26,11 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:remains_444",
+      "id": "doomsday_decoration:remains_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:remains_55",
       "required": false
     },
     {
@@ -98,15 +38,11 @@
       "required": false
     },
     {
-      "id": "doomsday_decoration:remains_666",
+      "id": "doomsday_decoration:remains_9",
       "required": false
     },
     {
-      "id": "doomsday_decoration:remains_777",
-      "required": false
-    },
-    {
-      "id": "doomsday_decoration:remains_888",
+      "id": "doomsday_decoration:remains_99",
       "required": false
     },
     {

@@ -1,10 +1,11 @@
 {
   "block": "#cityworld:decor/remains_sat",
-  "at": "alley",
+  "at": "wallfoot",
   "styles": [
     "apocalypse"
   ],
-  "odds": 0.08,
-  "pad": 1,
+  "odds": 0.3,
+  "count": 1,
+  "count_max": 2,
   "requires_mod": "doomsday_decoration"
 }

@@ -13,7 +13,8 @@
       "at": "wall",
       "facing": "out",
       "count": 2,
-      "required": true
+      "required": true,
+      "backed": true
     },
     {
       "block": "doomsday_decoration:weaponbox",

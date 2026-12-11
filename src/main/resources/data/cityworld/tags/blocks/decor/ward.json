@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:hangingbottlerod",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:chemicalprotectiveclothing",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:insulationcabinet",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:wheelchair",
+      "required": false
+    }
+  ]
+}

@@ -19,6 +19,18 @@
   ],
   "pieces": [
     {
+      "block": "doomsday_decoration:chemicalprotectiveclothing",
+      "cell": [
+        2,
+        0,
+        0
+      ],
+      "facing": "out",
+      "chance": 0.7,
+      "required": false,
+      "backed": true
+    },
+    {
       "pool": "cityworld:decor/lab_bench",
       "cell": [
         1,
@@ -82,16 +94,17 @@
       "required": false
     },
     {
-      "block": "doomsday_decoration:chemicalprotectiveclothing",
-      "at": "side",
+      "pool": "cityworld:decor/remains_sat",
+      "at": "wall",
       "facing": "out",
+      "chance": 0.6,
       "required": false,
-      "chance": 0.7
+      "backed": true
     },
     {
       "pool": "cityworld:decor/remains",
       "at": "any",
-      "chance": 0.7,
+      "chance": 0.5,
       "count": 1,
       "required": false
     },
@@ -103,8 +116,14 @@
       "required": false
     },
     {
+      "pool": "cityworld:decor/remains_hung",
+      "at": "ceiling",
+      "chance": 0.15,
+      "required": false
+    },
+    {
       "block": "doomsday_decoration:hangingbottlerod",
-      "at": "side",
+      "at": "wall",
       "facing": "out",
       "required": false,
       "chance": 0.4
