@@ -1,6 +1,6 @@
 {
   "block": "doomsday_decoration:monitor_4",
-  "at": "facade:3-4",
+  "at": "facade:6-8",
   "odds": 0.08,
   "districts": [
     "municipal",
