@@ -33250,6 +33250,40 @@
         ]
       }
     },
+    "doomsday_decoration:barriergate": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "right": 1,
+            "block": "doomsday_decoration:barriergatepole"
+          },
+          {
+            "right": 2,
+            "block": "doomsday_decoration:barriergatepole"
+          },
+          {
+            "right": 3,
+            "block": "doomsday_decoration:barriergatepole"
+          },
+          {
+            "right": 4,
+            "block": "doomsday_decoration:barriergatepole"
+          },
+          {
+            "right": 5,
+            "block": "doomsday_decoration:barriergatepole"
+          }
+        ]
+      }
+    },
     "doomsday_decoration:bathtub": {
       "neoforge:conditions": [
         {
@@ -39494,6 +39528,18 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:firehydrant_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "weight": 0.3
+      }
+    },
     "doomsday_decoration:firstaidkit": {
       "neoforge:conditions": [
         {
@@ -42500,6 +42546,61 @@
         "facingOffset": 0
       }
     },
+    "doomsday_decoration:motorcycle_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:motorcycle_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:motorcycle_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:motorcycle_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:motorcycle_7": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0
+      }
+    },
     "doomsday_decoration:mower": {
       "neoforge:conditions": [
         {
@@ -42731,6 +42832,160 @@
       ],
       "value": {
         "facingOffset": 0
+      }
+    },
+    "doomsday_decoration:parasol_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_2": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_4": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_5": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_6": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:parasol_7": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:roadsignpole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
       }
     },
     "doomsday_decoration:parkbenches": {
@@ -44564,6 +44819,66 @@
           {
             "up": -2,
             "block": "doomsday_decoration:roadsignpole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:streetlamp_1": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -3,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -4,
+            "block": "doomsday_decoration:pole"
+          }
+        ]
+      }
+    },
+    "doomsday_decoration:streetlamp_3": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "doomsday_decoration"
+        }
+      ],
+      "value": {
+        "facingOffset": 0,
+        "layout": [
+          {},
+          {
+            "up": -1,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -2,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -3,
+            "block": "doomsday_decoration:pole"
+          },
+          {
+            "up": -4,
+            "block": "doomsday_decoration:pole"
           }
         ]
       }

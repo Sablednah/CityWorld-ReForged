@@ -1,0 +1,10 @@
+{
+  "block": "#cityworld:decor/motorcycle",
+  "at": "sidewalk",
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.05,
+  "pad": 1,
+  "requires_mod": "doomsday_decoration"
+}

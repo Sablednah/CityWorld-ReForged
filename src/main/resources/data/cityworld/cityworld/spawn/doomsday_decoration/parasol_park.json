@@ -1,0 +1,13 @@
+{
+  "block": "#cityworld:decor/parasol",
+  "at": "outdoors",
+  "lots": [
+    "ParkLot"
+  ],
+  "styles": [
+    "apocalypse"
+  ],
+  "odds": 0.15,
+  "lift": 2,
+  "requires_mod": "doomsday_decoration"
+}

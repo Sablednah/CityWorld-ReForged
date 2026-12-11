@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "doomsday_decoration:motorcycle",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_3",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_4",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_5",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_6",
+      "required": false
+    },
+    {
+      "id": "doomsday_decoration:motorcycle_7",
+      "required": false
+    }
+  ]
+}

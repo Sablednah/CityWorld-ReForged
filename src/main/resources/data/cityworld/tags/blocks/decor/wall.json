@@ -544,6 +544,10 @@
     {
       "id": "doomsday_decoration:alightswitch",
       "required": false
+    },
+    {
+      "id": "doomsday_decoration:firehydrant_2",
+      "required": false
     }
   ]
 }
