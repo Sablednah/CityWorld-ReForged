@@ -20,6 +20,8 @@ ITS_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove
 PADDED = [f"{c}_upholstered_{w}_chair" for c in ("white", "gray", "brown", "red", "blue", "green")
           for w in ("oak", "spruce", "dark_oak")]
 
+CURTAINS = picks(each("open_{}_curtain", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True)
+
 MOD = Mod(
     "valhelsia_furniture", "Valhelsia Furniture", offset=0,
     alone={},
@@ -28,5 +30,8 @@ MOD = Mod(
         "furniture/table": picks(each("{}_table", ITS_WOODS), join=True),
         "furniture/desk": picks(each("{}_desk", ITS_WOODS) + each("{}_desk_drawer", ITS_WOODS), join=True),
         "furniture/lamp": picks(each("{}_fabric_desk_lamp", CALM), switched_on="true"),
-        "decor/curtain": picks(each("open_{}_curtain", ["white", "red", "blue", "yellow", "cyan", "green"]), join=True),
+        "decor/curtain": CURTAINS,
+        # standing single (as they do: see above) each is a rail with its drapes, whole in one cell: one in each
+        # row of a window was a rail across the middle of the glass (owner on 26.3, 2026-12-11)
+        "decor/pelmet": CURTAINS,
     })
