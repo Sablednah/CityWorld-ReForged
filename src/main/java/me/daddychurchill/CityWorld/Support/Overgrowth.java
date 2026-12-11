@@ -46,6 +46,8 @@ public final class Overgrowth {
         // cap the OUTER wall strings with a glow lichen at their bottom so live vine growth can't run them
         // longer over time (and it reads as a lit tip)
         boolean capVines = generator.getSettings().capVines;
+        // the share of the moss carpets that are laid (overgrowth.moss, 7.6): players have found the moss too much
+        double moss = Math.max(0.0, Math.min(1.0, generator.getSettings().overgrowthMoss));
 
         // 1) tops — moss/leaf-litter/plants creeping over every exposed built surface (roofs, floors,
         //    road, the ground around a build), plus the odd mossy-brick swap for age.
@@ -76,7 +78,7 @@ public final class Overgrowth {
                 // roads carry only a light dusting (mostly thin leaf litter) so the streets stay readable;
                 // buildings/ground get the fuller creep. Scaled by intensity (capped so it never fully tiles).
                 if (level.getBlockState(onTop).isAir() && cell.playOdds(Math.min(0.85, (road ? 0.12 : 0.24) * intensity)))
-                    placeTopPlant(level, onTop, road, cell);
+                    placeTopPlant(level, onTop, road, cell, moss);
             }
 
         // 2a) interior nooks — the bit that already read well: from a column's top scan DOWN to the first
@@ -297,7 +299,7 @@ public final class Overgrowth {
     }
 
     /** Drop a surface plant onto {@code pos}, preferring what can actually live on the block below it. */
-    private static void placeTopPlant(ServerLevelAccessor level, BlockPos pos, boolean road, Odds odds) {
+    private static void placeTopPlant(ServerLevelAccessor level, BlockPos pos, boolean road, Odds odds, double moss) {
         // Weighted pool. Carpets/litter sit on any solid top; the leafy plants only take on soil, so
         // canSurvive() decides — a fern rolled onto a stone roof simply falls through to moss carpet.
         int r = odds.getRandomInt(100);
@@ -326,7 +328,14 @@ public final class Overgrowth {
                     : r < 98 ? Material.BROWN_MUSHROOM : r < 99 ? Material.RED_MUSHROOM
                     : Material.FIREFLY_BUSH).getBlockState(); // 1% — a rare glow in the ruins
 
-        if (!tryPlace(level, pos, scatter(pick, odds)))
+        // (overgrowth.moss: a moss carpet, picked or fallen back to, is laid that share of the times. No draw is
+        // made at 1, so a world with the setting untouched grows as it did. On 1.21.1 and 1.20.1 leaf litter and
+        // pale moss carpet are moss carpet too, having no block of their own there.)
+        boolean carpet = pick.is(Blocks.MOSS_CARPET) || pick.is(Material.PALE_MOSS_CARPET.getBlockState().getBlock());
+        if (carpet) {
+            if (moss >= 1.0 || odds.playOdds(moss))
+                tryPlace(level, pos, pick);
+        } else if (!tryPlace(level, pos, scatter(pick, odds)) && (moss >= 1.0 || odds.playOdds(moss)))
             tryPlace(level, pos, Material.MOSS_CARPET.getBlockState()); // always-safe fallback
     }
 
