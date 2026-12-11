@@ -1408,7 +1408,14 @@ public final class Spawns {
         var access = chunk.getWorld().getChunk(chunk.sectionX, chunk.sectionZ);
         if (!(access instanceof ProtoChunk proto) || access instanceof ImposterProtoChunk)
             return;
-        int lift = ShiftedRegion.shiftOf(chunk.getWorld()); // a city drawn below its level (vanilla land) stands lifted
+        // A city on vanilla land is drawn at its own level through a ShiftedRegion, which raises every block and
+        // entity as it is written. `shift` is for what is written STRAIGHT into the chunk (a block entity's
+        // position, a post-processing mark) and for nothing else: what goes through `chunk` or the region is raised
+        // already. It is not the file's `lift` (b.spawn().lift(), a piece hung above its spot): the two shared a
+        // name here, and on a shifted city a structure stood `shift` blocks over its spot (lifted here and again
+        // by the region) and no slab was made whole under anything ("billboard truss have 1 block gap", kiosks,
+        // food trucks, fire escapes, bins floating on a slab pavement: owner, cities apart, 2026-12-11).
+        int shift = ShiftedRegion.shiftOf(chunk.getWorld());
         if (b.spawn().structure().isPresent()) {
             // against a wall it is stacked up it; anywhere else it stands on the ground, turned to the spot's heading
             String where = b.spawn().at().toLowerCase(Locale.ROOT);
@@ -1418,12 +1425,12 @@ public final class Spawns {
                 // from a random one that gives it one, and nowhere if none does
                 for (int turn = 0; turn < 4; turn++)
                     if (SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, (heading + turn * 90) % 360,
-                            lift, odds, true))
+                            odds, true))
                         break;
             } else if (!wall)
-                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, heading, lift, odds, true);
+                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, heading, odds, true);
             else if (yaw >= 0)
-                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, yaw, lift, odds);
+                SpawnStructures.stackUp(chunk, b.spawn(), x, y + b.spawn().lift(), z, yaw, odds);
             return;
         }
         if (b.state() == null) {
@@ -1478,7 +1485,7 @@ public final class Spawns {
                 // a far end stands no lower than the file's band begins (or, off a floor, two below the first):
                 // a wire hung at head height is in the way (owner, 2026-11-25: "all overhead")
                 int floor = wallMounted ? generator.streetLevel + band(b.spawn().at().toLowerCase(Locale.ROOT))[0] : y - 2;
-                span(chunk, proto, b, state, x, y, z, face, lift, odds, floor);
+                span(chunk, proto, b, state, x, y, z, face, shift, odds, floor);
                 return;
             }
             var along = across ? face : face.getClockWise();
@@ -1514,7 +1521,7 @@ public final class Spawns {
                         // (a slab pavement is a floor for the rest of a row as it is for the first of it: each
                         // cell's slab is made whole below. Without this a row on a pavement was one block long,
                         // and sandbags made to join in runs stood one pile at a time: owner, 2026-12-10)
-                        && !(lift == 0 && bottomSlab(chunk, cx, y - 1, cz))
+                        && !(b.spawn().lift() == 0 && bottomSlab(chunk, cx, y - 1, cz))
                         && chunk.isEmpty(cx - face.getStepX(), y, cz - face.getStepZ()))
                     break;
                 cells.add(new int[] { cx, cz });
@@ -1578,7 +1585,7 @@ public final class Spawns {
                 for (int[] c : new int[][] { cells.get(0), cells.get(cells.size() - 1) })
                     for (int d = -picture; d <= picture; d++)
                         for (int dy = -picture; dy <= picture; dy++) {
-                            int px = c[0] + side.getStepX() * d, py = y + lift + dy, pz = c[1] + side.getStepZ() * d;
+                            int px = c[0] + side.getStepX() * d, py = y + dy, pz = c[1] + side.getStepZ() * d;
                             if ((d != 0 || dy != 0) && !chunk.isEmpty(px, py, pz))
                                 return;
                             if (!chunk.isWallBacking(px - face.getStepX(), py, pz - face.getStepZ(), wall))
@@ -1591,7 +1598,7 @@ public final class Spawns {
             // whole, a step up under the thing alone (and under the cells beside it, by the file's `pad`, when its
             // model is wider than its block: owner, 2026-12-05, a vending machine "looks like its perched")
             // (a piece laid out over several cells of ground, 7.6, sees to its own foot when it is stood, below)
-            if (lift == 0 && step >= 0 && !(laidWide(state) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)))
+            if (b.spawn().lift() == 0 && step >= 0 && !(laidWide(state) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)))
                 for (int[] c : cells)
                     for (int p = -b.spawn().pad(); p <= b.spawn().pad(); p++)
                     for (int q = -b.spawn().pad(); q <= b.spawn().pad(); q++) {
@@ -1647,14 +1654,14 @@ public final class Spawns {
                 uncover(chunk, cells.get(k)[0], yr, cells.get(k)[1]);
                 if (tall)
                     uncover(chunk, cells.get(k)[0], yr + 1, cells.get(k)[1]);
-                setOne(chunk, proto, b, cells.get(k)[0], yr, cells.get(k)[1], one, lift);
+                setOne(chunk, proto, b, cells.get(k)[0], yr, cells.get(k)[1], one, shift);
                 if (stood == null)
                     stood = new int[][] { { cells.get(k)[0], yr, cells.get(k)[1] } };
                 // a two-high block (a door, a tall flower, a tall vending machine) gets its top half too
                 if (tall)
                     setOne(chunk, proto, b, cells.get(k)[0], yr + 1, cells.get(k)[1],
                             one.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
-                                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), lift);
+                                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), shift);
             }
             // then each placed block takes its shape from its neighbours, as one a player places does: fences and
             // panes join, a block that connects to its own kind (a sign board of several) sees the others. Not for
@@ -1665,7 +1672,7 @@ public final class Spawns {
                 for (int r = 0; r < rows; r++)
                     for (int[] c : cells)
                         for (int t = 0; t < step; t++)
-                            placed.add(new BlockPos(chunk.getBlockX(c[0]), y + r * step + t + lift, chunk.getBlockZ(c[1])));
+                            placed.add(new BlockPos(chunk.getBlockX(c[0]), y + r * step + t + shift, chunk.getBlockZ(c[1])));
                 // the placed blocks, and then the same kind of block already standing beside them in this chunk (a
                 // duct riser laid by another file meets this run and both make the T), as a player's placing does
                 java.util.Set<BlockPos> touch = new java.util.LinkedHashSet<>(placed);
