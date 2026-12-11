@@ -544,7 +544,10 @@ MOD = Mod(
                          "lots": ["structure", "road"], "grounded": True},
         # a security camera on the fronts of a town's buildings (the mod's "Monitor": "a camera not a screen - can
         # you move it to outside wall decor", owner, 2026-12-10)
-        "cctv": {"block": "doomsday_decoration:monitor", "at": "facade:3-4", "odds": 0.15,
+        # (out of reach, with four clear blocks under it: a band counts from the street and a town's pavement is one
+        # up, so the cell standing on the pavement is 2 and the fifth cell up is 6. They hung at head height:
+        # "the monitor cctv cameras should be at least 4 blocks high", owner, 2026-12-11)
+        "cctv": {"block": "doomsday_decoration:monitor", "at": "facade:6-8", "odds": 0.15,
                  "districts": ["municipal", "shopping", "midrise", "highrise"], "lots": ["structure", "road"],
                  "grounded": True},
         # on the roadway of a ruin, not only its pavements (owner, 2026-12-10: "traffic cones can go in the road ...
@@ -692,10 +695,10 @@ MOD = Mod(
         # for it everywhere: it is parked in the road)
         "big_generator": {"block": "doomsday_decoration:fixedgenerator", "at": "roadway:4-9", "styles": RUIN, "odds": 0.03,
                           "districts": ["industrial", "municipal", "construction"]},
-        "cctv_b": {"block": "doomsday_decoration:monitor_3", "at": "facade:3-4", "odds": 0.08,
+        "cctv_b": {"block": "doomsday_decoration:monitor_3", "at": "facade:6-8", "odds": 0.08,
                    "districts": ["municipal", "shopping", "midrise", "highrise", "industrial"],
                    "lots": ["structure", "road"], "grounded": True},
-        "cctv_c": {"block": "doomsday_decoration:monitor_4", "at": "facade:3-4", "odds": 0.08,
+        "cctv_c": {"block": "doomsday_decoration:monitor_4", "at": "facade:6-8", "odds": 0.08,
                    "districts": ["municipal", "shopping", "midrise", "highrise", "industrial"],
                    "lots": ["structure", "road"], "grounded": True},
         "news_camera": {"block": "doomsday_decoration:videorecorder", "at": "sidewalk", "styles": RUIN, "odds": 0.02,
