@@ -176,7 +176,7 @@ public class ClipboardLot extends IsolatedLot {
 			// SNOWDUNES), so the build doesn't leave dry air pockets poking through the surroundings.
 			finishStyleFill(generator, chunk, level, nwX, nwZ);
 
-		if (clip.decayable && generator.getSettings().includeDecayedBuildings && !isPristine(generator, nwX, nwZ)) {
+		if (clip.decayable && generator.decaysBuildings() && !isPristine(generator, nwX, nwZ)) {
 			int depth = surfaceLevel(generator) - clip.groundLevelY;
 			destroyLot(generator, depth, depth + clip.sizeY);
 		}

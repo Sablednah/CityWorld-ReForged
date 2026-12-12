@@ -90,7 +90,7 @@ public class NatureContext extends UncivilizedContext {
 		// random stuff?
 		Odds platmapOdds = platmap.getOddsGenerator();
 		boolean doBunkers = generator.getSettings().includeBunkers && platmapOdds.playOdds(oddsOfBunkers);
-		boolean doVault = doBunkers && generator.worldStyle == CityWorldGenerator.WorldStyle.APOCALYPSE
+		boolean doVault = doBunkers && generator.hasVaults()
 				&& isVaultRegion(generator, platmap);
 		boolean didBunkerEntrance = false;
 
