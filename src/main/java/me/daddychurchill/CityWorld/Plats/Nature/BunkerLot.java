@@ -1063,7 +1063,7 @@ public class BunkerLot extends ConnectedLot {
 		chunk.setBlocks(x, y + 1, y + 4, z, Material.AIR);
 
 		// make a step... or not...
-		if (!generator.getSettings().includeDecayedBuildings || odds.playOdds(oddsOfStairs)) {
+		if (!generator.decaysBuildings() || odds.playOdds(oddsOfStairs)) {
 			chunk.setBlock(x, y, z, stairs, direction);
 			if (chunk.isEmpty(x, y - 1, z))
 				chunk.setBlock(x, y - 1, z, stairs, underdirection, Half.TOP);
@@ -1081,7 +1081,7 @@ public class BunkerLot extends ConnectedLot {
 		chunk.setBlocks(x, y, y + 3, z, Material.AIR);
 
 		// make a landing... or not...
-		if (!generator.getSettings().includeDecayedBuildings || odds.playOdds(oddsOfLanding)) {
+		if (!generator.decaysBuildings() || odds.playOdds(oddsOfLanding)) {
 			chunk.setBlock(x, y - 1, z, landing);
 			if (chunk.isEmpty(x, y - 2, z))
 				chunk.setBlock(x, y - 2, z, stairs, underdirection, Half.TOP);

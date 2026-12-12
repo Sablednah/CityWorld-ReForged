@@ -170,7 +170,7 @@ public class SpawnProvider extends Provider {
      *  flooded and place nothing). */
     public final void spawnAnimals(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z,
             EntityType entity, boolean ignoreFlood) {
-        if (!generator.getSettings().includeDecayedBuildings) {
+        if (!generator.decaysBuildings()) {
             int herdSize = itemsEntities_Animals.getHerdSize(odds, entity);
             if (herdSize > 0)
                 spawnAnimal(generator, blocks, odds, x, y, z, entity, ignoreFlood);
@@ -199,7 +199,7 @@ public class SpawnProvider extends Provider {
      */
     public final void spawnZooAnimals(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y,
             int z, EntityType entity, int count, float babyChance, boolean finalizeSpawn, boolean ignoreFlood) {
-        if (generator.getSettings().includeDecayedBuildings || entity == null)
+        if (generator.decaysBuildings() || entity == null)
             return;
         ZooSpawn zoo = new ZooSpawn(finalizeSpawn, babyChance);
         int[][] around = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 0 }, { 0, -1 }, { -1, -1 }, { 1, -1 },
@@ -225,7 +225,7 @@ public class SpawnProvider extends Provider {
 
     private void spawnSeaAnimals(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z,
             EntityType entity) {
-        if (!generator.getSettings().includeDecayedBuildings) {
+        if (!generator.decaysBuildings()) {
             int herdSize = itemsEntities_SeaAnimals.getHerdSize(odds, entity);
             if (herdSize > 0)
                 spawnSeaAnimal(generator, blocks, odds, x, y, z, entity);
@@ -321,7 +321,7 @@ public class SpawnProvider extends Provider {
     public final void spawnResident(CityWorldGenerator generator, SupportBlocks blocks, Odds odds, int x, int y, int z) {
         if (!odds.playOdds(generator.getSettings().spawnBeings))
             return;
-        boolean bad = generator.getSettings().includeDecayedBuildings || odds.playOdds(generator.getSettings().spawnBaddies);
+        boolean bad = generator.decaysBuildings() || odds.playOdds(generator.getSettings().spawnBaddies);
         spawnEntity(generator, blocks, odds, x, y, z,
                 bad ? itemsEntities_Baddies.getRandomEntity(odds) : itemsEntities_Goodies.getRandomEntity(odds), false, false);
     }
@@ -423,7 +423,7 @@ public class SpawnProvider extends Provider {
         // refused before its odds were looked at. The original plugin reads the same. Measured 2026-11-28 on 961
         // chunks of a Modern city: 48 villagers at "Beings: Always" with the old test, 273 with this one.)
         if (!blocks.isEmpty(x, y - 1, z))
-            if (generator.getSettings().includeDecayedBuildings || odds.playOdds(generator.getSettings().spawnBaddies))
+            if (generator.decaysBuildings() || odds.playOdds(generator.getSettings().spawnBaddies))
                 spawnEntity(generator, blocks, odds, x, y, z, baddy, false, true);
             else
                 spawnEntity(generator, blocks, odds, x, y, z, goody, false, true);
@@ -479,6 +479,14 @@ public class SpawnProvider extends Provider {
             EntityType entity, boolean ignoreFlood, boolean ensureSpace, Identifier workerProfession, ZooSpawn zoo) {
         if (!blocks.insideXYZ(x, y, z) || entity == null)
             return;
+        // an abandoned district (decay.zones): nobody home, whoever they would have been (a resident, a shopkeeper,
+        // a worker, something hostile). Its animals stay. Asked here, where every one of them comes through.
+        if (CityWorldGenerator.drawingZone() == CityWorldGenerator.Zone.ABANDONED) {
+            var category = entity.getType().getCategory();
+            if (category == net.minecraft.world.entity.MobCategory.MISC
+                    || category == net.minecraft.world.entity.MobCategory.MONSTER)
+                return;
+        }
 
         // make sure we have room
         if (ensureSpace) {

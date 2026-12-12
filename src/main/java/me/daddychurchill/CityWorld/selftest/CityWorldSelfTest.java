@@ -286,6 +286,7 @@ public final class CityWorldSelfTest {
             checkAirships(server);
             checkAirshipHeadings();
             checkVaultRegions();
+            checkZones();
             checkZooCatalog();
             checkFitOuts(server);
             checkFindables(server);
@@ -4090,6 +4091,141 @@ public final class CityWorldSelfTest {
             fail("vault depths " + depths + " — expected a spread of 4 to 8 levels in the overworld");
         if (split > 0)
             fail(split + " vault chunks disagree with their platmap's entrance on the number of levels");
+    }
+
+    /**
+     * Zones ({@code zones}, 7.7) and the two switches beside them. Without zones nothing is asked
+     * differently (the plan hashes say the rest); with them every platmap is one zone, the zones lie in patches in
+     * about the shares asked for, the same on every run, and while a district is drawn the questions the world
+     * used to answer (is this an Apocalypse, do buildings decay) are answered by its zone. All of it from the
+     * generator alone: no chunk is made.
+     */
+    private void checkZones() {
+        var base = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
+        var none = java.util.Optional.<Boolean>empty();
+        java.util.function.Function<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay, me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData> with =
+                base::withDecay;
+        java.util.function.BiFunction<WorldStyle, me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, CityWorldGenerator> world =
+                (style, data) -> new CityWorldGenerator(PLAN_SEED, 256, 63, style, -64, 320, java.util.Optional.empty(), data);
+        var d = base.decay();
+        // (bare names and a full id, to see both are read; a zone no pack declares is left out of the deal)
+        var zones = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Zones(java.util.Optional.of(
+                java.util.Map.of("standing", 1.0, "abandoned", 1.0, "cityworld:ruined", 2.0, "nopack:nowhere", 5.0)), 3, "auto");
+        var zoned = base.withZones(zones);
+        if (me.daddychurchill.CityWorld.worldgen.ZoneKinds.get("ruined") == null
+                || me.daddychurchill.CityWorld.worldgen.ZoneKinds.get("nopack:nowhere") != null)
+            fail("the zone kinds: CityWorld's own ruined is " + me.daddychurchill.CityWorld.worldgen.ZoneKinds.get("ruined")
+                    + ", a zone no pack declares is " + me.daddychurchill.CityWorld.worldgen.ZoneKinds.get("nopack:nowhere"));
+        report.put("zones.kinds", String.valueOf(me.daddychurchill.CityWorld.worldgen.ZoneKinds.count()));
+
+        // off: the world's answer everywhere, and the style's vaults and spawners
+        CityWorldGenerator modern = world.apply(WorldStyle.MODERN, base), apocalypse = world.apply(WorldStyle.APOCALYPSE, base);
+        for (int px = -10; px <= 10; px++)
+            for (int pz = -10; pz <= 10; pz++)
+                if (modern.zoneAt(px * PlatMap.Width, pz * PlatMap.Width) != CityWorldGenerator.Zone.WORLD) {
+                    fail("a world without zones has a zone at platmap " + px + "," + pz);
+                    return;
+                }
+        if (modern.hasVaults() || !apocalypse.hasVaults() || modern.hidesSpawners() || !apocalypse.hidesSpawners())
+            fail("vaults and cellar spawners left unset: MODERN " + modern.hasVaults() + "/" + modern.hidesSpawners()
+                    + ", APOCALYPSE " + apocalypse.hasVaults() + "/" + apocalypse.hidesSpawners()
+                    + " (expected false/false and true/true)");
+
+        // on: one zone a platmap, in patches, in the shares asked for, the same twice
+        CityWorldGenerator a = world.apply(WorldStyle.MODERN, zoned), b = world.apply(WorldStyle.MODERN, zoned);
+        java.util.EnumMap<CityWorldGenerator.Zone, Integer> tally = new java.util.EnumMap<>(CityWorldGenerator.Zone.class);
+        int split = 0, differ = 0, inside = 0, total = 0;
+        for (int px = -20; px <= 20; px++)
+            for (int pz = -20; pz <= 20; pz++) {
+                int cx = px * PlatMap.Width, cz = pz * PlatMap.Width;
+                CityWorldGenerator.Zone zone = a.zoneAt(cx, cz);
+                tally.merge(zone, 1, Integer::sum);
+                total++;
+                if (a.zoneAt(cx + PlatMap.Width - 1, cz + PlatMap.Width - 1) != zone || a.zoneAt(cx + 4, cz + 7) != zone)
+                    split++;
+                if (b.zoneAt(cx, cz) != zone)
+                    differ++;
+                if (a.zoneAt(cx + PlatMap.Width, cz) == zone && a.zoneAt(cx - PlatMap.Width, cz) == zone
+                        && a.zoneAt(cx, cz + PlatMap.Width) == zone && a.zoneAt(cx, cz - PlatMap.Width) == zone)
+                    inside++;
+            }
+        report.put("zones.tally", tally.toString());
+        report.put("zones.inside", inside + " of " + total);
+        int ruined = tally.getOrDefault(CityWorldGenerator.Zone.RUINED, 0);
+        if (tally.containsKey(CityWorldGenerator.Zone.WORLD) || tally.size() != 3)
+            fail("zones 1/1/2 over " + total + " platmaps gave " + tally + " (expected all three and nothing else)");
+        else if (ruined < total * 35 / 100 || ruined > total * 65 / 100)
+            fail("zones 1/1/2: " + ruined + " of " + total + " platmaps ruined (expected about half)");
+        if (split > 0)
+            fail(split + " platmaps lie in two zones: a district would be half ruined");
+        if (differ > 0)
+            fail(differ + " platmaps changed zone between two generators of the same seed");
+        if (inside < total * 30 / 100)
+            fail("zones of size 3 are not patches: only " + inside + " of " + total + " platmaps have their zone on all four sides");
+
+        // while a district is drawn its zone answers; outside one, the world does
+        if (a.isApocalypseStyle() || a.decaysBuildings())
+            fail("a zoned MODERN world answers as a ruin while nothing is drawn");
+        for (CityWorldGenerator.Zone zone : new CityWorldGenerator.Zone[] { CityWorldGenerator.Zone.RUINED,
+                CityWorldGenerator.Zone.ABANDONED, CityWorldGenerator.Zone.STANDING }) {
+            boolean ruin = zone == CityWorldGenerator.Zone.RUINED;
+            for (CityWorldGenerator w : new CityWorldGenerator[] { a, world.apply(WorldStyle.APOCALYPSE, zoned) }) {
+                CityWorldGenerator.Dealt before = CityWorldGenerator.enterZone(CityWorldGenerator.Dealt.of(zone));
+                try {
+                    if (w.isApocalypseStyle() != ruin || w.decaysBuildings() != ruin || w.decaysRoads() != ruin
+                            || w.hidesSpawners() != ruin)
+                        fail("drawing a " + zone + " district of a " + w.worldStyle + " world: apocalypse "
+                                + w.isApocalypseStyle() + ", buildings decay " + w.decaysBuildings() + ", roads "
+                                + w.decaysRoads() + ", cellar spawners " + w.hidesSpawners() + " (expected all " + ruin + ")");
+                    if (ruin && (w.buildingDecayIntensity() != me.daddychurchill.CityWorld.CityWorldSettings.APOCALYPSE_BUILDING_DECAY
+                            || w.roadDecayIntensity() != me.daddychurchill.CityWorld.CityWorldSettings.APOCALYPSE_ROAD_DECAY))
+                        fail("a ruined district of a " + w.worldStyle + " world decays at " + w.buildingDecayIntensity()
+                                + " / " + w.roadDecayIntensity() + ", not as an Apocalypse does");
+                } finally {
+                    CityWorldGenerator.exitZone(before);
+                }
+            }
+        }
+        if (CityWorldGenerator.drawingKind() != null)
+            fail("the drawing zone was left set on this thread: " + CityWorldGenerator.drawingKind());
+
+        // a zone's look is the look while its district is drawn, and the world's own outside it
+        CityWorldGenerator.Dealt themed = new CityWorldGenerator.Dealt("selftest:themed", CityWorldGenerator.Zone.WORLD, "selftest_look");
+        CityWorldGenerator.Dealt before = CityWorldGenerator.enterZone(themed);
+        try {
+            String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(a);
+            if (!"selftest_look".equals(look) || a.isApocalypseStyle() || a.decaysBuildings())
+                fail("a zone with a look and no state: look " + look + ", apocalypse " + a.isApocalypseStyle()
+                        + ", buildings decay " + a.decaysBuildings() + " (expected its look and the world's own state)");
+        } finally {
+            CityWorldGenerator.exitZone(before);
+        }
+        if (me.daddychurchill.CityWorld.Support.Palettes.lookOf(a) != null)
+            fail("a world with no look has the look " + me.daddychurchill.CityWorld.Support.Palettes.lookOf(a) + " outside a zone");
+
+        // the switches: unset in a zoned MODERN world there are vaults (it has ruin in it); a set value wins
+        if (!a.hasVaults())
+            fail("a MODERN world with ruined zones has no vaults while decay.vaults is unset");
+        var off = with.apply(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay(d.buildingIntensity(),
+                d.roadIntensity(), d.oddsOfDecayFire(), d.oddsOfPristineRoad(), java.util.Optional.of(false),
+                java.util.Optional.of(true))).withZones(zones);
+        CityWorldGenerator set = world.apply(WorldStyle.APOCALYPSE, off), setModern = world.apply(WorldStyle.MODERN, off);
+        if (set.hasVaults() || !setModern.hidesSpawners())
+            fail("decay.vaults false / hiddenSpawners true: an APOCALYPSE still has vaults (" + set.hasVaults()
+                    + ") or a MODERN world hides no spawners (" + setModern.hidesSpawners() + ")");
+
+        // and the settings survive their own codec, both ways
+        for (var data : java.util.List.of(base, zoned, off)) {
+            var json = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CODEC
+                    .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data).result().orElse(null);
+            var back = json == null ? null : me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CODEC
+                    .parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElse(null);
+            if (back == null || !back.decay().equals(data.decay()) || !back.zones().equals(data.zones()))
+                fail("decay and zones do not survive their codec: " + data.decay() + " " + data.zones() + " came back as "
+                        + (back == null ? "nothing" : back.decay() + " " + back.zones()));
+            else if (data == base && (json.toString().contains("\"vaults\"") || json.toString().contains("\"mix\"")))
+                fail("an unset decay.vaults or zones.mix is written out: " + json);
+        }
     }
 
     /** The level count of the vault entrance in {@code pm}, or -1 when it has none. */

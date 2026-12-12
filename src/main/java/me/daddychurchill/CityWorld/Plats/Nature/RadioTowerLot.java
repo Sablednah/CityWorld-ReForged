@@ -122,7 +122,7 @@ public class RadioTowerLot extends ConstructLot {
 
 		// blow it all up? First, so the way in and the room's chest are always there afterwards: the chest is the
 		// tower's one guaranteed find (a pack's quest can hang on it)
-		if (generator.getSettings().includeDecayedBuildings) {
+		if (generator.decaysBuildings()) {
 			int x1 = chunk.getBlockX(originX);
 			int z1 = chunk.getBlockZ(originZ);
 			generator.destroyWithin(x1, x1 + platformWidth, blockYs.getAverageHeight(), roofY, z1,

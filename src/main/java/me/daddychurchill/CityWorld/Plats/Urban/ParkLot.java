@@ -654,7 +654,7 @@ public class ParkLot extends ConnectedLot {
 //		int surfaceY = generator.streetLevel + 1;
 
 		// if things are bad
-		if (generator.getSettings().includeDecayedBuildings) {
+		if (generator.decaysBuildings()) {
 			destroyLot(generator, surfaceY - 2, surfaceY + 2);
 			// The ruined-city Nether: the wrecked park is overgrown by the Nether's own trees (huge fungi, giant
 			// mushrooms, a mod's Nether trees — CoverProvider_Nether). Only where the ground survived the wreck.
@@ -785,7 +785,7 @@ public class ParkLot extends ConnectedLot {
 	 */
 	private boolean zenGarden(CityWorldGenerator generator, RealBlocks chunk) {
 		double share = generator.getSettings().cities.lots().zenGardens();
-		if (share <= 0.0 || !generator.buildingKinds || generator.getSettings().includeDecayedBuildings
+		if (share <= 0.0 || !generator.buildingKinds || generator.decaysBuildings()
 				|| (centerStyle != CenterStyles.CIRCLE_PATH && centerStyle != CenterStyles.CROSS_PATH
 						&& centerStyle != CenterStyles.GAZEBO))
 			return false;
