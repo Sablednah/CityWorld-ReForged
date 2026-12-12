@@ -390,7 +390,7 @@ public final class Spawns {
                 return false;
         }
         // a style, or the world's own look (settings world.look, 7.4): how a pack keeps a file to its world type
-        if (!s.styles().isEmpty() && !containsIgnoreCase(s.styles(), generator.worldStyle.name())) {
+        if (!s.styles().isEmpty() && !containsIgnoreCase(s.styles(), generator.styleHere().name())) {
             String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
             if (look == null || !containsIgnoreCase(s.styles(), look))
                 return false;

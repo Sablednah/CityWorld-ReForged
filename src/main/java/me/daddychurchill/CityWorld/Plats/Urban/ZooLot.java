@@ -88,7 +88,7 @@ public class ZooLot extends IsolatedLot {
 
         // pool, rocks, trees and plants
         ZooEnclosure.furnish(chunk, habitat, penX1, penX2, penZ1, penZ2, y, 3, chunkOdds);
-        if (generator.getSettings().includeDecayedBuildings)
+        if (generator.decaysBuildings())
             ZooEnclosure.breakOpen(chunk, penX1, penX2, penZ1, penZ2, y + 1, y + ZooEnclosure.fenceHeight(resident));
 
         // a name sign on a post by the pen's back-left corner — a plain standing signpost. It stands on the walk

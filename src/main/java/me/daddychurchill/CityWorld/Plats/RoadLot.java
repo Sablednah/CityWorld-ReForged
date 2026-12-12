@@ -948,7 +948,7 @@ public class RoadLot extends ConnectedLot {
 
 			// not a happy place?
 			if (roadsDecay(generator))
-				destroyLot(generator, pavementLevel + 5, pavementLevel + 7, generator.getSettings().roadDecayIntensity);
+				destroyLot(generator, pavementLevel + 5, pavementLevel + 7, generator.roadDecayIntensity());
 
 			// half as likely in the middle of the road
 			generateEntities(generator, chunk, pavementLevel + 6);
@@ -1769,7 +1769,7 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	private void drawStreetAirship(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int platX, int platZ) {
-		if (!generator.buildingKinds || generator.getSettings().includeDecayedBuildings
+		if (!generator.buildingKinds || generator.decaysBuildings()
 				|| !generator.getSettings().includeAirborneStructures)
 			return;
 		int[] ship = streetAirship(generator, platmap, generator.getSettings().cities.lots().streetAirships());

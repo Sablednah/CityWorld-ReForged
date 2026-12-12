@@ -62,7 +62,7 @@ public class RoundaboutCenterLot extends IsolatedLot {
 	 */
 	public static boolean marketAt(CityWorldGenerator generator, int chunkX, int chunkZ) {
 		double share = generator.getSettings().cities.lots().marketRoundabouts();
-		if (share <= 0.0 || generator.getSettings().includeDecayedRoads)
+		if (share <= 0.0 || generator.decaysRoads())
 			return false;
 		long h = generator.getWorldSeed() ^ 0x6D6B74726F756E64L ^ (chunkX * 0xC2B2AE3D27D4EB4FL)
 				^ (chunkZ * 0x165667B19E3779F9L); // "mktround"
@@ -379,7 +379,7 @@ public class RoundaboutCenterLot extends IsolatedLot {
 		}
 
 		// if we have not placed something in the center... place a "ART!" like thingy
-		if (somethingInTheCenter && !generator.getSettings().includeDecayedRoads) {
+		if (somethingInTheCenter && !generator.decaysRoads()) {
 
 			generateArt(generator, chunk, chunkOdds, 6, ySurface, 6, baseMaterial);
 		}

@@ -202,10 +202,10 @@ public final class Mall {
     final CityWorldGenerator generator;
     final List<Wing> wings = new ArrayList<>();
 
-    private Mall(CityWorldGenerator generator, String shape, Odds odds) {
+    private Mall(CityWorldGenerator generator, String shape, Odds odds, boolean ruined) {
         this.shape = shape;
         this.street = generator.streetLevel;
-        this.ruined = generator.isApocalypseStyle();
+        this.ruined = ruined;
         this.generator = generator;
         this.seed = odds.getRandomLong();
         this.floors = 2 + odds.getRandomInt(2);
@@ -466,7 +466,8 @@ public final class Mall {
         SHAPES.computeIfAbsent(shape, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
 
         // build the wings; the main wing's joined flanks lose their aprons, and it gets a passage to each arm
-        Mall mall = new Mall(generator, shape, odds);
+        // made while planning, when no district is being drawn: ask for the place (decay.zones)
+        Mall mall = new Mall(generator, shape, odds, generator.isApocalypseAt(platmap.originX, platmap.originZ));
         WingSpec main = plan.get(0);
         boolean flank0 = false, flank1 = false;
         for (int i = 1; i < plan.size(); i++) {

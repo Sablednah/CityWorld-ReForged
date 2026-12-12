@@ -104,7 +104,63 @@ public class CityWorldGenerator {
      * draws none of the ruin. Planning code that must match the ruined world tests {@link #worldStyle}.
      */
     public boolean isApocalypseStyle() {
+        // a world of zones: while a district is planned or drawn, the ruin is the district's, not the world's
+        Zone zone = drawingZone();
+        if (zone != null && zone != Zone.WORLD)
+            return zone == Zone.RUINED && isModernStyle() && !settings.pristine;
         return worldStyle == WorldStyle.APOCALYPSE && !settings.pristine;
+    }
+
+    /**
+     * The style to draw this district in: the world's, except that in a world of zones a MODERN-family world's
+     * ruined district is APOCALYPSE and its standing or abandoned one MODERN. For what is chosen by style while a
+     * chunk is drawn (spawn files, room files, shop kinds, wraps); planning reads {@link #worldStyle}.
+     */
+    public WorldStyle styleHere() {
+        Zone zone = drawingZone();
+        if (zone == null || zone == Zone.WORLD || !isModernStyle() || settings.pristine)
+            return worldStyle;
+        return zone == Zone.RUINED ? WorldStyle.APOCALYPSE : WorldStyle.MODERN;
+    }
+
+    /** The zone of the district this thread is planning or drawing (set by PlatMap), or null. */
+    private static final ThreadLocal<Dealt> HERE = new ThreadLocal<>();
+
+    /** What has become of the district being planned or drawn: its zone's state, or null outside one. */
+    public static Zone drawingZone() {
+        Dealt here = HERE.get();
+        return here == null ? null : here.state();
+    }
+
+    /** The zone of the district being planned or drawn, or null. */
+    public static Dealt drawingKind() {
+        return HERE.get();
+    }
+
+    /** Sets the zone being planned or drawn and answers the one before, for {@link #exitZone}. */
+    public static Dealt enterZone(Dealt zone) {
+        Dealt before = HERE.get();
+        if (zone == null)
+            HERE.remove();
+        else
+            HERE.set(zone);
+        return before;
+    }
+
+    public static void exitZone(Dealt before) {
+        enterZone(before);
+    }
+
+    /** Whether buildings decay in the district being drawn (its zone), or by the world's switch outside drawing. */
+    public boolean decaysBuildings() {
+        Zone zone = drawingZone();
+        return zone == null || zone == Zone.WORLD ? getSettings().includeDecayedBuildings : zone == Zone.RUINED;
+    }
+
+    /** Whether roads decay in the district being drawn (its zone), or by the world's switch outside drawing. */
+    public boolean decaysRoads() {
+        Zone zone = drawingZone();
+        return zone == null || zone == Zone.WORLD ? getSettings().includeDecayedRoads : zone == Zone.RUINED;
     }
 
     /**
@@ -172,6 +228,179 @@ public class CityWorldGenerator {
      * without a world behind it.
      */
     public volatile boolean buildingKinds;
+
+    /**
+     * What has become of a place, in a world of zones ({@code zones}): {@code WORLD} is "whatever the world's own
+     * settings say", which is every place of a world without zones, and a zone that names no state.
+     */
+    public enum Zone { WORLD, STANDING, ABANDONED, RUINED }
+
+    /**
+     * A zone as it is dealt to a place: the id of its kind ({@code worldgen/ZoneKinds}), what has become of it,
+     * and the look it is drawn in (null: the world's own).
+     */
+    public record Dealt(String id, Zone state, String look) {
+        /** One of CityWorld's own three, by its state; null for none. */
+        public static Dealt of(Zone state) {
+            return state == null ? null
+                    : new Dealt(CityWorldMod.MODID + ":" + state.name().toLowerCase(java.util.Locale.ROOT), state, null);
+        }
+    }
+
+    private record Share(Dealt zone, double weight) {}
+
+    private volatile java.util.List<Share> zoneShares;
+    private final java.util.concurrent.ConcurrentHashMap<Long, Object> zoneOfPlatmap = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Object NO_ZONE = new Object();
+
+    /**
+     * The kinds of zone this world is dealt into and their weights, in id order: the settings' mix, or with none
+     * named every installed zone that asks for a share. Empty for a world without zones, and for the city before
+     * the fall ({@code /cityworld}), which has no ruin to zone.
+     */
+    private java.util.List<Share> zoneShares() {
+        java.util.List<Share> shares = zoneShares;
+        if (shares == null) {
+            java.util.Map<String, Double> byId = new java.util.TreeMap<>();
+            var z = getSettings().zones;
+            if (z != null && !getSettings().pristine)
+                z.mix().orElseGet(me.daddychurchill.CityWorld.worldgen.ZoneKinds::declared).forEach((id, weight) -> {
+                    if (weight != null && weight > 0.0)
+                        byId.merge(me.daddychurchill.CityWorld.worldgen.ZoneKinds.normal(id), weight, Double::sum);
+                });
+            java.util.List<Share> made = new java.util.ArrayList<>();
+            byId.forEach((id, weight) -> {
+                Dealt kind = me.daddychurchill.CityWorld.worldgen.ZoneKinds.get(id);
+                if (kind != null) // (a zone whose pack is not installed is left out of the deal)
+                    made.add(new Share(kind, weight));
+            });
+            zoneShares = shares = java.util.List.copyOf(made);
+        }
+        return shares;
+    }
+
+    /** Whether any place of this world is a ruined zone. */
+    public boolean hasRuinedZones() {
+        for (Share share : zoneShares())
+            if (share.zone().state() == Zone.RUINED)
+                return true;
+        return false;
+    }
+
+    /** What has become of a chunk's place: its zone's state, {@code WORLD} where there is none. */
+    public Zone zoneAt(int chunkX, int chunkZ) {
+        Dealt kind = kindAt(chunkX, chunkZ);
+        return kind == null ? Zone.WORLD : kind.state();
+    }
+
+    /**
+     * The zone of a chunk, or null: a world without zones, and on vanilla land the wild between cities. A zone
+     * is whole districts (platmaps), so every chunk of one answers alike. By area: one point for every
+     * {@code size} x {@code size} districts, a district belonging to the nearest, and the point's kind dealt by
+     * the mix's weights from the world's seed. By city (vanilla land): the city whose cell holds the district's
+     * middle, its kind dealt from the city's own centre, so a city is one zone to its last house.
+     */
+    public Dealt kindAt(int chunkX, int chunkZ) {
+        return kindAt(chunkX, chunkZ, true);
+    }
+
+    /**
+     * {@link #kindAt} from what is already known, for the render thread (F3): finding a city may mean judging its
+     * cell, which asks vanilla for heights. Null where that has not been done yet.
+     */
+    public Dealt knownKindAt(int chunkX, int chunkZ) {
+        return kindAt(chunkX, chunkZ, false);
+    }
+
+    private Dealt kindAt(int chunkX, int chunkZ, boolean mayJudge) {
+        java.util.List<Share> shares = zoneShares();
+        if (shares.isEmpty())
+            return null;
+        int px = Math.floorDiv(chunkX, PlatMap.Width), pz = Math.floorDiv(chunkZ, PlatMap.Width);
+        long key = ((long) px << 32) ^ (pz & 0xffffffffL);
+        Object known = zoneOfPlatmap.get(key);
+        if (known == null) {
+            long seed = getWorldSeed() ^ 0x5A0E5D15C0FFEE11L, dealt;
+            var sites = citySites;
+            if (sites != null && vanillaLand && !"area".equalsIgnoreCase(getSettings().zones.by())) {
+                int x = (px * PlatMap.Width + PlatMap.Width / 2) * 16, z = (pz * PlatMap.Width + PlatMap.Width / 2) * 16;
+                if (!mayJudge && sites.knownVerdictAt(x, z) == null)
+                    return null;
+                var site = mayJudge ? sites.siteAt(x, z) : sites.knownSiteAt(x, z);
+                if (site == null) {
+                    zoneOfPlatmap.put(key, NO_ZONE);
+                    return null;
+                }
+                dealt = mix(seed ^ (site.centreX() * 0x9E3779B97F4A7C15L) ^ (site.centreZ() * 0xC2B2AE3D27D4EB4FL));
+            } else {
+                int size = Math.max(1, getSettings().zones.size()), cx = Math.floorDiv(px, size), cz = Math.floorDiv(pz, size);
+                double best = Double.MAX_VALUE;
+                long won = 0L;
+                for (int i = cx - 1; i <= cx + 1; i++)
+                    for (int j = cz - 1; j <= cz + 1; j++) {
+                        long h = mix(seed ^ (i * 0x9E3779B97F4A7C15L) ^ (j * 0xC2B2AE3D27D4EB4FL));
+                        double sx = (i + ((h >>> 11) & 0xFFFF) / 65536.0) * size, sz = (j + ((h >>> 27) & 0xFFFF) / 65536.0) * size;
+                        double dx = px + 0.5 - sx, dz = pz + 0.5 - sz, d = dx * dx + dz * dz;
+                        if (d < best) {
+                            best = d;
+                            won = h;
+                        }
+                    }
+                dealt = won;
+            }
+            double total = 0.0;
+            for (Share share : shares)
+                total += share.weight();
+            double roll = ((mix(dealt) >>> 11) & 0xFFFFFF) / (double) 0x1000000 * total;
+            Dealt kind = shares.get(shares.size() - 1).zone();
+            for (Share share : shares) {
+                if (roll < share.weight()) {
+                    kind = share.zone();
+                    break;
+                }
+                roll -= share.weight();
+            }
+            if (zoneOfPlatmap.size() > 100_000)
+                zoneOfPlatmap.clear();
+            zoneOfPlatmap.put(key, known = kind);
+        }
+        return known == NO_ZONE ? null : (Dealt) known;
+    }
+
+    /**
+     * The look to draw in: the zone's while one of its districts is planned or drawn and it names one, else the
+     * world's ({@code world.look}). What {@code Palettes.lookOf} goes by, and so every file and tag a look selects.
+     */
+    public String lookHere() {
+        Dealt here = HERE.get();
+        return here != null && here.look() != null ? here.look() : getSettings().look;
+    }
+
+    private static long mix(long h) {
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        h *= 0xC4CEB9FE1A85EC53L;
+        return h ^ (h >>> 33);
+    }
+
+    /** Whether buildings decay at a chunk: its zone, or the world's switch where there are no zones. */
+    public boolean buildingsDecayAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? getSettings().includeDecayedBuildings : zone == Zone.RUINED;
+    }
+
+    /** Whether roads decay at a chunk: its zone, or the world's switch where there are no zones. */
+    public boolean roadsDecayAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? getSettings().includeDecayedRoads : zone == Zone.RUINED;
+    }
+
+    /** Whether the overgrowth pass runs at a chunk: a ruined or an abandoned zone overgrows, a standing one does not. */
+    public boolean overgrowsAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? overgrows() : zone != Zone.STANDING;
+    }
 
     /**
      * Whether the overgrowth pass runs: the setting, except that an APOCALYPSE world made before 7.4 has it on
@@ -994,7 +1223,7 @@ public class CityWorldGenerator {
      * the decoration pass (e.g. a plan-only sweep with no live level).
      */
     public void destroyWithin(int x1, int x2, int y1, int y2, int z1, int z2) {
-        destroyWithin(x1, x2, y1, y2, z1, z2, getSettings().buildingDecayIntensity);
+        destroyWithin(x1, x2, y1, y2, z1, z2, buildingDecayIntensity());
     }
 
     /**
@@ -1021,7 +1250,7 @@ public class CityWorldGenerator {
      * things. Delegates like {@link #destroyWithin}; a no-op outside the decoration pass.
      */
     public void destroyArea(int x, int y, int z, int radius) {
-        destroyArea(x, y, z, radius, getSettings().buildingDecayIntensity);
+        destroyArea(x, y, z, radius, buildingDecayIntensity());
     }
 
     /** Overload that scales the blast {@code radius} by an intensity scalar (set-pieces are buildings). */
@@ -1035,7 +1264,73 @@ public class CityWorldGenerator {
     /** Burning demolition debris only when the world both keeps fires AND keeps decay-fires (campfires can
      *  stay while burning rubble is off — APOCALYPSE does exactly that). */
     private boolean decayFire() {
+        if (ruinedInAnotherStyle(drawingZone())
+                && getSettings().oddsOfDecayFire == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_ODDS_OF_DECAY_FIRE)
+            return false; // as an Apocalypse: its ruins weathered, they are not burning
         return getSettings().includeFires && getSettings().includeDecayedFires;
+    }
+
+    /**
+     * {@link #isApocalypseStyle()} for a chunk, for what is decided while a platmap is planned and no district is
+     * being drawn (a mall's dead lights).
+     */
+    public boolean isApocalypseAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        if (zone != Zone.WORLD)
+            return zone == Zone.RUINED && isModernStyle();
+        return worldStyle == WorldStyle.APOCALYPSE && !getSettings().pristine;
+    }
+
+    /**
+     * Whether the wild hills hold vaults ({@code decay.vaults}). Left unset: in an APOCALYPSE, as ever, and in a
+     * modern world that has ruined zones (it has an apocalypse in it, and a vault lies under wild land, which is
+     * nobody's zone). A plan-time answer for the whole world: a vault spreads through a region of platmaps.
+     * Bunkers must be on either way ({@code NatureContext}).
+     */
+    public boolean hasVaults() {
+        return getSettings().vaults.orElseGet(() -> worldStyle == WorldStyle.APOCALYPSE
+                || isModernStyle() && hasRuinedZones());
+    }
+
+    /**
+     * Whether buildings' cellars hide zombie spawners where this thread is drawing ({@code decay.hiddenSpawners}).
+     * Left unset: as an Apocalypse does (by zone, {@link #isApocalypseStyle()}). Never in a pristine twin.
+     */
+    public boolean hidesSpawners() {
+        return getSettings().hiddenSpawners.map(set -> set && !getSettings().pristine).orElseGet(this::isApocalypseStyle);
+    }
+
+    /**
+     * A ruined zone ({@code zones}) of a world whose style is not APOCALYPSE. That style sets its own decay
+     * (gentle, no burning rubble, some roads whole); such a world's settings are another style's, made for a
+     * world where decay is off or total. So its ruined zones decay as an Apocalypse does, wherever the world has
+     * left the setting at its default: a value the world set is kept.
+     */
+    private boolean ruinedInAnotherStyle(Zone zone) {
+        return zone == Zone.RUINED && worldStyle != WorldStyle.APOCALYPSE;
+    }
+
+    /** How hard buildings decay where this thread is drawing ({@code decay.buildingIntensity}; by zone, above). */
+    public double buildingDecayIntensity() {
+        double set = getSettings().buildingDecayIntensity;
+        return ruinedInAnotherStyle(drawingZone())
+                && set == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                        ? CityWorldSettings.APOCALYPSE_BUILDING_DECAY : set;
+    }
+
+    /** How hard roads decay where this thread is drawing ({@code decay.roadIntensity}; by zone, above). */
+    public double roadDecayIntensity() {
+        double set = getSettings().roadDecayIntensity;
+        return ruinedInAnotherStyle(drawingZone())
+                && set == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                        ? CityWorldSettings.APOCALYPSE_ROAD_DECAY : set;
+    }
+
+    /** The share of a chunk's roads that stay whole ({@code decay.oddsOfPristineRoad}; by zone, above). */
+    public double oddsOfPristineRoadAt(int chunkX, int chunkZ) {
+        double set = getSettings().oddsOfPristineRoad;
+        return set == 0.0 && ruinedInAnotherStyle(zoneAt(chunkX, chunkZ)) ? CityWorldSettings.APOCALYPSE_PRISTINE_ROADS
+                : set;
     }
 
     /**

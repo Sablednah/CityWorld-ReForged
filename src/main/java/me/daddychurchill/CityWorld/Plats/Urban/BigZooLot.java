@@ -123,7 +123,7 @@ public class BigZooLot extends IsolatedLot {
         // the pen centre where it has one, rocks, trees and plants through every chunk of it
         ZooEnclosure.mounds(chunk, penX1, penX2, penZ1, penZ2, floorY, ground, chunkOdds, sunken ? 5 : 3);
         ZooEnclosure.furnish(chunk, habitat, penX1, penX2, penZ1, penZ2, floorY, 5, chunkOdds);
-        if (!sunken && generator.getSettings().includeDecayedBuildings)
+        if (!sunken && generator.decaysBuildings())
             ZooEnclosure.breakOpen(chunk, penX1, penX2, penZ1, penZ2, y + 1, y + ZooEnclosure.fenceHeight(resident));
 
         // the residents — ONE group, spawned only by the chunk that owns the enclosure centre (was one herd
