@@ -24,7 +24,50 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-12): v7.6.0 IS RELEASED (the furniture update), and CityWorld: Cyberpunk 1.0.1 with it.
+**▶ Resume here (2026-12-12, afternoon): ZONES are being built for 7.7 (not released, NOT pushed). Then the
+settlement spill (owner: "do zones first - then the spill can be next").** Memory `cityworld-ruin-zones-idea` has
+his words and the design.
+- **What it is.** A CurseForge comment asked for "a map layout that combines destroyed, normal, and uninhabited
+  areas". Built as **zones**: a zone kind is a datapack file `data/<ns>/cityworld/zone/<name>.json` =
+  `{state?, look?, weight?}` (`worldgen/ZoneKinds`; the built-ins `cityworld:standing|abandoned|ruined` are in
+  code). `state`: standing (as built), abandoned (as built, overgrown, nobody home), ruined (decay, overgrowth, the
+  Apocalypse dressing), or unset = the world's own. **`look` is the same name as `world.look`**, so every
+  look-keyed surface (palettes, pools, building kinds, rooms, spawns, shops, wraps, schematics) targets a zone
+  with no new format: the owner's ask ("an Avatar theme could zone each vanilla city as earth/fire/water ... let
+  all the datapacks for palettes ... target a zone. And let them make new zone declarations").
+- **Settings:** top-level `zones: {mix: {id: weight}, size, by}`. `mix` unset = every installed zone with a
+  `weight` (none without a pack: the world is unchanged), `{}` = off. `by`: `area` (Voronoi patches of whole
+  platmaps, `size` districts across), `city` (vanilla land: a city's cell is one zone, the wild between is
+  none), `auto`. Plus `decay.vaults` and `decay.hiddenSpawners`, `Optional<Boolean>`, unset = as the style has it
+  (`CityWorldGenerator.hasVaults()`, `hidesSpawners()`). Customize rows under "Decay and light": Zones, Zone size,
+  Zones follow, Vaults, Cellar spawners. F3 names the zone. Probe `-Dcityworld.probe=survey:zones`
+  (`probe.cells`, `probe.at`, `probe.districts`).
+- **How:** the zone rides on a thread-local (`CityWorldGenerator.HERE`, a `Dealt(id, state, look)`) that
+  `PlatMap` sets while a platmap is PLANNED (its constructor) and while each chunk is drawn, BEFORE
+  `MaterialTags.enterLook`. `isApocalypseStyle()`, `styleHere()`, `decaysBuildings()`, `decaysRoads()`,
+  `lookHere()` (behind `Palettes.lookOf`) answer by it; `kindAt` / `zoneAt` by chunk; `knownKindAt` for the
+  render thread (finding a city judges its cell: never from F3). A ruined zone of a non-Apocalypse world takes
+  the Apocalypse's decay numbers and no burning rubble where the world left the setting at its default (owner:
+  "the fires can be out for zones"). Nobody is spawned in an abandoned zone (`SpawnProvider.spawnEntity`).
+- **⚠ The top-level settings codec is at sixteen fields**: `zones` rides in the `Tail` group with `roads` and
+  `addons` (still flat in the JSON). `Features` is at sixteen too, which is why the two switches are in `decay`.
+- **Seen (1.21.11 dev server, seed 8675309):** against the same area with zones off, an abandoned high-rise
+  district 12,215 overgrowth blocks against 1,325 and no decay; ruined districts 26 spawners against 1; a
+  standing district the same in a Modern and an Apocalypse world. A test pack with two looks: red nether brick
+  walls 0 -> 5,431 in the "fire" districts and none outside. Vanilla land: each city one zone on the survey map;
+  a fire city (489 sections with its bricks) and a ruined one (92 spawners, moss, vines, no fire). A zoned
+  Modern world finds and draws a vault (chunk 1,-49). `FAILED` 0 throughout.
+- **State:** master `52ffc5b2` is the first spike (committed, not pushed); everything after it (named kinds, by
+  city, vaults, docs: CHANGELOG `7.7.0 (unreleased)`, CURSEFORGE-CONFIGURATION `zones`, PALETTES "Zones: a look by
+  place", EXAMPLES 24) and the five worktrees' ports: see `git log` and `git status` in each. The worktrees take
+  it by `git apply -3` of master's diff, then the line's dialect for `ZoneKinds.java`
+  (`ResourceLocation`, `registryOrThrow`, `.location()` on 1.20.1 and 1.21.1), `displayer.accept` in the F3 entry
+  there, and `event.worldRegistry` on 26.3.
+- **Not done:** a zone condition of its own in spawn/room files (they go by look and style); the Customize
+  screen cannot list a pack's zones (its row offers Default, Off and mixes of the built-in three); zones on the
+  ruined Nether twin and the End not looked at; version still 7.6.0.
+
+**Before that (2026-12-12): v7.6.0 IS RELEASED (the furniture update), and CityWorld: Cyberpunk 1.0.1 with it.
 Everything is committed and pushed; nothing is half done.** Owner, 2026-12-11 late, after a decayed, overgrown
 cyberpunk cities-apart world on 26.3: "time to get this out the door ... the cyberpunk bump to 1.0.1 for its little
 fix as well".

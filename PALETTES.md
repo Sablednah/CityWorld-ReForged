@@ -294,6 +294,40 @@ building's biome theme, the district, the style, the general palette. A world th
 own, so it comes before a biome theme. Street parts (`street/*`) are one pick per world: they read the look, then
 the style, then the general palette. As with every palette, an empty part changes nothing.
 
+### Zones: a look by place (from 7.7)
+
+A look need not be a whole world's. A **zone** is a stretch of a world, whole districts of it (on vanilla land a
+whole city), that is drawn in a look of its own. One small file declares it,
+`data/<namespace>/cityworld/zone/<name>.json`:
+
+```json
+{ "look": "fire_nation", "weight": 1 }
+```
+
+Inside the zone **everything a look selects is read for that look**, exactly as if the world's settings named it:
+its palettes (`palette/look/fire_nation/building/wall`, and by district under it), its copy of every block pool
+(`look/fire_nation/furniture/chair`, `look/fire_nation/light/street_lamp`), its block swaps, and every building
+kind, schematic, room, spawn, shop kind, wrap and flying craft that lists it under `looks`. Outside the zone none of
+that is used, so the zones of two packs do not leak into each other, nor into a world's own look.
+
+| Key | Default | What it does |
+|---|---|---|
+| `look` | the world's own | The look this zone is drawn in. Lower-case letters, digits, `_`, `-` and `.`. |
+| `state` | as the world is | `standing` (as built, nothing overgrown), `abandoned` (as built, overgrown, nobody home) or `ruined` (decayed and overgrown, with what an Apocalypse brings). Left out, the world's own settings decide, as anywhere. |
+| `weight` | `0` | The zone's share of any world whose settings name no mix of their own (`zones.mix`). 0: only a world that names it has it. |
+
+A world's settings choose which zones it has, how big and what they follow (`zones`: `mix`, `size`, `by`; see
+Configuring CityWorld). A pack that gives its zones weights needs no settings at all: installed, every new CityWorld
+and Apocalypse world is dealt into them. CityWorld's own three zones, `cityworld:standing`, `cityworld:abandoned`
+and `cityworld:ruined`, have a state and no look; a file of the same id replaces one.
+
+**Themed cities.** On vanilla land (Land: vanilla, cities apart) a zone is a whole city, so three zone files and
+three looks make every city an earth, fire or water city, each to its last house. On CityWorld's own land zones
+are patches of districts `zones.size` across: big ones (`"size": 12`) make countries of elves, dwarves and orcs.
+
+**Check:** F3 names the zone you stand in and its look. `-Dcityworld.probe=survey:zones` on a dev server prints
+the map of them without generating a chunk.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They
@@ -1581,6 +1615,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/vehicle` | a parked vehicle (Immersive Vehicles or Ultimate Car Mod; from 7.4 any mod's own entity) | [Parked vehicles](#parked-vehicles-immersive-vehicles), [Ultimate Car Mod](#ultimate-car-mod-from-70), [Any mod's own vehicles](#any-mods-own-vehicles-from-74) |
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
 | `cityworld/spawn` | anything placed by lot, district, place, style or schematic | [Spawns](#putting-anything-in-the-city-spawns-from-70) |
+| `cityworld/zone` | a kind of zone (from 7.7): a stretch of the world, or a whole city on vanilla land, drawn in a look and a state of its own | [Zones: a look by place](#zones-a-look-by-place-from-77) |
 | `cityworld/look_swap` | block swaps for the worlds of one look (`world.look`): a look's own substitutes | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `cityworld/building` | a kind of building (from 7.4): placement, floors, walls, roof, palette, rooms, loot. CityWorld ships `fire_station`, `police_station` and four places of worship (`church`, `synagogue`, `mosque`, `temple`) | [Building Kinds](Building-Kinds) |
 | `cityworld/palette_theme` | a biome theme: the biomes whose buildings read `palette/biome/<theme>/<part>` | [Palettes by biome](#palettes-by-biome-from-73) |

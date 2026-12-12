@@ -1055,6 +1055,43 @@ the share of junctions) and `trafficLightDistricts` (the built-up districts). Bo
 **Check:** a new world with your mod, on a neighbourhood street (lines) and a downtown junction (lights).
 [Fittings](Building-Palettes#fittings) lists every pool.
 
+## 24. Themed cities: zones with looks of their own (7.7)
+
+Three kinds of city in one world, each with its own walls, and nothing but data. A zone names a look; a look is
+read exactly as in example 17, but only inside the zone.
+
+`data/elements/cityworld/zone/fire.json`, and `water.json`, `earth.json` beside it with their own looks:
+
+```json
+{ "look": "fire", "weight": 1 }
+```
+
+Then each look's palettes, as many parts as you like (example 4 lists them), under `palette/look/<look>/`:
+
+`data/cityworld/tags/block/palette/look/fire/building/wall.json`
+
+```json
+{ "values": ["minecraft:red_nether_bricks", "minecraft:polished_blackstone_bricks", "minecraft:red_terracotta"] }
+```
+
+`data/cityworld/tags/block/palette/look/water/building/wall.json`
+
+```json
+{ "values": ["minecraft:prismarine_bricks", "minecraft:dark_prismarine", "minecraft:light_blue_terracotta"] }
+```
+
+Because the zones have a `weight`, every new CityWorld world with the pack installed is dealt into them: on
+vanilla land (Customize, **Land: vanilla**) each city is one zone, whole; on CityWorld's own land they are
+patches of districts, as far across as **Zone size** says. To pick the mix yourself, or leave a zone out, name
+them in a world's settings instead (`"zones": {"mix": {"elements:fire": 2, "elements:water": 1}, "size": 8}`).
+
+Give a zone a state as well and it is a ruin of its own kind: `{ "look": "fire", "state": "ruined" }` is a burnt-out
+fire city, with the decay, overgrowth and loot of an Apocalypse. Everything else a look reaches works here too:
+its furniture pools (`look/fire/furniture/...`), rooms, spawn files, shop kinds and building kinds that list
+`"looks": ["fire"]`.
+
+**Check:** F3 shows `zone elements:fire  look fire` as you walk into one.
+
 ## Checking that a pack is being read
 
 - **The log** at world start: `CityWorld spawns:`, `CityWorld fit-outs:`, `SchematicLibrary: indexed` and the

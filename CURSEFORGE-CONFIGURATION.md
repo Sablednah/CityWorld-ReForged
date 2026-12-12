@@ -93,6 +93,24 @@ switch **Oceans** off in Customize, or in a settings datapack:
 `"rarity": 0.62` instead keeps them but makes them about a third as common. Decide before you explore: changed
 under a world already played, an ocean stops dead at the chunks already made.
 
+**A world that is ruined in places, abandoned in others and still lived in elsewhere** (7.7). In Customize set
+**Zones** to *Mixed* (or one of the other mixes) and pick a **Zone size**; or in a settings datapack, for either
+the CityWorld or the Apocalypse world type:
+
+```json
+{
+  "zones": {
+    "mix": { "standing": 1, "abandoned": 1, "ruined": 2 },
+    "size": 4
+  }
+}
+```
+
+Half the areas are ruined here, a quarter abandoned and a quarter standing, each about 640 blocks across. Leave a
+kind out to have none of it: `{"abandoned": 1, "ruined": 1}` is an apocalypse where some towns simply emptied. On
+vanilla land (cities apart) each city is one zone, whole. A datapack can add kinds of its own, each with its own
+look: see [`zones`](#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77) below.
+
 **A gentler apocalypse — ruined buildings and roads, but no fire, on a normal green world:**
 
 ```json
@@ -380,6 +398,8 @@ in `server.properties` instead):
 | `roadIntensity` | `1.0` | The same, for decayed **roads**. APOCALYPSE forces `0.4`, DESTROYED `1.1`. |
 | `oddsOfDecayFire` | `0.20` | Fraction of collapse rubble that catches fire. Only bites when `includeFires` is on and the style keeps burning debris (APOCALYPSE never does). DESTROYED forces `0.07` — even 0.2+ reads as a carpet of flame. |
 | `oddsOfPristineRoad` | `0.0` | Chance a road chunk is spared and stays intact, so a ruined grid keeps walkable stretches. APOCALYPSE forces `0.3`. |
+| `vaults` | by style | From 7.7. The great vaults under the wild hills, which only an Apocalypse had. `true` puts them in any world that has bunkers, `false` takes them out of an Apocalypse (it has plain bunkers there instead). Left out: in an Apocalypse, and in a Modern world with ruined [zones](#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77). Customize: **Vaults**. |
+| `hiddenSpawners` | by style | From 7.7. The zombie spawners hidden in buildings' cellars, some sealed under the floor, which only an Apocalypse had. `true` or `false` says so for the whole world. Left out: in an Apocalypse, and in the ruined areas of `zones`. Customize: **Cellar spawners**. |
 
 ### `caves` — the underground: cave biomes and structure caverns
 
@@ -758,6 +778,33 @@ Each list is empty by default (= keep the built-in bag). List entity ids to **re
 | `vagrants` | The Wanderers: strays out of town (see `spawnVagrants`). |
 | `sewers` / `mine` / `bunker` | What lurks in each. |
 | `waterPit` / `lavaPit` | What's dropped in water pits/cisterns, and lava pits. |
+
+### `zones` — the world dealt into areas that are each drawn their own way (7.7)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mix` | none | Which kinds of zone the world is dealt into, and in what shares: `{"standing": 1, "abandoned": 1, "ruined": 2}` (weights: half the areas are ruined here). CityWorld's own three are **standing** (as built, nothing overgrown, people at home), **abandoned** (as built but overgrown, nobody home; the animals stay) and **ruined** (decayed and overgrown, with what an Apocalypse brings: wrecked car parks, malls and subway, junk loot, no parked cars, cellar spawners). A datapack adds kinds of its own, named by their full id (`"yourpack:elves": 1`): see below. Left out: every installed zone that asks for a share (none, unless such a pack is installed). `{}`: no zones, whatever is installed. With no zones the world is what `includeDecayedBuildings`, `includeDecayedRoads` and `overgrowth` make it; inside a zone that has a state, those three are answered by the zone. Customize: **Zones**. |
+| `size` | `4` | How far across an area is, in districts, 1 to 32 (a district is 160 blocks, so 4 is about 640 blocks). An area is whole districts: no building is half in one. Customize: **Zone size**. |
+| `by` | `"auto"` | What a zone follows. `"area"`: patches of districts, whatever stands on them. `"city"`: on vanilla land (`cities.vanillaTerrain`) each city is one zone, whole, and the wild between cities is none. `"auto"`: by city on vanilla land, by area on CityWorld's own. Customize: **Zones follow**. |
+
+For the CityWorld (Modern) and Apocalypse world types. In a Modern world a ruined area decays as an Apocalypse does
+(`buildingIntensity` 0.5, `roadIntensity` 0.4, `oddsOfPristineRoad` 0.3, no burning rubble) unless you have set
+those yourself. F3 names the zone you stand in.
+
+**Zones of your own.** A kind of zone is one small file in a datapack,
+`data/<namespace>/cityworld/zone/<name>.json`:
+
+```json
+{ "look": "fire_nation", "state": "standing", "weight": 1 }
+```
+
+`look` is the same name a world type's `world.look` carries: inside the zone every palette, block pool, building
+kind, room, spawn, shop and wrap file made for that look is used, and outside it none of them is (PALETTES.md,
+"Zones: a look by place"). `state` is `standing`, `abandoned` or `ruined`; leave it out and the place is as the
+world's own settings make it. `weight` is the zone's share in any world whose settings name no `mix`, so a pack
+that ships zones with weights themes new worlds as soon as it is installed; leave it out (0) and only a world
+that names the zone in its `mix` has it. So four files with four looks make each city of a cities-apart world an
+earth, fire, water or air city, and three make a continent of elf, dwarf and orc lands.
 
 ### `addons` — settings for add-on mods (7.5)
 

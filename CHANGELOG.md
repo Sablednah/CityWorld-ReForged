@@ -5,6 +5,30 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.7.0 (unreleased)
+
+### Added
+
+- **Zones: ruin by place.** A world can be dealt into areas that are **standing** (as built, lived in),
+  **abandoned** (as built but overgrown, with nobody home) and **ruined** (decayed, overgrown, and dressed as an
+  Apocalypse: wrecked car parks, malls and subway, junk loot, no parked cars, zombie spawners in the cellars). Set
+  **Zones** in Customize (Mixed, Mostly ruined, Mostly standing, Ruined and abandoned, Standing and abandoned) and
+  a **Zone size**, or `zones.mix` in a settings datapack with your own weights. An area is whole districts, so no
+  building is half ruined at a zone's edge; on vanilla land (cities apart) each city is one zone, whole. In the
+  CityWorld and Apocalypse world types; off by default, and a world without it is unchanged. F3 names the zone you
+  stand in. (Asked for on CurseForge: "a map layout that combines destroyed, normal, and uninhabited areas".)
+- **Zones of your own, for datapacks: a look by place.** A zone is a small file
+  (`data/<namespace>/cityworld/zone/<name>.json`) naming a `look` and, if it likes, a state. Inside it every
+  palette, block pool, building kind, room, spawn, shop and wrap file made for that look is used, the same files
+  a world type's look already reads. So a pack can make each city of a cities-apart world an earth, fire or water
+  city, or deal a continent into elf, dwarf and orc lands, with nothing but tags and three or four zone files. A
+  zone with a `weight` is dealt into new worlds as soon as its pack is installed; a world's `zones.mix` names its
+  own.
+- **Vaults and cellar spawners are settings.** What only an Apocalypse had can be switched on in any world, or off
+  in an Apocalypse: `decay.vaults` (the vaults under the wild hills) and `decay.hiddenSpawners` (zombie spawners
+  hidden in buildings' cellars), with **Vaults** and **Cellar spawners** rows in Customize. Left alone, each is as
+  the style has it: in an Apocalypse, and where a world's zones are ruined.
+
 ## 7.6.0 (2026-12-12)
 
 The furniture update: thirteen furniture and decoration mods players asked for, most of them only on Minecraft
