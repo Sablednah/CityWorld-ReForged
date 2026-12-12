@@ -258,7 +258,9 @@ Expanded's Earth. Three hooks in `me.daddychurchill.CityWorld.api`, all register
 - **`CitySettlements.register(Source)`**: given the world (`Land`: its land's biome source, seed, your settings and the
   CityWorld version that made it), answer a `SettlementMap` or null. The map says how settled each column is
   (`Settlement.NONE` to `CITY`); each spacing cell's biggest town becomes its city, sized to it and its suburbs, and
-  its districts are dealt by what the map says is there. `placeName` names a city after the real place and
+  its districts are dealt by what the map says is there. In a world made with 7.7 or later (`Land.madeWith()` 77)
+  a town is not cut to its cell: it is built up to 8 districts across and reaches into the cells beside it, and a
+  smaller town in its way is built smaller or left out. `placeName` names a city after the real place and
   `districtName` each district of a big one; return null for either to keep CityWorld's own names. A map is read
   from any planning thread and must answer the same every time: bundle your data, never fetch it on demand. A world
   made before 7.5 (`Land.isNew()` false) keeps its cities unless its settings ask otherwise.

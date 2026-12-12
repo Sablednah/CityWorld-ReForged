@@ -17,6 +17,13 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   building is half ruined at a zone's edge; on vanilla land (cities apart) each city is one zone, whole. In the
   CityWorld and Apocalypse world types; off by default, and a world without it is unchanged. F3 names the zone you
   stand in. (Asked for on CurseForge: "a map layout that combines destroyed, normal, and uninhabited areas".)
+- **Real-world cities are no longer cut to their spacing** (with a settlement map: CityWorld: Terrarium
+  Compatibility). A town was built at most as big as fits its `spacing` cell, so the closest spacing, which makes a
+  city of every market town, cut the great cities down to 4 districts across. Now a city is as big as the map says
+  it is, up to 8 across, and its ground runs on into the cells beside it; a town in its way is built smaller, or
+  is left out where the city covers it. On the Earth at zoom 12 and spacing 1024, London is 8 districts across
+  where it was 4, with the same number of towns round it. For **new worlds** (stamp `made_with` 77): a world made
+  before keeps its cities where and as they are. Worlds without a settlement map are unchanged.
 - **Zones of your own, for datapacks: a look by place.** A zone is a small file
   (`data/<namespace>/cityworld/zone/<name>.json`) naming a `look` and, if it likes, a state. Inside it every
   palette, block pool, building kind, room, spawn, shop and wrap file made for that look is used, the same files
