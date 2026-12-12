@@ -287,6 +287,7 @@ public final class CityWorldSelfTest {
             checkAirshipHeadings();
             checkVaultRegions();
             checkZones();
+            checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
             checkFindables(server);
@@ -4094,6 +4095,88 @@ public final class CityWorldSelfTest {
      * used to answer (is this an Apocalypse, do buildings decay) are answered by its zone. All of it from the
      * generator alone: no chunk is made.
      */
+    /**
+     * A settlement map's cities over their cell's edge (7.7), on a made-up map at the closest spacing: a city 1,280
+     * blocks across centred near its cell's east edge, a small town beside it in the next cell, and a town two cells
+     * away that is near enough to meet it. A world made with 7.7 builds the city whole, into the next cell; the
+     * town in its way is not built; the far one is built smaller; no two cities' ground meets; and the answer does
+     * not depend on which cell was asked first. An older world's cities are cut to the cell, as they were.
+     */
+    private void checkSpill() {
+        var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT.withSpacing(1024);
+        me.daddychurchill.CityWorld.worldgen.CitySites.Heights flat = (x, z) -> 70;
+        var town = me.daddychurchill.CityWorld.api.CitySettlements.Settlement.TOWN;
+        var map = new me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap() {
+            @Override
+            public me.daddychurchill.CityWorld.api.CitySettlements.Settlement at(int x, int z) {
+                double city = Math.hypot(x - 1000, z - 500);
+                if (city <= 560)
+                    return me.daddychurchill.CityWorld.api.CitySettlements.Settlement.CITY;
+                if (Math.hypot(x - 1750, z - 400) <= 80 || Math.hypot(x - 2130, z - 500) <= 250)
+                    return town;
+                return city <= 640 ? me.daddychurchill.CityWorld.api.CitySettlements.Settlement.SUBURB
+                        : me.daddychurchill.CityWorld.api.CitySettlements.Settlement.NONE;
+            }
+        };
+        var spilled = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, flat, (x, z) -> false, cities,
+                true, map, true);
+        var reversed = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, flat, (x, z) -> false, cities,
+                true, map, true);
+        var cut = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, flat, (x, z) -> false, cities,
+                true, map, false);
+        // the far town's cell first in one, the city's first in the other
+        var farFirst = reversed.cellSite(2, 0);
+        var big = spilled.cellSite(0, 0);
+        var beside = spilled.cellSite(1, 0);
+        var far = spilled.cellSite(2, 0);
+        var bigCut = cut.cellSite(0, 0);
+        var farCut = cut.cellSite(2, 0);
+        int fits = me.daddychurchill.CityWorld.worldgen.CitySites.largestThatFits(1024);
+        report.put("cities.spill", "a city 1,280 across at spacing 1024: " + (big == null ? "none" : big.districts() + " across")
+                + " (cut to the cell: " + (bigCut == null ? "none" : bigCut.districts() + " across") + "); the town beside it "
+                + (beside == null ? "not built" : beside.districts() + " across") + "; the town two cells off "
+                + (far == null ? "none" : far.districts() + " across") + " (cut: " + (farCut == null ? "none" : farCut.districts() + " across") + ")");
+        if (big == null || big.districts() != me.daddychurchill.CityWorld.worldgen.CitySites.LARGEST) {
+            fail("spill: a town 1,280 blocks across at spacing 1024 should be built 8 districts across in a 7.7 world, got "
+                    + (big == null ? "none" : big.districts()));
+            return;
+        }
+        if (bigCut == null || bigCut.districts() != fits)
+            fail("spill: an older world should still cut that city to the " + fits + " that fit its cell, got "
+                    + (bigCut == null ? "none" : bigCut.districts()));
+        if (farCut == null || farCut.districts() != 3)
+            fail("spill: an older world should build the town two cells off 3 across, got "
+                    + (farCut == null ? "none" : farCut.districts()));
+        // the city's ground in the next cell is the city's
+        for (int[] at : new int[][] { { 1100, 500 }, { 1600, 500 }, { 1000, -100 } })
+            if (spilled.siteAt(at[0], at[1]) != big)
+                fail("spill: the column " + at[0] + ", " + at[1] + ", in the next cell and inside the city, is not the city's");
+        if (beside != null)
+            fail("spill: a small town inside the big city's reach was built as a city of its own, at " + beside.centreX()
+                    + ", " + beside.centreZ());
+        if (far == null || far.districts() >= 3)
+            fail("spill: the town two cells off, too near the city at its full size, should be built smaller, got "
+                    + (far == null ? "none" : far.districts() + " across"));
+        if (far == null ? farFirst != null : farFirst == null || farFirst.centreX() != far.centreX()
+                || farFirst.centreZ() != far.centreZ() || farFirst.districts() != far.districts())
+            fail("spill: the town two cells off came out differently when its cell was asked before the city's");
+        java.util.List<me.daddychurchill.CityWorld.worldgen.CitySites.Site> all = new java.util.ArrayList<>();
+        for (int cx = -2; cx <= 4; cx++)
+            for (int cz = -2; cz <= 2; cz++) {
+                var site = spilled.cellSite(cx, cz);
+                if (site != null)
+                    all.add(site);
+            }
+        for (int i = 0; i < all.size(); i++)
+            for (int j = i + 1; j < all.size(); j++) {
+                var a = all.get(i);
+                var b = all.get(j);
+                if (Math.hypot(a.centreX() - b.centreX(), a.centreZ() - b.centreZ()) < a.reach() + b.reach())
+                    fail("spill: the cities at " + a.centreX() + ", " + a.centreZ() + " and " + b.centreX() + ", "
+                            + b.centreZ() + " share ground");
+            }
+    }
+
     private void checkZones() {
         var base = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
         var none = java.util.Optional.<Boolean>empty();
