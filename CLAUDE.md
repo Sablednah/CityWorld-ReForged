@@ -57,12 +57,18 @@ his words and the design.
   walls 0 -> 5,431 in the "fire" districts and none outside. Vanilla land: each city one zone on the survey map;
   a fire city (489 sections with its bricks) and a ruined one (92 spawners, moss, vines, no fire). A zoned
   Modern world finds and draws a vault (chunk 1,-49). `FAILED` 0 throughout.
-- **State:** master `52ffc5b2` is the first spike (committed, not pushed); everything after it (named kinds, by
-  city, vaults, docs: CHANGELOG `7.7.0 (unreleased)`, CURSEFORGE-CONFIGURATION `zones`, PALETTES "Zones: a look by
-  place", EXAMPLES 24) and the five worktrees' ports: see `git log` and `git status` in each. The worktrees take
-  it by `git apply -3` of master's diff, then the line's dialect for `ZoneKinds.java`
-  (`ResourceLocation`, `registryOrThrow`, `.location()` on 1.20.1 and 1.21.1), `displayer.accept` in the F3 entry
-  there, and `event.worldRegistry` on 26.3.
+- **State (2026-12-12 16:40): committed on all six lines, NOT pushed** (he has not asked). Master `52ffc5b2`
+  (first spike) + `1c8488d8` (named kinds, by city, vaults) + `97af15fd` (docs: CHANGELOG `7.7.0 (unreleased)`,
+  CURSEFORGE-CONFIGURATION `zones`, PALETTES "Zones: a look by place", EXAMPLES 24); one commit a line: 1.21.1
+  `0f6e9207`, 1.20.1 `94a964d2`, 26.1 `c999ff6c`, 26.2 `fb6dc68a`, 26.3 `6c0af118`. The lines took it by
+  `git apply -3` of master's diff, then the line's dialect: `ZoneKinds.java` (`ResourceLocation`,
+  `registryOrThrow`, `.location()` on 1.20.1 and 1.21.1), `displayer.accept` in the F3 entry there, and
+  `event.worldRegistry` on 26.3. **Self-tests: all six PASS** (15:35 to 16:35; 249 checks on 1.21.11, 1.21.1 and
+  26.1.2, 238 on 1.20.1, 271 on 26.2, 248 on 26.3; plans unchanged fd6df8c0 / 5be00684 / c4b95b7c, 1.21.1 its own
+  fa29df71 / f29cd995; the zone tally the same on every line). **Fleet: 12 instances on these builds**
+  (`DEPLOYED-<the sha above>`; the jars are still named 7.6.0). A test pack for him (fire, water and earth zones
+  that change wall blocks) is `cityworld-zones-test-elements.zip` in the `CityWork-ReForged` instance folder.
+  ⚠ A world made with the first spike build kept its zones under `decay.zones`, which nothing reads now.
 - **Not done:** a zone condition of its own in spawn/room files (they go by look and style); the Customize
   screen cannot list a pack's zones (its row offers Default, Off and mixes of the built-in three); zones on the
   ruined Nether twin and the End not looked at; version still 7.6.0.
