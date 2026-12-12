@@ -93,6 +93,13 @@ public final class CitySites {
      */
     private final CityWorldSettingsData.Cities config;
     private final boolean fitToCell;
+    /**
+     * Whether a settlement map's towns are sized by the map alone and not by the cell they are centred in (a world
+     * made with 7.7 or later): a city too big for its cell reaches into the cells beside it, and a town in its way
+     * is built smaller or not at all. False keeps 7.5's rule, the biggest that fits the cell, so an older world's
+     * cities stay as they are.
+     */
+    private final boolean spill;
     private final SimplexNoiseGenerator wobble;
     private final ConcurrentHashMap<Long, Verdict> cells = new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicLong exactCalls = new java.util.concurrent.atomic.AtomicLong(),
@@ -131,7 +138,18 @@ public final class CitySites {
     public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
             CityWorldSettingsData.Cities config, boolean fitToCell,
             me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements) {
+        this(seed, streetLevel, seaLevel, heights, rivers, config, fitToCell, settlements, false);
+    }
+
+    /**
+     * @param spill a settlement map's towns are not cut to their cell (7.7): see {@link #spill}. Nothing to a world
+     *              without a settlement map, whose cities are rolled to fit
+     */
+    public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
+            CityWorldSettingsData.Cities config, boolean fitToCell,
+            me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements, boolean spill) {
         this.settlements = settlements;
+        this.spill = spill && settlements != null;
         this.fitToCell = fitToCell;
         this.seed = seed;
         this.config = config;
@@ -428,13 +446,14 @@ public final class CitySites {
         int spacing = config.spacing();
         int cellX = Math.floorDiv(blockX, spacing), cellZ = Math.floorDiv(blockZ, spacing);
         int inX = blockX - cellX * spacing, inZ = blockZ - cellZ * spacing;
-        int far = maxReach();
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) {
+        int far = maxReach(), rings = ringsFor(far);
+        for (int dx = -rings; dx <= rings; dx++)
+            for (int dz = -rings; dz <= rings; dz++) {
                 if (dx == 0 && dz == 0)
                     continue;
-                int gapX = dx < 0 ? inX : dx > 0 ? spacing - 1 - inX : 0;
-                int gapZ = dz < 0 ? inZ : dz > 0 ? spacing - 1 - inZ : 0;
+                // blocks from the column to the nearest edge of that cell
+                int gapX = dx < 0 ? inX + (-dx - 1) * spacing : dx > 0 ? spacing - 1 - inX + (dx - 1) * spacing : 0;
+                int gapZ = dz < 0 ? inZ + (-dz - 1) * spacing : dz > 0 ? spacing - 1 - inZ + (dz - 1) * spacing : 0;
                 if (gapX > far || gapZ > far)
                     continue;
                 Site next = cellSite(cellX + dx, cellZ + dz);
@@ -453,9 +472,9 @@ public final class CitySites {
         if (own != null && own.site() != null && (settlements == null || covers(own.site(), blockX, blockZ)))
             return own.site();
         if (settlements != null) {
-            int spacing = config.spacing();
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++) {
+            int spacing = config.spacing(), rings = ringsFor(maxReach());
+            for (int dx = -rings; dx <= rings; dx++)
+                for (int dz = -rings; dz <= rings; dz++) {
                     if (dx == 0 && dz == 0)
                         continue;
                     Verdict next = knownVerdictAt(blockX + dx * spacing, blockZ + dz * spacing);
@@ -478,10 +497,30 @@ public final class CitySites {
         return dx * dx + dz * dz <= reach * reach;
     }
 
-    /** The farthest any city's ground reaches from its middle, at the biggest size this spacing allows. */
+    /** The most districts across a settlement map's town is ever built. */
+    public static final int LARGEST = 8;
+
+    /**
+     * The most districts across a town of the settlement map is built here: {@link #LARGEST} where cities may reach
+     * over their cell's edge (7.7), else the biggest that fits the cell.
+     */
+    public int largestTown() {
+        return spill ? LARGEST : Math.min(LARGEST, largestThatFits(config.spacing()));
+    }
+
+    /** The farthest any city's ground reaches from its middle, at the biggest size this world builds. */
     private int maxReach() {
-        int districts = Math.max(1, Math.min(8, largestThatFits(config.spacing())));
-        return (int) Math.ceil(districts * DISTRICT / 2 * (1.0 + WOBBLE)) + APRON + TAPER_MAX + 12;
+        return reachOf(Math.max(1, largestTown())) + 12;
+    }
+
+    /** Blocks from its middle past which a city of this many districts across changes nothing ({@link Site#reach}). */
+    private static int reachOf(int districts) {
+        return (int) Math.ceil(districts * DISTRICT / 2 * (1.0 + WOBBLE)) + APRON + TAPER_MAX;
+    }
+
+    /** How many cells away a city's middle can be and its ground still come within {@code blocks} of a cell. */
+    private int ringsFor(int blocks) {
+        return Math.max(1, (blocks + config.spacing() - 1) / config.spacing());
     }
 
     /**
@@ -824,11 +863,15 @@ public final class CitySites {
         int townClass = Math.max(1, settlements.smallestCity().ordinal());
         // a town's suburbs: down to suburbs, or to villages when villages are cities themselves
         int floor = Math.max(1, Math.min(townClass, me.daddychurchill.CityWorld.api.CitySettlements.Settlement.SUBURB.ordinal()));
-        // the cell and half a cell round it, so a town across the cell's edge is seen whole
+        // the cell and half a cell round it, so a town across the cell's edge is seen whole; and where a town may be
+        // bigger than its cell (7.7), at least as far round as the biggest town's radius, or its suburbs past the
+        // window would go uncounted and it would be built small
+        int margin = spill ? Math.max(spacing / 2, LARGEST * DISTRICT / 2) : spacing / 2;
+        int window = spacing + 2 * margin;
         int step = Math.max(SETTLED_STEP_MIN, Math.min(SETTLED_STEP_MAX, settlements.resolution()));
-        step = Math.max(step, (2 * spacing + SETTLED_SAMPLES_MAX - 1) / SETTLED_SAMPLES_MAX); // a ceiling (Math.ceilDiv is Java 18)
-        int n = 2 * spacing / step;
-        int x0 = cellX * spacing - spacing / 2, z0 = cellZ * spacing - spacing / 2;
+        step = Math.max(step, (window + SETTLED_SAMPLES_MAX - 1) / SETTLED_SAMPLES_MAX); // a ceiling (Math.ceilDiv is Java 18)
+        int n = window / step;
+        int x0 = cellX * spacing - margin, z0 = cellZ * spacing - margin;
         byte[] grid = new byte[n * n];
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
@@ -837,7 +880,8 @@ public final class CitySites {
         record Found(int i, int j, long mass, int core, int firstI, int firstJ) {}
         java.util.List<Found> cores = new java.util.ArrayList<>();
         boolean[] seen = new boolean[n * n];
-        int inner0 = n / 4, inner1 = n / 4 + n / 2;
+        // the cell itself: a town is found from its own cell's ground
+        int inner0 = spill ? margin / step : n / 4, inner1 = spill ? Math.min(n, (margin + spacing) / step) : n / 4 + n / 2;
         for (int i0 = inner0; i0 < inner1; i0++)
             for (int j0 = inner0; j0 < inner1; j0++) {
                 int start = i0 * n + j0;
@@ -869,7 +913,7 @@ public final class CitySites {
         cores.sort((p, q) -> p.mass() != q.mass() ? Long.compare(q.mass(), p.mass())
                 : p.firstI() != q.firstI() ? Integer.compare(p.firstI(), q.firstI()) : Integer.compare(p.firstJ(), q.firstJ()));
         java.util.List<Town> out = new java.util.ArrayList<>(cores.size());
-        int largest = Math.min(8, largestThatFits(spacing));
+        int largest = largestTown();
         for (Found core : cores) {
             int reach = (int) Math.ceil(2 * Math.sqrt(core.core() / Math.PI)) + 1;
             int area = 0;
@@ -893,16 +937,44 @@ public final class CitySites {
      * waits in a ring.
      */
     private Site clash(int cellX, int cellZ, int centreX, int centreZ, int districts) {
-        double reach = Math.ceil(districts * DISTRICT / 2 * (1.0 + WOBBLE)) + APRON + TAPER_MAX;
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) {
+        double reach = reachOf(districts);
+        // Two cities each inside their own cell meet only across one edge. Two that may reach over their edges (7.7)
+        // can meet from two cells apart at the closest spacings: every cell either could reach from is asked.
+        int rings = spill ? ringsFor((int) reach + maxReach()) : 1;
+        if (spill) { // where the site would really stand (tryAt): on a chunk corner, up to 15 blocks from the town's middle
+            centreX = Math.floorDiv(centreX, 16) * 16;
+            centreZ = Math.floorDiv(centreZ, 16) * 16;
+        }
+        for (int dx = -rings; dx <= rings; dx++)
+            for (int dz = -rings; dz <= rings; dz++) {
                 if (dx == 0 && dz == 0 || !before(cellX + dx, cellZ + dz, cellX, cellZ))
+                    continue;
+                // judging a cell costs its ground's heights: not asked of one none of whose towns could come near
+                if (spill && !couldMeet(cellX + dx, cellZ + dz, centreX, centreZ, reach))
                     continue;
                 Site other = cellSite(cellX + dx, cellZ + dz);
                 if (other != null && Math.hypot(other.centreX() - centreX, other.centreZ() - centreZ) < reach + other.reach())
                     return other;
             }
         return null;
+    }
+
+    /**
+     * Whether any town a cell might build, at its full size, would come within {@code reach} of this middle: from
+     * the map alone, so a far cell's ground is never read to learn it could not matter. (A site's middle is its
+     * town's, moved to a chunk corner: the 32 is that, both ends.)
+     */
+    private boolean couldMeet(int cellX, int cellZ, int centreX, int centreZ, double reach) {
+        java.util.List<Town> towns = townsOf(cellX, cellZ);
+        int spacing = config.spacing();
+        for (int t = 0; t < Math.min(SETTLED_TRIES, towns.size()); t++) {
+            Town town = towns.get(t);
+            if (Math.floorDiv(town.centreX(), spacing) != cellX || Math.floorDiv(town.centreZ(), spacing) != cellZ)
+                continue;
+            if (Math.hypot(town.centreX() - centreX, town.centreZ() - centreZ) < reach + reachOf(town.districts()) + 32)
+                return true;
+        }
+        return false;
     }
 
     /** Whether cell a is judged before cell b when their towns meet: a bigger biggest town, then the seed's hash. */
