@@ -243,7 +243,7 @@ public final class Palettes {
 
     /** The world's look (settings {@code world.look}), or null: unset, or not a name a tag can carry. */
     public static String lookOf(CityWorldGenerator generator) {
-        String look = generator.getSettings().look;
+        String look = generator.lookHere(); // (the zone's, while one of its districts is planned or drawn)
         if (look == null || look.isBlank())
             return null;
         look = look.trim().toLowerCase(Locale.ROOT);

@@ -253,7 +253,7 @@ public final class RoomFiles {
                 continue;
             if (!r.looks().isEmpty() && (look == null || !contains(r.looks(), look)))
                 continue;
-            if (!r.styles().isEmpty() && !contains(r.styles(), generator.worldStyle.name()))
+            if (!r.styles().isEmpty() && !contains(r.styles(), generator.styleHere().name()))
                 continue;
             if (!r.districts().isEmpty() && (district == null || !contains(r.districts(), district)))
                 continue;

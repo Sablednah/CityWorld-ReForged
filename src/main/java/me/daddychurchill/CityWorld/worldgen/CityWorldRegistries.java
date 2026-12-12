@@ -98,5 +98,7 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(Airborne.CRAFT, Airborne.Craft.CODEC);
         // block swaps for one look (LookSwaps)
         event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
+        // kinds of zone (ZoneKinds): a state and a look for a stretch of the world
+        event.dataPackRegistry(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
     }
 }

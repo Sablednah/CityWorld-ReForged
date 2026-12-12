@@ -147,7 +147,7 @@ public class FloatingRoadLot extends RoadLot {
 				chunk.width - sidewalkWidth, crosswalkEast, false);
 
 		// decay please
-		if (generator.getSettings().includeDecayedRoads) {
+		if (generator.decaysRoads()) {
 
 			// center bit
 			decayRoad(chunk, sidewalkWidth, chunk.width - sidewalkWidth, pavementLevel, sidewalkWidth,

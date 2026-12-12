@@ -100,6 +100,19 @@ public class CityWorldSettings {
     public double oddsOfPristineRoad = 0.0;
 
     /**
+     * How an APOCALYPSE decays (the style sets these, below): gently, with a fair few roads still whole. A ruined
+     * zone of another style's world ({@code zones}) decays the same way wherever that world has left the
+     * setting alone ({@code CityWorldGenerator.buildingDecayIntensity()} and its neighbours).
+     */
+    public static final double APOCALYPSE_BUILDING_DECAY = 0.5, APOCALYPSE_ROAD_DECAY = 0.4,
+            APOCALYPSE_PRISTINE_ROADS = 0.3;
+    /** The world's zones ({@code zones}); {@code CityWorldGenerator.kindAt} reads it. */
+    public CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
+    /** {@code decay.vaults} and {@code decay.hiddenSpawners}: empty = as the style has it (see the generator). */
+    public java.util.Optional<Boolean> vaults = java.util.Optional.empty(),
+            hiddenSpawners = java.util.Optional.empty();
+
+    /**
      * Whether the bundled classic schematics (the old zarp catalog) may be dropped into generated
      * cities. Upstream only placed schematics when a WorldEdit-loaded folder existed, so it was
      * effectively off for most players; here the catalog always ships, so this defaults off and is
@@ -630,7 +643,8 @@ public class CityWorldSettings {
                 d.shops().gymLeaderLevel());
         CityWorldSettingsData.Subways sw = new CityWorldSettingsData.Subways(v, v);
         return new CityWorldSettingsData(f, t2, d.spawns(), d.treasures(), d.world(), d.radius(), d.naming(),
-                d.mobs(), og2, sh, d.decay(), d.caves(), sw, d.structures(), d.cities(), d.roads(), d.addons());
+                d.mobs(), og2, sh, d.decay(), d.caves(), sw, d.structures(), d.cities(), d.roads(), d.addons(),
+                d.zones());
     }
 
     /**
@@ -730,6 +744,9 @@ public class CityWorldSettings {
         roadDecayIntensity = dk.roadIntensity();
         oddsOfDecayFire = dk.oddsOfDecayFire();
         oddsOfPristineRoad = dk.oddsOfPristineRoad();
+        zones = data.zones();
+        vaults = dk.vaults();
+        hiddenSpawners = dk.hiddenSpawners();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = s.spawnBeings();
@@ -866,7 +883,8 @@ public class CityWorldSettings {
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic,
                 oddsOfAtmInShops, oddsOfAtmInMalls, bankPlazaRadius, oddsOfPokecenter, oddsOfGym, gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
-                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad);
+                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
+                hiddenSpawners);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData.Roads roads = new CityWorldSettingsData.Roads(driveOnLeft, speedLimitUrban, speedLimitRural,
@@ -877,7 +895,7 @@ public class CityWorldSettings {
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
                         carParkMinLevels, carParkMaxLevels));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, structures, cities, roads, addons);
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
     }
 
     /** Other mods' settings for this world ({@code "addons"}, 7.5): carried through untouched. */
@@ -1032,9 +1050,9 @@ public class CityWorldSettings {
 
             // A slow, gentle decay the greenery is reclaiming (I Am Legend, not Mad Max): light collapse,
             // no burning ruins (fires already off above), and a fair few roads still usable.
-            buildingDecayIntensity = 0.5; // DIFFERENT — gentle, weathered, not obliterated
-            roadDecayIntensity = 0.4; // DIFFERENT
-            oddsOfPristineRoad = 0.3; // DIFFERENT — ~30% of roads still pass
+            buildingDecayIntensity = APOCALYPSE_BUILDING_DECAY; // DIFFERENT — gentle, weathered, not obliterated
+            roadDecayIntensity = APOCALYPSE_ROAD_DECAY; // DIFFERENT
+            oddsOfPristineRoad = APOCALYPSE_PRISTINE_ROADS; // DIFFERENT — ~30% of roads still pass
 
             spawnBaddies = Odds.oddsSomewhatLikely; // DIFFERENT — up the hostiles
             spawnersInMines = true; // DIFFERENT
