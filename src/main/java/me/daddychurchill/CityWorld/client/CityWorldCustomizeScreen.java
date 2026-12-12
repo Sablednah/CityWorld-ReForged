@@ -89,6 +89,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private double overgrowthMoss;
     // decay group — carried through untouched (the world style sets these; datapack tunes them, no picker yet)
     private double buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad;
+    /** {@code decay.zones}: no row yet, carried through so a preset's or a datapack's zones are kept. */
+    private CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
     // spawns
     private Chance spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants;
     private boolean nameVillagers, showVillagersNames, wildAnimals, cityAnimals;
@@ -257,6 +259,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         roadDecayIntensity = dk.roadIntensity();
         oddsOfDecayFire = dk.oddsOfDecayFire();
         oddsOfPristineRoad = dk.oddsOfPristineRoad();
+        zones = dk.zones();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = Chance.nearest(s.spawnBeings());
@@ -604,6 +607,17 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> overgrowthMoss = v),
                 "How much of the moss carpet that overgrowth lays on roads, roofs and ground is laid. The vines,"
                         + " plants and mossy stone are not changed."));
+        // 7.7: ruin by place (decay.zones). A mix a preset holds that is none of these is kept as "Custom".
+        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Component::literal,
+                v -> zones = v.equals("Custom") ? zones : zoneMix(v, zones.size())),
+                "Makes the world a patchwork of areas: standing (as built), abandoned (as built, overgrown, nobody"
+                        + " home) and ruined (decayed, overgrown, with all that an Apocalypse brings). Off: the whole"
+                        + " world is what the switches above make it. Areas are whole districts, so no building is"
+                        + " half in one."));
+        pair(row, tip(cycle("Zone size", withValue(ZONE_SIZES, zones.size()), zones.size(),
+                v -> Component.literal("about " + v * 160 + " blocks"),
+                v -> zones = new CityWorldSettingsData.Zones(zones.standing(), zones.abandoned(), zones.ruined(), v)),
+                "How far across an area of Zones is. Used only while Zones is on."));
         flush(row);
 
         this.list.addHeader(Component.literal("Spawns"));
@@ -749,7 +763,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 oddsOfAtmInShops.value, oddsOfAtmInMalls.value, oddsOfPokecenter.value, oddsOfGym.value,
                 gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
-                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad);
+                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, zones);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData data = new CityWorldSettingsData(
@@ -957,6 +971,38 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private static final Double[] MOSS_CHOICES = { 0.0, 0.25, 0.5, 0.75, 1.0 };
+
+    private static final Integer[] ZONE_SIZES = { 1, 2, 3, 4, 6, 8, 12 };
+
+    /** The Zones row's mixes, as weights of standing, abandoned and ruined ({@code decay.zones}). */
+    private static final java.util.Map<String, double[]> ZONE_MIXES = new java.util.LinkedHashMap<>();
+    static {
+        ZONE_MIXES.put("Off", new double[] { 0, 0, 0 });
+        ZONE_MIXES.put("Mixed", new double[] { 1, 1, 1 });
+        ZONE_MIXES.put("Mostly ruined", new double[] { 1, 1, 4 });
+        ZONE_MIXES.put("Mostly standing", new double[] { 4, 1, 1 });
+        ZONE_MIXES.put("Ruined and abandoned", new double[] { 0, 1, 1 });
+        ZONE_MIXES.put("Standing and abandoned", new double[] { 1, 1, 0 });
+    }
+
+    private static String zoneMixOf(CityWorldSettingsData.Zones z) {
+        for (var e : ZONE_MIXES.entrySet())
+            if (e.getValue()[0] == z.standing() && e.getValue()[1] == z.abandoned() && e.getValue()[2] == z.ruined())
+                return e.getKey();
+        return "Custom";
+    }
+
+    private static String[] zoneMixes(CityWorldSettingsData.Zones z) {
+        java.util.List<String> names = new java.util.ArrayList<>(ZONE_MIXES.keySet());
+        if (zoneMixOf(z).equals("Custom"))
+            names.add("Custom");
+        return names.toArray(new String[0]);
+    }
+
+    private static CityWorldSettingsData.Zones zoneMix(String name, int size) {
+        double[] w = ZONE_MIXES.get(name);
+        return new CityWorldSettingsData.Zones(w[0], w[1], w[2], size);
+    }
 
     /** The choices, and the value itself where it is none of them (a preset's 0.6 is not rounded away on save). */
     private static Double[] withShare(Double[] choices, double value) {

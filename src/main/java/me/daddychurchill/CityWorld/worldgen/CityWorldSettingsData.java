@@ -906,7 +906,11 @@ public record CityWorldSettingsData(
      * (low intensity, no fire); DESTROYED is heavy nuke/invasion damage (high intensity, fire on).
      */
     public record Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire,
-            double oddsOfPristineRoad) {
+            double oddsOfPristineRoad, Zones zones) {
+
+        public Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire, double oddsOfPristineRoad) {
+            this(buildingIntensity, roadIntensity, oddsOfDecayFire, oddsOfPristineRoad, Zones.DEFAULT);
+        }
 
         /** 1.0 = the tuned baseline severity; scales the number + radius of the collapse holes. */
         public static final double DEFAULT_INTENSITY = 1.0;
@@ -920,8 +924,32 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("buildingIntensity", DEFAULT_INTENSITY).forGetter(Decay::buildingIntensity),
                 Codec.DOUBLE.optionalFieldOf("roadIntensity", DEFAULT_INTENSITY).forGetter(Decay::roadIntensity),
                 Codec.DOUBLE.optionalFieldOf("oddsOfDecayFire", DEFAULT_ODDS_OF_DECAY_FIRE).forGetter(Decay::oddsOfDecayFire),
-                Codec.DOUBLE.optionalFieldOf("oddsOfPristineRoad", 0.0).forGetter(Decay::oddsOfPristineRoad)
+                Codec.DOUBLE.optionalFieldOf("oddsOfPristineRoad", 0.0).forGetter(Decay::oddsOfPristineRoad),
+                Zones.CODEC.optionalFieldOf("zones", Zones.DEFAULT).forGetter(Decay::zones)
         ).apply(i, Decay::new));
+    }
+
+    /**
+     * Ruin by place (7.7): a world in zones, each of them {@code standing} (as built, nothing overgrown),
+     * {@code abandoned} (as built, overgrown, nobody home) or {@code ruined} (decayed and overgrown), whatever the
+     * world's own switches say. The three numbers are weights: {@code {"standing": 2, "ruined": 1}} ruins a zone in
+     * three. All zero (the default) is no zones: the whole world is what its settings make it, as before.
+     * {@code size} is how big a zone is, in districts a side (a district is 160 blocks); zones are whole
+     * districts, so no building is half in one.
+     */
+    public record Zones(double standing, double abandoned, double ruined, int size) {
+        public static final Zones DEFAULT = new Zones(0.0, 0.0, 0.0, 4);
+        public static final Codec<Zones> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("standing", 0.0).forGetter(Zones::standing),
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("abandoned", 0.0).forGetter(Zones::abandoned),
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("ruined", 0.0).forGetter(Zones::ruined),
+                Codec.intRange(1, 32).optionalFieldOf("size", 4).forGetter(Zones::size)
+        ).apply(i, Zones::new));
+
+        /** Whether the world is zoned at all. */
+        public boolean any() {
+            return standing + abandoned + ruined > 0.0;
+        }
     }
 
     // --- who turns up, and how often -----------------------------------------------------------

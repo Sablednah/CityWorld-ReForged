@@ -104,7 +104,56 @@ public class CityWorldGenerator {
      * draws none of the ruin. Planning code that must match the ruined world tests {@link #worldStyle}.
      */
     public boolean isApocalypseStyle() {
+        // a world of zones (decay.zones): while a district is drawn, the ruin is the district's, not the world's
+        Zone zone = DRAWING.get();
+        if (zone != null && zone != Zone.WORLD)
+            return zone == Zone.RUINED && isModernStyle() && !settings.pristine;
         return worldStyle == WorldStyle.APOCALYPSE && !settings.pristine;
+    }
+
+    /**
+     * The style to draw this district in: the world's, except that in a world of zones a MODERN-family world's
+     * ruined district is APOCALYPSE and its standing or abandoned one MODERN. For what is chosen by style while a
+     * chunk is drawn (spawn files, room files, shop kinds, wraps); planning reads {@link #worldStyle}.
+     */
+    public WorldStyle styleHere() {
+        Zone zone = DRAWING.get();
+        if (zone == null || zone == Zone.WORLD || !isModernStyle() || settings.pristine)
+            return worldStyle;
+        return zone == Zone.RUINED ? WorldStyle.APOCALYPSE : WorldStyle.MODERN;
+    }
+
+    /** The zone of the district this thread is drawing (set round drawing a chunk: PlatMap), or null. */
+    private static final ThreadLocal<Zone> DRAWING = new ThreadLocal<>();
+
+    public static Zone drawingZone() {
+        return DRAWING.get();
+    }
+
+    /** Sets the zone being drawn and answers the one before, for {@link #exitZone}. */
+    public static Zone enterZone(Zone zone) {
+        Zone before = DRAWING.get();
+        if (zone == null)
+            DRAWING.remove();
+        else
+            DRAWING.set(zone);
+        return before;
+    }
+
+    public static void exitZone(Zone before) {
+        enterZone(before);
+    }
+
+    /** Whether buildings decay in the district being drawn (its zone), or by the world's switch outside drawing. */
+    public boolean decaysBuildings() {
+        Zone zone = DRAWING.get();
+        return zone == null || zone == Zone.WORLD ? getSettings().includeDecayedBuildings : zone == Zone.RUINED;
+    }
+
+    /** Whether roads decay in the district being drawn (its zone), or by the world's switch outside drawing. */
+    public boolean decaysRoads() {
+        Zone zone = DRAWING.get();
+        return zone == null || zone == Zone.WORLD ? getSettings().includeDecayedRoads : zone == Zone.RUINED;
     }
 
     /**
@@ -172,6 +221,66 @@ public class CityWorldGenerator {
      * without a world behind it.
      */
     public volatile boolean buildingKinds;
+
+    /** What a place is, in a world of zones ({@code decay.zones}): {@code WORLD} is "whatever the settings say". */
+    public enum Zone { WORLD, STANDING, ABANDONED, RUINED }
+
+    /**
+     * The zone of a chunk. Zones are whole districts (platmaps), gathered round one point for every
+     * {@code size} x {@code size} districts: a district belongs to the nearest point, and the point's zone is dealt
+     * by the setting's weights from the world's seed. {@code WORLD} everywhere in a world without zones, so
+     * nothing there changes.
+     */
+    public Zone zoneAt(int chunkX, int chunkZ) {
+        me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Zones z = getSettings().zones;
+        if (z == null || !z.any() || getSettings().pristine)
+            return Zone.WORLD; // (the city before the fall, /cityworld, has no ruin to zone)
+        int px = Math.floorDiv(chunkX, PlatMap.Width), pz = Math.floorDiv(chunkZ, PlatMap.Width);
+        int size = z.size(), cx = Math.floorDiv(px, size), cz = Math.floorDiv(pz, size);
+        long seed = getWorldSeed() ^ 0x5A0E5D15C0FFEE11L;
+        double best = Double.MAX_VALUE;
+        long won = 0L;
+        for (int i = cx - 1; i <= cx + 1; i++)
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                long h = mix(seed ^ (i * 0x9E3779B97F4A7C15L) ^ (j * 0xC2B2AE3D27D4EB4FL));
+                double sx = (i + ((h >>> 11) & 0xFFFF) / 65536.0) * size, sz = (j + ((h >>> 27) & 0xFFFF) / 65536.0) * size;
+                double dx = px + 0.5 - sx, dz = pz + 0.5 - sz, d = dx * dx + dz * dz;
+                if (d < best) {
+                    best = d;
+                    won = h;
+                }
+            }
+        double roll = ((mix(won) >>> 11) & 0xFFFFFF) / (double) 0x1000000 * (z.standing() + z.abandoned() + z.ruined());
+        if (roll < z.standing())
+            return Zone.STANDING;
+        return roll < z.standing() + z.abandoned() ? Zone.ABANDONED : Zone.RUINED;
+    }
+
+    private static long mix(long h) {
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        h *= 0xC4CEB9FE1A85EC53L;
+        return h ^ (h >>> 33);
+    }
+
+    /** Whether buildings decay at a chunk: its zone, or the world's switch where there are no zones. */
+    public boolean buildingsDecayAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? getSettings().includeDecayedBuildings : zone == Zone.RUINED;
+    }
+
+    /** Whether roads decay at a chunk: its zone, or the world's switch where there are no zones. */
+    public boolean roadsDecayAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? getSettings().includeDecayedRoads : zone == Zone.RUINED;
+    }
+
+    /** Whether the overgrowth pass runs at a chunk: a ruined or an abandoned zone overgrows, a standing one does not. */
+    public boolean overgrowsAt(int chunkX, int chunkZ) {
+        Zone zone = zoneAt(chunkX, chunkZ);
+        return zone == Zone.WORLD ? overgrows() : zone != Zone.STANDING;
+    }
 
     /**
      * Whether the overgrowth pass runs: the setting, except that an APOCALYPSE world made before 7.4 has it on

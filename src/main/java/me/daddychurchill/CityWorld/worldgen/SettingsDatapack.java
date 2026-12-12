@@ -125,6 +125,14 @@ public final class SettingsDatapack {
         decay.addProperty("roadIntensity", dk.roadIntensity());
         decay.addProperty("oddsOfDecayFire", dk.oddsOfDecayFire());
         decay.addProperty("oddsOfPristineRoad", dk.oddsOfPristineRoad());
+        if (dk.zones().any()) {
+            JsonObject zones = new JsonObject();
+            zones.addProperty("standing", dk.zones().standing());
+            zones.addProperty("abandoned", dk.zones().abandoned());
+            zones.addProperty("ruined", dk.zones().ruined());
+            zones.addProperty("size", dk.zones().size());
+            decay.add("zones", zones);
+        }
         root.add("decay", decay);
 
         CityWorldSettingsData.Spawns s = d.spawns();

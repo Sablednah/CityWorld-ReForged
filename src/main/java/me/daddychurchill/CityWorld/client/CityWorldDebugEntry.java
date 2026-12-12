@@ -102,6 +102,10 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
             }
             for (String line : cityLines)
                 displayer.addLine("[CityWorld] " + line);
+            // a world of zones (decay.zones): which one this is
+            var zone = context.zoneAt(pos.getX() >> 4, pos.getZ() >> 4);
+            if (zone != CityWorldGenerator.Zone.WORLD)
+                displayer.addLine("[CityWorld] zone " + zone.name().toLowerCase(java.util.Locale.ROOT));
             // Two lines, not one: the single combined line ran past the width of the F3 overlay.
             displayer.addLine(String.format("[CityWorld] street %d  sea %d  maxFloors %d",
                     context.streetLevel, context.seaLevel, context.getSettings().maxBuildingFloors));

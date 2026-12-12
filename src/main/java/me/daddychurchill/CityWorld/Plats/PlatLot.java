@@ -376,7 +376,7 @@ public abstract class PlatLot {
 		// here, AFTER the lot's own decoration and any decay above, so the greenery isn't itself
 		// decayed. Buildings/roads/roundabouts/schematics only (nature lots grow their own cover).
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 3);
-		if (generator.overgrows()
+		if (generator.overgrowsAt(chunkX, chunkZ)
 				&& (style == LotStyle.STRUCTURE || style == LotStyle.ROAD || style == LotStyle.ROUNDABOUT))
 			me.daddychurchill.CityWorld.Support.Overgrowth.apply(generator, this, chunk, chunkOdds);
 
@@ -933,7 +933,7 @@ public abstract class PlatLot {
 		}
 
 		// overgrown worlds: dripstone reclaiming the abandoned shaft (stalactites/stalagmites/clumps)
-		if (generator.overgrows())
+		if (generator.overgrowsAt(chunkX, chunkZ))
 			withForkedDice(() -> me.daddychurchill.CityWorld.Support.Overgrowth.dripstoneMine(chunk, floorY, chunkOdds));
 
 		// copper-age shoring: cut-copper support frames with a dangling chain cable, patinated by depth
@@ -1530,7 +1530,7 @@ public abstract class PlatLot {
 	 * agrees — it is wholly pristine or wholly decayed, never half-and-half.
 	 */
 	public boolean buildingsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedBuildings) {
+		if (!generator.buildingsDecayAt(chunkX, chunkZ)) {
 			// a world that keeps its buildings can still lose one now and then in a district that names a chance
 			// (cities.districtRuin, 7.4): rolled once per building, like the pristine roll; only while a chunk is
 			// being drawn, when the district is known
@@ -1569,7 +1569,7 @@ public abstract class PlatLot {
 	 * per chunk (roads aren't one connected object) and cached, so a chunk is wholly intact or wholly decayed.
 	 */
 	public boolean roadsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedRoads)
+		if (!generator.roadsDecayAt(chunkX, chunkZ))
 			return false;
 		if (roadDecayThisLot == null) {
 			double pristine = generator.getSettings().oddsOfPristineRoad;

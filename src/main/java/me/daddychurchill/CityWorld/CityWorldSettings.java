@@ -98,6 +98,8 @@ public class CityWorldSettings {
     public double roadDecayIntensity = CityWorldSettingsData.Decay.DEFAULT_INTENSITY;
     public double oddsOfDecayFire = CityWorldSettingsData.Decay.DEFAULT_ODDS_OF_DECAY_FIRE;
     public double oddsOfPristineRoad = 0.0;
+    /** Ruin by place ({@code decay.zones}); {@code CityWorldGenerator.zoneAt} reads it. */
+    public CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
 
     /**
      * Whether the bundled classic schematics (the old zarp catalog) may be dropped into generated
@@ -727,6 +729,7 @@ public class CityWorldSettings {
         roadDecayIntensity = dk.roadIntensity();
         oddsOfDecayFire = dk.oddsOfDecayFire();
         oddsOfPristineRoad = dk.oddsOfPristineRoad();
+        zones = dk.zones();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = s.spawnBeings();
@@ -863,7 +866,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic,
                 oddsOfAtmInShops, oddsOfAtmInMalls, oddsOfPokecenter, oddsOfGym, gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
-                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad);
+                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, zones);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData.Roads roads = new CityWorldSettingsData.Roads(driveOnLeft, speedLimitUrban, speedLimitRural,

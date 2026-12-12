@@ -757,6 +757,50 @@ public final class ChunkProbe {
                 ((me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator()).highways().biasForSurvey());
     }
 
+    /**
+     * {@code -Dcityworld.probe=survey:zones}: the world's zones ({@code decay.zones}) as a map of districts,
+     * {@code -Dcityworld.probe.cells} (default 24) each way from the origin: {@code S} standing, {@code a}
+     * abandoned, {@code #} ruined, {@code .} a world without zones. No chunk is generated.
+     */
+    private static void surveyZones(ServerLevel level) {
+        if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)) {
+            CityWorldMod.LOGGER.warn("SURVEY zones: this dimension is not CityWorld's");
+            return;
+        }
+        var ctx = cw.getContext(level);
+        int cells = Integer.getInteger("cityworld.probe.cells", 24);
+        int w = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+        java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
+        for (int pz = -cells; pz <= cells; pz++) {
+            StringBuilder row = new StringBuilder();
+            for (int px = -cells; px <= cells; px++) {
+                var zone = ctx.zoneAt(px * w, pz * w);
+                tally.merge(zone.name(), 1, Integer::sum);
+                row.append(switch (zone) {
+                    case STANDING -> 'S';
+                    case ABANDONED -> 'a';
+                    case RUINED -> '#';
+                    default -> '.';
+                });
+            }
+            CityWorldMod.LOGGER.warn("SURVEY zones {} {}", String.format("%4d", pz), row);
+        }
+        CityWorldMod.LOGGER.warn("SURVEY zones: {} (settings {})", tally, ctx.getSettings().zones);
+        // the districts under them (planned, not generated), for picking a place to look: the first letter of each
+        // district's name, capital where it is built up (highrise, midrise, lowrise, municipal, industrial, shopping)
+        int near = Math.min(cells, Integer.getInteger("cityworld.probe.districts", 12));
+        for (int pz = -near; pz <= near; pz++) {
+            StringBuilder row = new StringBuilder();
+            for (int px = -near; px <= near; px++) {
+                String d = me.daddychurchill.CityWorld.Support.Palettes.districtOf(ctx.getPlatMap(px * w, pz * w));
+                boolean urban = d != null && java.util.Set.of("highrise", "midrise", "lowrise", "municipal", "industrial",
+                        "shopping", "construction", "neighborhood").contains(d);
+                row.append(d == null ? '?' : urban ? Character.toUpperCase(d.charAt(0)) : d.charAt(0));
+            }
+            CityWorldMod.LOGGER.warn("SURVEY districts {} {}", String.format("%4d", pz), row);
+        }
+    }
+
     private static void surveySites(ServerLevel level) {
         if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)
                 || cw.citySites() == null) {
@@ -1615,6 +1659,10 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("survey:sites")) {
                 surveySites(level);
+                return;
+            }
+            if (spec.startsWith("survey:zones")) {
+                surveyZones(level);
                 return;
             }
             if (spec.startsWith("find:chasm")) {
