@@ -57,7 +57,8 @@ public record CityWorldSettingsData(
         Structures structures,
         Cities cities,
         Roads roads,
-        java.util.Map<String, java.util.Map<String, String>> addons) {
+        java.util.Map<String, java.util.Map<String, String>> addons,
+        Zones zones) {
 
     /**
      * Before {@code addons} (7.5): another mod's settings, {@code "addons": {"<mod id>": {"<key>": "<value>"}}}, written
@@ -67,19 +68,19 @@ public record CityWorldSettingsData(
             Radius radius, Naming naming, Mobs mobs, Overgrowth overgrowth, Shops shops, Decay decay, Caves caves,
             Subways subways, Structures structures, Cities cities, Roads roads) {
         this(features, terrain, spawns, treasures, world, radius, naming, mobs, overgrowth, shops, decay, caves, subways,
-                structures, cities, roads, java.util.Map.of());
+                structures, cities, roads, java.util.Map.of(), Zones.DEFAULT);
     }
 
     /** These settings with another add-on's settings map (the Customize screen's add-on rows). */
     public CityWorldSettingsData withAddons(java.util.Map<String, java.util.Map<String, String>> chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, structures, cities, roads, chosen);
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, chosen, zones);
     }
 
     /** These settings with another structure choice (the Customize screen's Structures page). */
     public CityWorldSettingsData withStructures(Structures chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, chosen, cities, roads, addons);
+                overgrowth, shops, decay, caves, subways, chosen, cities, roads, addons, zones);
     }
 
     /**
@@ -96,13 +97,25 @@ public record CityWorldSettingsData(
                 t.includeDecayedBuildings(), t.includeDecayedNature(), t.oddsOfPristineBuilding(), t.windingCaves(),
                 t.largeCaverns());
         return new CityWorldSettingsData(features, lit, spawns, treasures, world, radius, naming, own.mobs(),
-                own.overgrowth(), shops, decay, caves, subways, structures, cities, roads, addons);
+                own.overgrowth(), shops, decay, caves, subways, structures, cities, roads, addons, zones);
+    }
+
+    /** These settings with other zones (the self-test's zoned worlds). */
+    public CityWorldSettingsData withZones(Zones chosen) {
+        return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, chosen);
+    }
+
+    /** These settings with another {@code decay} group. */
+    public CityWorldSettingsData withDecay(Decay chosen) {
+        return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
+                overgrowth, shops, chosen, caves, subways, structures, cities, roads, addons, zones);
     }
 
     /** These settings with another land choice (the Customize screen keeps it across a style change). */
     public CityWorldSettingsData withCities(Cities chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
-                overgrowth, shops, decay, caves, subways, structures, chosen, roads, addons);
+                overgrowth, shops, decay, caves, subways, structures, chosen, roads, addons, zones);
     }
 
     /** 1875000 chunks — the modern world-format radius ceiling (30,000,000 blocks / 16). */
@@ -114,13 +127,14 @@ public record CityWorldSettingsData(
             Subways.DEFAULT, Structures.DEFAULT, Cities.DEFAULT, Roads.DEFAULT);
 
     /** The last of the top-level fields, grouped to stay under RecordCodecBuilder's sixteen. */
-    private record Tail(Roads roads, java.util.Map<String, java.util.Map<String, String>> addons) {
+    private record Tail(Roads roads, java.util.Map<String, java.util.Map<String, String>> addons, Zones zones) {
     }
 
     private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
             Roads.CODEC.optionalFieldOf("roads", Roads.DEFAULT).forGetter(Tail::roads),
             Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.STRING))
-                    .optionalFieldOf("addons", java.util.Map.of()).forGetter(Tail::addons)
+                    .optionalFieldOf("addons", java.util.Map.of()).forGetter(Tail::addons),
+            Zones.CODEC.optionalFieldOf("zones", Zones.DEFAULT).forGetter(Tail::zones)
     ).apply(i, Tail::new));
 
     public static final Codec<CityWorldSettingsData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -140,10 +154,10 @@ public record CityWorldSettingsData(
             Structures.CODEC.optionalFieldOf("structures", Structures.DEFAULT).forGetter(CityWorldSettingsData::structures),
             Cities.CODEC.optionalFieldOf("cities", Cities.DEFAULT).forGetter(CityWorldSettingsData::cities),
             // ⚠ sixteen fields: the top-level codec is at RecordCodecBuilder's cap, so the last one is a group of its
-            // own (still flat in the JSON: "roads" and "addons" sit beside the rest)
-            TAIL.forGetter(d -> new Tail(d.roads(), d.addons()))
+            // own (still flat in the JSON: "roads", "addons" and "zones" sit beside the rest)
+            TAIL.forGetter(d -> new Tail(d.roads(), d.addons(), d.zones()))
     ).apply(i, (f, t, sp, tr, w, ra, na, mo, ov, sh, de, ca, su, st, ci, tail) -> new CityWorldSettingsData(f, t, sp, tr, w,
-            ra, na, mo, ov, sh, de, ca, su, st, ci, tail.roads(), tail.addons())));
+            ra, na, mo, ov, sh, de, ca, su, st, ci, tail.roads(), tail.addons(), tail.zones())));
 
     // --- what gets built ----------------------------------------------------------------------
 
@@ -904,12 +918,18 @@ public record CityWorldSettingsData(
      *
      * <p>The world styles set their own intensity: APOCALYPSE is a slow, gentle decay that nature reclaims
      * (low intensity, no fire); DESTROYED is heavy nuke/invasion damage (high intensity, fire on).
+     *
+     * <p>{@code vaults} and {@code hiddenSpawners} (7.7) are what only an Apocalypse had, as switches: the vaults
+     * under the wild hills, and the zombie spawners hidden in buildings' cellars. Each is left out to have it as the
+     * style would ({@code CityWorldGenerator.hasVaults}, {@code hidesSpawners}), or true or false to say so.
      */
     public record Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire,
-            double oddsOfPristineRoad, Zones zones) {
+            double oddsOfPristineRoad, java.util.Optional<Boolean> vaults,
+            java.util.Optional<Boolean> hiddenSpawners) {
 
         public Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire, double oddsOfPristineRoad) {
-            this(buildingIntensity, roadIntensity, oddsOfDecayFire, oddsOfPristineRoad, Zones.DEFAULT);
+            this(buildingIntensity, roadIntensity, oddsOfDecayFire, oddsOfPristineRoad, java.util.Optional.empty(),
+                    java.util.Optional.empty());
         }
 
         /** 1.0 = the tuned baseline severity; scales the number + radius of the collapse holes. */
@@ -925,31 +945,29 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("roadIntensity", DEFAULT_INTENSITY).forGetter(Decay::roadIntensity),
                 Codec.DOUBLE.optionalFieldOf("oddsOfDecayFire", DEFAULT_ODDS_OF_DECAY_FIRE).forGetter(Decay::oddsOfDecayFire),
                 Codec.DOUBLE.optionalFieldOf("oddsOfPristineRoad", 0.0).forGetter(Decay::oddsOfPristineRoad),
-                Zones.CODEC.optionalFieldOf("zones", Zones.DEFAULT).forGetter(Decay::zones)
+                Codec.BOOL.optionalFieldOf("vaults").forGetter(Decay::vaults),
+                Codec.BOOL.optionalFieldOf("hiddenSpawners").forGetter(Decay::hiddenSpawners)
         ).apply(i, Decay::new));
     }
 
     /**
-     * Ruin by place (7.7): a world in zones, each of them {@code standing} (as built, nothing overgrown),
-     * {@code abandoned} (as built, overgrown, nobody home) or {@code ruined} (decayed and overgrown), whatever the
-     * world's own switches say. The three numbers are weights: {@code {"standing": 2, "ruined": 1}} ruins a zone in
-     * three. All zero (the default) is no zones: the whole world is what its settings make it, as before.
-     * {@code size} is how big a zone is, in districts a side (a district is 160 blocks); zones are whole
-     * districts, so no building is half in one.
+     * Zones (7.7): the world dealt into stretches that are each drawn their own way. {@code mix} is which kinds
+     * of zone and in what shares, by id and weight: {@code {"standing": 1, "ruined": 2, "yourpack:elves": 1}} (a
+     * bare name is one of CityWorld's own three; the rest are a datapack's, {@code worldgen/ZoneKinds}). Left out,
+     * the mix is every installed zone that asks for a share (none, without such a pack); {@code {}} is no zones
+     * whatever is installed. With no zones the whole world is what its settings make it, as before.
+     * {@code size} is how far across a zone is, in districts (a district is 160 blocks); a zone is whole
+     * districts, so no building is half in one. {@code by} is what a zone follows: {@code area} (patches of
+     * districts), {@code city} (a city on vanilla land is one zone, whole; the wild between cities is none), or
+     * {@code auto}: by city on vanilla land, by area on CityWorld's own.
      */
-    public record Zones(double standing, double abandoned, double ruined, int size) {
-        public static final Zones DEFAULT = new Zones(0.0, 0.0, 0.0, 4);
+    public record Zones(java.util.Optional<java.util.Map<String, Double>> mix, int size, String by) {
+        public static final Zones DEFAULT = new Zones(java.util.Optional.empty(), 4, "auto");
         public static final Codec<Zones> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.doubleRange(0.0, 100.0).optionalFieldOf("standing", 0.0).forGetter(Zones::standing),
-                Codec.doubleRange(0.0, 100.0).optionalFieldOf("abandoned", 0.0).forGetter(Zones::abandoned),
-                Codec.doubleRange(0.0, 100.0).optionalFieldOf("ruined", 0.0).forGetter(Zones::ruined),
-                Codec.intRange(1, 32).optionalFieldOf("size", 4).forGetter(Zones::size)
+                Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.0, 100.0)).optionalFieldOf("mix").forGetter(Zones::mix),
+                Codec.intRange(1, 32).optionalFieldOf("size", 4).forGetter(Zones::size),
+                Codec.STRING.optionalFieldOf("by", "auto").forGetter(Zones::by)
         ).apply(i, Zones::new));
-
-        /** Whether the world is zoned at all. */
-        public boolean any() {
-            return standing + abandoned + ruined > 0.0;
-        }
     }
 
     // --- who turns up, and how often -----------------------------------------------------------

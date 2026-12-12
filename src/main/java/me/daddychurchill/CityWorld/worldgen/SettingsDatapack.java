@@ -125,15 +125,22 @@ public final class SettingsDatapack {
         decay.addProperty("roadIntensity", dk.roadIntensity());
         decay.addProperty("oddsOfDecayFire", dk.oddsOfDecayFire());
         decay.addProperty("oddsOfPristineRoad", dk.oddsOfPristineRoad());
-        if (dk.zones().any()) {
-            JsonObject zones = new JsonObject();
-            zones.addProperty("standing", dk.zones().standing());
-            zones.addProperty("abandoned", dk.zones().abandoned());
-            zones.addProperty("ruined", dk.zones().ruined());
-            zones.addProperty("size", dk.zones().size());
-            decay.add("zones", zones);
-        }
+        dk.vaults().ifPresent(v -> decay.addProperty("vaults", v));
+        dk.hiddenSpawners().ifPresent(v -> decay.addProperty("hiddenSpawners", v));
         root.add("decay", decay);
+
+        CityWorldSettingsData.Zones zn = d.zones();
+        if (!zn.equals(CityWorldSettingsData.Zones.DEFAULT)) {
+            JsonObject zones = new JsonObject();
+            zn.mix().ifPresent(mix -> {
+                JsonObject shares = new JsonObject();
+                new java.util.TreeMap<>(mix).forEach(shares::addProperty);
+                zones.add("mix", shares);
+            });
+            zones.addProperty("size", zn.size());
+            zones.addProperty("by", zn.by());
+            root.add("zones", zones);
+        }
 
         CityWorldSettingsData.Spawns s = d.spawns();
         JsonObject spawns = new JsonObject();

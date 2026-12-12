@@ -72,8 +72,14 @@ public class PlatMap {
 		if (shapeProvider.plansNothingAt(originX, originZ))
 			return;
 
-		// do the deed
-		shapeProvider.populateLots(generator, this);
+		// do the deed, as the zone this platmap lies in (zones, 7.7): what the plan asks of the world (does it
+		// decay, is it an Apocalypse, which look) is then asked of the place, as it is when the chunks are drawn
+		CityWorldGenerator.Dealt zone = CityWorldGenerator.enterZone(generator.kindAt(originX, originZ));
+		try {
+			shapeProvider.populateLots(generator, this);
+		} finally {
+			CityWorldGenerator.exitZone(zone);
+		}
 
 		// recycle all the remaining holes
 		for (int x = 0; x < Width; x++) {
@@ -113,9 +119,9 @@ public class PlatMap {
 //				generator.reportFormatted("!!!!!1! Wrong chunk [%d, %d] for Platlot [%d, %d]", chunk.sectionX, chunk.sectionZ, platlot.getChunkX(), platlot.getChunkZ());
 
 			// do what we came here for (the world's look on the thread: see MaterialTags.enterLook)
+			CityWorldGenerator.Dealt zone = CityWorldGenerator.enterZone(generator.kindAt(originX, originZ)); // (first: the look is its)
 			String look = MaterialTags.enterLook(generator);
 			String district = Palettes.enterDistrict(Palettes.districtOf(this));
-			CityWorldGenerator.Zone zone = CityWorldGenerator.enterZone(generator.zoneAt(originX, originZ));
 			try {
 				platlot.generateChunk(generator, this, chunk, biomes, context, platX, platZ);
 			} finally {
@@ -135,9 +141,9 @@ public class PlatMap {
 		if (platlot != null) {
 
 			// do what we came here for
+			CityWorldGenerator.Dealt zone = CityWorldGenerator.enterZone(generator.kindAt(originX, originZ)); // (first: the look is its)
 			String look = MaterialTags.enterLook(generator);
 			String district = Palettes.enterDistrict(Palettes.districtOf(this));
-			CityWorldGenerator.Zone zone = CityWorldGenerator.enterZone(generator.zoneAt(originX, originZ));
 			try {
 				platlot.generateBlocks(generator, this, chunk, context, platX, platZ);
 				// last, once the lot (and any subclass after it) has drawn everything: what a pack places here

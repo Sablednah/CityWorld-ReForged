@@ -413,7 +413,7 @@ public abstract class PlatLot {
 		// the basement floor so they can't be seen. Building lots only (they have the cellars); sewers and
 		// caves get their own zombie spawners through the enabled spawner bags.
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 6);
-		if (generator.isApocalypseStyle() && style == LotStyle.STRUCTURE)
+		if (generator.hidesSpawners() && style == LotStyle.STRUCTURE)
 			me.daddychurchill.CityWorld.Support.ApocalypseSpawners.apply(generator, this, chunk, chunkOdds);
 
 		// Shops: a classified shop gets its trade's villager job block dropped on the ground floor, so a
@@ -605,7 +605,7 @@ public abstract class PlatLot {
 	}
 
 	protected void destroyLot(CityWorldGenerator generator, int y1, int y2) {
-		destroyLot(generator, y1, y2, generator.getSettings().buildingDecayIntensity);
+		destroyLot(generator, y1, y2, generator.buildingDecayIntensity());
 	}
 
 	/** As {@link #destroyLot(CityWorldGenerator, int, int)} but with an explicit demolition intensity —
@@ -1572,7 +1572,7 @@ public abstract class PlatLot {
 		if (!generator.roadsDecayAt(chunkX, chunkZ))
 			return false;
 		if (roadDecayThisLot == null) {
-			double pristine = generator.getSettings().oddsOfPristineRoad;
+			double pristine = generator.oddsOfPristineRoadAt(chunkX, chunkZ);
 			long key = chunkX * 341873128712L + chunkZ * 132897987541L;
 			roadDecayThisLot = pristine <= 0.0 || !new Odds(generator.getWorldSeed() + key).playOdds(pristine);
 		}

@@ -758,9 +758,11 @@ public final class ChunkProbe {
     }
 
     /**
-     * {@code -Dcityworld.probe=survey:zones}: the world's zones ({@code decay.zones}) as a map of districts,
-     * {@code -Dcityworld.probe.cells} (default 24) each way from the origin: {@code S} standing, {@code a}
-     * abandoned, {@code #} ruined, {@code .} a world without zones. No chunk is generated.
+     * {@code -Dcityworld.probe=survey:zones}: the world's zones ({@code zones}) as a map of districts,
+     * {@code -Dcityworld.probe.cells} (default 24) each way from the origin ({@code -Dcityworld.probe.at=x,z}
+     * in blocks to look elsewhere): {@code S} standing, {@code a} abandoned, {@code #} ruined, a pack's own
+     * kinds {@code 1}, {@code 2}... in id order, {@code .} no zone. No chunk is generated (on vanilla land a
+     * city's cell is judged).
      */
     private static void surveyZones(ServerLevel level) {
         if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)) {
@@ -770,22 +772,31 @@ public final class ChunkProbe {
         var ctx = cw.getContext(level);
         int cells = Integer.getInteger("cityworld.probe.cells", 24);
         int w = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+        String[] at = System.getProperty("cityworld.probe.at", "0,0").split(",");
+        int ox = Math.floorDiv(Integer.parseInt(at[0].trim()), w * 16), oz = Math.floorDiv(Integer.parseInt(at[1].trim()), w * 16);
         java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
-        for (int pz = -cells; pz <= cells; pz++) {
+        java.util.Map<String, Character> letters = new java.util.TreeMap<>();
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        for (int pz = oz - cells; pz <= oz + cells; pz++) {
             StringBuilder row = new StringBuilder();
-            for (int px = -cells; px <= cells; px++) {
-                var zone = ctx.zoneAt(px * w, pz * w);
-                tally.merge(zone.name(), 1, Integer::sum);
-                row.append(switch (zone) {
-                    case STANDING -> 'S';
-                    case ABANDONED -> 'a';
-                    case RUINED -> '#';
-                    default -> '.';
-                });
+            for (int px = ox - cells; px <= ox + cells; px++) {
+                var zone = ctx.kindAt(px * w, pz * w);
+                String id = zone == null ? "none" : zone.id();
+                tally.merge(id, 1, Integer::sum);
+                char letter = switch (id) {
+                    case "none" -> '.';
+                    case "cityworld:standing" -> 'S';
+                    case "cityworld:abandoned" -> 'a';
+                    case "cityworld:ruined" -> '#';
+                    default -> letters.computeIfAbsent(id, k -> (char) ('1' + letters.size()));
+                };
+                row.append(letter);
             }
-            CityWorldMod.LOGGER.warn("SURVEY zones {} {}", String.format("%4d", pz), row);
+            rows.add(String.format("%4d", pz) + " " + row);
         }
-        CityWorldMod.LOGGER.warn("SURVEY zones: {} (settings {})", tally, ctx.getSettings().zones);
+        for (String row : rows)
+            CityWorldMod.LOGGER.warn("SURVEY zones {}", row);
+        CityWorldMod.LOGGER.warn("SURVEY zones: {} (settings {}; letters {})", tally, ctx.getSettings().zones, letters);
         // the districts under them (planned, not generated), for picking a place to look: the first letter of each
         // district's name, capital where it is built up (highrise, midrise, lowrise, municipal, industrial, shopping)
         int near = Math.min(cells, Integer.getInteger("cityworld.probe.districts", 12));

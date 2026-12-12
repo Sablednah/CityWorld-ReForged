@@ -948,7 +948,7 @@ public class RoadLot extends ConnectedLot {
 
 			// not a happy place?
 			if (roadsDecay(generator))
-				destroyLot(generator, pavementLevel + 5, pavementLevel + 7, generator.getSettings().roadDecayIntensity);
+				destroyLot(generator, pavementLevel + 5, pavementLevel + 7, generator.roadDecayIntensity());
 
 			// half as likely in the middle of the road
 			generateEntities(generator, chunk, pavementLevel + 6);
