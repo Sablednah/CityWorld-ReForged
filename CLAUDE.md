@@ -22,9 +22,43 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Where this is, and what's next (2026-12-10)
+## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-11, afternoon): THE FURNITURE UPDATE (7.6) IS COMMITTED ON ALL SIX BRANCHES, NOT PUSHED, AND IN THE OWNER'S INSTANCES FOR TESTING (four play-test rounds in; the newest record is "Play-test round 4 and after" below).**
+**▶ Resume here (2026-12-12): v7.6.0 IS RELEASED (the furniture update), and CityWorld: Cyberpunk 1.0.1 with it.
+Everything is committed and pushed; nothing is half done.** Owner, 2026-12-11 late, after a decayed, overgrown
+cyberpunk cities-apart world on 26.3: "time to get this out the door ... the cyberpunk bump to 1.0.1 for its little
+fix as well".
+- **CityWorld 7.6.0**: bumps master `62368226`, 1.21.1 `b83aa478`, 1.20.1 `c1beec5c`, 26.1 `b8780470`, 26.2
+  `3e6091cb`, 26.3 `f3e227f3`; tag `v7.6.0` at `62368226`; GitHub release (six jars, `--latest`); CurseForge
+  10233200–10233207 (run 48912118969); CI 48908701958 green on the bump heads; six self-tests PASS on the final
+  code (2026-12-11 23:02 to 12-12 00:44, the shift fix in; plans unchanged, `--compare` five-way with 1.21.1 its
+  own); scan 0/0/0 on all six after a fresh positive (1/1); 1.20.1 SRG 958; fleet `DEPLOYED-v7.6.0` on 12; wiki
+  pushed (+154: Building-Palettes, Configuring-CityWorld, Loot-Tables); announcer run 48912342080 green;
+  WEBSITE.md noted. Docs commit `550fa3ff` (CHANGELOG date, CURSEFORGE.md "New in 7.6.0", the 7.2.0 headline
+  dropped to keep four).
+- **CityWorld: Cyberpunk 1.0.1**: the preset's `made_with` 74 -> 75 (highways meet real water, tubes on the sea
+  bed) and the toml's CityWorld range `[7.5,)`: main `53f4d6bd`, mc1.20.1 `7f156112`, mc1.21.1 `bfcd0a08`,
+  mc26.1 `05ff82fb`, mc26.2 `062c2ffa`, mc26.3 `61037503`; tag `v1.0.1` at `53f4d6bd`; GitHub release (six jars);
+  CurseForge project 1859853 files 10233582–10233587 (run 48915118767); announced. Gate: a fresh cyberpunk world
+  on a real server on every line (13x13, seed 8675309; 1.21.1 with the 7.6.0 jar, the others with that line's
+  build of the same code): our generator, `FAILED` 0, ERROR 0, the world stamped 75; scan 0/0/0. In the seven
+  instances that had 1.0.0. ⚠ Its `mc1.21.1` worktree has NO `tools` symlink (give `JAVA_HOME` from this
+  checkout) and 17,544 resource files (14,082 block models): `processResources` there takes about 20 minutes on
+  this disk and prints nothing, it is not hung. ⚠ A Cyberpunk jar built before its commit says
+  `Build-Commit: <sha>-dirty`: commit, then build with `--no-configuration-cache`.
+- **The owner pastes** `CURSEFORGE.md` (7.6.0 headline) into CityWorld's page and the mod's `CURSEFORGE.md`
+  ("Needs CityWorld ReForged 7.5 or newer") into project 1859853, and posts the issue #13 reply (a draft was
+  given to him in the session's last report).
+- **Asked at release, not started (owner, 2026-12-11): a Fabric port.** My answer: 46 of 528 Java files touch
+  NeoForge (130 references, about 35 classes, no mixins); do it ourselves on Fabric API in a
+  common/neoforge/fabric layout, no Architectury; the real work is data maps, tag `remove` lists and
+  `neoforge:conditions` (no vanilla twin), restructuring six branches at once, and a doubled test matrix;
+  spike first on 1.21.1 behind a platform seam. No decision from him yet.
+- **Still open, his call:** mc26.3's `neo_version` is 26.3.0.58-beta (the jar runs on 26.3.0.119, self-test PASS
+  against it); the four packs' `lowcodefml` deprecation WARN; a 26.4 port.
+
+**The 7.6 record (2026-12-10 to 12-11): the furniture update as it was built and play-tested** (written while it
+was committed locally and not pushed: "NOT pushed" below is how it stood then).
 Owner: a big "furniture compatibility" update before the other to-dos (issue #13 and CurseForge comments): thirteen
 mods, most of them 1.20.1/1.21.1 only. Another Furniture, CobbleFurnies, Unusual Furniture, Handcrafted, Urban Decor,
 Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhelsia Furniture, Dusty Decorations,
@@ -211,8 +245,7 @@ Whimsy Deco, Doomsday Decoration, Cluttered, Decocraft, Create: Interiors, Valhe
   ⚠ **"Locked up generating" after a compass teleport on 1.21.1 is not a hang** (memory
   `cityworld-1211-generation-one-chunk-at-a-time`): five dumps showed one busy worker of 21; our terrain step
   runs in line on the generation thread there. Not fixed; the owner: walking there it would be planned already.
-- **Not done yet:** the version bump, the "New in 7.6.0" headline in CURSEFORGE.md, wiki, announcer and the issue
-  #13 reply (release steps, the owner's call). Follow-ups not built: pieces that join only as a player places them
+- **Follow-ups not built:** pieces that join only as a player places them
   (Valhelsia desks and curtains, Let's Do sofas, Create: Interiors seats, Another Furniture curtains) stand single;
   floor-standing ATMs; Decocraft beds and baths.
 - **The rig for looking:** `../CityWorld-Cyberpunk-worktrees/mc1.21.1/devtools/shotmod-1.21.1`, with the thirteen in
