@@ -178,10 +178,16 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private final Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> twinOf;
 
     /**
-     * The stamp a world made now carries ({@link #madeWith}): 73, for 7.3. The first stamp was a bare 7 (7.0 to
+     * The stamp a world made now carries ({@link #madeWith}): 77, for 7.7. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
-    public static final int MADE_WITH = 75;
+    public static final int MADE_WITH = 77;
+
+    /**
+     * The first stamp whose settlement-map cities are sized by the map and not cut to their spacing cell (7.7): a
+     * big city reaches into the cells beside it ({@link CitySites}).
+     */
+    public static final int MADE_WITH_SPILL = 77;
 
     /**
      * The first stamp whose highways meet water at its own height (7.5): a terrain mod's lakes and rivers and its own
@@ -763,7 +769,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             // where the towns are, if a mod knows (api.CitySettlements): read with the plan's settings
                             me.daddychurchill.CityWorld.api.CitySettlements.find(new me.daddychurchill.CityWorld.api.CitySettlements.Land(
                                     land, levelSeed, (presetTwin != null ? presetTwin : this).resolvedSettings().addons(),
-                                    madeWith())));
+                                    madeWith())),
+                            madeWith() >= MADE_WITH_SPILL);
                     // the route search reads vanilla's own cheap estimate of the surface, microseconds a column where an
                     // exact height costs milliseconds
                     // (this line's router has no preliminarySurfaceLevel: the same estimate vanilla made then, the top of
