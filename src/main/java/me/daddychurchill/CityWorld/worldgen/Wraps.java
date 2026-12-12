@@ -133,7 +133,7 @@ public final class Wraps {
                 continue;
             if (!w.looks().isEmpty() && (look == null || !contains(w.looks(), look)))
                 continue;
-            if (!w.styles().isEmpty() && !contains(w.styles(), generator.worldStyle.name()))
+            if (!w.styles().isEmpty() && !contains(w.styles(), generator.styleHere().name()))
                 continue;
             if (!w.districts().isEmpty() && (district == null || !contains(w.districts(), district)))
                 continue;

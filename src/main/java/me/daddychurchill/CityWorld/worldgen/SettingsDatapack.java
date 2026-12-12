@@ -124,7 +124,22 @@ public final class SettingsDatapack {
         decay.addProperty("roadIntensity", dk.roadIntensity());
         decay.addProperty("oddsOfDecayFire", dk.oddsOfDecayFire());
         decay.addProperty("oddsOfPristineRoad", dk.oddsOfPristineRoad());
+        dk.vaults().ifPresent(v -> decay.addProperty("vaults", v));
+        dk.hiddenSpawners().ifPresent(v -> decay.addProperty("hiddenSpawners", v));
         root.add("decay", decay);
+
+        CityWorldSettingsData.Zones zn = d.zones();
+        if (!zn.equals(CityWorldSettingsData.Zones.DEFAULT)) {
+            JsonObject zones = new JsonObject();
+            zn.mix().ifPresent(mix -> {
+                JsonObject shares = new JsonObject();
+                new java.util.TreeMap<>(mix).forEach(shares::addProperty);
+                zones.add("mix", shares);
+            });
+            zones.addProperty("size", zn.size());
+            zones.addProperty("by", zn.by());
+            root.add("zones", zones);
+        }
 
         CityWorldSettingsData.Spawns s = d.spawns();
         JsonObject spawns = new JsonObject();

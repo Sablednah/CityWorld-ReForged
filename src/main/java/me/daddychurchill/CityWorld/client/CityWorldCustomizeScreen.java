@@ -89,6 +89,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private double overgrowthMoss;
     // decay group — carried through untouched (the world style sets these; datapack tunes them, no picker yet)
     private double buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad;
+    /** {@code zones}: the mix, the size and what a zone follows. */
+    private CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
+    /** {@code decay.vaults}, {@code decay.hiddenSpawners}: empty = as the style has it. */
+    private java.util.Optional<Boolean> vaults = java.util.Optional.empty(),
+            hiddenSpawners = java.util.Optional.empty();
     // spawns
     private Chance spawnBeings, spawnBaddies, spawnAnimals, spawnVagrants;
     private boolean nameVillagers, showVillagersNames, wildAnimals, cityAnimals;
@@ -257,6 +262,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         roadDecayIntensity = dk.roadIntensity();
         oddsOfDecayFire = dk.oddsOfDecayFire();
         oddsOfPristineRoad = dk.oddsOfPristineRoad();
+        zones = data.zones();
+        vaults = dk.vaults();
+        hiddenSpawners = dk.hiddenSpawners();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = Chance.nearest(s.spawnBeings());
@@ -604,6 +612,34 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> overgrowthMoss = v),
                 "How much of the moss carpet that overgrowth lays on roads, roofs and ground is laid. The vines,"
                         + " plants and mossy stone are not changed."));
+        // 7.7: zones. "Default" is the setting left alone: no zones, unless an installed pack's zones ask for a
+        // share. A mix a preset holds that is none of these is kept as "Custom".
+        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Component::literal,
+                v -> zones = v.equals("Custom") ? zones
+                        : new CityWorldSettingsData.Zones(ZONE_MIXES.get(v), zones.size(), zones.by())),
+                "Deals the world into areas: standing (as built), abandoned (as built, overgrown, nobody home) and"
+                        + " ruined (decayed, overgrown, with all that an Apocalypse brings). Default: none, unless a"
+                        + " datapack's own zones (themed cities, say) ask to be dealt. Off: none at all. Areas are"
+                        + " whole districts, so no building is half in one."));
+        pair(row, tip(cycle("Zone size", withValue(ZONE_SIZES, zones.size()), zones.size(),
+                v -> Component.literal("about " + v * 160 + " blocks"),
+                v -> zones = new CityWorldSettingsData.Zones(zones.mix(), v, zones.by())),
+                "How far across an area of Zones is, where zones go by area."));
+        pair(row, tip(cycle("Zones follow", withName(ZONES_BY, zones.by()), zones.by(),
+                v -> Component.literal(v.equals("auto") ? "Auto" : v.equals("area") ? "Areas" : v.equals("city") ? "Cities" : v),
+                v -> zones = new CityWorldSettingsData.Zones(zones.mix(), zones.size(), v)),
+                "Cities: on vanilla land each city is one zone, whole, and the wild between them is none. Areas:"
+                        + " patches of districts, whatever stands on them. Auto: cities on vanilla land, areas on"
+                        + " CityWorld's own."));
+        // 7.7: what only an Apocalypse had, as switches. "By style": an Apocalypse has it and no other style does,
+        // but for a world with ruined Zones (the vaults) and inside its ruined areas (the spawners).
+        pair(row, tip(cycle("Vaults", BY_STYLE, vaults, CityWorldCustomizeScreen::byStyle, v -> vaults = v),
+                "The great vaults under the wild hills, with their labs, armouries and quarters. By style: in an"
+                        + " Apocalypse, and in a world with ruined Zones. Needs Bunkers on."));
+        pair(row, tip(cycle("Cellar spawners", BY_STYLE, hiddenSpawners, CityWorldCustomizeScreen::byStyle,
+                v -> hiddenSpawners = v),
+                "Zombie spawners hidden in buildings' cellars, some sealed under the floor. By style: in an"
+                        + " Apocalypse, and in the ruined areas of Zones."));
         flush(row);
 
         header(Component.literal("Spawns"));
@@ -749,12 +785,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 oddsOfAtmInShops.value, oddsOfAtmInMalls.value, oddsOfPokecenter.value, oddsOfGym.value,
                 gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
-                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad);
+                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
+                hiddenSpawners);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData data = new CityWorldSettingsData(
                 features, terrain, spawns, treasures, world, radius, naming, mobs, overgrowth, shops, decay,
-                caves, subways, structures, cities, roads, copyAddons());
+                caves, subways, structures, cities, roads, copyAddons(), zones);
         return new Result(style, data, ruinedNether, cityWorldEnd);
     }
 
@@ -957,6 +994,76 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private static final Double[] MOSS_CHOICES = { 0.0, 0.25, 0.5, 0.75, 1.0 };
+
+    private static final Integer[] ZONE_SIZES = { 1, 2, 3, 4, 6, 8, 12 };
+
+    /** A switch that can also be left to the style: unset, on, off. */
+    @SuppressWarnings("unchecked")
+    private static final java.util.Optional<Boolean>[] BY_STYLE = new java.util.Optional[] {
+            java.util.Optional.empty(), java.util.Optional.of(true), java.util.Optional.of(false) };
+
+    private static Component byStyle(java.util.Optional<Boolean> v) {
+        return Component.literal(v.isEmpty() ? "By style" : v.get() ? "On" : "Off");
+    }
+
+    private static final String[] ZONES_BY = { "auto", "area", "city" };
+
+    private static String[] withName(String[] choices, String value) {
+        for (String choice : choices)
+            if (choice.equals(value))
+                return choices;
+        String[] widened = java.util.Arrays.copyOf(choices, choices.length + 1);
+        widened[choices.length] = value;
+        return widened;
+    }
+
+    /** The Zones row's mixes ({@code zones.mix}): unset, none, and weights of CityWorld's own three. */
+    private static final java.util.Map<String, java.util.Optional<java.util.Map<String, Double>>> ZONE_MIXES = new java.util.LinkedHashMap<>();
+    static {
+        ZONE_MIXES.put("Default", java.util.Optional.empty());
+        ZONE_MIXES.put("Off", java.util.Optional.of(java.util.Map.of()));
+        ZONE_MIXES.put("Mixed", zoneMix(1, 1, 1));
+        ZONE_MIXES.put("Mostly ruined", zoneMix(1, 1, 4));
+        ZONE_MIXES.put("Mostly standing", zoneMix(4, 1, 1));
+        ZONE_MIXES.put("Ruined and abandoned", zoneMix(0, 1, 1));
+        ZONE_MIXES.put("Standing and abandoned", zoneMix(1, 1, 0));
+    }
+
+    private static java.util.Optional<java.util.Map<String, Double>> zoneMix(double standing, double abandoned, double ruined) {
+        java.util.Map<String, Double> mix = new java.util.TreeMap<>();
+        if (standing > 0)
+            mix.put("standing", standing);
+        if (abandoned > 0)
+            mix.put("abandoned", abandoned);
+        if (ruined > 0)
+            mix.put("ruined", ruined);
+        return java.util.Optional.of(mix);
+    }
+
+    /** A mix as its zones' full ids and their shares, without the zones that have none: what two mixes are compared by. */
+    private static java.util.Map<String, Double> shares(java.util.Map<String, Double> mix) {
+        java.util.Map<String, Double> shares = new java.util.TreeMap<>();
+        mix.forEach((id, weight) -> {
+            if (weight != null && weight > 0)
+                shares.merge(me.daddychurchill.CityWorld.worldgen.ZoneKinds.normal(id), weight, Double::sum);
+        });
+        return shares;
+    }
+
+    private static String zoneMixOf(CityWorldSettingsData.Zones z) {
+        for (var e : ZONE_MIXES.entrySet())
+            if (e.getValue().isPresent() == z.mix().isPresent()
+                    && (z.mix().isEmpty() || shares(e.getValue().get()).equals(shares(z.mix().get()))))
+                return e.getKey();
+        return "Custom";
+    }
+
+    private static String[] zoneMixes(CityWorldSettingsData.Zones z) {
+        java.util.List<String> names = new java.util.ArrayList<>(ZONE_MIXES.keySet());
+        if (zoneMixOf(z).equals("Custom"))
+            names.add("Custom");
+        return names.toArray(new String[0]);
+    }
 
     /** The choices, and the value itself where it is none of them (a preset's 0.6 is not rounded away on save). */
     private static Double[] withShare(Double[] choices, double value) {

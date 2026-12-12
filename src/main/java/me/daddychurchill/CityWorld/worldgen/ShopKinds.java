@@ -166,7 +166,7 @@ public final class ShopKinds {
             Kind k = e.kind();
             if (!k.looks().isEmpty() && !has(k.looks(), look))
                 continue;
-            if (!k.styles().isEmpty() && !has(k.styles(), generator.worldStyle.name()))
+            if (!k.styles().isEmpty() && !has(k.styles(), generator.styleHere().name()))
                 continue;
             if (!k.districts().isEmpty() && !has(k.districts(), district))
                 continue;

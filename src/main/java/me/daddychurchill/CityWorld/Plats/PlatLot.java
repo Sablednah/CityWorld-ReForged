@@ -376,7 +376,7 @@ public abstract class PlatLot {
 		// here, AFTER the lot's own decoration and any decay above, so the greenery isn't itself
 		// decayed. Buildings/roads/roundabouts/schematics only (nature lots grow their own cover).
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 3);
-		if (generator.overgrows()
+		if (generator.overgrowsAt(chunkX, chunkZ)
 				&& (style == LotStyle.STRUCTURE || style == LotStyle.ROAD || style == LotStyle.ROUNDABOUT))
 			me.daddychurchill.CityWorld.Support.Overgrowth.apply(generator, this, chunk, chunkOdds);
 
@@ -413,7 +413,7 @@ public abstract class PlatLot {
 		// the basement floor so they can't be seen. Building lots only (they have the cellars); sewers and
 		// caves get their own zombie spawners through the enabled spawner bags.
 		phaseDice(platmap, chunk.sectionX, chunk.sectionZ, 6);
-		if (generator.isApocalypseStyle() && style == LotStyle.STRUCTURE)
+		if (generator.hidesSpawners() && style == LotStyle.STRUCTURE)
 			me.daddychurchill.CityWorld.Support.ApocalypseSpawners.apply(generator, this, chunk, chunkOdds);
 
 		// Shops: a classified shop gets its trade's villager job block dropped on the ground floor, so a
@@ -605,7 +605,7 @@ public abstract class PlatLot {
 	}
 
 	protected void destroyLot(CityWorldGenerator generator, int y1, int y2) {
-		destroyLot(generator, y1, y2, generator.getSettings().buildingDecayIntensity);
+		destroyLot(generator, y1, y2, generator.buildingDecayIntensity());
 	}
 
 	/** As {@link #destroyLot(CityWorldGenerator, int, int)} but with an explicit demolition intensity —
@@ -933,7 +933,7 @@ public abstract class PlatLot {
 		}
 
 		// overgrown worlds: dripstone reclaiming the abandoned shaft (stalactites/stalagmites/clumps)
-		if (generator.overgrows())
+		if (generator.overgrowsAt(chunkX, chunkZ))
 			withForkedDice(() -> me.daddychurchill.CityWorld.Support.Overgrowth.dripstoneMine(chunk, floorY, chunkOdds));
 
 		// copper-age shoring: cut-copper support frames with a dangling chain cable, patinated by depth
@@ -1530,7 +1530,7 @@ public abstract class PlatLot {
 	 * agrees — it is wholly pristine or wholly decayed, never half-and-half.
 	 */
 	public boolean buildingsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedBuildings) {
+		if (!generator.buildingsDecayAt(chunkX, chunkZ)) {
 			// a world that keeps its buildings can still lose one now and then in a district that names a chance
 			// (cities.districtRuin, 7.4): rolled once per building, like the pristine roll; only while a chunk is
 			// being drawn, when the district is known
@@ -1569,10 +1569,10 @@ public abstract class PlatLot {
 	 * per chunk (roads aren't one connected object) and cached, so a chunk is wholly intact or wholly decayed.
 	 */
 	public boolean roadsDecay(CityWorldGenerator generator) {
-		if (!generator.getSettings().includeDecayedRoads)
+		if (!generator.roadsDecayAt(chunkX, chunkZ))
 			return false;
 		if (roadDecayThisLot == null) {
-			double pristine = generator.getSettings().oddsOfPristineRoad;
+			double pristine = generator.oddsOfPristineRoadAt(chunkX, chunkZ);
 			long key = chunkX * 341873128712L + chunkZ * 132897987541L;
 			roadDecayThisLot = pristine <= 0.0 || !new Odds(generator.getWorldSeed() + key).playOdds(pristine);
 		}

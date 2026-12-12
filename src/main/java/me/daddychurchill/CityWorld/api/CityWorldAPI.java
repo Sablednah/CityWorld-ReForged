@@ -420,8 +420,8 @@ public final class CityWorldAPI {
         if (context == null)
             return List.of();
         List<BlockPos> out = new ArrayList<>();
-        if (context.worldStyle != CityWorldGenerator.WorldStyle.APOCALYPSE || !context.getSettings().includeBunkers)
-            return List.of(); // vaults are an APOCALYPSE bunker; nothing else plans one
+        if (!context.hasVaults() || !context.getSettings().includeBunkers)
+            return List.of(); // no vaults in this world (decay.vaults; unset, an APOCALYPSE's): nothing plans one
         // Only a vault region can hold one, and that is a hash of the platmap's position — so the search
         // plans ~1 platmap in 12 instead of all of them (5 entrances out to 2,500 blocks: 90 s -> seconds).
         for (PlatLot lot : searchLots(context, from, maxBlocks, limit, budgetMillis,
