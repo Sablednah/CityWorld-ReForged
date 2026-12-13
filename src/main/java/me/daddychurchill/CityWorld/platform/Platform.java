@@ -34,6 +34,34 @@ public final class Platform {
         return FabricLoader.getInstance().getModContainer(id).map(mod -> mod.getMetadata().getName());
     }
 
+    /** Where a loaded mod's code is: its jar, or a folder in a dev run. */
+    public static java.util.Optional<Path> modFile(String id) {
+        return FabricLoader.getInstance().getModContainer(id).flatMap(mod -> mod.getOrigin().getPaths().stream().findFirst());
+    }
+
+    /**
+     * A custom value a mod's {@code fabric.mod.json} gives under {@code "custom"}: the strings of a string or of a
+     * list of them, for every loaded mod that gives it, by mod id (the NeoForge lines read {@code [modproperties]}).
+     */
+    public static java.util.Map<String, java.util.List<String>> modProperty(String key) {
+        java.util.Map<String, java.util.List<String>> out = new java.util.LinkedHashMap<>();
+        for (var mod : FabricLoader.getInstance().getAllMods()) {
+            var meta = mod.getMetadata();
+            if (!meta.containsCustomValue(key))
+                continue;
+            var value = meta.getCustomValue(key);
+            java.util.List<String> strings = new java.util.ArrayList<>();
+            if (value.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.ARRAY) {
+                for (var each : value.getAsArray())
+                    if (each.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.STRING)
+                        strings.add(each.getAsString());
+            } else if (value.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.STRING)
+                strings.add(value.getAsString());
+            out.put(meta.getId(), strings);
+        }
+        return out;
+    }
+
     public static Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
     }

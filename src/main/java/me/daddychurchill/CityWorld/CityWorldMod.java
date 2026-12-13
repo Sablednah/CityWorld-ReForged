@@ -21,6 +21,9 @@ public class CityWorldMod implements ModInitializer {
         // The data maps register as their class loads: load it now, before the server's first data reload reads them.
         java.util.Objects.requireNonNull(me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.GROUND);
         CityWorldServerEvents.register();
+        // Networking: the two questions a map mod's client UI asks the server (the city-plan toggle, and "what is
+        // planned in this chunk?" for map hover text). Optional: a client without CityWorld connects fine.
+        me.daddychurchill.CityWorld.network.CityWorldNetwork.register();
 
         me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.ensureExternalFolder();
         me.daddychurchill.CityWorld.Clipboard.SkinStatues.ensureFolder();

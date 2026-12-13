@@ -11,6 +11,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
     maven { name = 'BlameJared (JourneyMap API)'; url = 'https://maven.blamejared.com' }
+    // Other mods for dev runs only (modLocalRuntime: on the dev classpath, never in the jar or its metadata)
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 loom {
@@ -33,14 +38,42 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // JourneyMap integration is a SOFT dependency: compile-only, and nothing outside
+    // me.daddychurchill.CityWorld.integration.journeymap names a journeymap.* type. On Fabric JourneyMap finds the
+    // plugins by fabric.mod.json's "journeymap" (client) and "journeymap_server" entrypoints.
+    modCompileOnly "info.journeymap:journeymap-api-fabric:${journeymap_api_version}"
+    // JourneyMap itself for dev runs: -PwithJourneyMap
+    if (project.hasProperty('withJourneyMap'))
+        modLocalRuntime "maven.modrinth:journeymap:${journeymap_dev_version}"
+}
+
+// A PRODUCTION client (the real game, intermediary names, this project's remapped jar and the mods below), for
+// testing as a player would run it: ./gradlew prodClient [-PprodWorld=<save name in prodrun/saves>]. The dev-only
+// screenshot helper (devtools/shotmod-fabric, built by its own remapJar) is added when it has been built; it reads
+// prodrun/shots.txt. Nothing here is in the shipped jar.
+configurations { productionRuntimeMods }
+dependencies {
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (project.hasProperty('withJourneyMap'))
+        productionRuntimeMods "maven.modrinth:journeymap:${journeymap_dev_version}"
+}
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    runDir = file('prodrun')
+    useXVFB = false
+    def shots = file('devtools/shotmod-fabric/build/libs/cwshots-fabric-1.0.jar')
+    if (shots.exists())
+        mods.from(shots)
+    if (project.hasProperty('prodMods'))
+        mods.from(fileTree(project.property('prodMods')) { include '*.jar' })
+    jvmArgs.add('-Xmx6G')
+    if (project.hasProperty('prodWorld'))
+        programArgs.addAll('--quickPlaySingleplayer', project.property('prodWorld'))
+    programArgs.addAll('--username', 'CityWorldDev')
 }
 
 // SPIKE: the server side first. The client (Customize screen, F3, HUD), the JourneyMap plugin, the network channel,
 // the self-test and the linked_table loot modifier are NeoForge-event code, left out until the server generates.
 sourceSets.main.java {
-    exclude 'me/daddychurchill/CityWorld/client/**'
-    exclude 'me/daddychurchill/CityWorld/integration/**'
-    exclude 'me/daddychurchill/CityWorld/network/**'
     exclude 'me/daddychurchill/CityWorld/Support/LinkedTableLoot.java'
 }
 

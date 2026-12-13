@@ -9,7 +9,10 @@
   "license": "${mod_license}",
   "icon": "cityworld.png",
   "environment": "*",
-  "entrypoints": { "main": ["me.daddychurchill.CityWorld.CityWorldMod"] },
+  "entrypoints": { "main": ["me.daddychurchill.CityWorld.CityWorldMod"], "client": ["me.daddychurchill.CityWorld.client.CityWorldClient"],
+    "journeymap": ["me.daddychurchill.CityWorld.integration.journeymap.CityWorldJourneyMapClientPlugin"],
+    "journeymap_server": ["me.daddychurchill.CityWorld.integration.journeymap.CityWorldJourneyMapPlugin"] },
+  "mixins": ["cityworld.mixins.json"],
   "accessWidener": "cityworld.accesswidener",
   "depends": { "fabricloader": ">=0.16", "fabric-api": "*", "minecraft": ">=1.21.1 <1.21.2", "java": ">=21" }
 }

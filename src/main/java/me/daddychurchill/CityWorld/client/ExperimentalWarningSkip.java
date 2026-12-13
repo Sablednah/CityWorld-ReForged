@@ -21,8 +21,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldDimensions;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Skips vanilla's "experimental settings" confirm when a new world is experimental <em>only</em> because of
@@ -51,21 +50,21 @@ public final class ExperimentalWarningSkip {
     private static final String EXPERIMENTAL_TITLE = "selectWorld.warning.experimental.title";
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(ExperimentalWarningSkip::onOpening);
+        // FABRIC: mixin.MinecraftMixin asks skip() as each screen opens (NeoForge's ScreenEvent.Opening)
     }
 
-    private static void onOpening(ScreenEvent.Opening event) {
-        if (!(event.getNewScreen() instanceof ConfirmScreen confirm)
-                || !(event.getCurrentScreen() instanceof CreateWorldScreen create))
-            return;
+    /** True when the screen about to open is the warning and CityWorld its only cause: it is answered, not shown. */
+    public static boolean skip(Screen current, Screen next) {
+        if (!(next instanceof ConfirmScreen confirm) || !(current instanceof CreateWorldScreen create))
+            return false;
         if (!(confirm.getTitle().getContents() instanceof TranslatableContents title)
                 || !title.getKey().equals(EXPERIMENTAL_TITLE))
-            return;
+            return false;
         if (!onlyCityWorld(create.getUiState().getSettings()))
-            return;
-        event.setCanceled(true);
+            return false;
         CityWorldMod.LOGGER.info("CityWorld: skipped the experimental-settings warning — its only cause is CityWorld's own dimensions");
         Minecraft.getInstance().execute(() -> confirm.callback.accept(true));
+        return true;
     }
 
     /** Whether CityWorld's dimensions (and nothing else) are what makes this new world experimental. */

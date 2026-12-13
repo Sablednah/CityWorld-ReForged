@@ -32,9 +32,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 /**
  * Draws CityWorld's <em>plan</em> on the JourneyMap map: district blocks and the street grid, around
@@ -118,14 +118,15 @@ final class CityPlanOverlay {
     }
 
     void register() {
-        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onTick);
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, e -> states.remove(e.getEntity().getUUID()));
+        // FABRIC: Fabric API's tick, disconnect and changed-world events (NeoForge's ServerTickEvent.Post,
+        // PlayerLoggedOutEvent and PlayerChangedDimensionEvent)
+        ServerTickEvents.END_SERVER_TICK.register(this::onTick);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> states.remove(handler.player.getUUID()));
         // Leaving the level drops what was drawn there. The overlays are per-dimension, so they would
         // not be drawn elsewhere anyway, but they would pile up on the client across round trips.
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> {
-            states.remove(e.getEntity().getUUID());
-            if (e.getEntity() instanceof ServerPlayer player)
-                api.getOverlayApi().clearAll(player, CityWorldMod.MODID);
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+            states.remove(player.getUUID());
+            api.getOverlayApi().clearAll(player, CityWorldMod.MODID);
         });
     }
 
@@ -208,11 +209,11 @@ final class CityPlanOverlay {
             api.getOverlayApi().clearAll(sp, CityWorldMod.MODID);
     }
 
-    private void onTick(ServerTickEvent.Post event) {
+    private void onTick(net.minecraft.server.MinecraftServer server) {
         if (++tickCounter < CHECK_INTERVAL)
             return;
         tickCounter = 0;
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers())
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
             check(player);
     }
 
