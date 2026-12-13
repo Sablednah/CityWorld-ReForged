@@ -32,6 +32,16 @@ out for the server.
 
 ## Latest Changes and New Features
 
+**New in 7.7.0: zones, whole real-world cities, and fewer endermen in the Nether.** A world can now be dealt
+into **zones**: areas that stand as built, lie **abandoned** (overgrown, nobody home) or lie in **ruin** (an
+Apocalypse's decay, its wrecks and its cellar spawners), whole districts at a time, or one city each on vanilla land.
+Set **Zones** and **Zone size** in Customize. A datapack can add zones of its own that give each area its own look,
+so every palette, room and building made for a look can be used by place: earth, fire and water cities, or elf,
+dwarf and orc lands. **Vaults** and **Cellar spawners** can now be switched on in any world. With the **Terrarium**
+add-on, a real city is no longer cut to its spacing (London is 16 districts across, set by **Biggest real city**),
+and the Earth's rivers run through its cities under bridges. And endermen no longer pile up in the ruined Nether:
+its farms grow nether wart rather than mushrooms, and warped forest is as rare as in vanilla's Nether.
+
 **New in 7.6.0: thirteen furniture mods, and an Apocalypse that looks like one.** Install **Another Furniture**,
 **Handcrafted**, **Unusual Furniture**, **Urban Decor**, **Whimsy Deco**, **Cluttered**, **Create: Interiors**,
 **Dusty Decorations**, **[Let's Do] Furniture**, **CobbleFurnies**, **Decocraft** or **Valhelsia Furniture** and its
@@ -63,21 +73,6 @@ a skin into `config/cityworld/statues/` and it becomes a **statue** in the parks
 everything is now data: **building kinds** (a fire station is one file), **rooms**, **looks** (a whole world's
 blocks swapped by name), palettes by district, dressing for walls, alleys and pavements, what flies, and a mod's
 own world type with its own Customize button. The new **CityWorld: Cyberpunk** mod is built on nothing else.
-
-**New in 7.3.0: cities that match their biome, and every structure in the wild.** A datapack can now give the
-buildings in a biome their own look, and the new **Biome Palettes** add-on (below) does it for you: a desert city in
-sandstone, a taiga town in spruce and stone, mud brick in the savanna, your biome mod's biomes included. A custom
-schematic can be kept to the biomes it suits with one line. **A new world places every vanilla and mod structure
-except mineshafts, all in the land between the cities** — villages, mansions, temples, a mod's dungeons — so none of
-them leaves a gap in a city (existing worlds are not changed, and both are switches in Customize). And Customize has
-a **Terrain from** list: pick Amplified, Large Biomes or a terrain mod's world, such as **Terrarium Expanded**'s
-real Earth, and build cities on it without writing a settings file.
-
-![A mall and its car park, lit for the night](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/cityworld-shopping-mall-and-car-park-by-night.jpg)
-
-Full details of every release are in the changelog on each file.
-
----
 
 ## What you get
 
