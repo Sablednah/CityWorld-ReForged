@@ -93,7 +93,7 @@ public final class PoleSigns {
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean loaded(String mod) {
-        return net.neoforged.fml.ModList.get().isLoaded(mod);
+        return me.daddychurchill.CityWorld.platform.Platform.isModLoaded(mod);
     }
 
     /** Whether a block is one of IV's poles: what the highway sweep leaves standing. */

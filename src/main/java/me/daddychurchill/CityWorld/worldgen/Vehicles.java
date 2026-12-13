@@ -114,7 +114,7 @@ public final class Vehicles {
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean loaded(String mod) {
-        return net.neoforged.fml.ModList.get().isLoaded(mod);
+        return me.daddychurchill.CityWorld.platform.Platform.isModLoaded(mod);
     }
 
     /** Whether there is a vehicle of that kind to park. */

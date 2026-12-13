@@ -774,7 +774,7 @@ public final class CityWorldSelfTest {
         if (!"cityworld:modern".equals(inline.id()) || !"cityworld:city".equals(inline.worldType()))
             fail("a Customize-made Modern world would export to " + inline.id() + " for " + inline.worldType());
 
-        java.nio.file.Path example = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get()
+        java.nio.file.Path example = me.daddychurchill.CityWorld.platform.Platform.configDir()
                 .resolve("cityworld").resolve("settings-example").resolve("data").resolve("cityworld")
                 .resolve("cityworld").resolve("world_settings");
         for (String entry : List.of("modern", "apocalypse", "default"))
@@ -2816,7 +2816,7 @@ public final class CityWorldSelfTest {
         var sets = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
         var declared = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.declaredPlacedSets(sets);
         report.put("placedSets.declared", declared.toString());
-        boolean cobblemon = net.neoforged.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         var villages = sets.get(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.STRUCTURE_SET,
                 net.minecraft.resources.ResourceLocation.parse("minecraft:villages"))).orElse(null);
@@ -2860,7 +2860,7 @@ public final class CityWorldSelfTest {
      * sewer under it does not. Without Cobblemon: nothing installed, and the files are inert.
      */
     private void checkCobblemonSpawns(MinecraftServer server) {
-        boolean cobblemon = net.neoforged.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         boolean installed = me.daddychurchill.CityWorld.worldgen.CobblemonBridge.installed();
         if (!cobblemon) {
             if (installed)
@@ -2921,7 +2921,7 @@ public final class CityWorldSelfTest {
      * are empty, so their dice are never rolled and the plan is the plan it was.
      */
     private void checkCobblemonLots(MinecraftServer server) {
-        boolean cobblemon = net.neoforged.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         ServerLevel level = server.overworld();
         CityWorldGenerator plan = level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator g
                 ? g.getContext(level) : null;
@@ -3950,11 +3950,11 @@ public final class CityWorldSelfTest {
         int linkedStacks = Integer.parseInt(n[0]), linkedMod = Integer.parseInt(n[1]), rawMod = Integer.parseInt(n[3]);
         if (linkedStacks == 0)
             fail("linked loot: the linked table gave nothing: " + result);
-        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight") && (linkedMod == 0 || rawMod != 0))
+        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("farmersdelight") && (linkedMod == 0 || rawMod != 0))
             fail("linked loot: Farmer's Delight's additions should come through the link and not the raw roll: " + result);
         // the LootLinker add-on (packs/lootlinker), when it is in run/mods: its links are read on this loader and
         // fire on CityWorld's own tables — items a raw roll of the table never gives arrive in a full one
-        if (net.neoforged.fml.ModList.get().isLoaded("cityworld_lootlinker")) {
+        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cityworld_lootlinker")) {
             String linker = server.submit(() -> {
                 ServerLevel level = server.overworld();
                 var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)

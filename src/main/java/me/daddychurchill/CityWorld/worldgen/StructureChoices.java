@@ -13,7 +13,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.neoforged.fml.ModList;
 
 /**
  * Every structure set this install has — vanilla's and each mod's — with whether CityWorld places it by default.
@@ -111,7 +110,7 @@ public final class StructureChoices {
     private static String group(String namespace) {
         if (namespace.equals("minecraft"))
             return "Minecraft";
-        return ModList.get().getModContainerById(namespace).map(mod -> mod.getModInfo().getDisplayName())
+        return me.daddychurchill.CityWorld.platform.Platform.modName(namespace)
                 .orElse(nice(namespace));
     }
 

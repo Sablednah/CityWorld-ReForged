@@ -1044,7 +1044,7 @@ public final class CityWorldCommands {
         // what this world does about structures, said outright: left unset it would follow the age of whichever
         // world the pack is read by next
         data = data.withStructures(data.structures().resolved(cityGenerator.wideStructures()));
-        java.nio.file.Path root = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get()
+        java.nio.file.Path root = me.daddychurchill.CityWorld.platform.Platform.configDir()
                 .resolve(CityWorldMod.MODID).resolve("exports").resolve(name);
         // the entry this world reads (or, for Customize's inline settings, the one its style's preset reads):
         // a pack written to any other entry is one the world never looks at

@@ -92,7 +92,7 @@ public final class ShopKinds {
             int n = 0;
             for (Map.Entry<ResourceKey<Kind>, Kind> e : files) {
                 Kind k = e.getValue();
-                if (!k.requiresMod().map(m -> net.neoforged.fml.ModList.get().isLoaded(m)).orElse(true) || k.share() <= 0)
+                if (!k.requiresMod().map(m -> me.daddychurchill.CityWorld.platform.Platform.isModLoaded(m)).orElse(true) || k.share() <= 0)
                     continue;
                 ShopTrade trade;
                 try {

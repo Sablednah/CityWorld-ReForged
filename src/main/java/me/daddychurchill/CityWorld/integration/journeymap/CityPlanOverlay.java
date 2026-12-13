@@ -138,7 +138,7 @@ final class CityPlanOverlay {
     void selfCheck() {
         if (!Boolean.getBoolean("cityworld.maptest"))
             return;
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         if (server == null)
             return;
         ServerLevel level = server.overworld();
@@ -200,7 +200,7 @@ final class CityPlanOverlay {
      */
     void toggled(UUID player, boolean on) {
         states.remove(player);
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         if (server == null)
             return;
         ServerPlayer sp = server.getPlayerList().getPlayer(player);

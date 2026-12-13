@@ -17,7 +17,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import me.daddychurchill.CityWorld.CityWorldMod;
 import me.daddychurchill.CityWorld.Clipboard.PasteProvider.SchematicFamily;
 
-import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * The classic schematics, indexed and lazily loaded — both the set <b>bundled</b> in the mod and any
@@ -270,7 +269,7 @@ public final class SchematicLibrary {
 
     private static Path externalRoot() {
         try {
-            return FMLPaths.CONFIGDIR.get().resolve("cityworld").resolve("schematics");
+            return me.daddychurchill.CityWorld.platform.Platform.configDir().resolve("cityworld").resolve("schematics");
         } catch (Throwable t) {
             // FML not initialised (plan-only probe / test context) — external loading is simply off.
             return null;

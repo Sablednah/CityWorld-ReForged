@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["DaddyChurchill", "Sablednah"],
+  "contact": { "homepage": "${mod_homepage}", "sources": "https://github.com/Sablednah/CityWorld-ReForged", "issues": "https://github.com/Sablednah/CityWorld-ReForged/issues" },
+  "license": "${mod_license}",
+  "icon": "cityworld.png",
+  "environment": "*",
+  "entrypoints": { "main": ["me.daddychurchill.CityWorld.CityWorldMod"] },
+  "accessWidener": "cityworld.accesswidener",
+  "depends": { "fabricloader": ">=0.16", "fabric-api": "*", "minecraft": ">=1.21.1 <1.21.2", "java": ">=21" }
+}
