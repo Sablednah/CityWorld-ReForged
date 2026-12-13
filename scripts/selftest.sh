@@ -91,6 +91,9 @@ fi
 export PATH="$JAVA_HOME/bin:$PATH"
 
 VERSION="$(mc_version)"
+# The Fabric line runs the same checks on the same Minecraft version as a NeoForge line: its reports and log carry the
+# loader, or the two would overwrite each other (and the --compare would read one as the other).
+[ -f "$ROOT/src/main/resources/fabric.mod.json" ] && VERSION="$VERSION-fabric"
 echo ">> CityWorld self-test — Minecraft $VERSION"
 
 mkdir -p "$REPORTS" "$ROOT/run"
