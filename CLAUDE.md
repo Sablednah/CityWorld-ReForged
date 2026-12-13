@@ -39,7 +39,8 @@ locally, NOT pushed, NOT released (version still 7.6.0). Nothing is half done.**
   01:42; 250/250/239/250/272/249 checks, plans unchanged, `cities.spill` the same on every line). Measured on the
   Earth (seed 1234, zoom 12, spacing 1024, 9x9 cells round London): London 16 across (was 4, then 8), 877 river
   chunks, 0 pairs sharing ground, the Thames continuous through the city and out through the ring with bridges,
-  `FAILED` 0. **Not done:** Terrarium LAKES in a city's ring are not poured (dry before too); the Cyberpunk mod's
+  `FAILED` 0. Terrarium's LAKES in a city's ring are water already (its fill stage makes them; measured 2026-12-13: 224 lake
+  columns in four stretches of London's ring, none dry). **Not done:** the Cyberpunk mod's
   preset still stamps 75 (no spill there until it moves).
 - **Screenshot rig** (owner: Biome Palettes has no pictures on CurseForge): master `5e80e9ee`, `devtools/shotrig`
   (README) + probe `-Dcityworld.probe=survey:themes`. Pictures: ten themes, one each, and six with/without pairs in
