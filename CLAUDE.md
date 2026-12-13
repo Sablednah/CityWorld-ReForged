@@ -24,7 +24,33 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-12, afternoon): ZONES are being built for 7.7 (not released, NOT pushed). Then the
+**▶ Resume here (2026-12-13, night): 7.7 = zones + the settlement spill + Terrarium rivers, all six lines, committed
+locally, NOT pushed, NOT released (version still 7.6.0). Nothing is half done.**
+- **Spill** (owner: "ok settlement spill next"): a settlement map's city reaches over its `spacing` cell (`CitySites`
+  `spill`, rings, `couldMeet`; worlds stamped `made_with` 77, `MADE_WITH_SPILL`). Master `7e1fb2cc` + docs `9ce39241`.
+  Then (owner, after the zoom-12 London map: "remove the district cap and let terrariums rivers through"): master
+  `0e931b4e` + docs `fdd8a5c0`: **`cities.settledLargest`** (default 16, Customize "Biggest real city"; Cities' codec
+  is at sixteen fields, so `lots` + `settledLargest` ride in a nested `Tail`) and **Terrarium's rivers as river
+  ground** (`TerrariumBridge.riversOf` = its `WaterBodyKind.RIVER`, `CitySites.withInlandRivers`; the water poured by
+  `pourRiver` in the city AND its blend ring, because Terrarium's own refill runs at the end of the carvers, which a
+  city's whole patch skips on the Earth). Lines, spill then cap: 1.21.1 `6c5b233b` `a9b9471d`, 1.20.1 `45f52b20`
+  `c1fcb06a`, 26.1 `2f9a3460` `faafbfa3`, 26.2 `bc8c8910` `fb5f6f08`, 26.3 `c8b6af86` `8d8ef236` (on 1.21.1/1.20.1
+  `pourRiver`'s `setBlockState` takes `, false`). **Self-tests all six PASS** on the cap code (2026-12-13 00:24 to
+  01:42; 250/250/239/250/272/249 checks, plans unchanged, `cities.spill` the same on every line). Measured on the
+  Earth (seed 1234, zoom 12, spacing 1024, 9x9 cells round London): London 16 across (was 4, then 8), 877 river
+  chunks, 0 pairs sharing ground, the Thames continuous through the city and out through the ring with bridges,
+  `FAILED` 0. **Not done:** Terrarium LAKES in a city's ring are not poured (dry before too); the Cyberpunk mod's
+  preset still stamps 75 (no spill there until it moves).
+- **Screenshot rig** (owner: Biome Palettes has no pictures on CurseForge): master `5e80e9ee`, `devtools/shotrig`
+  (README) + probe `-Dcityworld.probe=survey:themes`. Pictures: ten themes, one each, and six with/without pairs in
+  `devtools/shotrig/run/for-curseforge/` (git-ignored, on disk). He uploads them.
+- **Modrinth, one last try** (owner): the six 7.6.0 release jars re-packed with the mod list's images from the
+  wordmark only, uploaded as Modrinth versions (run 49040858149); he resubmits on the website. Memory
+  `modrinth-rejected-ai-policy` has the no-release upload recipe. Nothing in the repo changed for it.
+- **Fleet: 12 instances on these builds** (`DEPLOYED-5e80e9ee` on the five 1.21.11, `a9b9471d` 1.21.1 x2, `c1fcb06a`
+  1.20.1, `faafbfa3` 26.1.2, `fb5f6f08` 26.2 x3, `8d8ef236` 26.3).
+
+**Before that (2026-12-12, afternoon): ZONES are being built for 7.7 (not released, NOT pushed). Then the
 settlement spill (owner: "do zones first - then the spill can be next").** Memory `cityworld-ruin-zones-idea` has
 his words and the design.
 - **What it is.** A CurseForge comment asked for "a map layout that combines destroyed, normal, and uninhabited
