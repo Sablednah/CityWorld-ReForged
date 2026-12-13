@@ -25,7 +25,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 ## ▶ Where this is, and what's next (2026-12-12)
 
 **▶ Resume here (2026-12-13, evening): v7.7.0 IS RELEASED. Everything is committed and pushed but the Fabric spike
-(local branch, deliberately). Nothing is half done.**
+(local branch `mc1.21.1-fabric`, deliberately). Nothing is half done.**
 - **CityWorld 7.7.0** (zones, the settlement spill + `cities.settledLargest` + Terrarium rivers, issue #15): bumps master
   `60a22443` (+ docs `ba47ea4d`, the tag), 1.21.1 `7f5f16d4`, 1.20.1 `c520bd66`, 26.1 `eb4cc4de`, 26.2 `a9448355`, 26.3
   `fa65c500`; GitHub release v7.7.0 (six jars, `--latest`); CurseForge 10285019–10285024 (run 49149783417); CI
@@ -42,8 +42,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `FarmLot.wantsBiomeGround`); and the ruined Nether's biomes take vanilla's shares in `made_with` 77 worlds
   (`CityWorldNetherBiomeSource.VANILLA_SHARES`, offsets off the squared distance: warped 19.5% -> 7.3%, vanilla 6.6%).
   25x25 Nether chunks: 92 farm mushrooms + 0 wart before, 127 wart after.
-- **Fabric spike** (owner: "start the fabric run"): worktree `../CityWorld-ReForged-worktrees/fabric-1.21.1`, LOCAL
-  branch `spike/fabric-1.21.1` `a5219c59` (off mc1.21.1, not pushed). Loom **1.15.5** (1.20 needs Gradle 9.9; we are on
+- **Fabric line** (owner: "start the fabric run"; then "go with branches, carry on with the self-test port"): worktree
+  `../CityWorld-ReForged-worktrees/fabric-1.21.1` (the folder kept its spike name: Windows held it open), LOCAL branch
+  **`mc1.21.1-fabric`** (was `spike/fabric-1.21.1`; off mc1.21.1, NOT pushed): spike `a5219c59`, self-test `ff608409`,
+  report name `25acf8fa`. **The self-test runs and PASSES on Fabric** (`scripts/selftest-one.sh <worktree> jdk21
+  <port>`, report `build/selftest/1.21.1-fabric.json`; 248 checks, the plans fd6df8c0 / 5be00684 / c4b95b7c = the five
+  NeoForge lines without Cobblemon). Against NeoForge 1.21.1's report every difference is that line's `run/mods`
+  (Cobblemon, Farmer's Delight, Railcraft, Slash Rails, Yuushya, furniture); Fabric's `run/mods` is empty. On Fabric
+  the harness starts on `SERVER_STARTED`, the rail watch is `ServerChunkEvents.CHUNK_LOAD`, the jockey check reads
+  its 4000 tries off the zombie (no FinalizeSpawnEvent there, so the world's own spawns are not watched), and the
+  permission and linked_table checks only record that neither is on Fabric yet. Loom **1.15.5** (1.20 needs Gradle 9.9; we are on
   9.2.1), Mojang mappings, Fabric API 0.116.19, loader 0.20.1. About 510 of 529 files compile unchanged; the seam is
   `platform/Platform` (isModLoaded, server, configDir, modName) and `platform/DataMap` (our own loader for the
   NeoForge data map files: ids, `replace`, `neoforge:conditions`; its class must be loaded in `onInitialize` or the
