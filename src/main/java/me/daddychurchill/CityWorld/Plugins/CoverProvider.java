@@ -133,7 +133,9 @@ public abstract class CoverProvider extends Provider {
 
 	private final static CoverageType[] ShortMushrooms = { CoverageType.BROWN_MUSHROOM, CoverageType.RED_MUSHROOM };
 
-	private final static CoverageType[] NetherPlants = { CoverageType.BROWN_MUSHROOM, CoverageType.RED_MUSHROOM,
+	// a Nether farm's "Nether growth": no mushrooms, which endermen hold and never despawn holding (GitHub issue #15,
+	// FarmLot.setNetherCrop); the set keeps its length so the draws fall as they did
+	private final static CoverageType[] NetherPlants = { CoverageType.NETHERWART, CoverageType.NETHERWART,
 			CoverageType.NETHERWART, CoverageType.DEAD_BUSH, CoverageType.FIRE };
 
 	private final static CoverageType[] DecayPlants = { CoverageType.BROWN_MUSHROOM, CoverageType.RED_MUSHROOM,
