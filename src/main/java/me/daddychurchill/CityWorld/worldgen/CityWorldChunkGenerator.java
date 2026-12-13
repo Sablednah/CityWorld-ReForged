@@ -190,6 +190,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      */
     public static final int MADE_WITH_SPILL = 77;
 
+    /** The first stamp whose ruined Nether gives its five biomes vanilla's shares (7.7, GitHub issue #15). */
+    public static final int MADE_WITH_NETHER_SHARES = 77;
+
     /**
      * The first stamp whose highways meet water at its own height (7.5): a terrain mod's lakes and rivers and its own
      * sea level (Terrarium's, GitHub issue #12), and the glass tubes under long crossings.
@@ -491,6 +494,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     }
                     // The biome source answers getNoiseBiome from this context (terrain height + climate),
                     // so hand it over the moment it exists — this is the earliest point it can be had.
+                    if (this.biomeSource instanceof CityWorldNetherBiomeSource nether)
+                        nether.vanillaShares(madeWith() >= MADE_WITH_NETHER_SHARES);
                     if (this.biomeSource instanceof CityWorldBiomes cityBiomes)
                         cityBiomes.bindContext(local);
                     // palettes by biome and a schematic's Biome: line: the biome a chunk's building stands in
