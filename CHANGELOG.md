@@ -32,6 +32,11 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   biome ground counted a farm's soul-sand beds as wild ground, laid the biome's own ground over them and cleared what
   grew there, so no Nether farm had a single wart plant before (in a 25x25 chunk sample: 0 wart and 92 mushrooms
   before, 127 wart and only the scattered wild mushrooms after). Farms already generated keep what they have.
+- **The ruined Nether's biomes take vanilla's shares** in a world made with 7.7 or later: wastes about 31%, crimson
+  forest 27%, soul sand valley 19%, basalt deltas 16% and warped forest 7% (measured on a fresh Nether, 147,456
+  samples; vanilla's own Nether on the same seed: 32, 26, 18, 17 and 7). They had a fifth each, so warped forest,
+  where only endermen spawn, was three times as common as in vanilla's Nether (issue #15). Older worlds keep their
+  shares, so new chunks meet the old ones; a modded Nether biome's share is unchanged.
 - **Terrarium's rivers run through its cities.** On Terrarium Expanded's Earth a river is not a river biome, so a
   city paved straight over it: in London the Thames was gone but for the Isle of Dogs. Its rivers now count as
   river ground, as vanilla's do: nothing but a bridge is built on them, the water is poured in to the mod's own
