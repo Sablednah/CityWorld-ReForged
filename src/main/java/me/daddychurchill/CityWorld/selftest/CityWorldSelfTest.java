@@ -4136,7 +4136,7 @@ public final class CityWorldSelfTest {
                 + " (cut to the cell: " + (bigCut == null ? "none" : bigCut.districts() + " across") + "); the town beside it "
                 + (beside == null ? "not built" : beside.districts() + " across") + "; the town two cells off "
                 + (far == null ? "none" : far.districts() + " across") + " (cut: " + (farCut == null ? "none" : farCut.districts() + " across") + ")");
-        if (big == null || big.districts() != me.daddychurchill.CityWorld.worldgen.CitySites.LARGEST) {
+        if (big == null || big.districts() != 8) {
             fail("spill: a town 1,280 blocks across at spacing 1024 should be built 8 districts across in a 7.7 world, got "
                     + (big == null ? "none" : big.districts()));
             return;

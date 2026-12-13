@@ -277,6 +277,8 @@ public final class SettingsDatapack {
         cities.addProperty("maxWater", c.maxWater());
         cities.addProperty("minNear", c.minNear());
         cities.addProperty("rivers", c.rivers());
+        if (c.settledLargest() != CityWorldSettingsData.Cities.SETTLED_LARGEST)
+            cities.addProperty("settledLargest", c.settledLargest());
         root.add("cities", cities);
 
         CityWorldSettingsData.Roads rd = d.roads();
