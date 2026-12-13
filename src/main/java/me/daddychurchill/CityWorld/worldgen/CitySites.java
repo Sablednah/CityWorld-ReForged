@@ -100,6 +100,12 @@ public final class CitySites {
      * cities stay as they are.
      */
     private final boolean spill;
+    /**
+     * Rivers a terrain mod pours itself, apart from vanilla's river biome (Terrarium's Earth: its rivers run through
+     * any biome, at their own height), or null. A column on one is river and under water. Set once, before the
+     * planner is handed out ({@link #withInlandRivers}).
+     */
+    private Rivers inland;
     private final SimplexNoiseGenerator wobble;
     private final ConcurrentHashMap<Long, Verdict> cells = new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicLong exactCalls = new java.util.concurrent.atomic.AtomicLong(),
@@ -168,6 +174,20 @@ public final class CitySites {
         this.wobble = new SimplexNoiseGenerator(seed + 7411);
     }
 
+    /**
+     * Keeps a terrain mod's own rivers open through its cities, as vanilla's are (7.7): see {@link #inland}. Call it
+     * before the planner is used; answers itself.
+     */
+    public CitySites withInlandRivers(Rivers rivers) {
+        this.inland = rivers;
+        return this;
+    }
+
+    /** On one of a terrain mod's own rivers ({@link #inland}). */
+    private boolean inlandRiver(int blockX, int blockZ) {
+        return inland != null && inland.river(blockX, blockZ);
+    }
+
     /** Vanilla's raw ground, as the sites are judged by it (slow: about a millisecond a column). */
     public Heights heights() {
         return heights;
@@ -185,7 +205,7 @@ public final class CitySites {
 
     /** Whether vanilla's biome at a column is a river. */
     public boolean isRiverColumn(int blockX, int blockZ) {
-        return rivers.river(blockX, blockZ);
+        return rivers.river(blockX, blockZ) || inlandRiver(blockX, blockZ);
     }
 
     /**
@@ -230,6 +250,10 @@ public final class CitySites {
         for (int i = 0; i < 4 && !river; i++)
             for (int j = 0; j < 4 && !river; j++) {
                 int x = x0 + i * 4, z = z0 + j * 4;
+                if (inlandRiver(x, z)) {
+                    river = true;
+                    break;
+                }
                 if (!rivers.river(x, z))
                     continue;
                 if (wet(x, z)) {
@@ -260,7 +284,7 @@ public final class CitySites {
 
     /** Under the river's water: vanilla's ground below its surface. */
     private boolean wet(int blockX, int blockZ) {
-        return heights.top(blockX, blockZ) < seaLevel - 1;
+        return inlandRiver(blockX, blockZ) || heights.top(blockX, blockZ) < seaLevel - 1;
     }
 
     /**
@@ -288,7 +312,7 @@ public final class CitySites {
         int count = 0, x0 = chunkX * 16, z0 = chunkZ * 16;
         for (int i = 0; i < 4; i++)
             for (int j = 0; j < 4; j++)
-                if (rivers.river(x0 + i * 5, z0 + j * 5))
+                if (rivers.river(x0 + i * 5, z0 + j * 5) || inlandRiver(x0 + i * 5, z0 + j * 5))
                     count++;
         return count;
     }
@@ -456,6 +480,9 @@ public final class CitySites {
                 int gapZ = dz < 0 ? inZ + (-dz - 1) * spacing : dz > 0 ? spacing - 1 - inZ + (dz - 1) * spacing : 0;
                 if (gapX > far || gapZ > far)
                     continue;
+                // judging a cell reads vanilla's heights: not for one none of whose towns could reach this column
+                if (spill && (Math.abs(dx) > 1 || Math.abs(dz) > 1) && !couldMeet(cellX + dx, cellZ + dz, blockX, blockZ, 12))
+                    continue;
                 Site next = cellSite(cellX + dx, cellZ + dz);
                 if (next != null && covers(next, blockX, blockZ))
                     return next;
@@ -497,15 +524,15 @@ public final class CitySites {
         return dx * dx + dz * dz <= reach * reach;
     }
 
-    /** The most districts across a settlement map's town is ever built. */
-    public static final int LARGEST = 8;
+    /** The most districts across a settlement map's town was built before 7.7 (and never more than fits its cell). */
+    public static final int LARGEST_BEFORE_SPILL = 8;
 
     /**
-     * The most districts across a town of the settlement map is built here: {@link #LARGEST} where cities may reach
-     * over their cell's edge (7.7), else the biggest that fits the cell.
+     * The most districts across a town of the settlement map is built here: the setting {@code cities.settledLargest}
+     * where cities may reach over their cell's edge (7.7), else the biggest that fits the cell, up to 8.
      */
     public int largestTown() {
-        return spill ? LARGEST : Math.min(LARGEST, largestThatFits(config.spacing()));
+        return spill ? config.settledLargest() : Math.min(LARGEST_BEFORE_SPILL, largestThatFits(config.spacing()));
     }
 
     /** The farthest any city's ground reaches from its middle, at the biggest size this world builds. */
@@ -866,7 +893,7 @@ public final class CitySites {
         // the cell and half a cell round it, so a town across the cell's edge is seen whole; and where a town may be
         // bigger than its cell (7.7), at least as far round as the biggest town's radius, or its suburbs past the
         // window would go uncounted and it would be built small
-        int margin = spill ? Math.max(spacing / 2, LARGEST * DISTRICT / 2) : spacing / 2;
+        int margin = spill ? Math.max(spacing / 2, largestTown() * DISTRICT / 2) : spacing / 2;
         int window = spacing + 2 * margin;
         int step = Math.max(SETTLED_STEP_MIN, Math.min(SETTLED_STEP_MAX, settlements.resolution()));
         step = Math.max(step, (window + SETTLED_SAMPLES_MAX - 1) / SETTLED_SAMPLES_MAX); // a ceiling (Math.ceilDiv is Java 18)

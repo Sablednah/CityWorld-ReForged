@@ -85,6 +85,49 @@ public final class TerrariumBridge {
     }
 
     /**
+     * Terrarium's rivers (its water kind RIVER, in any biome), as the city planner reads rivers, or null: not its
+     * Earth, or a version whose names have moved. Its lakes are not rivers: a city is built round a lake's shore as
+     * on any coast, and the planner's ground test already counts what is under water.
+     */
+    public static CitySites.@Nullable Rivers riversOf(@Nullable BiomeSource source) {
+        if (!isEarth(source))
+            return null;
+        try {
+            Class<?> service = Class.forName(TERRAIN, true, source.getClass().getClassLoader());
+            var lookup = java.lang.invoke.MethodHandles.publicLookup();
+            Class<?> kinds = Class.forName(TERRAIN.replace("TerrainService", "WaterBodyKind"), true, service.getClassLoader());
+            var kindAt = lookup.findStatic(service, "inlandWaterKindAtXZ",
+                    java.lang.invoke.MethodType.methodType(kinds, int.class, int.class));
+            var enabled = lookup.findStatic(service, "inlandWaterEnabled", java.lang.invoke.MethodType.methodType(boolean.class));
+            return new CitySites.Rivers() {
+                private volatile boolean warned;
+
+                @Override
+                public boolean river(int blockX, int blockZ) {
+                    try {
+                        if (!(boolean) enabled.invoke())
+                            return false;
+                        Object kind = kindAt.invoke(blockX, blockZ);
+                        return kind != null && "RIVER".equals(((Enum<?>) kind).name());
+                    } catch (Throwable e) {
+                        if (!warned) {
+                            warned = true;
+                            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                                    "CityWorld: could not read Terrarium Expanded's rivers ({}); cities are built over "
+                                            + "them", e.toString());
+                        }
+                        return false;
+                    }
+                }
+            };
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                    "CityWorld: could not find Terrarium Expanded's rivers ({}); cities are built over them", e.toString());
+            return null;
+        }
+    }
+
+    /**
      * The block Terrarium's own preset spawns a player at (its latitude and longitude, at sea level), or null: not
      * its Earth, or a version of the mod whose names have moved.
      */
