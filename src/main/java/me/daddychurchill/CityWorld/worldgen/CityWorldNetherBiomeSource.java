@@ -59,7 +59,29 @@ public class CityWorldNetherBiomeSource extends BiomeSource implements CityWorld
             Biomes.SOUL_SAND_VALLEY, new double[] { 0.2, 0.2 },
             Biomes.BASALT_DELTAS, new double[] { 0.8, 0.2 });
 
-    private record Site(Holder<Biome> biome, double temperature, double humidity) {}
+    /**
+     * A world made with 7.7 or later gives the five vanilla biomes vanilla's own shares of the Nether, not a fifth
+     * each: wastes 32%, crimson 26%, soul sand 18%, basalt 17%, warped 7% (vanilla's Nether, seed 8675309, 140,625
+     * columns within 3,000 blocks). Even shares made warped forest three times as common as vanilla's, and a warped
+     * forest spawns only endermen (GitHub issue #15). Each is an offset taken off its squared distance, tuned on
+     * uniform ranks (measured in game: see the CHANGELOG); a modded biome keeps no offset. Older worlds keep even
+     * shares, so their new chunks meet the old ones.
+     */
+    private static final Map<ResourceKey<Biome>, Double> VANILLA_SHARES = Map.of(
+            Biomes.NETHER_WASTES, 0.052,
+            Biomes.CRIMSON_FOREST, 0.078,
+            Biomes.WARPED_FOREST, -0.131,
+            Biomes.SOUL_SAND_VALLEY, -0.002,
+            Biomes.BASALT_DELTAS, 0.003);
+
+    private record Site(Holder<Biome> biome, double temperature, double humidity, double offset) {}
+
+    /** Set by the generator before the context is bound: see {@link #VANILLA_SHARES}. */
+    private volatile boolean vanillaShares;
+
+    public void vanillaShares(boolean vanillaShares) {
+        this.vanillaShares = vanillaShares;
+    }
 
     private final HolderGetter<Biome> biomes;
 
@@ -113,19 +135,20 @@ public class CityWorldNetherBiomeSource extends BiomeSource implements CityWorld
                     java.util.Arrays.sort(humids);
                     temperatureRanks = temps;
                     humidityRanks = humids;
-                    sites = local = pool().stream().map(h -> site(h, generator.getWorldSeed())).toList();
+                    sites = local = pool().stream().map(h -> site(h, generator.getWorldSeed(), vanillaShares)).toList();
                 }
             }
         }
         return local;
     }
 
-    private static Site site(Holder<Biome> biome, long worldSeed) {
+    private static Site site(Holder<Biome> biome, long worldSeed, boolean vanillaShares) {
         double[] anchor = biome.unwrapKey().map(ANCHORS::get).orElse(null);
         if (anchor != null)
-            return new Site(biome, anchor[0], anchor[1]);
+            return new Site(biome, anchor[0], anchor[1],
+                    vanillaShares ? biome.unwrapKey().map(VANILLA_SHARES::get).orElse(0.0) : 0.0);
         java.util.Random random = new java.util.Random(worldSeed ^ (idOf(biome).hashCode() * 0x9E3779B97F4A7C15L));
-        return new Site(biome, 0.1 + 0.8 * random.nextDouble(), 0.1 + 0.8 * random.nextDouble());
+        return new Site(biome, 0.1 + 0.8 * random.nextDouble(), 0.1 + 0.8 * random.nextDouble(), 0.0);
     }
 
     /** The fraction of the sorted samples below {@code value}. */
@@ -173,7 +196,7 @@ public class CityWorldNetherBiomeSource extends BiomeSource implements CityWorld
         double rankT = rank(temperatureRanks, temperature), rankH = rank(humidityRanks, humidity);
         for (Site site : all) {
             double dt = site.temperature() - rankT, dh = site.humidity() - rankH;
-            double distance = dt * dt + dh * dh;
+            double distance = dt * dt + dh * dh - site.offset();
             if (distance < bestDistance) {
                 bestDistance = distance;
                 best = site;
