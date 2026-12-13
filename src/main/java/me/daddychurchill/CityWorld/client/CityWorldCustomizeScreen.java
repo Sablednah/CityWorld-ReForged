@@ -461,9 +461,19 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "Vanilla land only: how much of a city's ground may be sea. A city fills that part in to its "
                         + "own level, so a coastal city takes a bite out of the ocean; \"none\" keeps cities off "
                         + "the water (an inlet narrower than the points it is judged by can still be filled).")));
-        addRow(coast, null);
+        // a city from a settlement map (real-world towns: the Terrarium add-on) is as big as the map has it, up to
+        // this (7.7: cities.settledLargest)
+        CycleButton<Integer> settled = cycle("Biggest real city", withValue(SETTLED_CHOICES, cities.settledLargest()),
+                cities.settledLargest(), v -> Component.literal(v + " x " + v + " districts"),
+                v -> cities = cities.withSettledLargest(v));
+        settled.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "Vanilla land with real-world towns (CityWorld: Terrarium Compatibility), in a world made with 7.7 or "
+                        + "later: the most districts (160 blocks each) across a city is built. A city is as big as "
+                        + "the map has it up to this, and reaches past its spacing into the land beside it. London at "
+                        + "Terrarium's zoom 12 is about 16 across.")));
+        addRow(coast, settled);
         addAddonRows();
-        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, coast));
+        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, coast, settled));
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
 
@@ -952,6 +962,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
 
     private static final Integer[] SPACING_CHOICES = { 1024, 1536, 2048, 3072, 4096, 6144, 8192 };
     private static final Integer[] REACH_CHOICES = { 1, 2, 3, 4, 5, 6 };
+    private static final Integer[] SETTLED_CHOICES = { 4, 6, 8, 12, 16, 20, 24, 32 };
     /** Share of a city's disc that may be sea, in hundredths; the default (35) is one of them. */
     private static final Integer[] SEA_CHOICES = { 0, 5, 10, 20, 35, 50 };
     private static final Integer[] DISTRICT_CHOICES = { 1, 2, 3, 4, 5, 6 };
