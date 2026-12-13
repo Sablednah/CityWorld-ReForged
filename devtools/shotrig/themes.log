@@ -1,0 +1,34 @@
+PROBE: dimension minecraft:overworld generator CityWorldChunkGenerator
+THEME - 100 0 Highrise 66 66 192 64
+THEME - 100 -10 Highrise 72 72 123 64
+THEME - -200 190 Highrise 63 63 201 64
+THEME - -50 -240 Highrise 61 61 193 64
+THEME boreal 150 200 Highrise 60 60 214 64
+THEME boreal -250 -40 Highrise 66 66 130 64
+THEME boreal -240 -40 Highrise 60 64 136 64
+THEME boreal -80 -290 Highrise 49 49 246 64
+THEME desert -60 -130 Highrise 53 53 182 64
+THEME desert -250 220 Highrise 64 70 49 64
+THEME desert -250 -180 Midrise 56 56 193 64
+THEME desert -100 -130 Midrise 64 64 72 64
+THEME frozen 70 130 Highrise 64 64 240 64
+THEME frozen -290 -30 Highrise 61 61 219 64
+THEME frozen -280 -40 Highrise 68 68 146 64
+THEME frozen 130 -120 Highrise 62 62 189 64
+THEME mountain 0 190 Highrise 63 63 178 64
+THEME mountain 110 120 Highrise 60 61 87 64
+THEME mountain 10 190 Highrise 47 64 162 64
+THEME mountain -210 170 Highrise 62 65 0 64
+THEME savanna 270 280 Highrise 64 64 348 64
+THEME savanna 270 290 Highrise 61 61 327 64
+THEME savanna 260 280 Highrise 63 63 303 64
+THEME savanna 270 270 Highrise 65 65 186 64
+THEME swamp 190 250 Highrise 64 64 143 64
+THEME swamp -200 -190 Highrise 61 61 143 64
+THEME swamp -290 210 Highrise 66 66 74 64
+THEME swamp -180 -280 Highrise 59 68 122 64
+THEME tropical 290 -200 Highrise 68 68 141 64
+THEME tropical -230 110 Highrise 70 70 55 64
+THEME tropical -260 40 Highrise 57 57 183 64
+THEME tropical -20 -30 Highrise 57 57 158 64
+SURVEY themes: 3721 platmaps planned in 838604 ms; platmaps with buildings by theme ('-' is none) {-=175, boreal=30, desert=52, frozen=91, mountain=95, savanna=139, swamp=108, tropical=63}

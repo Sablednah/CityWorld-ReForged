@@ -812,6 +812,110 @@ public final class ChunkProbe {
         }
     }
 
+    /**
+     * {@code -Dcityworld.probe=survey:themes}: where each palette theme (palettes by biome, 7.3) has its best
+     * cityscape, for the screenshot rig ({@code devtools/shotrig}). Every platmap within
+     * {@code -Dcityworld.probe.rings} of the origin (default 30) is planned, not generated; a platmap scores by its
+     * buildings standing in the theme, tall districts first, and by the themed buildings of the eight platmaps round
+     * it (the backdrop). The best {@code -Dcityworld.probe.cells} (default 4) of each theme are printed as
+     * {@code THEME <theme> <origin chunk x> <origin chunk z> <district> <themed> <buildings> <around> <street y>}.
+     * On vanilla land (cities apart) a city is one theme, its centre's biome's: the cells that many out are judged
+     * and each theme's biggest cities are printed in the same form (the platmap its centre is in, {@code City<n>}
+     * for the district, its water share for {@code around}).
+     */
+    private static void surveyThemes(ServerLevel level) {
+        if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)) {
+            CityWorldMod.LOGGER.warn("SURVEY themes: this dimension is not a CityWorld");
+            return;
+        }
+        var context = cw.getContext(level);
+        int rings = Integer.getInteger("cityworld.probe.rings", 30), keep = Integer.getInteger("cityworld.probe.cells", 4);
+        int width = PlatMap.Width, n = 2 * rings + 1;
+        long started = System.nanoTime();
+        if (cw.citySites() != null) {
+            // vanilla land: a city is one theme, its centre's biome's; the biggest cities of each theme, that many
+            // cells out. Judging a cell reads vanilla's heights: about a quarter of a second each.
+            var sites = cw.citySites();
+            java.util.Map<String, java.util.List<me.daddychurchill.CityWorld.worldgen.CitySites.Site>> found = new java.util.TreeMap<>();
+            int cities = 0;
+            for (int cx = -rings; cx <= rings; cx++)
+                for (int cz = -rings; cz <= rings; cz++) {
+                    var site = sites.cellSite(cx, cz);
+                    if (site == null)
+                        continue;
+                    cities++;
+                    String here = context.paletteThemeAt(site.centreX() >> 4, site.centreZ() >> 4);
+                    found.computeIfAbsent(here == null ? "-" : here, k -> new java.util.ArrayList<>()).add(site);
+                }
+            java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
+            for (var e : found.entrySet()) {
+                tally.put(e.getKey(), e.getValue().size());
+                e.getValue().sort((a, b) -> b.districts() != a.districts() ? Integer.compare(b.districts(), a.districts())
+                        : Double.compare(a.water(), b.water()));
+                for (var site : e.getValue().subList(0, Math.min(keep, e.getValue().size())))
+                    CityWorldMod.LOGGER.warn("THEME {} {} {} {} {} {} {} {}", e.getKey(),
+                            Math.floorDiv(site.centreX() >> 4, width) * width, Math.floorDiv(site.centreZ() >> 4, width) * width,
+                            "City" + site.districts(), site.districts(), site.districts(), Math.round(site.water() * 100),
+                            site.level());
+            }
+            CityWorldMod.LOGGER.warn("SURVEY themes: {} cities in {} cells judged in {} ms; cities by theme ('-' is none) {}",
+                    cities, n * n, (System.nanoTime() - started) / 1_000_000, tally);
+            return;
+        }
+        String[][] theme = new String[n][n], district = new String[n][n];
+        int[][] themed = new int[n][n], buildings = new int[n][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) {
+                PlatMap platmap = context.getPlatMap((i - rings) * width, (j - rings) * width);
+                java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+                for (int x = 0; x < width; x++)
+                    for (int z = 0; z < width; z++)
+                        if (platmap.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.BuildingLot) {
+                            buildings[i][j]++;
+                            String here = context.paletteThemeAt(platmap.originX + x, platmap.originZ + z);
+                            counts.merge(here == null ? "-" : here, 1, Integer::sum);
+                        }
+                district[i][j] = platmap.context == null ? "-" : platmap.context.getClass().getSimpleName().replace("Context", "");
+                for (var e : counts.entrySet())
+                    if (e.getValue() > themed[i][j]) {
+                        themed[i][j] = e.getValue();
+                        theme[i][j] = e.getKey();
+                    }
+            }
+        record Spot(int i, int j, double score, int around) {}
+        java.util.Map<String, java.util.List<Spot>> best = new java.util.TreeMap<>();
+        java.util.Map<String, Integer> platmaps = new java.util.TreeMap<>();
+        for (int i = 1; i < n - 1; i++)
+            for (int j = 1; j < n - 1; j++) {
+                if (theme[i][j] == null)
+                    continue;
+                platmaps.merge(theme[i][j], 1, Integer::sum);
+                int around = 0;
+                for (int di = -1; di <= 1; di++)
+                    for (int dj = -1; dj <= 1; dj++)
+                        if ((di != 0 || dj != 0) && theme[i][j].equals(theme[i + di][j + dj]))
+                            around += themed[i + di][j + dj];
+                double tall = switch (district[i][j]) {
+                    case "Highrise" -> 3.0;
+                    case "Midrise" -> 2.4;
+                    case "Municipal", "Shopping" -> 1.6;
+                    case "Lowrise", "Industrial" -> 1.2;
+                    default -> 0.7;
+                };
+                best.computeIfAbsent(theme[i][j], k -> new java.util.ArrayList<>())
+                        .add(new Spot(i, j, themed[i][j] * tall + around * 0.3, around));
+            }
+        for (var e : best.entrySet()) {
+            e.getValue().sort((a, b) -> Double.compare(b.score(), a.score()));
+            for (Spot spot : e.getValue().subList(0, Math.min(keep, e.getValue().size())))
+                CityWorldMod.LOGGER.warn("THEME {} {} {} {} {} {} {} {}", e.getKey(), (spot.i() - rings) * width,
+                        (spot.j() - rings) * width, district[spot.i()][spot.j()], themed[spot.i()][spot.j()],
+                        buildings[spot.i()][spot.j()], spot.around(), context.streetLevel);
+        }
+        CityWorldMod.LOGGER.warn("SURVEY themes: {} platmaps planned in {} ms; platmaps with buildings by theme ('-' is none) {}",
+                n * n, (System.nanoTime() - started) / 1_000_000, platmaps);
+    }
+
     private static void surveySites(ServerLevel level) {
         if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)
                 || cw.citySites() == null) {
@@ -1670,6 +1774,10 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("survey:sites")) {
                 surveySites(level);
+                return;
+            }
+            if (spec.startsWith("survey:themes")) {
+                surveyThemes(level);
                 return;
             }
             if (spec.startsWith("survey:zones")) {
