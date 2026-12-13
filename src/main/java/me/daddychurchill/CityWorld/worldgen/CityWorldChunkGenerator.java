@@ -766,7 +766,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // the land's own sea level: a terrain mod may move it (Terrarium's Earth answers its preset's)
                     boolean realWater = madeWith() >= MADE_WITH_REAL_WATER;
                     int landSea = realWater ? built.getSeaLevel() : settings.value().seaLevel();
-                    citySites = new CitySites(levelSeed, UPSTREAM_SEA_LEVEL + 1, landSea,
+                    CitySites sites = new CitySites(levelSeed, UPSTREAM_SEA_LEVEL + 1, landSea,
                             (x, z) -> built.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, bounds, random) - 1,
                             (x, z) -> {
                                 var found = land.getNoiseBiome(x >> 2, UPSTREAM_SEA_LEVEL >> 2, z >> 2, climate);
@@ -780,6 +780,17 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                     land, levelSeed, (presetTwin != null ? presetTwin : this).resolvedSettings().addons(),
                                     madeWith())),
                             madeWith() >= MADE_WITH_SPILL);
+                    // a terrain mod's own rivers (Terrarium's: in any biome, at their own height) run through its
+                    // cities as vanilla's do, and are poured into the city's river chunks (7.7: an older world's
+                    // cities keep their ground)
+                    if (madeWith() >= MADE_WITH_SPILL) {
+                        CitySites.Rivers inlandRivers = TerrariumBridge.riversOf(land);
+                        if (inlandRivers != null) {
+                            sites.withInlandRivers(inlandRivers);
+                            cityWater = TerrariumBridge.waterOf(land);
+                        }
+                    }
+                    citySites = sites; // handed out whole: set the rivers first
                     // the route search reads vanilla's own cheap estimate of the surface, microseconds a column where an
                     // exact height costs milliseconds
                     // (this line's router has no preliminarySurfaceLevel: the same estimate vanilla made then, the top of
@@ -809,6 +820,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private volatile RandomState vanillaOverworldRandom;
     /** Where the cities are; exists exactly when {@link #vanillaOverworld} does. */
     private volatile CitySites citySites;
+    /** A terrain mod's own lakes and rivers, poured into a city's river chunks (7.7), or null. */
+    private volatile CitySites.Water cityWater;
 
     /** The highways between the cities of a vanilla-terrain world, when they are on; else null. */
     private volatile Highways highways;
@@ -1536,6 +1549,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     easeRiverLand(chunk, site, chunkX, chunkZ);
                 dredgeBerths(context, chunk);
             }
+            // a terrain mod pours its rivers in at a later stage that a city's whole patch skips, its blend ring too
+            // (on Terrarium's Earth, the end of the carvers): the river is poured here instead, to the mod's own
+            // surface, in the city and in the ring, where a river chunk's ground is the land's own
+            if (cityWater != null)
+                pourRiver(chunk, cityWater);
             return;
         }
         int[] targets = new int[256];
@@ -1761,6 +1779,29 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * river's depth, row by row out from the quay until the row meets water (or {@link #BERTH_REACH} blocks), so the
      * quay's slip opens onto the river and not onto a lawn.
      */
+    /**
+     * Water from the ground up to a terrain mod's water surface, in every column of the chunk under one of its lakes
+     * or rivers (the first y that is not water, {@link CitySites.Water#surface}): only into air, so a bridge's
+     * pier or a quay already there stands in the river.
+     */
+    private static void pourRiver(ChunkAccess chunk, CitySites.Water water) {
+        int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        net.minecraft.world.level.block.state.BlockState fluid = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int surface = water.surface(minX + x, minZ + z);
+                if (surface == Integer.MIN_VALUE)
+                    continue;
+                int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                for (int y = ground + 1; y < surface; y++) {
+                    at.set(minX + x, y, minZ + z);
+                    if (chunk.getBlockState(at).isAir())
+                        chunk.setBlockState(at, fluid, false);
+                }
+            }
+    }
+
     private void dredgeBerths(CityWorldGenerator context, ChunkAccess chunk) {
         ChunkPos pos = chunk.getPos();
         int minX = pos.getMinBlockX(), minZ = pos.getMinBlockZ(), chunkX = minX >> 4, chunkZ = minZ >> 4;
