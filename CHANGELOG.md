@@ -25,6 +25,13 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   On the Earth at zoom 12 and spacing 1024, London is 16 districts across where it was 4, with the same number of
   towns round it. For **new worlds** (stamp `made_with` 77): a world made before keeps its cities where and as they
   are. Worlds without a settlement map are unchanged.
+- **Nether farms no longer pile up endermen** (GitHub issue #15). An enderman holding a block never despawns and is
+  left out of the mob count, and one beside a bed of mushrooms is nearly always holding one, so in a warped forest
+  next to a Nether farm they built up without end. Nether farms now grow nether wart in place of mushroom beds and
+  have no mushrooms in their Nether growth fields; endermen cannot pick wart up. And the wart now grows: the Nether's
+  biome ground counted a farm's soul-sand beds as wild ground, laid the biome's own ground over them and cleared what
+  grew there, so no Nether farm had a single wart plant before (in a 25x25 chunk sample: 0 wart and 92 mushrooms
+  before, 127 wart and only the scattered wild mushrooms after). Farms already generated keep what they have.
 - **Terrarium's rivers run through its cities.** On Terrarium Expanded's Earth a river is not a river biome, so a
   city paved straight over it: in London the Thames was gone but for the Isle of Dogs. Its rivers now count as
   river ground, as vanilla's do: nothing but a bridge is built on them, the water is poured in to the mod's own
