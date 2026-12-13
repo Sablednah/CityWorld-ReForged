@@ -18,6 +18,13 @@ loom {
     runs {
         server { runDir = 'run' }
         client { runDir = 'run' }
+        // scripts/selftest.sh runs this (gradlew runSelfTest) and ends it on "SELFTEST: complete"
+        selfTest {
+            server()
+            runDir = 'run'
+            programArg '--nogui'
+            vmArg '-Dcityworld.selftest=true'
+        }
     }
 }
 
@@ -34,8 +41,73 @@ sourceSets.main.java {
     exclude 'me/daddychurchill/CityWorld/client/**'
     exclude 'me/daddychurchill/CityWorld/integration/**'
     exclude 'me/daddychurchill/CityWorld/network/**'
-    exclude 'me/daddychurchill/CityWorld/selftest/**'
     exclude 'me/daddychurchill/CityWorld/Support/LinkedTableLoot.java'
+}
+
+// Build stamp. A version number answers "which release"; during development that is a different
+// question from "which bytes" — and CityWorld deploys by copying jars into nine instances, where a
+// filename cannot tell you whether the jar is the one you just built.
+//
+// So the jar records the commit it came from, and says so in the log at startup: the log line is the
+// half that matters when somebody reports a bug, because it says what actually RAN rather than what
+// is on disk now. Shared format across Sable's mods — see BuildInfo.
+//
+// Resolved at configure time and tolerant of git being absent (a source zip, a CI checkout without
+// history): an unknown stamp must never fail a build.
+static String gitOut(File dir, String... args) {
+    try {
+        var proc = new ProcessBuilder(args).directory(dir).redirectErrorStream(true).start()
+        var out = proc.inputStream.text.trim()
+        return proc.waitFor() == 0 && !out.isEmpty() ? out : null
+    } catch (Exception ignored) {
+        return null
+    }
+}
+var buildCommit = gitOut(projectDir, "git", "rev-parse", "--short=8", "HEAD") ?: "unknown"
+var buildBranch = gitOut(projectDir, "git", "rev-parse", "--abbrev-ref", "HEAD") ?: "unknown"
+var buildDirty  = gitOut(projectDir, "git", "status", "--porcelain")
+if (buildDirty) buildCommit += "-dirty"   // built from uncommitted changes; say so
+// The COMMIT's timestamp, not the wall clock. A wall-clock stamp changes on every Gradle invocation,
+// so the generated resource changes, so processResources and jar are never up to date — measured
+// below as a ~20-second tax on every no-op build. %ct (epoch) rather than %cI, because %cI carries
+// the committer machine's UTC offset and the same commit would then stamp differently on two
+// machines, which is a hole in the reproducibility this exists for. On a -dirty build the commit's
+// time loses nothing: -dirty has already said the bytes are not the commit's.
+var commitEpoch = gitOut(projectDir, "git", "show", "-s", "--format=%ct", "HEAD")
+var buildTime = commitEpoch
+        ? new Date(commitEpoch.toLong() * 1000L).format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("UTC"))
+        : "unknown"
+logger.lifecycle("Build stamp: ${buildCommit} on ${buildBranch} at ${buildTime}")
+
+// The build stamp's resource (cityworld/build.properties, read by BuildInfo and checked by the self-test). The
+// neoforge.mods.toml template beside it is the NeoForge lines' own; Fabric's fabric.mod.json expands in processResources.
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version: minecraft_version,
+            mod_version      : mod_version,
+            build_commit     : buildCommit,
+            build_branch     : buildBranch,
+            build_time       : buildTime,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from("src/main/templates") { include 'cityworld/build.properties' }
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// The same stamp on the jar's manifest, for reading a jar from a shell without loading it:
+//   unzip -p build/libs/cityworld-*.jar META-INF/MANIFEST.MF | grep Build-
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+                "Implementation-Title"  : mod_name,
+                "Implementation-Version": mod_version,
+                "Build-Commit"          : buildCommit,
+                "Build-Branch"          : buildBranch,
+                "Build-Time"            : buildTime,
+        ])
+    }
 }
 
 processResources {

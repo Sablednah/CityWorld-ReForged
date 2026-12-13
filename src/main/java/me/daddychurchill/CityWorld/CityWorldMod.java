@@ -27,5 +27,11 @@ public class CityWorldMod implements ModInitializer {
         me.daddychurchill.CityWorld.worldgen.SettingsExample.ensureExampleFolder();
 
         LOGGER.info("CityWorld {} initialising (Fabric spike)", BuildInfo.describe());
+
+        // Headless cross-version verification. Dormant unless -Dcityworld.selftest=true; see scripts/selftest.sh.
+        if (me.daddychurchill.CityWorld.selftest.CityWorldSelfTest.enabled()) {
+            var selfTest = new me.daddychurchill.CityWorld.selftest.CityWorldSelfTest();
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(selfTest::onStarted);
+        }
     }
 }

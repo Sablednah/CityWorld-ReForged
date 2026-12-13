@@ -35,8 +35,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * Headless verification that CityWorld still generates cities on this Minecraft version.
@@ -184,15 +182,8 @@ public final class CityWorldSelfTest {
      * CityWorld's own spawning is a second spawn event a mod cannot tell from a live one, and SporeWithin hung the
      * server on it (issue #8). See {@code SpawnProvider.noJockey}.
      */
-    @SubscribeEvent
-    public void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
-        if (!StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().endsWith(".SpawnProvider"))))
-            return;
-        if (event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.JOCKEY)
-            worldgenJockeys.incrementAndGet();
-        else if (event.getEntity() instanceof net.minecraft.world.entity.monster.Zombie)
-            zombiesFinalised.incrementAndGet();
-    }
+    // FABRIC: no FinalizeSpawnEvent, so nothing counts the world's own finalised spawns; checkWorldgenJockeys reads
+    // its 4000 tries' outcome off the zombie (a jockey rides the chicken its roll made).
 
     /**
      * The world itself finalises too few zombies to show a one-in-four-hundred roll (one in a whole run), so the
@@ -215,24 +206,23 @@ public final class CityWorldSelfTest {
                 zombie.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
                 me.daddychurchill.CityWorld.Plugins.SpawnProvider.finalizeGenerated(zombie, level,
                         net.minecraft.world.entity.MobSpawnType.STRUCTURE);
+                if (zombie.getVehicle() instanceof net.minecraft.world.entity.animal.Chicken)
+                    worldgenJockeys.incrementAndGet();
             }
             level.getEntitiesOfClass(net.minecraft.world.entity.animal.Chicken.class,
                     new net.minecraft.world.phys.AABB(at).inflate(16)).forEach(net.minecraft.world.entity.Entity::discard);
         }).join();
         int tried = worldgenJockeys.get() - inWorld;
-        report.put("spawn.jockeys", inWorld + " jockey spawn(s) inside " + zombies + " zombie(s) CityWorld finalised"
-                + " while generating; " + tried + " in " + JOCKEY_TRIES + " finalised by the check");
+        report.put("spawn.jockeys", "world not watched on Fabric (no spawn event); " + tried + " chicken jockey(s) in "
+                + JOCKEY_TRIES + " finalised by the check");
         CityWorldMod.LOGGER.info("SELFTEST: spawn.jockeys {}", report.get("spawn.jockeys"));
         if (worldgenJockeys.get() > 0)
-            fail(worldgenJockeys.get() + " jockey spawn(s) finalised from inside CityWorld's worldgen spawning"
-                    + " (a second FinalizeSpawnEvent a mod cannot tell from a live spawn: issue #8)");
+            fail(worldgenJockeys.get() + " chicken jockey(s) from CityWorld's own finalise (issue #8)");
     }
 
-    @SubscribeEvent
-    public void onStarted(ServerStartedEvent event) {
+    public void onStarted(MinecraftServer server) {
         if (!enabled())
             return;
-        MinecraftServer server = event.getServer();
         // Off the server thread: the sweep runs for minutes and the 60s tick watchdog would
         // force-crash the server if this ran inline.
         Thread thread = new Thread(() -> runAll(server), "cityworld-selftest");
@@ -1649,23 +1639,15 @@ public final class CityWorldSelfTest {
     }
 
     private void checkPermissionNodes() {
-        var registered = net.neoforged.neoforge.server.permission.PermissionAPI.getRegisteredNodes();
+        // FABRIC: no permissions API is wired yet, so there is no registry to find the nodes in; record the defaults
         var ours = List.of(
                 me.daddychurchill.CityWorld.CityWorldPermissions.INFO,
                 me.daddychurchill.CityWorld.CityWorldPermissions.TELEPORT,
                 me.daddychurchill.CityWorld.CityWorldPermissions.FIND,
                 me.daddychurchill.CityWorld.CityWorldPermissions.SCHEMATIC,
                 me.daddychurchill.CityWorld.CityWorldPermissions.EXPORT);
-        java.util.List<String> missing = new ArrayList<>();
-        for (var node : ours)
-            if (!registered.contains(node))
-                missing.add(node.getNodeName());
-        report.put("permissions.handler", String.valueOf(
-                net.neoforged.neoforge.server.permission.PermissionAPI.getActivePermissionHandler()));
-        report.put("permissions.nodes", ours.stream().map(n -> n.getNodeName()).toList().toString());
-        if (!missing.isEmpty())
-            fail("permission nodes not registered: " + missing
-                    + " — every command using them throws UnregisteredPermissionException for players");
+        report.put("permissions.handler", "fabric: vanilla op levels (no permissions API yet)");
+        report.put("permissions.nodes", ours.stream().map(n -> n.name() + (n.everyone() ? "=all" : "=op")).toList().toString());
     }
 
     /**
@@ -3907,81 +3889,8 @@ public final class CityWorldSelfTest {
      *  Delight (1.21.1's run/mods) its own simple-dungeon additions arrive through the link, and never through
      *  NeoForge's add_table (a raw roll, the reason the link exists). LOOT.md "Linking vanilla loot". */
     private void checkLinkedLoot(net.minecraft.server.MinecraftServer server) {
-        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
-                net.minecraft.resources.ResourceLocation.parse("minecraft:chests/simple_dungeon"));
-        String result = server.submit(() -> {
-            ServerLevel level = server.overworld();
-            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
-                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
-                            new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
-                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-            var none = new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0];
-            var linked = new me.daddychurchill.CityWorld.Support.LinkedTableLoot(none, List.of(), key, 1f, 64);
-            var raw = new net.neoforged.neoforge.common.loot.AddTableLootModifier(none, key);
-            int linkedStacks = 0, linkedMod = 0, rawStacks = 0, rawMod = 0;
-            java.util.Map<String, Integer> linkedBy = new java.util.TreeMap<>(), rawBy = new java.util.TreeMap<>();
-            for (int k = 0; k < 300; k++) {
-                var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
-                        .withOptionalRandomSeed(k + 1).create(java.util.Optional.empty());
-                for (var stack : linked.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context)) {
-                    linkedStacks++;
-                    String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
-                    if (!ns.equals("minecraft"))
-                        linkedBy.merge(ns, 1, Integer::sum);
-                    if (ns.equals("farmersdelight"))
-                        linkedMod++;
-                }
-                for (var stack : raw.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context)) {
-                    rawStacks++;
-                    String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
-                    if (!ns.equals("minecraft"))
-                        rawBy.merge(ns, 1, Integer::sum);
-                    if (ns.equals("farmersdelight"))
-                        rawMod++;
-                }
-            }
-            // the counts in brackets are Farmer's Delight's (a loot modifier); the maps every mod's. A mod that edits
-            // vanilla's table itself (not by modifier) shows on both sides
-            return linkedStacks + " stacks (" + linkedMod + " Farmer's Delight) linked, " + rawStacks + " (" + rawMod
-                    + ") raw, in 300 rolls; mods linked " + linkedBy + " raw " + rawBy;
-        }).join();
-        report.put("loot.linked", result);
-        String[] n = result.substring(0, result.indexOf(';')).replaceAll("[^0-9 ]", " ").trim().split(" +");
-        int linkedStacks = Integer.parseInt(n[0]), linkedMod = Integer.parseInt(n[1]), rawMod = Integer.parseInt(n[3]);
-        if (linkedStacks == 0)
-            fail("linked loot: the linked table gave nothing: " + result);
-        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("farmersdelight") && (linkedMod == 0 || rawMod != 0))
-            fail("linked loot: Farmer's Delight's additions should come through the link and not the raw roll: " + result);
-        // the LootLinker add-on (packs/lootlinker), when it is in run/mods: its links are read on this loader and
-        // fire on CityWorld's own tables — items a raw roll of the table never gives arrive in a full one
-        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cityworld_lootlinker")) {
-            String linker = server.submit(() -> {
-                ServerLevel level = server.overworld();
-                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
-                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
-                                new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
-                        .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-                StringBuilder out = new StringBuilder();
-                for (String id : List.of("cityworld:chests/mine", "cityworld:chests/vault_floor3", "cityworld:chests/shop_butcher")) {
-                    var table = server.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(
-                            net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.parse(id)));
-                    java.util.Set<net.minecraft.world.item.Item> own = new java.util.HashSet<>();
-                    for (int k = 0; k < 300; k++)
-                        table.getRandomItemsRaw(new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
-                                .withOptionalRandomSeed(k + 1).create(java.util.Optional.empty()), st -> own.add(st.getItem()));
-                    int linked = 0;
-                    for (int k = 0; k < 300; k++)
-                        for (var stack : table.getRandomItems(params, 100000L + k))
-                            if (!own.contains(stack.getItem()))
-                                linked++;
-                    out.append(id.substring(id.indexOf('/') + 1)).append(' ').append(linked).append("; ");
-                }
-                return out.toString();
-            }).join();
-            report.put("loot.lootlinker", linker);
-            if (linker.matches(".*\\b0;.*"))
-                fail("LootLinker: a linked table added nothing a raw roll lacks: " + linker);
-        }
+        // FABRIC: cityworld:linked_table is a NeoForge loot modifier type, left out of the spike
+        report.put("loot.linked", "not on Fabric yet");
     }
 
     private void checkVaultLootTiers(net.minecraft.server.MinecraftServer server) {
@@ -4689,17 +4598,15 @@ public final class CityWorldSelfTest {
         // made: the tick smooths a new bend a second after it arrives. Proved on the old smoothing.
         java.util.concurrent.atomic.AtomicInteger stray = new java.util.concurrent.atomic.AtomicInteger();
         java.util.concurrent.atomic.AtomicBoolean watching = new java.util.concurrent.atomic.AtomicBoolean(true);
-        java.util.function.Consumer<net.neoforged.neoforge.event.level.ChunkEvent.Load> watch = e -> {
-            if (watching.get() && e.getLevel() == level && e.getChunk() instanceof LevelChunk
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((world, loaded) -> {
+            if (watching.get() && world == level
                     && StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().endsWith(".RailSmoothing"))))
                 stray.incrementAndGet();
-        };
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(watch);
+        });
         try {
             checkSubwayBend(server, level, cx, cz, bend[2], railY, ruin, stray);
         } finally {
             watching.set(false);
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(watch);
         }
     }
 
