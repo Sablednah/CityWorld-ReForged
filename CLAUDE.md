@@ -24,7 +24,42 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-13, night): 7.7 = zones + the settlement spill + Terrarium rivers, all six lines, committed
+**▶ Resume here (2026-12-13, evening): v7.7.0 IS RELEASED. Everything is committed and pushed but the Fabric spike
+(local branch, deliberately). Nothing is half done.**
+- **CityWorld 7.7.0** (zones, the settlement spill + `cities.settledLargest` + Terrarium rivers, issue #15): bumps master
+  `60a22443` (+ docs `ba47ea4d`, the tag), 1.21.1 `7f5f16d4`, 1.20.1 `c520bd66`, 26.1 `eb4cc4de`, 26.2 `a9448355`, 26.3
+  `fa65c500`; GitHub release v7.7.0 (six jars, `--latest`); CurseForge 10285019–10285024 (run 49149783417); CI
+  49147028060 green on the bump heads; six self-tests PASS on the bump commits (250/250/239/250/272/249, plans
+  unchanged); scan 0/0/0 after the positive (1/1); 1.20.1 SRG present; fleet `DEPLOYED-v7.7.0` on 12; wiki +124;
+  announcer 49149924466 green; WEBSITE.md noted. **The owner pastes** CURSEFORGE.md (7.7.0 headline) and posts the
+  issue #15 reply (draft given in the session; not posted).
+- **Issue #15** (endermen piling up holding mushrooms in a warped forest): measured on a real NeoForge 21.1.268 server
+  with 7.6.0: an enderman picks a mushroom up and puts it down (6 s, held 47 s, again 25 s later), and its saved
+  `PersistenceRequired` read 0b at all 90 readings (the reporter's "=1" is not ours or vanilla's). The cause is
+  vanilla (a carrier never despawns and is not counted in the mob cap) fed by our farms. Fixed: Nether farms grow
+  nether wart, not mushroom beds (`FarmLot.setNetherCrop` remaps after the draw), no mushrooms in Nether growth;
+  **their wart had never grown** (`applyBiomeGround` counted soul-sand beds as Nether ground and cleared them:
+  `FarmLot.wantsBiomeGround`); and the ruined Nether's biomes take vanilla's shares in `made_with` 77 worlds
+  (`CityWorldNetherBiomeSource.VANILLA_SHARES`, offsets off the squared distance: warped 19.5% -> 7.3%, vanilla 6.6%).
+  25x25 Nether chunks: 92 farm mushrooms + 0 wart before, 127 wart after.
+- **Fabric spike** (owner: "start the fabric run"): worktree `../CityWorld-ReForged-worktrees/fabric-1.21.1`, LOCAL
+  branch `spike/fabric-1.21.1` `a5219c59` (off mc1.21.1, not pushed). Loom **1.15.5** (1.20 needs Gradle 9.9; we are on
+  9.2.1), Mojang mappings, Fabric API 0.116.19, loader 0.20.1. About 510 of 529 files compile unchanged; the seam is
+  `platform/Platform` (isModLoaded, server, configDir, modName) and `platform/DataMap` (our own loader for the
+  NeoForge data map files: ids, `replace`, `neoforge:conditions`; its class must be loaded in `onInitialize` or the
+  first reload finds no maps). `fabric:load_conditions` beside `neoforge:conditions` in the five files with a
+  top-level one (without it BoP's feature override fails the whole registry load). A dev server on seed 8675309 makes
+  a CityWorld world: our generator, 13x13 chunks, 253 block kinds, ERROR/FAILED 0. Left out: client (Customize needs
+  a mixin for the preset editor), JourneyMap, network, self-test, linked_table (LootTableEvents), Transfer API,
+  permissions API, the Terrarium spawn (mixin). Run it with the scratchpad's `fabric-run.sh` pattern (rm the old
+  latest.log first, or the wait loop reads the last run's "PROBE complete"). **Open, his call:** own repo vs branches
+  (my advice: same repo, Fabric branches, 1.21.1 first, Platform seam into the six NeoForge lines first). Research
+  (2026-12-13): Fabric leads on Modrinth on every version from 1.21.4; 1.21.1 is NeoForge's one lead; the prize is
+  Cobblemon on 1.21.1 (27.4M Fabric vs 2.85M NeoForge downloads). Lost on Fabric 1.21.1: Whimsy Deco, Fantasy's
+  Furniture, Pam's, Cataclysm, Dungeon Crawl, Battle Towers, Mekanism, Railcraft, Choo Choo, IV, UCM, Modern Life,
+  WoodDye, and Create/Interiors/Cluttered (not on 1.21.1).
+
+**Before that (2026-12-13, night): 7.7 = zones + the settlement spill + Terrarium rivers, all six lines, committed
 locally, NOT pushed, NOT released (version still 7.6.0). Nothing is half done.**
 - **Spill** (owner: "ok settlement spill next"): a settlement map's city reaches over its `spacing` cell (`CitySites`
   `spill`, rings, `couldMeet`; worlds stamped `made_with` 77, `MADE_WITH_SPILL`). Master `7e1fb2cc` + docs `9ce39241`.
