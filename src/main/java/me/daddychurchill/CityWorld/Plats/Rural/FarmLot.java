@@ -1685,8 +1685,26 @@ public class FarmLot extends ConnectedLot {
 			CropType.BROWN_MUSHROOM, CropType.RED_MUSHROOM, CropType.NETHERWART, CropType.NETHER_PLANTS,
 			CropType.PADDOCK };
 
+	/**
+	 * Not on a farm whose beds are soul sand (nether wart, Nether growth). The biome-ground pass counts soul sand as
+	 * the Nether's natural ground: it laid the biome's own ground over the beds and cleared the wart off them, so no
+	 * wart bed or Nether growth field in the Nether ever had a plant on it, and only the mushroom beds (mycelium is
+	 * not on its list) survived (measured 2026-12-13: a wart bed's cell written wart, then cleared by
+	 * {@code PlatLot.clearVegetation} from {@code applyBiomeGround}).
+	 */
+	@Override
+	protected boolean wantsBiomeGround() {
+		return cropType != CropType.NETHERWART && cropType != CropType.NETHER_PLANTS;
+	}
+
 	protected CropType setNetherCrop() {
-		return pickACrop(netherCrops);
+		CropType crop = pickACrop(netherCrops);
+		// No mushroom beds in the Nether (GitHub issue #15): an enderman holds a mushroom it picks up, a carrying
+		// enderman never despawns and is not counted against the mob cap, and one picks up again within seconds of
+		// putting down (vanilla tries to pick up about every ten ticks, to put down about once in a thousand). A
+		// warped forest spawns nothing but endermen, so beside a bed of mushrooms they piled up without end. Nether
+		// wart is not holdable. Remapped after the draw, so every other farm's dice fall as they did.
+		return crop == CropType.BROWN_MUSHROOM || crop == CropType.RED_MUSHROOM ? CropType.NETHERWART : crop;
 	}
 
 	protected CropType setDecayedNetherCrop() {
