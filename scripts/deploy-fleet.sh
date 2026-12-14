@@ -50,6 +50,7 @@ CHECKOUTS=(
     "mc26.1|$WORKTREES/mc26.1|$ROOT/tools/jdk25"
     "mc26.2|$WORKTREES/mc26.2|$ROOT/tools/jdk25"
     "mc26.3|$WORKTREES/mc26.3|$ROOT/tools/jdk25"
+    "mc1.21.1-fabric|$WORKTREES/fabric-1.21.1|$ROOT/tools/jdk21"   # the Fabric line (its folder kept the spike name)
 )
 
 if [ "$DO_BUILD" = 1 ]; then
@@ -70,7 +71,8 @@ for c in "${CHECKOUTS[@]}"; do IFS='|' read -r _ dir _ <<<"$c"; [ -d "$dir/build
 if [ -n "${CITYWORLD_JAR_DIRS:-}" ]; then IFS=':' read -ra extra <<<"$CITYWORLD_JAR_DIRS"; JAR_DIRS+=("${extra[@]}"); fi
 
 # jar_for <mcversion> -> path of the jar to deploy, or empty.
-# Jar names are cityworld-<ver>+mc<mc>.jar; the instance's version must equal <mc> or extend it
+# Jar names are cityworld-<ver>+mc<mc>.jar (the Fabric line's <mc> is "1.21.1-fabric", and so is a Fabric
+# instance's, from instance_mc); the instance's version must equal <mc> or extend it
 # ("26.2.1" matches "+mc26.2", "26.1.2" matches "+mc26.1.2", nothing matches "+mc26.1" for 26.10).
 jar_for() {
     local mc="$1" best="" best_t=0 f t base suffix ver
@@ -119,11 +121,18 @@ stamp_for() {
     echo "v${ver:-unknown}"
 }
 
+# instance_mc <instance>: its Minecraft version, with "-fabric" after it on a Fabric instance, the same suffix the
+# Fabric line's jars carry (cityworld-7.7.0+mc1.21.1-fabric.jar), so jar_for matches each loader's jar only. Keyed
+# off the version alone, a Fabric 1.21.1 instance was handed the NeoForge 1.21.1 jar.
 instance_mc() {
     python3 - "$1/minecraftinstance.json" <<'PY' 2>/dev/null
 import json,sys
 j=json.load(open(sys.argv[1],encoding='utf-8-sig'))
-print(j.get('baseModLoader',{}).get('minecraftVersion') or j.get('gameVersion') or '')
+loader=j.get('baseModLoader') or {}
+mc=loader.get('minecraftVersion') or j.get('gameVersion') or ''
+if mc and str(loader.get('name','')).lower().startswith('fabric'):
+    mc += '-fabric'
+print(mc)
 PY
 }
 
