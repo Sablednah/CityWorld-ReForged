@@ -46,7 +46,7 @@ public class Shots implements ClientModInitializer {
             if (child instanceof net.minecraft.client.gui.components.Button button
                     && button.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                     && t.getKey().equals(key)) {
-                button.onPress();
+                button.onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0));
                 System.out.println("CWSHOTS: pressed " + key);
                 return;
             }
@@ -55,8 +55,8 @@ public class Shots implements ClientModInitializer {
     private int menuStep, menuWait, menuTicks, presetTries;
 
     private static void grab(Minecraft mc, String name) {
-        // 1.21.1 has no scale argument (1.21.11's grab(dir, name, target, 1, consumer))
-        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(),
+        // 1.21.11 takes a scale (1.21.1 has none)
+        Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), 1,
                 message -> System.out.println("CWSHOTS: " + message.getString()));
     }
 
@@ -81,15 +81,15 @@ public class Shots implements ClientModInitializer {
         if (menuStep == 0 && mc.screen != null && mc.getOverlay() == null
                 && !mc.screen.getClass().getName().startsWith("net.minecraft.")) {
             System.out.println("CWSHOTS: leaving " + mc.screen.getClass().getName() + " for the create-world screen");
-            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, new net.minecraft.client.gui.screens.TitleScreen());
+            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
             menuStep = 1;
             menuWait = 40;
             return;
         }
         var create = net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class;
         if (menuStep == 0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen title) {
-            // 1.21.1 takes the screen to go back to (1.21.11 takes a Runnable)
-            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, title);
+            // 1.21.11 takes a Runnable (1.21.1 the screen to go back to)
+            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, () -> mc.setScreen(title));
             menuStep = 1;
             menuWait = 40;
         } else if (menuStep == 1 && create.isInstance(mc.screen)) {
@@ -98,17 +98,17 @@ public class Shots implements ClientModInitializer {
             var all = new java.util.ArrayList<>(state.getNormalPresetList());
             all.addAll(state.getAltPresetList());
             boolean found = all.stream().anyMatch(entry -> entry.preset() != null
-                    && entry.preset().unwrapKey().map(k -> k.location().getPath().equals(type)).orElse(false));
+                    && entry.preset().unwrapKey().map(k -> k.identifier().getPath().equals(type)).orElse(false));
             if (!found && ++presetTries < 30) { // with many mods the preset lists fill late
                 System.out.println("CWSHOTS: no world type " + type + " yet among " + all.size() + " presets; waiting");
                 menuWait = 40;
                 return;
             }
             for (var entry : all)
-                if (entry.preset() != null && entry.preset().unwrapKey().map(k -> k.location().getPath().equals(type)).orElse(false)) {
+                if (entry.preset() != null && entry.preset().unwrapKey().map(k -> k.identifier().getPath().equals(type)).orElse(false)) {
                     state.setWorldType(entry);
                     var editor = state.getPresetEditor();
-                    System.out.println("CWSHOTS: world type " + entry.preset().unwrapKey().get().location() + " editor " + editor);
+                    System.out.println("CWSHOTS: world type " + entry.preset().unwrapKey().get().identifier() + " editor " + editor);
                     if (editor != null)
                         mc.setScreen(editor.createEditScreen(screen, state.getSettings()));
                 }
@@ -141,6 +141,61 @@ public class Shots implements ClientModInitializer {
         }
     }
 
+    private int modStep, modWait;
+
+    /**
+     * A script whose first line is "modmenu <search>": from the title screen, opens Mod Menu's mods screen (through its
+     * API, by reflection: this helper does not build against Mod Menu), types the search, takes "modmenu_0.png", picks
+     * the first entry the search left and takes "modmenu_1.png". No world is made.
+     */
+    private void modMenu(Minecraft mc) {
+        String search = script.get(0).trim().substring("modmenu".length()).trim();
+        if (modWait-- > 0)
+            return;
+        try {
+            if (modStep == 0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen title && mc.getOverlay() == null) {
+                var screen = (net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.api.ModMenuApi")
+                        .getMethod("createModsScreen", net.minecraft.client.gui.screens.Screen.class).invoke(null, title);
+                mc.setScreen(screen);
+                System.out.println("CWSHOTS: opened " + screen.getClass().getName());
+                modStep = 1;
+                modWait = 40;
+            } else if (modStep == 1) {
+                for (var child : mc.screen.children())
+                    if (child instanceof net.minecraft.client.gui.components.EditBox box) {
+                        box.setValue(search);
+                        System.out.println("CWSHOTS: searched " + search);
+                    }
+                modStep = 2;
+                modWait = 30;
+            } else if (modStep == 2) {
+                // the list's first entry: a click at its row (Mod Menu's list starts under the search box, left side)
+                for (var child : mc.screen.children())
+                    if (child instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> found && !found.children().isEmpty()) {
+                        // a click on the entry (Mod Menu's entry selects itself on a click); never getMethod by a
+                        // Minecraft name: those are intermediary in production
+                        var first = (net.minecraft.client.gui.components.events.GuiEventListener) found.children().get(0);
+                        first.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(found.getX() + 20, found.getY() + 10,
+                                new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+                        System.out.println("CWSHOTS: selected " + first + " of " + found.children().size());
+                        break;
+                    }
+                modStep = 3;
+                modWait = 30;
+            } else if (modStep == 3) {
+                grab(mc, "modmenu_0.png");
+                modStep = 4;
+                modWait = 10;
+            } else if (modStep == 4) {
+                done = true;
+                System.out.println("CWSHOTS: complete");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            done = true;
+        }
+    }
+
     private void tick() {
         Minecraft mc = Minecraft.getInstance();
         // "experimental settings: back up?" on the way into a world: go on without one
@@ -158,6 +213,10 @@ public class Shots implements ClientModInitializer {
             }
             return;
         }
+        if (!done && !script.isEmpty() && script.get(0).trim().startsWith("modmenu") && mc.level == null) {
+            modMenu(mc);
+            return;
+        }
         if (!done && !created && !script.isEmpty() && script.get(0).trim().startsWith("customize") && mc.level == null) {
             menu(mc);
             return;
@@ -166,7 +225,7 @@ public class Shots implements ClientModInitializer {
             return;
         // the "Loading terrain" screen closes itself when the client has its chunks; closed early (133 mods: a long
         // load), the client drew nothing but that screen's background for minutes
-        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+        if (mc.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen)
             return;
         if (mc.screen != null && !keepScreen)
             mc.setScreen(null);
@@ -210,7 +269,7 @@ public class Shots implements ClientModInitializer {
                 keepGui = s.endsWith("on");
             } else if (s.startsWith("debug ")) { // debug on|off: the F3 screen
                 if (mc.getDebugOverlay().showDebugScreen() != s.endsWith("on"))
-                    mc.getDebugOverlay().toggleOverlay();
+                    mc.debugEntries.toggleDebugOverlay();
             } else if (s.startsWith("keys")) { // keys <filter>: the key mappings whose name has it, to the log
                 String filter = s.length() > 5 ? s.substring(5).trim() : "";
                 for (var key : mc.options.keyMappings)
@@ -232,7 +291,7 @@ public class Shots implements ClientModInitializer {
                 String[] p = s.substring(6).trim().split(" ");
                 double x = Double.parseDouble(p[0]), y = Double.parseDouble(p[1]);
                 double scale = mc.getWindow().getGuiScale();
-                org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+                org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), x * scale, y * scale);
                 if (mc.screen != null)
                     mc.screen.mouseMoved(x, y);
             } else if (s.equals("respawn")) { // out of a death screen
@@ -243,11 +302,11 @@ public class Shots implements ClientModInitializer {
             } else if (s.startsWith("tag ")) { // tag <block tag> <block>...: whether each block is in the tag
                 String[] p = s.substring(4).trim().split(" ");
                 var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
-                        net.minecraft.resources.ResourceLocation.parse(p[0]));
-                var named = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getTag(key);
+                        net.minecraft.resources.Identifier.parse(p[0]));
+                var named = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(key);
                 System.out.println("CWSHOTS: tag " + p[0] + " bound " + named.isPresent() + " size " + named.map(t -> t.size()).orElse(-1));
                 for (int i = 1; i < p.length; i++) {
-                    var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(p[i]));
+                    var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(p[i]));
                     System.out.println("CWSHOTS: tag " + p[0] + " has " + p[i] + ": " + block.defaultBlockState().is(key));
                 }
             } else if (s.equals("screenname")) {
@@ -258,7 +317,7 @@ public class Shots implements ClientModInitializer {
                         && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
                     mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
                 else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit)
-                    mc.gameMode.interact(mc.player, hit.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                    mc.gameMode.interact(mc.player, hit.getEntity(), hit, net.minecraft.world.InteractionHand.MAIN_HAND); // 26.1: and the hit
                 else
                     System.out.println("CWSHOTS: nothing to use: " + mc.hitResult);
                 wait = 2;
