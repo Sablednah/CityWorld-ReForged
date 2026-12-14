@@ -8,7 +8,8 @@
 # never goes to CityWorld's own project: CurseForge would serve it as the latest CityWorld (owner, 2026-10-04).
 #
 # The add-ons are data-only jars, one jar for every line CityWorld ships for, so each upload is ONE file tagged with
-# every Minecraft version below and both loaders (1.20.1 is MinecraftForge, the rest NeoForge), and CityWorld as a
+# every Minecraft version below and both loaders (1.20.1 is MinecraftForge, the rest NeoForge; Fabric too for a jar
+# with a fabric.mod.json), and CityWorld as a
 # required dependency. No Java tag: a jar with no classes asks nothing of Java. Version IDs are looked up from the API
 # every run (CurseForge wants numbers, and they change as versions are added).
 #
@@ -28,6 +29,13 @@ RELEASE_TYPE="${5:-release}"
 : "${CURSEFORGE_TOKEN:?set CURSEFORGE_TOKEN (create one at https://legacy.curseforge.com/account/api-tokens)}"
 [ -f "$JAR" ] || { echo "!! No such jar: $JAR" >&2; exit 1; }
 [ -f "$CHANGELOG_FILE" ] || { echo "!! No such changelog: $CHANGELOG_FILE" >&2; exit 1; }
+
+# A jar that is a Fabric mod too (a fabric.mod.json at its root: LootLinker from 1.1.0) is tagged Fabric as well. It
+# is read off the jar, the only place that says it, so an add-on gains the tag when it gains the file.
+if unzip -l "$JAR" 2>/dev/null | awk '{print $4}' | grep -qx 'fabric.mod.json'; then
+    LOADERS+=(Fabric)
+fi
+echo "   loaders: ${LOADERS[*]}"
 
 api() { curl -sS --max-time 120 -H "X-Api-Token: $CURSEFORGE_TOKEN" "$@"; }
 

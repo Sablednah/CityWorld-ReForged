@@ -20,7 +20,8 @@ village chests), and CityWorld's containers use their own tables, so without thi
 The radio tower hut is left alone (a modpack's quest may own that chest).
 
 **Install:** drop the jar in `mods` beside CityWorld. It needs **CityWorld 7.2.0 or later**, which adds the
-`cityworld:linked_table` loot modifier it is made of. One jar serves every Minecraft version CityWorld ships for.
+`cityworld:linked_table` loot modifier it is made of. One jar serves every Minecraft version and loader CityWorld
+ships for: Forge, NeoForge, and (from LootLinker 1.1.0) Fabric, where CityWorld reads the links itself.
 
 **Change it:** each link is one file in `data/cityworld_lootlinker/loot_modifiers/`:
 
