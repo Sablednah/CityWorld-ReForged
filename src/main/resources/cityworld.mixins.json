@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "me.daddychurchill.CityWorld.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TagLoaderMixin"
+  ],
   "client": [
     "DebugScreenOverlayMixin",
     "MinecraftMixin",

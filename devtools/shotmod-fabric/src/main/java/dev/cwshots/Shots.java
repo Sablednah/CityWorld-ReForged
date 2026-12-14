@@ -207,6 +207,21 @@ public class Shots implements ClientModInitializer {
                 org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
                 if (mc.screen != null)
                     mc.screen.mouseMoved(x, y);
+            } else if (s.equals("respawn")) { // out of a death screen
+                mc.player.respawn();
+                mc.setScreen(null);
+                wait = 40;
+                return;
+            } else if (s.startsWith("tag ")) { // tag <block tag> <block>...: whether each block is in the tag
+                String[] p = s.substring(4).trim().split(" ");
+                var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                        net.minecraft.resources.ResourceLocation.parse(p[0]));
+                var named = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getTag(key);
+                System.out.println("CWSHOTS: tag " + p[0] + " bound " + named.isPresent() + " size " + named.map(t -> t.size()).orElse(-1));
+                for (int i = 1; i < p.length; i++) {
+                    var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(p[i]));
+                    System.out.println("CWSHOTS: tag " + p[0] + " has " + p[i] + ": " + block.defaultBlockState().is(key));
+                }
             } else if (s.equals("screenname")) {
                 System.out.println("CWSHOTS: screen " + (mc.screen == null ? null : mc.screen.getClass().getName()));
             } else if (s.equals("use")) {

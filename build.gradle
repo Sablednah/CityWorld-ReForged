@@ -66,6 +66,8 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
     if (project.hasProperty('prodMods'))
         mods.from(fileTree(project.property('prodMods')) { include '*.jar' })
     jvmArgs.add('-Xmx6G')
+    if (project.hasProperty('prodJvmArgs'))
+        jvmArgs.addAll(project.property('prodJvmArgs').toString().split(' ') as List)
     if (project.hasProperty('prodWorld'))
         programArgs.addAll('--quickPlaySingleplayer', project.property('prodWorld'))
     programArgs.addAll('--username', 'CityWorldDev')
