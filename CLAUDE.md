@@ -68,9 +68,14 @@ nothing half done.** Heads: client/JM `7b9ea6ce`, tag removals `42bb2743`, permi
 - **Found, not Fabric's, NOT changed (released behaviour, his call):** with BoP installed, seed 8675309's ruined
   Nether has NO warped forest: 7.7's `VANILLA_SHARES` gives warped an offset of -0.131, and a modded biome's point
   (random per seed) near warped's corner takes the rest. Same code on every loader.
-- **Not done:** push, CI matrix entry, publish scripts (they key the loader off the Minecraft version: a Fabric jar of
-  1.21.1 would go up as NeoForge), the fabric.mod.json `custom` Customize presets for add-ons (read, never tried
-  with an add-on), the Platform seam into the six NeoForge lines.
+- **2026-12-14 (owner: "get this pushed and on ci and work on the upload scripts"):** branch PUSHED, in the CI matrix
+  (`selftest.yml`: report `1.21.1-fabric.json`, cache keyed on Loom + Fabric API); the publish scripts read a loader
+  suffix off the jar (`+mc1.21.1-fabric` -> Fabric, Fabric API a required dependency on CurseForge (slug
+  `fabric-api`) and Modrinth (`P7dR8mSH`), "(Fabric)" in the CurseForge display name; an unknown suffix stops the
+  upload). Dry-run with a fake curl: Modrinth whole, CurseForge's parsing lines (no jq here). Owner's next: finish
+  Fabric, then the warped-forest-with-BoP fix.
+- **Not done:** the fabric.mod.json `custom` Customize presets for add-ons (read, never tried with an add-on), the
+  Platform seam into the six NeoForge lines, a vanilla client joining a Fabric server (untested).
 
 **▶ Resume here (2026-12-13, evening): v7.7.0 IS RELEASED. Everything is committed and pushed but the Fabric spike
 (local branch `mc1.21.1-fabric`, deliberately). Nothing is half done.**
