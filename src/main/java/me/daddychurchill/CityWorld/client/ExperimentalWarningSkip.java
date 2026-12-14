@@ -50,7 +50,7 @@ public final class ExperimentalWarningSkip {
     private static final String EXPERIMENTAL_TITLE = "selectWorld.warning.experimental.title";
 
     public static void register() {
-        // FABRIC: mixin.MinecraftMixin asks skip() as each screen opens (NeoForge's ScreenEvent.Opening)
+        // FABRIC: mixin.GuiMixin asks skip() as each screen opens (NeoForge's ScreenEvent.Opening)
     }
 
     /** True when the screen about to open is the warning and CityWorld its only cause: it is answered, not shown. */
