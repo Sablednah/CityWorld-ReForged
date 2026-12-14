@@ -192,7 +192,7 @@ processResources {
     exclude 'META-INF/accesstransformer.cfg'
     var props = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_description: mod_description,
                  mod_license: mod_license, mod_homepage: mod_homepage, minecraft_version_range: minecraft_version_range,
-                 fabric_loader_version: fabric_loader_version]
+                 fabric_loader_version: fabric_loader_version, fabric_minecraft_version_range: fabric_minecraft_version_range]
     inputs.properties props
     filesMatching('fabric.mod.json') { expand props }
 }
