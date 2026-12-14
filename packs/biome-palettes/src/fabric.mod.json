@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "cityworld_biome_palettes",
+  "version": "1.0.0",
+  "name": "CityWorld: Biome Palettes",
+  "description": "A datapack for CityWorld: cities built to suit the biome they stand in. Sandstone in the desert, red sandstone and terracotta in the badlands, spruce and stone in the taiga, and seven more.",
+  "authors": [
+    "Sablednah"
+  ],
+  "contact": {
+    "issues": "https://github.com/Sablednah/CityWorld-ReForged/issues",
+    "sources": "https://github.com/Sablednah/CityWorld-ReForged"
+  },
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "depends": {
+    "cityworld": "*"
+  }
+}
