@@ -67,7 +67,13 @@ nothing half done.** Heads: client/JM `7b9ea6ce`, tag removals `42bb2743`, permi
   `curseforge-upload-addon.sh` tags Fabric when a jar has one. Self-test with LootLinker in `run/devmods`: 25 links,
   Farmer's Delight 662 / Cobblemon 125 through a link (NeoForge 1.21.1: 662 / 125), LootLinker extras mine 317,
   vault_floor3 351, shop_butcher 153 (NeoForge 320 / 348 / 153). A link without `targets` reaches only CityWorld's
-  tables on Fabric. **Still left out on Fabric:** the Terrarium spawn hook (no Terrarium on Fabric). Slash Rails and
+  tables on Fabric. **The other three add-ons too** (owner: "the full set of datapacks launches"): Neutral Palette,
+  All Vanilla Structures, Biome Palettes have a `fabric.mod.json` (pure data: tags, a data map, a datapack registry;
+  nothing else needed). Measured on a Fabric production server, seed 8675309, 13x13, each alone against a control:
+  Neutral Palette copper 5,964 -> 0, coloured wool 3,318 -> 0, concrete 3,868 -> 0, iron 8 -> 0 (266 amethyst left are
+  a geode at y -7, same in the control); All Vanilla Structures 16 -> 17 sets placed (mineshafts); Biome Palettes
+  151,630 blocks changed, mud brick 352 -> 36,365. **All four add-ons are still 1.0.0: release them as 1.1.0** (the
+  released 1.0.0 jars have no Fabric file). **Still left out on Fabric:** the Terrarium spawn hook (no Terrarium on Fabric). Slash Rails and
   Refurbished Furniture (CurseForge-only, the owner fetched them) work: subway 32 of 32 rails smoothed, 386
   Refurbished blocks in 13x13. **Fabric 1.21.1 builds do not exist for:** Doomsday
   Decoration, Cluttered, Create: Interiors, Whimsy Deco, WoodDye, Pam's, Immersive Vehicles, Railcraft, Mekanism,

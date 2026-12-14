@@ -16,7 +16,7 @@ Left alone on purpose: redstone blocks (they power the subway's rails), ores, ir
 lanterns and chests, furniture, and schematics.
 
 Install: drop the jar in `mods` beside CityWorld. The block swaps need **CityWorld 5.19.0 or later**;
-on 5.18 only the narrowed palettes apply. Change any of it by editing
+on 5.18 only the narrowed palettes apply. The same jar is a Fabric mod too (from 1.1.0), for CityWorld's Fabric line. Change any of it by editing
 `data/cityworld/data_maps/block/substitute.json` (`"with"` is the block used instead; `"realms"`
 limits an entry to some of `overworld`, `nether`, `end`) and the tags under `data/cityworld/tags/`.
 

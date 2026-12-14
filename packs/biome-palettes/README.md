@@ -28,7 +28,7 @@ Plenty, Terralith, Regions Unexplored and Dreamwoods). On vanilla land (CityWorl
 city takes the theme of the biome at its centre.
 
 Install: drop the jar in `mods` beside **CityWorld 7.3.0 or later**. One jar for every Minecraft version
-CityWorld ships for. It shows in newly generated chunks.
+and loader CityWorld ships for (Fabric from 1.1.0). It shows in newly generated chunks.
 
 ## Changing it
 
