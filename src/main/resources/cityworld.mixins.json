@@ -4,6 +4,7 @@
   "package": "me.daddychurchill.CityWorld.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "RegistryDataLoaderMixin",
     "TagLoaderMixin"
   ],
   "client": [
