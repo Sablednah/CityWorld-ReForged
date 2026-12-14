@@ -24,6 +24,54 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
+**▶ Resume here (2026-12-14, overnight): the Fabric 1.21.1 line, owner's order "customise first - then f3 and
+journy map then testing in a "real" client ... get 1.21.1 as far as you can towards matching neoforge version ...
+supports all the available mods on first release". All LOCAL commits on `mc1.21.1-fabric` (NOT pushed, not in CI);
+nothing half done.** Heads: client/JM `7b9ea6ce`, tag removals `42bb2743`, permissions + production self-test
+`c9db46e4`, TerraBlender End `283e97c2`, dev tools `540e1d59`.
+- **Seen in a PRODUCTION client** (Loom's `ClientProductionRunTask`, `./gradlew prodClient [-PprodWorld=<save>]
+  [-PprodMods=<dir>] [-PprodHeap=10G] [-PwithJourneyMap]`, run folder `prodrun/`, helper mod
+  `devtools/shotmod-fabric` built by its own `remapJar`): the Customize screen (mixin on
+  `WorldCreationUiState.getPresetEditor`), Done -> Create makes a world, the experimental warning skipped (mixin on
+  `Minecraft.setScreen`), F3's CityWorld lines (mixin on `DebugScreenOverlay.getGameInformation`), JourneyMap's
+  full-screen map with the city plan and the hover caption (entrypoints `journeymap` / `journeymap_server`). With all
+  41 Fabric mods (133 with libraries) too: Customize, create, F3, the minimap, buildings drawn (needs 10 GB; 6 ran out).
+- **Self-test PASS on `540e1d59`** with Cobblemon, Farmer's Delight Refabricated and Yuushya in `run/devmods`: **plans
+  fa29df71 / 5be00684 / f29cd995 = NeoForge 1.21.1's exactly** (same lot counts, 53 Poké Centres). `runSelfTest` on
+  this branch is a PRODUCTION server (Cobblemon names an intermediary class, `class_4048`, and cannot run on the dev
+  classpath; Fabric Loader's own remap of `run/mods` dies on its set); `runSelfTestDev` is the old dev run; dev mods go
+  in `run/devmods`, never `run/mods`. Every other report difference traces to mods NeoForge's dev set has and Fabric
+  lacks (Immersive Vehicles, Railcraft, Slash Rails, LootLinker), or to Cobblemon's Fabric build adding its fossils to
+  a cave biome, EXCEPT a melon field, 2 Cobblemon berry block entities and orchard/flower counts in the readback
+  (decoration draws; plan identical; cause NOT measured: tag order from a different datapack order is a guess).
+- **Production server probe, all 41 mods** (`./gradlew prodServer -PprodMods=<dir> -PprodJvmArgs="-D..."`, folder
+  `prodserver/`, seed 8675309): our generator, `FAILED` 0, every content mod places blocks (13x13: Alex's Caves
+  1.39M, Yuushya 88k, Urban Decor 54k, Macaw's BoP 22k, Macaw's furniture 2.9k, Decocraft 1.6k, Unusual 1.0k,
+  Valhelsia 849, Cobblemon 819, CobbleFurnies 763, Another 688, Handcrafted 679, Let's Do 564, Dusty 539, FD 288,
+  Lootr 114...); BoP overworld, Nether (4 biomes) and End (3) biomes on our land. The ERROR lines are Urban Decor's and
+  Yuushya's own recipes/advancements.
+- **Fixed on the way:** (1) tag `remove` lists: Fabric API reads only `fabric:remove` AND files it under the wrong
+  tag for a tag in a folder (`tags/block/build/planks.json` -> `planks`; 0.116.19 is the last for 1.21.1): mixin
+  `TagLoaderMixin` reads ours with the real id into Fabric's own machinery (measured: oak out of `build/planks`, seen
+  by a tag including it). (2) **`getMethod("<Minecraft name>")` breaks in production** (intermediary names):
+  `TerraBlenderBridge.endBiomes` lost every BoP End biome (13 NoSuchMethodException a start); a typed call now.
+  The NeoForge lines run Mojang names in production, so only 1.20.1 (SRG) shares this trap. (3) permissions on
+  lucko's `fabric-permissions-api` 0.3.1, inside our jar (`include`), same nodes and defaults.
+- **Build:** Loom **1.17.21** (FLK 1.14.4 is built with 1.17.20; Loom 1.18+ needs Gradle on Java 25), wrapper
+  **Gradle 9.9.4** (this branch only).
+- **Still left out on Fabric:** `cityworld:linked_table` (Fabric API on 1.21.1 has no drops hook, and LootLinker has
+  no Fabric build; a nested vanilla table on Fabric already carries other mods' loot, since they add it to the table
+  itself), the Terrarium spawn hook (no Terrarium on Fabric). **Fabric 1.21.1 builds do not exist for:** Doomsday
+  Decoration, Cluttered, Create: Interiors, Whimsy Deco, WoodDye, Pam's, Immersive Vehicles, Railcraft, Mekanism,
+  Cataclysm, Fantasy's Furniture, UCM, Modern Life; **CurseForge-only (I could not fetch them):** Slash Rails' Fabric
+  build, Refurbished Furniture.
+- **Found, not Fabric's, NOT changed (released behaviour, his call):** with BoP installed, seed 8675309's ruined
+  Nether has NO warped forest: 7.7's `VANILLA_SHARES` gives warped an offset of -0.131, and a modded biome's point
+  (random per seed) near warped's corner takes the rest. Same code on every loader.
+- **Not done:** push, CI matrix entry, publish scripts (they key the loader off the Minecraft version: a Fabric jar of
+  1.21.1 would go up as NeoForge), the fabric.mod.json `custom` Customize presets for add-ons (read, never tried
+  with an add-on), the Platform seam into the six NeoForge lines.
+
 **▶ Resume here (2026-12-13, evening): v7.7.0 IS RELEASED. Everything is committed and pushed but the Fabric spike
 (local branch `mc1.21.1-fabric`, deliberately). Nothing is half done.**
 - **CityWorld 7.7.0** (zones, the settlement spill + `cities.settledLargest` + Terrarium rivers, issue #15): bumps master
@@ -42,7 +90,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
   `FarmLot.wantsBiomeGround`); and the ruined Nether's biomes take vanilla's shares in `made_with` 77 worlds
   (`CityWorldNetherBiomeSource.VANILLA_SHARES`, offsets off the squared distance: warped 19.5% -> 7.3%, vanilla 6.6%).
   25x25 Nether chunks: 92 farm mushrooms + 0 wart before, 127 wart after.
-- **Fabric line** (owner: "start the fabric run"; then "go with branches, carry on with the self-test port"): worktree
+- **Fabric line** (SUPERSEDED by the 2026-12-14 block above; its "left out" list is stale) (owner: "start the fabric run"; then "go with branches, carry on with the self-test port"): worktree
   `../CityWorld-ReForged-worktrees/fabric-1.21.1` (the folder kept its spike name: Windows held it open), LOCAL branch
   **`mc1.21.1-fabric`** (was `spike/fabric-1.21.1`; off mc1.21.1, NOT pushed): spike `a5219c59`, self-test `ff608409`,
   report name `25acf8fa`. **The self-test runs and PASSES on Fabric** (`scripts/selftest-one.sh <worktree> jdk21
