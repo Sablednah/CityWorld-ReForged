@@ -12,10 +12,8 @@ import me.daddychurchill.CityWorld.api.MapMarkers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /**
  * CityWorld's networking: the two questions a map mod's client-side UI needs the server to answer.
@@ -23,8 +21,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * <p>Both exist because the plan is server-side knowledge. A client can draw a map of where it has
  * been; only the server can say what CityWorld intends to build in a chunk nobody has walked into.
  *
- * <p>The channel is {@code optional()}: a vanilla client, or one without CityWorld, connects
- * perfectly well and simply never asks.
+ * <p>The channel is optional (Fabric's are, unless a mod makes them required): a vanilla client, or one without
+ * CityWorld, connects perfectly well and simply never asks.
  */
 public final class CityWorldNetwork {
 
@@ -45,33 +43,35 @@ public final class CityWorldNetwork {
     private static final int HOVER_REACH_CHUNKS = 96;
     private static final java.util.Set<java.util.UUID> HOVER_IN_FLIGHT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** Registered on the mod event bus from {@link CityWorldMod}. */
-    public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1").optional();
-        registrar.playToServer(CityPlanTogglePayload.TYPE, CityPlanTogglePayload.CODEC,
-                CityWorldNetwork::handleToggle);
-        registrar.playToServer(LotInfoRequestPayload.TYPE, LotInfoRequestPayload.CODEC,
-                CityWorldNetwork::handleLotInfoRequest);
-        registrar.playToClient(LotInfoPayload.TYPE, LotInfoPayload.CODEC, CityWorldNetwork::handleLotInfo);
+    /** FABRIC: from {@link CityWorldMod}'s initialiser, on both sides (the payload types and the server's receivers). */
+    public static void register() {
+        PayloadTypeRegistry.serverboundPlay().register(CityPlanTogglePayload.TYPE, CityPlanTogglePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(LotInfoRequestPayload.TYPE, LotInfoRequestPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(LotInfoPayload.TYPE, LotInfoPayload.CODEC);
+        // Fabric runs a play payload's handler on the server thread, as NeoForge's enqueueWork did
+        ServerPlayNetworking.registerGlobalReceiver(CityPlanTogglePayload.TYPE,
+                (payload, context) -> handleToggle(payload, context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(LotInfoRequestPayload.TYPE,
+                (payload, context) -> handleLotInfoRequest(payload, context.player()));
     }
 
-    private static void handleToggle(CityPlanTogglePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                MapMarkers.setCityPlanBudget(player.getUUID(), payload.keep());
-                MapMarkers.setCityPlan(player.getUUID(), payload.on());
-            }
-        });
+    /** FABRIC: from the client entrypoint. {@code CityPlanClient} is named only there, never on a dedicated server. */
+    public static void registerClient() {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(LotInfoPayload.TYPE,
+                (payload, context) -> me.daddychurchill.CityWorld.client.CityPlanClient.accept(payload));
+    }
+
+    private static void handleToggle(CityPlanTogglePayload payload, ServerPlayer player) {
+        MapMarkers.setCityPlanBudget(player.getUUID(), payload.keep());
+        MapMarkers.setCityPlan(player.getUUID(), payload.on());
     }
 
     /**
      * Looks the chunk's plan up and sends it back. The lookup itself runs off the server thread; only
      * grabbing the player's level happens on it.
      */
-    private static void handleLotInfoRequest(LotInfoRequestPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player))
-                return;
+    private static void handleLotInfoRequest(LotInfoRequestPayload payload, ServerPlayer player) {
+        {
             if (Math.abs(payload.chunkX() - (player.blockPosition().getX() >> 4)) > HOVER_REACH_CHUNKS
                     || Math.abs(payload.chunkZ() - (player.blockPosition().getZ() >> 4)) > HOVER_REACH_CHUNKS)
                 return; // too far to be a map hover: dropped, no answer
@@ -90,10 +90,10 @@ public final class CityWorldNetwork {
                     HOVER_IN_FLIGHT.remove(player.getUUID());
                 }
                 final String answer = summary;
-                level.getServer().execute(() -> PacketDistributor.sendToPlayer(player,
+                level.getServer().execute(() -> ServerPlayNetworking.send(player,
                         new LotInfoPayload(payload.chunkX(), payload.chunkZ(), answer)));
             });
-        });
+        }
     }
 
     /**
@@ -158,13 +158,5 @@ public final class CityWorldNetwork {
             case "concrete" -> "paved lot";
             default -> spaced;
         };
-    }
-
-    /**
-     * Client-side handler. {@code CityPlanClient} imports client classes, so it is named only inside
-     * the enqueued lambda — a dedicated server registering this payload never loads it.
-     */
-    private static void handleLotInfo(LotInfoPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> me.daddychurchill.CityWorld.client.CityPlanClient.accept(payload));
     }
 }

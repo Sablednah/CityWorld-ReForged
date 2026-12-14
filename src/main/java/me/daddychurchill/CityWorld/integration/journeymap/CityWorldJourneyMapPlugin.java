@@ -18,7 +18,6 @@ import me.daddychurchill.CityWorld.api.MapMarkers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * CityWorld's JourneyMap integration.
@@ -86,7 +85,7 @@ public class CityWorldJourneyMapPlugin implements IServerPlugin, MapMarkers.List
         if (!marked.add(key))
             return;
 
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         if (server == null)
             return; // a plan-only sweep with no running server
         server.execute(() -> {
@@ -119,7 +118,7 @@ public class CityWorldJourneyMapPlugin implements IServerPlugin, MapMarkers.List
      */
     @Override
     public void onPlayerMark(MapMarkers.PlayerMark mark) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         if (server == null)
             return;
         server.execute(() -> {

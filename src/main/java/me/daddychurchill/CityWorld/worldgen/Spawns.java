@@ -296,7 +296,7 @@ public final class Spawns {
     private static final java.util.Set<String> LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean loaded(String mod) {
-        return mod.equals("minecraft") || net.neoforged.fml.ModList.get().isLoaded(mod);
+        return mod.equals("minecraft") || me.daddychurchill.CityWorld.platform.Platform.isModLoaded(mod);
     }
 
     /** Places what belongs in this chunk; called once a lot has drawn everything it draws. */
