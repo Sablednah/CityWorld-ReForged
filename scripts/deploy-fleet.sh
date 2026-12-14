@@ -50,7 +50,8 @@ CHECKOUTS=(
     "mc26.1|$WORKTREES/mc26.1|$ROOT/tools/jdk25"
     "mc26.2|$WORKTREES/mc26.2|$ROOT/tools/jdk25"
     "mc26.3|$WORKTREES/mc26.3|$ROOT/tools/jdk25"
-    "mc1.21.1-fabric|$WORKTREES/fabric-1.21.1|$ROOT/tools/jdk21"   # the Fabric line (its folder kept the spike name)
+    "mc1.21.1-fabric|$WORKTREES/fabric-1.21.1|$ROOT/tools/jdk21"   # the Fabric lines (1.21.1's folder kept the spike name)
+    "mc1.21.11-fabric|$WORKTREES/mc1.21.11-fabric|$ROOT/tools/jdk21"
 )
 
 if [ "$DO_BUILD" = 1 ]; then

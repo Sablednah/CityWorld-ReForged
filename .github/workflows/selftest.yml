@@ -15,14 +15,14 @@ name: Worldgen self-test
 
 on:
   push:
-    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc26.1, mc26.2, mc26.3]
+    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.2, mc26.3]
     # Docs-only commits are frequent and cannot affect worldgen, so don't spend 3 runners on them.
     paths-ignore:
       - '**.md'
       - 'branding/**'
       - 'screengrabs/**'
   pull_request:
-    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc26.1, mc26.2, mc26.3]
+    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.2, mc26.3]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false # one broken version must not hide the state of the others
       matrix:
-        branch: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc26.1, mc26.2, mc26.3]
+        branch: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.2, mc26.3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +52,7 @@ jobs:
         run: |
           mc="$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
           neo="$(grep -E '^neo_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
-          # The Fabric line (mc1.21.1-fabric) tests the same Minecraft version as a NeoForge line: its report is
+          # A Fabric line (mc1.21.1-fabric, mc1.21.11-fabric) tests the same Minecraft version as a NeoForge line: its report is
           # <version>-fabric.json (scripts/selftest.sh names it so), and its cache is keyed on Loom and Fabric API,
           # which are what it downloads and remaps.
           label="$mc"
