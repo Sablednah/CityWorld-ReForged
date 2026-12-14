@@ -119,7 +119,7 @@ public class Shots implements ClientModInitializer {
             System.out.println("CWSHOTS: customize shot " + n + " of " + (mc.screen == null ? null : mc.screen.getClass().getSimpleName()));
             grab(mc, "customize_" + n + ".png");
             if (mc.screen != null)
-                mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, 0, -scroll);
+                mc.screen.mouseScrolled(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0, -scroll); // 1.20.1: one delta
             menuStep++;
             menuWait = 12;
         } else if (menuStep == 2 + shots && args.length > 4 && args[4].equals("create")) {
@@ -175,7 +175,7 @@ public class Shots implements ClientModInitializer {
                         // a click on the entry (Mod Menu's entry selects itself on a click); never getMethod by a
                         // Minecraft name: those are intermediary in production
                         var first = (net.minecraft.client.gui.components.events.GuiEventListener) found.children().get(0);
-                        first.mouseClicked(found.getX() + 20, found.getY() + 10, 0);
+                        first.mouseClicked(found.getRowLeft() + 20, 60, 0); // 1.20.1: the list has no public top (its y0 is protected)
                         System.out.println("CWSHOTS: selected " + first + " of " + found.children().size());
                         break;
                     }
@@ -252,7 +252,7 @@ public class Shots implements ClientModInitializer {
             } else if (s.startsWith("shot ")) {
                 System.out.println("CWSHOTS: shot with screen " + (mc.screen == null ? null : mc.screen.getClass().getName())
                         + ", overlay " + (mc.getOverlay() == null ? null : mc.getOverlay().getClass().getName())
-                        + ", player at " + mc.player.blockPosition() + ", chunks rendered " + mc.levelRenderer.countRenderedSections());
+                        + ", player at " + mc.player.blockPosition() + ", chunks rendered " + mc.levelRenderer.countRenderedChunks());
                 grab(mc, s.substring(5).trim() + ".png");
                 wait = 5;
                 return;
@@ -267,8 +267,7 @@ public class Shots implements ClientModInitializer {
                 mc.options.hideGui = s.endsWith("off");
                 keepGui = s.endsWith("on");
             } else if (s.startsWith("debug ")) { // debug on|off: the F3 screen
-                if (mc.getDebugOverlay().showDebugScreen() != s.endsWith("on"))
-                    mc.getDebugOverlay().toggleOverlay();
+                mc.options.renderDebug = s.endsWith("on"); // 1.20.1: F3 is an option flag
             } else if (s.startsWith("keys")) { // keys <filter>: the key mappings whose name has it, to the log
                 String filter = s.length() > 5 ? s.substring(5).trim() : "";
                 for (var key : mc.options.keyMappings)
@@ -301,11 +300,11 @@ public class Shots implements ClientModInitializer {
             } else if (s.startsWith("tag ")) { // tag <block tag> <block>...: whether each block is in the tag
                 String[] p = s.substring(4).trim().split(" ");
                 var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
-                        net.minecraft.resources.ResourceLocation.parse(p[0]));
+                        new net.minecraft.resources.ResourceLocation(p[0]));
                 var named = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getTag(key);
                 System.out.println("CWSHOTS: tag " + p[0] + " bound " + named.isPresent() + " size " + named.map(t -> t.size()).orElse(-1));
                 for (int i = 1; i < p.length; i++) {
-                    var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(p[i]));
+                    var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(p[i]));
                     System.out.println("CWSHOTS: tag " + p[0] + " has " + p[i] + ": " + block.defaultBlockState().is(key));
                 }
             } else if (s.equals("screenname")) {
