@@ -27,12 +27,9 @@ public abstract class DebugScreenEntryListMixin {
     @Shadow
     private Map<Identifier, DebugScreenEntryStatus> allStatuses;
 
-    @Inject(method = "loadDefaultProfile", at = @At("TAIL"))
-    private void cityworld$defaultProfile(CallbackInfo ci) {
-        allStatuses.putIfAbsent(CityWorldClient.DEBUG_ENTRY, DebugScreenEntryStatus.IN_OVERLAY);
-    }
-
-    @Inject(method = "loadProfile", at = @At("TAIL"))
+    // 26.x has no loadDefaultProfile (1.21.11's): load() with no saved file, a file it cannot read, or a saved
+    // profile, and loadProfile(profile) all apply a profile here
+    @Inject(method = "resetToProfile", at = @At("TAIL"))
     private void cityworld$profile(DebugScreenProfile profile, CallbackInfo ci) {
         if (profile == DebugScreenProfile.DEFAULT)
             allStatuses.putIfAbsent(CityWorldClient.DEBUG_ENTRY, DebugScreenEntryStatus.IN_OVERLAY);
