@@ -120,7 +120,9 @@ public final class TerraBlenderBridge {
             Class<?> registry = Class.forName("terrablender.api.EndBiomeRegistry");
             for (String list : new String[] { "getHighlandsBiomes", "getMidlandsBiomes", "getEdgeBiomes", "getIslandBiomes" })
                 for (Object entry : (List<?>) registry.getMethod(list).invoke(null)) {
-                    Object key = entry.getClass().getMethod("data").invoke(entry);
+                    // FABRIC: a typed call, not getMethod("data"): a Minecraft method is method_NNNNN on a production
+                    // server, and the name found nothing there (NoSuchMethodException, 13 times a start, 2026-12-14)
+                    Object key = entry instanceof net.minecraft.util.random.WeightedEntry.Wrapper<?> wrapper ? wrapper.data() : null;
                     if (key instanceof net.minecraft.resources.ResourceKey<?> biome && !keys.contains(biome)) {
                         @SuppressWarnings("unchecked")
                         net.minecraft.resources.ResourceKey<Biome> typed = (net.minecraft.resources.ResourceKey<Biome>) biome;
