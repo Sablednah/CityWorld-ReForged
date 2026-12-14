@@ -22,7 +22,6 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.event.AddReloadListenerEvent;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -437,16 +436,34 @@ public final class CityWorldDataMaps {
         return with == state.getBlock() ? state : with.withPropertiesOf(state);
     }
 
-    /** Registered from {@code CityWorldMod} on the game event bus. */
-    public static void register(AddReloadListenerEvent event) {
-        event.addListener(loader("data_maps/worldgen/biome", "ground", Ground.CODEC, m -> GROUND_DATA = m));
-        event.addListener(loader("data_maps/block", "furniture", Facing.CODEC, m -> FURNITURE_DATA = m));
-        event.addListener(loader("data_maps/block", "substitute", Substitute.CODEC, m -> SUBSTITUTE_DATA = m));
-        event.addListener(loader("data_maps/block", "unlit", Unlit.CODEC, m -> UNLIT_DATA = m));
-        event.addListener(loader("data_maps/worldgen/structure", "structure_fit", StructureFit.CODEC,
+    /** Registered from {@code CityWorldServerEvents}: each loader as a Fabric reload listener of its own. */
+    public static void register() {
+        add("ground", loader("data_maps/worldgen/biome", "ground", Ground.CODEC, m -> GROUND_DATA = m));
+        add("furniture", loader("data_maps/block", "furniture", Facing.CODEC, m -> FURNITURE_DATA = m));
+        add("substitute", loader("data_maps/block", "substitute", Substitute.CODEC, m -> SUBSTITUTE_DATA = m));
+        add("unlit", loader("data_maps/block", "unlit", Unlit.CODEC, m -> UNLIT_DATA = m));
+        add("structure_fit", loader("data_maps/worldgen/structure", "structure_fit", StructureFit.CODEC,
                 m -> STRUCTURE_FIT_DATA = m));
-        event.addListener(loader("data_maps/worldgen/structure_set", "placed_sets", PlacedSet.CODEC,
+        add("placed_sets", loader("data_maps/worldgen/structure_set", "placed_sets", PlacedSet.CODEC,
                 m -> PLACED_SETS_DATA = m));
+    }
+
+    /** FABRIC: Fabric API takes only identifiable listeners, so each loader goes in under an id of its own. */
+    private static void add(String name, net.minecraft.server.packs.resources.PreparableReloadListener inner) {
+        net.fabricmc.fabric.api.resource.ResourceManagerHelper.get(net.minecraft.server.packs.PackType.SERVER_DATA)
+                .registerReloadListener(new net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener() {
+                    @Override
+                    public ResourceLocation getFabricId() {
+                        return new ResourceLocation(CityWorldMod.MODID, "data_maps/" + name);
+                    }
+
+                    @Override
+                    public java.util.concurrent.CompletableFuture<Void> reload(PreparationBarrier barrier,
+                            ResourceManager resources, ProfilerFiller prepare, ProfilerFiller apply,
+                            java.util.concurrent.Executor background, java.util.concurrent.Executor game) {
+                        return inner.reload(barrier, resources, prepare, apply, background, game);
+                    }
+                });
     }
 
     /**
@@ -580,7 +597,7 @@ public final class CityWorldDataMaps {
                 JsonObject o = condition.getAsJsonObject();
                 String type = o.has("type") ? o.get("type").getAsString() : "";
                 if (type.endsWith(":mod_loaded") && o.has("modid")
-                        && !net.minecraftforge.fml.ModList.get().isLoaded(o.get("modid").getAsString()))
+                        && !me.daddychurchill.CityWorld.platform.Platform.isModLoaded(o.get("modid").getAsString()))
                     return false;
             }
         }

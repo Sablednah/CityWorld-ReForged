@@ -246,7 +246,7 @@ public final class MaterialTags {
 
     /** A block tag key from a namespaced id, e.g. {@code "minecraft:planks"} or {@code "c:stones"}. */
     public static TagKey<Block> key(String id) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.parse(id));
+        return TagKey.create(Registries.BLOCK, new ResourceLocation(id));
     }
 
     /**

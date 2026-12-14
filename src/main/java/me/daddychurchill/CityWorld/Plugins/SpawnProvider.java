@@ -17,7 +17,6 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraftforge.event.ForgeEventFactory;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 import me.daddychurchill.CityWorld.Support.AbstractEntityList;
@@ -366,8 +365,8 @@ public class SpawnProvider extends Provider {
         if (!(being instanceof Villager villager))
             return;
         villager.moveTo(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(villager, server, server.getCurrentDifficultyAt(villager.blockPosition()),
-                RESIDENT, null, null);
+        villager.finalizeSpawn(server, server.getCurrentDifficultyAt(villager.blockPosition()),
+                RESIDENT, null, null); // 1.20.1: and the entity tag
         villager.setBaby(child);
         if (surname != null) {
             villager.setCustomName(Component.literal(
@@ -405,8 +404,8 @@ public class SpawnProvider extends Provider {
         if (!(being instanceof Villager villager))
             return;
         villager.moveTo(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(villager, server, server.getCurrentDifficultyAt(villager.blockPosition()),
-                RESIDENT, null, null);
+        villager.finalizeSpawn(server, server.getCurrentDifficultyAt(villager.blockPosition()),
+                RESIDENT, null, null); // 1.20.1: and the entity tag
         employ(server.getLevel(), villager, new ResourceLocation("cleric"));
         if (generator.getSettings().nameVillagers) {
             villager.setCustomName(Component.literal(
@@ -539,8 +538,8 @@ public class SpawnProvider extends Provider {
 
     /** Finalises a mob CityWorld places while generating: through the loader's event, never a jockey's parent. */
     public static void finalizeGenerated(Mob mob, ServerLevelAccessor server, MobSpawnType reason) {
-        ForgeEventFactory.onFinalizeSpawn(mob, server, server.getCurrentDifficultyAt(mob.blockPosition()), reason,
-                noJockey(mob, server), null);
+        mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), reason,
+                noJockey(mob, server), null); // 1.20.1: and the entity tag
     }
 
     /** The three-step vanilla worldgen spawn — see this class's notes. */

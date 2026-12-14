@@ -164,9 +164,9 @@ public final class Railway {
     public static boolean marksStops(CityWorldGenerator generator) {
         if (!generator.getSettings().subwayStops)
             return false;
-        if (net.minecraftforge.fml.ModList.get() != null && net.minecraftforge.fml.ModList.get().isLoaded("improvement_minecarts"))
+        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("improvement_minecarts"))
             return true;
-        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         if (server == null)
             return false;
         return STOPS.computeIfAbsent(server, s -> {

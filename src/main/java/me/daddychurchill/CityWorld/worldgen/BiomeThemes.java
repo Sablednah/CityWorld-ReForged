@@ -51,7 +51,7 @@ public final class BiomeThemes {
     }
 
     public static final ResourceKey<Registry<Theme>> THEMES = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "palette_theme"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "palette_theme"));
 
     private record Bound(String name, BiomeMatch match, int priority) {
     }

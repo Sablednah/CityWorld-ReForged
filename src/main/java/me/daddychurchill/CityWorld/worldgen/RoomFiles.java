@@ -111,7 +111,7 @@ public final class RoomFiles {
     }
 
     public static final ResourceKey<Registry<Room>> ROOMS = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "room"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "room"));
 
     private record Bound(String id, Room room) {}
 
@@ -154,7 +154,7 @@ public final class RoomFiles {
 
     private static Block blockOf(String id) {
         try {
-            return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).filter(b -> !b.defaultBlockState().isAir())
+            return BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(id)).filter(b -> !b.defaultBlockState().isAir())
                     .orElse(null);
         } catch (RuntimeException e) {
             return null;

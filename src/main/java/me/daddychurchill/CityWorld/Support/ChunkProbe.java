@@ -7,8 +7,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
 
 /**
  * The headless chunk probe: {@code -Dcityworld.probe=<chunkX>,<chunkZ>} forces that chunk (plus a
@@ -63,10 +61,7 @@ public final class ChunkProbe {
         }
         CityWorldMod.LOGGER.warn("WATCH {} <- {}{}", pos.toShortString(), state, frames);
     }
-
-    @SubscribeEvent
-    public void onStarted(ServerStartedEvent event) {
-        MinecraftServer server = event.getServer();
+    public void onStarted(MinecraftServer server) {
         Thread thread = new Thread(() -> run(server), "cityworld-probe");
         thread.setDaemon(true);
         thread.start();
@@ -75,7 +70,7 @@ public final class ChunkProbe {
     private static int[] findStructure(MinecraftServer server, ServerLevel level, String id) {
         var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         var holder = registry.get(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.STRUCTURE, net.minecraft.resources.ResourceLocation.parse(id)));
+                net.minecraft.core.registries.Registries.STRUCTURE, new net.minecraft.resources.ResourceLocation(id)));
         if (holder.isEmpty())
             throw new IllegalArgumentException("unknown structure " + id);
         // -Dcityworld.probe.samples=N: also report the nearest start around N origins on a 1,600-block ring, so a
@@ -1639,7 +1634,7 @@ public final class ChunkProbe {
             ServerLevel level = dim == null ? server.overworld()
                     : server.getLevel(net.minecraft.resources.ResourceKey.create(
                             net.minecraft.core.registries.Registries.DIMENSION,
-                            net.minecraft.resources.ResourceLocation.parse(dim)));
+                            new net.minecraft.resources.ResourceLocation(dim)));
             if (level == null)
                 throw new IllegalArgumentException("cityworld.probe.dim " + dim + " is not a loaded dimension");
             CityWorldMod.LOGGER.warn("PROBE: dimension {} generator {}", level.dimension().location(),

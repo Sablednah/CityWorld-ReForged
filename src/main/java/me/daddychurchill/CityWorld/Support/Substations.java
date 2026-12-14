@@ -10,7 +10,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraftforge.energy.IEnergyStorage;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 import me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator;
@@ -102,8 +101,7 @@ public final class Substations {
     public static int feed(ServerLevel level, BlockPos pos, int charge) {
         if (!level.isLoaded(pos) || !level.getBlockState(pos).is(MaterialTags.FITTINGS_RAIL_BATTERY))
             return 0;
-        IEnergyStorage storage = storage(level, pos);
-        return storage == null || !storage.canReceive() ? 0 : storage.receiveEnergy(charge, false);
+        return 0; // Fabric: Railcraft Reborn has no Fabric build, so there is no battery to charge
     }
 
     /** The batteries known in {@code level}'s loaded chunks (the self-test's view). */
@@ -117,38 +115,7 @@ public final class Substations {
 
     /** The charge stored in the battery at {@code pos}, or -1 when there is none to ask. */
     public static int stored(ServerLevel level, BlockPos pos) {
-        IEnergyStorage storage = storage(level, pos);
-        return storage == null ? -1 : storage.getEnergyStored();
-    }
-
-    private static volatile java.lang.reflect.Method[] api; // Charge.network(ServerLevel), Network.access(BlockPos), Access.storage(); empty without Railcraft
-    private static volatile Object distribution;
-
-    /** The battery at {@code pos} through Railcraft's charge API, or null (no Railcraft, or no battery there). */
-    private static IEnergyStorage storage(ServerLevel level, BlockPos pos) {
-        java.lang.reflect.Method[] m = api;
-        if (m == null) {
-            try {
-                Class<?> charge = Class.forName("mods.railcraft.api.charge.Charge");
-                distribution = charge.getField("distribution").get(null);
-                m = new java.lang.reflect.Method[] { charge.getMethod("network", ServerLevel.class),
-                        Class.forName("mods.railcraft.api.charge.Charge$Network").getMethod("access", BlockPos.class),
-                        Class.forName("mods.railcraft.api.charge.Charge$Access").getMethod("storage") };
-            } catch (ReflectiveOperationException | LinkageError e) {
-                m = new java.lang.reflect.Method[0];
-            }
-            api = m;
-        }
-        if (m.length == 0)
-            return null;
-        try {
-            Object network = m[0].invoke(distribution, level);
-            Object access = m[1].invoke(network, pos);
-            Object storage = ((java.util.Optional<?>) m[2].invoke(access)).orElse(null);
-            return storage instanceof IEnergyStorage s ? s : null;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+        return -1; // Fabric: no Railcraft
     }
 
     public static void clear() {

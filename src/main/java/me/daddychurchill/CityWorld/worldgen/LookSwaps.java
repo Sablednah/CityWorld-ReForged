@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -60,7 +60,7 @@ public final class LookSwaps {
     }
 
     public static final ResourceKey<Registry<File>> SWAPS = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "look_swap"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "look_swap"));
 
     private static volatile Map<String, Map<Block, CityWorldDataMaps.Substitute>> byLook = Map.of();
     private static volatile Map<String, Map<Block, CityWorldDataMaps.Substitute>> joinedByLook = Map.of();

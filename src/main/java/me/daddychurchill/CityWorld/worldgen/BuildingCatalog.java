@@ -198,7 +198,7 @@ public final class BuildingCatalog {
     }
 
     public static final ResourceKey<Registry<Kind>> BUILDINGS = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "building"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "building"));
 
     /** The type of a kind that is no building: an open paved square (Plats/Urban/SquareLot). */
     public static final String SQUARE = "cityworld:square";
@@ -231,7 +231,7 @@ public final class BuildingCatalog {
             for (var e : files) {
                 String id = e.getKey().location().toString();
                 Kind k = e.getValue();
-                if (!k.requiresMod().map(m -> net.minecraftforge.fml.ModList.get().isLoaded(m)).orElse(true)
+                if (!k.requiresMod().map(m -> me.daddychurchill.CityWorld.platform.Platform.isModLoaded(m)).orElse(true)
                         || k.placement().odds() <= 0)
                     continue;
                 boolean square = SQUARE.equals(k.type()), pyramid = PYRAMID.equals(k.type());

@@ -52,7 +52,7 @@ public final class ZoneKinds {
     }
 
     public static final ResourceKey<Registry<Kind>> ZONES = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "zone"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "zone"));
 
     private record Bound(CityWorldGenerator.Dealt zone, double weight) {}
 

@@ -79,7 +79,7 @@ public final class Material {
      * world generation); prefer the typed constants for anything referenced at class-load time.
      */
     public static Material of(String id) {
-        ResourceLocation key = id.indexOf(':') >= 0 ? ResourceLocation.parse(id) : new ResourceLocation(id);
+        ResourceLocation key = id.indexOf(':') >= 0 ? new ResourceLocation(id) : new ResourceLocation(id);
         Block resolved = BuiltInRegistries.BLOCK.get(key);
         return of(resolved == null ? Blocks.AIR : resolved);
     }

@@ -66,7 +66,7 @@ public final class Wraps {
     }
 
     public static final ResourceKey<Registry<Wrap>> WRAPS = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "wrap"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "wrap"));
 
     public static final String TREE = "tree", STREET_TREE = "street_tree", ART = "art";
 
@@ -99,7 +99,7 @@ public final class Wraps {
 
     private static BlockState stateOf(String id) {
         try {
-            var block = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id));
+            var block = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(id));
             return block.map(b -> b.defaultBlockState()).filter(s -> !s.isAir()).orElse(null);
         } catch (RuntimeException e) {
             return null;

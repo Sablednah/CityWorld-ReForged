@@ -1,5 +1,6 @@
 package me.daddychurchill.CityWorld.Support;
 
+import net.minecraft.server.MinecraftServer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
@@ -7,8 +8,6 @@ import me.daddychurchill.CityWorld.CityWorldMod;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
 
 /**
  * The diagnostics report — normally off, enabled with {@code -Dcityworld.diagnostics=true} (and
@@ -27,11 +26,9 @@ public final class Diagnostics {
 
     public static boolean enabled() {
         return Boolean.getBoolean(ENABLE_PROPERTY)
-                || me.daddychurchill.CityWorld.selftest.CityWorldSelfTest.enabled();
+                || false; // SPIKE: the self-test is left out on Fabric for now
     }
-
-    @SubscribeEvent
-    public void onStarted(ServerStartedEvent event) {
+    public void onStarted(MinecraftServer server) { var event = new Object() { MinecraftServer getServer() { return server; } };
         if (enabled())
             runReport();
     }

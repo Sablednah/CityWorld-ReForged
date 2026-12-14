@@ -271,7 +271,7 @@ public final class SchematicFitOuts {
     }
 
     private static boolean loaded(Optional<String> mod) {
-        return mod.map(m -> net.minecraftforge.fml.ModList.get().isLoaded(m)).orElse(true);
+        return mod.map(m -> me.daddychurchill.CityWorld.platform.Platform.isModLoaded(m)).orElse(true);
     }
 
     /**

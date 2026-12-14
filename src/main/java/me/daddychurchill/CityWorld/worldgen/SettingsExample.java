@@ -13,7 +13,6 @@ import com.mojang.serialization.JsonOps;
 import me.daddychurchill.CityWorld.BuildInfo;
 import me.daddychurchill.CityWorld.CityWorldMod;
 
-import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
  * Drops a copy-and-edit settings example next to the schematics drop-in folder:
@@ -40,7 +39,7 @@ public final class SettingsExample {
             SettingsDatapack.DEFAULT_ENTRY };
 
     private static Path folder() {
-        return FMLPaths.CONFIGDIR.get().resolve(CityWorldMod.MODID).resolve("settings-example");
+        return me.daddychurchill.CityWorld.platform.Platform.configDir().resolve(CityWorldMod.MODID).resolve("settings-example");
     }
 
     /** Write (or refresh) the example pack. Best-effort: a failure only logs. */

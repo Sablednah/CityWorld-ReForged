@@ -40,7 +40,7 @@ public final class Biome {
 
     /** Interns a wrapper for a biome by id, e.g. {@code "minecraft:plains"} — for biomes the 1.14 vocabulary never knew. */
     public static Biome of(String id) {
-        return of(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(id)));
+        return of(ResourceKey.create(Registries.BIOME, new ResourceLocation(id)));
     }
 
     /** The vanilla registry key this biome stands for. */

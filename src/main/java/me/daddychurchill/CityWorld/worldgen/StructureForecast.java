@@ -94,7 +94,7 @@ public final class StructureForecast {
         if (bound != null)
             return true;
         try {
-            MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+            MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
             if (server == null)
                 return false;
             for (ServerLevel level : server.getAllLevels()) {

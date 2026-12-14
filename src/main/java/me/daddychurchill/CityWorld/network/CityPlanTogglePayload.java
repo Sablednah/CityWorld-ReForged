@@ -14,7 +14,23 @@ import net.minecraft.network.FriendlyByteBuf;
  * @param on   draw the plan at all
  * @param keep how many overlays this client is willing to hold before the furthest are dropped
  */
-public record CityPlanTogglePayload(boolean on, int keep) {
+public record CityPlanTogglePayload(boolean on, int keep) implements net.fabricmc.fabric.api.networking.v1.FabricPacket {
+
+    /** FABRIC (1.20.1): Fabric API's packet type, the later lines' payload Type; same channel id. */
+    public static final net.fabricmc.fabric.api.networking.v1.PacketType<CityPlanTogglePayload> TYPE =
+            net.fabricmc.fabric.api.networking.v1.PacketType.create(
+                    new net.minecraft.resources.ResourceLocation(me.daddychurchill.CityWorld.CityWorldMod.MODID, "city_plan_toggle"),
+                    CityPlanTogglePayload::decode);
+
+    @Override
+    public void write(FriendlyByteBuf buf) {
+        encode(this, buf);
+    }
+
+    @Override
+    public net.fabricmc.fabric.api.networking.v1.PacketType<?> getType() {
+        return TYPE;
+    }
 
     // 1.20.1 has no CustomPacketPayload: a message is a plain object plus an encoder and a decoder,
     // and its identity is the channel index it is registered under — see CityWorldNetwork.

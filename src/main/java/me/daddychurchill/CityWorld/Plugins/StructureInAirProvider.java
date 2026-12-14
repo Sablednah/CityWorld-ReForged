@@ -454,7 +454,7 @@ public class StructureInAirProvider extends Provider {
         }
 
         private static boolean exists(String id) {
-            return BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(id));
+            return BuiltInRegistries.BLOCK.containsKey(new ResourceLocation(id));
         }
 
         /** One stencil cell: frame position, block (vanilla id or {@code WOOD_} slot), properties, seat role. */

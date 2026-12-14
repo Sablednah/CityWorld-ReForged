@@ -3,7 +3,6 @@ package me.daddychurchill.CityWorld.network;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.function.Supplier;
 
 import me.daddychurchill.CityWorld.CityWorldMod;
 import me.daddychurchill.CityWorld.api.CityWorldAPI;
@@ -13,11 +12,7 @@ import me.daddychurchill.CityWorld.api.MapMarkers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /**
  * CityWorld's networking: the two questions a map mod's client-side UI needs the server to answer.
@@ -25,8 +20,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * <p>Both exist because the plan is server-side knowledge. A client can draw a map of where it has
  * been; only the server can say what CityWorld intends to build in a chunk nobody has walked into.
  *
- * <p>The channel is {@code optional()}: a vanilla client, or one without CityWorld, connects
- * perfectly well and simply never asks.
+ * <p>The channel is optional (Fabric's are, unless a mod makes them required): a vanilla client, or one without
+ * CityWorld, connects perfectly well and simply never asks.
  */
 public final class CityWorldNetwork {
 
@@ -47,50 +42,32 @@ public final class CityWorldNetwork {
     private static final int HOVER_REACH_CHUNKS = 96;
     private static final java.util.Set<java.util.UUID> HOVER_IN_FLIGHT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private static final String VERSION = "1";
-
-    /**
-     * The channel. {@code acceptMissingOr} on BOTH sides is how Forge 1.20.1 spells what NeoForge's
-     * {@code registrar.optional()} meant: a client without CityWorld — or a server without it —
-     * still connects, and simply never speaks on this channel.
-     */
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(CityWorldMod.MODID, "main"), () -> VERSION,
-            NetworkRegistry.acceptMissingOr(VERSION), NetworkRegistry.acceptMissingOr(VERSION));
-
-    /** Called straight from {@link CityWorldMod}: 1.20.1 has no payload-registration event. */
+    /** FABRIC: from {@link CityWorldMod}'s initialiser, on both sides (the payload types and the server's receivers). */
     public static void register() {
-        int id = 0;
-        CHANNEL.registerMessage(id++, CityPlanTogglePayload.class, CityPlanTogglePayload::encode,
-                CityPlanTogglePayload::decode, CityWorldNetwork::handleToggle);
-        CHANNEL.registerMessage(id++, LotInfoRequestPayload.class, LotInfoRequestPayload::encode,
-                LotInfoRequestPayload::decode, CityWorldNetwork::handleLotInfoRequest);
-        CHANNEL.registerMessage(id++, LotInfoPayload.class, LotInfoPayload::encode,
-                LotInfoPayload::decode, CityWorldNetwork::handleLotInfo);
+        // 1.20.1: Fabric API's packet types (no payload registry); a FabricPacket's handler runs on the server thread
+        ServerPlayNetworking.registerGlobalReceiver(CityPlanTogglePayload.TYPE,
+                (payload, player, sender) -> handleToggle(payload, player));
+        ServerPlayNetworking.registerGlobalReceiver(LotInfoRequestPayload.TYPE,
+                (payload, player, sender) -> handleLotInfoRequest(payload, player));
     }
 
-    private static void handleToggle(CityPlanTogglePayload payload, Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
-                MapMarkers.setCityPlanBudget(player.getUUID(), payload.keep());
-                MapMarkers.setCityPlan(player.getUUID(), payload.on());
-            }
-        });
-        context.setPacketHandled(true);
+    /** FABRIC: from the client entrypoint. {@code CityPlanClient} is named only there, never on a dedicated server. */
+    public static void registerClient() {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(LotInfoPayload.TYPE,
+                (payload, player, sender) -> me.daddychurchill.CityWorld.client.CityPlanClient.accept(payload));
+    }
+
+    private static void handleToggle(CityPlanTogglePayload payload, ServerPlayer player) {
+        MapMarkers.setCityPlanBudget(player.getUUID(), payload.keep());
+        MapMarkers.setCityPlan(player.getUUID(), payload.on());
     }
 
     /**
      * Looks the chunk's plan up and sends it back. The lookup itself runs off the server thread; only
      * grabbing the player's level happens on it.
      */
-    private static void handleLotInfoRequest(LotInfoRequestPayload payload, Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player == null)
-                return;
+    private static void handleLotInfoRequest(LotInfoRequestPayload payload, ServerPlayer player) {
+        {
             if (Math.abs(payload.chunkX() - (player.blockPosition().getX() >> 4)) > HOVER_REACH_CHUNKS
                     || Math.abs(payload.chunkZ() - (player.blockPosition().getZ() >> 4)) > HOVER_REACH_CHUNKS)
                 return; // too far to be a map hover: dropped, no answer
@@ -109,11 +86,10 @@ public final class CityWorldNetwork {
                     HOVER_IN_FLIGHT.remove(player.getUUID());
                 }
                 final String answer = summary;
-                level.getServer().execute(() -> CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                level.getServer().execute(() -> ServerPlayNetworking.send(player,
                         new LotInfoPayload(payload.chunkX(), payload.chunkZ(), answer)));
             });
-        });
-        context.setPacketHandled(true);
+        }
     }
 
     /**
@@ -178,15 +154,5 @@ public final class CityWorldNetwork {
             case "concrete" -> "paved lot";
             default -> spaced;
         };
-    }
-
-    /**
-     * Client-side handler. {@code CityPlanClient} imports client classes, so it is named only inside
-     * the enqueued lambda — a dedicated server registering this payload never loads it.
-     */
-    private static void handleLotInfo(LotInfoPayload payload, Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
-        context.enqueueWork(() -> me.daddychurchill.CityWorld.client.CityPlanClient.accept(payload));
-        context.setPacketHandled(true);
     }
 }

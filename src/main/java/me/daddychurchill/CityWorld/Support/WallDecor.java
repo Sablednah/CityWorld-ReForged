@@ -93,9 +93,9 @@ public final class WallDecor {
         String look = MaterialTags.currentLook();
         if (look != null)
             tags.add(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.PAINTING_VARIANT,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cityworld", "look/" + look + "/paintings")));
+                    new net.minecraft.resources.ResourceLocation("cityworld", "look/" + look + "/paintings")));
         tags.add(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.PAINTING_VARIANT,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("cityworld", "paintings")));
+                new net.minecraft.resources.ResourceLocation("cityworld", "paintings")));
         tags.add(net.minecraft.tags.PaintingVariantTags.PLACEABLE);
         var variants = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.PaintingVariant>>();
         for (var tag : tags) {

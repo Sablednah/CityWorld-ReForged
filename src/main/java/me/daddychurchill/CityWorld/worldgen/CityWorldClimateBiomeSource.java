@@ -50,10 +50,11 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
      * decode time because {@code possibleBiomes()} is memoized on first call, so the modded biomes must
      * be known before anything asks.
      */
+    // Fabric: vanilla has no retrieveRegistryLookup (NeoForge adds it). On 1.21.1 the lookup it gave was never the
+    // Registry the bridge wants anyway, so terraBlender() took the server's registry; it does the same here.
     public static final MapCodec<CityWorldClimateBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            RegistryOps.retrieveGetter(Registries.BIOME),
-            RegistryOps.retrieveRegistryLookup(Registries.BIOME).forGetter(s -> s.biomeLookup))
-            .apply(i, CityWorldClimateBiomeSource::new));
+            RegistryOps.retrieveGetter(Registries.BIOME))
+            .apply(i, biomes -> new CityWorldClimateBiomeSource(biomes, null)));
 
     // Every biome the matrix below can return — also this source's possibleBiomes().
     private static final List<ResourceKey<Biome>> PALETTE = List.of(
@@ -129,7 +130,7 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
     }
 
     private static net.minecraft.core.@org.jetbrains.annotations.Nullable Registry<Biome> serverBiomeRegistry() {
-        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = me.daddychurchill.CityWorld.platform.Platform.server();
         return server == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME);
     }
 

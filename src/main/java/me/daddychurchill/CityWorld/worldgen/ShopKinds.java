@@ -77,7 +77,7 @@ public final class ShopKinds {
     }
 
     public static final ResourceKey<Registry<Kind>> KINDS = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "shop_kind"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "shop_kind"));
 
     private static volatile Map<ShopTrade, List<Entry>> byTrade = Map.of();
     private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -92,7 +92,7 @@ public final class ShopKinds {
             int n = 0;
             for (Map.Entry<ResourceKey<Kind>, Kind> e : files) {
                 Kind k = e.getValue();
-                if (!k.requiresMod().map(m -> net.minecraftforge.fml.ModList.get().isLoaded(m)).orElse(true) || k.share() <= 0)
+                if (!k.requiresMod().map(m -> me.daddychurchill.CityWorld.platform.Platform.isModLoaded(m)).orElse(true) || k.share() <= 0)
                     continue;
                 ShopTrade trade;
                 try {
@@ -120,7 +120,7 @@ public final class ShopKinds {
         Map<ShopTrade, List<Entry>> found = new java.util.EnumMap<>(ShopTrade.class);
         test.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
             ShopTrade trade = ShopTrade.valueOf(e.getValue().trade().toUpperCase(Locale.ROOT));
-            found.computeIfAbsent(trade, t -> new ArrayList<>()).add(new Entry(ResourceLocation.parse(e.getKey()), e.getValue(), trade));
+            found.computeIfAbsent(trade, t -> new ArrayList<>()).add(new Entry(new ResourceLocation(e.getKey()), e.getValue(), trade));
         });
         byTrade = Map.copyOf(found);
         return () -> byTrade = before;

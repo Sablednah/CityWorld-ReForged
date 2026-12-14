@@ -35,8 +35,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
 
 /**
  * Headless verification that CityWorld still generates cities on this Minecraft version.
@@ -184,15 +182,8 @@ public final class CityWorldSelfTest {
      * CityWorld's own spawning is a second spawn event a mod cannot tell from a live one, and SporeWithin hung the
      * server on it (issue #8). See {@code SpawnProvider.noJockey}.
      */
-    @SubscribeEvent
-    public void onFinalizeSpawn(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
-        if (!StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().endsWith(".SpawnProvider"))))
-            return;
-        if (event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.JOCKEY)
-            worldgenJockeys.incrementAndGet();
-        else if (event.getEntity() instanceof net.minecraft.world.entity.monster.Zombie)
-            zombiesFinalised.incrementAndGet();
-    }
+    // FABRIC: no FinalizeSpawnEvent, so nothing counts the world's own finalised spawns; checkWorldgenJockeys reads
+    // its 4000 tries' outcome off the zombie (a jockey rides the chicken its roll made).
 
     /**
      * The world itself finalises too few zombies to show a one-in-four-hundred roll (one in a whole run), so the
@@ -215,24 +206,23 @@ public final class CityWorldSelfTest {
                 zombie.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
                 me.daddychurchill.CityWorld.Plugins.SpawnProvider.finalizeGenerated(zombie, level,
                         net.minecraft.world.entity.MobSpawnType.STRUCTURE);
+                if (zombie.getVehicle() instanceof net.minecraft.world.entity.animal.Chicken)
+                    worldgenJockeys.incrementAndGet();
             }
             level.getEntitiesOfClass(net.minecraft.world.entity.animal.Chicken.class,
                     new net.minecraft.world.phys.AABB(at).inflate(16)).forEach(net.minecraft.world.entity.Entity::discard);
         }).join();
         int tried = worldgenJockeys.get() - inWorld;
-        report.put("spawn.jockeys", inWorld + " jockey spawn(s) inside " + zombies + " zombie(s) CityWorld finalised"
-                + " while generating; " + tried + " in " + JOCKEY_TRIES + " finalised by the check");
+        report.put("spawn.jockeys", "world not watched on Fabric (no spawn event); " + tried + " chicken jockey(s) in "
+                + JOCKEY_TRIES + " finalised by the check");
         CityWorldMod.LOGGER.info("SELFTEST: spawn.jockeys {}", report.get("spawn.jockeys"));
         if (worldgenJockeys.get() > 0)
-            fail(worldgenJockeys.get() + " jockey spawn(s) finalised from inside CityWorld's worldgen spawning"
-                    + " (a second FinalizeSpawnEvent a mod cannot tell from a live spawn: issue #8)");
+            fail(worldgenJockeys.get() + " chicken jockey(s) from CityWorld's own finalise (issue #8)");
     }
 
-    @SubscribeEvent
-    public void onStarted(ServerStartedEvent event) {
+    public void onStarted(MinecraftServer server) {
         if (!enabled())
             return;
-        MinecraftServer server = event.getServer();
         // Off the server thread: the sweep runs for minutes and the 60s tick watchdog would
         // force-crash the server if this ran inline.
         Thread thread = new Thread(() -> runAll(server), "cityworld-selftest");
@@ -247,7 +237,7 @@ public final class CityWorldSelfTest {
         try {
             checkGeneratorInstalled(server);
             checkBuildStamp();
-            checkPermissionNodes();
+            checkPermissionNodes(server);
             checkSettingsExport(server);
             checkSettingsDefaults();
             checkOvergrowthOff();
@@ -774,7 +764,7 @@ public final class CityWorldSelfTest {
         if (!"cityworld:modern".equals(inline.id()) || !"cityworld:city".equals(inline.worldType()))
             fail("a Customize-made Modern world would export to " + inline.id() + " for " + inline.worldType());
 
-        java.nio.file.Path example = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get()
+        java.nio.file.Path example = me.daddychurchill.CityWorld.platform.Platform.configDir()
                 .resolve("cityworld").resolve("settings-example").resolve("data").resolve("cityworld")
                 .resolve("cityworld").resolve("world_settings");
         for (String entry : List.of("modern", "apocalypse", "default"))
@@ -1648,24 +1638,32 @@ public final class CityWorldSelfTest {
             fail("cities.districtMix did not survive its codec");
     }
 
-    private void checkPermissionNodes() {
-        var registered = net.minecraftforge.server.permission.PermissionAPI.getRegisteredNodes();
+    /** FABRIC: an NBT tag's kind by type, not class name (a production server has intermediary names: class_2497). */
+    private static String tagName(net.minecraft.nbt.Tag tag) {
+        return tag instanceof net.minecraft.nbt.IntTag ? "IntTag" : tag instanceof net.minecraft.nbt.ByteTag ? "ByteTag"
+                : tag == null ? "null" : tag.getType().getName();
+    }
+
+    private void checkPermissionNodes(MinecraftServer server) {
+        // FABRIC: no permissions API is wired yet, so there is no registry to find the nodes in; record the defaults
         var ours = List.of(
                 me.daddychurchill.CityWorld.CityWorldPermissions.INFO,
                 me.daddychurchill.CityWorld.CityWorldPermissions.TELEPORT,
                 me.daddychurchill.CityWorld.CityWorldPermissions.FIND,
                 me.daddychurchill.CityWorld.CityWorldPermissions.SCHEMATIC,
                 me.daddychurchill.CityWorld.CityWorldPermissions.EXPORT);
-        java.util.List<String> missing = new ArrayList<>();
-        for (var node : ours)
-            if (!registered.contains(node))
-                missing.add(node.getNodeName());
-        report.put("permissions.handler", String.valueOf(
-                net.minecraftforge.server.permission.PermissionAPI.getActivePermissionHandler()));
+        // FABRIC: fabric-permissions-api keeps no list of nodes; what can be checked is that its check answers each
+        // node's default for a source with no permissions mod behind it (the server's own source: op level 4)
+        report.put("permissions.handler", "fabric-permissions-api " + net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getModContainer("fabric-permissions-api-v0").map(m -> m.getMetadata().getVersion().getFriendlyString())
+                .orElse("MISSING"));
         report.put("permissions.nodes", ours.stream().map(n -> n.getNodeName()).toList().toString());
-        if (!missing.isEmpty())
-            fail("permission nodes not registered: " + missing
-                    + " — every command using them throws UnregisteredPermissionException for players");
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("fabric-permissions-api-v0").isEmpty())
+            fail("fabric-permissions-api is not loaded (it ships inside CityWorld's jar)");
+        var console = server.createCommandSourceStack();
+        var refused = ours.stream().filter(n -> !me.daddychurchill.CityWorld.CityWorldPermissions.check(n).test(console)).toList();
+        if (!refused.isEmpty())
+            fail("the server's own command source is refused " + refused);
     }
 
     /**
@@ -2823,7 +2821,7 @@ public final class CityWorldSelfTest {
         var sets = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
         var declared = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.declaredPlacedSets(sets);
         report.put("placedSets.declared", declared.toString());
-        boolean cobblemon = net.minecraftforge.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         var villages = sets.get(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.STRUCTURE_SET,
                 new net.minecraft.resources.ResourceLocation("minecraft:villages"))).orElse(null);
@@ -2867,7 +2865,7 @@ public final class CityWorldSelfTest {
      * sewer under it does not. Without Cobblemon: nothing installed, and the files are inert.
      */
     private void checkCobblemonSpawns(MinecraftServer server) {
-        boolean cobblemon = net.minecraftforge.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         boolean installed = me.daddychurchill.CityWorld.worldgen.CobblemonBridge.installed();
         if (!cobblemon) {
             if (installed)
@@ -2928,7 +2926,7 @@ public final class CityWorldSelfTest {
      * are empty, so their dice are never rolled and the plan is the plan it was.
      */
     private void checkCobblemonLots(MinecraftServer server) {
-        boolean cobblemon = net.minecraftforge.fml.ModList.get().isLoaded("cobblemon");
+        boolean cobblemon = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cobblemon");
         ServerLevel level = server.overworld();
         CityWorldGenerator plan = level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator g
                 ? g.getContext(level) : null;
@@ -3797,8 +3795,8 @@ public final class CityWorldSelfTest {
                     .parse(com.mojang.serialization.JsonOps.INSTANCE, spawnJson).getOrThrow(false, m -> { });
             var spawnData = me.daddychurchill.CityWorld.worldgen.Spawns.parseCompound("{VillagerData:{level:2},Age:-1200,PersistenceRequired:1b}");
             String got = spawn.at() + " " + spawn.odds() + " " + spawn.count() + ".." + spawn.countMax() + " "
-                    + spawn.persistent() + " " + spawnData.get("Age").getClass().getSimpleName() + " "
-                    + spawnData.get("PersistenceRequired").getClass().getSimpleName();
+                    + spawn.persistent() + " " + tagName(spawnData.get("Age")) + " "
+                    + tagName(spawnData.get("PersistenceRequired"));
             report.put("spawn.decode", got + "; " + me.daddychurchill.CityWorld.worldgen.Spawns.count() + " file(s) bound");
             if (!got.equals("outdoors 1.0 1..3 true IntTag ByteTag"))
                 fail("spawns: expected 'outdoors 1.0 1..3 true IntTag ByteTag', got '" + got + "'");
@@ -3923,68 +3921,70 @@ public final class CityWorldSelfTest {
      *  Delight (1.21.1's run/mods) its own simple-dungeon additions arrive through the link, and never through
      *  NeoForge's add_table (a raw roll, the reason the link exists). LOOT.md "Linking vanilla loot". */
     private void checkLinkedLoot(net.minecraft.server.MinecraftServer server) {
-        var key = new net.minecraft.resources.ResourceLocation("minecraft:chests/simple_dungeon");
+        // FABRIC: there are no loot modifiers on Fabric; a mod adds its loot to vanilla's table itself as it loads, so
+        // a link carries it, and so does a raw roll (both sides count it). What must hold: a link gives the linked
+        // table's loot, and LootLinker's files, read by CityWorld here, fire on CityWorld's own tables.
+        var key = new net.minecraft.resources.ResourceLocation("minecraft:chests/simple_dungeon"); // 1.20.1: tables by id
         String result = server.submit(() -> {
             ServerLevel level = server.overworld();
             var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                     .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
                             new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
                     .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-            var none = new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0];
-            var linked = new me.daddychurchill.CityWorld.Support.LinkedTableLoot(none, List.of(), key, 1f, 64);
-            var dungeon = server.getLootData().getLootTable(key); // 1.20.1 Forge has no add_table: a raw roll is the same thing
-            int linkedStacks = 0, linkedMod = 0, rawStacks = 0, rawMod = 0;
+            var link = new me.daddychurchill.CityWorld.Support.LinkedTableLoot.Link(List.of(), List.of(), key, 1f, 64);
+            var table = server.getLootData().getLootTable(key);
+            int linkedStacks = 0, rawStacks = 0;
             java.util.Map<String, Integer> linkedBy = new java.util.TreeMap<>(), rawBy = new java.util.TreeMap<>();
             for (int k = 0; k < 300; k++) {
                 var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
                         .withOptionalRandomSeed(k + 1).create(null);
-                for (var stack : linked.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context)) {
+                List<net.minecraft.world.item.ItemStack> got = new ArrayList<>();
+                me.daddychurchill.CityWorld.Support.LinkedTableLoot.apply(link, context, got::add);
+                for (var stack : got) {
                     linkedStacks++;
                     String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
                     if (!ns.equals("minecraft"))
                         linkedBy.merge(ns, 1, Integer::sum);
-                    if (ns.equals("farmersdelight"))
-                        linkedMod++;
                 }
-                var rawLoot = new it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack>();
-                dungeon.getRandomItemsRaw(context, rawLoot::add);
-                for (var stack : rawLoot) {
+                var raw = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
+                        .withOptionalRandomSeed(k + 1).create(null);
+                List<net.minecraft.world.item.ItemStack> rawGot = new ArrayList<>();
+                table.getRandomItemsRaw(raw, rawGot::add);
+                for (var stack : rawGot) {
                     rawStacks++;
                     String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
                     if (!ns.equals("minecraft"))
                         rawBy.merge(ns, 1, Integer::sum);
-                    if (ns.equals("farmersdelight"))
-                        rawMod++;
                 }
             }
-            // the counts in brackets are Farmer's Delight's (a loot modifier); the maps every mod's. A mod that edits
-            // vanilla's table itself (not by modifier) shows on both sides
-            return linkedStacks + " stacks (" + linkedMod + " Farmer's Delight) linked, " + rawStacks + " (" + rawMod
-                    + ") raw, in 300 rolls; mods linked " + linkedBy + " raw " + rawBy;
+            return linkedStacks + " stacks linked, " + rawStacks + " raw, in 300 rolls; mods linked " + linkedBy
+                    + " raw " + rawBy;
         }).join();
         report.put("loot.linked", result);
-        String[] n = result.substring(0, result.indexOf(';')).replaceAll("[^0-9 ]", " ").trim().split(" +");
-        int linkedStacks = Integer.parseInt(n[0]), linkedMod = Integer.parseInt(n[1]), rawMod = Integer.parseInt(n[3]);
-        if (linkedStacks == 0)
+        if (result.startsWith("0 "))
             fail("linked loot: the linked table gave nothing: " + result);
-        if (net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight") && (linkedMod == 0 || rawMod != 0))
-            fail("linked loot: Farmer's Delight's additions should come through the link and not the raw roll: " + result);
-        // the LootLinker add-on (packs/lootlinker), when it is in run/mods: its links are read on this loader and
-        // fire on CityWorld's own tables — items a raw roll of the table never gives arrive in a full one
-        if (net.minecraftforge.fml.ModList.get().isLoaded("cityworld_lootlinker")) {
+        // the LootLinker add-on (packs/lootlinker), when it is in run/devmods: its links are read on this loader and
+        // fire on CityWorld's own tables — items the table without its links never gives arrive in a full roll
+        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cityworld_lootlinker")) {
             String linker = server.submit(() -> {
                 ServerLevel level = server.overworld();
                 var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                         .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
                                 new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
                         .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
-                StringBuilder out = new StringBuilder();
+                StringBuilder out = new StringBuilder(me.daddychurchill.CityWorld.Support.LinkedTableLoot.linkCount()
+                        + " links; ");
                 for (String id : List.of("cityworld:chests/mine", "cityworld:chests/vault_floor3", "cityworld:chests/shop_butcher")) {
                     var table = server.getLootData().getLootTable(new net.minecraft.resources.ResourceLocation(id));
                     java.util.Set<net.minecraft.world.item.Item> own = new java.util.HashSet<>();
-                    for (int k = 0; k < 300; k++)
-                        table.getRandomItemsRaw(new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
-                                .withOptionalRandomSeed(k + 1).create(null), st -> own.add(st.getItem()));
+                    me.daddychurchill.CityWorld.Support.LinkedTableLoot.SUPPRESS.set(true);
+                    try {
+                        for (int k = 0; k < 300; k++)
+                            for (var stack : table.getRandomItems(params, k + 1L))
+                                own.add(stack.getItem());
+                    } finally {
+                        me.daddychurchill.CityWorld.Support.LinkedTableLoot.SUPPRESS.set(false);
+                    }
                     int linked = 0;
                     for (int k = 0; k < 300; k++)
                         for (var stack : table.getRandomItems(params, 100000L + k))
@@ -3995,8 +3995,8 @@ public final class CityWorldSelfTest {
                 return out.toString();
             }).join();
             report.put("loot.lootlinker", linker);
-            if (linker.matches(".*\\b0;.*"))
-                fail("LootLinker: a linked table added nothing a raw roll lacks: " + linker);
+            if (linker.startsWith("0 links") || linker.matches(".*\\b0;.*"))
+                fail("LootLinker: a linked table added nothing the table alone lacks: " + linker);
         }
     }
 
@@ -4706,17 +4706,15 @@ public final class CityWorldSelfTest {
         // made: the tick smooths a new bend a second after it arrives. Proved on the old smoothing.
         java.util.concurrent.atomic.AtomicInteger stray = new java.util.concurrent.atomic.AtomicInteger();
         java.util.concurrent.atomic.AtomicBoolean watching = new java.util.concurrent.atomic.AtomicBoolean(true);
-        java.util.function.Consumer<net.minecraftforge.event.level.ChunkEvent.Load> watch = e -> {
-            if (watching.get() && e.getLevel() == level && e.getChunk() instanceof LevelChunk
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((world, loaded) -> {
+            if (watching.get() && world == level
                     && StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().endsWith(".RailSmoothing"))))
                 stray.incrementAndGet();
-        };
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(watch);
+        });
         try {
             checkSubwayBend(server, level, cx, cz, bend[2], railY, ruin, stray);
         } finally {
             watching.set(false);
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(watch);
         }
     }
 

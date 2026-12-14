@@ -428,7 +428,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private CityWorldChunkGenerator twinSource(boolean warn) {
         if (twinOf.isEmpty())
             return null;
-        net.minecraft.server.MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        net.minecraft.server.MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
         net.minecraft.server.level.ServerLevel source = server == null ? null : server.getLevel(twinOf.get());
         if (source != null && source.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator cw && cw != this)
             return cw;
@@ -588,7 +588,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             synchronized (this) {
                 local = vanillaEnd;
                 if (local == null) {
-                    var registries = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess();
+                    var registries = me.daddychurchill.CityWorld.platform.Platform.server().registryAccess();
                     var biomes = registries.lookupOrThrow(Registries.BIOME);
                     var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
                             .getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.END);
@@ -704,7 +704,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             synchronized (this) {
                 local = vanillaOverworld;
                 if (local == null) {
-                    var registries = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess();
+                    var registries = me.daddychurchill.CityWorld.platform.Platform.server().registryAccess();
                     Holder<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> settings = registries
                             .lookupOrThrow(Registries.NOISE_SETTINGS)
                             .getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
@@ -1489,7 +1489,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     /** The city sites of a vanilla-terrain world (null in any other), for the probe and commands. */
     public CitySites citySites() {
         if (vanillaTerrain() && levelSeedKnown
-                && net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() != null)
+                && me.daddychurchill.CityWorld.platform.Platform.server() != null)
             vanillaOverworld();
         return citySites;
     }
@@ -3266,7 +3266,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         // The End's biomes come from its noise, and structure placement asks for biomes before any chunk exists:
         // a /locate (or the probe's) on a dimension nobody has visited found no end city in 87,000 candidate
         // cells, because an unbound source answers "barrens" and barrens hold none. Bind now, not at first chunk.
-        if (isEnd() && net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() != null) {
+        if (isEnd() && me.daddychurchill.CityWorld.platform.Platform.server() != null) {
             var vanilla = vanillaEnd();
             if (this.biomeSource instanceof CityWorldEndBiomeSource endBiomes)
                 endBiomes.bindTerrain(endTerrain, vanilla.getBiomeSource());
@@ -3283,15 +3283,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         // A vanilla-terrain world places vanilla's structures by vanilla's own noise (strongholds search biomes
         // through the random state), and keeps every structure set its settings do not turn off: the wild is a
         // normal world. The noise must exist now, not at first chunk — see the End above.
-        boolean vanillaNow = vanillaTerrain() && net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() != null;
+        boolean vanillaNow = vanillaTerrain() && me.daddychurchill.CityWorld.platform.Platform.server() != null;
         if (vanillaNow)
             vanillaOverworld();
         // The pack's overworld biomes for CityWorld's own land, offered before possibleBiomes() memoises (createForNormal
         // asks it): Terralith's and Grand Terrain's biomes live inline in the minecraft:normal preset, nowhere else.
         if (!vanillaTerrain() && this.biomeSource instanceof CityWorldClimateBiomeSource climate
-                && net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer() != null)
+                && me.daddychurchill.CityWorld.platform.Platform.server() != null)
             climate.offerPreset(PresetBiomes.points(
-                    net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess(),
+                    me.daddychurchill.CityWorld.platform.Platform.server().registryAccess(),
                     resolvedSettings().world().packPreset()));
         // A world made with 7.3 or later places every installed set but #cityworld:off_by_default's, and keeps them
         // all to the wild (below), where its settings do not say otherwise; an older one keeps to #cityworld:allowed.
@@ -3829,7 +3829,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             continue;
                         net.minecraft.world.level.block.state.BlockState rock = rocks.computeIfAbsent(rockId,
                                 id -> net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                                        .getOptional(ResourceLocation.parse(id))
+                                        .getOptional(new ResourceLocation(id))
                                         .map(net.minecraft.world.level.block.Block::defaultBlockState)
                                         .orElse(null));
                         if (rock == null)

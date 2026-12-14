@@ -106,25 +106,7 @@ public final class Loot {
 
     /** The block's item-handler inventory, or null if it has none. */
     public static Inventory inventory(WorldGenLevel level, BlockPos pos, BlockState state, BlockEntity entity) {
-        net.minecraftforge.items.IItemHandler handler = entity
-                .getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).orElse(null);
-        if (handler == null)
-            return null;
-        return new Inventory() {
-            @Override
-            public int size() {
-                return handler.getSlots();
-            }
-
-            @Override
-            public boolean isEmpty(int slot) {
-                return handler.getStackInSlot(slot).isEmpty();
-            }
-
-            @Override
-            public int insert(int slot, ItemStack stack) {
-                return stack.getCount() - handler.insertItem(slot, stack.copy(), false).getCount();
-            }
-        };
+        // SPIKE (Fabric): a mod's inventory is reached through Fabric's Transfer API (ItemStorage.SIDED); not wired yet.
+        return null;
     }
 }

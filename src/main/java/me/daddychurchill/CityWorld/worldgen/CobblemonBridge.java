@@ -80,7 +80,7 @@ public final class CobblemonBridge {
 
     private static boolean detect() {
         try {
-            return net.minecraftforge.fml.ModList.get() != null && net.minecraftforge.fml.ModList.get().isLoaded(MOD_ID);
+            return me.daddychurchill.CityWorld.platform.Platform.isModLoaded(MOD_ID);
         } catch (Throwable t) {
             return false; // no mod list (datagen, tests)
         }

@@ -18,8 +18,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.MinecraftForge;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Locks the create-world screen's World Type to {@link CityWorldPackConfig#lockedWorldPreset} — the modpack
@@ -51,12 +51,16 @@ public final class WorldTypeLock {
     private static final Component LOCKED = Component.translatable("cityworld.lock.world_type");
 
     public static void register() {
-        MinecraftForge.EVENT_BUS.addListener(WorldTypeLock::onRestamp);
-        if (CityWorldPackConfig.lockedWorldPreset().isEmpty() && CityWorldPackConfig.lockedRuinedNether().isEmpty()
-                && CityWorldPackConfig.lockedCityWorldEnd().isEmpty())
-            return;
-        MinecraftForge.EVENT_BUS.addListener(WorldTypeLock::onInit);
-        MinecraftForge.EVENT_BUS.addListener(WorldTypeLock::onRender);
+        boolean locked = !(CityWorldPackConfig.lockedWorldPreset().isEmpty() && CityWorldPackConfig.lockedRuinedNether().isEmpty()
+                && CityWorldPackConfig.lockedCityWorldEnd().isEmpty());
+        // FABRIC: AFTER_INIT is NeoForge's ScreenEvent.Init.Post; a screen's render hook is added as it initialises
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            onRestamp(screen);
+            if (!locked)
+                return;
+            onInit(screen);
+            ScreenEvents.beforeRender(screen).register((drawn, graphics, mouseX, mouseY, delta) -> onRender(drawn));
+        });
     }
 
     /**
@@ -67,8 +71,8 @@ public final class WorldTypeLock {
      * copied dimensions (no world preset selected) — a world type picked from the list carries the stamp its
      * preset file gives it, which is a pack's to choose. Nothing to do with the locks; it shares their hook.
      */
-    private static void onRestamp(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof CreateWorldScreen screen))
+    private static void onRestamp(Screen opened) {
+        if (!(opened instanceof CreateWorldScreen screen))
             return;
         WorldCreationUiState state = screen.getUiState();
         if (state.getWorldType().preset() != null)
@@ -83,16 +87,16 @@ public final class WorldTypeLock {
         }
     }
 
-    private static void onInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof CreateWorldScreen screen))
+    private static void onInit(Screen opened) {
+        if (!(opened instanceof CreateWorldScreen screen))
             return;
         WorldCreationUiState state = screen.getUiState();
         if (enforce(state) && HOOKED.add(state))
             state.addListener(WorldTypeLock::enforce);
     }
 
-    private static void onRender(ScreenEvent.Render.Pre event) {
-        if (!(event.getScreen() instanceof CreateWorldScreen screen))
+    private static void onRender(Screen drawn) {
+        if (!(drawn instanceof CreateWorldScreen screen))
             return;
         for (var child : screen.children()) {
             if (child instanceof CycleButton<?> button && button.getValue() instanceof WorldTypeEntry && button.active) {

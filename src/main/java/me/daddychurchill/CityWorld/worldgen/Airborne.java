@@ -73,7 +73,7 @@ public final class Airborne {
     }
 
     public static final ResourceKey<Registry<Craft>> CRAFT = ResourceKey
-            .createRegistryKey(ResourceLocation.fromNamespaceAndPath(CityWorldMod.MODID, "airborne"));
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "airborne"));
 
     private record Bound(String id, Craft craft) {}
 
@@ -208,7 +208,7 @@ public final class Airborne {
 
     private static BlockState stateOf(String id) {
         try {
-            return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).map(Block::defaultBlockState)
+            return BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(id)).map(Block::defaultBlockState)
                     .filter(s -> !s.isAir()).orElse(null);
         } catch (RuntimeException e) {
             return null;
