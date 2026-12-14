@@ -55,6 +55,7 @@ CHECKOUTS=(
     "mc26.1-fabric|$WORKTREES/mc26.1-fabric|$ROOT/tools/jdk25"
     "mc26.2-fabric|$WORKTREES/mc26.2-fabric|$ROOT/tools/jdk25"
     "mc26.3-fabric|$WORKTREES/mc26.3-fabric|$ROOT/tools/jdk25"
+    "mc1.20.1-fabric|$WORKTREES/mc1.20.1-fabric|$ROOT/tools/jdk21"
 )
 
 if [ "$DO_BUILD" = 1 ]; then

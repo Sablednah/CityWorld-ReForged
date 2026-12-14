@@ -15,14 +15,14 @@ name: Worldgen self-test
 
 on:
   push:
-    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
+    branches: [master, mc1.20.1, mc1.20.1-fabric, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
     # Docs-only commits are frequent and cannot affect worldgen, so don't spend 3 runners on them.
     paths-ignore:
       - '**.md'
       - 'branding/**'
       - 'screengrabs/**'
   pull_request:
-    branches: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
+    branches: [master, mc1.20.1, mc1.20.1-fabric, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false # one broken version must not hide the state of the others
       matrix:
-        branch: [master, mc1.20.1, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
+        branch: [master, mc1.20.1, mc1.20.1-fabric, mc1.21.1, mc1.21.1-fabric, mc1.21.11-fabric, mc26.1, mc26.1-fabric, mc26.2, mc26.2-fabric, mc26.3, mc26.3-fabric]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +70,8 @@ jobs:
             1.*) java=21 ;;
             *)   java=25 ;;
           esac
+          # Loom needs Gradle on Java 21, so a Fabric 1.20 line builds on 21 (for release 17: its build.gradle)
+          if [ "$java" = 17 ] && [ -f src/main/resources/fabric.mod.json ]; then java=21; fi
           echo "mc=$mc" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
           echo "neo=$neo" >> "$GITHUB_OUTPUT"
