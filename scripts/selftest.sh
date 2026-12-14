@@ -98,6 +98,10 @@ echo ">> CityWorld self-test — Minecraft $VERSION"
 
 mkdir -p "$REPORTS" "$ROOT/run"
 
+# Fabric's production server (runSelfTest) refuses to start without an accepted EULA, and a fresh checkout (CI) has
+# no run/ at all: the same reason the Forge line writes it. NeoForge's dev runServer accepts it itself.
+printf 'eula=true\n' > "$ROOT/run/eula.txt"
+
 # A fresh world every time: existing chunks never regenerate, so a stale one would test nothing.
 rm -rf "$ROOT/run/world"
 
