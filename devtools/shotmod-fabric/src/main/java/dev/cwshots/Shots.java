@@ -52,7 +52,7 @@ public class Shots implements ClientModInitializer {
             }
         System.out.println("CWSHOTS: no button " + key + " on " + mc.screen.getClass().getName());
     }
-    private int menuStep, menuWait;
+    private int menuStep, menuWait, menuTicks, presetTries;
 
     private static void grab(Minecraft mc, String name) {
         // 1.21.1 has no scale argument (1.21.11's grab(dir, name, target, 1, consumer))
@@ -72,6 +72,20 @@ public class Shots implements ClientModInitializer {
         double scroll = args.length > 3 ? Double.parseDouble(args[3]) : 6;
         if (menuWait-- > 0)
             return;
+        if (++menuTicks % 200 == 0) // every 10 s: what is open (a mod's first-run screen stalls the title-screen step)
+            System.out.println("CWSHOTS: menu step " + menuStep + " on " + (mc.screen == null ? null : mc.screen.getClass().getName())
+                    + (mc.screen == null ? "" : " \"" + mc.screen.getTitle().getString() + "\""));
+        // a mod's own start-up screen (Yuushya's "Mod and Resource Pack Checking"; Dusty Decorations' migration notice,
+        // which opens again on every title screen) stands where the title screen should: past the loading screen, the
+        // create-world screen is opened straight from it
+        if (menuStep == 0 && mc.screen != null && mc.getOverlay() == null
+                && !mc.screen.getClass().getName().startsWith("net.minecraft.")) {
+            System.out.println("CWSHOTS: leaving " + mc.screen.getClass().getName() + " for the create-world screen");
+            net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc, new net.minecraft.client.gui.screens.TitleScreen());
+            menuStep = 1;
+            menuWait = 40;
+            return;
+        }
         var create = net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class;
         if (menuStep == 0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen title) {
             // 1.21.1 takes the screen to go back to (1.21.11 takes a Runnable)
@@ -83,6 +97,13 @@ public class Shots implements ClientModInitializer {
             var state = screen.getUiState();
             var all = new java.util.ArrayList<>(state.getNormalPresetList());
             all.addAll(state.getAltPresetList());
+            boolean found = all.stream().anyMatch(entry -> entry.preset() != null
+                    && entry.preset().unwrapKey().map(k -> k.location().getPath().equals(type)).orElse(false));
+            if (!found && ++presetTries < 30) { // with many mods the preset lists fill late
+                System.out.println("CWSHOTS: no world type " + type + " yet among " + all.size() + " presets; waiting");
+                menuWait = 40;
+                return;
+            }
             for (var entry : all)
                 if (entry.preset() != null && entry.preset().unwrapKey().map(k -> k.location().getPath().equals(type)).orElse(false)) {
                     state.setWorldType(entry);
@@ -143,6 +164,10 @@ public class Shots implements ClientModInitializer {
         }
         if (done || script.isEmpty() || mc.player == null || mc.level == null || mc.getSingleplayerServer() == null)
             return;
+        // the "Loading terrain" screen closes itself when the client has its chunks; closed early (133 mods: a long
+        // load), the client drew nothing but that screen's background for minutes
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+            return;
         if (mc.screen != null && !keepScreen)
             mc.setScreen(null);
         if (!keepScreen && !keepGui)
@@ -167,6 +192,9 @@ public class Shots implements ClientModInitializer {
                 wait = Integer.parseInt(s.substring(5).trim());
                 return;
             } else if (s.startsWith("shot ")) {
+                System.out.println("CWSHOTS: shot with screen " + (mc.screen == null ? null : mc.screen.getClass().getName())
+                        + ", overlay " + (mc.getOverlay() == null ? null : mc.getOverlay().getClass().getName())
+                        + ", player at " + mc.player.blockPosition() + ", chunks rendered " + mc.levelRenderer.countRenderedSections());
                 grab(mc, s.substring(5).trim() + ".png");
                 wait = 5;
                 return;

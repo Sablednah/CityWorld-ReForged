@@ -81,7 +81,7 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
         mods.from(shots)
     if (project.hasProperty('prodMods'))
         mods.from(fileTree(project.property('prodMods')) { include '*.jar' })
-    jvmArgs.add('-Xmx6G')
+    jvmArgs.add(project.hasProperty('prodHeap') ? "-Xmx${project.property('prodHeap')}" : '-Xmx6G')
     if (project.hasProperty('prodJvmArgs'))
         jvmArgs.addAll(project.property('prodJvmArgs').toString().split(' ') as List)
     if (project.hasProperty('prodWorld'))
