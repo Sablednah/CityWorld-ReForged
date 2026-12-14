@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  *
  * <p>This copy is 1.21.11 and 26.x: tables keyed by {@code ResourceKey<LootTable>}, and a mod inventory reached
  * through NeoForge's transfer API ({@code Capabilities.Item.BLOCK}). 1.21.1 has the same tables but the older
- * {@code IItemHandler}; 1.20.1 keys tables by {@code ResourceLocation}, has no table getter, and uses Forge's
+ * {@code IItemHandler}; 1.20.1 keys tables by {@code Identifier}, has no table getter, and uses Forge's
  * item-handler capability.
  */
 public final class Loot {
@@ -92,30 +92,7 @@ public final class Loot {
 
     /** The block's item-handler inventory, or null if it has none. */
     public static Inventory inventory(WorldGenLevel level, BlockPos pos, BlockState state, BlockEntity entity) {
-        var handler = level.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK,
-                pos, state, entity, null);
-        if (handler == null)
-            return null;
-        return new Inventory() {
-            @Override
-            public int size() {
-                return handler.size();
-            }
-
-            @Override
-            public boolean isEmpty(int slot) {
-                return handler.getAmountAsInt(slot) <= 0;
-            }
-
-            @Override
-            public int insert(int slot, ItemStack stack) {
-                try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
-                    int in = handler.insert(slot, net.neoforged.neoforge.transfer.item.ItemResource.of(stack),
-                            stack.getCount(), tx);
-                    tx.commit();
-                    return in;
-                }
-            }
-        };
+        // SPIKE (Fabric): a mod's inventory is reached through Fabric's Transfer API (ItemStorage.SIDED); not wired yet.
+        return null;
     }
 }

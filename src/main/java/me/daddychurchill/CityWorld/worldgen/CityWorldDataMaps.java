@@ -15,8 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import me.daddychurchill.CityWorld.platform.DataMap;
 
 import org.jspecify.annotations.Nullable;
 
@@ -59,7 +58,7 @@ public final class CityWorldDataMaps {
         ).apply(i, Ground::new));
     }
 
-    public static final DataMapType<Biome, Ground> GROUND = DataMapType
+    public static final DataMap<Biome, Ground> GROUND = DataMap
             .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "ground"), Registries.BIOME, Ground.CODEC)
             .build();
 
@@ -201,7 +200,7 @@ public final class CityWorldDataMaps {
         }
     }
 
-    public static final DataMapType<Block, Facing> FURNITURE = DataMapType
+    public static final DataMap<Block, Facing> FURNITURE = DataMap
             .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "furniture"), Registries.BLOCK,
                     Facing.CODEC)
             .build();
@@ -248,12 +247,12 @@ public final class CityWorldDataMaps {
         ).apply(i, StructureFit::new));
     }
 
-    // ⚠ The 1.20.1 Forge line has NO DataMapType and hand-rolls a SimpleJsonResourceReloadListener,
+    // ⚠ The 1.20.1 Forge line has NO DataMap and hand-rolls a SimpleJsonResourceReloadListener,
     // which collapses every pack's copy of this file onto one id and keeps only the winner (proved
     // 2026-09-22). So a compat pack that extends structure_fit works here and silently does nothing
     // there. Keep the two in step, and see CityWorldDataMaps on mc1.20.1 before relying on packs.
-    public static final DataMapType<net.minecraft.world.level.levelgen.structure.Structure, StructureFit>
-            STRUCTURE_FIT = DataMapType
+    public static final DataMap<net.minecraft.world.level.levelgen.structure.Structure, StructureFit>
+            STRUCTURE_FIT = DataMap
                     .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "structure_fit"),
                             Registries.STRUCTURE, StructureFit.CODEC)
                     .build();
@@ -267,7 +266,7 @@ public final class CityWorldDataMaps {
         java.util.List<String> out = new java.util.ArrayList<>();
         try {
             lookup.listElements().forEach(reference -> {
-                if (reference.getData(STRUCTURE_FIT) != null)
+                if (STRUCTURE_FIT.get(reference) != null)
                     out.add(reference.key().identifier().toString());
             });
         } catch (Throwable t) {
@@ -281,7 +280,7 @@ public final class CityWorldDataMaps {
     public static @Nullable StructureFit fitFor(
             @Nullable Holder<net.minecraft.world.level.levelgen.structure.Structure> structure) {
         if (structure instanceof Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure> reference)
-            return reference.getData(STRUCTURE_FIT);
+            return STRUCTURE_FIT.get(reference);
         return null;
     }
 
@@ -339,8 +338,8 @@ public final class CityWorldDataMaps {
         ).apply(i, PlacedSet::new));
     }
 
-    public static final DataMapType<net.minecraft.world.level.levelgen.structure.StructureSet, PlacedSet>
-            PLACED_SETS = DataMapType
+    public static final DataMap<net.minecraft.world.level.levelgen.structure.StructureSet, PlacedSet>
+            PLACED_SETS = DataMap
                     .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "placed_sets"),
                             Registries.STRUCTURE_SET, PlacedSet.CODEC)
                     .build();
@@ -349,7 +348,7 @@ public final class CityWorldDataMaps {
     public static @Nullable PlacedSet placedSetFor(
             @Nullable Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set) {
         if (set instanceof Holder.Reference<net.minecraft.world.level.levelgen.structure.StructureSet> reference)
-            return reference.getData(PLACED_SETS);
+            return PLACED_SETS.get(reference);
         return null;
     }
 
@@ -373,7 +372,7 @@ public final class CityWorldDataMaps {
         java.util.List<String> out = new java.util.ArrayList<>();
         try {
             lookup.listElements().forEach(reference -> {
-                PlacedSet placed = reference.getData(PLACED_SETS);
+                PlacedSet placed = PLACED_SETS.get(reference);
                 if (placed != null)
                     out.add(reference.key().identifier() + (placed.allow() ? "" : " (off)") + (placed.wild() ? " (wild)" : ""));
             });
@@ -473,7 +472,7 @@ public final class CityWorldDataMaps {
         }
     }
 
-    public static final DataMapType<Block, Substitute> SUBSTITUTE = DataMapType
+    public static final DataMap<Block, Substitute> SUBSTITUTE = DataMap
             .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "substitute"), Registries.BLOCK, Substitute.CODEC)
             .build();
 
@@ -495,14 +494,14 @@ public final class CityWorldDataMaps {
         ).apply(i, Unlit::new));
     }
 
-    public static final DataMapType<Block, Unlit> UNLIT = DataMapType
+    public static final DataMap<Block, Unlit> UNLIT = DataMap
             .builder(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "unlit"), Registries.BLOCK, Unlit.CODEC)
             .build();
 
     /** {@code state} with its light put out: the pack's {@link #UNLIT} entry, then any {@code lit} property false. */
     public static net.minecraft.world.level.block.state.BlockState unlit(
             net.minecraft.world.level.block.state.BlockState state) {
-        Unlit off = state.getBlock().builtInRegistryHolder().getData(UNLIT);
+        Unlit off = UNLIT.get(state.getBlock().builtInRegistryHolder());
         if (off != null) {
             if (off.with().isPresent())
                 state = off.with().get().withPropertiesOf(state);
@@ -599,20 +598,11 @@ public final class CityWorldDataMaps {
         if (swap == null)
             swap = LookSwaps.swapFor(look, state.getBlock());
         if (swap == null || !swap.appliesIn(realm))
-            swap = state.getBlock().builtInRegistryHolder().getData(SUBSTITUTE);
+            swap = SUBSTITUTE.get(state.getBlock().builtInRegistryHolder());
         if (swap == null || !swap.appliesIn(realm))
             return state;
         Block with = swap.pick(pos);
         return with == state.getBlock() ? state : with.withPropertiesOf(state);
-    }
-
-    public static void register(RegisterDataMapTypesEvent event) {
-        event.register(SUBSTITUTE);
-        event.register(UNLIT);
-        event.register(GROUND);
-        event.register(FURNITURE);
-        event.register(STRUCTURE_FIT);
-        event.register(PLACED_SETS);
     }
 
     /** The declared facing offset for a furniture block, or {@code 0} if it declares none. */
@@ -662,7 +652,7 @@ public final class CityWorldDataMaps {
             return null;
         Holder<Block> holder = BuiltInRegistries.BLOCK.wrapAsHolder(block);
         if (holder instanceof Holder.Reference<Block> reference) {
-            Facing declared = reference.getData(FURNITURE);
+            Facing declared = FURNITURE.get(reference);
             if (declared != null)
                 return declared; // a datapack entry always wins over a runtime-derived one
         }
@@ -677,7 +667,7 @@ public final class CityWorldDataMaps {
      */
     public static @Nullable Ground groundFor(@Nullable Holder<Biome> biome) {
         if (biome instanceof Holder.Reference<Biome> reference)
-            return reference.getData(GROUND);
+            return GROUND.get(reference);
         return null;
     }
 }

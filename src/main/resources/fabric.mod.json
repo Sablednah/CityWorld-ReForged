@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["DaddyChurchill", "Sablednah"],
+  "contact": { "homepage": "${mod_homepage}", "sources": "https://github.com/Sablednah/CityWorld-ReForged", "issues": "https://github.com/Sablednah/CityWorld-ReForged/issues" },
+  "license": "${mod_license}",
+  "icon": "cityworld.png",
+  "environment": "*",
+  "entrypoints": { "main": ["me.daddychurchill.CityWorld.CityWorldMod"], "client": ["me.daddychurchill.CityWorld.client.CityWorldClient"],
+    "journeymap": ["me.daddychurchill.CityWorld.integration.journeymap.CityWorldJourneyMapClientPlugin"],
+    "journeymap_server": ["me.daddychurchill.CityWorld.integration.journeymap.CityWorldJourneyMapPlugin"] },
+  "mixins": ["cityworld.mixins.json"],
+  "accessWidener": "cityworld.accesswidener",
+  "depends": { "fabricloader": ">=0.16", "fabric-api": "*", "minecraft": "${fabric_minecraft_version_range}", "java": ">=21" },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/hfgjYSgE7m",
+        "modmenu.kofi": "https://ko-fi.com/sablednah",
+        "modmenu.curseforge": "https://www.curseforge.com/minecraft/mc-mods/cityworld-reforged",
+        "modmenu.wiki": "https://github.com/Sablednah/CityWorld-ReForged/wiki",
+        "modmenu.github_releases": "https://github.com/Sablednah/CityWorld-ReForged/releases"
+      },
+      "update_checker": false
+    }
+  }
+}

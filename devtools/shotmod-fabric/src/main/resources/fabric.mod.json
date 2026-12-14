@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cwshots",
+  "version": "1.0",
+  "name": "CityWorld shots (dev only)",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.cwshots.Shots"] },
+  "depends": { "fabricloader": ">=0.16", "fabric-api": "*", "minecraft": "1.21.1" }
+}

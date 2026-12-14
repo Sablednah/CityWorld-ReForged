@@ -86,7 +86,7 @@ public final class RailSmoothing {
                         platform.getMethod("clientHasMod", ServerPlayer.class),
                         platform.getMethod("sendRuns", ServerPlayer.class, payload));
             } catch (ReflectiveOperationException | LinkageError e) {
-                if (net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded("slashrails"))
+                if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("slashrails"))
                     CityWorldMod.LOGGER.info("CityWorld: this Slash Rails is not the one CityWorld knows ({}), so subway"
                             + " bends are left for its Track Smoother", e.toString());
                 a = MISSING;
@@ -107,7 +107,7 @@ public final class RailSmoothing {
     public static boolean heldBack() {
         Boolean c = chooChoo;
         if (c == null) {
-            c = net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded("choochoo");
+            c = me.daddychurchill.CityWorld.platform.Platform.isModLoaded("choochoo");
             chooChoo = c;
             if (c && available())
                 CityWorldMod.LOGGER.info("CityWorld: Choo Choo is installed, so subway bends are not smoothed with Slash Rails"

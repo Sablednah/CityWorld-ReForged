@@ -53,7 +53,7 @@ public final class ClimateZone {
 	 */
 	public static ClimateZone of(net.minecraft.world.level.biome.Biome biome) {
 		float t = biome.getBaseTemperature();
-		float h = biome.getModifiedClimateSettings().downfall();
+		float h = biome.climateSettings.downfall();
 		Temp tt = t < 0.3F ? Temp.COLD : t < 0.9F ? Temp.TEMPERATE : t < 1.5F ? Temp.WARM : Temp.HOT;
 		Humid hh = h < 0.3F ? Humid.DRY : h >= 0.8F ? Humid.WET : Humid.NORMAL;
 		return new ClimateZone(tt, hh);

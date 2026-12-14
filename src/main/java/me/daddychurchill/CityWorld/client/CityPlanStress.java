@@ -3,8 +3,7 @@ package me.daddychurchill.CityWorld.client;
 import me.daddychurchill.CityWorld.CityWorldMod;
 
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 /**
  * Frame-rate readout for measuring what map overlays cost the client:
@@ -34,12 +33,12 @@ public final class CityPlanStress {
     public static void register() {
         if (!enabled())
             return;
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, CityPlanStress::onTick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> onTick());
         CityWorldMod.LOGGER.info("CityWorld: -D{} on — logging the frame rate every {} ticks",
                 ENABLE_PROPERTY, INTERVAL);
     }
 
-    private static void onTick(ClientTickEvent.Post event) {
+    private static void onTick() {
         if (++ticks < INTERVAL)
             return;
         ticks = 0;
