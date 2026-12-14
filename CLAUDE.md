@@ -24,7 +24,27 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-14, overnight): the Fabric 1.21.1 line, owner's order "customise first - then f3 and
+**▶ Resume here (2026-12-14, afternoon): Fabric on ALL SIX lines (owner: "port it to all the key versions ... 1.20.1
+1.21.1 1.21.11 26.1.2 26.2 and 26.3"; "start with 1.21.11 and add the mod menu bits"). Committed LOCALLY, NOT pushed;
+nothing half done.** Branches + worktrees `../CityWorld-ReForged-worktrees/mc<v>-fabric`: `mc1.21.11-fabric`
+`c5621306`, `mc26.1-fabric` `497d99c4`, `mc26.2-fabric` `e2cb8cac`, `mc26.3-fabric` `f5f14f95`, `mc1.20.1-fabric`
+`195baeec`; `mc1.21.1-fabric` (pushed earlier) has two local commits more, `fc5fadde` (Mod Menu links) and `63afa33d`.
+Master (local): CI matrix + deploy-fleet entries for each (`97eec380`, `cb63aa8e`, `7175ee17`, `73159bf4`; a Fabric
+1.20 line builds on Java 21). **Self-tests PASS on every new line, plans c4b95b7c / fd6df8c0 / 5be00684** (248 checks;
+1.20.1 238). Against the same version's NeoForge/Forge report the only differences are that checkout's dev mods,
+decoration draws and water plants, EXCEPT two measured and explained: NeoForge 26.3 reads 13 fewer block entities over
+identical blocks (Fabric 26.3 = the 1.21.11 lines; not looked into), and on 1.21.1/1.20.1 the mall readback counts 28
+more item frames on Fabric, but the SAVED worlds agree (1.20.1: 494 vs 492 frames, 276 paintings each, no doubles): the
+live readback's entity timing. Per-line dialect: memory `cityworld-fabric-port`. 1.20.1 needed its own
+`RegistryDataLoaderMixin` (Fabric API 0.92 ignores `fabric:load_conditions` on worldgen files: the BoP override stopped
+the server). Mod Menu links seen in a production client on 1.21.1 and 1.21.11; 1.21.11's Customize screen and JM
+minimap seen. **Not done:** client checks on 1.21.11 (F3, JM full map) and every 26.x/1.20.1 line (the shot helper is
+not ported to the 26.x no-remap plugin), production probes with real mod sets on the new lines, a clean rebuild of the
+1.21.1 Fabric jar (`fc5fadde-dirty` from prodClient) before any deploy. ⚠ WSLg's window creation hung (2026-12-14
+~14:10) and a ghost window needed msrdc.exe killed by the owner: start no client until WSLg is restarted (his call:
+`wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
+
+**▶ Before that (2026-12-14, overnight): the Fabric 1.21.1 line, owner's order "customise first - then f3 and
 journy map then testing in a "real" client ... get 1.21.1 as far as you can towards matching neoforge version ...
 supports all the available mods on first release". All LOCAL commits on `mc1.21.1-fabric` (NOT pushed, not in CI);
 nothing half done.** Heads: client/JM `7b9ea6ce`, tag removals `42bb2743`, permissions + production self-test
