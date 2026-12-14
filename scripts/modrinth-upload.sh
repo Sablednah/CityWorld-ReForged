@@ -38,8 +38,11 @@ BASENAME="$(basename "$JAR" .jar)"
 VERSION_NUMBER="$(sed -n 's/^cityworld-\(.*\)$/\1/p' <<<"$BASENAME")"
 VERSION_NUMBER="${VERSION_NUMBER:-$BASENAME}"
 
+# A loader-named line carries it after the Minecraft version (cityworld-7.8.0+mc1.21.1-fabric): read it here, or the
+# version below does not match and the fallback names gradle.properties' version, master's, for a 1.21.1 jar.
+LOADER_SUFFIX="$(sed -n 's/.*+mc[0-9][0-9.]*-\([a-z]*\)$/\1/p' <<<"$BASENAME")"
 if [ -z "$MC_VERSION" ]; then
-    MC_VERSION="$(sed -n 's/.*+mc\([0-9][0-9.]*\)$/\1/p' <<<"$BASENAME")"
+    MC_VERSION="$(sed -n 's/.*+mc\([0-9][0-9.]*\)\(-[a-z]*\)\{0,1\}$/\1/p' <<<"$BASENAME")"
     if [ -z "$MC_VERSION" ]; then
         # No suffix: a single-version release from before the branches existed.
         MC_VERSION="$(sed -n 's/^minecraft_version=\(.*\)$/\1/p' "$HERE/gradle.properties")"
@@ -87,20 +90,33 @@ echo "   $SLUG = $PROJECT_ID"
 # Modrinth's loader slug. CityWorld's 1.20.x line is MinecraftForge ("forge"); every later line is
 # "neoforge". Getting this wrong is not cosmetic — it decides who finds the file in a search and who
 # is offered a jar their loader cannot load.
-case "$MC_VERSION" in
-    1.20.*) LOADER="forge" ;;
-    *)      LOADER="neoforge" ;;
+#
+# A loader-named jar (the Fabric line) says its loader in the name, and that wins; an unknown one stops the upload.
+# A Fabric jar needs Fabric API (Modrinth project P7dR8mSH, slug fabric-api), declared as a required dependency.
+DEPENDENCIES='[]'
+case "$LOADER_SUFFIX" in
+    fabric)
+        LOADER="fabric"
+        DEPENDENCIES='[{"project_id": "P7dR8mSH", "dependency_type": "required"}]' ;;
+    "")
+        case "$MC_VERSION" in
+            1.20.*) LOADER="forge" ;;
+            *)      LOADER="neoforge" ;;
+        esac ;;
+    *)
+        echo "!! Unknown loader '$LOADER_SUFFIX' in $BASENAME." >&2
+        exit 1 ;;
 esac
 echo "   loader: $LOADER"
 
 DATA="$(CHANGELOG="$CHANGELOG_FILE" PID="$PROJECT_ID" VN="$VERSION_NUMBER" MC="$MC_VERSION" \
-        RTYPE="$RELEASE_TYPE" NAME="CityWorld $VERSION_NUMBER" LOADER="$LOADER" python3 -c '
+        RTYPE="$RELEASE_TYPE" NAME="CityWorld $VERSION_NUMBER" LOADER="$LOADER" DEPS="$DEPENDENCIES" python3 -c '
 import json, os
 print(json.dumps({
   "name": os.environ["NAME"],
   "version_number": os.environ["VN"],
   "changelog": open(os.environ["CHANGELOG"], encoding="utf-8").read(),
-  "dependencies": [],
+  "dependencies": json.loads(os.environ["DEPS"]),
   "game_versions": [os.environ["MC"]],
   "version_type": os.environ["RTYPE"],
   "loaders": [os.environ["LOADER"]],

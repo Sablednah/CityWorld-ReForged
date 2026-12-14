@@ -20,6 +20,14 @@ BASE="https://minecraft.curseforge.com"
 
 JAR="${1:?usage: curseforge-upload.sh <jar> <minecraft-version> <changelog-file> [release-type]}"
 MC_VERSION="${2:?missing minecraft version, e.g. 26.2}"
+
+# A loader-named line carries it after the Minecraft version: cityworld-7.8.0+mc1.21.1-fabric.jar gives the workflow
+# "1.21.1-fabric". The Minecraft version is the part before the dash, and the loader is the part after it; with no
+# dash the loader follows from the Minecraft version, as it always has (below).
+LOADER_SUFFIX=""
+case "$MC_VERSION" in
+    *-*) LOADER_SUFFIX="${MC_VERSION#*-}"; MC_VERSION="${MC_VERSION%%-*}" ;;
+esac
 CHANGELOG_FILE="${3:?missing changelog file}"
 RELEASE_TYPE="${4:-release}"
 
@@ -52,9 +60,20 @@ fi
 # The modloader tag, so the file is filtered correctly on the site. CityWorld's 1.20.x line is
 # MinecraftForge; every later line is NeoForge. Keyed off the Minecraft version because that is the
 # only thing the workflow passes — it reads it from the jar's +mc suffix.
-case "$MC_VERSION" in
-    1.20.*) LOADER_NAME="Forge" ;;
-    *)      LOADER_NAME="NeoForge" ;;
+#
+# A jar of a loader-named line (the Fabric line, cityworld-...+mc1.21.1-fabric.jar) says its loader in the name, and
+# that wins: keyed off the Minecraft version alone, a Fabric 1.21.1 jar went up as NeoForge. An unknown suffix stops
+# the upload rather than guess.
+case "$LOADER_SUFFIX" in
+    fabric) LOADER_NAME="Fabric" ;;
+    "")
+        case "$MC_VERSION" in
+            1.20.*) LOADER_NAME="Forge" ;;
+            *)      LOADER_NAME="NeoForge" ;;
+        esac ;;
+    *)
+        echo "!! Unknown loader '$LOADER_SUFFIX' in the jar's version '$MC_VERSION-$LOADER_SUFFIX'." >&2
+        exit 1 ;;
 esac
 LOADER_ID="$(jq -r --arg l "$LOADER_NAME" 'map(select(.name == $l)) | .[0].id // empty' <<<"$VERSIONS_JSON")"
 [ -n "$LOADER_ID" ] || echo "!! Warning: no '$LOADER_NAME' modloader tag found; uploading without it." >&2
@@ -95,6 +114,8 @@ echo "   Minecraft $MC_VERSION = $MC_ID${LOADER_ID:+, $LOADER_NAME = $LOADER_ID}
 MOD_VERSION="$(basename "$JAR" .jar | sed -n 's/^cityworld-\(.*\)+mc.*$/\1/p')"
 if [ -n "$MOD_VERSION" ]; then
     DISPLAY_NAME="CityWorld $MOD_VERSION / MC $MC_VERSION"
+    # Two jars of one Minecraft version must not read the same in the file list.
+    [ "$LOADER_NAME" = "Fabric" ] && DISPLAY_NAME="$DISPLAY_NAME (Fabric)"
 else
     DISPLAY_NAME="$(basename "$JAR" .jar)"
 fi
@@ -110,6 +131,11 @@ fi
 #
 # Override for a one-off with CURSEFORGE_RELATIONS='{"projects":[...]}', or empty to send none.
 DEFAULT_RELATIONS='{"projects":[{"slug":"journeymap","type":"optionalDependency"}]}'
+# A Fabric jar needs Fabric API (curseforge.com/minecraft/mc-mods/fabric-api, project 306612), so the file page
+# says so. Fabric's permissions library is inside our jar (jar-in-jar) and is not a dependency of the file.
+if [ "$LOADER_NAME" = "Fabric" ]; then
+    DEFAULT_RELATIONS='{"projects":[{"slug":"fabric-api","type":"requiredDependency"},{"slug":"journeymap","type":"optionalDependency"}]}'
+fi
 RELATIONS="${CURSEFORGE_RELATIONS-$DEFAULT_RELATIONS}"
 
 METADATA="$(jq -n \

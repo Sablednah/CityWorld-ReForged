@@ -94,7 +94,8 @@ jobs:
           fi
           failed=0
           for jar in "${jars[@]}"; do
-            # cityworld-5.1.0+mc26.2.jar -> 26.2
+            # cityworld-5.1.0+mc26.2.jar -> 26.2; the Fabric line's cityworld-7.8.0+mc1.21.1-fabric.jar -> 1.21.1-fabric,
+            # which the upload script splits into the Minecraft version and the loader
             mc="$(basename "$jar" .jar | sed -n 's/.*+mc\(.*\)$/\1/p')"
             if [ -z "$mc" ]; then
               echo "::warning::Cannot read a Minecraft version from $(basename "$jar") — skipping it."
