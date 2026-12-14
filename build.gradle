@@ -23,8 +23,9 @@ loom {
     runs {
         server { runDir = 'run' }
         client { runDir = 'run' }
-        // scripts/selftest.sh runs this (gradlew runSelfTest) and ends it on "SELFTEST: complete"
-        selfTest {
+        // The self-test on the dev classpath (Mojang names): gradlew runSelfTestDev. scripts/selftest.sh runs
+        // runSelfTest, the PRODUCTION server below.
+        selfTestDev {
             server()
             runDir = 'run'
             programArg '--nogui'
@@ -38,6 +39,9 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // The /cityworld command nodes' permissions API (lucko's, MIT; the NeoForge lines use NeoForge's PermissionAPI):
+    // shipped inside CityWorld's jar, as Fabric mods do, so a server needs nothing more.
+    include(modImplementation("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"))
     // JourneyMap integration is a SOFT dependency: compile-only, and nothing outside
     // me.daddychurchill.CityWorld.integration.journeymap names a journeymap.* type. On Fabric JourneyMap finds the
     // plugins by fabric.mod.json's "journeymap" (client) and "journeymap_server" entrypoints.
@@ -45,6 +49,18 @@ dependencies {
     // JourneyMap itself for dev runs: -PwithJourneyMap
     if (project.hasProperty('withJourneyMap'))
         modLocalRuntime "maven.modrinth:journeymap:${journeymap_dev_version}"
+    // Other mods' jars for dev runs (runServer, runSelfTest): put them in run/devmods, NOT run/mods. Fabric Loader's
+    // own remap of run/mods dies on Cobblemon's set (NullPointerException in FieldVisitor.visitAttribute, 2026-12-14);
+    // Loom remaps these at build time instead.
+    def devMods = file('run/devmods')
+    if (devMods.isDirectory()) {
+        // Fabric Language Kotlin carries Kotlin's libraries as nested jars, which Loom does not unpack from a plain
+        // file (NoClassDefFoundError: kotlin/io/CloseableKt): it is taken from Fabric's maven, by its file's version.
+        devMods.listFiles().findAll { it.name.startsWith('fabric-language-kotlin-') && it.name.endsWith('.jar') }.each {
+            modLocalRuntime "net.fabricmc:fabric-language-kotlin:${it.name - 'fabric-language-kotlin-' - '.jar'}"
+        }
+        modLocalRuntime fileTree(devMods) { include '*.jar'; exclude 'fabric-language-kotlin-*' }
+    }
 }
 
 // A PRODUCTION client (the real game, intermediary names, this project's remapped jar and the mods below), for
@@ -71,6 +87,34 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
     if (project.hasProperty('prodWorld'))
         programArgs.addAll('--quickPlaySingleplayer', project.property('prodWorld'))
     programArgs.addAll('--username', 'CityWorldDev')
+}
+
+// The self-test on a PRODUCTION server (intermediary names, this project's remapped jar, Fabric API and every jar in
+// run/devmods, loaded by Fabric Loader as a player's server loads them): scripts/selftest.sh runs this, and ends it on
+// "SELFTEST: complete". Not the dev run: Cobblemon names an intermediary class (net.minecraft.class_4048) that does not
+// exist under Mojang's names, and Fabric Loader's remap of run/mods dies on its set (2026-12-14).
+tasks.register('runSelfTest', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    runDir = file('run')
+    def devMods = file('run/devmods')
+    if (devMods.isDirectory())
+        mods.from(fileTree(devMods) { include '*.jar' })
+    jvmArgs.addAll('-Xmx6G', '-Dcityworld.selftest=true')
+    if (project.hasProperty('selfTestJvmArgs'))
+        jvmArgs.addAll(project.property('selfTestJvmArgs').toString().split(' ') as List)
+    programArgs.add('--nogui')
+}
+
+// A PRODUCTION server for probes and smoke runs with other mods, in prodserver/ (its own world, apart from run/):
+//   ./gradlew prodServer -PprodMods=<folder of jars> -PprodJvmArgs="-Dcityworld.probe=0,0 ..."
+// prodserver/server.properties is the place for the seed and level-type.
+tasks.register('prodServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    runDir = file('prodserver')
+    if (project.hasProperty('prodMods'))
+        mods.from(fileTree(project.property('prodMods')) { include '*.jar' })
+    jvmArgs.add('-Xmx8G')
+    if (project.hasProperty('prodJvmArgs'))
+        jvmArgs.addAll(project.property('prodJvmArgs').toString().split(' ') as List)
+    programArgs.add('--nogui')
 }
 
 // SPIKE: the server side first. The client (Customize screen, F3, HUD), the JourneyMap plugin, the network channel,

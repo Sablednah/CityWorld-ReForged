@@ -237,7 +237,7 @@ public final class CityWorldSelfTest {
         try {
             checkGeneratorInstalled(server);
             checkBuildStamp();
-            checkPermissionNodes();
+            checkPermissionNodes(server);
             checkSettingsExport(server);
             checkSettingsDefaults();
             checkOvergrowthOff();
@@ -1638,7 +1638,13 @@ public final class CityWorldSelfTest {
             fail("cities.districtMix did not survive its codec");
     }
 
-    private void checkPermissionNodes() {
+    /** FABRIC: an NBT tag's kind by type, not class name (a production server has intermediary names: class_2497). */
+    private static String tagName(net.minecraft.nbt.Tag tag) {
+        return tag instanceof net.minecraft.nbt.IntTag ? "IntTag" : tag instanceof net.minecraft.nbt.ByteTag ? "ByteTag"
+                : tag == null ? "null" : tag.getType().getName();
+    }
+
+    private void checkPermissionNodes(MinecraftServer server) {
         // FABRIC: no permissions API is wired yet, so there is no registry to find the nodes in; record the defaults
         var ours = List.of(
                 me.daddychurchill.CityWorld.CityWorldPermissions.INFO,
@@ -1646,8 +1652,18 @@ public final class CityWorldSelfTest {
                 me.daddychurchill.CityWorld.CityWorldPermissions.FIND,
                 me.daddychurchill.CityWorld.CityWorldPermissions.SCHEMATIC,
                 me.daddychurchill.CityWorld.CityWorldPermissions.EXPORT);
-        report.put("permissions.handler", "fabric: vanilla op levels (no permissions API yet)");
-        report.put("permissions.nodes", ours.stream().map(n -> n.name() + (n.everyone() ? "=all" : "=op")).toList().toString());
+        // FABRIC: fabric-permissions-api keeps no list of nodes; what can be checked is that its check answers each
+        // node's default for a source with no permissions mod behind it (the server's own source: op level 4)
+        report.put("permissions.handler", "fabric-permissions-api " + net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getModContainer("fabric-permissions-api-v0").map(m -> m.getMetadata().getVersion().getFriendlyString())
+                .orElse("MISSING"));
+        report.put("permissions.nodes", ours.stream().map(n -> n.getNodeName()).toList().toString());
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("fabric-permissions-api-v0").isEmpty())
+            fail("fabric-permissions-api is not loaded (it ships inside CityWorld's jar)");
+        var console = server.createCommandSourceStack();
+        var refused = ours.stream().filter(n -> !me.daddychurchill.CityWorld.CityWorldPermissions.check(n).test(console)).toList();
+        if (!refused.isEmpty())
+            fail("the server's own command source is refused " + refused);
     }
 
     /**
@@ -3763,8 +3779,8 @@ public final class CityWorldSelfTest {
                     .parse(com.mojang.serialization.JsonOps.INSTANCE, spawnJson).getOrThrow();
             var spawnData = me.daddychurchill.CityWorld.worldgen.Spawns.parseCompound("{VillagerData:{level:2},Age:-1200,PersistenceRequired:1b}");
             String got = spawn.at() + " " + spawn.odds() + " " + spawn.count() + ".." + spawn.countMax() + " "
-                    + spawn.persistent() + " " + spawnData.get("Age").getClass().getSimpleName() + " "
-                    + spawnData.get("PersistenceRequired").getClass().getSimpleName();
+                    + spawn.persistent() + " " + tagName(spawnData.get("Age")) + " "
+                    + tagName(spawnData.get("PersistenceRequired"));
             report.put("spawn.decode", got + "; " + me.daddychurchill.CityWorld.worldgen.Spawns.count() + " file(s) bound");
             if (!got.equals("outdoors 1.0 1..3 true IntTag ByteTag"))
                 fail("spawns: expected 'outdoors 1.0 1..3 true IntTag ByteTag', got '" + got + "'");
