@@ -3905,8 +3905,85 @@ public final class CityWorldSelfTest {
      *  Delight (1.21.1's run/mods) its own simple-dungeon additions arrive through the link, and never through
      *  NeoForge's add_table (a raw roll, the reason the link exists). LOOT.md "Linking vanilla loot". */
     private void checkLinkedLoot(net.minecraft.server.MinecraftServer server) {
-        // FABRIC: cityworld:linked_table is a NeoForge loot modifier type, left out of the spike
-        report.put("loot.linked", "not on Fabric yet");
+        // FABRIC: there are no loot modifiers on Fabric; a mod adds its loot to vanilla's table itself as it loads, so
+        // a link carries it, and so does a raw roll (both sides count it). What must hold: a link gives the linked
+        // table's loot, and LootLinker's files, read by CityWorld here, fire on CityWorld's own tables.
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.parse("minecraft:chests/simple_dungeon"));
+        String result = server.submit(() -> {
+            ServerLevel level = server.overworld();
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                            new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            var link = new me.daddychurchill.CityWorld.Support.LinkedTableLoot.Link(List.of(), List.of(), key, 1f, 64);
+            var table = server.reloadableRegistries().getLootTable(key);
+            int linkedStacks = 0, rawStacks = 0;
+            java.util.Map<String, Integer> linkedBy = new java.util.TreeMap<>(), rawBy = new java.util.TreeMap<>();
+            for (int k = 0; k < 300; k++) {
+                var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
+                        .withOptionalRandomSeed(k + 1).create(java.util.Optional.empty());
+                List<net.minecraft.world.item.ItemStack> got = new ArrayList<>();
+                me.daddychurchill.CityWorld.Support.LinkedTableLoot.apply(link, context, got::add);
+                for (var stack : got) {
+                    linkedStacks++;
+                    String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+                    if (!ns.equals("minecraft"))
+                        linkedBy.merge(ns, 1, Integer::sum);
+                }
+                var raw = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
+                        .withOptionalRandomSeed(k + 1).create(java.util.Optional.empty());
+                List<net.minecraft.world.item.ItemStack> rawGot = new ArrayList<>();
+                table.getRandomItemsRaw(raw, rawGot::add);
+                for (var stack : rawGot) {
+                    rawStacks++;
+                    String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+                    if (!ns.equals("minecraft"))
+                        rawBy.merge(ns, 1, Integer::sum);
+                }
+            }
+            return linkedStacks + " stacks linked, " + rawStacks + " raw, in 300 rolls; mods linked " + linkedBy
+                    + " raw " + rawBy;
+        }).join();
+        report.put("loot.linked", result);
+        if (result.startsWith("0 "))
+            fail("linked loot: the linked table gave nothing: " + result);
+        // the LootLinker add-on (packs/lootlinker), when it is in run/devmods: its links are read on this loader and
+        // fire on CityWorld's own tables — items the table without its links never gives arrive in a full roll
+        if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("cityworld_lootlinker")) {
+            String linker = server.submit(() -> {
+                ServerLevel level = server.overworld();
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                                new net.minecraft.world.phys.Vec3(0.5, 64, 0.5))
+                        .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                StringBuilder out = new StringBuilder(me.daddychurchill.CityWorld.Support.LinkedTableLoot.linkCount()
+                        + " links; ");
+                for (String id : List.of("cityworld:chests/mine", "cityworld:chests/vault_floor3", "cityworld:chests/shop_butcher")) {
+                    var table = server.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.parse(id)));
+                    java.util.Set<net.minecraft.world.item.Item> own = new java.util.HashSet<>();
+                    me.daddychurchill.CityWorld.Support.LinkedTableLoot.SUPPRESS.set(true);
+                    try {
+                        for (int k = 0; k < 300; k++)
+                            for (var stack : table.getRandomItems(params, k + 1L))
+                                own.add(stack.getItem());
+                    } finally {
+                        me.daddychurchill.CityWorld.Support.LinkedTableLoot.SUPPRESS.set(false);
+                    }
+                    int linked = 0;
+                    for (int k = 0; k < 300; k++)
+                        for (var stack : table.getRandomItems(params, 100000L + k))
+                            if (!own.contains(stack.getItem()))
+                                linked++;
+                    out.append(id.substring(id.indexOf('/') + 1)).append(' ').append(linked).append("; ");
+                }
+                return out.toString();
+            }).join();
+            report.put("loot.lootlinker", linker);
+            if (linker.startsWith("0 links") || linker.matches(".*\\b0;.*"))
+                fail("LootLinker: a linked table added nothing the table alone lacks: " + linker);
+        }
     }
 
     private void checkVaultLootTiers(net.minecraft.server.MinecraftServer server) {

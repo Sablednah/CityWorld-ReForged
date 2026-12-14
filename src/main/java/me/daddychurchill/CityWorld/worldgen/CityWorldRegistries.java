@@ -31,8 +31,8 @@ public final class CityWorldRegistries {
         Registry.register(BuiltInRegistries.BIOME_SOURCE, id("nether"), CityWorldNetherBiomeSource.CODEC);
         Registry.register(BuiltInRegistries.BIOME_SOURCE, id("vanilla"), CityWorldVanillaBiomeSource.CODEC);
         Registry.register(BuiltInRegistries.BIOME_SOURCE, id("end"), CityWorldEndBiomeSource.CODEC);
-        // SPIKE: the linked_table loot modifier (NeoForge's global loot modifiers) has no Fabric twin; the port would
-        // use Fabric's LootTableEvents.MODIFY.
+        // cityworld:linked_table: the NeoForge lines' loot modifier files, read and rolled by CityWorld on Fabric
+        me.daddychurchill.CityWorld.Support.LinkedTableLoot.register();
 
         DynamicRegistries.register(WORLD_SETTINGS, CityWorldSettingsData.CODEC);
         DynamicRegistries.register(ZooCatalog.ANIMALS, ZooCatalog.Animal.CODEC);

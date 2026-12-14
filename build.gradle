@@ -120,7 +120,6 @@ tasks.register('prodServer', net.fabricmc.loom.task.prod.ServerProductionRunTask
 // SPIKE: the server side first. The client (Customize screen, F3, HUD), the JourneyMap plugin, the network channel,
 // the self-test and the linked_table loot modifier are NeoForge-event code, left out until the server generates.
 sourceSets.main.java {
-    exclude 'me/daddychurchill/CityWorld/Support/LinkedTableLoot.java'
 }
 
 // Build stamp. A version number answers "which release"; during development that is a different
