@@ -141,6 +141,60 @@ public class Shots implements ClientModInitializer {
         }
     }
 
+    private int modStep, modWait;
+
+    /**
+     * A script whose first line is "modmenu <search>": from the title screen, opens Mod Menu's mods screen (through its
+     * API, by reflection: this helper does not build against Mod Menu), types the search, takes "modmenu_0.png", picks
+     * the first entry the search left and takes "modmenu_1.png". No world is made.
+     */
+    private void modMenu(Minecraft mc) {
+        String search = script.get(0).trim().substring("modmenu".length()).trim();
+        if (modWait-- > 0)
+            return;
+        try {
+            if (modStep == 0 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen title && mc.getOverlay() == null) {
+                var screen = (net.minecraft.client.gui.screens.Screen) Class.forName("com.terraformersmc.modmenu.api.ModMenuApi")
+                        .getMethod("createModsScreen", net.minecraft.client.gui.screens.Screen.class).invoke(null, title);
+                mc.setScreen(screen);
+                System.out.println("CWSHOTS: opened " + screen.getClass().getName());
+                modStep = 1;
+                modWait = 40;
+            } else if (modStep == 1) {
+                for (var child : mc.screen.children())
+                    if (child instanceof net.minecraft.client.gui.components.EditBox box) {
+                        box.setValue(search);
+                        System.out.println("CWSHOTS: searched " + search);
+                    }
+                modStep = 2;
+                modWait = 30;
+            } else if (modStep == 2) {
+                // the list's first entry: a click at its row (Mod Menu's list starts under the search box, left side)
+                for (var child : mc.screen.children())
+                    if (child instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> found && !found.children().isEmpty()) {
+                        // a click on the entry (Mod Menu's entry selects itself on a click); never getMethod by a
+                        // Minecraft name: those are intermediary in production
+                        var first = (net.minecraft.client.gui.components.events.GuiEventListener) found.children().get(0);
+                        first.mouseClicked(found.getX() + 20, found.getY() + 10, 0);
+                        System.out.println("CWSHOTS: selected " + first + " of " + found.children().size());
+                        break;
+                    }
+                modStep = 3;
+                modWait = 30;
+            } else if (modStep == 3) {
+                grab(mc, "modmenu_0.png");
+                modStep = 4;
+                modWait = 10;
+            } else if (modStep == 4) {
+                done = true;
+                System.out.println("CWSHOTS: complete");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            done = true;
+        }
+    }
+
     private void tick() {
         Minecraft mc = Minecraft.getInstance();
         // "experimental settings: back up?" on the way into a world: go on without one
@@ -156,6 +210,10 @@ public class Shots implements ClientModInitializer {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+            return;
+        }
+        if (!done && !script.isEmpty() && script.get(0).trim().startsWith("modmenu") && mc.level == null) {
+            modMenu(mc);
             return;
         }
         if (!done && !created && !script.isEmpty() && script.get(0).trim().startsWith("customize") && mc.level == null) {
