@@ -52,7 +52,7 @@ public final class TerraBlenderBridge {
 
     private static boolean detect() {
         try {
-            return net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded(MOD_ID);
+            return me.daddychurchill.CityWorld.platform.Platform.isModLoaded(MOD_ID);
         } catch (Throwable t) {
             return false; // no mod list (datagen, tests) — treat as absent
         }
@@ -120,6 +120,8 @@ public final class TerraBlenderBridge {
             Class<?> registry = Class.forName("terrablender.api.EndBiomeRegistry");
             for (String list : new String[] { "getHighlandsBiomes", "getMidlandsBiomes", "getEdgeBiomes", "getIslandBiomes" })
                 for (Object entry : (List<?>) registry.getMethod(list).invoke(null)) {
+                    // terrablender.util.WeightedEntry$Wrapper on 1.21.11: TerraBlender's own class, so its name is the
+                    // same in production (on 1.21.1 it was vanilla's, intermediary-named there: a typed call)
                     Object key = entry.getClass().getMethod("data").invoke(entry);
                     if (key instanceof net.minecraft.resources.ResourceKey<?> biome && !keys.contains(biome)) {
                         @SuppressWarnings("unchecked")

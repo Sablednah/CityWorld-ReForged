@@ -6,8 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 
 /**
  * Draws "what is planned here" over a map mod's fullscreen map, next to the cursor.
@@ -46,7 +45,9 @@ public final class CityPlanHud {
     private static volatile java.lang.ref.WeakReference<Screen> drawnOn = new java.lang.ref.WeakReference<>(null);
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Post.class, CityPlanHud::onRenderScreen);
+        // FABRIC: afterExtract is NeoForge's ScreenEvent.Render.Post, added to each screen as it initialises
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> ScreenEvents.afterExtract(screen)
+                .register((drawn, graphics, mouseX, mouseY, delta) -> onRenderScreen(drawn, graphics, mouseX, mouseY)));
     }
 
     /** A map mod telling us the mouse is over this chunk. */
@@ -63,12 +64,12 @@ public final class CityPlanHud {
      * Only draws over a map mod's screen, and only when that mod has just told us where the mouse is
      * — so this is inert in every other screen in the game, including when no map mod is installed.
      */
-    private static void onRenderScreen(ScreenEvent.Render.Post event) {
+    private static void onRenderScreen(Screen drawn, net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         try {
             long at = hovered;
             if (at == NONE)
                 return;
-            Screen screen = event.getScreen();
+            Screen screen = drawn;
             if (screen == null || !isMapScreen(screen))
                 return;
             // The map's OWN menus (waypoints, settings) are the map mod's classes too, so the name check
@@ -92,14 +93,13 @@ public final class CityPlanHud {
             Font font = minecraft.font;
             // var, not the type's name: it is GuiGraphics on 1.21.11 and GuiGraphicsExtractor from
             // 26.1 on. See HudText for the half that cannot be avoided.
-            var graphics = event.getGuiGraphics();
             Component text = Component.literal(info);
             int width = font.width(text);
 
             // Below-right of the cursor, the way a tooltip sits — nudged back inside the screen when
             // the cursor is near an edge, so the text never runs off.
-            int x = Math.max(4, Math.min(event.getMouseX() + 10, screen.width - width - 4));
-            int y = Math.max(4, Math.min(event.getMouseY() + 20, screen.height - font.lineHeight - 4));
+            int x = Math.max(4, Math.min(mouseX + 10, screen.width - width - 4));
+            int y = Math.max(4, Math.min(mouseY + 20, screen.height - font.lineHeight - 4));
 
             // A wash rather than a panel: this sits on top of a map the player is trying to read, so
             // the ground beneath it should still show through.

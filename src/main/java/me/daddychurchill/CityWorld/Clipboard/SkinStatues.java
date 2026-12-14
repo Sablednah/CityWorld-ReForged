@@ -31,7 +31,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * Statues of players, built from their skins (7.4): one block for each pixel of a skin picture, in the nearest of
@@ -62,7 +61,7 @@ public final class SkinStatues {
 
     private static Path folder() {
         try {
-            return FMLPaths.CONFIGDIR.get().resolve("cityworld").resolve("statues");
+            return me.daddychurchill.CityWorld.platform.Platform.configDir().resolve("cityworld").resolve("statues");
         } catch (Throwable t) {
             return null; // FML not initialised (a plan-only probe): the folder is simply not read
         }

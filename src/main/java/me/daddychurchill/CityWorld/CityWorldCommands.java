@@ -248,7 +248,7 @@ public final class CityWorldCommands {
      *
      * <p><b>⚠ This is the one line in this file that differs per Minecraft line.</b> {@code ResourceKey}
      * exposes {@code identifier()} on 1.21.11+ and {@code location()} on 1.20.1 — the
-     * {@code ResourceLocation -> Identifier} rename took the accessor with it, and there is no common
+     * {@code Identifier -> Identifier} rename took the accessor with it, and there is no common
      * String-returning alternative: 1.20.1's {@code Holder} has no {@code getRegisteredName()} (added
      * later), so nothing spans all six lines. The divergence is deliberately confined to this one
      * expression, so a cherry-pick conflicts here and nowhere else.
@@ -288,7 +288,7 @@ public final class CityWorldCommands {
 
         // Match on the full id, or on the path alone so "village_plains" works as well as
         // "minecraft:village_plains". The id type is deliberately never named: it is Identifier on the
-        // 1.21+ lines and ResourceLocation on 1.20.1, and naming it would break the cherry-pick.
+        // 1.21+ lines and Identifier on 1.20.1, and naming it would break the cherry-pick.
         var lookup = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         var match = lookup.listElements()
                 .filter(h -> {
@@ -1044,7 +1044,7 @@ public final class CityWorldCommands {
         // what this world does about structures, said outright: left unset it would follow the age of whichever
         // world the pack is read by next
         data = data.withStructures(data.structures().resolved(cityGenerator.wideStructures()));
-        java.nio.file.Path root = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get()
+        java.nio.file.Path root = me.daddychurchill.CityWorld.platform.Platform.configDir()
                 .resolve(CityWorldMod.MODID).resolve("exports").resolve(name);
         // the entry this world reads (or, for Customize's inline settings, the one its style's preset reads):
         // a pack written to any other entry is one the world never looks at

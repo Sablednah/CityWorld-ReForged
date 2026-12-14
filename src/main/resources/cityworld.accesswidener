@@ -1,0 +1,12 @@
+accessWidener v2 official
+# The NeoForge lines' META-INF/accesstransformer.cfg, as an access widener.
+accessible field net/minecraft/world/level/block/entity/SignBlockEntity frontText Lnet/minecraft/world/level/block/entity/SignText;
+accessible field net/minecraft/world/level/block/entity/SignBlockEntity backText Lnet/minecraft/world/level/block/entity/SignText;
+accessible method net/minecraft/world/entity/decoration/ItemFrame setRotation (IZ)V
+accessible field net/minecraft/client/gui/screens/ConfirmScreen callback Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;
+accessible field net/minecraft/server/level/WorldGenRegion cache Lnet/minecraft/util/StaticCache2D;
+accessible field net/minecraft/server/level/WorldGenRegion center Lnet/minecraft/world/level/chunk/ChunkAccess;
+accessible field net/minecraft/server/level/WorldGenRegion generatingStep Lnet/minecraft/world/level/chunk/status/ChunkStep;
+accessible field net/minecraft/world/level/biome/Biome climateSettings Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
+accessible method net/minecraft/world/level/biome/Biome$ClimateSettings downfall ()F

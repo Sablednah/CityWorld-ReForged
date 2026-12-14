@@ -10,9 +10,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 import me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator;
@@ -101,14 +98,7 @@ public final class Substations {
     public static int feed(ServerLevel level, BlockPos pos, int charge) {
         if (!level.isLoaded(pos) || !level.getBlockState(pos).is(MaterialTags.FITTINGS_RAIL_BATTERY))
             return 0;
-        EnergyHandler storage = level.getCapability(Capabilities.Energy.BLOCK, pos, null);
-        if (storage == null)
-            return 0;
-        try (Transaction tx = Transaction.openRoot()) {
-            int took = storage.insert(charge, tx);
-            tx.commit();
-            return took;
-        }
+        return 0; // Fabric: Railcraft Reborn has no Fabric build, so there is no battery to charge
     }
 
     /** The batteries known in {@code level}'s loaded chunks (the self-test's view). */
@@ -122,8 +112,7 @@ public final class Substations {
 
     /** The charge stored in the battery at {@code pos}, or -1 when there is none to ask. */
     public static int stored(ServerLevel level, BlockPos pos) {
-        EnergyHandler storage = level.getCapability(Capabilities.Energy.BLOCK, pos, null);
-        return storage == null ? -1 : storage.getAmountAsInt();
+        return -1; // Fabric: no Railcraft
     }
 
     public static void clear() {
