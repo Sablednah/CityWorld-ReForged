@@ -65,7 +65,7 @@ dependencies {
 
 // A PRODUCTION client (the real game, intermediary names, this project's remapped jar and the mods below), for
 // testing as a player would run it: ./gradlew prodClient [-PprodWorld=<save name in prodrun/saves>]. The dev-only
-// screenshot helper (devtools/shotmod-fabric, built by its own remapJar) is added when it has been built; it reads
+// screenshot helper (devtools/shotmod-fabric, built by its own jar task) is added when it has been built; it reads
 // prodrun/shots.txt. Nothing here is in the shipped jar.
 configurations { productionRuntimeMods }
 dependencies {

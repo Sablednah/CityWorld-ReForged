@@ -8,15 +8,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.daddychurchill.CityWorld.client.ExperimentalWarningSkip;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 
-/** FABRIC: a screen about to open, which NeoForge's {@code ScreenEvent.Opening} gives (see {@link ExperimentalWarningSkip}). */
-@Mixin(Minecraft.class)
-public abstract class MinecraftMixin {
+/**
+ * FABRIC: a screen about to open, which NeoForge's {@code ScreenEvent.Opening} gives (see {@link ExperimentalWarningSkip}).
+ * 26.2 moved the open screen and {@code setScreen} from {@code Minecraft} to {@code Gui}.
+ */
+@Mixin(Gui.class)
+public abstract class GuiMixin {
 
     @Shadow
-    public Screen screen;
+    private Screen screen;
 
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void cityworld$opening(Screen next, CallbackInfo ci) {
