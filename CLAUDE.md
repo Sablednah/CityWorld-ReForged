@@ -37,12 +37,17 @@ identical blocks (Fabric 26.3 = the 1.21.11 lines; not looked into), and on 1.21
 more item frames on Fabric, but the SAVED worlds agree (1.20.1: 494 vs 492 frames, 276 paintings each, no doubles): the
 live readback's entity timing. Per-line dialect: memory `cityworld-fabric-port`. 1.20.1 needed its own
 `RegistryDataLoaderMixin` (Fabric API 0.92 ignores `fabric:load_conditions` on worldgen files: the BoP override stopped
-the server). Mod Menu links seen in a production client on 1.21.1 and 1.21.11; 1.21.11's Customize screen and JM
-minimap seen. **Not done:** client checks on 1.21.11 (F3, JM full map) and every 26.x/1.20.1 line (the shot helper is
-not ported to the 26.x no-remap plugin), production probes with real mod sets on the new lines, a clean rebuild of the
-1.21.1 Fabric jar (`fc5fadde-dirty` from prodClient) before any deploy. ⚠ WSLg's window creation hung (2026-12-14
-~14:10) and a ghost window needed msrdc.exe killed by the owner: start no client until WSLg is restarted (his call:
-`wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
+the server). **Production clients, ALL SIX lines, on Vivo (2026-12-14 evening; owner: "9-5 favour vivo"):** Customize
+screen, the experimental warning skipped, F3's CityWorld lines, JourneyMap's minimap and full map with the city plan
+(caption, landmarks); Mod Menu links on 1.21.1 and 1.21.11. **That found all three 26.x lines CRASHING AT START**
+(the F3 mixin's `loadDefaultProfile` is 1.21.11-only; 26.2 moved `Minecraft.setScreen`/`screen` to `Gui`): fixed
+`233e7f1d` (26.1), `879a5121` (26.2), `44cce44d` (26.3); the server self-test cannot see it (no client class loads).
+**Gate for any Fabric change: `scripts/mixin_targets_check.py`** (master `9abd6a7f`) on every line, BAD 0. Shot
+helper ported to every line (26.1 `782cd438`, 1.20.1 `4e5edd89`, 26.2/26.3 in the fix commits); recipe and launcher
+in memory `cityworld-vivo-test-machine`. **Not done:** production probes with real mod sets on the new lines, a clean
+rebuild of the 1.21.1 Fabric jar (`fc5fadde-dirty` from prodClient) before any deploy. ⚠ WSLg here hung in window
+creation (2026-12-14 ~14:10): local clients only after he restarts it (`wsl --shutdown` ends this session); by day
+clients go to Vivo anyway (memory `clients-vivo-by-day-local-overnight`). `wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
 
 **▶ Before that (2026-12-14, overnight): the Fabric 1.21.1 line, owner's order "customise first - then f3 and
 journy map then testing in a "real" client ... get 1.21.1 as far as you can towards matching neoforge version ...
