@@ -59,9 +59,17 @@ nothing half done.** Heads: client/JM `7b9ea6ce`, tag removals `42bb2743`, permi
   lucko's `fabric-permissions-api` 0.3.1, inside our jar (`include`), same nodes and defaults.
 - **Build:** Loom **1.17.21** (FLK 1.14.4 is built with 1.17.20; Loom 1.18+ needs Gradle on Java 25), wrapper
   **Gradle 9.9.4** (this branch only).
-- **Still left out on Fabric:** `cityworld:linked_table` (Fabric API on 1.21.1 has no drops hook, and LootLinker has
-  no Fabric build; a nested vanilla table on Fabric already carries other mods' loot, since they add it to the table
-  itself), the Terrarium spawn hook (no Terrarium on Fabric). **Fabric 1.21.1 builds do not exist for:** Doomsday
+- **`cityworld:linked_table` on Fabric (2026-12-14, owner: LootLinker "one of the more used"):** the Fabric branch's
+  `Support/LinkedTableLoot` reads the same files and the same `neoforge/loot_modifiers/global_loot_modifiers.json`
+  list itself (reload listener), and every `cityworld:` table gets one pool more (`LootTableEvents.MODIFY`) whose
+  entry `cityworld:linked_tables` rolls that table's links when rolled. The LootLinker jar has a `fabric.mod.json`
+  now (same jar; `build.sh` checks the three versions agree; still 1.0.0: bump to 1.1.0 at release), and
+  `curseforge-upload-addon.sh` tags Fabric when a jar has one. Self-test with LootLinker in `run/devmods`: 25 links,
+  Farmer's Delight 662 / Cobblemon 125 through a link (NeoForge 1.21.1: 662 / 125), LootLinker extras mine 317,
+  vault_floor3 351, shop_butcher 153 (NeoForge 320 / 348 / 153). A link without `targets` reaches only CityWorld's
+  tables on Fabric. **Still left out on Fabric:** the Terrarium spawn hook (no Terrarium on Fabric). Slash Rails and
+  Refurbished Furniture (CurseForge-only, the owner fetched them) work: subway 32 of 32 rails smoothed, 386
+  Refurbished blocks in 13x13. **Fabric 1.21.1 builds do not exist for:** Doomsday
   Decoration, Cluttered, Create: Interiors, Whimsy Deco, WoodDye, Pam's, Immersive Vehicles, Railcraft, Mekanism,
   Cataclysm, Fantasy's Furniture, UCM, Modern Life; **CurseForge-only (I could not fetch them):** Slash Rails' Fabric
   build, Refurbished Furniture.
