@@ -44,8 +44,11 @@ screen, the experimental warning skipped, F3's CityWorld lines, JourneyMap's min
 `233e7f1d` (26.1), `879a5121` (26.2), `44cce44d` (26.3); the server self-test cannot see it (no client class loads).
 **Gate for any Fabric change: `scripts/mixin_targets_check.py`** (master `9abd6a7f`) on every line, BAD 0. Shot
 helper ported to every line (26.1 `782cd438`, 1.20.1 `4e5edd89`, 26.2/26.3 in the fix commits); recipe and launcher
-in memory `cityworld-vivo-test-machine`. **Not done:** production probes with real mod sets on the new lines, a clean
-rebuild of the 1.21.1 Fabric jar (`fc5fadde-dirty` from prodClient) before any deploy. ⚠ WSLg here hung in window
+in memory `cityworld-vivo-test-machine`. **Fabric instances (owner made them 2026-12-14):** `1.20.1 fabric`, `1.21.11 fabric`, `1.21.1Fabric`,
+`26.1.2 - fabric` (a CurseForge instance cannot change version: it was made again on 26.1.2), `26.2 - fabric`,
+`26.3 fabric`; deploy-fleet gives each its `-fabric` jar (it reads the loader), all on clean builds of the pushed heads
+but `1.21.1Fabric` (game open at deploy: rerun `--only 1.21.1Fabric`). **Not done:** production probes with real mod
+sets on the new lines. ⚠ WSLg here hung in window
 creation (2026-12-14 ~14:10): local clients only after he restarts it (`wsl --shutdown` ends this session); by day
 clients go to Vivo anyway (memory `clients-vivo-by-day-local-overnight`). `wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
 
