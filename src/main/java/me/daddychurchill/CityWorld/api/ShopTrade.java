@@ -69,7 +69,7 @@ public enum ShopTrade {
         if (ns.equals("minecraft"))
             return true;
         try {
-            return net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded(ns);
+            return me.daddychurchill.CityWorld.platform.Platform.isModLoaded(ns);
         } catch (Throwable t) {
             return false;
         }

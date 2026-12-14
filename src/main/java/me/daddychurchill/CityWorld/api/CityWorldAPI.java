@@ -115,7 +115,7 @@ public final class CityWorldAPI {
 
     /** True on the server thread of a running server (false with no server, as in a client's world-creation screen). */
     private static boolean onServerThread() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = me.daddychurchill.CityWorld.platform.Platform.server();
         return server != null && server.isSameThread();
     }
 

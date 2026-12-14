@@ -62,6 +62,8 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
      * "Found holder getter but was not a registry lookup" — measured, it stopped the server. So the
      * lookup is optional here, and {@link #terraBlender()} falls back to the running server's registry.
      */
+    // Fabric: vanilla has no retrieveRegistryLookup (NeoForge adds it). On 1.21.1 the lookup it gave was never the
+    // Registry the bridge wants anyway, so terraBlender() took the server's registry; it does the same here.
     public static final MapCodec<CityWorldClimateBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             RegistryOps.retrieveGetter(Registries.BIOME),
             BIOME_REGISTRY_IF_ANY.forGetter(s -> java.util.Optional.ofNullable(s.biomeLookup)))
@@ -141,7 +143,7 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
     }
 
     private static net.minecraft.core.@org.jspecify.annotations.Nullable Registry<Biome> serverBiomeRegistry() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var server = me.daddychurchill.CityWorld.platform.Platform.server();
         return server == null ? null : server.registryAccess().lookupOrThrow(Registries.BIOME);
     }
 

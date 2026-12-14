@@ -20,8 +20,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
+import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.gui.screens.worldselection.PresetEditor;
 
 /**
  * Client-only wiring: registers the {@link CityWorldCustomizeScreen} as the preset editor for the
@@ -32,24 +32,24 @@ import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
  * used: that annotation is for vanilla-patched code, and NeoForge warns when a mod applies it; the
  * dist guard is the supported way to keep client code off the server.
  */
-public final class CityWorldClient {
-
-    private CityWorldClient() {}
+public final class CityWorldClient implements ClientModInitializer {
 
     /** The world preset key whose Customize button opens {@link CityWorldCustomizeScreen}. */
     private static final ResourceKey<WorldPreset> CITY = ResourceKey.create(Registries.WORLD_PRESET,
             Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "city"));
 
-    public static void init(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
-        // Modpack lock: config/cityworld-startup.toml. STARTUP so it is already loaded when the preset
-        // editors below are registered (see CityWorldPackConfig).
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.STARTUP, CityWorldPackConfig.SPEC);
+    /** FABRIC: the client entrypoint (fabric.mod.json "client"), the NeoForge lines' {@code init}. */
+    @Override
+    public void onInitializeClient() {
+        // Modpack lock: config/cityworld-startup.toml, read before the preset editors below are registered.
+        CityWorldPackConfig.load();
+        me.daddychurchill.CityWorld.network.CityWorldNetwork.registerClient();
         WorldTypeLock.register();
         // Vanilla calls every CityWorld world "experimental" (it has more than the three vanilla dimensions);
         // skip that confirm when CityWorld is the only reason. See ExperimentalWarningSkip.
         ExperimentalWarningSkip.register();
-        modEventBus.addListener(CityWorldClient::onRegisterPresetEditors);
-        modEventBus.addListener(CityWorldClient::onRegisterDebugEntries);
+        onRegisterPresetEditors(PresetEditors::register);
+        registerDebugEntry();
         // Hover text over a map mod's fullscreen map. Inert unless a map mod tells it where the
         // mouse is, so this costs nothing when none is installed.
         CityPlanHud.register();
@@ -57,16 +57,24 @@ public final class CityWorldClient {
         CityPlanStress.register();
     }
 
-    /** Adds CityWorld's plan/technical readout to the F3 debug screen (see {@link CityWorldDebugEntry}). */
-    private static void onRegisterDebugEntries(net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent event) {
-        Identifier id = Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "cityinfo");
-        event.register(id, new CityWorldDebugEntry());
-        // IN_OVERLAY = shown while the F3 overlay is up (how PLAYER_POSITION and friends are set).
-        event.includeInProfile(id, net.minecraft.client.gui.components.debug.DebugScreenProfile.DEFAULT,
-                net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.IN_OVERLAY);
+    /** CityWorld's F3 entry; {@code mixin.DebugScreenEntryListMixin} puts it in the default profile. */
+    public static final Identifier DEBUG_ENTRY = Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "cityinfo");
+
+    /**
+     * Adds CityWorld's plan/technical readout to the F3 debug screen (see {@link CityWorldDebugEntry}). FABRIC:
+     * {@code DebugScreenEntries.register} is widened by Fabric API (its own renderer entry uses it); NeoForge's
+     * {@code RegisterDebugEntriesEvent} does the same there.
+     */
+    private static void registerDebugEntry() {
+        net.minecraft.client.gui.components.debug.DebugScreenEntries.register(DEBUG_ENTRY, new CityWorldDebugEntry());
     }
 
-    private static void onRegisterPresetEditors(RegisterPresetEditorsEvent event) {
+    /** FABRIC: what NeoForge's RegisterPresetEditorsEvent is to the other lines (see {@link PresetEditors}). */
+    private interface Registrar {
+        void register(ResourceKey<WorldPreset> key, PresetEditor editor);
+    }
+
+    private static void onRegisterPresetEditors(Registrar event) {
         // A pack's lockCustomize: register NO editor for the locked preset, and vanilla shows no Customize
         // button for a preset without one. The world then carries the preset's world_settings entry by
         // REFERENCE (Customize is what bakes an inline copy), so the datapack entry stays authoritative --
@@ -123,9 +131,10 @@ public final class CityWorldClient {
     }
 
     /**
-     * Another mod's world type gets the Customize button too, where the mod says so (7.4): in its
-     * {@code neoforge.mods.toml}, {@code [modproperties.<its mod id>]} with
-     * {@code cityworld_customize = "itsmod:its_preset"} (or a list of them). The world type must be one built on
+     * Another mod's world type gets the Customize button too, where the mod says so (7.4): on the NeoForge lines in
+     * its {@code neoforge.mods.toml}, {@code [modproperties.<its mod id>]} with
+     * {@code cityworld_customize = "itsmod:its_preset"} (or a list of them); on Fabric in its {@code fabric.mod.json},
+     * {@code "custom": {"cityworld_customize": "itsmod:its_preset"}} (or a list). The world type must be one built on
      * CityWorld's generator; the screen opens on the settings it names, with the style held on its own (a change
      * of style would load that style's settings in place of the mod's). Without it a mod's world type had no
      * Customize button at all (owner, 2026-12-01, of the cyberpunk world type: "customise button is locked ...
@@ -135,15 +144,12 @@ public final class CityWorldClient {
     private static java.util.List<ResourceKey<WorldPreset>> declaredPresets() {
         java.util.List<ResourceKey<WorldPreset>> out = new java.util.ArrayList<>();
         try {
-            for (var mod : net.neoforged.fml.ModList.get().getMods()) {
-                Object declared = mod.getModProperties().get("cityworld_customize");
-                java.util.List<?> names = declared instanceof java.util.List<?> list ? list
-                        : declared == null ? java.util.List.of() : java.util.List.of(declared);
-                for (Object name : names) {
-                    var id = net.minecraft.resources.Identifier.tryParse(String.valueOf(name).trim());
+            for (var mod : me.daddychurchill.CityWorld.platform.Platform.modProperty("cityworld_customize").entrySet()) {
+                for (String name : mod.getValue()) {
+                    var id = net.minecraft.resources.Identifier.tryParse(name.trim());
                     if (id == null) {
                         CityWorldMod.LOGGER.warn("CityWorld: {} names a world type for Customize that is no id: {}",
-                                mod.getModId(), name);
+                                mod.getKey(), name);
                         continue;
                     }
                     ResourceKey<WorldPreset> key = ResourceKey.create(Registries.WORLD_PRESET, id);

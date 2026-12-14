@@ -173,7 +173,7 @@ public final class ZooCatalog {
                 Animal a = e.getValue();
                 EntityType type = EntityType.of(a.entity());
                 Habitat h = habitats.getValue(Identifier.tryParse(a.habitat()));
-                boolean modOk = a.requiresMod().map(m -> net.neoforged.fml.ModList.get().isLoaded(m)).orElse(true);
+                boolean modOk = a.requiresMod().map(m -> me.daddychurchill.CityWorld.platform.Platform.isModLoaded(m)).orElse(true);
                 if (a.weight() <= 0 || type == null || h == null || !modOk) {
                     skipped++;
                     continue;

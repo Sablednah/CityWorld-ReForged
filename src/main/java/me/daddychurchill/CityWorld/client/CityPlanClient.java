@@ -10,7 +10,7 @@ import me.daddychurchill.CityWorld.network.LotInfoPayload;
 import me.daddychurchill.CityWorld.network.LotInfoRequestPayload;
 
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /**
  * The client's side of the map integration: what the server has told us about chunks, and the
@@ -65,8 +65,9 @@ public final class CityPlanClient {
         // Hop to the client thread: a map mod may poll its info slots from a timer of its own, and
         // sending a packet from there is not safe.
         send(() -> {
-            if (Minecraft.getInstance().getConnection() != null)
-                ClientPacketDistributor.sendToServer(new LotInfoRequestPayload(chunkX, chunkZ));
+            // FABRIC: canSend is the optional channel: a server without CityWorld never hears it
+            if (Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(LotInfoRequestPayload.TYPE))
+                ClientPlayNetworking.send(new LotInfoRequestPayload(chunkX, chunkZ));
             else
                 ASKED.remove(key); // not connected yet; let it be asked again later
         });
@@ -82,8 +83,8 @@ public final class CityPlanClient {
     /** Tells the server this client's plan settings, as set in its map mod's UI. */
     public static void setCityPlan(boolean on, int keep) {
         send(() -> {
-            if (Minecraft.getInstance().getConnection() != null)
-                ClientPacketDistributor.sendToServer(new CityPlanTogglePayload(on, keep));
+            if (Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(CityPlanTogglePayload.TYPE))
+                ClientPlayNetworking.send(new CityPlanTogglePayload(on, keep));
         });
     }
 

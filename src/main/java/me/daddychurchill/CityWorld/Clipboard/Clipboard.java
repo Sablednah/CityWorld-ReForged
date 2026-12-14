@@ -396,12 +396,12 @@ public final class Clipboard {
             private final java.util.Set<BlockPos> family = new java.util.HashSet<>(), waiting = new java.util.HashSet<>();
 
             @Override
-            public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo process(
-                    net.minecraft.world.level.LevelReader reader, BlockPos target, BlockPos reference,
-                    net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo raw,
+            // FABRIC: vanilla's processBlock (NeoForge's process(..., raw, info, settings, template) is a NeoForge
+            // patch); rawPos is the raw block's pos(), all these processors read of it
+            public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
+                    net.minecraft.world.level.LevelReader reader, BlockPos target, BlockPos reference, BlockPos rawPos,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
-                    StructurePlaceSettings settings,
-                    net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template) {
+                    StructurePlaceSettings settings) {
                 var block = info.state().getBlock();
                 if (block instanceof net.minecraft.world.level.block.FenceBlock
                         || block instanceof net.minecraft.world.level.block.FenceGateBlock
@@ -469,14 +469,14 @@ public final class Clipboard {
         int wrapFrom = wrap == null ? 0 : groundLevelY + wrap.fromLayer();
         return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
             @Override
-            public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo process(
-                    net.minecraft.world.level.LevelReader reader, BlockPos target, BlockPos reference,
-                    net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo raw,
+            // FABRIC: vanilla's processBlock (NeoForge's process(..., raw, info, settings, template) is a NeoForge
+            // patch); rawPos is the raw block's pos(), all these processors read of it
+            public net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo processBlock(
+                    net.minecraft.world.level.LevelReader reader, BlockPos target, BlockPos reference, BlockPos rawPos,
                     net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo info,
-                    StructurePlaceSettings settings,
-                    net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template) {
-                var swapped = swaps.isEmpty() ? null : swaps.get(raw.pos());
-                if (wrap != null && raw.pos().getY() >= wrapFrom) {
+                    StructurePlaceSettings settings) {
+                var swapped = swaps.isEmpty() ? null : swaps.get(rawPos);
+                if (wrap != null && rawPos.getY() >= wrapFrom) {
                     var stood = swapped != null ? swapped : info.state();
                     if (stood.isAir() || stood.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID))
                         return info;
@@ -489,7 +489,7 @@ public final class Clipboard {
                 }
                 if (swapped == null)
                     return info;
-                var own = data.get(raw.pos());
+                var own = data.get(rawPos);
                 return new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
                         info.pos(), swapped, own == null ? null
                                 : me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.placed(own, settings.getMirror(), settings.getRotation()));

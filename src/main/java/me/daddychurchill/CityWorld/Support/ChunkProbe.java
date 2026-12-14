@@ -7,8 +7,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * The headless chunk probe: {@code -Dcityworld.probe=<chunkX>,<chunkZ>} forces that chunk (plus a
@@ -63,10 +61,7 @@ public final class ChunkProbe {
         }
         CityWorldMod.LOGGER.warn("WATCH {} <- {}{}", pos.toShortString(), state, frames);
     }
-
-    @SubscribeEvent
-    public void onStarted(ServerStartedEvent event) {
-        MinecraftServer server = event.getServer();
+    public void onStarted(MinecraftServer server) {
         Thread thread = new Thread(() -> run(server), "cityworld-probe");
         thread.setDaemon(true);
         thread.start();
