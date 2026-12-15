@@ -44,7 +44,11 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     // The /cityworld command nodes' permissions API (lucko's, MIT; the NeoForge lines use NeoForge's PermissionAPI):
     // shipped inside CityWorld's jar, as Fabric mods do, so a server needs nothing more.
-    include(modImplementation("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"))
+    // ⚠ its POM names fabric-api-bom 0.97.0+1.20.4, which Gradle took over our 0.92.13: the line compiled against
+    // 1.20.4's Fabric API (found by the Standards session, 2026-12-15). Excluded, so 1.20.1's is the one.
+    include(modImplementation("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    })
     // JourneyMap integration is a SOFT dependency: compile-only, and nothing outside
     // me.daddychurchill.CityWorld.integration.journeymap names a journeymap.* type. On Fabric JourneyMap finds the
     // plugins by fabric.mod.json's "journeymap" (client) and "journeymap_server" entrypoints.
