@@ -133,8 +133,17 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
                             ? r : serverBiomeRegistry();
                     if (registry == null)
                         return null;
+                    // Built before the chunk generator offered the pack's preset (offerPreset): read it here, where a
+                    // server can answer, rather than build the bridge without it. In single player something asked
+                    // first, and every such world went without its pack's biomes ("arrived after", 2026-12-15).
+                    if (!presetOffered)
+                        presetPoints = ownPresetPoints();
                     bridge = TerraBlenderBridge.harvest(registry, biomes, presetPoints);
                     bridgeHarvested = true;
+                    long foreign = foreignPresetPoints();
+                    if (foreign > 0)
+                        me.daddychurchill.CityWorld.CityWorldMod.LOGGER.info(
+                                "CityWorld: the pack's overworld offers {} climate point(s) of foreign biomes to CityWorld's land", foreign);
                 }
             }
         return bridge;
@@ -148,6 +157,22 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
     /** The pack's own overworld climate points ({@link PresetBiomes}), for CityWorld's land. May be empty. */
     private volatile List<com.mojang.datafixers.util.Pair<Climate.ParameterPoint, Holder<Biome>>> presetPoints = List.of();
 
+    /** Whether the chunk generator has offered the preset ({@link #offerPreset}); until then the bridge reads it itself. */
+    private volatile boolean presetOffered;
+
+    /** Set once vanilla has asked for {@code possibleBiomes()}: from then on the bridge's biomes are memoised. */
+    private volatile boolean possibleCollected;
+
+    /** The pack's preset points, read by this source itself: the bound world's {@code world.packPreset}, or the default. */
+    private List<com.mojang.datafixers.util.Pair<Climate.ParameterPoint, Holder<Biome>>> ownPresetPoints() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null)
+            return List.of();
+        CityWorldGenerator bound = context;
+        String preset = bound != null ? bound.getSettings().packPreset : CityWorldSettingsData.World.DEFAULT_PACK_PRESET;
+        return PresetBiomes.points(server.registryAccess(), preset);
+    }
+
     /** How many of the pack preset's points name a foreign biome (diagnostics: the self-test reports it). */
     public long foreignPresetPoints() {
         return presetPoints.stream().filter(p -> PresetBiomes.isForeign(p.getSecond())).count();
@@ -160,13 +185,22 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
      */
     public void offerPreset(List<com.mojang.datafixers.util.Pair<Climate.ParameterPoint, Holder<Biome>>> points) {
         synchronized (this) {
-            if (bridgeHarvested) {
-                if (!points.isEmpty() && !points.equals(presetPoints))
+            presetOffered = true;
+            if (bridgeHarvested && !points.equals(presetPoints)) {
+                // Built without them, but nothing has memoised its biomes yet: build it again with them.
+                if (!possibleCollected) {
+                    presetPoints = List.copyOf(points);
+                    bridge = null;
+                    bridgeHarvested = false;
+                    return;
+                }
+                if (!points.isEmpty())
                     me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
                             "CityWorld: the pack's preset biomes arrived after the biome bridge was built; ignored");
                 return;
             }
-            presetPoints = List.copyOf(points);
+            if (!bridgeHarvested)
+                presetPoints = List.copyOf(points);
         }
     }
 
@@ -219,6 +253,7 @@ public class CityWorldClimateBiomeSource extends BiomeSource implements CityWorl
      */
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
+        possibleCollected = true;
         BiomeSource handed = vanilla;
         Stream<Holder<Biome>> all = Stream.concat(handed == null ? possible.stream()
                 : Stream.concat(possible.stream(), handed.possibleBiomes().stream().filter(java.util.Objects::nonNull)),
