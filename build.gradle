@@ -133,6 +133,16 @@ dependencies {
     // classes are never loaded when JourneyMap is absent. JourneyMap finds our plugin itself by
     // scanning for @JourneyMapPlugin. See PORTING.md.
     compileOnly "info.journeymap:journeymap-api-forge:${journeymap_api_version}"
+    // mixins (7.7.1): Forge 47 ships Mixin 0.8.5; the processor writes the refmap that carries each target over to
+    // its SRG name when the jar is reobfuscated
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// The one mixin config. ModDevGradle's legacyforge extension makes the refmap from the processor's output (named to
+// SRG for the shipped jar) and puts the config on the dev runs; the jar's manifest names it (MixinConfigs, below).
+mixin {
+    add sourceSets.main, 'cityworld.refmap.json'
+    config 'cityworld.mixins.json'
 }
 
 // ---------------------------------------------------------------------------
@@ -210,6 +220,7 @@ tasks.named('jar', Jar) {
                 "Build-Commit"          : buildCommit,
                 "Build-Branch"          : buildBranch,
                 "Build-Time"            : buildTime,
+                "MixinConfigs"          : "cityworld.mixins.json",
         ])
     }
 }

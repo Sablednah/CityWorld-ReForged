@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.daddychurchill.CityWorld.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "cityworld.refmap.json",
+  "mixins": [
+    "WorldDimensionsMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
