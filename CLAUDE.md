@@ -24,6 +24,21 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
+**▶ Resume here (2026-12-15, evening): 7.7.1 is BUILT and TESTED on all twelve lines, NOT bumped, NOT pushed (but
+`mc1.20.1-fabric` up to `7359dec2`), NOT released; waiting on the owner's go.** In it (CHANGELOG "7.7.1 (unreleased)"):
+(1) 1.20.1 Forge + Fabric: Terralith no longer turns a CityWorld world vanilla (`WorldDimensionsMixin`; Forge's first
+mixin) and its biomes reach CityWorld land (the mixin hands the datapack overworld to `PresetBiomes`: 81 Terralith
+biomes, = 1.21.11, where Terralith 2.6 REQUIRES Lithostitched and already worked); (2) every line: single-player
+worlds no longer drop a pack's preset biomes ("arrived after the biome bridge", `CityWorldClimateBiomeSource`); seen
+right in the owner's 1.20.1 Forge client with Terralith; (3) the owner's Technoblade statue (64x64 skin, crown on the
+hat layer), and two statue fixes it showed: pure white was built as the black core (`SkinStatues.INSIDE`), and the
+red mushroom block joins the palette; (4) Fabric 1.20.1 compiles against 0.92.13, not 1.20.4's 0.97 (the Standards
+session's find). Heads: master `e321bce9`, 1.20.1 `c19683c8`, 1.20.1-fabric `ddf2428b`, 1.21.1 `95e80375`,
+fabric-1.21.1 `c41dcd21`, 1.21.11-fabric `877b989c`, 26.1 `a550c57b`, 26.1-fabric `30c7e5ea`, 26.2 `b5680a3e`,
+26.2-fabric `23ad4820`, 26.3 `72c69472`, 26.3-fabric `4b6c38c8`. Twelve self-tests PASS on these (plans unchanged,
+`statues.skins` 3), the fleet on these builds. Open for the owner: does 7.7.1 carry the six Fabric jars (their
+first release)?
+
 **▶ Resume here (2026-12-14, afternoon): Fabric on ALL SIX lines (owner: "port it to all the key versions ... 1.20.1
 1.21.1 1.21.11 26.1.2 26.2 and 26.3"; "start with 1.21.11 and add the mod menu bits"). Committed LOCALLY, NOT pushed;
 nothing half done.** Branches + worktrees `../CityWorld-ReForged-worktrees/mc<v>-fabric`: `mc1.21.11-fabric`
