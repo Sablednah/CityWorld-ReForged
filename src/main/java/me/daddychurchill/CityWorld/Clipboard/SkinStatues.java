@@ -39,7 +39,7 @@ import net.minecraft.nbt.NbtIo;
  * block nearest colour match (excluding rare blocks ...). We can then retire the schematics".
  *
  * <p>A skin is a {@code .png} as Minecraft saves one (64 by 64, or the old 64 by 32), named for the player:
- * CityWorld's own in {@code /cityworld/statues/} (listed in its {@code index.txt}: Sablednah and Ed Churchill), a server's in {@code
+ * CityWorld's own in {@code /cityworld/statues/} (listed in its {@code index.txt}: Sablednah, Ed Churchill and Technoblade), a server's in {@code
  * config/cityworld/statues/}. Each becomes a schematic named {@code statue_<name>} in the Roundabout and Park
  * families, as the hand-built statues were, so everything that works on a schematic works on it: turning, decay,
  * fit-outs, finds. A skin with the name of a bundled Roundabout or Park schematic takes that schematic's place.
@@ -206,13 +206,25 @@ public final class SkinStatues {
     // ---- the figure -----------------------------------------------------------------------------------------
 
     /**
+     * A block inside the figure, where no face shows. Never a painted pixel: those all come back opaque. It was -1
+     * until 7.7.1, which is also opaque pure white (0xFFFFFFFF), so every pure-white pixel of a skin was built as the
+     * black wool core (Technoblade's shirt; the first bundled skin with pure white in it).
+     */
+    static final int INSIDE = 0;
+
+    /** The block a statue's cell takes for what {@link Part#pixel} answers there. */
+    static String block(int pixel) {
+        return pixel == INSIDE ? FILL : nearest(pixel);
+    }
+
+    /**
      * One box of the player model: where it stands in the figure (x across with the player's RIGHT at high x, y up,
      * z from the front), its size, where its faces lie on the skin and on the skin's second layer, and whether it is
      * read mirrored (an old skin's left limbs are its right ones turned over).
      */
     private record Part(int x, int y, int z, int w, int h, int d, int u, int v, int u2, int v2, boolean mirror) {
 
-        /** The pixel a block of this box shows, or -1 for a block inside it. lu from the player's right, lv from the top, ld from the front. */
+        /** The pixel a block of this box shows, or {@link #INSIDE} for a block inside it. lu from the player's right, lv from the top, ld from the front. */
         int pixel(BufferedImage skin, int lu, int lv, int ld) {
             int su = mirror ? w - 1 - lu : lu;
             int pu, pv;
@@ -233,7 +245,7 @@ public final class SkinStatues {
                 pu = d + w + su;
                 pv = d - 1 - ld;
             } else
-                return -1;
+                return INSIDE;
             if (u2 >= 0 && v2 + pv < skin.getHeight()) { // the second layer (a hat, a jacket), where it is painted
                 int over = skin.getRGB(u2 + pu, v2 + pv);
                 if ((over >>> 24) >= 128)
@@ -293,7 +305,7 @@ public final class SkinStatues {
                         int pixel = part.pixel(image, lu, lv, ld);
                         // the player's right is the high x of its box
                         int x = part.x() + part.w() - 1 - lu, y = BASE + part.y() + part.h() - 1 - lv, z = part.z() + ld;
-                        cells[x][y][z] = pixel == -1 ? FILL : picked.computeIfAbsent(pixel, SkinStatues::nearest);
+                        cells[x][y][z] = pixel == INSIDE ? FILL : picked.computeIfAbsent(pixel, SkinStatues::nearest);
                     }
         Map<String, Integer> palette = new LinkedHashMap<>();
         ListTag blocks = new ListTag();
@@ -365,12 +377,14 @@ public final class SkinStatues {
                 return "a statue's title is " + clip.title;
             List<Part> parts = parts(skin);
             Part head = parts.get(0), leg = parts.get(parts.size() - 1);
-            String face = nearest(head.pixel(skin, 3, 3, 0)), crown = nearest(head.pixel(skin, 3, 0, 3)),
-                    shin = nearest(leg.pixel(skin, 1, 6, 0));
+            // through block(), as the statue is built: the white crown read as "inside" (black wool) until 7.7.1, and a
+            // check that asked nearest() alone could not see it
+            String face = block(head.pixel(skin, 3, 3, 0)), crown = block(head.pixel(skin, 3, 0, 3)),
+                    shin = block(leg.pixel(skin, 1, 6, 0));
             if (!face.contains("red") || !crown.contains("white") && !crown.contains("snow") && !crown.contains("quartz")
                     || !shin.contains("blue"))
                 return "a face of " + face + ", a crown of " + crown + ", a shin of " + shin;
-            if (head.pixel(skin, 3, 3, 3) != -1)
+            if (head.pixel(skin, 3, 3, 3) != INSIDE)
                 return "the middle of a head is not inside it";
             return null;
         } catch (IOException | RuntimeException e) {
