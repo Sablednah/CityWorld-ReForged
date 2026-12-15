@@ -7,8 +7,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ## 7.7.1 (unreleased)
 
+### Added
+
+- **A Technoblade statue**, in his memory, beside Sablednah's and Ed Churchill's among CityWorld's own statues
+  from skins (it stands on roundabouts and in parks as the others do).
+
 ### Fixed
 
+- **Statues from skins: pure white was built as black.** Any pure-white pixel of a skin (`#FFFFFF`) became the
+  statue's black wool core, because "a block inside the figure" was marked by the same number as opaque white.
+  Seen on Technoblade's shirt; a server's own skins in `config/cityworld/statues/` had it too.
 - **1.20.1: Terralith turned a CityWorld world into a vanilla one.** On 1.20.1 a datapack's own overworld
   (`data/minecraft/dimension/overworld.json`, which Terralith for 1.20 ships) replaces the world type's, so with
   Terralith installed a new CityWorld world was plain Terralith terrain, with no error. A CityWorld world now keeps
