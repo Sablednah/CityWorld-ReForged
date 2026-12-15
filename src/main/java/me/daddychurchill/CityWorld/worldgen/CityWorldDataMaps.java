@@ -614,48 +614,70 @@ public final class CityWorldDataMaps {
      */
     private static <T> SimpleJsonResourceReloadListener loader(String directory, String file,
             com.mojang.serialization.Codec<T> codec, java.util.function.Consumer<Map<ResourceLocation, T>> sink) {
-        return new SimpleJsonResourceReloadListener(new com.google.gson.GsonBuilder().create(), directory) {
-            @Override
-            protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager,
-                    ProfilerFiller profiler) {
-                Map<ResourceLocation, T> out = new java.util.HashMap<>();
-                // ⚠ SimpleJsonResourceReloadListener keys by NAMESPACED FILE ID, so every pack writing
-                // data/cityworld/data_maps/.../structure_fit.json collapses onto ONE key -- the
-                // highest-priority pack wins and the others are never offered. Print what we are given.
-                if (System.getProperty("cityworld.probe") != null
-                        || System.getProperty("cityworld.diagnostics") != null)
-                    me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
-                            "DATAMAP RAW: {} offered {} file id(s): {}", directory, files.size(),
-                            files.keySet().stream().map(Object::toString).toList());
-                files.forEach((id, element) -> {
-                    if (!id.getPath().equals(file) || !element.isJsonObject())
-                        return;
-                    JsonElement values = element.getAsJsonObject().get("values");
-                    if (values == null || !values.isJsonObject())
-                        return;
-                    for (Map.Entry<String, JsonElement> entry : values.getAsJsonObject().entrySet()) {
-                        JsonElement value = entry.getValue();
-                        if (value.isJsonObject() && value.getAsJsonObject().has("value")) {
-                            if (!conditionsHold(value.getAsJsonObject()))
-                                continue;
-                            value = value.getAsJsonObject().get("value");
-                        }
-                        codec.parse(JsonOps.INSTANCE, value).result()
-                                .ifPresent(decoded -> out.put(new ResourceLocation(entry.getKey()), decoded));
+        return new Loader<>(directory, file, codec, sink);
+    }
+
+    /**
+     * A named class, not an anonymous one: javac gives an anonymous subclass a constructor whose parameters copy the
+     * parent constructor's names, and with the Minecraft jar CI decompiles for this line (since the mixin setup,
+     * 2026-12-15) that failed "variable o is already defined in constructor &lt;anonymous&gt;" on every run, while
+     * the same source compiled here with the same JDK.
+     */
+    private static final class Loader<T> extends SimpleJsonResourceReloadListener {
+        private final String directory;
+        private final String file;
+        private final com.mojang.serialization.Codec<T> codec;
+        private final java.util.function.Consumer<Map<ResourceLocation, T>> sink;
+
+        Loader(String directory, String file, com.mojang.serialization.Codec<T> codec,
+                java.util.function.Consumer<Map<ResourceLocation, T>> sink) {
+            super(new com.google.gson.GsonBuilder().create(), directory);
+            this.directory = directory;
+            this.file = file;
+            this.codec = codec;
+            this.sink = sink;
+        }
+
+        @Override
+        protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager,
+                ProfilerFiller profiler) {
+            Map<ResourceLocation, T> out = new java.util.HashMap<>();
+            // ⚠ SimpleJsonResourceReloadListener keys by NAMESPACED FILE ID, so every pack writing
+            // data/cityworld/data_maps/.../structure_fit.json collapses onto ONE key -- the
+            // highest-priority pack wins and the others are never offered. Print what we are given.
+            if (System.getProperty("cityworld.probe") != null
+                    || System.getProperty("cityworld.diagnostics") != null)
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                        "DATAMAP RAW: {} offered {} file id(s): {}", directory, files.size(),
+                        files.keySet().stream().map(Object::toString).toList());
+            files.forEach((id, element) -> {
+                if (!id.getPath().equals(file) || !element.isJsonObject())
+                    return;
+                JsonElement values = element.getAsJsonObject().get("values");
+                if (values == null || !values.isJsonObject())
+                    return;
+                for (Map.Entry<String, JsonElement> entry : values.getAsJsonObject().entrySet()) {
+                    JsonElement value = entry.getValue();
+                    if (value.isJsonObject() && value.getAsJsonObject().has("value")) {
+                        if (!conditionsHold(value.getAsJsonObject()))
+                            continue;
+                        value = value.getAsJsonObject().get("value");
                     }
-                });
-                sink.accept(Map.copyOf(out));
-                // ⚠ Say how many entries each map actually decoded. A file that is never found, and a
-                // file that decodes to nothing, produce identical silence -- and on this line the
-                // structure_fit map read zero while the sibling allow-list TAG in another pack loaded
-                // fine, which is indistinguishable from "not registered" without this line.
-                if (System.getProperty("cityworld.probe") != null
-                        || System.getProperty("cityworld.diagnostics") != null)
-                    me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
-                            "DATAMAP: {}/{} -> {} entries {}", directory, file, out.size(),
-                            out.keySet().stream().limit(6).map(Object::toString).toList());
-            }
-        };
+                    codec.parse(JsonOps.INSTANCE, value).result()
+                            .ifPresent(decoded -> out.put(new ResourceLocation(entry.getKey()), decoded));
+                }
+            });
+            sink.accept(Map.copyOf(out));
+            // ⚠ Say how many entries each map actually decoded. A file that is never found, and a
+            // file that decodes to nothing, produce identical silence -- and on this line the
+            // structure_fit map read zero while the sibling allow-list TAG in another pack loaded
+            // fine, which is indistinguishable from "not registered" without this line.
+            if (System.getProperty("cityworld.probe") != null
+                    || System.getProperty("cityworld.diagnostics") != null)
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
+                        "DATAMAP: {}/{} -> {} entries {}", directory, file, out.size(),
+                        out.keySet().stream().limit(6).map(Object::toString).toList());
+        }
     }
 
     /** The declared facing offset for a furniture block, or {@code 0} if it declares none. */
