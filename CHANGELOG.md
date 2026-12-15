@@ -5,10 +5,16 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
-## 7.7.1 (unreleased)
+## 7.7.1 (2026-12-15)
 
 ### Added
 
+- **CityWorld on Fabric**, on all six Minecraft versions (1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3): the jars
+  named `+mc<version>-fabric`, needing Fabric Loader 0.16+ and Fabric API. The same generator and the same plans
+  from the same seed (the self-test's plan hashes match each version's NeoForge/Forge build), Customize, the
+  experimental-settings warning skipped, F3's CityWorld lines, JourneyMap's map and minimap, commands and permission
+  nodes (through the Fabric permissions API, inside the jar), `cityworld:linked_table` for LootLinker, and the mods
+  CityWorld supports where they have a Fabric build. Not on Fabric: the Terrarium add-on (no Terrarium there).
 - **A Technoblade statue**, in his memory, beside Sablednah's and Ed Churchill's among CityWorld's own statues
   from skins (it stands on roundabouts and in parks as the others do).
 - **Statues from skins have a bright red**: the red mushroom block joins their palette. Red wool was the brightest

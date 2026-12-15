@@ -1,11 +1,11 @@
 ![CityWorld — reforged for NeoForge](https://media.forgecdn.net/attachments/description/1648913/description_c782ad1e-4ae0-4f12-a2b3-11b8862c5669.png)
 
-# CityWorld — reforged for NeoForge
+# CityWorld — reforged for NeoForge, Forge and Fabric
 
 **Drop into an endless, hand-crafted-feeling city** — procedurally generated, seed-deterministic, and
 packed with detail: named streets, furnished buildings, roundabouts, factories, farms, mines, sewers,
 and wild nature in between. This is a full **NeoForge port** (and, on Minecraft 1.20.1, a **Forge**
-build) of the classic Bukkit/Spigot plugin
+build), and from 7.7.1 a **Fabric** one on all six versions, of the classic Bukkit/Spigot plugin
 [CityWorld](https://www.spigotmc.org/resources/cityworld.2250/), rebuilt from the ground up for modern
 Minecraft — same generator brain, same GPL-3 license, now a world type you can pick from the create-world
 screen.
@@ -31,6 +31,14 @@ styles. Its settings come from a datapack; shape a world in single player with C
 out for the server.
 
 ## Latest Changes and New Features
+
+**New in 7.7.1: CityWorld on Fabric, Terralith on 1.20.1, and a statue of Technoblade.** CityWorld now runs on
+**Fabric** as well, on all six Minecraft versions (1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3): the same
+generator, the same cities from the same seed, Customize, F3, JourneyMap, commands and permissions. Download the
+file marked **(Fabric)** and install **Fabric API** beside it. On 1.20.1, **Terralith** no longer turns a CityWorld
+world into a plain Terralith one, and its biomes now reach CityWorld's land, as they already did from 1.21 on; a
+biome pack's biomes are no longer sometimes dropped in single player. And a **statue of Technoblade** now stands
+among CityWorld's own, in his memory.
 
 **New in 7.7.0: zones, whole real-world cities, and fewer endermen in the Nether.** A world can now be dealt
 into **zones**: areas that stand as built, lie **abandoned** (overgrown, nobody home) or lie in **ruin** (an
@@ -60,19 +68,6 @@ that is really there, a terrain mod's lakes and rivers included, and a long, dee
 a lit **glass tube** that follows the sea bed under the land tunnel's arch. F3 and JourneyMap's info line say which
 city and district you are in. For modders: settlement maps, add-on settings with their own Customize rows, and
 adjusting a borrowed world preset.
-
-**New in 7.4.0: fire stations, police stations and churches, people in the streets, and a city any pack can
-rebuild.** New worlds get **fire stations** (engines in the bays, a hose tower on the roof), **police stations** (a
-front desk and cells), and **churches, synagogues, mosques and temples**. Streets have **boulevards** of trees,
-farms have **greenhouses** and parks **zen gardens**, and now and then an **airship** drifts down a street between
-the towers. The streets and buildings finally have **people in them** (Customize: People on streets, People
-indoors), and **Customize is regrouped** into sections that say what they are. **Yuushya Townscape** (1.20.1,
-1.21.1, 26.1) furnishes it all: kitchens, bathrooms and bedrooms, shops with tills and racks of goods, cars in the
-car parks, **power lines** strung down the streets of the suburbs and **traffic lights** at the busy junctions. Drop
-a skin into `config/cityworld/statues/` and it becomes a **statue** in the parks. For packs and modders, almost
-everything is now data: **building kinds** (a fire station is one file), **rooms**, **looks** (a whole world's
-blocks swapped by name), palettes by district, dressing for walls, alleys and pavements, what flies, and a mod's
-own world type with its own Customize button. The new **CityWorld: Cyberpunk** mod is built on nothing else.
 
 ## What you get
 
@@ -403,7 +398,7 @@ biome; `/cityschem` pastes catalog buildings by hand; `/cityexport` bottles a wo
 server; `/citymap` controls the JourneyMap plan overlay.
 
 Every command is a **permission node** (`cityworld.info`, `.teleport`, `.find`, `.schematic`,
-`.export`), so LuckPerms — or any NeoForge permissions manager — can hand out finding and
+`.export`), so LuckPerms — or any permissions manager on NeoForge or Fabric — can hand out finding and
 world-jumping without handing out schematic pasting. With no permissions manager installed nothing
 changes: the defaults are the operator levels the commands always used.
 
@@ -413,8 +408,8 @@ changes: the defaults are the operator levels the commands always used.
 
 ## Requirements
 
-CityWorld runs on **six Minecraft versions**, across two loaders. Download the file for yours — the
-Minecraft version is in the filename, so there is no guessing which is which.
+CityWorld runs on **six Minecraft versions**, across three loaders. Download the file for yours — the
+Minecraft version (and, for Fabric, the word `fabric`) is in the filename, so there is no guessing which is which.
 
 | Minecraft | Loader | Java | File |
 |---|---|---|---|
@@ -424,6 +419,16 @@ Minecraft version is in the filename, so there is no guessing which is which.
 | 26.1.2 | NeoForge 26.1.2.95+ | 25 | `cityworld-<version>+mc26.1.2.jar` |
 | 26.2 | NeoForge 26.2.0.59+ | 25 | `cityworld-<version>+mc26.2.jar` |
 | 26.3 | NeoForge 26.3.0.20+ (beta) | 25 | `cityworld-<version>+mc26.3.jar` |
+| 1.20.1 | **Fabric** Loader 0.16+ and **Fabric API** | 17 | `cityworld-<version>+mc1.20.1-fabric.jar` |
+| 1.21.1 | **Fabric** Loader 0.16+ and **Fabric API** | 21 | `cityworld-<version>+mc1.21.1-fabric.jar` |
+| 1.21.11 | **Fabric** Loader 0.16+ and **Fabric API** | 21 | `cityworld-<version>+mc1.21.11-fabric.jar` |
+| 26.1.2 | **Fabric** Loader 0.16+ and **Fabric API** | 25 | `cityworld-<version>+mc26.1.2-fabric.jar` |
+| 26.2 | **Fabric** Loader 0.16+ and **Fabric API** | 25 | `cityworld-<version>+mc26.2-fabric.jar` |
+| 26.3 | **Fabric** Loader 0.16+ and **Fabric API** | 25 | `cityworld-<version>+mc26.3-fabric.jar` |
+
+**On Fabric** everything CityWorld itself does is there, with its permissions through the Fabric permissions API
+(LuckPerms works). Two things are NeoForge-only for now: the **Terrarium** add-on (Terrarium is not on Fabric), and
+the four datapack add-ons below until their Fabric-ready 1.1.0 files are out.
 
 **A given seed builds the same city on all six, and the same city every time.** The layout — terrain, roads,
 districts, which building stands where — is identical across versions, and each part of a chunk's decoration rolls
