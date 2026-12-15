@@ -11,6 +11,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 - **A Technoblade statue**, in his memory, beside Sablednah's and Ed Churchill's among CityWorld's own statues
   from skins (it stands on roundabouts and in parks as the others do).
+- **Statues from skins have a bright red**: the red mushroom block joins their palette. Red wool was the brightest
+  red, so a skin's bright reds were built as orange concrete.
 
 ### Fixed
 

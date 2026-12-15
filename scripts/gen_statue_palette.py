@@ -38,6 +38,9 @@ BLOCKS["snow_block"] = BLOCKS.pop("snow")
 BLOCKS["smooth_sandstone"] = "sandstone_top"
 BLOCKS["smooth_red_sandstone"] = "red_sandstone_top"
 BLOCKS["smooth_quartz"] = "quartz_block_bottom"
+# a bright red (owner, 2026-12-15): red wool is the brightest red otherwise, and a skin's (255, 23, 23) read as orange
+# concrete; the cap face, as the block stands placed
+BLOCKS["red_mushroom_block"] = "red_mushroom_block"
 
 
 def main():
