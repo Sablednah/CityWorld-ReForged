@@ -536,8 +536,24 @@ public class SpawnProvider extends Provider {
                 : null;
     }
 
+    /**
+     * Held while a villager or zombie villager is finalised. Its {@code finalizeSpawn} asks
+     * {@code VillagerType.byBiome}, and Lithostitched caches that answer in a plain HashMap: two generating threads
+     * at once (C2ME, or vanilla's own workers) threw ConcurrentModificationException, the chunk failed to load,
+     * and a new world never got past "Preparing spawn area: 16%" (owner's 26.2 Fabric pack, 2026-12-15).
+     */
+    private static final Object VILLAGER_TYPES = new Object();
+
     /** Finalises a mob CityWorld places while generating: through the loader's event, never a jockey's parent. */
     public static void finalizeGenerated(Mob mob, ServerLevelAccessor server, MobSpawnType reason) {
+        if (mob.getType() == net.minecraft.world.entity.EntityType.VILLAGER
+                || mob.getType() == net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER) {
+            synchronized (VILLAGER_TYPES) {
+                mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), reason,
+                        noJockey(mob, server), null); // 1.20.1: and the entity tag
+            }
+            return;
+        }
         mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), reason,
                 noJockey(mob, server), null); // 1.20.1: and the entity tag
     }
