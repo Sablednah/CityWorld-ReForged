@@ -321,11 +321,12 @@ public final class SkinStatues {
                     blocks.add(block);
                 }
         ListTag states = new ListTag();
-        for (String id : palette.keySet()) {
-            CompoundTag state = new CompoundTag();
-            state.putString("Name", id);
-            states.add(state);
-        }
+        // The game's own writer: 26.3 reads a palette state as {id, properties}, and a template stamped with this
+        // version is not upgraded, so {Name} decoded as air and every statue stood as an empty plinth (owner's 26.3
+        // Fabric world, 2026-12-15; NeoForge 26.3 the same).
+        for (String id : palette.keySet())
+            states.add(net.minecraft.nbt.NbtUtils.writeBlockState(
+                    me.daddychurchill.CityWorld.compat.Material.of(id).getBlockState()));
         CompoundTag root = new CompoundTag();
         root.putInt("DataVersion", SharedConstants.WORLD_VERSION);
         root.put("size", ints(SIZE, TALL, SIZE));
