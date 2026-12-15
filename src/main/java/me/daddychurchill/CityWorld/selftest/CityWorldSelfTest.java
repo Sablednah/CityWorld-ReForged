@@ -1292,7 +1292,7 @@ public final class CityWorldSelfTest {
      */
     /**
      * Statues from skins (7.4): one built from a picture painted in the check reads back as a schematic of the right
-     * size with the right blocks in the right places; CityWorld's own two are read and each loads as a Roundabout
+     * size with the right blocks in the right places; CityWorld's own three are read and each loads as a Roundabout
      * schematic; and none comes from this checkout's config folder, where a skin would add statues to the plan every
      * other check measures.
      */
@@ -1303,8 +1303,8 @@ public final class CityWorldSelfTest {
                 + (wrong == null ? "builds as it should" : wrong));
         if (wrong != null)
             fail("skin statues: " + wrong);
-        if (read[0] != 2)
-            fail("skin statues: " + read[0] + " of CityWorld's own skins were read, not 2");
+        if (read[0] != 3)
+            fail("skin statues: " + read[0] + " of CityWorld's own skins were read, not 3");
         for (String name : new String[] { "statue_sablednah", "statue_echurchill" }) {
             var clip = me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.get(name);
             if (clip == null || clip.sizeY != 35)
