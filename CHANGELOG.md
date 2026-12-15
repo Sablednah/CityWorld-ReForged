@@ -5,6 +5,24 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.7.1 (unreleased)
+
+### Fixed
+
+- **1.20.1: Terralith turned a CityWorld world into a vanilla one.** On 1.20.1 a datapack's own overworld
+  (`data/minecraft/dimension/overworld.json`, which Terralith for 1.20 ships) replaces the world type's, so with
+  Terralith installed a new CityWorld world was plain Terralith terrain, with no error. A CityWorld world now keeps
+  its own dimensions; a normal world still takes the pack's. Forge and Fabric. (The 1.21 lines never had this.)
+- **1.20.1: Terralith's biomes on CityWorld's land.** Terralith for 1.20 brings its biomes in that overworld file,
+  not the world preset CityWorld read, so none of them reached a CityWorld world. CityWorld now reads that file for
+  `minecraft:normal`: 81 Terralith biomes in the first 3,000 blocks of seed 8675309, as on 1.21.11 (where Terralith
+  adds them through Lithostitched).
+- **Single player: a pack's preset biomes were sometimes dropped.** When anything asked for a CityWorld world's
+  biomes before the world had handed over its pack's preset, the world went without them (Dreamwoods, Grand
+  Terrain, Terralith) and the log said "the pack's preset biomes arrived after the biome bridge was built; ignored".
+  Seen in single player only. The biome list now reads the preset itself, or is rebuilt when it arrives late.
+  The log now says how many of a pack's climate points reach CityWorld's land.
+
 ## 7.7.0 (2026-12-13)
 
 ### Added

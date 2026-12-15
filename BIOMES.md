@@ -23,7 +23,8 @@ CityWorld makes two kinds of overworld, chosen on the Customize screen's **Land*
 | How the mod adds its biomes | Examples | CityWorld's land | Vanilla land |
 |---|---|---|---|
 | **TerraBlender regions** (the mod registers climate points through TerraBlender) | Biomes O' Plenty, Oh The Biomes We've Gone, Nyctophobia, VanillaBackport's pale garden, Terralith's companion mods | ✅ harvested into CityWorld's climate lookup (`TerraBlenderBridge`) | ✅ TerraBlender is initialised for the vanilla generator |
-| **A datapack world preset** (the mod rewrites `minecraft:normal` with its own biome list and noise) | Terralith, Dreamwoods + Grand Terrain, most pure-datapack biome packs | ✅ the preset's climate points join the same lookup (`world.packPreset`) | ✅ the preset's terrain and biome source are used outright |
+| **A datapack world preset** (the mod rewrites `minecraft:normal` with its own biome list and noise, or adds to vanilla's `minecraft:overworld` list) | Terralith (1.21 and later, through Lithostitched), Dreamwoods + Grand Terrain, most pure-datapack biome packs | ✅ the preset's climate points join the same lookup (`world.packPreset`) | ✅ the preset's terrain and biome source are used outright |
+| **A datapack overworld** (`data/minecraft/dimension/overworld.json`; 1.20.1) | Terralith for 1.20 | ✅ read for `minecraft:normal` (7.7.1; before, none of its biomes, and before 7.7.1 the file replaced the CityWorld world itself) | ✅ |
 | **Lithostitched injectors** (density-function layouts over vanilla's biomes) | Regions Unexplored | ❌ nothing to harvest — the layout is not climate points | ✅ Lithostitched's passes run on the vanilla generator |
 | **A mixin on vanilla's `MultiNoiseBiomeSource`** | Alex's Caves (cave biomes) | ✅ via `#cityworld:cave_pool` (the abyssal chasm only under a 7.0 deep ocean) | ✅ |
 
