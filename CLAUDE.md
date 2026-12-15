@@ -54,8 +54,11 @@ its line's Modrinth builds of the 1.21.1 set (no duplicate ids; Cobblemon, furni
 Cobblemon/Urban Decor/Valhelsia/Another/Handcrafted/Let's Do/Dusty (1.20.1) all place blocks. **⚠ FOUND: on 1.20.1
 Terralith makes a CityWorld world VANILLA, on both loaders, released 7.7.0 included** (1.20.1's `WorldDimensions.bake`
 takes a datapack `dimension/overworld.json` over the world type's; no error). Fixed on Fabric 1.20.1 `7359dec2`
-(mixin `WorldDimensionsMixin`; control: a vanilla world with Terralith keeps Terralith). **The Forge 1.20.1 line still
-has it** (no mixin setup there): his call. Memory `cityworld-1201-datapack-dimension-wins`. ⚠ WSLg here hung in window
+(mixin `WorldDimensionsMixin`; control: a vanilla world with Terralith keeps Terralith). **Forge 1.20.1 fixed too** (owner: "fix the 1.20.1
+forge"): `mc1.20.1` `84eb62fe`, the line's FIRST mixin (MDG legacyforge `mixin { add/config }`, Mixin 0.8.5 processor,
+refmap `bake` -> `m_245300_`, `MixinConfigs` in the manifest); real Forge server: Terralith -> ours, control vanilla +
+Terralith -> Terralith's; self-test PASS, plans unchanged. NOT pushed, NOT released (a 7.7.1 when he says).
+Memory `cityworld-1201-datapack-dimension-wins`. ⚠ WSLg here hung in window
 creation (2026-12-14 ~14:10): local clients only after he restarts it (`wsl --shutdown` ends this session); by day
 clients go to Vivo anyway (memory `clients-vivo-by-day-local-overnight`). `wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
 
