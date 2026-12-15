@@ -47,8 +47,15 @@ helper ported to every line (26.1 `782cd438`, 1.20.1 `4e5edd89`, 26.2/26.3 in th
 in memory `cityworld-vivo-test-machine`. **Fabric instances (owner made them 2026-12-14):** `1.20.1 fabric`, `1.21.11 fabric`, `1.21.1Fabric`,
 `26.1.2 - fabric` (a CurseForge instance cannot change version: it was made again on 26.1.2), `26.2 - fabric`,
 `26.3 fabric`; deploy-fleet gives each its `-fabric` jar (it reads the loader), all on clean builds of the pushed heads
-but `1.21.1Fabric` (game open at deploy: rerun `--only 1.21.1Fabric`). **Not done:** production probes with real mod
-sets on the new lines. ⚠ WSLg here hung in window
+(`1.21.1Fabric` redeployed `63afa33d` once the game closed). **Test mod sets (2026-12-15 night):** each instance has
+its line's Modrinth builds of the 1.21.1 set (no duplicate ids; Cobblemon, furniture mods and Alex's Caves have no
+1.21.11/26.x build). **Production server probes with those sets, seed 8675309, 13x13: all six ours, FAILED 0**
+(1.21.11 103 mods, 26.1.2 107, 26.2 107, 26.3 111, 1.20.1 138); Macaw's, BoP, FD, Decocraft, Yuushya (1.20.1, 26.3),
+Cobblemon/Urban Decor/Valhelsia/Another/Handcrafted/Let's Do/Dusty (1.20.1) all place blocks. **⚠ FOUND: on 1.20.1
+Terralith makes a CityWorld world VANILLA, on both loaders, released 7.7.0 included** (1.20.1's `WorldDimensions.bake`
+takes a datapack `dimension/overworld.json` over the world type's; no error). Fixed on Fabric 1.20.1 `7359dec2`
+(mixin `WorldDimensionsMixin`; control: a vanilla world with Terralith keeps Terralith). **The Forge 1.20.1 line still
+has it** (no mixin setup there): his call. Memory `cityworld-1201-datapack-dimension-wins`. ⚠ WSLg here hung in window
 creation (2026-12-14 ~14:10): local clients only after he restarts it (`wsl --shutdown` ends this session); by day
 clients go to Vivo anyway (memory `clients-vivo-by-day-local-overnight`). `wsl --shutdown` ends this session). Clients start muted (memory `test-clients-start-muted`).
 
