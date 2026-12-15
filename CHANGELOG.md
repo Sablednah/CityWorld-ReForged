@@ -22,6 +22,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Fixed
 
+- **26.3: statues from skins stood as empty plinths.** 26.3 reads a structure's blocks by a new name (`id`, where
+  every earlier version reads `Name`), and a statue is made as the game runs and marked as made by this version, so
+  it was never upgraded: every block of it read as air, and only the paving and the plinth stood. NeoForge and
+  Fabric 26.3; statues on the other versions were never affected.
+- **A new world could stop at "Preparing spawn area" with Lithostitched installed** (seen on 26.2 Fabric with C2ME).
+  Lithostitched keeps a villager's type by biome in a list that two threads must not add to at once, and CityWorld
+  makes its shop workers while several chunks are generating together: one chunk by spawn failed with
+  `ConcurrentModificationException` in `VillagerType.byBiome` and the spawn area waited for it for ever. CityWorld
+  now finishes its villagers one at a time.
 - **Statues from skins: pure white was built as black.** Any pure-white pixel of a skin (`#FFFFFF`) became the
   statue's black wool core, because "a block inside the figure" was marked by the same number as opaque white.
   Seen on Technoblade's shirt; a server's own skins in `config/cityworld/statues/` had it too.
