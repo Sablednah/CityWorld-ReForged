@@ -44,10 +44,29 @@ public final class PresetBiomes {
 
     private PresetBiomes() {}
 
+    /**
+     * 1.20.1: the overworld the datapacks define ({@code data/minecraft/dimension/overworld.json}), as the last
+     * {@code WorldDimensions.bake} saw it (mixin.WorldDimensionsMixin); null when no pack has one.
+     *
+     * <p>Terralith for 1.20 brings its biomes this way only: its own overworld, the {@code minecraft:normal} preset left
+     * as vanilla's. A normal world takes that file over the preset, so for {@code minecraft:normal} so does this
+     * reader. (From 1.21 Terralith adds them to the {@code minecraft:overworld} parameter list through Lithostitched,
+     * which the preset already names: measured on 1.21.11, 81 Terralith biomes on CityWorld's land.)
+     */
+    private static volatile LevelStem packDimension;
+
+    public static void packDimension(LevelStem overworld) {
+        packDimension = overworld;
+    }
+
     /** The overworld noise generator a world preset defines, if it has one. */
     public static Optional<NoiseBasedChunkGenerator> overworldOf(RegistryAccess registries, String presetId) {
         if (presetId == null || presetId.isBlank())
             return Optional.empty();
+        LevelStem pack = packDimension;
+        if (CityWorldSettingsData.World.DEFAULT_PACK_PRESET.equals(presetId) && pack != null
+                && pack.generator() instanceof NoiseBasedChunkGenerator noise)
+            return Optional.of(noise);
         ResourceLocation id = ResourceLocation.tryParse(presetId);
         if (id == null)
             return Optional.empty();

@@ -32,6 +32,9 @@ public abstract class WorldDimensionsMixin {
 
     @ModifyVariable(method = "bake", at = @At("HEAD"), argsOnly = true)
     private Registry<LevelStem> cityworld$ownDimensions(Registry<LevelStem> datapack) {
+        // The pack's own overworld, kept for CityWorld's biome reader whether or not this world takes it: Terralith for
+        // 1.20 brings its biomes this way only (PresetBiomes.overworldOf)
+        me.daddychurchill.CityWorld.worldgen.PresetBiomes.packDimension(datapack.get(LevelStem.OVERWORLD));
         Registry<LevelStem> own = ((WorldDimensions) (Object) this).dimensions();
         boolean any = false;
         for (var key : datapack.registryKeySet()) {
