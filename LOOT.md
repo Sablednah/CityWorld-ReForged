@@ -103,7 +103,7 @@ Put the file in `data/<your pack>/loot_modifiers/` and list it in `data/neoforge
 (1.21.x) or `data/forge/loot_modifiers/global_loot_modifiers.json` (1.20.1); 26.x loads every file in the folder
 without a list. `targets` keeps one file valid on every version (the table-id condition is named differently on each).
 
-**On Fabric** (1.21.1) the same files work: Fabric has no loot modifiers, so CityWorld reads them itself, from the
+**On Fabric** (every version) the same files work: Fabric has no loot modifiers, so CityWorld reads them itself, from the
 same folder and the same `data/neoforge/loot_modifiers/global_loot_modifiers.json` list (drop a link from the list
 and it is gone on both loaders). A Fabric mod adds its loot straight into vanilla's tables as they load, so a link
 carries it there too. One difference: a link with no `targets` reaches CityWorld's own tables only.
