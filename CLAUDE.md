@@ -39,8 +39,8 @@ check); (2) **a new world stuck at "Preparing spawn area: 16%" with Lithostitche
 `VillagerType.byBiome` cache from our shop workers on parallel workers: `SpawnProvider.VILLAGER_TYPES` lock, every
 line; NOT reproduced on a server in two tries, the owner's stuck worlds load with it); (3) CI's 1.20.1 Forge compile
 "variable o is already defined in constructor <anonymous>" (not reproducible here even on CI's JDK): the data-map
-loader is a named class there. The local self-test round on the final code was still running at release (master's
-run died on the watchdog in `checkAncientCityDepth`, load, not the lock); read its results. **Left for the owner:**
+loader is a named class there. Local self-tests on the final code: ALL TWELVE PASS, plans unchanged (master's first
+run died on the watchdog in `checkAncientCityDepth` under load, not the lock; alone it passed). **Left for the owner:**
 paste CURSEFORGE.md (title + 7.7.1 headline + Fabric rows); the four add-ons as 1.1.0 (their Fabric files); roads
 (issue #16); the warped-forest-with-BoP fix.
 
