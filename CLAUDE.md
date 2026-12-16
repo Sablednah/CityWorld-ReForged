@@ -24,7 +24,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-16, night): v7.7.1 IS RELEASED, with CityWorld's FIRST FABRIC JARS (owner: "get 7.7.1 out -
+**▶ Resume here (2026-12-16, morning): v7.7.1 IS RELEASED, with CityWorld's FIRST FABRIC JARS (owner: "get 7.7.1 out -
 and include fabric"). Twelve jars: GitHub release v7.7.1 (tag at master `d4c467cc`), CurseForge 10345238–10345250
 (run 49680889698: Fabric = 7499, Forge = 7498, Fabric API a required relation), CI 49672245442 green on all twelve at
 the release heads, scan 0/0/0 on all twelve after positives (the scan now knows halt()'s intermediary names
@@ -43,9 +43,11 @@ loader is a named class there. Local self-tests on the final code: ALL TWELVE PA
 run died on the watchdog in `checkAncientCityDepth` under load, not the lock; alone it passed). **The four add-ons released as 1.1.0
 the same night** (owner: "yeah do the 4 add-ons"; Fabric in each jar): tags `<addon>-1.1.0` at `28da0c3e`, CurseForge
 Neutral Palette 10351082, All Vanilla Structures 10351083, Biome Palettes 10351085, LootLinker 10351087 (each Forge +
-NeoForge + Fabric), announced; measured on Fabric 26.3 and 1.20.1 against a control. **Left for the owner:** paste
-CURSEFORGE.md (CityWorld's, and the four `packs/<addon>/CURSEFORGE.md`: they now say Fabric); roads (issue #16); the
-warped-forest-with-BoP fix.
+NeoForge + Fabric), announced; measured on Fabric 26.3 and 1.20.1 against a control. The owner pasted all five
+CurseForge descriptions (2026-12-16). **NOTHING IS OPEN: every repo and branch is committed and pushed. NEXT (owner):
+ROADS** (issue #16 + his own asks: memory `cityworld-roads-by-district-next`), then the warped-forest-with-BoP fix.
+From now on a change goes to TWELVE lines (six NeoForge/Forge + six Fabric; per-line dialect in memory
+`cityworld-fabric-port`), and a Fabric client change is gated by `scripts/mixin_targets_check.py` on every line.
 
 **▶ Resume here (2026-12-14, afternoon): Fabric on ALL SIX lines (owner: "port it to all the key versions ... 1.20.1
 1.21.1 1.21.11 26.1.2 26.2 and 26.3"; "start with 1.21.11 and add the mod menu bits"). Committed LOCALLY, NOT pushed;
