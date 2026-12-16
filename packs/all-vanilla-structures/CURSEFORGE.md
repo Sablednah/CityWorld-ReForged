@@ -20,8 +20,8 @@ mod's, for one world. A world's own choice there wins over this add-on.
 2. Drop the jar in `mods` beside it. It also works as a world datapack: the same jar is a valid datapack zip for a
    world's `datapacks` folder.
 
-One jar works on every Minecraft version CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2, 26.3
-(NeoForge); a structure a version doesn't have (trial chambers on 1.20.1) is simply skipped. Only **newly generated
+One jar works on every Minecraft version and loader CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2,
+26.3 (NeoForge), and from 1.1.0 all six on **Fabric** too; a structure a version doesn't have (trial chambers on 1.20.1) is simply skipped. Only **newly generated
 chunks** get structures; explored land stays as it was.
 
 ## For modpack makers: an example

@@ -427,8 +427,8 @@ Minecraft version (and, for Fabric, the word `fabric`) is in the filename, so th
 | 26.3 | **Fabric** Loader 0.16+ and **Fabric API** | 25 | `cityworld-<version>+mc26.3-fabric.jar` |
 
 **On Fabric** everything CityWorld itself does is there, with its permissions through the Fabric permissions API
-(LuckPerms works). Two things are NeoForge-only for now: the **Terrarium** add-on (Terrarium is not on Fabric), and
-the four datapack add-ons below until their Fabric-ready 1.1.0 files are out.
+(LuckPerms works). The four datapack add-ons below work on Fabric from their 1.1.0 files; the **Terrarium** add-on
+does not (Terrarium is not on Fabric).
 
 **A given seed builds the same city on all six, and the same city every time.** The layout — terrain, roads,
 districts, which building stands where — is identical across versions, and each part of a chunk's decoration rolls

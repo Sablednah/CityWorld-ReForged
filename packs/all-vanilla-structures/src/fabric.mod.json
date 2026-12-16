@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cityworld_all_vanilla_structures",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "CityWorld: All Vanilla Structures",
   "description": "A sample datapack for CityWorld: allows every vanilla structure set (villages, temples, outposts, mansions, monuments, shipwrecks, ruins and the rest) in CityWorld worlds. One tag file - copy it to make your own.",
   "authors": [

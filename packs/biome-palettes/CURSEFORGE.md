@@ -37,8 +37,8 @@ Windows, streets, interiors and schematic buildings are left alone.
 1. **CityWorld 7.3.0 or later.**
 2. Drop the Biome Palettes jar in `mods` beside it.
 
-One jar works on every Minecraft version CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2, 26.3
-(NeoForge). It changes how buildings are made, so it shows in **newly generated chunks**: start a new world, or
+One jar works on every Minecraft version and loader CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2,
+26.3 (NeoForge), and from 1.1.0 all six on **Fabric** too. It changes how buildings are made, so it shows in **newly generated chunks**: start a new world, or
 head for land you haven't explored.
 
 ## Change it

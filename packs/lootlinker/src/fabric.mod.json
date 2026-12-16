@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cityworld_lootlinker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "CityWorld: LootLinker",
   "description": "A datapack for CityWorld: vanilla's chest loot, and every mod's additions to it, mixed into the city's containers. On Fabric, CityWorld reads these links itself.",
   "authors": ["Sablednah"],

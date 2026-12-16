@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cityworld_neutral_palette",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "CityWorld: Neutral Palette",
   "description": "A datapack for CityWorld: cities built from natural woods, stones, deepslate and terracotta. No iron, gold, diamond, emerald, lapis or copper blocks in buildings, no bright wool, concrete or stained glass.",
   "authors": [

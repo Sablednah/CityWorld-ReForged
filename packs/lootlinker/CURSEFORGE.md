@@ -31,8 +31,8 @@ crowbars, spike mauls and steel gear turned up in mine and vault chests, and Far
 1. **CityWorld 7.2.0 or later.**
 2. Drop the LootLinker jar in `mods` beside it.
 
-One jar works on every Minecraft version CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2, 26.3
-(NeoForge). Chests in land you've already explored but haven't opened yet use the links too, since a city chest rolls
+One jar works on every Minecraft version and loader CityWorld ships for: 1.20.1 (Forge) and 1.21.1, 1.21.11, 26.1, 26.2,
+26.3 (NeoForge), and from 1.1.0 all six on **Fabric** too. Chests in land you've already explored but haven't opened yet use the links too, since a city chest rolls
 its loot the first time it's opened.
 
 ## Change it

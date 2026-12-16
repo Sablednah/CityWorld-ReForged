@@ -9,9 +9,9 @@ It is also meant as an **example for modpack makers**: the whole pack is one fil
 
 ## Install
 
-- **As a mod:** drop `cityworld-all-vanilla-structures-1.0.0.jar` into `mods/` beside CityWorld (5.17 or later).
+- **As a mod:** drop `cityworld-all-vanilla-structures-1.1.0.jar` into `mods/` beside CityWorld (5.17 or later).
   One jar works on every CityWorld line: Minecraft 1.20.1 (Forge), 1.21.1, 1.21.11, 26.1, 26.2, 26.3 (NeoForge), and
-  (from 1.1.0) 1.21.1 on Fabric.
+  (from 1.1.0) all six on Fabric.
 - **As a datapack:** the same jar is a valid datapack zip. Put it in a world's `datapacks/` folder, or in
   your pack's global datapacks.
 
