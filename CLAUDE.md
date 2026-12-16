@@ -24,20 +24,25 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
-**▶ Resume here (2026-12-15, evening): 7.7.1 is BUILT and TESTED on all twelve lines, NOT bumped, NOT pushed (but
-`mc1.20.1-fabric` up to `7359dec2`), NOT released; waiting on the owner's go.** In it (CHANGELOG "7.7.1 (unreleased)"):
-(1) 1.20.1 Forge + Fabric: Terralith no longer turns a CityWorld world vanilla (`WorldDimensionsMixin`; Forge's first
-mixin) and its biomes reach CityWorld land (the mixin hands the datapack overworld to `PresetBiomes`: 81 Terralith
-biomes, = 1.21.11, where Terralith 2.6 REQUIRES Lithostitched and already worked); (2) every line: single-player
-worlds no longer drop a pack's preset biomes ("arrived after the biome bridge", `CityWorldClimateBiomeSource`); seen
-right in the owner's 1.20.1 Forge client with Terralith; (3) the owner's Technoblade statue (64x64 skin, crown on the
-hat layer), and two statue fixes it showed: pure white was built as the black core (`SkinStatues.INSIDE`), and the
-red mushroom block joins the palette; (4) Fabric 1.20.1 compiles against 0.92.13, not 1.20.4's 0.97 (the Standards
-session's find). Heads: master `e321bce9`, 1.20.1 `c19683c8`, 1.20.1-fabric `ddf2428b`, 1.21.1 `95e80375`,
-fabric-1.21.1 `c41dcd21`, 1.21.11-fabric `877b989c`, 26.1 `a550c57b`, 26.1-fabric `30c7e5ea`, 26.2 `b5680a3e`,
-26.2-fabric `23ad4820`, 26.3 `72c69472`, 26.3-fabric `4b6c38c8`. Twelve self-tests PASS on these (plans unchanged,
-`statues.skins` 3), the fleet on these builds. Open for the owner: does 7.7.1 carry the six Fabric jars (their
-first release)?
+**▶ Resume here (2026-12-16, night): v7.7.1 IS RELEASED, with CityWorld's FIRST FABRIC JARS (owner: "get 7.7.1 out -
+and include fabric"). Twelve jars: GitHub release v7.7.1 (tag at master `d4c467cc`), CurseForge 10345238–10345250
+(run 49680889698: Fabric = 7499, Forge = 7498, Fabric API a required relation), CI 49672245442 green on all twelve at
+the release heads, scan 0/0/0 on all twelve after positives (the scan now knows halt()'s intermediary names
+`method_3747` / `method_73822`), wiki pushed (+7), announcer 49680987070, WEBSITE.md noted, fleet on the release jars
+(1.21.11 stamped `DEPLOYED-v7.7.1`, the other lines by sha: their fixes came after the bump). Heads: master `971b1f2a`
+(docs after the tag), 1.20.1 `9c6baa23`, 1.20.1-fabric `422c020a`, 1.21.1 `4a5f75ed`, fabric-1.21.1 `0a8f9e1f`,
+1.21.11-fabric `62c83e13`, 26.1 `b256158f`, 26.1-fabric `3b786565`, 26.2 `adf058a2`, 26.2-fabric `ab111386`, 26.3
+`46628399`, 26.3-fabric `b16fc8ec`. Found in the owner's last testing and fixed IN 7.7.1: (1) **26.3 statues were empty
+plinths** (SkinStatues wrote `{Name}`, 26.3 reads `{id}` and does not upgrade a current-version template: now
+`NbtUtils.writeBlockState`; the self-test's statue check never decodes the template, which is why it passed: worth a
+check); (2) **a new world stuck at "Preparing spawn area: 16%" with Lithostitched + C2ME** (CME in Lithostitched's
+`VillagerType.byBiome` cache from our shop workers on parallel workers: `SpawnProvider.VILLAGER_TYPES` lock, every
+line; NOT reproduced on a server in two tries, the owner's stuck worlds load with it); (3) CI's 1.20.1 Forge compile
+"variable o is already defined in constructor <anonymous>" (not reproducible here even on CI's JDK): the data-map
+loader is a named class there. The local self-test round on the final code was still running at release (master's
+run died on the watchdog in `checkAncientCityDepth`, load, not the lock); read its results. **Left for the owner:**
+paste CURSEFORGE.md (title + 7.7.1 headline + Fabric rows); the four add-ons as 1.1.0 (their Fabric files); roads
+(issue #16); the warped-forest-with-BoP fix.
 
 **▶ Resume here (2026-12-14, afternoon): Fabric on ALL SIX lines (owner: "port it to all the key versions ... 1.20.1
 1.21.1 1.21.11 26.1.2 26.2 and 26.3"; "start with 1.21.11 and add the mod menu bits"). Committed LOCALLY, NOT pushed;
