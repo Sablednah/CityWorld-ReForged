@@ -40,9 +40,12 @@ check); (2) **a new world stuck at "Preparing spawn area: 16%" with Lithostitche
 line; NOT reproduced on a server in two tries, the owner's stuck worlds load with it); (3) CI's 1.20.1 Forge compile
 "variable o is already defined in constructor <anonymous>" (not reproducible here even on CI's JDK): the data-map
 loader is a named class there. Local self-tests on the final code: ALL TWELVE PASS, plans unchanged (master's first
-run died on the watchdog in `checkAncientCityDepth` under load, not the lock; alone it passed). **Left for the owner:**
-paste CURSEFORGE.md (title + 7.7.1 headline + Fabric rows); the four add-ons as 1.1.0 (their Fabric files); roads
-(issue #16); the warped-forest-with-BoP fix.
+run died on the watchdog in `checkAncientCityDepth` under load, not the lock; alone it passed). **The four add-ons released as 1.1.0
+the same night** (owner: "yeah do the 4 add-ons"; Fabric in each jar): tags `<addon>-1.1.0` at `28da0c3e`, CurseForge
+Neutral Palette 10351082, All Vanilla Structures 10351083, Biome Palettes 10351085, LootLinker 10351087 (each Forge +
+NeoForge + Fabric), announced; measured on Fabric 26.3 and 1.20.1 against a control. **Left for the owner:** paste
+CURSEFORGE.md (CityWorld's, and the four `packs/<addon>/CURSEFORGE.md`: they now say Fabric); roads (issue #16); the
+warped-forest-with-BoP fix.
 
 **▶ Resume here (2026-12-14, afternoon): Fabric on ALL SIX lines (owner: "port it to all the key versions ... 1.20.1
 1.21.1 1.21.11 26.1.2 26.2 and 26.3"; "start with 1.21.11 and add the mod menu bits"). Committed LOCALLY, NOT pushed;
