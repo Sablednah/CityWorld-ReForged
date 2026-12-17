@@ -1,0 +1,31 @@
+{
+  "where": {
+    "tiers": [
+      "side"
+    ],
+    "districts": [
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "surface": {
+    "minecraft:dirt_path": 4,
+    "minecraft:coarse_dirt": 3,
+    "minecraft:cobblestone": 1
+  },
+  "sidewalk": "minecraft:grass_block",
+  "bridge": "minecraft:spruce_slab",
+  "bridge_rail": "minecraft:spruce_fence",
+  "markings": false,
+  "lamps": false,
+  "signals": false
+}
