@@ -1,0 +1,33 @@
+{
+  "where": {
+    "tiers": [
+      "side"
+    ],
+    "districts": [
+      "neighborhood"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ],
+    "biomes": [
+      "#cityworld:ground/sand",
+      "#c:is_desert",
+      "#forge:is_desert",
+      "#minecraft:is_beach",
+      "desert",
+      "dune",
+      "beach",
+      "!snowy"
+    ]
+  },
+  "verge": "minecraft:sand",
+  "width": 6,
+  "markings": false,
+  "signals": false
+}

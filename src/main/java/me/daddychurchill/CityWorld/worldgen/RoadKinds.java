@@ -28,13 +28,15 @@ import net.minecraft.resources.ResourceKey;
  *
  * <pre>
  * {
- *   "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern"], "looks": [], "states": [], "land": "any" },
+ *   "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern"], "looks": [], "states": [], "land": "any",
+ *              "biomes": ["#c:is_desert", "desert"] },
  *   "weight": 1,
  *   "surface": { "minecraft:dirt_path": 6, "minecraft:coarse_dirt": 2 },
  *   "sidewalk": "minecraft:grass_block",
  *   "lines": "minecraft:quartz_block",
  *   "bridge": "minecraft:spruce_slab", "bridge_rail": "minecraft:spruce_fence",
- *   "markings": false, "lamps": false, "signals": false
+ *   "markings": false, "lamps": false, "signals": false,
+ *   "width": 6, "verge": "minecraft:grass_block"
  * }
  * </pre>
  *
@@ -43,16 +45,25 @@ import net.minecraft.resources.ResourceKey;
  * ({@code districts}, the names palettes use: {@code highrise}, {@code farm}, {@code neighborhood}…), on a tier of
  * the road grid ({@code tiers}: {@code main} or {@code side}, see {@link #tier}), in a world style or look
  * ({@code styles}, {@code looks}), in a zone's state ({@code states}: {@code standing}, {@code abandoned},
- * {@code ruined}), on CityWorld's own land or vanilla's ({@code land}). An empty list is "any". Of the kinds that
- * fit a road chunk, the ones that ask for most win (a look before a state, a state before a style, a style before
- * a district, a district before a tier), and among those one is drawn by {@code weight}, the same for a whole
- * district.
+ * {@code ruined}), on CityWorld's own land or vanilla's ({@code land}), in a biome ({@code biomes}: the road
+ * chunk's own, named as a palette theme names them, {@link BiomeMatch}: ids, {@code #tags}, words, so a track is
+ * sandstone where the ground is sand). An empty list is "any". Of the kinds that fit a road chunk, the ones that ask
+ * for most win (a look before a state, a state before a biome, a biome before a style, a style before a district, a
+ * district before a tier), and among those one is drawn by {@code weight}, the same for a whole district.
  *
  * <p>Each part is optional, and a part left out is the world's own, as it always was. {@code surface} is the
  * roadway: a block, a tag ({@code "#namespace:path"}: one block of it for the world) or a map of blocks to weights,
  * laid cell by cell as a mix (a gravel track of three stones). {@code sidewalk}, {@code lines}, {@code bridge} (a
  * slab) and {@code bridge_rail} are a block or a tag. {@code markings} (the centre line, crossings, manholes, a road
  * mod's kerb lip), {@code lamps} and {@code signals} (traffic lights) switch that dressing off for a track.
+ *
+ * <p>{@code width} (7.9) is the roadway in blocks, 4 to 10; the ten every road had is the default. A narrower road
+ * lies in the middle of its chunk and leaves a {@code verge} each side between it and the pavement (a block, a tag or
+ * a mix like {@code surface}; grass where the kind names none), level with the roadway. An odd width is the next
+ * even one. {@code flush} lays the pavement itself level with the road instead of a step above it: the grass edge
+ * of a country road. At a junction each arm keeps its own width to the junction's box, the pavement stepping out to meet a
+ * narrow arm, and the box is as wide as its widest arm. A bridge, a tunnel, a roundabout and a street on a deck over
+ * water keep the full width: there the kind gives materials only.
  *
  * <p>A look that fills a street palette of its own ({@code palette/look/<look>/street/surface}) keeps that part
  * against any kind that does not name the look: what a pack said of its own world outranks what was said of every
@@ -67,28 +78,35 @@ public final class RoadKinds {
 
     private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
 
+    /** A street's roadway as every world had it: ten blocks, between two pavements of three. */
+    public static final int FULL_WIDTH = 10;
+    /** The narrowest roadway a kind may ask for (7.9): a single track. */
+    public static final int MIN_WIDTH = 4;
+
     public record Where(List<String> tiers, List<String> districts, List<String> styles, List<String> looks,
-            List<String> states, String land) {
-        public static final Where ANY = new Where(List.of(), List.of(), List.of(), List.of(), List.of(), "any");
+            List<String> states, String land, List<String> biomes) {
+        public static final Where ANY = new Where(List.of(), List.of(), List.of(), List.of(), List.of(), "any", List.of());
         public static final Codec<Where> CODEC = RecordCodecBuilder.create(i -> i.group(
                 NAMES.optionalFieldOf("tiers", List.of()).forGetter(Where::tiers),
                 NAMES.optionalFieldOf("districts", List.of()).forGetter(Where::districts),
                 NAMES.optionalFieldOf("styles", List.of()).forGetter(Where::styles),
                 NAMES.optionalFieldOf("looks", List.of()).forGetter(Where::looks),
                 NAMES.optionalFieldOf("states", List.of()).forGetter(Where::states),
-                Codec.STRING.optionalFieldOf("land", "any").forGetter(Where::land))
+                Codec.STRING.optionalFieldOf("land", "any").forGetter(Where::land),
+                NAMES.optionalFieldOf("biomes", List.of()).forGetter(Where::biomes))
                 .apply(i, Where::new));
 
         /** How much this asks for: the more, the sooner it is chosen over a kind that asks for less. */
         int rank() {
-            return (looks.isEmpty() ? 0 : 16) + (states.isEmpty() ? 0 : 8) + (styles.isEmpty() ? 0 : 4)
-                    + (districts.isEmpty() ? 0 : 2) + (tiers.isEmpty() ? 0 : 1);
+            return (looks.isEmpty() ? 0 : 32) + (states.isEmpty() ? 0 : 16) + (biomes.isEmpty() ? 0 : 8)
+                    + (styles.isEmpty() ? 0 : 4) + (districts.isEmpty() ? 0 : 2) + (tiers.isEmpty() ? 0 : 1);
         }
     }
 
     public record Kind(Where where, double weight, Optional<Either<String, Map<String, Integer>>> surface,
             Optional<String> sidewalk, Optional<String> lines, Optional<String> bridge, Optional<String> bridgeRail,
-            boolean markings, boolean lamps, boolean signals) {
+            boolean markings, boolean lamps, boolean signals, int width,
+            Optional<Either<String, Map<String, Integer>>> verge, boolean flush) {
         public static final Codec<Kind> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Where.CODEC.optionalFieldOf("where", Where.ANY).forGetter(Kind::where),
                 Codec.doubleRange(0.0, 1000.0).optionalFieldOf("weight", 1.0).forGetter(Kind::weight),
@@ -100,7 +118,11 @@ public final class RoadKinds {
                 Codec.STRING.optionalFieldOf("bridge_rail").forGetter(Kind::bridgeRail),
                 Codec.BOOL.optionalFieldOf("markings", true).forGetter(Kind::markings),
                 Codec.BOOL.optionalFieldOf("lamps", true).forGetter(Kind::lamps),
-                Codec.BOOL.optionalFieldOf("signals", true).forGetter(Kind::signals))
+                Codec.BOOL.optionalFieldOf("signals", true).forGetter(Kind::signals),
+                Codec.intRange(MIN_WIDTH, FULL_WIDTH).optionalFieldOf("width", FULL_WIDTH).forGetter(Kind::width),
+                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
+                        .optionalFieldOf("verge").forGetter(Kind::verge),
+                Codec.BOOL.optionalFieldOf("flush", false).forGetter(Kind::flush))
                 .apply(i, Kind::new));
     }
 
@@ -158,14 +180,15 @@ public final class RoadKinds {
      * this game has), and the road then keeps the world's own.
      */
     public record Road(String id, String tier, Surface surface, Material sidewalk, Material lines, Material bridge,
-            Material bridgeRail, boolean markings, boolean lamps, boolean signals) {}
+            Material bridgeRail, boolean markings, boolean lamps, boolean signals, int verge, Surface vergeMix,
+            boolean flush) {}
 
     private record Bound(String id, Kind kind) {}
 
     /** The files of this game, and each one's blocks as they are first asked for (a tag is read when the world is up). */
-    private record Loaded(List<Bound> kinds, Map<String, Object[]> parts) {}
+    private record Loaded(List<Bound> kinds, Map<String, Object[]> parts, Map<String, BiomeMatch> biomes) {}
 
-    private static volatile Loaded loaded = new Loaded(List.of(), new ConcurrentHashMap<>());
+    private static volatile Loaded loaded = new Loaded(List.of(), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
 
     /** Reads the registry off a loaded level. */
     public static void bind(RegistryAccess access) {
@@ -175,11 +198,11 @@ public final class RoadKinds {
             for (var e : registry.entrySet())
                 kinds.add(new Bound(e.getKey().identifier().toString(), e.getValue()));
             kinds.sort(Comparator.comparing(Bound::id));
-            loaded = new Loaded(List.copyOf(kinds), new ConcurrentHashMap<>());
+            loaded = new Loaded(List.copyOf(kinds), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
             if (!kinds.isEmpty())
                 CityWorldMod.LOGGER.info("CityWorld roads: {} kind(s)", kinds.size());
         } catch (RuntimeException e) {
-            loaded = new Loaded(List.of(), new ConcurrentHashMap<>());
+            loaded = new Loaded(List.of(), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
             CityWorldMod.LOGGER.warn("CityWorld roads: could not read the registry: {}", e.toString());
         }
     }
@@ -236,6 +259,16 @@ public final class RoadKinds {
     }
 
     /**
+     * {@link #tier(CityWorldGenerator, int, int)} as the chunk's platmap has it ({@code PlatMap.roadTier}): a line
+     * that runs through a tunnel or over a bridge is a main road, and where two lines of the grid cross with only
+     * one of them built, the road there is of the built line's tier.
+     */
+    public static String tier(CityWorldGenerator generator, PlatMap platmap, int chunkX, int chunkZ) {
+        String planned = platmap == null ? null : platmap.roadTier(chunkX, chunkZ);
+        return planned != null ? planned : tier(generator, chunkX, chunkZ);
+    }
+
+    /**
      * For F3: the kind and tier of the road chunk here ("cityworld:lane (side)", or the tier alone where the world's
      * own road is laid), or null: not a road, or its platmap is not planned yet (nothing is planned to answer).
      */
@@ -260,13 +293,17 @@ public final class RoadKinds {
         Loaded now = loaded;
         if (!generator.roadKinds || now.kinds().isEmpty())
             return null;
-        String tier = tier(generator, chunkX, chunkZ);
+        String tier = tier(generator, platmap, chunkX, chunkZ);
         String district = Palettes.districtOf(platmap);
         String style = generator.styleHere().name();
         String look = Palettes.lookOf(generator);
         CityWorldGenerator.Zone zone = CityWorldGenerator.drawingZone();
         String state = zone == null || zone == CityWorldGenerator.Zone.WORLD ? null : zone.name();
         boolean vanillaLand = generator.citySites != null;
+        // the biome is the road chunk's own (as a building's palette theme is its own chunk's): asked only where a
+        // kind names biomes at all
+        net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = null;
+        boolean biomeAsked = false;
 
         List<Bound> fit = new ArrayList<>();
         int best = -1;
@@ -278,6 +315,14 @@ public final class RoadKinds {
             String land = w.land().toLowerCase(Locale.ROOT);
             if (land.equals("cityworld") && vanillaLand || land.equals("vanilla") && !vanillaLand)
                 continue;
+            if (!w.biomes().isEmpty()) {
+                if (!biomeAsked) {
+                    biome = generator.buildingBiomeAt(chunkX, chunkZ);
+                    biomeAsked = true;
+                }
+                if (!now.biomes().computeIfAbsent(b.id(), id -> BiomeMatch.parse(w.biomes())).matches(biome))
+                    continue;
+            }
             int rank = w.rank();
             if (rank > best) {
                 best = rank;
@@ -317,7 +362,9 @@ public final class RoadKinds {
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_LINES) ? (Material) parts[2] : null,
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE) ? (Material) parts[3] : null,
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE_RAIL) ? (Material) parts[4] : null,
-                k.markings(), k.lamps(), k.signals());
+                k.markings(), k.lamps(), k.signals(),
+                // a roadway narrower than the ten blocks (7.9) leaves a verge each side, between it and the pavement
+                (FULL_WIDTH - k.width()) / 2, (Surface) parts[5], k.flush());
     }
 
     /** An empty list is "any"; a road with no value for it (no district, no look) fits only "any". */
@@ -332,32 +379,39 @@ public final class RoadKinds {
         return false;
     }
 
-    /** A kind's blocks: {surface, sidewalk, lines, bridge, bridge rail}, each null where it names none. */
+    /** A kind's blocks: {surface, sidewalk, lines, bridge, bridge rail, verge}, each null where it names none. */
     private static Object[] find(String id, Kind k, long worldSeed) {
-        Surface surface = null;
-        if (k.surface().isPresent()) {
-            List<Material> blocks = new ArrayList<>();
-            List<Integer> weights = new ArrayList<>();
-            k.surface().get().ifLeft(name -> {
-                Material m = one(id, "surface", name, worldSeed);
-                if (m != null) {
-                    blocks.add(m);
-                    weights.add(1);
-                }
-            }).ifRight(mix -> mix.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
-                Material m = one(id, "surface", e.getKey(), worldSeed);
-                if (m != null) {
-                    blocks.add(m);
-                    weights.add(e.getValue());
-                }
-            }));
-            if (!blocks.isEmpty())
-                surface = new Surface(blocks, weights);
-        }
-        return new Object[] { surface, k.sidewalk().map(n -> one(id, "sidewalk", n, worldSeed)).orElse(null),
+        Surface verge = mix(id, "verge", k.verge(), worldSeed);
+        if (verge == null) // a narrow road that names no verge is edged with grass
+            verge = new Surface(List.of(Material.GRASS_BLOCK), List.of(1));
+        return new Object[] { mix(id, "surface", k.surface(), worldSeed),
+                k.sidewalk().map(n -> one(id, "sidewalk", n, worldSeed)).orElse(null),
                 k.lines().map(n -> one(id, "lines", n, worldSeed)).orElse(null),
                 k.bridge().map(n -> one(id, "bridge", n, worldSeed)).orElse(null),
-                k.bridgeRail().map(n -> one(id, "bridge_rail", n, worldSeed)).orElse(null) };
+                k.bridgeRail().map(n -> one(id, "bridge_rail", n, worldSeed)).orElse(null), verge };
+    }
+
+    /** A part that is one block or several by weight: null where it is left out, or names nothing this game has. */
+    private static Surface mix(String id, String part, Optional<Either<String, Map<String, Integer>>> named,
+            long worldSeed) {
+        if (named.isEmpty())
+            return null;
+        List<Material> blocks = new ArrayList<>();
+        List<Integer> weights = new ArrayList<>();
+        named.get().ifLeft(name -> {
+            Material m = one(id, part, name, worldSeed);
+            if (m != null) {
+                blocks.add(m);
+                weights.add(1);
+            }
+        }).ifRight(mix -> mix.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
+            Material m = one(id, part, e.getKey(), worldSeed);
+            if (m != null) {
+                blocks.add(m);
+                weights.add(e.getValue());
+            }
+        }));
+        return blocks.isEmpty() ? null : new Surface(blocks, weights);
     }
 
     /** A block by id, or one of a tag's ({@code #namespace:path}) for the world; null (and a line in the log) for neither. */
