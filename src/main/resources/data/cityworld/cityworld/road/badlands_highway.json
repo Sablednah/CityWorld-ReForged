@@ -1,0 +1,37 @@
+{
+  "where": {
+    "tiers": [
+      "highway"
+    ],
+    "districts": [
+      "farm",
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ],
+    "biomes": [
+      "#minecraft:is_badlands",
+      "#c:is_badlands",
+      "badlands",
+      "mesa"
+    ]
+  },
+  "sidewalk": "minecraft:red_sand",
+  "flush": true,
+  "width": 14,
+  "median": {
+    "width": 2,
+    "block": "minecraft:smooth_red_sandstone",
+    "lamps": true
+  },
+  "lamps": false,
+  "signals": false
+}
