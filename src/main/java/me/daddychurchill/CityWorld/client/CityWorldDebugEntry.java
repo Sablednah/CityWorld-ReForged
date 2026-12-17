@@ -84,7 +84,11 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
                 if (chunkKey != themeKey) {
                     themeKey = chunkKey;
                     lastTheme = context.paletteThemeAt(pos.getX() >> 4, pos.getZ() >> 4);
+                    lastRoad = me.daddychurchill.CityWorld.worldgen.RoadKinds.describe(context, pos.getX() >> 4, pos.getZ() >> 4);
                 }
+                // the kind of road underfoot and its tier (7.8, worldgen/RoadKinds)
+                if (lastRoad != null)
+                    displayer.addLine("[CityWorld] road kind " + lastRoad);
                 // the world's own look (settings world.look) is read before a biome theme: say which is in charge
                 String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(context);
                 if (look != null)
@@ -134,6 +138,7 @@ public class CityWorldDebugEntry implements DebugScreenEntry {
     private long themeKey = Long.MIN_VALUE, cityKey = Long.MIN_VALUE;
     private java.util.List<String> cityLines;
     private String lastTheme;
+    private String lastRoad;
 
     private static String buildStamp() {
         String stamp = me.daddychurchill.CityWorld.BuildInfo.describe();

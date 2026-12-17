@@ -99,5 +99,7 @@ public final class CityWorldRegistries {
         event.worldRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
         // kinds of zone (ZoneKinds): a state and a look for a stretch of the world
         event.worldRegistry(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
+        // kinds of road (RoadKinds): what a road is made of by district, tier, look and zone
+        event.worldRegistry(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
     }
 }

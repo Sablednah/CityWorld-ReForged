@@ -810,6 +810,88 @@ public final class ChunkProbe {
         }
     }
 
+    /**
+     * {@code -Dcityworld.probe=survey:roads}: the road kinds (7.8, worldgen/RoadKinds) as a map of chunks,
+     * {@code -Dcityworld.probe.cells} platmaps (default 3) each way from the origin ({@code -Dcityworld.probe.at=x,z}
+     * in blocks to look elsewhere). A road chunk is its kind's letter ({@code a}, {@code b}... in id order), a
+     * capital on a main road; {@code =} a main road and {@code -} a side street of no kind (the world's one road);
+     * {@code .} no road. Then each platmap's district, and the tally. Beside it the streets over water
+     * ({@code SURVEY water}): {@code B} a raised bridge; flat on a low deck {@code f} straight, {@code +} a junction,
+     * {@code L} a bend, {@code e} a dead end; {@code ~} open water, {@code -} street on land. Platmaps are planned,
+     * no chunk is generated.
+     */
+    private static void surveyRoads(ServerLevel level) {
+        if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)) {
+            CityWorldMod.LOGGER.warn("SURVEY roads: this dimension is not CityWorld's");
+            return;
+        }
+        var ctx = cw.getContext(level);
+        int cells = Integer.getInteger("cityworld.probe.cells", 3);
+        int w = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+        String[] at = System.getProperty("cityworld.probe.at", "0,0").split(",");
+        int ox = Math.floorDiv(Integer.parseInt(at[0].trim()), w * 16), oz = Math.floorDiv(Integer.parseInt(at[1].trim()), w * 16);
+        java.util.Map<String, Integer> tally = new java.util.TreeMap<>();
+        java.util.Map<String, Integer> water = new java.util.TreeMap<>();
+        java.util.Map<String, Character> letters = new java.util.TreeMap<>();
+        CityWorldMod.LOGGER.warn("SURVEY roads: kinds {} (world lays them: {}), main roads every {} lines, moved up to {}",
+                me.daddychurchill.CityWorld.worldgen.RoadKinds.count(), ctx.roadKinds, ctx.getSettings().mainRoadSpacing,
+                ctx.getSettings().mainRoadJitter);
+        for (int cz = (oz - cells) * w; cz < (oz + cells + 1) * w; cz++) {
+            StringBuilder row = new StringBuilder(), wet = new StringBuilder();
+            for (int cx = (ox - cells) * w; cx < (ox + cells + 1) * w; cx++) {
+                if (Math.floorMod(cx, w) == 0)
+                    row.append(' ');
+                var platmap = ctx.getPlatMap(cx, cz);
+                var lot = platmap.getMapLot(cx, cz);
+                if (Math.floorMod(cx, w) == 0)
+                    wet.append(' ');
+                if (!(lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot road)) {
+                    row.append('.');
+                    wet.append(me.daddychurchill.CityWorld.Support.HeightInfo.getHeightsFast(ctx, cx << 4, cz << 4).isSea() ? '~' : '.');
+                    continue;
+                }
+                String name = road.roadKindName(ctx);
+                // streets over water (7.8): how each is drawn, and by its shape
+                if (me.daddychurchill.CityWorld.Plats.RoadLot.overWater(ctx, cx, cz)) {
+                    var around = new me.daddychurchill.CityWorld.Support.SurroundingRoads(platmap, cx - platmap.originX,
+                            cz - platmap.originZ, true);
+                    boolean ew = around.toWest() && around.toEast(), ns = around.toNorth() && around.toSouth();
+                    int arms = around.getNeighborCount();
+                    String shape = arms >= 3 ? "junction" : arms == 2 ? (ew || ns ? "straight" : "bend") : "end";
+                    boolean bridge = road.isBridge(ctx, cx, cz);
+                    water.merge(shape + (bridge ? " raised" : " flat"), 1, Integer::sum);
+                    wet.append(bridge ? 'B' : shape.equals("straight") ? 'f' : shape.equals("junction") ? '+' : shape.equals("bend") ? 'L' : 'e');
+                } else
+                    wet.append('-');
+                boolean main = name.endsWith("(main)") || name.equals("main");
+                String district = me.daddychurchill.CityWorld.Support.Palettes.districtOf(platmap);
+                tally.merge(district + " " + name, 1, Integer::sum);
+                if (name.indexOf(' ') < 0) {
+                    row.append(main ? '=' : '-');
+                    continue;
+                }
+                char letter = letters.computeIfAbsent(name.substring(0, name.indexOf(' ')), k -> (char) ('a' + letters.size()));
+                row.append(main ? Character.toUpperCase(letter) : letter);
+            }
+            CityWorldMod.LOGGER.warn("SURVEY roads {}{}", String.format("%5d", cz), row);
+            CityWorldMod.LOGGER.warn("SURVEY water {}{}", String.format("%5d", cz), wet);
+            if (Math.floorMod(cz, w) == w - 1) {
+                CityWorldMod.LOGGER.warn("SURVEY roads");
+                CityWorldMod.LOGGER.warn("SURVEY water");
+            }
+        }
+        for (int pz = oz - cells; pz <= oz + cells; pz++) {
+            StringBuilder row = new StringBuilder();
+            for (int px = ox - cells; px <= ox + cells; px++)
+                row.append(String.format(" %-12s", me.daddychurchill.CityWorld.Support.Palettes.districtOf(ctx.getPlatMap(px * w, pz * w))));
+            CityWorldMod.LOGGER.warn("SURVEY districts {}{}", String.format("%5d", pz * w), row);
+        }
+        CityWorldMod.LOGGER.warn("SURVEY roads: letters {}", letters);
+        tally.forEach((k, v) -> CityWorldMod.LOGGER.warn("SURVEY roads: {} x {}", v, k));
+        // (the water map: B a raised bridge; flat on a low deck f straight, + junction, L bend, e dead end; ~ open water)
+        CityWorldMod.LOGGER.warn("SURVEY water: streets over water {}", water);
+    }
+
     private static void surveySites(ServerLevel level) {
         if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw)
                 || cw.citySites() == null) {
@@ -1673,6 +1755,10 @@ public final class ChunkProbe {
             }
             if (spec.startsWith("survey:zones")) {
                 surveyZones(level);
+                return;
+            }
+            if (spec.startsWith("survey:roads")) {
+                surveyRoads(level);
                 return;
             }
             if (spec.startsWith("find:chasm")) {
