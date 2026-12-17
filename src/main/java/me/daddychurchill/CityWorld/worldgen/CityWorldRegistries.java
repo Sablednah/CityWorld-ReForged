@@ -49,5 +49,6 @@ public final class CityWorldRegistries {
         DynamicRegistries.register(Airborne.CRAFT, Airborne.Craft.CODEC);
         DynamicRegistries.register(LookSwaps.SWAPS, LookSwaps.File.CODEC);
         DynamicRegistries.register(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
+        DynamicRegistries.register(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
     }
 }

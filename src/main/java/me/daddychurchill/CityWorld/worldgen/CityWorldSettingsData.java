@@ -405,7 +405,17 @@ public record CityWorldSettingsData(
     public record Roads(boolean driveOnLeft, int speedLimitUrban, int speedLimitRural, double oddsOfSpeedRepeat,
             boolean skybridges, double oddsOfSkybridge, int skybridgeMinFloors, double oddsOfStreetRope, boolean wildBridges,
             int wildBridgeDepth, int wildBridgeSpan, double oddsOfWildBridge, int wildBridgeRegion, Vehicles vehicles,
-            CarParks carParks) {
+            CarParks carParks, Kinds kinds) {
+
+        /** The 7.7 shape, for callers from before road kinds: the default {@code kinds}. */
+        public Roads(boolean driveOnLeft, int speedLimitUrban, int speedLimitRural, double oddsOfSpeedRepeat,
+                boolean skybridges, double oddsOfSkybridge, int skybridgeMinFloors, double oddsOfStreetRope,
+                boolean wildBridges, int wildBridgeDepth, int wildBridgeSpan, double oddsOfWildBridge, int wildBridgeRegion,
+                Vehicles vehicles, CarParks carParks) {
+            this(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge,
+                    skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge,
+                    wildBridgeRegion, vehicles, carParks, Kinds.DEFAULT);
+        }
 
         public static final Roads DEFAULT = new Roads(false, 50, 30, Odds.oddsUnlikely,
                 false, Odds.oddsSomewhatLikely, 6, Odds.oddsSomewhatLikely, true, 8, 48, Odds.oddsLikely, 32, Vehicles.DEFAULT,
@@ -426,27 +436,60 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("oddsOfWildBridge", Odds.oddsLikely).forGetter(Roads::oddsOfWildBridge),
                 Codec.INT.optionalFieldOf("wildBridgeRegion", 32).forGetter(Roads::wildBridgeRegion),
                 Vehicles.CODEC.optionalFieldOf("vehicles", Vehicles.DEFAULT).forGetter(Roads::vehicles),
-                CarParks.CODEC.optionalFieldOf("carParks", CarParks.DEFAULT).forGetter(Roads::carParks)
+                CarParks.CODEC.optionalFieldOf("carParks", CarParks.DEFAULT).forGetter(Roads::carParks),
+                Kinds.CODEC.optionalFieldOf("kinds", Kinds.DEFAULT).forGetter(Roads::kinds)
         ).apply(i, Roads::new));
 
+        public Roads withKinds(Kinds v) {
+            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks, v);
+        }
+
         public Roads withDriveOnLeft(boolean v) {
-            return new Roads(v, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks);
+            return new Roads(v, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks, kinds);
         }
 
         public Roads withSkybridges(boolean v) {
-            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, v, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks);
+            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, v, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks, kinds);
         }
 
         public Roads withVehicles(boolean v) {
-            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles.withEnabled(v), carParks);
+            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles.withEnabled(v), carParks, kinds);
         }
 
         public Roads withCarParks(boolean v) {
-            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks.withEnabled(v));
+            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, wildBridges, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks.withEnabled(v), kinds);
         }
 
         public Roads withWildBridges(boolean v) {
-            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, v, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks);
+            return new Roads(driveOnLeft, speedLimitUrban, speedLimitRural, oddsOfSpeedRepeat, skybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, v, wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion, vehicles, carParks, kinds);
+        }
+    }
+
+    /**
+     * Road kinds (7.8, {@code worldgen/RoadKinds}): what a road is made of by district, tier, look and zone, from
+     * {@code data/<namespace>/cityworld/road/*.json}. {@code enabled}: unset, a world made with 7.8 or later lays
+     * them and an older one keeps its single road; {@code false} keeps the single road in a new world too, and
+     * {@code true} lays them in the chunks an older world has yet to make. {@code mainSpacing}: a main road every
+     * this many lines of the road grid on average (1: every road is one); {@code mainJitter}: how many lines the
+     * seed may move each one, so they do not come as a ruled pattern (0: exactly every {@code mainSpacing}).
+     */
+    public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets) {
+
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0);
+
+        public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
+                Codec.intRange(1, 16).optionalFieldOf("mainSpacing", 3).forGetter(Kinds::mainSpacing),
+                Codec.intRange(0, 15).optionalFieldOf("mainJitter", 1).forGetter(Kinds::mainJitter),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("missingStreets", 1.0).forGetter(Kinds::missingStreets)
+        ).apply(i, Kinds::new));
+
+        public Kinds withEnabled(java.util.Optional<Boolean> v) {
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets);
+        }
+
+        public Kinds withMissingStreets(double v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, v);
         }
     }
 
