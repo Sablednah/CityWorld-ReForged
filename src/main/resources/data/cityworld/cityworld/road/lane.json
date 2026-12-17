@@ -17,5 +17,7 @@
     ]
   },
   "markings": false,
-  "signals": false
+  "signals": false,
+  "width": 6,
+  "verge": "minecraft:grass_block"
 }

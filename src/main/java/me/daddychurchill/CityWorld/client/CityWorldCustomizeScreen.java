@@ -319,7 +319,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 CityWorldCustomizeScreen::styleLabel, this::onStyleChanged);
         if (styleLocked) {
             stylePicker.active = false;
-            stylePicker.setTooltip(net.minecraft.client.gui.components.Tooltip
+            stick(stylePicker, net.minecraft.client.gui.components.Tooltip
                     .create(Component.translatable("cityworld.lock.style")));
         }
         addRow(stylePicker, null);
@@ -336,7 +336,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         };
         CycleButton<Boolean> land = cycle("Land", new Boolean[] { false, true }, cities.vanillaTerrain(),
                 v -> Component.literal(v ? "Vanilla, cities apart" : "CityWorld"), setLand);
-        land.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(land, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla, cities apart: a normal vanilla world — its terrain, caves, villages and animals — with a "
                         + "city every so often, like a village, each on its own level. CityWorld: CityWorld's own "
                         + "terrain, a world of cities. Only for the Modern, Apocalypse, Classic, Destroyed and Sparse styles.")));
@@ -350,7 +350,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     cities = cities.withSpacing(v);
                     refit[0].run();
                 });
-        spacing.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(spacing, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: one city at most per this many blocks each way. Fewer where the sea or the "
                         + "mountains refuse a site.")));
         addRow(land, spacing);
@@ -360,7 +360,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CycleButton<Integer> reach = cycle("Highway reach", withValue(REACH_CHOICES, cities.highways().reach()),
                 cities.highways().reach(), v -> Component.literal(v == 1 ? "next city only" : "up to " + v + " cells"),
                 v -> cities = cities.withHighways(cities.highways().withReach(v)));
-        reach.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(reach, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: how many city spacings a highway may run past empty ground to the next city. A "
                         + "lower reach reads less of the land when a place is first visited, which matters on terrain "
                         + "that loads its map from the internet (Terrarium Expanded).")));
@@ -375,6 +375,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 // a preset CityWorld's own land cannot take biomes from only means something on vanilla land
                 if (!v.feedsCityLand() && !cities.vanillaTerrain()) {
                     land.setValue(true);
+                    keepTip(land);
                     setLand.accept(true);
                 }
                 // Terrarium's Earth fetches its map as the land is read: next-door highways only, unless chosen
@@ -382,9 +383,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 if (v.earth() && cities.highways().reach() == usual) {
                     cities = cities.withHighways(cities.highways().withReach(1));
                     reach.setValue(1);
+                    keepTip(reach);
                 }
             });
-            terrain.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(terrain, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                     "The world type whose terrain and biomes the land follows. On vanilla land the terrain is this "
                             + "one's, with CityWorld's cities on it; on CityWorld's own land its biomes are offered in "
                             + "the wild. A terrain mod's world type appears here when the mod is installed. Choosing "
@@ -404,21 +406,22 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 });
         refit[0] = () -> {
             size.setValue(size.getValue()); // re-render the label for the new spacing or variance
-            size.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(citySizeTip())));
+            keepTip(size);
+            stick(size, net.minecraft.client.gui.components.Tooltip.create(Component.literal(citySizeTip())));
         };
         refit[0].run();
-        vary.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(vary, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: a city may be this many districts bigger or smaller than the size.")));
         addRow(size, vary);
         CycleButton<Integer> rise = cycle("Street level range", withValue(RISE_CHOICES, cities.levelRange()), cities.levelRange(),
                 v -> Component.literal(v == 0 ? "sea level only" : "up to " + v + " above sea"),
                 v -> cities = cities.withLevelRange(v));
-        rise.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(rise, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: a city stands on the land's own level, up to this far above the sea; higher "
                         + "ground gets no city. Every city keeps to one level.")));
         CycleButton<Boolean> rivers = cycle("Rivers", new Boolean[] { false, true }, cities.rivers(),
                 v -> Component.literal(v ? "On" : "Off"), v -> cities = cities.withRivers(v));
-        rivers.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(rivers, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "CityWorld land only: streams from the mountains, down falls and through lakes, across the "
                         + "plain and its cities to the sea, widening as they go. Roads bridge them. Vanilla land "
                         + "keeps vanilla's own rivers.")));
@@ -427,7 +430,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CycleButton<Boolean> oceans = cycle("Oceans", new Boolean[] { false, true }, cities.oceans().enabled(),
                 v -> Component.literal(v ? "On" : "Off"),
                 v -> cities = cities.withOceans(cities.oceans().withEnabled(v)));
-        oceans.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(oceans, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "CityWorld land only: now and then the land runs down to a wide, deep ocean, with vanilla's ocean "
                         + "biomes, monuments, ruins and shipwrecks, and any mod's sea biomes. Vanilla land has its "
                         + "own oceans.")));
@@ -437,7 +440,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> cities = cities.withOceans(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Oceans(
                         cities.oceans().enabled(), cities.oceans().size(), v / 100.0, cities.oceans().depth(),
                         cities.oceans().shelf(), cities.oceans().rigs(), cities.oceans().seas())));
-        oceanShare.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(oceanShare, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "CityWorld land only: how much of the land is deep ocean, roughly (it varies by seed).")));
         addRow(oceans, oceanShare);
         byLabel.put("Oceans", oceans);
@@ -445,7 +448,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CycleButton<Boolean> highwaysButton = cycle("Highways", new Boolean[] { false, true }, cities.highways().enabled(),
                 v -> Component.literal(v ? "On" : "Off"),
                 v -> cities = cities.withHighways(cities.highways().withEnabled(v)));
-        highwaysButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(highwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: a road from each city to the nearest city east and south (up to three cells past "
                         + "empty ones), leaving along the city's "
                         + "own streets, winding round the hills, cut through them, bridged over rivers and tunnelled "
@@ -457,7 +460,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CycleButton<Integer> coast = cycle("Sea under a city", withValue(SEA_CHOICES, sea), sea,
                 v -> Component.literal(v == 0 ? "none" : "up to " + v + "%"),
                 v -> cities = cities.withMaxWater(v / 100.0));
-        coast.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(coast, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land only: how much of a city's ground may be sea. A city fills that part in to its "
                         + "own level, so a coastal city takes a bite out of the ocean; \"none\" keeps cities off "
                         + "the water (an inlet narrower than the points it is judged by can still be filled).")));
@@ -466,7 +469,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         CycleButton<Integer> settled = cycle("Biggest real city", withValue(SETTLED_CHOICES, cities.settledLargest()),
                 cities.settledLargest(), v -> Component.literal(v + " x " + v + " districts"),
                 v -> cities = cities.withSettledLargest(v));
-        settled.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(settled, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land with real-world towns (CityWorld: Terrarium Compatibility), in a world made with 7.7 or "
                         + "later: the most districts (160 blocks each) across a city is built. A city is as big as "
                         + "the map has it up to this, and reaches past its spacing into the land beside it. London at "
@@ -482,10 +485,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> Component.literal(v ? "Ruined city (1:1)" : "Vanilla"), v -> ruinedNether = v);
         if (CityWorldPackConfig.lockedRuinedNether().isPresent()) {
             nether.active = false;
-            nether.setTooltip(net.minecraft.client.gui.components.Tooltip
+            stick(nether, net.minecraft.client.gui.components.Tooltip
                     .create(Component.translatable("cityworld.lock.world_type")));
         } else {
-            nether.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(nether, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                     "Ruined city: the overworld's city in ruins, Nether biomes, fortresses and bastions, portals at 1:1")));
         }
         addRow(nether, null);
@@ -494,10 +497,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> Component.literal(v ? "Cities on the islands" : "Vanilla"), v -> cityWorldEnd = v);
         if (CityWorldPackConfig.lockedCityWorldEnd().isPresent()) {
             end.active = false;
-            end.setTooltip(net.minecraft.client.gui.components.Tooltip
+            stick(end, net.minecraft.client.gui.components.Tooltip
                     .create(Component.translatable("cityworld.lock.world_type")));
         } else {
-            end.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(end, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                     "Cities on the islands: vanilla's End throughout — dragon fight, outer islands, chorus, end cities — with CityWorld cities on the flat of the outer islands")));
         }
         addRow(end, null);
@@ -512,7 +515,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     b -> this.minecraft.gui.setScreen(new CityWorldStructuresScreen(this, structureEntriesNow(), structures,
                             this::reopened)))
                     .size(WIDTH * 2 + 10, HEIGHT).build();
-            pick.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(pick, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                     "Which vanilla and mod structures this world places: villages, mansions, a mod's dungeons. "
                             + "CityWorld keeps its cities clear of them.")));
             addRow(pick, null);
@@ -584,7 +587,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     if (includeSchematics)
                         schematics = v;
                 });
-        schematicButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(schematicButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "All: CityWorld's bundled buildings and yours (config/cityworld/schematics). Mine only: yours, among "
                         + "CityWorld's own buildings. Mine, nothing else: a city of roads and your schematics alone.")));
         pair(row, schematicButton);
@@ -750,6 +753,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withMissingStreets(v))),
                 "How often a quiet district (houses, low and mid rise, shops) leaves one of its inner streets out,"
                         + " for bigger blocks. Main roads always run through."));
+        pair(row, tip(onOff("Narrow roads", roads.kinds().narrowRoads(),
+                v -> roads = roads.withKinds(roads.kinds().withNarrowRoads(v))),
+                "With road styles by district: lanes, tracks and country roads narrower than the town's streets,"
+                        + " with a grass verge each side. Off: every road is the full width."));
         flush(row);
         applyLand();
     }
@@ -880,7 +887,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
 
     private CycleButton<Boolean> onOff(String label, boolean init, Consumer<Boolean> setter) {
         CycleButton<Boolean> button = CycleButton.onOffBuilder(init)
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
+                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                    setter.accept(v);
+                    keepTip(b);
+                });
         greyIfLocked(button, label);
         return button;
     }
@@ -901,7 +911,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 .withValues(Crowd.values())
                 .withTooltip(c -> net.minecraft.client.gui.components.Tooltip.create(
                         Component.literal(c.ordinal() >= heavy.ordinal() ? tip + CROWD_WARNING : tip)))
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
+                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                    setter.accept(v);
+                    keepTip(b);
+                });
         greyIfLocked(button, label);
         return button;
     }
@@ -944,15 +957,42 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private CycleButton<Chance> chance(String label, Chance init, Consumer<Chance> setter) {
         CycleButton<Chance> button = CycleButton.<Chance>builder(c -> Component.literal(c.label), init)
                 .withValues(Chance.values())
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
+                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                    setter.accept(v);
+                    keepTip(b);
+                });
         greyIfLocked(button, label);
         return button;
+    }
+
+    /**
+     * The tooltip each widget was given. A cycle button sets its tooltip again from its builder at every change of
+     * value, and a builder without one answers none: a tooltip given to the button afterwards was gone from the first
+     * press until the screen was opened again (owner, 2026-12-16). So every tooltip is given through {@link #stick},
+     * and a button gets its own back once its value has changed ({@link #keepTip}).
+     */
+    private static final java.util.Map<AbstractWidget, net.minecraft.client.gui.components.Tooltip> TIPS = java.util.Collections
+            .synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static void stick(AbstractWidget w, net.minecraft.client.gui.components.Tooltip tooltip) {
+        w.setTooltip(tooltip);
+        if (tooltip == null)
+            TIPS.remove(w);
+        else
+            TIPS.put(w, tooltip);
+    }
+
+    /** After a change of value: the tooltip the widget was given, back on it. */
+    private static void keepTip(AbstractWidget w) {
+        net.minecraft.client.gui.components.Tooltip tooltip = TIPS.get(w);
+        if (tooltip != null)
+            w.setTooltip(tooltip);
     }
 
     /** A tooltip on a widget the style does not lock (a locked one keeps its "Locked by" tooltip). */
     private static AbstractWidget tip(AbstractWidget w, String text) {
         if (w.active)
-            w.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(text)));
+            stick(w, net.minecraft.client.gui.components.Tooltip.create(Component.literal(text)));
         return w;
     }
 
@@ -961,7 +1001,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private void greyIfLocked(AbstractWidget w, String label) {
         if (lockedKeys.contains(label)) {
             w.active = false;
-            w.setTooltip(net.minecraft.client.gui.components.Tooltip
+            stick(w, net.minecraft.client.gui.components.Tooltip
                     .create(Component.literal("Locked by the " + styleLabel(style).getString() + " style")));
         }
     }
@@ -1223,7 +1263,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private static <T> CycleButton<T> cycle(String label, T[] values, T init,
             java.util.function.Function<T, Component> render, Consumer<T> setter) {
         return CycleButton.<T>builder(render, init).withValues(values)
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> setter.accept(v));
+                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                    setter.accept(v);
+                    keepTip(b);
+                });
     }
 
     /**
@@ -1275,7 +1318,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         choices, current, me.daddychurchill.CityWorld.api.CustomizeRows.Choice::label,
                         v -> mine.put(r.key(), v.value()));
                 if (r.tooltip() != null)
-                    button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(r.tooltip()));
+                    stick(button, net.minecraft.client.gui.components.Tooltip.create(r.tooltip()));
                 widgets.add(button);
                 pending.add(button);
                 if (pending.size() == 2) {

@@ -271,6 +271,8 @@ public class CityWorldSettings {
     public double missingStreets = 1.0;
     public java.util.Optional<Boolean> roadKindsEnabled = java.util.Optional.empty();
     public int mainRoadSpacing = 3, mainRoadJitter = 1;
+    /** Whether a road kind's width is kept (roads.kinds.narrowRoads, 7.9); off, every road is the full ten blocks. */
+    public boolean narrowRoads = true;
     /** Train mods at the stations (subways.stops/oddsOfTrain/trainCarriages; see Support/Railway). */
     public boolean subwayStops = true;
     public double oddsOfParkedTrain = CityWorldSettingsData.Subways.TRAIN_ODDS;
@@ -724,6 +726,7 @@ public class CityWorldSettings {
         missingStreets = data.roads().kinds().missingStreets();
         mainRoadSpacing = data.roads().kinds().mainSpacing();
         mainRoadJitter = data.roads().kinds().mainJitter();
+        narrowRoads = data.roads().kinds().narrowRoads();
         speedLimitUrban = data.roads().speedLimitUrban();
         speedLimitRural = data.roads().speedLimitRural();
         oddsOfSpeedRepeat = data.roads().oddsOfSpeedRepeat();
@@ -903,7 +906,7 @@ public class CityWorldSettings {
                         streetVehicles, oddsOfStreetVehicle, vehicleFuel, vehicleFuelMin),
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
                         carParkMinLevels, carParkMaxLevels),
-                new CityWorldSettingsData.Kinds(roadKindsEnabled, mainRoadSpacing, mainRoadJitter, missingStreets));
+                new CityWorldSettingsData.Kinds(roadKindsEnabled, mainRoadSpacing, mainRoadJitter, missingStreets, narrowRoads));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
                 overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
     }
