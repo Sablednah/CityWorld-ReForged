@@ -25,8 +25,15 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 ## ▶ Where this is, and what's next (2026-12-12)
 
 **▶ Resume here (2026-12-17, morning): 7.8 ROADS, 7.9 WIDTHS and 7.10 HIGHWAYS (+ its review fixes, "710b") are
-BUILT on all twelve lines, and a first 8.0 RAILWAY on master only (default off): ALL UNCOMMITTED, NOT pushed, version
-still 7.7.1** (owner: "all good - lets get the ball rolling. Go ahead and build"; plan and his decisions in memory
+BUILT on all twelve lines, and a first 8.0 RAILWAY on master only (default off): COMMITTED LOCALLY on all twelve
+(owner, 2026-12-17: "yes commit locally"), NOT pushed, version still 7.7.1** — master `94b23b1e` (7.8), `9dd8d6c2`
+(7.9), `f0792712` (7.10), `1ea89ef0` (rail) + CLAUDE.md; each line three commits (7.8, 7.9, 7.10), heads: 1.20.1
+`3b1a544a`, 1.20.1-fabric `f960fefc`, 1.21.1 `49b26cb9`, 1.21.1-fabric `5f0a0e30`, 1.21.11-fabric `06cf7ada`, 26.1
+`f327a932`, 26.1-fabric `64893c60`, 26.2 `7bc5b890`, 26.2-fabric `eb6c4ce7`, 26.3 `7750baf6`, 26.3-fabric `2a5bbfee`.
+The stage commits were cut from the states saved through the night (`~/.cache/cityworld-roads78|79|710/`) with a
+temporary index; the 7.8 and 7.9 commits were compiled and tested when they were the working state, not again at
+commit time. Where the bullets below say "uncommitted" they describe the night it was built. **Vivo is at
+`192.168.4.75` (wired) from 2026-12-17.**  (owner: "all good - lets get the ball rolling. Go ahead and build"; plan and his decisions in memory
 `cityworld-roads-by-district-next` and `cityworld-railways-plan`; stages 7.8 kinds, 7.9 widths, 7.10 highways, 8.0 rail).
 - **What 7.8 is:** road kinds as data (`data/<ns>/cityworld/road/<name>.json`, registry `cityworld:road`,
   `worldgen/RoadKinds`): `where` (tiers main/side, districts, styles, looks, states, land) and parts (surface as block,
