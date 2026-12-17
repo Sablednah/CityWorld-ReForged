@@ -807,7 +807,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     highways = roads.enabled() && oceansStamped() && !Boolean.getBoolean("cityworld.highways.off")
                             ? new Highways(citySites, (x, z) -> (int) Math.floor(surface.compute(
                                     new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z))), roads,
-                                    TerrariumBridge.waterOf(land), realWater)
+                                    TerrariumBridge.waterOf(land), realWater, madeWith() >= MADE_WITH_ROAD_KINDS)
                             : null;
                     vanillaOverworld = local = built;
                 }
@@ -849,8 +849,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private void drawHighways(CityWorldGenerator context, ChunkAccess chunk, boolean again) {
         ChunkPos pos = chunk.getPos();
         int minX = pos.getMinBlockX(), minZ = pos.getMinBlockZ();
-        int half = highways.halfWidth();
-        int reach = half + Highways.SIDE + 2;
+        int widest = highways.halfWidth();
+        int reach = widest + Highways.SIDE + 2;
         var links = highways.linksTouching(minX - reach, minZ - reach, minX + 15 + reach, minZ + 15 + reach);
         if (links.isEmpty())
             return;
@@ -867,7 +867,6 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         BlockState light = net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState();
         BlockState tubeGlass = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
         int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
-        double deckEdge = half + 0.5;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         java.util.BitSet cut = null;
         // Vanilla's carvers run after this and skip a block already in the chunk's carving mask: marking the road's own
@@ -880,9 +879,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 tops[x << 4 | z] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
-                var near = Highways.nearest(links, minX + x + 0.5, minZ + z + 0.5, half + Highways.SIDE + 1);
+                var near = Highways.nearestDeck(links, minX + x + 0.5, minZ + z + 0.5, widest + Highways.SIDE + 1);
                 if (near == null)
                     continue;
+                // the road's own width here (7.10: a dual carriageway or a motorway in the open, the street's at a gate)
+                int half = near.link().halfAt(near.along());
+                if (near.distance() > half + Highways.SIDE + 1)
+                    continue;
+                boolean dual = near.link().dualAt(near.along());
+                double deckEdge = half + 0.5;
                 int bx = minX + x, bz = minZ + z;
                 int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 int sky = Math.max(top, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
@@ -916,7 +921,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         chunk.setBlockState(cursor.set(bx, roof, bz), light);
                     if (!wall)
                         drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab,
-                                lines, edge, false, rail);
+                                lines, edge, false, rail, dual);
                     roadBed(chunk, cursor, bx, bz, deck, stone);
                     continue;
                 }
@@ -943,7 +948,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             chunk.setBlockState(cursor.set(bx, deck, bz), masonry);
                         else
                             drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement,
-                                    pavementSlab, lines, edge, false, rail);
+                                    pavementSlab, lines, edge, false, rail, dual);
                         roadBed(chunk, cursor, bx, bz, deck, stone);
                         continue;
                     }
@@ -966,7 +971,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         chunk.setBlockState(cursor.set(bx, arch, bz), light);
                     if (!wall) {
                         drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab,
-                                lines, edge, false, rail);
+                                lines, edge, false, rail, dual);
                         chunk.setBlockState(cursor.set(bx, deck - 1, bz), masonry);
                     }
                     // it lies on the sea bed: where the grade keeps it above the bed (its ramps, a trench), the bed is
@@ -987,7 +992,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     for (int y = Math.max(sky, deck + 6); y > deck; y--)
                         chunk.setBlockState(cursor.set(bx, y, bz), air);
                     drawDeck(chunk, cursor, bx, bz, deck, halfStep, d, deckEdge, near.along(), pavement, pavementSlab, lines,
-                            edge, bridge, rail);
+                            edge, bridge, rail, dual);
                     if (!bridge) {
                         // banked up to the deck where the ground is lower (water too), on a bed over any cave
                         for (int y = top + 1; y < deck; y++)
@@ -997,7 +1002,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         chunk.setBlockState(cursor.set(bx, deck - 1, bz), edge);
                         // piers every sixteen blocks, under each side of the deck, down to the ground or sea bed
                         double m = near.along() % 16;
-                        if ((m < 1.0 || m > 15.0) && d > half - 1.5 && d <= deckEdge)
+                        // (and under the median of a wide deck: its span is twice a street's)
+                        if ((m < 1.0 || m > 15.0) && (d > half - 1.5 && d <= deckEdge || dual && d < 1.0))
                             for (int y = deck - 2; y > top && y > floor; y--)
                                 chunk.setBlockState(cursor.set(bx, y, bz), masonry);
                     }
@@ -1058,7 +1064,6 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (kit == null && !PoleSigns.any())
             return;
         boolean left = context.getSettings().driveOnLeft;
-        int side = highways.halfWidth() + 1;
         int run = Highways.STEEP_RUN_SAMPLES;
         for (Highways.Link link : links) {
             int n = link.x().length;
@@ -1074,7 +1079,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 // further out a gantry over its lanes naming the city it is coming to
                 spots.add(new Object[] { k + dir * 8, -dir, "motorway_end" });
                 if (PoleSigns.has("gantry"))
-                    highwayGantry(context, chunk, link, k + dir * 24, -dir, end == 0 ? 0 : n - 1, side, left);
+                    highwayGantry(context, chunk, link, k + dir * 24, -dir, end == 0 ? 0 : n - 1,
+                            link.halfAt((k + dir * 24) * (double) Highways.STEP) + 1, left);
             }
             for (int k = 0; k < n; ) {
                 if (link.kind()[k] != Highways.Kind.TUNNEL && link.kind()[k] != Highways.Kind.TUBE) {
@@ -1100,7 +1106,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 last = e;
             }
             for (Object[] spot : spots)
-                highwaySign(chunk, kit, link, (int) spot[0], (int) spot[1], (String) spot[2], side, left);
+                highwaySign(chunk, kit, link, (int) spot[0], (int) spot[1], (String) spot[2],
+                        link.halfAt((int) spot[0] * (double) Highways.STEP) + 1, left);
         }
     }
 
@@ -1309,9 +1316,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      */
     private void sweepHighways(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
         ChunkPos pos = chunk.getPos();
-        int half = highways.halfWidth();
-        double deckEdge = half + 0.5;
-        int reach = half + Highways.SIDE + 2;
+        int widest = highways.halfWidth();
+        int reach = widest + Highways.SIDE + 2;
         int x0 = pos.getMinBlockX() - 16, z0 = pos.getMinBlockZ() - 16;
         var links = highways.linksTouching(x0 - reach, z0 - reach, x0 + 47 + reach, z0 + 47 + reach);
         if (links.isEmpty())
@@ -1337,9 +1343,14 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 for (int x = 0; x < 16; x++)
                     for (int z = 0; z < 16; z++) {
                         int bx = (chunkX << 4) + x, bz = (chunkZ << 4) + z;
-                        var near = Highways.nearest(links, bx + 0.5, bz + 0.5, reach);
+                        var near = Highways.nearestDeck(links, bx + 0.5, bz + 0.5, reach);
                         if (near == null)
                             continue;
+                        int half = near.link().halfAt(near.along());
+                        if (near.distance() > half + Highways.SIDE + 2)
+                            continue;
+                        boolean dual = near.link().dualAt(near.along());
+                        double deckEdge = half + 0.5;
                         int deck = deckY(near, floor, ceiling, slabbed);
                         boolean step = halfStep(near, floor, ceiling, deck, slabbed);
                         double d = near.distance();
@@ -1353,8 +1364,22 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             if (kind != Highways.Kind.TUNNEL && (on.isAir() || !on.getFluidState().isEmpty()
                                     || on.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)))
                                 drawDeck(level.getChunk(chunkX, chunkZ), cursor, bx, bz, deck, step, d, deckEdge, near.along(),
-                                        pavement, pavementSlab, lines, edge, kind == Highways.Kind.BRIDGE, rail);
-                            int from = deck + 1 + (step ? 1 : 0) + (kerb && kind == Highways.Kind.BRIDGE ? 1 : 0);
+                                        pavement, pavementSlab, lines, edge, kind == Highways.Kind.BRIDGE, rail, dual);
+                            // (the median's barrier stands, as a bridge's railing does)
+                            int from = deck + 1 + (step ? 1 : 0)
+                                    + (kerb && kind == Highways.Kind.BRIDGE || dual && d < MEDIAN_BARRIER ? 1 : 0);
+                            // 7.10: a railing and a barrier are walls that join (they were written as the chunk was
+                            // shaped, each a post on its own: a row of bollards down a motorway). This chunk's own
+                            // only: every neighbour it could join is inside the region
+                            if (dx == 0 && dz == 0 && from > deck + 1 + (step ? 1 : 0) && highways.joinsRails()) {
+                                BlockState post = level.getBlockState(cursor.set(bx, from - 1, bz));
+                                if (post.is(rail.getBlock())) {
+                                    BlockState joined = me.daddychurchill.CityWorld.Support.SupportBlocks
+                                            .shapedByNeighbours(post, level, cursor);
+                                    if (joined != post && !joined.isAir())
+                                        level.setBlock(cursor, joined, 2);
+                                }
+                            }
                             int to = deck + (kerb ? 4 : 5);
                             for (int y = from; y <= to; y++) {
                                 BlockState there = level.getBlockState(cursor.set(bx, y, bz));
@@ -1433,12 +1458,28 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     /** How far under a highway's deck the carvers are kept out: a ravine may pass beneath, not through. */
     private static final int CARVE_GUARD = 16;
 
+    /** How near the centreline a dual carriageway's median carries its barrier: a line a block thick that never breaks. */
+    private static final double MEDIAN_BARRIER = 0.75;
+
     /** One column of a highway's deck: pavement (a dash on the centreline), or the kerb; a slab on it for a half step. */
     private static void drawDeck(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int bz, int deck,
             boolean halfStep, double d, double deckEdge, double along, BlockState pavement, BlockState pavementSlab,
-            BlockState lines, BlockState edge, boolean railed, BlockState rail) {
-        boolean kerb = d > deckEdge;
-        boolean dash = !kerb && d < 0.75 && ((int) (along / 4)) % 2 == 0;
+            BlockState lines, BlockState edge, boolean railed, BlockState rail, boolean dual) {
+        // 7.10, two carriageways: the median down the middle is kerb, with a barrier along its centre, and each
+        // carriageway has a dashed line between its lanes (every Highways.LANE blocks out from the median)
+        double medianEdge = Highways.MEDIAN / 2.0;
+        boolean median = dual && d <= medianEdge;
+        boolean kerb = d > deckEdge || median;
+        boolean dash = ((int) (along / 4)) % 2 == 0;
+        if (kerb)
+            dash = false;
+        else if (dual) {
+            long lane = Math.round((d - medianEdge) / Highways.LANE);
+            double at = medianEdge + lane * Highways.LANE;
+            dash = dash && lane >= 1 && at < deckEdge - 1.5 && Math.abs(d - at) < 0.5;
+        } else
+            dash = dash && d < 0.75;
+        railed = railed && !median || median && d < MEDIAN_BARRIER;
         chunk.setBlockState(cursor.set(bx, deck, bz), kerb ? edge : dash && !halfStep ? lines : pavement);
         if (halfStep) {
             BlockState lineSlab = dash ? slabOf(lines) : null;
