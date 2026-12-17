@@ -1,0 +1,41 @@
+{
+  "where": {
+    "tiers": [
+      "highway"
+    ],
+    "districts": [
+      "farm",
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ],
+    "biomes": [
+      "#cityworld:ground/sand",
+      "#c:is_desert",
+      "#forge:is_desert",
+      "#minecraft:is_beach",
+      "desert",
+      "dune",
+      "beach",
+      "!snowy"
+    ]
+  },
+  "sidewalk": "minecraft:sand",
+  "flush": true,
+  "width": 14,
+  "median": {
+    "width": 2,
+    "block": "minecraft:smooth_sandstone",
+    "lamps": true
+  },
+  "lamps": false,
+  "signals": false
+}
