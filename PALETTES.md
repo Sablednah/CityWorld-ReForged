@@ -328,6 +328,74 @@ are patches of districts `zones.size` across: big ones (`"size": 12`) make count
 **Check:** F3 names the zone you stand in and its look. `-Dcityworld.probe=survey:zones` on a dev server prints
 the map of them without generating a chunk.
 
+### Kinds of road (from 7.8)
+
+Until 7.8 a world had one road: one surface, one line and one pavement, on every street. A **road kind** says what
+a road is made of *somewhere*: in a district, on a main road or a side street, in a world style, a look or a zone.
+One file a kind, `data/<namespace>/cityworld/road/<name>.json`:
+
+```json
+{
+  "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern", "apocalypse"] },
+  "surface": { "minecraft:dirt_path": 6, "minecraft:coarse_dirt": 2, "minecraft:rooted_dirt": 1 },
+  "sidewalk": "minecraft:grass_block",
+  "bridge": "minecraft:spruce_slab",
+  "bridge_rail": "minecraft:spruce_fence",
+  "markings": false, "lamps": false, "signals": false
+}
+```
+
+**Where** (every list is "any" when left out or empty):
+
+| Key | What it matches |
+|---|---|
+| `tiers` | `main` or `side`. The street grid has a main road every few lines (`roads.kinds.mainSpacing`, 3 by default, moved about by the seed), the same on both axes; a junction is main if either of its streets is, and so is the street a highway leaves a city by. Everything else is a side street. |
+| `districts` | The district the road runs through, by the names palettes use: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `shopping`, `park`, `farm`, `nature`, `outland`, `roundabout`, `astral`. |
+| `styles` | The world's style (`modern`, `apocalypse`, `classic`, `flooded`, `metro`, `sparse`, `destroyed`, ...); inside a zone, the style the zone is drawn in. |
+| `looks` | The look in force: the world's (`world.look`) or the zone's. |
+| `states` | A zone's state: `standing`, `abandoned`, `ruined`. |
+| `land` | `cityworld` (CityWorld's own land), `vanilla` (cities on vanilla land) or `any`. |
+
+Of the kinds that fit a road, **the ones that ask for most win**: a kind that names a look beats one that names a
+state, then a style, then a district, then a tier. Among equals one is drawn by `weight` (1 unless set), the same
+for a whole district, so a district's side streets match each other.
+
+**What it is made of** (every part is optional; a part left out is the world's own, as it always was):
+
+| Key | What it is |
+|---|---|
+| `surface` | The roadway. A block (`"minecraft:andesite"`), a tag (`"#yourpack:roads/cobbles"`: one block of it for the whole world) or a map of blocks to weights, laid cell by cell as a mix. Do not use gravel or sand: a road has sewers, bridges and tunnels under it. |
+| `sidewalk` | The pavement beside it: a block or a tag. A slab makes slab pavements, and the bridge's too. |
+| `lines` | The centre line and crossings, where no road mod draws them. |
+| `bridge`, `bridge_rail` | The deck (a slab) and the rail of a bridge on this road. |
+| `markings` | `false`: no centre line, crossings, manholes in the line, or a road mod's kerb lip. A track. |
+| `lamps` | `false`: no street lamps (and no street-name signs, which hang on them). |
+| `signals` | `false`: no traffic lights at its junctions. |
+
+With Macaw's Roads or Ultimate Car Mod installed, a kind whose surface is one of that mod's blocks is marked with
+that block's own lines and crossings; any other surface is marked with `lines`. The mod's road signs stand along
+every road either way.
+
+**A look's own streets come first.** A pack that fills `palette/look/<look>/street/surface` (or `lines`,
+`sidewalk`, `bridge`, `bridge_rail`) has said what its world's roads are; a kind that does not name that look
+leaves that part alone. To vary roads inside a look, write kinds with `"looks": ["<look>"]`.
+
+**CityWorld's own kinds** (in `data/cityworld/cityworld/road/`, for the Modern, Apocalypse, Classic, Flooded,
+Metro, Sparse and Destroyed styles): `farm_track` and `country_track` (dirt tracks with grass verges on the side
+streets of farmland and the wild), `farm_road` and `country_road` (the main roads there: paved, with grass
+verges), `lane` (a housing district's side streets: no markings), `industrial_road` and `industrial_yard_road`
+(concrete, yellow lines on the main ones), `construction_road` (half laid) and `park_drive`. Highrise, midrise,
+lowrise, municipal and shopping districts keep the world's own road. A file of the same id replaces one of these;
+`{ "where": { "districts": ["nowhere"] } }` switches one off.
+
+**Only worlds made with 7.8 or later lay road kinds** (an older world's unexplored chunks keep its one road, so
+no street changes halfway along). A world's settings can say either way: `"roads": {"kinds": {"enabled": false}}`
+(Customize: **Road styles: One road**).
+
+**Check:** F3 shows `road kind cityworld:farm_track (side)` as you stand on one, or just the tier where the
+world's own road is laid. `-Dcityworld.probe=survey:roads` on a dev server prints the map of them without
+generating a chunk.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They
@@ -1616,6 +1684,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
 | `cityworld/spawn` | anything placed by lot, district, place, style or schematic | [Spawns](#putting-anything-in-the-city-spawns-from-70) |
 | `cityworld/zone` | a kind of zone (from 7.7): a stretch of the world, or a whole city on vanilla land, drawn in a look and a state of its own | [Zones: a look by place](#zones-a-look-by-place-from-77) |
+| `cityworld/road` | a kind of road (from 7.8): what a road is made of by district, main road or side street, style, look and zone | [Kinds of road](#kinds-of-road-from-78) |
 | `cityworld/look_swap` | block swaps for the worlds of one look (`world.look`): a look's own substitutes | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `cityworld/building` | a kind of building (from 7.4): placement, floors, walls, roof, palette, rooms, loot. CityWorld ships `fire_station`, `police_station` and four places of worship (`church`, `synagogue`, `mosque`, `temple`) | [Building Kinds](Building-Kinds) |
 | `cityworld/palette_theme` | a biome theme: the biomes whose buildings read `palette/biome/<theme>/<part>` | [Palettes by biome](#palettes-by-biome-from-73) |

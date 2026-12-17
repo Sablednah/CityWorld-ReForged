@@ -575,6 +575,21 @@ has one at a kerb.
 | `fuel` | `1000` | The most fuel a parked vehicle has in its tank, in millibuckets: lava for Immersive Vehicles (its stock fuel), bio diesel for Ultimate Car Mod. Each vehicle gets a random amount between `fuelMin` and this. `0` parks them all dry (the gas stations' pumps are full). |
 | `fuelMin` | `0` | The least fuel a parked vehicle has. |
 
+`kinds` is a group of its own (7.8): **roads by district**, and the street grid's main roads. What each kind of
+road is made of comes from data files (`data/<namespace>/cityworld/road/`, see *Kinds of road* in Building
+Palettes); these settings say whether a world lays them and how its grid is dealt.
+
+```json
+"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | by the world's age | **Road styles** in Customize. Roads by district: dirt tracks through farmland and the wild, lanes among the houses, concrete in industry, and whatever road kinds a datapack adds. Left out: on in a world made with 7.8 or later, off in an older one (whose new chunks keep its one road). `false`: every street the same, as before 7.8. `true` in an older world switches it on for chunks not yet made, and with it 7.8's streets over water. |
+| `mainSpacing` | `3` | A main road every this many lines of the street grid (a line is five chunks from the next), on both axes. `1`: every street is a main road. 1 to 16. |
+| `mainJitter` | `1` | How far the seed may move each main road from an even spacing, in lines, so they are not ruler-regular. `0`: evenly spaced. |
+| `missingStreets` | `1.0` | **Missing streets** in Customize. How often a quiet district (houses, low and mid rise, shops, construction) leaves one of its inner streets out, as a share of CityWorld's own odds: `0` never, `1` as it has always been, up to `4`. With road kinds on, a main road is never left out. This one applies to worlds of any age. |
+
 `carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
 lowrise districts (the mall keeps its own whatever these say).
 

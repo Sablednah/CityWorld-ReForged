@@ -5,6 +5,38 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.8.0 (unreleased)
+
+### Added
+
+- **Roads by district.** A new world's streets are no longer all one road. Farmland and the wild have dirt tracks
+  with grass verges, and paved country roads where a main road crosses them; housing districts have quiet lanes
+  without markings; industry has concrete roads, with yellow lines on the main ones; a construction district's
+  streets are half laid; parks have a stone drive. The tall and busy districts keep the road the world always had.
+  (Asked for on GitHub issue #16.)
+- **Main roads and side streets.** The street grid has a main road every few streets, placed by the seed, the same
+  north-south as east-west. Main roads run through quiet districts unbroken (a district that leaves a street out
+  never leaves out a main one) and keep their markings, lamps and paving where the side streets around them are
+  tracks. The street a highway leaves a city by is a main road.
+- **Road kinds are data**: `data/<namespace>/cityworld/road/<name>.json` says where a kind of road goes (district,
+  main or side, world style, look, zone state, land) and what it is made of (surface as a block, a tag or a mix;
+  pavement; lines; bridge deck and rail; markings, lamps and traffic lights on or off). CityWorld's own nine are
+  files a pack can replace. PALETTES.md "Kinds of road", EXAMPLES.md 25.
+- **Settings `roads.kinds`**: `enabled` (left out: on in a world made with 7.8, off in an older one), `mainSpacing`
+  and `mainJitter` (how far apart the main roads are), `missingStreets` (how often a quiet district leaves an inner
+  street out: 0 never, 1 as always). Customize: **Road styles**, **Missing streets**.
+- **F3 names the road** you stand on: its kind and whether it is a main road or a side street.
+
+### Changed
+
+- **Streets over water** (worlds made with 7.8): a raised bridge is built only where a street runs straight across
+  water to land on both sides. A street that runs out over water and stops is a low deck on piles with a rail, a
+  pier; before, it was a raised bridge that ended in the air and a last chunk with no deck at all. A junction or a
+  bend over water is the same low deck, where one street's bridge used to cut across the other.
+
+Worlds made before 7.8 are unchanged in every one of these: their new chunks keep the one road, the same streets
+and the same bridges.
+
 ## 7.7.1 (2026-12-15)
 
 ### Added
