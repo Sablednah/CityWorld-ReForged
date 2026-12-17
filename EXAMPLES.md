@@ -1130,6 +1130,25 @@ the same id (`data/cityworld/cityworld/road/lane.json`). Roads for a zone are th
 `"looks": ["fire"]` or `"states": ["ruined"]` under `where`: a ruined zone's streets can be cracked stone while
 the standing city next door keeps its asphalt.
 
+A boulevard through the smart end of town (7.10): a road wider than the street, in two halves with a planted
+strip and a hedge down the middle, `data/oldtown/cityworld/road/boulevard.json`:
+
+```json
+{
+  "where": { "tiers": ["main"], "districts": ["highrise", "midrise"], "looks": ["oldtown"] },
+  "surface": "minecraft:polished_deepslate",
+  "sidewalk": "minecraft:polished_andesite",
+  "flush": true,
+  "width": 14,
+  "median": { "width": 2, "block": "minecraft:grass_block", "rail": "minecraft:azalea_leaves", "lamps": true }
+}
+```
+
+`width` 12 or 14 takes a block or two from each pavement, and `median` makes it a dual carriageway with a lamp in
+the middle of every chunk. It is drawn so where the road runs straight; at a junction it is the street of ten
+blocks again. CityWorld's own `highway` kind is this, in grass, for one country main road in three
+(`"tiers": ["highway"]`; setting `roads.kinds.highwayEvery`).
+
 **Check:** F3 shows `road kind oldtown:cobbled_lane (side)` as you stand on one.
 
 ## Checking that a pack is being read

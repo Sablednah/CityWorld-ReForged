@@ -106,7 +106,7 @@ public final class RoadKinds {
     public record Kind(Where where, double weight, Optional<Either<String, Map<String, Integer>>> surface,
             Optional<String> sidewalk, Optional<String> lines, Optional<String> bridge, Optional<String> bridgeRail,
             boolean markings, boolean lamps, boolean signals, int width,
-            Optional<Either<String, Map<String, Integer>>> verge, boolean flush) {
+            Optional<Either<String, Map<String, Integer>>> verge, boolean flush, Optional<Median> median) {
         public static final Codec<Kind> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Where.CODEC.optionalFieldOf("where", Where.ANY).forGetter(Kind::where),
                 Codec.doubleRange(0.0, 1000.0).optionalFieldOf("weight", 1.0).forGetter(Kind::weight),
@@ -119,12 +119,32 @@ public final class RoadKinds {
                 Codec.BOOL.optionalFieldOf("markings", true).forGetter(Kind::markings),
                 Codec.BOOL.optionalFieldOf("lamps", true).forGetter(Kind::lamps),
                 Codec.BOOL.optionalFieldOf("signals", true).forGetter(Kind::signals),
-                Codec.intRange(MIN_WIDTH, FULL_WIDTH).optionalFieldOf("width", FULL_WIDTH).forGetter(Kind::width),
+                Codec.intRange(MIN_WIDTH, WIDEST).optionalFieldOf("width", FULL_WIDTH).forGetter(Kind::width),
                 Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
                         .optionalFieldOf("verge").forGetter(Kind::verge),
-                Codec.BOOL.optionalFieldOf("flush", false).forGetter(Kind::flush))
+                Codec.BOOL.optionalFieldOf("flush", false).forGetter(Kind::flush),
+                Median.CODEC.optionalFieldOf("median").forGetter(Kind::median))
                 .apply(i, Kind::new));
     }
+
+    /**
+     * The strip down the middle of a dual carriageway (7.10): {@code width} cells of {@code block} (a block, a tag
+     * or a mix; grass where it names none) level with the road, a {@code rail} standing on it (a wall, a fence, a
+     * barrier), and a lamp post in it in every chunk unless {@code lamps} is false.
+     */
+    public record Median(int width, Optional<Either<String, Map<String, Integer>>> block, Optional<String> rail,
+            boolean lamps) {
+        public static final Codec<Median> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 4).optionalFieldOf("width", 2).forGetter(Median::width),
+                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
+                        .optionalFieldOf("block").forGetter(Median::block),
+                Codec.STRING.optionalFieldOf("rail").forGetter(Median::rail),
+                Codec.BOOL.optionalFieldOf("lamps", true).forGetter(Median::lamps))
+                .apply(i, Median::new));
+    }
+
+    /** A kind's median as it is drawn: its width in cells, what it is made of, its rail (or null), its lamps. */
+    public record Strip(int width, Surface mix, Material rail, boolean lamps) {}
 
     public static final ResourceKey<Registry<Kind>> ROADS = ResourceKey
             .createRegistryKey(Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "road"));
@@ -181,7 +201,7 @@ public final class RoadKinds {
      */
     public record Road(String id, String tier, Surface surface, Material sidewalk, Material lines, Material bridge,
             Material bridgeRail, boolean markings, boolean lamps, boolean signals, int verge, Surface vergeMix,
-            boolean flush) {}
+            boolean flush, Strip median) {}
 
     private record Bound(String id, Kind kind) {}
 
@@ -216,6 +236,10 @@ public final class RoadKinds {
 
     /** A road of the grid that carries traffic through: every few lines of the grid, the same for its whole length. */
     public static final String MAIN = "main";
+    /** A highway: one of the main roads ({@link #highwayLine}); a kind for {@code main} is its kind where none names it. */
+    public static final String HIGHWAY = "highway";
+    /** The widest a kind's roadway may be: the street less a cell each side. */
+    public static final int WIDEST = 14;
     /** Every other road of the grid: the streets between the main roads. */
     public static final String SIDE = "side";
 
@@ -246,16 +270,43 @@ public final class RoadKinds {
      * From the seed and the chunk alone: no plan is read.
      */
     public static String tier(CityWorldGenerator generator, int chunkX, int chunkZ) {
-        var settings = generator.getSettings();
-        long seed = generator.getWorldSeed();
         // the grid's lines are at chunk 5n + 2 (2 and 7 of every platmap); a chunk off them answers for the nearest
         boolean onNS = Math.floorMod(chunkX, 5) == 2, onWE = Math.floorMod(chunkZ, 5) == 2;
-        boolean mainNS = mainLine(seed, true, Math.floorDiv(chunkX, 5), settings.mainRoadSpacing, settings.mainRoadJitter);
-        boolean mainWE = mainLine(seed, false, Math.floorDiv(chunkZ, 5), settings.mainRoadSpacing, settings.mainRoadJitter);
-        boolean main = onNS == onWE ? mainNS || mainWE : onNS ? mainNS : mainWE;
-        if (!main && generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ))
-            main = true;
-        return main ? MAIN : SIDE;
+        int ns = lineLevel(generator, true, Math.floorDiv(chunkX, 5)), we = lineLevel(generator, false, Math.floorDiv(chunkZ, 5));
+        int level = onNS == onWE ? Math.max(ns, we) : onNS ? ns : we;
+        if (level < 1 && generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ))
+            level = 1;
+        return tierOf(level);
+    }
+
+    /** A tier by its level: 0 a side street, 1 a main road, 2 a highway. */
+    public static String tierOf(int level) {
+        return level >= 2 ? HIGHWAY : level == 1 ? MAIN : SIDE;
+    }
+
+    /** The level ({@link #tierOf}) of one line of the road grid, from the seed and the settings alone. */
+    public static int lineLevel(CityWorldGenerator generator, boolean northSouth, int index) {
+        var settings = generator.getSettings();
+        long seed = generator.getWorldSeed();
+        if (!mainLine(seed, northSouth, index, settings.mainRoadSpacing, settings.mainRoadJitter))
+            return 0;
+        return highwayLine(seed, northSouth, index, settings.mainRoadSpacing, settings.highwayEvery) ? 2 : 1;
+    }
+
+    /**
+     * Whether a MAIN line of the grid is a highway (7.10): one main road in every {@code every}, evenly, begun where
+     * the seed says (0: none). On CityWorld's own land that is a dual carriageway across the country about every
+     * {@code 5 * mainSpacing * every} chunks; a kind for the {@code highway} tier says what it is made of and where.
+     */
+    public static boolean highwayLine(long worldSeed, boolean northSouth, int index, int spacing, int every) {
+        if (every <= 0)
+            return false;
+        int group = Math.floorDiv(index, Math.max(1, spacing));
+        long h = worldSeed ^ (northSouth ? 0x687761794E53L : 0x687761795745L); // "hwayNS" / "hwayWE"
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return Math.floorMod(group + Math.floorMod(h, (long) every), (long) every) == 0;
     }
 
     /**
@@ -305,11 +356,14 @@ public final class RoadKinds {
         net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = null;
         boolean biomeAsked = false;
 
+        boolean highway = HIGHWAY.equals(tier);
         List<Bound> fit = new ArrayList<>();
         int best = -1;
         for (Bound b : now.kinds()) {
             Where w = b.kind().where();
-            if (b.kind().weight() <= 0.0 || !has(w.tiers(), tier) || !has(w.districts(), district)
+            // (a highway is a main road too: a kind for main roads is its kind where none is written for highways)
+            if (b.kind().weight() <= 0.0 || !(has(w.tiers(), tier) || highway && has(w.tiers(), MAIN))
+                    || !has(w.districts(), district)
                     || !has(w.styles(), style) || !has(w.looks(), look) || !has(w.states(), state))
                 continue;
             String land = w.land().toLowerCase(Locale.ROOT);
@@ -333,6 +387,8 @@ public final class RoadKinds {
         }
         if (fit.isEmpty())
             return null;
+        if (highway && fit.size() > 1 && fit.stream().anyMatch(b -> names(b.kind().where().tiers(), HIGHWAY)))
+            fit.removeIf(b -> !names(b.kind().where().tiers(), HIGHWAY));
         Bound chosen = fit.get(0);
         if (fit.size() > 1) {
             double total = 0;
@@ -364,7 +420,13 @@ public final class RoadKinds {
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE_RAIL) ? (Material) parts[4] : null,
                 k.markings(), k.lamps(), k.signals(),
                 // a roadway narrower than the ten blocks (7.9) leaves a verge each side, between it and the pavement
-                (FULL_WIDTH - k.width()) / 2, (Surface) parts[5], k.flush());
+                // (and one wider, 7.10, takes them from the pavements: a negative verge)
+                Math.floorDiv(FULL_WIDTH - k.width(), 2), (Surface) parts[5], k.flush(), (Strip) parts[6]);
+    }
+
+    /** Whether a list names this value itself (an empty list, "any", does not). */
+    private static boolean names(List<String> names, String value) {
+        return !names.isEmpty() && has(names, value);
     }
 
     /** An empty list is "any"; a road with no value for it (no district, no look) fits only "any". */
@@ -379,7 +441,7 @@ public final class RoadKinds {
         return false;
     }
 
-    /** A kind's blocks: {surface, sidewalk, lines, bridge, bridge rail, verge}, each null where it names none. */
+    /** A kind's blocks: {surface, sidewalk, lines, bridge, bridge rail, verge, median}, each null where it names none. */
     private static Object[] find(String id, Kind k, long worldSeed) {
         Surface verge = mix(id, "verge", k.verge(), worldSeed);
         if (verge == null) // a narrow road that names no verge is edged with grass
@@ -388,7 +450,14 @@ public final class RoadKinds {
                 k.sidewalk().map(n -> one(id, "sidewalk", n, worldSeed)).orElse(null),
                 k.lines().map(n -> one(id, "lines", n, worldSeed)).orElse(null),
                 k.bridge().map(n -> one(id, "bridge", n, worldSeed)).orElse(null),
-                k.bridgeRail().map(n -> one(id, "bridge_rail", n, worldSeed)).orElse(null), verge };
+                k.bridgeRail().map(n -> one(id, "bridge_rail", n, worldSeed)).orElse(null), verge,
+                k.median().map(m -> {
+                    Surface block = mix(id, "median", m.block(), worldSeed);
+                    // (an even number of cells: the road is an even width, and a median of one or three would leave
+                    // one carriageway a cell wider than the other and the old centre line beside it)
+                    return new Strip((m.width() + 1) & ~1, block != null ? block : new Surface(List.of(Material.GRASS_BLOCK), List.of(1)),
+                            m.rail().map(n -> one(id, "median rail", n, worldSeed)).orElse(null), m.lamps());
+                }).orElse(null) };
     }
 
     /** A part that is one block or several by weight: null where it is left out, or names nothing this game has. */

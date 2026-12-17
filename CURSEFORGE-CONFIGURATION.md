@@ -580,7 +580,7 @@ road is made of comes from data files (`data/<namespace>/cityworld/road/`, see *
 Palettes); these settings say whether a world lays them and how its grid is dealt.
 
 ```json
-"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0, "narrowRoads": true } }
+"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0, "narrowRoads": true, "highwayEvery": 3 } }
 ```
 
 | Setting | Default | What it does |
@@ -590,6 +590,7 @@ Palettes); these settings say whether a world lays them and how its grid is deal
 | `mainJitter` | `1` | How far the seed may move each main road from an even spacing, in lines, so they are not ruler-regular. `0`: evenly spaced. |
 | `missingStreets` | `1.0` | **Missing streets** in Customize. How often a quiet district (houses, low and mid rise, shops, construction) leaves one of its inner streets out, as a share of CityWorld's own odds: `0` never, `1` as it has always been, up to `4`. With road kinds on, a main road is never left out. This one applies to worlds of any age. |
 | `narrowRoads` | `true` | **Narrow roads** in Customize (from 7.9). A road kind may be narrower than the ten blocks every street was (its `width`), with a verge each side: CityWorld's own lanes, farm and country tracks and park drives are 6 wide, the main roads through farmland and the wild 8. `false`: every road is the full width, whatever its kind says. |
+| `highwayEvery` | `3` | **Highways** in Customize (from 7.10). One main road in every this many is a highway: a dual carriageway with a median where it crosses farmland and the wild, a main road in town, at junctions, in tunnels and on bridges. `0` for none. A road kind for the `highway` tier says what it is made of. Needs `narrowRoads`. |
 
 `carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
 lowrise districts (the mall keeps its own whatever these say).
@@ -653,6 +654,10 @@ lowrise districts (the mall keeps its own whatever these say).
 | `fillMax` | `8` | The deepest a road is banked up on the ground; deeper than this it is a bridge. `0`–`32`. |
 | `clearance` | `5` | How high a bridge deck stands above the water it crosses. From 7.5, in worlds made with it, that is the water that is there — a lake or river above sea level too, Terrarium Expanded's Earth included — and the deck climbs to it at `grade` from either bank; before, it was the sea's level, so a highway over high water ran into it. `1`–`32`. |
 | `underwater` | `0.5` | From 7.5, in worlds made with it. The share of long, deep crossings (water at least 96 blocks across and mostly 10 or more deep) that go **under** the water in a glass tube instead of over it on a bridge: a lit tunnel under the land tunnel's arch that follows the sea bed down and up at the highway's `grade`, glass where the water is, masonry where it runs into the bed or the bank, the bed built up under it where it runs above it, and an open cut where it comes up on a dry shore. Rivers and narrow water are always bridged. `0` bridges everything; `1` tunnels every crossing that qualifies. `0`–`1`. |
+| `smoothing` | `6` | From 7.10, in worlds made with it. How far (blocks) the deck may leave the ground to run straight. The road is the tightest line that stays that near the ground: it holds one slope across a rolling plain and bends only where the ground makes it, where before it rose and fell with every hill (a rolling average). Bigger is straighter with deeper cuts and higher banks; where the ground is steeper than `grade` the road runs halfway between, part cut and part bank. `0` is the rolling average. `0`–`16`. |
+| `dual` | `3` | From 7.10, in worlds made with it. A highway between two cities that are both at least this many districts across is a **dual carriageway**: two roads of two lanes with a median and a barrier between them, 15 blocks wide. It narrows to `width` where it meets each city's street. `0` for none, and no motorways either: every highway is `width` wide, as before 7.10. |
+| `motorway` | `4` | As `dual`, for a **motorway**: three lanes each way, 21 blocks wide. `0` for none. |
+| `prune` | `true` | From 7.10, in worlds made with it. Where three cities are each linked to the other two, the longest of the three roads is not built: the other two already join its ends, and the third was the long way round drawn straight. No city loses its way to another. `false` builds every road. |
 | `tunnel` | `12` | How far the ground must stand above the road for a tunnel; less is a cut with sloped sides. `8`–`128`. |
 | `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
 | `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. **Highway reach** in Customize (from 7.3), beside Highways; picking Terrarium Expanded's Earth as the terrain sets it to 1. |

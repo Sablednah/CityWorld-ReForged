@@ -5,6 +5,32 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.10.0 (unreleased)
+
+### Added
+
+- **Highways across the country.** One main road in every three is a highway. Through farmland and the wild it is
+  a dual carriageway: two roads of two lanes with a grass median between them and a lamp in it, the whole street
+  wide. In town, at a junction, in a tunnel and on a bridge it is the main road it always was, and the dual
+  carriageway narrows to meet it. A road kind can ask for this of any road (`width` up to 14 and a `median`), and
+  name the `highway` tier in `where.tiers`. Setting `roads.kinds.highwayEvery` (3; 0 for none), Customize
+  "Dual carriageways". PALETTES.md "Kinds of road".
+- **Cities apart: bigger cities get bigger roads.** A highway between two cities of three districts or more is a
+  dual carriageway (two lanes each way, a median with a barrier), and between two of four or more a motorway
+  (three lanes each way). It leaves each city at the street's width and widens over the first hundred blocks.
+  Bridges, tunnels and tubes are as wide as the road through them. Settings `cities.highways.dual` and
+  `motorway`.
+
+### Changed
+
+- **Cities apart: highways run straighter.** A highway's deck was a rolling average of the ground under it, so it
+  rose and fell with every hill. It is now the tightest line that stays within six blocks of the ground: one
+  slope across rolling country, a bend only where the land makes one. Setting `cities.highways.smoothing` (6; 0
+  for the rolling average). Worlds made before 7.10 keep their highways as they were.
+- **Cities apart: no more triangles of highways.** Where three cities were each linked to the other two, the
+  longest of the three roads is no longer built. Every city is still joined to every city it was joined to.
+  Setting `cities.highways.prune`.
+
 ## 7.9.0 (unreleased)
 
 ### Added
