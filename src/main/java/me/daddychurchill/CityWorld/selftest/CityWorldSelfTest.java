@@ -4224,12 +4224,46 @@ public final class CityWorldSelfTest {
             return;
         }
         java.util.Map<String, Integer> laid = new java.util.TreeMap<>();
+        java.util.Map<Integer, Integer> verges = new java.util.TreeMap<>();
         int width = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+        int oneLine = 0, crossed = 0;
         for (int cx = -6 * width; cx < 6 * width; cx++)
             for (int cz = -6 * width; cz < 6 * width; cz++)
-                if (context.getPlatMap(cx, cz).getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road)
+                if (context.getPlatMap(cx, cz).getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road) {
                     laid.merge(road.roadKindName(context), 1, Integer::sum);
+                    verges.merge(road.verge(context), 1, Integer::sum);
+                    // where two lines of the grid cross and one is built, the road is a chunk of that one: its tier
+                    if (Math.floorMod(cx - 2, 5) != 0 || Math.floorMod(cz - 2, 5) != 0 || road.isRoundaboutRoad()
+                            || (context.highways != null && context.highways.exitRoadAt(cx, cz)))
+                        continue;
+                    boolean[] arms = new boolean[4];
+                    String along = null;
+                    for (int side = 0; side < 4; side++) {
+                        int nx = cx + (side == 0 ? -1 : side == 1 ? 1 : 0), nz = cz + (side == 2 ? -1 : side == 3 ? 1 : 0);
+                        if (context.getPlatMap(nx, nz).getMapLot(nx, nz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot arm
+                                && !arm.isRoundaboutRoad()
+                                && !(context.highways != null && context.highways.exitRoadAt(nx, nz))) {
+                            arms[side] = true;
+                            along = arm.roadKindName(context);
+                        }
+                    }
+                    if ((arms[0] || arms[1]) == (arms[2] || arms[3]) || along == null)
+                        continue;
+                    oneLine++;
+                    String here = road.roadKindName(context);
+                    if ((here.endsWith("(main)") || here.equals("main")) != (along.endsWith("(main)") || along.equals("main")) && crossed++ < 3)
+                        fail("road kinds: the road at chunk " + cx + "," + cz + " is " + here
+                                + " and the one road through it is " + along);
+                }
+        report.put("roads.crossings", oneLine + " with one line built, " + crossed + " of another tier");
         report.put("roads.laid", laid.toString());
+        // widths (7.9): CityWorld's own lanes and tracks are narrower than the ten blocks, the town's roads are not
+        report.put("roads.verges", verges.toString());
+        if (verges.getOrDefault(0, 0) == 0 || verges.size() < 2)
+            fail("road widths: of the roads within six platmaps of the origin, by verge: " + verges
+                    + " (some of the full width and some narrower)");
+        if (verges.keySet().stream().anyMatch(v -> v < 0 || v > 3))
+            fail("road widths: a verge outside 0 to 3: " + verges);
         if (laid.keySet().stream().noneMatch(k -> k.indexOf(':') >= 0))
             fail("road kinds: no road within six platmaps of the origin is of a kind (" + laid + ")");
         if (!laid.containsKey("main") || !laid.containsKey("side"))

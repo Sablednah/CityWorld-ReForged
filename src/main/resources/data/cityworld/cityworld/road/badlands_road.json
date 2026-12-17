@@ -1,0 +1,32 @@
+{
+  "where": {
+    "tiers": [
+      "main"
+    ],
+    "districts": [
+      "farm",
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ],
+    "biomes": [
+      "#minecraft:is_badlands",
+      "#c:is_badlands",
+      "badlands",
+      "mesa"
+    ]
+  },
+  "sidewalk": "minecraft:red_sand",
+  "verge": "minecraft:red_sand",
+  "flush": true,
+  "width": 8,
+  "signals": false
+}
