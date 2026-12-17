@@ -26,5 +26,8 @@
   "bridge_rail": "minecraft:spruce_fence",
   "markings": false,
   "lamps": false,
-  "signals": false
+  "signals": false,
+  "width": 6,
+  "verge": "minecraft:grass_block",
+  "flush": true
 }

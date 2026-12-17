@@ -66,10 +66,11 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
                 group = entry.group();
                 this.list.addHeader(Component.literal(group));
             }
-            CycleButton<Boolean> button = CycleButton.onOffBuilder(placed.get(entry.id()))
+            // the tooltip through the builder: one given to the button afterwards is gone at its first press
+            Tooltip about = Tooltip.create(Component.literal(describe(entry)));
+            CycleButton<Boolean> button = CycleButton.onOffBuilder(placed.get(entry.id())).withTooltip(on -> about)
                     .create(0, 0, WIDTH, HEIGHT, Component.literal(entry.label()),
                             (b, on) -> placed.put(entry.id(), on));
-            button.setTooltip(Tooltip.create(Component.literal(describe(entry))));
             buttons.put(entry.id(), button);
             row.add(button);
             if (row.size() == 2)
