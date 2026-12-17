@@ -757,6 +757,14 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withNarrowRoads(v))),
                 "With road styles by district: lanes, tracks and country roads narrower than the town's streets,"
                         + " with a grass verge each side. Off: every road is the full width."));
+        // 7.10: one main road in every so many is a highway (a dual carriageway where a road kind makes it one)
+        pair(row, tip(cycle("Dual carriageways", withValue(HIGHWAY_CHOICES, roads.kinds().highwayEvery()),
+                roads.kinds().highwayEvery(),
+                v -> Component.literal(v <= 0 ? "None" : v == 1 ? "Every main road" : v == 2 ? "Every 2nd main road"
+                        : v == 3 ? "Every 3rd main road" : "Every " + v + "th main road"),
+                v -> roads = roads.withKinds(roads.kinds().withHighwayEvery(v))),
+                "With road styles by district: some main roads are highways, a dual carriageway with a median where"
+                        + " they cross farmland and the wild, a main road in town. Needs Narrow roads on."));
         flush(row);
         applyLand();
     }
@@ -1222,6 +1230,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private static final Double[] MISSING_STREET_CHOICES = { 0.0, 0.5, 1.0, 2.0 };
+    private static final Integer[] HIGHWAY_CHOICES = { 0, 2, 3, 4, 6 };
 
     private static Double nearestMissing(double value) {
         Double best = MISSING_STREET_CHOICES[0];

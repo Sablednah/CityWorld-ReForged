@@ -746,6 +746,98 @@ public final class ChunkProbe {
                         (int) link.z()[tubeAt]);
         }
         CityWorldMod.LOGGER.warn("SURVEY costs so far: {}", hw.sitesForSurvey().costs());
+        // how smooth the decks are and how tidy the network: reversals of climb (a rise of two blocks or more after a
+        // fall of two or more, or the other way) a kilometre, the share on bridges and in tunnels, and the links that
+        // cross one another (compared on their centrelines, away from the cities they share)
+        long blocks = 0, reversals = 0, bridged = 0, bored = 0;
+        for (me.daddychurchill.CityWorld.worldgen.Highways.Link link : links) {
+            int n = link.x().length;
+            blocks += link.length();
+            int turn = link.y()[0], way = 0;
+            for (int j = 1; j < n; j++) {
+                int y = link.y()[j];
+                if (way >= 0 && y <= turn - 2) {
+                    if (way > 0)
+                        reversals++;
+                    way = -1;
+                    turn = y;
+                } else if (way <= 0 && y >= turn + 2) {
+                    if (way < 0)
+                        reversals++;
+                    way = 1;
+                    turn = y;
+                } else if (way > 0 ? y > turn : way < 0 && y < turn)
+                    turn = y;
+                if (link.kind()[j] == me.daddychurchill.CityWorld.worldgen.Highways.Kind.BRIDGE)
+                    bridged++;
+                else if (link.kind()[j] == me.daddychurchill.CityWorld.worldgen.Highways.Kind.TUNNEL)
+                    bored++;
+            }
+        }
+        int crossed = 0;
+        for (int p = 0; p < links.size(); p++)
+            for (int q = p + 1; q < links.size(); q++) {
+                var one = links.get(p);
+                var two = links.get(q);
+                if (!one.touches(two.minX(), two.minZ(), two.maxX(), two.maxZ()))
+                    continue;
+                boolean meet = false;
+                for (int j = 40; j < one.x().length - 40 && !meet; j += 4)
+                    for (int k = 40; k < two.x().length - 40 && !meet; k += 4)
+                        meet = Math.abs(one.x()[j] - two.x()[k]) < 6 && Math.abs(one.z()[j] - two.z()[k]) < 6;
+                if (meet) {
+                    crossed++;
+                    CityWorldMod.LOGGER.warn("SURVEY highway CROSSING: ({},{})->({},{}) and ({},{})->({},{})", one.a().centreX(),
+                            one.a().centreZ(), one.b().centreX(), one.b().centreZ(), two.a().centreX(), two.a().centreZ(),
+                            two.b().centreX(), two.b().centreZ());
+                }
+            }
+        // how wide each road is (7.10: by the smaller of its two cities) and how big the cities are
+        java.util.Map<String, Integer> widths = new java.util.TreeMap<>();
+        java.util.Map<Integer, Integer> sizes = new java.util.TreeMap<>();
+        java.util.Set<java.util.List<Integer>> counted = new java.util.HashSet<>();
+        for (me.daddychurchill.CityWorld.worldgen.Highways.Link link : links) {
+            widths.merge((2 * link.half() + 1) + " wide (cities " + Math.min(link.a().districts(), link.b().districts()) + "+)", 1,
+                    Integer::sum);
+            if (link.half() > link.base()) {
+                int mid = link.x().length / 2;
+                CityWorldMod.LOGGER.warn("SURVEY highway WIDE: ({},{})->({},{}) {} wide, {} blocks; middle /tp {} {} {}; a quarter along {} {}",
+                        link.a().centreX(), link.a().centreZ(), link.b().centreX(), link.b().centreZ(), 2 * link.half() + 1,
+                        link.length(), (int) link.x()[mid], link.y()[mid] + 2, (int) link.z()[mid], (int) link.x()[mid / 2],
+                        (int) link.z()[mid / 2]);
+            }
+            for (var site : java.util.List.of(link.a(), link.b()))
+                if (counted.add(java.util.List.of(site.centreX(), site.centreZ())))
+                    sizes.merge(site.districts(), 1, Integer::sum);
+        }
+        CityWorldMod.LOGGER.warn("SURVEY highways widths: {}; cities by districts across: {}", widths, sizes);
+        // triangles of links: three cities each linked to the other two (the longest side is the one a map would leave out)
+        int triangles = 0;
+        long spare = 0;
+        java.util.Map<java.util.List<Integer>, java.util.Map<java.util.List<Integer>, Integer>> graph = new java.util.HashMap<>();
+        for (me.daddychurchill.CityWorld.worldgen.Highways.Link link : links) {
+            var ka = java.util.List.of(link.a().centreX(), link.a().centreZ());
+            var kb = java.util.List.of(link.b().centreX(), link.b().centreZ());
+            graph.computeIfAbsent(ka, k -> new java.util.HashMap<>()).put(kb, link.length());
+            graph.computeIfAbsent(kb, k -> new java.util.HashMap<>()).put(ka, link.length());
+        }
+        for (var one : graph.entrySet())
+            for (var two : one.getValue().entrySet())
+                for (var three : one.getValue().entrySet()) {
+                    Integer third = graph.get(two.getKey()).get(three.getKey());
+                    if (third == null || two.getKey().toString().compareTo(three.getKey().toString()) >= 0
+                            || one.getKey().toString().compareTo(two.getKey().toString()) >= 0)
+                        continue;
+                    triangles++;
+                    spare += Math.max(third, Math.max(two.getValue(), three.getValue()));
+                    CityWorldMod.LOGGER.warn("SURVEY highway TRIANGLE: {} {} {} sides {} {} {}", one.getKey(), two.getKey(),
+                            three.getKey(), two.getValue(), three.getValue(), third);
+                }
+        CityWorldMod.LOGGER.warn("SURVEY highways triangles: {} among {} links; their longest sides {} blocks", triangles,
+                links.size(), spare);
+        CityWorldMod.LOGGER.warn("SURVEY highways network: {} km; {} reversals a km; bridge {}%; tunnel {}%; {} pairs of links cross",
+                String.format("%.1f", blocks / 1000.0), String.format("%.1f", blocks == 0 ? 0 : reversals * 1000.0 / blocks),
+                blocks == 0 ? 0 : bridged * 200 / blocks, blocks == 0 ? 0 : bored * 200 / blocks, crossed);
         CityWorldMod.LOGGER.warn("SURVEY highways: {} links in {} ms; rough ground bias {}", links.size(), (System.nanoTime() - started) / 1_000_000,
                 ((me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator) level.getChunkSource().getGenerator()).highways().biasForSurvey());
     }
