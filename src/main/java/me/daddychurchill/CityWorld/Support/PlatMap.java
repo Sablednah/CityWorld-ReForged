@@ -77,6 +77,8 @@ public class PlatMap {
 		CityWorldGenerator.Dealt zone = CityWorldGenerator.enterZone(generator.kindAt(originX, originZ));
 		try {
 			shapeProvider.populateLots(generator, this);
+			if (generator.roadKinds)
+				retierRoads();
 		} finally {
 			CityWorldGenerator.exitZone(zone);
 		}
@@ -88,6 +90,103 @@ public class PlatMap {
 					recycleLot(x, z);
 			}
 		}
+	}
+
+	/**
+	 * The tier of each road of this plan where it is not the grid's own answer (7.8, {@code worldgen/RoadKinds}),
+	 * by {@code x * Width + z}; null where none differs. See {@link #retierRoads}.
+	 */
+	private String[] roadTiers;
+
+	/** The tier this plan gave the road here, or null: the grid's own answer stands. */
+	public String roadTier(int chunkX, int chunkZ) {
+		String[] tiers = roadTiers;
+		int x = chunkX - originX, z = chunkZ - originZ;
+		return tiers == null || x < 0 || z < 0 || x >= Width || z >= Width ? null : tiers[x * Width + z];
+	}
+
+	/**
+	 * The grid says which lines are main roads from the seed alone. Two things only the finished plan knows change
+	 * that (owner, 2026-12-16):
+	 * <ul>
+	 * <li>a line that runs through a tunnel or over water here, or reaches the edge of this platmap with a hill or
+	 * the sea just beyond, is a main road for its whole length in this platmap: a tunnel or a bridge is not what a
+	 * dirt track is given ("you can have a dirt track lead to a major bridge or long tunnel");</li>
+	 * <li>where two lines cross and only one of them is built, the chunk is one more chunk of that road, not a
+	 * main road for one chunk in the middle of a track because the line it crosses would have been one
+	 * ("dirt-dirt-rural-dirt-dirt").</li>
+	 * </ul>
+	 * A road whose tier comes out other than the grid's is made again as the tier it is.
+	 */
+	private void retierRoads() {
+		try {
+			var settings = generator.getSettings();
+			long seed = generator.getWorldSeed();
+			int[] lines = { 2, 7 };
+			boolean[] northSouthMain = new boolean[2], westEastMain = new boolean[2];
+			for (int i = 0; i < 2; i++) {
+				northSouthMain[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(seed, true,
+						Math.floorDiv(originX + lines[i], 5), settings.mainRoadSpacing, settings.mainRoadJitter)
+						|| crossesWorks(lines[i], true);
+				westEastMain[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(seed, false,
+						Math.floorDiv(originZ + lines[i], 5), settings.mainRoadSpacing, settings.mainRoadJitter)
+						|| crossesWorks(lines[i], false);
+			}
+			for (int x = 0; x < Width; x++)
+				for (int z = 0; z < Width; z++) {
+					int onNorthSouth = x == 2 ? 0 : x == 7 ? 1 : -1, onWestEast = z == 2 ? 0 : z == 7 ? 1 : -1;
+					if ((onNorthSouth < 0 && onWestEast < 0) || !(platLots[x][z] instanceof RoadLot road)
+							|| road.isRoundaboutRoad())
+						continue;
+					int chunkX = originX + x, chunkZ = originZ + z;
+					if (generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ))
+						continue; // a highway's way out is a main road whatever it crosses
+					boolean main;
+					if (onNorthSouth >= 0 && onWestEast >= 0) {
+						boolean northSouth = isRoad(x, z - 1) || isRoad(x, z + 1), westEast = isRoad(x - 1, z) || isRoad(x + 1, z);
+						main = northSouth == westEast ? northSouthMain[onNorthSouth] || westEastMain[onWestEast]
+								: northSouth ? northSouthMain[onNorthSouth] : westEastMain[onWestEast];
+					} else
+						main = onNorthSouth >= 0 ? northSouthMain[onNorthSouth] : westEastMain[onWestEast];
+					String tier = main ? me.daddychurchill.CityWorld.worldgen.RoadKinds.MAIN
+							: me.daddychurchill.CityWorld.worldgen.RoadKinds.SIDE;
+					if (tier.equals(me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, chunkX, chunkZ)))
+						continue;
+					if (roadTiers == null)
+						roadTiers = new String[Width * Width];
+					roadTiers[x * Width + z] = tier;
+					platLots[x][z] = road.newLike(this, chunkX, chunkZ);
+				}
+		} catch (RuntimeException e) {
+			generator.reportException("PlatMap.retierRoads FAILED", e);
+		}
+	}
+
+	/** How far past this platmap's edge a line is looked along for the hill or the sea it is about to cross. */
+	private static final int WORKS_AHEAD = 3;
+
+	/**
+	 * Whether the street line at {@code line} (2 or 7) runs through a tunnel or over water in this platmap, or
+	 * leaves it by road with a hill to tunnel or the sea within a few chunks beyond (by the land alone: another
+	 * platmap's plan is not read while this one is made).
+	 */
+	private boolean crossesWorks(int line, boolean northSouth) {
+		for (int along = 0; along < Width; along++)
+			if (platLots[northSouth ? line : along][northSouth ? along : line] instanceof RoadLot road
+					&& !road.isRoundaboutRoad() && road.isTunnelOrOverWater(generator))
+				return true;
+		for (int end : new int[] { 0, Width - 1 }) {
+			if (!(platLots[northSouth ? line : end][northSouth ? end : line] instanceof RoadLot))
+				continue;
+			for (int ahead = 1; ahead <= WORKS_AHEAD; ahead++) {
+				int along = end == 0 ? -ahead : Width - 1 + ahead;
+				int chunkX = originX + (northSouth ? line : along), chunkZ = originZ + (northSouth ? along : line);
+				if (RoadLot.overWater(generator, chunkX, chunkZ) || me.daddychurchill.CityWorld.Support.HeightInfo
+						.getHeightsFast(generator, (chunkX << 4) + 8, (chunkZ << 4) + 8).getMaxHeight() > generator.streetLevel + 9)
+					return true;
+			}
+		}
+		return false;
 	}
 
 	public double getNaturePercent() {
