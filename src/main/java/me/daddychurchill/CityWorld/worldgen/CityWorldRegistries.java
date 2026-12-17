@@ -49,5 +49,7 @@ public final class CityWorldRegistries {
         DynamicRegistries.register(Airborne.CRAFT, Airborne.Craft.CODEC);
         DynamicRegistries.register(LookSwaps.SWAPS, LookSwaps.File.CODEC);
         DynamicRegistries.register(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
+        // kinds of road (RoadKinds): what a road is made of by district, tier, look and zone
+        DynamicRegistries.register(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
     }
 }

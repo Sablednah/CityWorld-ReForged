@@ -235,6 +235,12 @@ public final class Palettes {
         return styleOrGeneral(generator, part);
     }
 
+    /** Whether the world's look (or the zone's) fills this part with a palette of its own: {@code palette/look/<look>/<part>}. */
+    public static boolean lookFills(CityWorldGenerator generator, Part part) {
+        String look = lookOf(generator);
+        return look != null && !resolve("look/" + look + "/" + part.path).isEmpty();
+    }
+
     private static List<Material> styleOrGeneral(CityWorldGenerator generator, Part part) {
         String style = generator.worldStyle.name().toLowerCase(Locale.ROOT);
         List<Material> own = resolve(style + "/" + part.path);

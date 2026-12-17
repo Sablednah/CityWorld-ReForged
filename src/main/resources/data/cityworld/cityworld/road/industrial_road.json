@@ -1,0 +1,25 @@
+{
+  "where": {
+    "tiers": [
+      "main"
+    ],
+    "districts": [
+      "industrial"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "surface": {
+    "minecraft:light_gray_concrete": 10,
+    "minecraft:andesite": 1,
+    "minecraft:polished_andesite": 1
+  },
+  "lines": "minecraft:yellow_concrete"
+}
