@@ -178,10 +178,16 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private final Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> twinOf;
 
     /**
-     * The stamp a world made now carries ({@link #madeWith}): 77, for 7.7. The first stamp was a bare 7 (7.0 to
+     * The stamp a world made now carries ({@link #madeWith}): 78, for 7.8. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
-    public static final int MADE_WITH = 77;
+    public static final int MADE_WITH = 78;
+
+    /**
+     * The first stamp whose roads are laid by kind (7.8, {@link RoadKinds}): by district, tier, look and zone. Also
+     * the first whose city streets cross water flat unless the run is a clean straight one.
+     */
+    public static final int MADE_WITH_ROAD_KINDS = 78;
 
     /**
      * The first stamp whose settlement-map cities are sized by the map and not cut to their spacing cell (7.7): a
@@ -247,6 +253,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (source != null)
             return source.wideStructures();
         return madeWith() >= MADE_WITH_WIDE_STRUCTURES && CityWorldSettingsData.Structures.wideStyle(resolvedStyle());
+    }
+
+    /** Whether this world's roads are laid by kind: made with 7.8 or later. A twin answers for its source. */
+    public boolean roadsByKind() {
+        CityWorldChunkGenerator source = twinSource(false);
+        return source != null ? source.roadsByKind() : madeWith() >= MADE_WITH_ROAD_KINDS;
     }
 
     /** Whether this world plans building kinds from data: made with 7.4 or later. A twin answers for its source. */
@@ -503,6 +515,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         local.buildingBiomes = (cx, cz) -> buildingBiome(bound, cx, cz);
                         local.vanillaLand = vanillaTerrain();
                         local.buildingKinds = buildingKinds();
+                        local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.

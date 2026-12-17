@@ -93,21 +93,36 @@ public class RoadLot extends ConnectedLot {
 		if (blockYs.getMaxHeight() > topOfRoad + tunnelHeight)
 			topOfRoad += tunnelHeight;
 
+		// the kind of road this is (7.8, worldgen/RoadKinds): by district, tier, look and zone. Each part it names is
+		// laid in place of the world's own; null, or a part left out, is the one road every world had before
+		// (a roundabout's ring is one road: every chunk of it answers for the junction in its middle, where one by
+		// one they were a main road at the corners and a side street between)
+		int ox = Math.floorMod(chunkX - 2, 5), oz = Math.floorMod(chunkZ - 2, 5);
+		kindX = roundaboutRoad ? chunkX + (ox <= 2 ? -ox : 5 - ox) : chunkX;
+		kindZ = roundaboutRoad ? chunkZ + (oz <= 2 ? -oz : 5 - oz) : chunkZ;
+		road = me.daddychurchill.CityWorld.worldgen.RoadKinds.at(platmap.generator, platmap, kindX, kindZ);
+		Material kindSurface = road != null && road.surface() != null ? road.surface().main() : null;
+		surfaceMix = road != null && road.surface() != null && road.surface().mixed() ? road.surface() : null;
+		markings = road == null || road.markings();
+		lamps = road == null || road.lamps();
+		signals = road == null || road.signals();
+		sidewalkMat = road != null && road.sidewalk() != null ? road.sidewalk() : pavementSidewalk;
+
 		// a pack's street palettes override these: one pick for the whole world, so every road matches
 		// (Support/Palettes)
-		pavementMat = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SURFACE,
+		pavementMat = kindSurface != null ? kindSurface : me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SURFACE,
 				platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(0, Material.WHITE_TERRACOTTA));
-		linesMat = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
+		linesMat = road != null && road.lines() != null ? road.lines() : me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
 				platmap.generator.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK));
-		Material deck = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
+		Material deck = road != null && road.bridge() != null ? road.bridge() : me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_BRIDGE, bridgeDeckMaterial);
 		if (deck.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE))
 			bridgeDeck = deck;
-		if (pavementSidewalk.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE)) {
-			bridgeSidewalk1Material = pavementSidewalk;
-			bridgeSidewalk2Material = pavementSidewalk;
+		if (sidewalkMat.getBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE)) {
+			bridgeSidewalk1Material = sidewalkMat;
+			bridgeSidewalk2Material = sidewalkMat;
 		}
-		bridgeRailMaterial = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
+		bridgeRailMaterial = road != null && road.bridgeRail() != null ? road.bridgeRail() : me.daddychurchill.CityWorld.Support.Palettes.pickWorld(platmap.generator,
 				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_BRIDGE_RAIL, bridgeRailMaterial);
 		if (bridgeDeck.getBlock() != null) {
 			String deckId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bridgeDeck.getBlock()).toString();
@@ -121,18 +136,42 @@ public class RoadLot extends ConnectedLot {
 				Material.GRASS_PATH);
 		// dirt sidewalk is 4, read in PlatLot
 
-		pavementIsClay = pavementMat == Material.WHITE_TERRACOTTA;
+		pavementIsClay = kindSurface == null && pavementMat == Material.WHITE_TERRACOTTA;
 		dirtroadIsClay = dirtroadMat == Material.WHITE_TERRACOTTA;
 		// a road mod's dressing (Macaw's Roads): one surface pick per world, its markings, kerb and signs by name
 		// a pack's street/surface palette is its own choice of road, over a road mod's kit (whose markings are
 		// found from its own surface and would not fit another block)
-		kit = me.daddychurchill.CityWorld.Support.Palettes.poolFor(platmap.generator,
-				me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SURFACE).isEmpty()
-						? me.daddychurchill.CityWorld.Support.RoadKit.forWorld(platmap.generator)
-						: null;
+		signKit = me.daddychurchill.CityWorld.Support.Palettes.poolFor(platmap.generator, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SURFACE).isEmpty()
+				? me.daddychurchill.CityWorld.Support.RoadKit.forWorld(platmap.generator)
+				: null;
+		// a kind's own surface is marked by its own pieces, where a mod has any for it; the mod's signs stay
+		kit = kindSurface != null ? me.daddychurchill.CityWorld.Support.RoadKit.forSurface(platmap.generator, kindSurface)
+				: signKit;
 	}
 
-	/** The road mod's kit for this world (surface, markings, kerb, signs), or null without one. */
+	/**
+	 * This road's kind (7.8, worldgen/RoadKinds), or null: the world's one road. {@link #surfaceMix} is its roadway
+	 * where that is several blocks laid cell by cell; {@link #sidewalkMat} its pavement (the world's unless the kind
+	 * names one); the three switches are its dressing.
+	 */
+	private final me.daddychurchill.CityWorld.worldgen.RoadKinds.Road road;
+	private final me.daddychurchill.CityWorld.worldgen.RoadKinds.Surface surfaceMix;
+	private final Material sidewalkMat;
+	private final boolean markings, lamps, signals;
+
+	/** The kind of this road and its tier, for F3 and the probes: "cityworld:farm_track (side)", or the tier alone. */
+	public String roadKindName(CityWorldGenerator generator) {
+		return road != null ? road.id() + " (" + road.tier() + ")"
+				: me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, kindX, kindZ);
+	}
+
+	/** The chunk this road's kind and tier are asked for: its own, or for a roundabout's ring the junction's. */
+	private final int kindX, kindZ;
+
+	/** The road mod whose signs stand along this road (Macaw's Roads, Ultimate Car Mod), or null without one. */
+	private final me.daddychurchill.CityWorld.Support.RoadKit signKit;
+
+	/** The kit that marks this road's own surface (lines, crossings, manholes, kerb lip), or null without one. */
 	private final me.daddychurchill.CityWorld.Support.RoadKit kit;
 
 	@Override
@@ -233,7 +272,7 @@ public class RoadLot extends ConnectedLot {
 	private void dressBridge(RealBlocks chunk, boolean alongX, int lowY, int highY) {
 		// (a deck with no pieces of its own is left as it was: a road kit's line and lip alone would mark only the
 		// ramps' whole steps)
-		if (!inACity || (bridgeLine == null && bridgeKerb == null))
+		if (!inACity || !markings || (bridgeLine == null && bridgeKerb == null))
 			return;
 		var slabType = net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE;
 		// across the deck: the kerb slabs at 3 and 12 (the pavements are 1-2 and 13-14), the line at 7 and 8;
@@ -279,10 +318,107 @@ public class RoadLot extends ConnectedLot {
 	 * generateActualBlocks makes before it draws one. A bridge has no pavement, kerb or shopfront to dress.
 	 */
 	public boolean isBridge(CityWorldGenerator generator, int chunkX, int chunkZ) {
+		if (!overWater(generator, chunkX, chunkZ))
+			return false;
+		if (!generator.roadKinds)
+			return true;
+		if (chunkX != this.chunkX || chunkZ != this.chunkZ)
+			return bridgedOverWater(generator, chunkX, chunkZ);
+		Boolean known = raised;
+		if (known == null)
+			raised = known = bridgedOverWater(generator, chunkX, chunkZ);
+		return known;
+	}
+
+	/** {@link #bridgedOverWater} of this road's own chunk, once asked. */
+	private volatile Boolean raised;
+
+	/** Whether a street chunk is over water that a bridge would span (not a stream its paving runs over). */
+	public static boolean overWater(CityWorldGenerator generator, int chunkX, int chunkZ) {
 		boolean culvert = generator.shapeProvider.riverCrossesStreetAt(chunkX, chunkZ)
 				&& !generator.shapeProvider.riverMostlyAt(chunkX, chunkZ)
 				&& !generator.shapeProvider.seaBeneathAt(chunkX, chunkZ);
 		return !culvert && HeightInfo.getHeightsFast(generator, chunkX << 4, chunkZ << 4).isSea();
+	}
+
+	/** The longest street over water, shore to shore in chunks, that is drawn as one raised bridge. */
+	public static final int BRIDGE_RUN_LIMIT = 48;
+
+	/**
+	 * Whether a street chunk over water is drawn as a raised bridge (7.8; a world made before draws every one so,
+	 * upstream's rule). Only where the street runs straight across (east-west or north-south, nothing joining) and
+	 * the whole run of street over water that way is the same, with street on land at both ends: one bridge, ramped
+	 * up at either shore and level between. Upstream drew a crossroads over water as the east-west street's bridge
+	 * with the other street running into its side, a bend or a dead end over water as no deck at all, and a ramp
+	 * wherever the next chunk was land, street or not. Those, and the runs they are on, are a low deck on piles
+	 * (the street branch, {@link #deckOverWater}). The run is measured shore to shore, so every chunk of it has the
+	 * same answer. Reads the plan of the platmaps along the run: for drawing, never while a platmap is planned.
+	 */
+	public static boolean bridgedOverWater(CityWorldGenerator generator, int chunkX, int chunkZ) {
+		PlatMap here = generator.getPlatMap(chunkX, chunkZ);
+		SurroundingRoads roads = new SurroundingRoads(here, chunkX - here.originX, chunkZ - here.originZ, true);
+		boolean eastWest = roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth();
+		boolean northSouth = roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast();
+		if (!eastWest && !northSouth)
+			return false;
+		int run = 1;
+		for (int dir = -1; dir <= 1; dir += 2)
+			for (int k = 1;; k++) {
+				if (++run > BRIDGE_RUN_LIMIT + 2)
+					return false;
+				int cx = chunkX + (eastWest ? dir * k : 0), cz = chunkZ + (eastWest ? 0 : dir * k);
+				PlatMap map = generator.getPlatMap(cx, cz);
+				PlatLot lot = map.getMapLot(cx, cz);
+				if (!(lot instanceof RoadLot) || lot.style != LotStyle.ROAD)
+					return false;
+				if (!overWater(generator, cx, cz))
+					break; // a street on land: this end is a shore
+				SurroundingRoads next = new SurroundingRoads(map, cx - map.originX, cz - map.originZ, true);
+				boolean straight = eastWest ? next.toWest() && next.toEast() && !next.toNorth() && !next.toSouth()
+						: next.toNorth() && next.toSouth() && !next.toWest() && !next.toEast();
+				if (!straight)
+					return false;
+			}
+		return true;
+	}
+
+	/**
+	 * A street drawn flat over water (7.8, {@link #bridgedOverWater}): what a street on land has under it. A solid
+	 * edge under each pavement and the corners, four piles to the bed, and a rail along each side no street leaves
+	 * by, wherever that side stands over water.
+	 */
+	private void deckOverWater(CityWorldGenerator generator, RealBlocks chunk, SurroundingRoads roads, int pavementLevel,
+			int sidewalkLevel) {
+		int w = chunk.width, s = sidewalkWidth;
+		// under the pavements (the roadway is two blocks thick already, paveRoadLot)
+		for (int x = 0; x < w; x++)
+			for (int z = 0; z < w; z++) {
+				boolean roadway = x >= s && x < w - s && z >= s && z < w - s;
+				boolean lane = (x >= s && x < w - s && (z < s ? roads.toNorth() : z >= w - s && roads.toSouth()))
+						|| (z >= s && z < w - s && (x < s ? roads.toWest() : x >= w - s && roads.toEast()));
+				if (roadway || lane)
+					continue;
+				chunk.setBlocks(x, pavementLevel - 1, sidewalkLevel, z, bridgeEdgeMaterial);
+			}
+		for (int x : new int[] { s, w - s - 2 })
+			for (int z : new int[] { s, w - s - 2 })
+				placeBridgeColumn(generator, chunk, x, x + 2, pavementLevel - 1, z, z + 2);
+		// the rail: on the outermost row of a side without a street, over water only (a shore's lot comes up to it)
+		for (int i = 0; i < w; i++) {
+			if (!roads.toNorth())
+				deckRail(generator, chunk, i, sidewalkLevel + 1, 0);
+			if (!roads.toSouth())
+				deckRail(generator, chunk, i, sidewalkLevel + 1, w - 1);
+			if (!roads.toWest())
+				deckRail(generator, chunk, 0, sidewalkLevel + 1, i);
+			if (!roads.toEast())
+				deckRail(generator, chunk, w - 1, sidewalkLevel + 1, i);
+		}
+	}
+
+	private void deckRail(CityWorldGenerator generator, RealBlocks chunk, int x, int y, int z) {
+		if (blockYs.getBlockY(x, z) < generator.seaLevel && chunk.isEmpty(x, y, z))
+			chunk.setBlock(x, y, z, bridgeRailMaterial);
 	}
 
 	private void placeEWBridgeCap(AbstractBlocks chunk, int x, int baseY, int topY) {
@@ -773,9 +909,12 @@ public class RoadLot extends ConnectedLot {
 		if (culvert)
 			doSewer = false;
 
-		// what are we making?
-		if (!culvert && HeightInfo.getHeightsFast(generator, originX, originZ).isSea()) {
+		// what are we making? Over water a bridge; from 7.8 only on a clean straight run (bridgedOverWater), and any
+		// other street over water (a crossing, a bend, a junction, a run that ends in water) flat on a low deck
+		boolean overSea = !culvert && HeightInfo.getHeightsFast(generator, originX, originZ).isSea();
+		if (overSea)
 			doSewer = false;
+		if (overSea && isBridge(generator, chunk.sectionX, chunk.sectionZ)) {
 
 			// clear a little space
 //			chunk.setLayer(pavementLevel, 4, Material.IRON_BLOCK);
@@ -919,7 +1058,7 @@ public class RoadLot extends ConnectedLot {
 
 			// draw a bridge bits
 			// bridge to the east/west
-			if (inACity) {
+			if (inACity && lamps) {
 				if (roads.toWest() && roads.toEast()) {
 					if (HeightInfo.getHeightsFast(generator, originX - chunk.width, originZ).isSea()
 							&& HeightInfo.getHeightsFast(generator, originX + chunk.width, originZ).isSea()) {
@@ -990,8 +1129,14 @@ public class RoadLot extends ConnectedLot {
 				}
 			}
 
+			// a street over water (7.8): the banks and their trees off it first, as a bridge's are
+			if (overSea && !doingTunnel)
+				chunk.airoutLayer(generator, pavementLevel, 4);
+
 			// now the bottom bit
 			paveRoadLot(generator, chunk, pavementLevel, doingTunnel);
+			if (overSea && !doingTunnel)
+				deckOverWater(generator, chunk, roads, pavementLevel, sidewalkLevel);
 
 			// sidewalk corners
 			paveSidewalk(generator, chunk, 0, sidewalkWidth, sidewalkLevel, 0, sidewalkWidth, doingTunnel);
@@ -1016,7 +1161,7 @@ public class RoadLot extends ConnectedLot {
 				paveSidewalk(generator, chunk, sidewalkWidth, chunk.width - sidewalkWidth, sidewalkLevel,
 						chunk.width - sidewalkWidth, chunk.width, doingTunnel);
 			// the road mod's kerb along every sidewalk edge that meets the road
-			if (kit != null && kit.kerb != null && inACity && !doingTunnel && !roundaboutRoad
+			if (kit != null && kit.kerb != null && markings && inACity && !doingTunnel && !roundaboutRoad
 					&& sidewalkLevel == pavementLevel + 1)
 				drawKerbs(chunk, roads, sidewalkLevel);
 
@@ -1164,7 +1309,7 @@ public class RoadLot extends ConnectedLot {
 			generateWECrosswalk(generator, chunk, chunk.width - sidewalkWidth, chunk.width, pavementLevel,
 					sidewalkWidth, chunk.width - sidewalkWidth, crosswalkEast, doingTunnel);
 
-			if (inACity && !roundaboutRoad) {
+			if (inACity && markings && !roundaboutRoad) {
 				// lines on the road (Ed's TODO since 2011): a dashed centre line down a straight stretch, two on and two
 				// off so it runs on unbroken from chunk to chunk; junctions keep their crosswalks instead. After the second
 				// paving of the crosswalk arms just above, which would wipe the dashes at each end
@@ -1197,7 +1342,7 @@ public class RoadLot extends ConnectedLot {
 			if (inACity && !roundaboutRoad && !doingTunnel && sidewalkLevel == pavementLevel + 1
 					&& me.daddychurchill.CityWorld.worldgen.Spawns.pedestrianStreet(generator, this, chunkX, chunkZ)) {
 				Material paving = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(generator,
-						me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_PEDESTRIAN, pavementSidewalk);
+						me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_PEDESTRIAN, sidewalkMat);
 				boolean alongX = roads.toWest() && roads.toEast();
 				// a slab paving is laid whole in the two rows along each kerb, where the stalls stand and their
 				// customers with them, a step up from the walk down the middle
@@ -1292,9 +1437,9 @@ public class RoadLot extends ConnectedLot {
 
 				// light posts
 				if (inACity) {
-					boolean lightPostNW = generateLightPost(generator, chunk, context, sidewalkLevel, sidewalkWidth - 1,
+					boolean lightPostNW = lamps && generateLightPost(generator, chunk, context, sidewalkLevel, sidewalkWidth - 1,
 							sidewalkWidth - 1);
-					boolean lightPostSE = generateLightPost(generator, chunk, context, sidewalkLevel,
+					boolean lightPostSE = lamps && generateLightPost(generator, chunk, context, sidewalkLevel,
 							chunk.width - sidewalkWidth, chunk.width - sidewalkWidth);
 
 					// put signs up?
@@ -1317,11 +1462,11 @@ public class RoadLot extends ConnectedLot {
 					drawUtilityLine(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// traffic lights at a junction (7.4: a mod's signal head, hung on its post)
-				if (inACity && !roadsDecay(generator))
+				if (inACity && signals && !roadsDecay(generator))
 					drawTrafficLights(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// the road mod's signs: stop at a T, dead end, a speed limit on a straight, the town's board at its edge
-				if (inACity && (kit != null || me.daddychurchill.CityWorld.worldgen.PoleSigns.any()))
+				if (inACity && (signKit != null || me.daddychurchill.CityWorld.worldgen.PoleSigns.any()))
 					generateRoadSigns(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// a rope bridge between two towers across this street, if the platmap's one is here (Apocalypse)
@@ -1841,7 +1986,12 @@ public class RoadLot extends ConnectedLot {
 	private void paveRoadArea(CityWorldGenerator generator, SupportBlocks chunk, int x1, int x2, int y, int z1,
 			int z2, boolean doingFolage, boolean doingTunnel) {
 		if (inACity)
-			if (kit != null)
+			if (surfaceMix != null) {
+				long seed = generator.getWorldSeed();
+				for (int x = x1; x < x2; x++)
+					for (int z = z1; z < z2; z++)
+						chunk.setBlock(x, y, z, surfaceMix.at(seed, chunk.getBlockX(x), chunk.getBlockZ(z)));
+			} else if (kit != null)
 				chunk.setBlocks(x1, x2, y, z1, z2, kit.surface);
 			else if (pavementIsClay)
 				chunk.setBlocks(x1, x2, y, z1, z2, pavementClay);
@@ -1891,7 +2041,7 @@ public class RoadLot extends ConnectedLot {
 			// (<surface>_slab, by name), level with the pavement either side. Laid in the full block it stood half
 			// a step proud of the pavement, a pad of road on the path (owner, 2026-11-28, of a church's path and
 			// a fire station's bays: "the outside road/path looks weird not connecting right").
-			Material flush = raised && pavementSidewalk.getBlockState()
+			Material flush = raised && sidewalkMat.getBlockState()
 					.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE)
 							? me.daddychurchill.CityWorld.Support.RoadKit.slabOf(surface) : null;
 			// An opening that reaches the sidewalk's end takes the corner square beside it too, and every column
@@ -1918,7 +2068,7 @@ public class RoadLot extends ConnectedLot {
 				if (!cornerColumn) {
 					int x = s == 0 || s == 1 ? along : s == 2 ? 15 - sidewalkWidth : sidewalkWidth;
 					int z = s == 2 || s == 3 ? along : s == 1 ? 15 - sidewalkWidth : sidewalkWidth;
-					if (chunk.isType(x, street + 1, z, pavementSidewalk))
+					if (chunk.isType(x, street + 1, z, sidewalkMat))
 						last = sidewalkWidth;
 				}
 				for (int depth = 0; depth <= last + 1; depth++) {
@@ -1930,7 +2080,7 @@ public class RoadLot extends ConnectedLot {
 						// in his save, every one at a chunk's corner columns). A sidewalk standing there is not a lip.
 						if (kit != null && kit.kerb != null && chunk.isType(x, street + 1, z, kit.kerb))
 							chunk.setBlock(x, street + 1, z, Material.AIR);
-						else if (!cornerColumn && !chunk.isEmpty(x, street + 1, z) && !chunk.isType(x, street + 1, z, pavementSidewalk))
+						else if (!cornerColumn && !chunk.isEmpty(x, street + 1, z) && !chunk.isType(x, street + 1, z, sidewalkMat))
 							chunk.setBlock(x, street + 1, z, Material.AIR);
 					} else if (raised) {
 						// a forecourt on the pavement: the sidewalk keeps its height, surfaced like the road, a slab ramp at the kerb
@@ -1953,7 +2103,7 @@ public class RoadLot extends ConnectedLot {
 	protected void paveSidewalk(CityWorldGenerator generator, SupportBlocks chunk, int x1, int x2, int y, int z1,
 			int z2, boolean doingTunnel) {
 		if (inACity)
-			chunk.setBlocks(x1, x2, y, z1, z2, pavementSidewalk);
+			chunk.setBlocks(x1, x2, y, z1, z2, sidewalkMat);
 		else {
 //			if (dirtroadSidewalk == Material.DIRT)
 //				BlackMagic.setBlocks(chunk, x1, x2, y, z1, z2, dirtroadSidewalk, 1); // Coarse dirt
@@ -1969,7 +2119,7 @@ public class RoadLot extends ConnectedLot {
 	private void paveSidewalk(CityWorldGenerator generator, SupportBlocks chunk, int x, int y, int z,
 			boolean doingTunnel) {
 		if (inACity)
-			chunk.setBlock(x, y, z, pavementSidewalk);
+			chunk.setBlock(x, y, z, sidewalkMat);
 		else {
 //			if (dirtroadSidewalk == Material.DIRT)
 //				chunk.setBlock(x, y, z, dirtroadSidewalk, 1); // Coarse dirt
@@ -1992,7 +2142,7 @@ public class RoadLot extends ConnectedLot {
 	protected void generateNSCrosswalk(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1,
 			int z2, boolean crosswalk, boolean doingTunnel) {
 		paveRoadArea(generator, chunk, x1, x2, y, z1, z2, !inACity, doingTunnel);
-		if (inACity) {
+		if (inACity && markings) {
 			if (crosswalk) {
 				if (kit != null && kit.crosswalk != null) {
 					for (int x = x1; x < x2; x++)
@@ -2015,7 +2165,7 @@ public class RoadLot extends ConnectedLot {
 	protected void generateWECrosswalk(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1,
 			int z2, boolean crosswalk, boolean doingTunnel) {
 		paveRoadArea(generator, chunk, x1, x2, y, z1, z2, !inACity, doingTunnel);
-		if (inACity) {
+		if (inACity && markings) {
 			if (crosswalk) {
 				if (kit != null && kit.crosswalk != null) { // the mod's zebra, the whole arm, its stripes along the road
 					for (int x = x1; x < x2; x++)
@@ -2487,7 +2637,7 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	private RoadSign sign(String name, String text, String macawsName) {
-		return new RoadSign(name, text, kit == null ? null : kit.sign(macawsName));
+		return new RoadSign(name, text, signKit == null ? null : signKit.sign(macawsName));
 	}
 
 	/** The town's name board (Macaw's has five looks, picked as before so its towns draw the same). */
@@ -2880,14 +3030,14 @@ public class RoadLot extends ConnectedLot {
 		// Ultimate Car Mod's: the words on a text sign on its post — for the town's name always, for the rest only
 		// where no picture sign exists (Macaw's limits and STOP read better than words, the owner's call)
 		Material sign = road.macaws();
-		if (kit != null && kit.textSigns() && (sign == null || road.name().equals("town"))) {
-			chunk.setBlocks(x, base, y + 3, z, kit.rod != null ? kit.rod : Material.SPRUCE_FENCE);
-			kit.textSign(chunk, x, y + 3, z, facing, signText(road, end));
+		if (signKit != null && signKit.textSigns() && (sign == null || road.name().equals("town"))) {
+			chunk.setBlocks(x, base, y + 3, z, signKit.rod != null ? signKit.rod : Material.SPRUCE_FENCE);
+			signKit.textSign(chunk, x, y + 3, z, facing, signText(road, end));
 			return;
 		}
 		if (sign == null)
 			return;
-		Material rod = kit.pictureRod != null ? kit.pictureRod : kit.rod;
+		Material rod = signKit.pictureRod != null ? signKit.pictureRod : signKit.rod;
 		chunk.setBlocks(x, base, y + 3, z, rod != null ? rod : Material.SPRUCE_FENCE);
 		net.minecraft.world.level.block.state.BlockState state = sign.withFacing(facing);
 		if (end)
