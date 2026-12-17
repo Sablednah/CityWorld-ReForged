@@ -18,5 +18,8 @@
     ]
   },
   "sidewalk": "minecraft:grass_block",
-  "signals": false
+  "signals": false,
+  "width": 8,
+  "verge": "minecraft:grass_block",
+  "flush": true
 }
