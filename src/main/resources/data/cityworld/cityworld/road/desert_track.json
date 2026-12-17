@@ -1,0 +1,45 @@
+{
+  "where": {
+    "tiers": [
+      "side"
+    ],
+    "districts": [
+      "farm",
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ],
+    "biomes": [
+      "#cityworld:ground/sand",
+      "#c:is_desert",
+      "#forge:is_desert",
+      "#minecraft:is_beach",
+      "desert",
+      "dune",
+      "beach",
+      "!snowy"
+    ]
+  },
+  "surface": {
+    "minecraft:sandstone": 5,
+    "minecraft:smooth_sandstone": 2,
+    "minecraft:cut_sandstone": 2
+  },
+  "sidewalk": "minecraft:sand",
+  "verge": "minecraft:sand",
+  "flush": true,
+  "width": 6,
+  "bridge": "minecraft:sandstone_slab",
+  "bridge_rail": "minecraft:sandstone_wall",
+  "markings": false,
+  "lamps": false,
+  "signals": false
+}
