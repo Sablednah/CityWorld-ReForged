@@ -1,0 +1,31 @@
+{
+  "where": {
+    "tiers": [
+      "highway"
+    ],
+    "districts": [
+      "farm",
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "sidewalk": "minecraft:grass_block",
+  "flush": true,
+  "width": 14,
+  "median": {
+    "width": 2,
+    "block": "minecraft:grass_block",
+    "lamps": true
+  },
+  "lamps": false,
+  "signals": false
+}
