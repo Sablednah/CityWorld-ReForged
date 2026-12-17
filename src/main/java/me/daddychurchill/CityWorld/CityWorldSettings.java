@@ -264,6 +264,14 @@ public class CityWorldSettings {
     public int carParkMinLevels = 2, carParkMaxLevels = 4;
     public double oddsOfWildBridge = Odds.oddsLikely;
     public boolean spawnersInSubways = true;
+    /** Road kinds (roads.kinds; worldgen/RoadKinds): unset = by the world's age; a main road every so many grid lines. */
+    /**
+     * How often a quiet district leaves one of its inner streets out (roads.kinds.missingStreets), as a share of
+     * the district's own odds: 0 never, 1 as CityWorld has always had it, more for a sparser grid.
+     */
+    public double missingStreets = 1.0;
+    public java.util.Optional<Boolean> roadKindsEnabled = java.util.Optional.empty();
+    public int mainRoadSpacing = 3, mainRoadJitter = 1;
     /** Train mods at the stations (subways.stops/oddsOfTrain/trainCarriages; see Support/Railway). */
     public boolean subwayStops = true;
     public double oddsOfParkedTrain = CityWorldSettingsData.Subways.TRAIN_ODDS;
@@ -715,6 +723,10 @@ public class CityWorldSettings {
         stationCharge = data.subways().stationCharge();
         addons = data.addons();
         driveOnLeft = data.roads().driveOnLeft();
+        roadKindsEnabled = data.roads().kinds().enabled();
+        missingStreets = data.roads().kinds().missingStreets();
+        mainRoadSpacing = data.roads().kinds().mainSpacing();
+        mainRoadJitter = data.roads().kinds().mainJitter();
         speedLimitUrban = data.roads().speedLimitUrban();
         speedLimitRural = data.roads().speedLimitRural();
         oddsOfSpeedRepeat = data.roads().oddsOfSpeedRepeat();
@@ -893,7 +905,8 @@ public class CityWorldSettings {
                 new CityWorldSettingsData.Vehicles(includeVehicles, carParkVehicles, oddsOfParkedVehicle,
                         streetVehicles, oddsOfStreetVehicle, vehicleFuel, vehicleFuelMin),
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
-                        carParkMinLevels, carParkMaxLevels));
+                        carParkMinLevels, carParkMaxLevels),
+                new CityWorldSettingsData.Kinds(roadKindsEnabled, mainRoadSpacing, mainRoadJitter, missingStreets));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
                 overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
     }

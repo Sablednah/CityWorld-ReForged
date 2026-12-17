@@ -1,0 +1,26 @@
+{
+  "where": {
+    "tiers": [
+      "side"
+    ],
+    "districts": [
+      "park"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "surface": {
+    "minecraft:andesite": 3,
+    "minecraft:polished_andesite": 2,
+    "minecraft:stone": 1
+  },
+  "markings": false,
+  "signals": false
+}
