@@ -459,7 +459,8 @@ public class PlatMap {
 
 	private void rollMissingRoads() {
 		missingRoads = new boolean[4];
-		double odds = context == null ? 0 : context.oddsOfMissingRoad;
+		// (the district's own odds, by the world's share of them: roads.kinds.missingStreets, 1 unless set)
+		double odds = context == null ? 0 : Math.min(1.0, context.oddsOfMissingRoad * generator.getSettings().missingStreets);
 		if (odds <= 0)
 			return; // no roll at all, so a district that keeps its roads plans exactly as before
 		// a stream of its own: the platmap's own odds would repeat the rolls populateMap makes next
@@ -482,6 +483,10 @@ public class PlatMap {
 					(originZ + z0) * SupportBlocks.sectionBlockWidth)
 					&& HeightInfo.isBuildableAt(generator, (originX + x1) * SupportBlocks.sectionBlockWidth,
 							(originZ + z1) * SupportBlocks.sectionBlockWidth);
+			// a main road runs on through (7.8, worldgen/RoadKinds): only side streets go missing
+			if (clear && generator.roadKinds && me.daddychurchill.CityWorld.worldgen.RoadKinds.MAIN.equals(
+					me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, originX + (x0 + x1) / 2, originZ + (z0 + z1) / 2)))
+				clear = false;
 			if (clear) {
 				missingRoads[i] = true;
 				missing++;
