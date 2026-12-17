@@ -20,6 +20,5 @@
     "minecraft:light_gray_concrete": 10,
     "minecraft:andesite": 1,
     "minecraft:polished_andesite": 1
-  },
-  "lines": "minecraft:yellow_concrete"
+  }
 }
