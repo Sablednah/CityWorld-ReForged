@@ -1,0 +1,22 @@
+{
+  "where": {
+    "tiers": [
+      "main"
+    ],
+    "districts": [
+      "nature",
+      "outland"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "sidewalk": "minecraft:grass_block",
+  "signals": false
+}
