@@ -502,6 +502,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         vanillaOverworld();
                         local.citySites = citySites;
                         local.highways = highways;
+                        local.works = works;
                     }
                     // The biome source answers getNoiseBiome from this context (terrain height + climate),
                     // so hand it over the moment it exists — this is the earliest point it can be had.
@@ -654,6 +655,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         // a highway reaches the end of one of the city's streets, across its open edge
                         if (highways != null && !built)
                             drawHighways(context, filled);
+                        // and a railway beside a highway (cities.railways)
+                        if (railways != null && !built)
+                            RailwayDrawing.draw(railways, context, filled);
                         return filled;
                     });
         }
@@ -809,6 +813,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                     new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z))), roads,
                                     TerrariumBridge.waterOf(land), realWater, madeWith() >= MADE_WITH_ROAD_KINDS)
                             : null;
+                    // railways beside the highways that are built (cities.railways; off in a world made before 7.8,
+                    // whose chunks already made would meet a line that stops at them)
+                    var lines = citiesConfig().railways();
+                    railways = highways != null && lines.enabled() && madeWith() >= MADE_WITH_ROAD_KINDS
+                            ? new Railways(citySites, highways, (x, z) -> (int) Math.floor(surface.compute(
+                                    new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z))),
+                                    roads.reach(), lines)
+                            : null;
+                    works = new LinearWorks(highways, railways);
                     vanillaOverworld = local = built;
                 }
             }
@@ -825,6 +838,23 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
 
     /** The highways between the cities of a vanilla-terrain world, when they are on; else null. */
     private volatile Highways highways;
+
+    /** The railways of a vanilla-terrain world, when they are on ({@code cities.railways}); else null. */
+    private volatile Railways railways;
+
+    /** Every linear work of a vanilla-terrain world, for what must keep clear of them; else null. */
+    private volatile LinearWorks works;
+
+    /** The railways if this world has built them already (never builds anything: asked as chunks come in). */
+    public Railways railwaysIfBuilt() {
+        return railways;
+    }
+
+    /** The railways (null unless on), for the probe. */
+    public Railways railways() {
+        citySites();
+        return railways;
+    }
 
     /** The highways of a vanilla-terrain world (null in any other, or with them off), for the probe. */
     public Highways highways() {
@@ -1419,8 +1449,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     }
 
     /**
-     * Drops a surface structure that would stand on a highway — a village's street turns the pavement to a dirt path,
-     * and its houses sit on the road. Underground ones (mineshafts, strongholds) pass beneath and stay.
+     * Drops a surface structure that would stand on a highway or a railway ({@link LinearWorks}) — a village's street
+     * turns the pavement to a dirt path, and its houses sit on the road. Underground ones (mineshafts, strongholds) pass
+     * beneath and stay.
      */
     private void dropStartsOnHighways(ChunkAccess chunk) {
         for (var entry : java.util.List.copyOf(chunk.getAllStarts().entrySet())) {
@@ -1429,11 +1460,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     != net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES)
                 continue;
             var whole = start.getBoundingBox();
-            if (!highways.crosses(whole.minX(), whole.minZ(), whole.maxX(), whole.maxZ(), 2))
+            if (!works.crosses(whole.minX(), whole.minZ(), whole.maxX(), whole.maxZ(), 2))
                 continue;
             for (var piece : start.getPieces()) {
                 var box = piece.getBoundingBox();
-                if (highways.crosses(box.minX(), box.minZ(), box.maxX(), box.maxZ(), 2)) {
+                if (works.crosses(box.minX(), box.minZ(), box.maxX(), box.maxZ(), 2)) {
                     chunk.setStartForStructure(entry.getKey(),
                             net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START);
                     me.daddychurchill.CityWorld.CityWorldMod.LOGGER.debug("CityWorld: kept {} off a highway at chunk {}",
@@ -3210,7 +3241,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (local != null)
             local.bind();
         super.createStructures(registryAccess, structureState, structureManager, chunk, templateManager, dimension);
-        if (vanillaTerrain() && highways != null)
+        if (vanillaTerrain() && works != null && !works.isEmpty())
             dropStartsOnHighways(chunk);
         // A set kept to the wild (settings structures.wildernessOnly, or #cityworld:wilderness_only) is taken back out
         // of a chunk the city would build: Arboria's ponds are structures, and every one of them cut a city in two
@@ -3557,6 +3588,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 super.applyBiomeDecoration(level, chunk, structureManager);
                 if (highways != null)
                     sweepHighways(context, level, chunk);
+                if (railways != null)
+                    RailwayDrawing.sweep(railways, level, chunk);
                 return;
             }
             WorldGenLevel raised = ShiftedRegion.of(level, citySites.shift(site));

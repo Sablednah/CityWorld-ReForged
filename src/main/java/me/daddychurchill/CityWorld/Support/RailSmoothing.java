@@ -128,14 +128,60 @@ public final class RailSmoothing {
         if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator g))
             return;
         CityWorldGenerator plan = g.getContext(level);
-        if (plan == null || !plan.getSettings().smoothBends || !Subway.planned(plan) || !available() || heldBack())
+        if (plan == null || !plan.getSettings().smoothBends || !available() || heldBack())
             return;
         int due = level.getServer().getTickCount() + 20;
-        queueChunk(level, plan, chunkX, chunkZ, due, !isNew);
-        queueChunk(level, plan, chunkX + 1, chunkZ, due, true);
-        queueChunk(level, plan, chunkX - 1, chunkZ, due, true);
-        queueChunk(level, plan, chunkX, chunkZ + 1, due, true);
-        queueChunk(level, plan, chunkX, chunkZ - 1, due, true);
+        if (Subway.planned(plan)) {
+            queueChunk(level, plan, chunkX, chunkZ, due, !isNew);
+            queueChunk(level, plan, chunkX + 1, chunkZ, due, true);
+            queueChunk(level, plan, chunkX - 1, chunkZ, due, true);
+            queueChunk(level, plan, chunkX, chunkZ + 1, due, true);
+            queueChunk(level, plan, chunkX, chunkZ - 1, due, true);
+        }
+        var railways = g.railwaysIfBuilt();
+        if (railways != null) {
+            queueRailway(level, railways, chunkX, chunkZ, due, !isNew);
+            queueRailway(level, railways, chunkX + 1, chunkZ, due, true);
+            queueRailway(level, railways, chunkX - 1, chunkZ, due, true);
+            queueRailway(level, railways, chunkX, chunkZ + 1, due, true);
+            queueRailway(level, railways, chunkX, chunkZ - 1, due, true);
+        }
+    }
+
+    /**
+     * A railway between cities (8.0): its bends and diagonals are staircases of short rails, as the subway's bends
+     * are, and are smoothed the same way. One rail a line in this chunk is queued, the corner nearest the chunk's
+     * middle (the mod walks the run from it); a chunk of straight track has nothing to round. Only lines planned
+     * already are asked about ({@code Railways.plannedTouching}): this is the server thread.
+     */
+    private static void queueRailway(ServerLevel level, me.daddychurchill.CityWorld.worldgen.Railways railways, int chunkX,
+            int chunkZ, int due, boolean unlessSmoothed) {
+        if (unlessSmoothed && !level.hasChunk(chunkX, chunkZ))
+            return;
+        int x0 = chunkX << 4, z0 = chunkZ << 4;
+        for (var link : railways.plannedTouching(x0, z0, x0 + 15, z0 + 15)) {
+            int best = -1, bestD = Integer.MAX_VALUE;
+            for (int i = 0; i < link.cells(); i++) {
+                int x = link.x()[i], z = link.z()[i];
+                if (x >> 4 != chunkX || z >> 4 != chunkZ)
+                    continue;
+                var shape = link.shape()[i];
+                if (shape == net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST
+                        || shape == net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH || shape.isSlope())
+                    continue;
+                int d = Math.abs(x - x0 - 8) + Math.abs(z - z0 - 8);
+                if (d < bestD) {
+                    bestD = d;
+                    best = i;
+                }
+            }
+            if (best < 0)
+                continue;
+            BlockPos rail = new BlockPos(link.x()[best], link.bed()[best] + 1, link.z()[best]);
+            if (unlessSmoothed && smoothed(level, rail))
+                continue;
+            PENDING.add(new Pending(level, rail, due, 30));
+        }
     }
 
     private static void queueChunk(ServerLevel level, CityWorldGenerator plan, int chunkX, int chunkZ, int due,
@@ -166,7 +212,7 @@ public final class RailSmoothing {
     private static volatile Method[] registry; // SmoothRunRegistry.get(ServerLevel), contains(BlockPos); empty when absent
 
     /** Whether the rail at {@code rail} already belongs to one of the mod's smoothed runs. */
-    static boolean smoothed(ServerLevel level, BlockPos rail) {
+    public static boolean smoothed(ServerLevel level, BlockPos rail) {
         Method[] r = registry;
         if (r == null) {
             try {
@@ -223,7 +269,7 @@ public final class RailSmoothing {
                 smooth(m, p.level(), rail);
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 Throwable why = e instanceof InvocationTargetException t && t.getCause() != null ? t.getCause() : e;
-                CityWorldMod.LOGGER.warn("CityWorld: Slash Rails would not smooth the subway bend at {}: {}", rail, why.toString());
+                CityWorldMod.LOGGER.warn("CityWorld: Slash Rails would not smooth the bend at {}: {}", rail, why.toString());
             }
         }
     }

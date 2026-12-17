@@ -5,6 +5,23 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 8.0.0 (unreleased)
+
+### Added
+
+- **Cities apart: railways (a first version, off unless you turn it on).** A railway beside each highway that is
+  built, from a station outside one city to a station outside the next: vanilla rails on a gravel bed, a powered
+  rail on every climb and every 24 rails of level track, cuttings and embankments, stone viaducts over water and
+  valleys, lined tunnels through the hills, a buffer stop and a name board at each end and a footpath from the
+  station to the nearest street. The line climbs no more than 1 in 40. It goes over a highway on a viaduct, or
+  across a single-carriageway road on the level where it cannot climb that high, and under a highway's bridge;
+  a line that could only cross a dual carriageway on the level, or would have to run along a road, is not built.
+  Malls and vanilla's villages keep off the line as they do off the highways. Setting `cities.railways`
+  {`enabled` (false), `poweredEvery` (24), `levelCrossings` (true)}, Customize "Railways". Worlds made with 7.8 or
+  later only. There are no trains: a minecart and a push. With Slash Rails installed the line's bends and
+  diagonals, which are staircases of short rails in vanilla, are smoothed as the subway's bends are
+  (`subways.smoothBends`; not while Choo Choo is installed, as for the subway).
+
 ## 7.10.0 (unreleased)
 
 ### Added

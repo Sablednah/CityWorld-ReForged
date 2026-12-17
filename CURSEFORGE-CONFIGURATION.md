@@ -530,7 +530,7 @@ lists. Cities keep clear of whatever is placed.
 | `spawners` | `true` | In a ruined (APOCALYPSE) world, sewer-mob spawners in niches in the tunnel walls. |
 | `stops` | `true` | **Train stops** in Customize. With Improvement Minecarts installed (mod or datapack), each platform track gets a stop: a lapis block under the rail mid-platform (gold at the end of a line, where a train reverses) and a sign with the station's name beside it, which the mod announces. Without the mod nothing is drawn. |
 | `oddsOfTrain` | `0.5` (1 in 2) | **Parked trains** in Customize. With a train mod that supplies one (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train standing at one platform, coupled and facing out. Without one, nothing is rolled. |
-| `smoothBends` | `true` | **Smooth bends** in Customize. With Slash Rails installed, every subway bend is smoothed the first time it is generated, as its Track Smoother would do it: carts ride round the curve instead of zig-zagging. The mod keeps the smoothing in the world's save; breaking or reshaping a rail undoes that run, and the Track Smoother redoes it. Without Slash Rails nothing happens, and **nothing happens while Choo Choo is installed** either: a Choo Choo locomotive cannot drive on smoothed track, so the bends stay as staircases (the log says so once). |
+| `smoothBends` | `true` | **Smooth bends** in Customize. With Slash Rails installed, every subway bend is smoothed the first time it is generated, as its Track Smoother would do it: carts ride round the curve instead of zig-zagging. The mod keeps the smoothing in the world's save; breaking or reshaping a rail undoes that run, and the Track Smoother redoes it. Without Slash Rails nothing happens, and **nothing happens while Choo Choo is installed** either: a Choo Choo locomotive cannot drive on smoothed track, so the bends stay as staircases (the log says so once). A railway between cities (`cities.railways`) has its bends and diagonals smoothed the same way. |
 | `trainCarriages` | `2` | How many carriages a parked train has behind its locomotive (0 to 8; fewer when the platform runs out). |
 | `electric` | `true` | **Electric line** in Customize. With Railcraft Reborn installed, a subway that is not a ruin is laid all in its **electric track** (booster, buffer stop and locking track too, where the mod has an electric one), and each station hall has two **nickel-zinc batteries** at the foot of its middle pillars, one against each track, so the batteries, both tracks and the tunnels on to the next stations form one charge network. An **electric locomotive** may be waiting at a station (shut down: open it and set it running), under the same `oddsOfTrain`; with Choo Choo installed too, a coin decides which kind a station gets. Apocalypse ruins stay unpowered, on abandoned track. Without Railcraft nothing changes. |
 | `stationCharge` | `20` | How much charge the city puts into each station battery every tick while the station is loaded (0 to 100000; 0 = none: the batteries start empty and stay as players leave them). A running electric locomotive draws about 10 a tick, so the default keeps a line with a train on it charged and fills an empty battery (150,000) in about six minutes. The batteries are ordinary Railcraft batteries: a player's own generators can charge them as well. |
@@ -662,6 +662,19 @@ lowrise districts (the mall keeps its own whatever these say).
 | `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
 | `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. **Highway reach** in Customize (from 7.3), beside Highways; picking Terrarium Expanded's Earth as the terrain sets it to 1. |
 | `surface` | `minecraft:cobbled_deepslate` | The deck's block where no road mod gives the street one: a block that has a slab, so the half-block climbs match it (`minecraft:polished_deepslate`, `minecraft:smooth_stone`, `minecraft:deepslate_tiles` all do). The city's street keeps its own surface, so the deck changes where the highway begins. With Macaw's Roads the deck is its asphalt whatever this says; a pack's `street/surface` palette also wins. A name that is not a block falls back to the street's surface. |
+
+`railways` is a group of its own (from 8.0, a first version; vanilla land, in worlds made with 7.8 or later, and
+only where highways are on):
+
+```json
+"cities": { "railways": { "enabled": true, "poweredEvery": 24, "levelCrossings": true } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `false` | **Railways** in Customize. A railway beside each highway that is built, from a station outside one city to a station outside the next: vanilla rails on gravel, powered rails, cuttings, embankments, viaducts and tunnels, a buffer stop and a name board at each end. No trains. Planning a line reads the land along it, so a world with railways on takes longer to start and to reach a new city. |
+| `poweredEvery` | `24` | The most rails from one powered rail to the next on level track (there is one on every climb too). `8`–`96`. |
+| `levelCrossings` | `true` | A line may cross a single-carriageway highway on the level where it cannot climb over it. Off, such a line is not built. A dual carriageway or a motorway is only ever crossed on a viaduct. |
 
 `oceans` is a group of its own:
 

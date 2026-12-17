@@ -479,6 +479,18 @@ public final class Highways {
             sites.judgeAll(more);
     }
 
+    /**
+     * The cells these cities BUILD their roads to, east (index 0) and south (1), {@link #built}: their cells judged side
+     * by side first. For the railways, which run beside the roads that are built and no others.
+     */
+    List<int[][]> builtFrom(List<int[]> cities) {
+        prejudgeBuilt(cities);
+        List<int[][]> out = new ArrayList<>(cities.size());
+        for (int[] city : cities)
+            out.add(new int[][] { built(city[0], city[1], 0), built(city[0], city[1], 1) });
+        return out;
+    }
+
     private static final long SLOW_PREJUDGE_SECONDS = 30;
     private static final java.util.concurrent.atomic.AtomicBoolean SLOW_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
 
