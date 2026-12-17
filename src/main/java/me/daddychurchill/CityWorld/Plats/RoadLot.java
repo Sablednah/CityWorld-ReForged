@@ -101,12 +101,16 @@ public class RoadLot extends ConnectedLot {
 		kindX = roundaboutRoad ? chunkX + (ox <= 2 ? -ox : 5 - ox) : chunkX;
 		kindZ = roundaboutRoad ? chunkZ + (oz <= 2 ? -oz : 5 - oz) : chunkZ;
 		road = me.daddychurchill.CityWorld.worldgen.RoadKinds.at(platmap.generator, platmap, kindX, kindZ);
+		tierName = me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(platmap.generator, platmap, kindX, kindZ);
 		Material kindSurface = road != null && road.surface() != null ? road.surface().main() : null;
 		surfaceMix = road != null && road.surface() != null && road.surface().mixed() ? road.surface() : null;
 		markings = road == null || road.markings();
 		lamps = road == null || road.lamps();
 		signals = road == null || road.signals();
-		sidewalkMat = road != null && road.sidewalk() != null ? road.sidewalk() : pavementSidewalk;
+		// (a pavement of ground, level with the road, is for the open street: in a tunnel and on a deck over
+		// water the world's own paving stands in for it)
+		sidewalkMat = road != null && road.sidewalk() != null && !(road.flush() && inACity && !roundaboutRoad
+				&& !plainStreet(platmap.generator)) ? road.sidewalk() : pavementSidewalk;
 
 		// a pack's street palettes override these: one pick for the whole world, so every road matches
 		// (Support/Palettes)
@@ -161,8 +165,46 @@ public class RoadLot extends ConnectedLot {
 
 	/** The kind of this road and its tier, for F3 and the probes: "cityworld:farm_track (side)", or the tier alone. */
 	public String roadKindName(CityWorldGenerator generator) {
-		return road != null ? road.id() + " (" + road.tier() + ")"
-				: me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, kindX, kindZ);
+		return road != null ? road.id() + " (" + road.tier() + ")" : tierName;
+	}
+
+	/** This road's tier (worldgen/RoadKinds): main or side, as its platmap's plan has it. */
+	private final String tierName;
+
+	/** Whether this is a chunk of a roundabout's ring. */
+	public boolean isRoundaboutRoad() {
+		return roundaboutRoad;
+	}
+
+	/**
+	 * Whether this is a street of the plain shape, which a road kind may reshape (a narrower roadway, a pavement
+	 * level with the road): in town, not a roundabout, a tunnel, a bridge or a deck over water. Worked out once.
+	 */
+	private boolean plainStreet(CityWorldGenerator generator) {
+		if (!inACity || roundaboutRoad)
+			return false;
+		int known = plain;
+		if (known < 0)
+			plain = known = blockYs.getMaxHeight() > generator.streetLevel + tunnelHeight + 1
+					|| overWater(generator, chunkX, chunkZ) ? 0 : 1;
+		return known == 1;
+	}
+
+	private volatile int plain = -1;
+
+	/** Whether this street runs through a tunnel or over water here: works that make its line a main road. */
+	public boolean isTunnelOrOverWater(CityWorldGenerator generator) {
+		return inACity && !roundaboutRoad && !plainStreet(generator);
+	}
+
+	/** Whether this road's pavement lies level with the roadway (a kind's {@code flush}): a country road's grass edge. */
+	private boolean flushPavement(CityWorldGenerator generator) {
+		return road != null && road.flush() && generator.roadKinds && plainStreet(generator);
+	}
+
+	@Override
+	protected int getSidewalkLevel(CityWorldGenerator generator) {
+		return flushPavement(generator) ? generator.streetLevel : super.getSidewalkLevel(generator);
 	}
 
 	/** The chunk this road's kind and tier are asked for: its own, or for a roundabout's ring the junction's. */
@@ -1099,9 +1141,10 @@ public class RoadLot extends ConnectedLot {
 
 			// clear out a bit and draw pavement
 			if (!doingTunnel) {
-				if (inACity & pavementLevel != sidewalkLevel) {
+				// (a pavement level with the road, a kind's `flush`, is still a street cleared to walk along)
+				if (inACity) {
 					flattenLot(generator, chunk, 4);
-					chunk.airoutLayer(generator, sidewalkLevel);
+					chunk.airoutLayer(generator, pavementLevel + 1);
 				}
 			} else {
 				if (roads.toWest() && roads.toEast()) {
@@ -1138,6 +1181,10 @@ public class RoadLot extends ConnectedLot {
 			if (overSea && !doingTunnel)
 				deckOverWater(generator, chunk, roads, pavementLevel, sidewalkLevel);
 
+			// a narrow road (7.9): where its roadway, its verges and its pavements lie; null for the street as it was
+			byte[] lay = doingTunnel || overSea ? null : layStreet(generator, platmap, platX, platZ, roads);
+			laid = lay;
+
 			// sidewalk corners
 			paveSidewalk(generator, chunk, 0, sidewalkWidth, sidewalkLevel, 0, sidewalkWidth, doingTunnel);
 			paveSidewalk(generator, chunk, 0, sidewalkWidth, sidewalkLevel, chunk.width - sidewalkWidth, chunk.width,
@@ -1162,7 +1209,7 @@ public class RoadLot extends ConnectedLot {
 						chunk.width - sidewalkWidth, chunk.width, doingTunnel);
 			// the road mod's kerb along every sidewalk edge that meets the road
 			if (kit != null && kit.kerb != null && markings && inACity && !doingTunnel && !roundaboutRoad
-					&& sidewalkLevel == pavementLevel + 1)
+					&& sidewalkLevel == pavementLevel + 1 && lay == null)
 				drawKerbs(chunk, roads, sidewalkLevel);
 
 			// crosswalks?
@@ -1279,16 +1326,17 @@ public class RoadLot extends ConnectedLot {
 				// stuff that only can happen outside of tunnels and bridges
 			} else {
 
-				// round things out
-				if (!roads.toWest() && roads.toEast() && !roads.toNorth() && roads.toSouth())
+				// round things out (a narrow road's bend is rounded where its roadway is: layStreet)
+				if (lay != null) {
+				} else if (!roads.toWest() && roads.toEast() && !roads.toNorth() && roads.toSouth())
 					generateRoundedOut(generator, context, chunk, sidewalkWidth, sidewalkWidth, false, false);
-				if (!roads.toWest() && roads.toEast() && roads.toNorth() && !roads.toSouth())
+				else if (!roads.toWest() && roads.toEast() && roads.toNorth() && !roads.toSouth())
 					generateRoundedOut(generator, context, chunk, sidewalkWidth, chunk.width - sidewalkWidth - 4, false,
 							true);
-				if (roads.toWest() && !roads.toEast() && !roads.toNorth() && roads.toSouth())
+				else if (roads.toWest() && !roads.toEast() && !roads.toNorth() && roads.toSouth())
 					generateRoundedOut(generator, context, chunk, chunk.width - sidewalkWidth - 4, sidewalkWidth, true,
 							false);
-				if (roads.toWest() && !roads.toEast() && roads.toNorth() && !roads.toSouth())
+				else if (roads.toWest() && !roads.toEast() && roads.toNorth() && !roads.toSouth())
 					generateRoundedOut(generator, context, chunk, chunk.width - sidewalkWidth - 4,
 							chunk.width - sidewalkWidth - 4, true, true);
 			}
@@ -1335,6 +1383,11 @@ public class RoadLot extends ConnectedLot {
 							chunk.setBlocks(x, x + 2, pavementLevel, 7, 9, linesMat);
 				}
 			}
+
+			// a narrow road's verges and the pavement that steps out to meet it, over the full-width paving, its
+			// crossings and its lines (which stay where the roadway still is)
+			if (lay != null)
+				drawVerges(generator, chunk, lay, pavementLevel, sidewalkLevel);
 
 			// a pedestrian market street (cities.marketStreets, 7.4): the roadway paved over at the sidewalk's level from
 			// one side to the other, covering its lines and kerbs, so the street is one floor for the stalls and the
@@ -1475,14 +1528,14 @@ public class RoadLot extends ConnectedLot {
 
 				// a vehicle parked at the kerb, if one of the platmap's few is on this street (Immersive Vehicles)
 				if (inACity)
-					parkStreetVehicle(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
+					parkStreetVehicle(generator, chunk, platmap, platX, platZ, roads, pavementLevel + 1);
 
 				// a boulevard's trees, two to a pavement in every chunk of its street (cities.boulevards, 7.4)
 				if (inACity)
-					plantBoulevard(generator, chunk, roads, sidewalkLevel);
+					plantBoulevard(generator, chunk, roads, laidVerge() > 0 ? pavementLevel : sidewalkLevel);
 
 				// half as likely in the middle of the road
-				generateEntities(generator, chunk, sidewalkLevel);
+				generateEntities(generator, chunk, inACity ? pavementLevel + 1 : sidewalkLevel);
 			}
 		}
 
@@ -1947,7 +2000,10 @@ public class RoadLot extends ConnectedLot {
 			int x = chunkOdds.getRandomInt(1, 14);
 			int z = chunkOdds.getRandomInt(1, 14);
 			int surfaceY = getBlockY(x, z);
-			if (surfaceY > 0 && chunk.isEmpty(x, surfaceY + 1, z))
+			// on the hill over the tunnel, never in it: at the mouth the land is no higher than the bore, and a
+			// tree was planted on the roadway inside (owner, 2026-12-16: "getting trees in tunnels?")
+			if (surfaceY > generator.streetLevel + tunnelHeight + 2 && !chunk.isEmpty(x, surfaceY, z)
+					&& chunk.isEmpty(x, surfaceY + 1, z))
 				generator.coverProvider.generateRandomCoverage(generator, chunk, x, surfaceY + 1, z, trees);
 		}
 	}
@@ -2036,7 +2092,8 @@ public class RoadLot extends ConnectedLot {
 			boolean[] open = lot == null ? null : lot.roadOpening(generator, toward[s]);
 			if (open == null)
 				continue;
-			boolean raised = lot.roadOpeningRaised(generator);
+			// (a pavement level with the road, a kind's `flush`, has no height to keep)
+			boolean raised = lot.roadOpeningRaised(generator) && getSidewalkLevel(generator) > street;
 			// A forecourt across a pavement of slabs is laid in the road's own slab where its surface has one
 			// (<surface>_slab, by name), level with the pavement either side. Laid in the full block it stood half
 			// a step proud of the pavement, a pad of road on the path (owner, 2026-11-28, of a church's path and
@@ -2065,7 +2122,18 @@ public class RoadLot extends ConnectedLot {
 				// remnant (owner, 2026-11-11: "declare the block with the pillar to drop its curb") — and the cell
 				// after it only when it is a bend's rounded corner; the road cell is the one after `last`
 				int last = sidewalkWidth - 1;
-				if (!cornerColumn) {
+				byte[] lay = laid;
+				if (lay != null) {
+					// a narrow road (7.9): the drive runs on over the verge to the roadway; a corner square's column
+					// no further than the street's own edge
+					int deep = 0;
+					while (deep < 8 && lay[(s == 2 || s == 3 ? along : s == 1 ? 15 - deep : deep) * 16
+							+ (s == 0 || s == 1 ? along : s == 2 ? 15 - deep : deep)] != 0)
+						deep++;
+					if (cornerColumn)
+						deep = Math.min(deep, sidewalkWidth + laidVerge);
+					last = Math.max(last, deep - 1);
+				} else if (!cornerColumn) {
 					int x = s == 0 || s == 1 ? along : s == 2 ? 15 - sidewalkWidth : sidewalkWidth;
 					int z = s == 2 || s == 3 ? along : s == 1 ? 15 - sidewalkWidth : sidewalkWidth;
 					if (chunk.isType(x, street + 1, z, sidewalkMat))
@@ -2403,6 +2471,164 @@ public class RoadLot extends ConnectedLot {
 	 * block and leave a trench around every chunk. Along every sidewalk edge that meets the road: the corner
 	 * squares' two inner edges and the strips along a side with no road; the convex corner cell is left bare.
 	 */
+	/**
+	 * How this chunk's street was laid where a road of it is narrower than the ten blocks (7.9): for each cell
+	 * ({@code z * 16 + x}) 0 the roadway, 1 pavement, 2 verge (level with the roadway). Null for the street every world had. Set as the
+	 * street is drawn, for what is drawn after it (a drive across the pavement, what stands on the pavement).
+	 */
+	private volatile byte[] laid;
+	/** With {@link #laid}: how far the roadway's edge stands in from the pavement's (a straight's verge, a junction's box). */
+	private volatile int laidVerge;
+
+	/** Whether this cell of the chunk is a narrow road's verge: not pavement to stand a stall on. */
+	public boolean isVerge(int x, int z) {
+		byte[] lay = laid;
+		return lay != null && x >= 0 && x < 16 && z >= 0 && z < 16 && lay[z * 16 + x] == 2;
+	}
+
+	/** The verge each side of this chunk's roadway as it was drawn, in blocks: 0 for a road of the full width. */
+	public int laidVerge() {
+		return laid == null ? 0 : laidVerge;
+	}
+
+	/**
+	 * The verge this road's kind leaves each side of its roadway, in blocks. None for a road of no kind or of the
+	 * full width, and none where a road keeps its shape whatever its kind: out of town, a roundabout, a tunnel, a
+	 * bridge or a deck over water.
+	 */
+	public int verge(CityWorldGenerator generator) {
+		if (road == null || road.verge() <= 0 || !generator.roadKinds || !generator.getSettings().narrowRoads
+				|| !plainStreet(generator))
+			return 0;
+		return Math.min(road.verge(), 3);
+	}
+
+	/** The verge of the road that arrives from a neighbouring chunk; this road's own where that one cannot be asked. */
+	private int armVerge(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, int own) {
+		if (!platmap.inBounds(platX, platZ))
+			return own;
+		PlatLot lot = platmap.getLot(platX, platZ);
+		return lot instanceof RoadLot arm ? arm.verge(generator) : own;
+	}
+
+	/**
+	 * Where a narrow road's roadway, verges and pavements lie in this chunk ({@link #laid}), or null where every
+	 * road here is of the full width. A straight keeps its own width from end to end. At a junction, a bend or a
+	 * dead end each arm keeps its width to the middle, the box they meet in is as wide as the widest of them, and
+	 * what is left is pavement within three blocks of the chunk's edge (the corner squares, the strip along a side
+	 * with no road, and the pavement stepping out to a narrow arm's kerb where it has a crossing) and verge behind
+	 * that.
+	 */
+	private byte[] layStreet(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, SurroundingRoads roads) {
+		if (!generator.roadKinds || !inACity || roundaboutRoad)
+			return null;
+		int own = verge(generator);
+		boolean north = roads.toNorth(), south = roads.toSouth(), west = roads.toWest(), east = roads.toEast();
+		int n = north ? armVerge(generator, platmap, platX, platZ - 1, own) : -1;
+		int s = south ? armVerge(generator, platmap, platX, platZ + 1, own) : -1;
+		int w = west ? armVerge(generator, platmap, platX - 1, platZ, own) : -1;
+		int e = east ? armVerge(generator, platmap, platX + 1, platZ, own) : -1;
+		int arms = (north ? 1 : 0) + (south ? 1 : 0) + (west ? 1 : 0) + (east ? 1 : 0);
+		byte[] lay = new byte[256];
+		int lo = sidewalkWidth, hi = 16 - sidewalkWidth;
+		if (arms == 2 && (north && south || west && east)) {
+			// where two lines of the grid cross and only one is built, this chunk answers for both lines and may be
+			// of another kind than the street through it: there it is as wide as the street
+			boolean crossing = Math.floorMod(chunkX - 2, 5) == 0 && Math.floorMod(chunkZ - 2, 5) == 0;
+			int v = !crossing ? own : north ? Math.min(n, s) : Math.min(w, e);
+			if (v <= 0)
+				return null;
+			for (int a = 0; a < 16; a++)
+				for (int b = 0; b < 16; b++) {
+					int across = north ? b : a; // b is x, a is z
+					lay[a * 16 + b] = (byte) (across < lo || across >= hi ? 1 : across < lo + v || across >= hi - v ? 2 : 0);
+				}
+			laidVerge = v;
+			return lay;
+		}
+		int box = own; // the box in the middle: as wide as the widest road into it
+		if (arms > 0) {
+			box = 3;
+			for (int arm : new int[] { n, s, w, e })
+				if (arm >= 0)
+					box = Math.min(box, arm);
+		}
+		if (box <= 0 && n <= 0 && s <= 0 && w <= 0 && e <= 0)
+			return null;
+		calculateCrosswalks(roads);
+		for (int z = 0; z < 16; z++)
+			for (int x = 0; x < 16; x++) {
+				boolean roadway = x >= lo + box && x < hi - box && z >= lo + box && z < hi - box;
+				roadway |= north && z < 8 && x >= lo + n && x < hi - n;
+				roadway |= south && z >= 8 && x >= lo + s && x < hi - s;
+				roadway |= west && x < 8 && z >= lo + w && z < hi - w;
+				roadway |= east && x >= 8 && z >= lo + e && z < hi - e;
+				if (roadway)
+					continue;
+				boolean nearX = x < lo || x >= hi, nearZ = z < lo || z >= hi;
+				// pavement: the corner squares, the strip along a side no road leaves by, and beside a road that
+				// does leave, out to its kerb where it has a crossing; verge behind that, and on along a road that
+				// has none (a dead end's)
+				boolean paved = nearX && nearZ;
+				if (!paved && nearX)
+					paved = x < lo ? !west || crosswalkWest : !east || crosswalkEast;
+				if (!paved && nearZ)
+					paved = z < lo ? !north || crosswalkNorth : !south || crosswalkSouth;
+				lay[z * 16 + x] = (byte) (paved ? 1 : 2);
+			}
+		// a bend's outer corner is rounded as the full-width road's is (generateRoundedOut), where the box is wide
+		// enough to lose the cells
+		if (arms == 2 && box <= 1) {
+			int cx = east ? lo + box : hi - box - 1, cz = south ? lo + box : hi - box - 1; // the box's outer corner
+			int dx = east ? 1 : -1, dz = south ? 1 : -1; // from it toward the two roads
+			byte kind = (byte) (box > 0 ? 2 : 1);
+			for (int i = 0; i < 4; i++) {
+				lay[cz * 16 + cx + i * dx] = kind;
+				lay[(cz + i * dz) * 16 + cx] = kind;
+			}
+			lay[(cz + dz) * 16 + cx + dx] = kind;
+		}
+		laidVerge = box;
+		return lay;
+	}
+
+	/** A narrow road's pavements and verges ({@link #layStreet}), and a road mod's kerb lip along the roadway they leave. */
+	private void drawVerges(CityWorldGenerator generator, RealBlocks chunk, byte[] lay, int pavementLevel,
+			int sidewalkLevel) {
+		long seed = generator.getWorldSeed();
+		for (int z = 0; z < 16; z++)
+			for (int x = 0; x < 16; x++) {
+				byte what = lay[z * 16 + x];
+				if (what == 1) {
+					chunk.setBlock(x, sidewalkLevel, z, sidewalkMat);
+					if (sidewalkLevel == pavementLevel) // level with the road: a crossing's block lay over it
+						chunk.setBlock(x, pavementLevel + 1, z, Material.AIR);
+				} else if (what == 2) {
+					// the verge lies level with the roadway (owner, 2026-12-16: a whole block of grass a step up
+					// from the road "is a bit of a jump"; level, the only step is the pavement's own)
+					chunk.setBlock(x, pavementLevel, z, road != null && road.vergeMix() != null
+							? road.vergeMix().at(seed, chunk.getBlockX(x), chunk.getBlockZ(z)) : Material.GRASS_BLOCK);
+					if (sidewalkLevel > pavementLevel)
+						chunk.setBlock(x, sidewalkLevel, z, Material.AIR); // a crossing's or a line's block over it
+				}
+			}
+		if (kit == null || kit.kerb == null || !markings || sidewalkLevel != pavementLevel + 1)
+			return;
+		for (int z = 0; z < 16; z++)
+			for (int x = 0; x < 16; x++) {
+				if (lay[z * 16 + x] != 0)
+					continue;
+				if (x > 0 && lay[z * 16 + x - 1] != 0)
+					kerb(chunk, x, sidewalkLevel, z, BlockFace.WEST);
+				else if (x < 15 && lay[z * 16 + x + 1] != 0)
+					kerb(chunk, x, sidewalkLevel, z, BlockFace.EAST);
+				else if (z > 0 && lay[(z - 1) * 16 + x] != 0)
+					kerb(chunk, x, sidewalkLevel, z, BlockFace.NORTH);
+				else if (z < 15 && lay[(z + 1) * 16 + x] != 0)
+					kerb(chunk, x, sidewalkLevel, z, BlockFace.SOUTH);
+			}
+	}
+
 	private void drawKerbs(RealBlocks chunk, SurroundingRoads roads, int y) {
 		int in = sidewalkWidth, out = chunk.width - sidewalkWidth - 1; // the road cells beside the sidewalk
 		// corner squares: the road cells along their two inner edges
@@ -2544,7 +2770,10 @@ public class RoadLot extends ConnectedLot {
 		BlockFace travel = ns ? (low == left ? BlockFace.NORTH : BlockFace.SOUTH)
 				: (low == left ? BlockFace.EAST : BlockFace.WEST);
 		double heading = travel == BlockFace.SOUTH ? 0 : travel == BlockFace.EAST ? 90 : travel == BlockFace.NORTH ? 180 : 270;
-		double kerb = low ? sidewalkWidth + 1.5 : chunk.width - sidewalkWidth - 1.5, along = chunk.width / 2.0;
+		int verge = laidVerge(); // a narrow road (7.9): its kerb stands further in, and a lane has no room to park in
+		if (verge > 1)
+			return;
+		double kerb = low ? sidewalkWidth + verge + 1.5 : chunk.width - sidewalkWidth - verge - 1.5, along = chunk.width / 2.0;
 		int kx = (int) Math.floor(ns ? kerb : along), kz = (int) Math.floor(ns ? along : kerb);
 		for (int dx = -1; dx <= 1; dx++) // the lane must be clear and paved (a hole in a decayed road, a planter)
 			for (int dz = -2; dz <= 2; dz++) {
@@ -2579,7 +2808,8 @@ public class RoadLot extends ConnectedLot {
 		long spot = generator.getWorldSeed() ^ street ^ ((long) chunk.sectionX * 0xC2B2AE3D27D4EB4FL)
 				^ ((long) chunk.sectionZ * 0x165667B19E3779F9L);
 		int nth = 0;
-		for (int across : new int[] { sidewalkWidth - 1, chunk.width - sidewalkWidth })
+		int verge = laidVerge(); // a narrow road's trees stand in its verge
+		for (int across : new int[] { sidewalkWidth - 1 + verge, chunk.width - sidewalkWidth - verge })
 			for (int base : new int[] { 4, 11 }) {
 				int along = base + (int) Math.floorMod(spot >>> (11 + 5 * nth++), 3L) - 1;
 				int x = ns ? across : along, z = ns ? along : across;
