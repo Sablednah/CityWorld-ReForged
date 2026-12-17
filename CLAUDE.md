@@ -24,6 +24,248 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
+**▶ Resume here (2026-12-17, morning): 7.8 ROADS, 7.9 WIDTHS and 7.10 HIGHWAYS (+ its review fixes, "710b") are
+BUILT on all twelve lines, and a first 8.0 RAILWAY on master only (default off): ALL UNCOMMITTED, NOT pushed, version
+still 7.7.1** (owner: "all good - lets get the ball rolling. Go ahead and build"; plan and his decisions in memory
+`cityworld-roads-by-district-next` and `cityworld-railways-plan`; stages 7.8 kinds, 7.9 widths, 7.10 highways, 8.0 rail).
+- **What 7.8 is:** road kinds as data (`data/<ns>/cityworld/road/<name>.json`, registry `cityworld:road`,
+  `worldgen/RoadKinds`): `where` (tiers main/side, districts, styles, looks, states, land) and parts (surface as block,
+  tag or weighted mix; sidewalk; lines; bridge; bridge_rail; markings/lamps/signals). Most-specific wins (look 16,
+  state 8, style 4, district 2, tier 1), then weight, one draw a platmap. Main roads: a grid line in every
+  `mainSpacing` (3) moved by `mainJitter` (1), by seed, `RoadKinds.mainLine`; a highway's exit street is main; a
+  roundabout's ring answers for its junction. Nine built-in kinds in `data/cityworld/cityworld/road/`. World stamp
+  `made_with` 78 (`MADE_WITH_ROAD_KINDS`; all 13 presets), `generator.roadKinds`; settings `roads.kinds`
+  {enabled, mainSpacing, mainJitter, missingStreets} (Roads' codec is at sixteen fields: new road settings go in
+  `Kinds`). Customize rows Road styles, Missing streets; F3 "road kind"; probe `survey:roads` (+ a `SURVEY water` map).
+  In a 78 world a main road is never one of a district's missing streets (`PlatMap.rollMissingRoads`).
+- **Streets over water (78 worlds):** `RoadLot.isBridge` = over water AND `bridgedOverWater` (straight, the whole run
+  straight, shore both ends, run up to 48 chunks, measured shore to shore so every chunk of a run agrees); anything
+  else is the flat street on `deckOverWater` (edge under the pavements, four piles, rails over water). ⚠
+  `bridgedOverWater` reads other platmaps' plans: for drawing only, never while a platmap is planned (self-join).
+- **Measured (master, seed 8675309):** 44,100 planned chunks: 183 straight raised, 5 straight + 3 dead ends flat
+  (piers), no junction or bend over water; a pier generated and read back (deck, piles, rails, closed end). A
+  vanilla-land city (datapack overriding `world_settings/modern.json` with `cities.vanillaTerrain`; script
+  pattern: copy `scripts/probe.sh`, make `run/world/datapacks/<pack>` after its `rm -rf run/world`): kinds by
+  district, exit street main, `FAILED` 0.
+- **7.8 self-tests: eleven of twelve PASS, plans unchanged** (c4b95b7c / 5be00684 / fd6df8c0; the two 1.21.1 lines
+  their own fa29df71 / f29cd995; `roads.kinds` 9, mains 2 to 4 apart on every line); 26.3-fabric was still running
+  when this was written (`scratchpad/roads/selftest-mc26.3-fabric.log`, or run it again). Master, 1.20.1, 1.21.1 and
+  26.3 ran before the roundabout-ring fix, which only changes a ring's tier; all twelve compile with it.
+  **The 7.8-only state of every line is saved outside the repo: `~/.cache/cityworld-roads78/<line>.patch` +
+  `<line>-untracked.tgz`** (so 7.8 and 7.9 can be committed apart).
+- **Ported by four sonnet agents from a patch** (`git apply -3`, then that line's `ZoneKinds` dialect:
+  `ResourceLocation`/`registryOrThrow`/`.location()` on 1.20.1 and 1.21.1, `displayer.accept` in the F3 entry there,
+  `event.worldRegistry` on 26.3, `DynamicRegistries.register` + the Fabric `CityWorldServerEvents` on Fabric). ⚠ The
+  3-way merge dragged master's `surveyThemes` probe method into eight lines that never had it: removed by hand.
+  No mixin source changed on any Fabric line.
+- **Deployed for the owner's look:** `CityWork-ReForged` only, `DEPLOYED-roads78-wip1` (jar named 7.7.1,
+  Build-Commit `2fa2c5c5-dirty`). The built-in kinds' blocks are a first guess: his to tune.
+- **Create track spike (agent, opus):** worldgen-written Create track works when commissioned over the PLAN through
+  a proxy level (memory `cityworld-railways-plan`); local branch `spike/create-track` `5354f6f2`, not pushed.
+- **7.9 WIDTHS AND VERGES is built too (same night), on all twelve lines' source, uncommitted.** A road kind's
+  `width` (4 to 10, even) and `verge` (block, tag or mix; grass by default); `RoadKinds.Road.verge()` is cells a
+  side. `RoadLot.layStreet` makes a per-cell layout (0 roadway, 1 pavement, 2 verge; null = the street as it was,
+  so a full-width road runs the old code untouched), `drawVerges` lays it OVER the full-width paving after the lines
+  and before a market street's paving. A straight keeps its own verge (at a grid crossing with one line built, its
+  arms'); a junction/bend/dead end: each arm's channel to the middle, the box as wide as the widest arm, pavement
+  in the corner squares, along an armless side and beside an arm that has a crossing, verge elsewhere. No verge
+  for a roundabout, tunnel, bridge, deck over water, out of town (`RoadLot.verge`, memoised). Followers:
+  `dropKerbs` (a drive crosses the verge), kerb parking (only at 8+ wide), boulevard trees in the verge, a road
+  kit's kerb lip along the new edge, `Spawns` (`sidewalk` never on a verge, `roadway:a-b` cut to the roadway).
+  Setting `roads.kinds.narrowRoads` (true) + Customize "Narrow roads". Built-ins: lane, farm_track, country_track,
+  park_drive 6 wide; farm_road, country_road 8. Self-test `roads.verges`. Docs under `## 7.9.0 (unreleased)`.
+  ⚠ Gated only by `generator.roadKinds` (stamp 78): if 7.8 is released WITHOUT 7.9, widths need a stamp of their own.
+  **Measured (master, seed 8675309, generated and read back, `FAILED` 0 each):** a farm track 3+2+6+2+3, a lane
+  with boulevard trees in its verge, a T where 8-wide main meets a 6-wide track (pavement steps out to the
+  crossing), a lane's dead end, a crossing-point straight; with a test pack narrowing town side streets, a car
+  park's open side drops pavement and verge to the roadway. NOT seen: a road mod's kerb lip on a narrow road (no
+  kerb kit in the dev set), a schematic's raised forecourt across a verge, anything in a client.
+  Port: one patch (`git apply`, clean on all eleven) + the six JSON files; compiles were running.
+- **Customize tooltip fix (owner, 2026-12-16: "when i change a setting - the tool tip stops for that setting"):**
+  vanilla's `CycleButton` sets its tooltip again from its BUILDER's supplier at every change of value, so one given
+  by `setTooltip` afterwards is gone at the first press. Every tooltip in the Customize screen goes through
+  `stick(...)` and comes back in the button's callback (`keepTip`); the Structures page uses `withTooltip`. All
+  twelve lines by script. Not yet seen in a client (the game was open, so the deploy was skipped).
+- **Owner's first look, same night (feedback round 1), built on all twelve lines' source, uncommitted:**
+  (1) "would look better 1 block lower ... no 1 block jumps anywhere": a 7.9 **verge lies at ROAD level**
+  (`drawVerges` writes `pavementLevel` and clears the cell above), and a kind's **`flush`** lays its pavement at
+  road level too (`RoadLot.getSidewalkLevel` override, `plainStreet`: not a roundabout, tunnel or over water);
+  lamps/signs/poles follow the pavement down, parked cars and `generateEntities` stand on `pavementLevel + 1`.
+  `farm_track`, `country_track`, `farm_road`, `country_road` are flush. (2) "all sand materials/sandstones ... in
+  sand biomes": **`where.biomes`** (`BiomeMatch` over `generator.buildingBiomeAt` of the road chunk; rank look 32,
+  state 16, biome 8, style 4, district 2, tier 1) + six built-ins `desert_*` / `badlands_*` `_track|_road|_lane`
+  (15 kinds now). (3) "dirt-dirt-rural-dirt-dirt": at a grid crossing with ONE line built the road takes that
+  line's tier (`PlatMap.retierCrossings` after `populateLots`, `crossingTier`, `RoadKinds.tier(generator, platmap,
+  x, z)`; the lot is made again with `newLike`); self-test `roads.crossings`. (4) "not sure about the yellow road
+  markings" (UK: yellow = no parking): `industrial_road` lost its `lines`. Read back on master (seed 8675309):
+  farm track -11,-3 grass level with the dirt, junction -13,-3, lanes 2,12 / 5,12 (crossing chunk 2,12 now a lane,
+  trees in the verge), desert track -48,22 (5 sand + 6 sandstone mix + 5 sand) and desert road -43,21; `FAILED` 0.
+  Port: `scratchpad/roads/p79/feedback1.patch` (made by diffing master against `mc1.21.11-fabric`; clean on seven,
+  the four 1.20.1/1.21.1 lines needed the `new Loaded(...)` hunk by sed) + the road folder by rsync +
+  `scratchpad/roads/st-crossings.py <checkout>` for the self-test. Master's 7.9 self-test BEFORE this round: PASS,
+  plans unchanged, verges {0=1464, 1=103, 2=247}; 26.3-fabric's 7.8 self-test PASS (so all twelve passed 7.8).
+  Deployed `DEPLOYED-roads79-wip2` (verges + odd chunk); the sand build is in master's `build/libs` and was
+  SKIPPED (game open): `scripts/deploy-fleet.sh --only "CityWork-ReForged" --stamp roads79-wip3` when it closes.
+  ⚠ Master's jar there is built in the side copy `~/.cache/cityworld-sidebuild` (Build-Commit `unknown`), which
+  also runs probes (`run/` on port 25630) while master's own `run/` is busy with a self-test.
+- **Feedback round 2 (his screenshots, seed -8858093904672542315, tunnels at chunks -83,28 and -78,30), on all
+  twelve lines' source:** (1) "a dirt track lead to a major bridge or long tunnel / the tunnel goes dirt":
+  `PlatMap.retierRoads` (replaces `retierCrossings`; `roadTier`, by lot): a line with a tunnel or over-water road
+  lot in the platmap (`RoadLot.isTunnelOrOverWater`), or a hill/sea within `WORKS_AHEAD` 3 chunks past an end
+  that has a road (land only: no other platmap's plan), is MAIN for its whole length there; a `flush` kind's
+  ground pavement gives way to the world's paving in a tunnel and on a deck. (2) "trees in tunnels":
+  `scatterRoofTrees` planted at the land's height where the hill is no higher than the bore (a 7.7.1 bug too);
+  now only above `streetLevel + tunnelHeight + 2` on real ground. Read back on his seed: both tunnels asphalt,
+  slab pavements, no logs. Port `scratchpad/roads/p79/feedback2.patch`. Deployed `DEPLOYED-roads79-wip4`.
+  ⚠ To reproduce a spot of his: seed from the save's `level.dat` (`\x04\x00\x04seed` + 8 bytes), into the side
+  copy's `run/server.properties`, then a probe there.
+- **7.10 HIGHWAYS, overnight 2026-12-16/17 (owner at bedtime: "press on with road+rail work, get as much as you can
+  over night"): built on master, then ported to the eleven other lines the same night (see the verdicts bullet
+  below); uncommitted.**
+  (1) **CityWorld land:** a third tier `highway` (one main line in every `roads.kinds.highwayEvery`, 3:
+  `RoadKinds.lineLevel` / `highwayLine` / `tierOf`; `PlatMap.retierRoads` works in levels 0/1/2); a kind's `width`
+  may be 12 or 14 and it may have a `median {width, block, rail, lamps}`; `RoadLot.dualKind` / `layDual` /
+  `drawDual` draw a dual carriageway (layout type 3 = median) on straight plain chunks, narrowing over five blocks
+  to a junction, tunnel, bridge or town street (`dualAt` reads the neighbour's plan: drawing only). Built-ins
+  `highway`, `desert_highway`, `badlands_highway` (farm/nature/outland; in town a highway is the main road).
+  Customize "Dual carriageways". Read back on seed 8675309, chunks 23..26,-8. Self-test `roads.highways.*`.
+  (2) **Vanilla land (`worldgen/Highways`), each gated on stamp 78 by the constructor's `taut` flag:**
+  `cities.highways.smoothing` (6): the deck is the taut string in a band round the ground (`Highways.slopes` +
+  `taut`; self-test `highways.taut`), 0 = the old rolling average; `dual` (3) / `motorway` (4): `Link.half` by the
+  smaller city's districts (default cities are 2 to 4 across), `Link.halfAt(along)` widens from the street's width
+  32 blocks past a gate, a block every 8; `drawDeck(..., dual)` lays a 3-wide median with a wall barrier and lane
+  dashes; ⚠ `Highways.halfWidth()` is now the WIDEST deck (for reach), a column's own is `near.link().halfAt`;
+  `prune` (true): `built()` = `partner()` unless the road is the longest side of a triangle of roads
+  (`longestOfATriangle`; triangles are worked out only for the roads a chunk needs, `prejudgeBuilt`: asked for
+  every city in sight a new world judged 508 cells before its first chunk against 303).
+  **Measured (side copy, vanilla-land Modern via `scratchpad/roads/probe-pack.sh` + `vanillapack`, seed
+  1688298913692546204, `survey:highways` cells 3):** reversals of climb 8.7 -> 2.5 a km, bridge 31 -> 32%, tunnel
+  5 -> 4%; 44 links / 95.6 km -> 38 / 75.7 km, 5 triangles -> 0, 1 crossing pair -> 0, 30 cities still one
+  network; widths 17 single, 19 dual, 2 motorway; world start 30 to 39 s either way (noisy: self-tests running).
+  A motorway generated and read back (chunk 246,179: kerb, 9 of carriageway with two dashed lines, median with its
+  wall, 9, kerb; from its gate at x 3440 the deck widens 12 -> 23 by x 3528, rails and barrier on its bridge),
+  `FAILED` 0. The survey prints `network`, `widths`, `triangles`, `WIDE` and `CROSSING` lines now.
+  A kind with a `median` works in town too (test pack: a 14-wide boulevard with a hedge and lamps, chunk 5,-18;
+  a leaf `rail` is laid persistent). **Master's 7.10 self-test: PASS**, plans unchanged, `highways.taut` 200 / 0,
+  `roads.highways` 667 of 2000 mains, kinds 18.
+  **7.9 final self-tests:** master, mc1.20.1, mc1.20.1-fabric, mc1.21.1, fabric-1.21.1 PASS (plans unchanged,
+  crossings 78 / 0); the other seven were running in two lanes (`scratchpad/roads/selftest-fb2-<line>.log`,
+  copies in `verdicts79/`). The 7.9 state of every line is saved in `~/.cache/cityworld-roads79/`.
+  **7.10 port:** `scratchpad/roads/p710/710.patch` (master's 7.9 tree rebuilt in `p710/a` from HEAD + the saved
+  7.9 patch, diffed against master) + `scratchpad/roads/port710.sh <line>` (`git apply --reject`, the refused
+  hunks by `patch -F3`, the `new Highways(...)` line by sed). Clean on the five 1.21.11/26.1/26.2 lines; two
+  files need the fuzzy pass on 1.20.1 and 1.21.1 (both loaders), one on 26.3. **Applied and compiling on
+  mc1.20.1, mc1.20.1-fabric, mc1.21.1, fabric-1.21.1** (their `drawHighways`/`drawDeck` equal master's but for
+  dialect); their 7.10 self-tests were running (`selftest-710-<line>.log`). The seven others get it when their 7.9
+  self-test ends. Deployed `DEPLOYED-roads710-wip6` (CityWork-ReForged only; without the hedge fix).
+  **Review of 7.10 (an agent, read-only, 02:25): no hang, no old-world change, no memo race; eight smaller
+  defects, fixed on master as `scratchpad/roads/p710/710b.patch`** (`port710.sh` applies it after 7.10, guard
+  `nearestDeck`): an exit street crossing an unbuilt highway line was a one-chunk dual carriageway
+  (`PlatMap.retierRoads`: `wayOut`); a column went to the nearest CENTRELINE, wrong beside a wider road
+  (`Highways.nearestDeck`: nearest deck edge; the motorway at chunk 246,179 reads the same); `linkedTo` asked
+  `built()` of roads that do not come here (raw `partner` first); a drive's raised forecourt ran into a dual
+  road's lane (`dropKerbs`); **a wall or fence median rail had a gap at every chunk seam (CONFIRMED by readback:
+  4 of 4 seams; now the edge cell copies the cell beside it, 0 broken)**; two dual kinds of different sections
+  both neck where they meet (`dualAt(..., like)`); a median is an even width (odd rounds up); `dual: 0` turns
+  motorways off too. ⚠ A 2-wide median with a wall `rail` is two walls side by side (posts, chunky): his to judge.
+  **Pictures (Vivo, display :2; WSLg here hung in `glfwShowWindow` again):** the CityWorld-land dual
+  carriageway seen in a client (taper, zebra crossing, grass median, lamps, lane dashes);
+  `scratchpad/roads/pics/`, rig at Vivo `~/dev/CityWorld-shotrig` (memory `cityworld-roads-by-district-next`).
+  Also from the pictures: **a highway's bridge railing and median barrier were rows of separate wall posts**
+  (written in `fillFromNoise`, default state); `sweepHighways` now joins this chunk's own
+  (`Highways.joinsRails()`, stamp 78; read back: 120 walls, none without an arm). In 710b.
+- **8.0 RAILWAYS, FIRST VERSION, ON MASTER ONLY, default OFF (same night; opus agent, two stages, then merged
+  and checked by me).** Vanilla land. `worldgen/Railways` (planner: a line beside each highway that is `built`,
+  stations 48 or 96 blocks to one side of the highway's gate, 45-degree bends of radius 32, grade 1 in 40, the
+  cheapest of 20 routes), `RailwayDrawing` (`draw` in `fillFromNoise` after `drawHighways`, `sweep` after
+  `sweepHighways`: gravel bed, cuttings/embankments, stone-brick viaducts, lined bores, stations, buffers, name
+  signs, footpath to the nearest street, powered rail on every climb and every `poweredEvery` rails),
+  `Crossings` (THE TABLE: single road = over at deck + 8 else level; dual/motorway = over only; road bridge =
+  under else over; tunnel = over + 12; tube = clear; railway = refused; a crossing longer than a 45-degree one
+  "runs along it" and is refused; a line with no route left is not built), `LinearWorks` (THE KEEP-CLEAR
+  REGISTER: highways + railways, asked by `Mall.onCityGround` through `generator.works` and by
+  `dropStartsOnHighways`), `RailwaySurvey` (probe `survey:rails`, `survey:rails:gen:<n>[:<from>:<to>]` writes
+  `run/rail-cells.txt` and generates and walks the line). Setting **`cities.railways` {enabled false,
+  poweredEvery 24, levelCrossings true}** in the Cities codec's `Tail`; built only with highways on and stamp
+  78; Customize "Railways". No system property. Docs: CHANGELOG `## 8.0.0 (unreleased)`,
+  CURSEFORGE-CONFIGURATION `railways`. Patch over the 7.10 state: `~/.cache/cityworld-roads710/rail-on-710b.patch`
+  (⚠ the agent's own `rail.patch` REVERSES `joinsRails`: use mine). Master's 7.10 state without rail:
+  `~/.cache/cityworld-roads710/CityWorld-ReForged.patch` + `-untracked.tgz`.
+  **Checked by me on master's merged source (side copy, seed 1688298913692546204, pack `railpack` =
+  vanilla land + railways on):** `survey:rails` cells 2: 17 lines, 2 refused (with reasons), 0 crossings, 0
+  blocking, 57 s; line 5 generated (213 chunks, 28 s) and walked from the saved region by MY OWN script
+  (`scratchpad/roads/rail/mywalk.py`, follows the rails' shapes): 1088 of 1088 from buffer to buffer in the
+  planned order, 1036 on gravel, 52 powered rails all powered on redstone blocks, no rail with a block in the
+  three above, an iron block and a sign at each end, at most 24 rails between powered rails; `FAILED` 0.
+  **The agent's numbers I did NOT check:** a level crossing (seed 4242, 16 rails on the deck, posts each side),
+  an over-crossing (seed 1688..., cells 4, line 8), the control (railways off: no rail but the vanilla
+  structure's 43), seeds 8675309 / 12345 / 4242. **Not done:** a wide road was never crossed in any seed (every
+  such route was refused); rail meeting rail is reported, not prevented; rail mods (the subway's rail pools)
+  untried; no self-test check; no cart has run on it; planning costs 1 to 9 s a line at first approach;
+  stations are a platform, a roof and a sign; not on the eleven other lines.
+  **Later the same night:** master's self-test with 710b + rail merged PASS (plans unchanged, 259 keys); then
+  a check of its own, `checkRailways` (`railways.check`: the highway check's synthetic land, every line one
+  track, stations level, slopes powered, the gap rule, the crossings table, the same planned twice; result in
+  the session's last report). **A level crossing read back by me** (seed 4242, `probe.cells` 3, line 0, cells
+  8495..8510 at 263..278,69,-1416: 16 plain rails on the road's own deck, kerbs made whole, the lane line under
+  them, powered rails on redstone either side, three blocks of air over each; `survey:rails:gen:0:8430:8580`:
+  151 of 151 walked). That survey also showed **two lines within two blocks of each other** (10 and 14 at
+  -1220,2424): rail meeting rail is real, not only a worry. **Pictures (Vivo):** tunnel mouth with its
+  stone-brick portal in a cutting, a viaduct over a river on three piers, a diagonal in a cutting, station B
+  beside its town (`devtools/shotrig/run/roads-710/rail_*.png`); the Customize screen with the "Railways" row
+  (greyed with Highways on CityWorld land). From the viaduct picture: **its parapets were separate wall posts**;
+  `RailwayDrawing.sweep` joins this chunk's own (read back: 110 walls, none without an arm; a station's roof
+  posts left alone). Deployed `DEPLOYED-roads710-rail-wip9` (CityWork-ReForged: 7.10 + 710b + rail, off until
+  turned on in Customize with Land "Cities apart"). ⚠ `scratchpad/roads/probe-pack.sh` needs `JAVA_HOME` set in
+  the same call (a fresh shell has none: "regions: 0" and no log).
+  **A CART HAS RUN ON IT (04:15):** a minecart with a passenger (a pig; a push of 0.2) sent along line 5 on a
+  ticking server with the line's chunks forced: buffer to buffer in 1639 ticks (82 s), back in 1720 (86 s),
+  never more than half a block off the planned cells, passenger aboard at both ends; and over the level
+  crossing on seed 4242 both ways (`-Dcw.ride.from=8433 -Dcw.ride.to=8577`, 145 cells in 10 s). The test is NOT in the
+  mod (a tick listener copied into the side copy: `~/.cache/cityworld-roads710/tools/RideTest.java` +
+  `probe-ride.sh`, `-Dcityworld.probe=survey:rails:gen:5 -Dcw.ride=1`; it waits for `PROBE complete`, the
+  probe runs on its own thread). **Where planning's 1 to 14 s a line goes (timed in the side copy):** the
+  exact ground, 4 to 5 ms a sample, one every 8 cells (0.6 s for 1088 cells, 3.4 s for 5744, AGAIN for every
+  route tried: a line that laid its eighth route spent 9 s there), and up to 11 s for the first line of an
+  area, which is the highways round it being planned (theirs anyway). Not changed. The tools of the night are
+  kept in `~/.cache/cityworld-roads710/tools/` (the scratchpad does not survive a restart).
+  **The self-test's `checkRailways`** (master only): 8 lines on the highway check's land, {BORE 270, GROUND
+  15150, VIADUCT 100}, at most 24 rails between powered rails, the same planned twice, the crossings table, and
+  `cities.railways` through its codec (and absent = off). **Proved on a positive:** the side copy with two
+  faults planted (powered every 30; one bed cell of a station two up) FAILS with the station, the track and the
+  gap messages on every line. After that: the exact ground is kept between one line's route tries (a
+  `HashMap` in `plan`; same 17 lines and cell counts on the survey; NOT measured as faster, the machine was
+  busy). Deployed `DEPLOYED-roads710-rail-wip10` = master's source as it stands. Master's state with rail:
+  `~/.cache/cityworld-roads710/CityWorld-ReForged-with-rail.patch` + `-with-rail-untracked.tgz`.
+  ⚠ **Before a release with rail:** `RailwaySurvey`'s `gen` mode WRITES `rail-cells.txt` / `rail-chunks.txt` in
+  the server folder and reads a file named by `-Dcityworld.probe.chunkfile`: probe-only, but more than the other
+  surveys do (they log). His call whether that ships.
+  **The ride again with VANILLA carts (05:40):** the dev set has Improvement Minecarts, which changes a cart's
+  physics, so the 82 s above was not vanilla's. With it and Slash Rails moved aside: arrived both ways, 2295 and
+  2324 ticks (114 s / 116 s for 1088 rails). ⚠ `run/mods` of master and of the side copy hold
+  `Improvement-Minecarts` and `slashrails`: move them aside for a vanilla measurement.
+  **With Slash Rails the line's bends and diagonals are smoothed** (`RailSmoothing.queueRailway`, from the same
+  chunk-load hook as the subway's bends, same setting `subways.smoothBends`, same Choo Choo exception; it asks
+  only for lines ALREADY planned, `Railways.plannedTouching` + `CityWorldChunkGenerator.railwaysIfBuilt`, because
+  it runs on the server thread: a chunk read from disk in a later session, whose line nothing has planned yet,
+  is not retried until something plans it). Measured on line 5 with Slash Rails 0.3.0: 519 of 1088 rails in a
+  smoothed run, **406 of 406 corner rails**, no refusal logged, and the cart still arrives both ways (2434 /
+  2410 ticks). Docs: CHANGELOG 8.0.0, `subways.smoothBends` row.
+  Seen in a client on Vivo (`roads-710/rail_smooth_bend_start.png`: the diagonal in its cutting is one curve;
+  a run still ends at each climb). **Master's self-test on this final code: PASS** (06:18; plans unchanged,
+  `railways.check` as above, `subway.bend.smoothed` 32 of 32, 0 chunks loaded from inside the smoothing).
+  **Deployed `DEPLOYED-roads710-rail-wip11`** (CityWork-ReForged only) = master's source as it stands; the
+  saved state and `rail-on-710b.patch` in `~/.cache/cityworld-roads710/` were made again after it, and every
+  line's 7.10 + 710b state is there too (`<line>.patch` + `<line>-untracked.tgz`, `verdicts/`).
+- **7.10 + 710b ON EVERY LINE, self-tests (final states, 2026-12-17 03:30 to 06:40):** master PASS (also with
+  rail); mc1.20.1, mc1.20.1-fabric PASS before and after 710b; mc26.1, mc26.2, mc26.3, mc1.21.11-fabric,
+  mc26.1-fabric, mc26.2-fabric, mc26.3-fabric PASS with 710b; mc1.21.1 (05:52) and fabric-1.21.1 (06:23) PASS
+  before and after 710b: **all twelve PASS on the final 7.10 code.** Every report:
+  plans unchanged (c4b95b7c / 5be00684 / fd6df8c0; the 1.21.1 lines f29cd995 / 5be00684 / fa29df71), `roads.kinds`
+  18, `highways.taut` 200 bands 0 outside, `roads.highways` 667 of 2000, failures 0. Rail is NOT on these lines.
+- **Not done:** commits (he has not said), car parks/driveways/highway surfaces still ask the world's one road
+  (`RoadLot.cityPavement`), the Cyberpunk preset still stamps 75, 7.10 onwards.
+
 **▶ Resume here (2026-12-16, morning): v7.7.1 IS RELEASED, with CityWorld's FIRST FABRIC JARS (owner: "get 7.7.1 out -
 and include fabric"). Twelve jars: GitHub release v7.7.1 (tag at master `d4c467cc`), CurseForge 10345238–10345250
 (run 49680889698: Fabric = 7499, Forge = 7498, Fabric API a required relation), CI 49672245442 green on all twelve at
