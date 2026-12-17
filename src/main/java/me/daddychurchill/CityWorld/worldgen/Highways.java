@@ -35,6 +35,10 @@ public final class Highways {
     static final int WAYPOINT = 192, OFFSET = 48, OFFSETS = 6;
     /** Blocks a link runs straight out of each city before it may turn. */
     public static final int RUN_OUT = 40;
+    /** A wide highway leaves a gate at the street's width for this far, then widens a block every so many. */
+    public static final int WIDEN_FROM = 32, WIDEN_EVERY = 8;
+    /** What a dual carriageway and a motorway add to half the street's width (a lane is three), and the least they are. */
+    public static final int DUAL_MORE = 3, DUAL_HALF = 7, MEDIAN = 3, LANE = 3;
     /** The run a climb is measured over for a STEEP sign, in samples (96 blocks). */
     public static final int STEEP_RUN_SAMPLES = 96 / STEP;
     /** Samples either side the ground is averaged over before the grade is applied. */
@@ -67,9 +71,26 @@ public final class Highways {
      * (in blocks, the slopes included) it can change anything in.
      */
     public record Link(CitySites.Site a, CitySites.Site b, double[] x, double[] z, int[] y, double[] h, Kind[] kind,
-            int minX, int minZ, int maxX, int maxZ, long planMs) {
+            int minX, int minZ, int maxX, int maxZ, long planMs, int base, int half) {
         public int length() {
             return (x.length - 1) * STEP;
+        }
+
+        /**
+         * Half the deck's width this far along (7.10): the road's own ({@code half}: a dual carriageway's or a
+         * motorway's) in the open, narrowing a block every {@link #WIDEN_EVERY} to the street's ({@code base}) by
+         * {@link #WIDEN_FROM} blocks from each gate.
+         */
+        public int halfAt(double along) {
+            if (half <= base)
+                return half;
+            double fromEnd = Math.min(along, length() - along);
+            return Math.max(base, Math.min(half, base + (int) Math.floor((fromEnd - WIDEN_FROM) / WIDEN_EVERY)));
+        }
+
+        /** Whether the road is two carriageways with a median here: where it is at its full width. */
+        public boolean dualAt(double along) {
+            return half > base && halfAt(along) == half;
         }
 
         public boolean touches(int x0, int z0, int x1, int z1) {
@@ -106,6 +127,24 @@ public final class Highways {
      */
     public Highways(CitySites sites, CitySites.Heights rough, CityWorldSettingsData.Highways settings,
             CitySites.Water water, boolean realWater) {
+        this(sites, rough, settings, water, realWater, false);
+    }
+
+    /**
+     * @param taut a world made with 7.10 or later: the deck is the tightest line within {@code highways.smoothing}
+     *             blocks of the ground ({@link #taut}), not a rolling average of it. Off, a world plans its highways
+     *             as it did, so a road half built when the game was updated goes on at the height it had.
+     */
+    public Highways(CitySites sites, CitySites.Heights rough, CityWorldSettingsData.Highways settings,
+            CitySites.Water water, boolean realWater, boolean taut) {
+        this.joinsRails = taut;
+        this.band = taut ? settings.smoothing() : 0;
+        this.prune = taut && settings.prune();
+        this.dualFrom = taut ? settings.dual() : 0;
+        // (no dual carriageways, no motorways either: `dual: 0` alone gives the roads of 7.7)
+        this.motorwayFrom = taut && settings.dual() > 0 ? settings.motorway() : 0;
+        int base = Math.max(1, (settings.width() - 1) / 2), dual = Math.max(DUAL_HALF, base + DUAL_MORE);
+        this.maxHalf = motorwayFrom > 0 ? dual + LANE : dualFrom > 0 ? dual : base;
         this.realWater = realWater;
         this.water = realWater ? water : null;
         this.underwater = realWater ? settings.underwater() : 0;
@@ -122,14 +161,39 @@ public final class Highways {
 
     /** How many cells a highway may reach past empty ones to the next city ({@code highways.reach}). */
     private final int reach;
+    /** How far the deck may leave the ground to run straight ({@code highways.smoothing}, 7.10 worlds), or 0. */
+    private final int band;
+    /** The least districts across both a road's cities are for it to be a dual carriageway, a motorway (7.10); 0 never. */
+    private final int dualFrom, motorwayFrom;
+    /** Whether the longest road of a triangle of roads is left out ({@code highways.prune}, 7.10 worlds). */
+    private final boolean prune;
+    /** Half the widest deck any road of this world has: what everything that asks "is a highway near" allows for. */
+    private final int maxHalf;
     /** See the constructor: a 7.5 world's water, and the chance a long deep crossing is a tube. */
     private final boolean realWater;
     private final CitySites.Water water;
     private final double underwater;
 
-    /** Half the deck's width: the deck is {@code 2 * halfWidth() + 1} blocks wide, plus a kerb each side. */
+    /**
+     * Half the deck's width at its widest: the deck is {@code 2 * halfWidth() + 1} blocks wide, plus a kerb each side.
+     * A road's own is {@link Link#halfAt}.
+     */
     public int halfWidth() {
-        return halfWidth;
+        return maxHalf;
+    }
+
+    private final boolean joinsRails;
+
+    /** Whether a bridge's railing and a median's barrier are joined into a wall (worlds made with 7.10 or later). */
+    public boolean joinsRails() {
+        return joinsRails;
+    }
+
+    /** Half the deck's width for a road between these two cities (7.10): by the smaller of them. */
+    private int halfBetween(CitySites.Site a, CitySites.Site b) {
+        int size = Math.min(a.districts(), b.districts());
+        int dual = Math.max(DUAL_HALF, halfWidth + DUAL_MORE);
+        return motorwayFrom > 0 && size >= motorwayFrom ? dual + LANE : dualFrom > 0 && size >= dualFrom ? dual : halfWidth;
     }
 
     /** The deepest a road is banked up; deeper (or over water) it is a bridge. */
@@ -221,6 +285,93 @@ public final class Highways {
         return known.length == 0 ? null : known;
     }
 
+    /** Whether each road a city would have ({@link #partner}) is left out as the longest side of a triangle. */
+    private final ConcurrentHashMap<Long, Boolean> spared = new ConcurrentHashMap<>();
+
+    /**
+     * The cell the city in cell {@code (cx, cz)} BUILDS its highway to eastward or southward: its {@link #partner},
+     * unless that road is the longest side of a triangle of roads (7.10, {@code highways.prune}). Three cities each
+     * linked to the other two need only two of the roads, and the third was the long way round drawn straight.
+     * Every city stays joined to every city it was joined to: a road left out is the longest of a ring of three,
+     * and the other two still join its ends (the longest road of any ring is never needed to hold a network
+     * together).
+     */
+    int[] built(int cx, int cz, int dir) {
+        int[] to = partner(cx, cz, dir);
+        if (to == null || !prune)
+            return to;
+        long key = linkKey(cx, cz, dir);
+        Boolean known = spared.get(key);
+        if (known == null) {
+            known = longestOfATriangle(cx, cz, dir, to);
+            spared.putIfAbsent(key, known);
+        }
+        return known ? null : to;
+    }
+
+    /**
+     * A triangle of roads has one city whose own two roads (east and south) are two of its sides, the third joining
+     * the two cities they run to: partners are only ever east or south, so no three roads close a ring another way.
+     * So the road from {@code a} to {@code b} is in a triangle either with a's other road, or with the two roads of a
+     * city to the west or north of a that runs one to each of them.
+     */
+    private boolean longestOfATriangle(int cx, int cz, int dir, int[] b) {
+        int[] a = { cx, cz };
+        int[] c = partner(cx, cz, 1 - dir);
+        if (c != null && joined(b, c) && longest(a, b, c))
+            return true;
+        for (int k = 1; k <= reach; k++)
+            for (int side = -k; side <= k; side++)
+                for (int way = 0; way < 2; way++) {
+                    if (way == 0 && Math.abs(side) >= k)
+                        continue;
+                    int[] x = way == 0 ? new int[] { cx - k, cz - side } : new int[] { cx - side, cz - k };
+                    if (site(x[0], x[1]) == null)
+                        continue;
+                    int[] east = partner(x[0], x[1], 0), south = partner(x[0], x[1], 1);
+                    if (east != null && south != null && (same(east, a) && same(south, b) || same(east, b) && same(south, a))
+                            && longest(a, b, x))
+                        return true;
+                }
+        return false;
+    }
+
+    private static boolean same(int[] p, int[] q) {
+        return p[0] == q[0] && p[1] == q[1];
+    }
+
+    /** Whether either of two cells' cities would run a road to the other. */
+    private boolean joined(int[] p, int[] q) {
+        for (int dir = 0; dir < 2; dir++) {
+            int[] from = partner(p[0], p[1], dir), back = partner(q[0], q[1], dir);
+            if (from != null && same(from, q) || back != null && same(back, p))
+                return true;
+        }
+        return false;
+    }
+
+    /** Whether the side from a to b is the longest of the triangle a, b, c: by the cities' centres, never a draw. */
+    private boolean longest(int[] a, int[] b, int[] c) {
+        return longer(a, b, a, c) && longer(a, b, b, c);
+    }
+
+    private boolean longer(int[] p, int[] q, int[] r, int[] s) {
+        long one = span(p, q), two = span(r, s);
+        if (one != two)
+            return one > two;
+        // a draw (two pairs of cities exactly as far apart): by the cells, so each side of it answers the same
+        long k1 = Math.min(linkKey(p[0], p[1], 0), linkKey(q[0], q[1], 0)), k2 = Math.min(linkKey(r[0], r[1], 0), linkKey(s[0], s[1], 0));
+        if (k1 != k2)
+            return k1 > k2;
+        return Math.max(linkKey(p[0], p[1], 0), linkKey(q[0], q[1], 0)) > Math.max(linkKey(r[0], r[1], 0), linkKey(s[0], s[1], 0));
+    }
+
+    private long span(int[] p, int[] q) {
+        CitySites.Site one = site(p[0], p[1]), two = site(q[0], q[1]);
+        long dx = one.centreX() - two.centreX(), dz = one.centreZ() - two.centreZ();
+        return dx * dx + dz * dz;
+    }
+
     private int[] findPartner(int cx, int cz, int dir) {
         CitySites.Site here = site(cx, cz);
         if (here == null)
@@ -260,7 +411,7 @@ public final class Highways {
                 double t = Math.max(0, Math.min(1, ((other.centreX() - a.centreX()) * lx + (other.centreZ() - a.centreZ()) * lz)
                         / Math.max(1, length2)));
                 double d = Math.hypot(a.centreX() + t * lx - other.centreX(), a.centreZ() + t * lz - other.centreZ());
-                if (d < other.radius() * 1.2 + halfWidth + SIDE + 32)
+                if (d < other.radius() * 1.2 + maxHalf + SIDE + 32)
                     return false;
             }
         return true;
@@ -292,6 +443,42 @@ public final class Highways {
                     seconds, sites.costs());
     }
 
+    /** The cities whose triangles' cells have been judged ({@link #prejudgeBuilt}). */
+    private final java.util.Set<Long> pruneJudged = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Judge, side by side, the cells that {@link #built} reads for these cities' roads: the partners of each one's
+     * partners and of the cities to its west and north (their cones). Only for the cities whose roads are wanted
+     * here: asked for every city a chunk can see, a new world judged two thirds as many cells again before its
+     * first chunk.
+     */
+    private void prejudgeBuilt(List<int[]> cities) {
+        if (!prune)
+            return;
+        List<int[]> more = new ArrayList<>();
+        for (int[] city : cities) {
+            int cx = city[0], cz = city[1];
+            if (site(cx, cz) == null || !pruneJudged.add(linkKey(cx, cz, 0)))
+                continue;
+            for (int dir = 0; dir < 2; dir++) {
+                int[] to = partner(cx, cz, dir);
+                if (to != null)
+                    more.add(new int[] { to[0] - reach - 1, to[1] - reach - 1, to[0] + reach + 1, to[1] + reach + 1 });
+            }
+            for (int k = 1; k <= reach; k++)
+                for (int side = -k; side <= k; side++)
+                    for (int way = 0; way < 2; way++) {
+                        if (way == 0 && Math.abs(side) >= k)
+                            continue;
+                        int x = way == 0 ? cx - k : cx - side, z = way == 0 ? cz - side : cz - k;
+                        if (site(x, z) != null)
+                            more.add(new int[] { x - reach - 1, z - reach - 1, x + reach + 1, z + reach + 1 });
+                    }
+        }
+        if (!more.isEmpty())
+            sites.judgeAll(more);
+    }
+
     private static final long SLOW_PREJUDGE_SECONDS = 30;
     private static final java.util.concurrent.atomic.AtomicBoolean SLOW_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
 
@@ -299,21 +486,39 @@ public final class Highways {
     private List<CitySites.Site> linkedTo(int cx, int cz) {
         List<CitySites.Site> found = new ArrayList<>();
         prejudge(cx - reach, cz - reach, cx + reach, cz + reach);
+        if (prune) {
+            // this city's own roads, and those of each city to the west or north that would run one here
+            List<int[]> ask = new ArrayList<>();
+            ask.add(new int[] { cx, cz });
+            for (int k = 1; k <= reach; k++)
+                for (int side = -k; side <= k; side++) {
+                    if (Math.abs(side) < k) {
+                        int[] p = partner(cx - k, cz - side, 0);
+                        if (p != null && p[0] == cx && p[1] == cz)
+                            ask.add(new int[] { cx - k, cz - side });
+                    }
+                    int[] q = partner(cx - side, cz - k, 1);
+                    if (q != null && q[0] == cx && q[1] == cz)
+                        ask.add(new int[] { cx - side, cz - k });
+                }
+            prejudgeBuilt(ask);
+        }
         for (int dir = 0; dir < 2; dir++) {
-            int[] p = partner(cx, cz, dir);
+            int[] p = built(cx, cz, dir);
             if (p != null)
                 found.add(site(p[0], p[1]));
         }
         // a city to the west whose eastward road comes here (dx > |dz| from it), or to the north whose southward does
         for (int k = 1; k <= reach; k++)
             for (int side = -k; side <= k; side++) {
+                // (the raw partner first: built() of a road that does not come here would judge cells nobody needs)
                 if (Math.abs(side) < k) {
                     int[] p = partner(cx - k, cz - side, 0);
-                    if (p != null && p[0] == cx && p[1] == cz)
+                    if (p != null && p[0] == cx && p[1] == cz && built(cx - k, cz - side, 0) != null)
                         found.add(site(cx - k, cz - side));
                 }
                 int[] q = partner(cx - side, cz - k, 1);
-                if (q != null && q[0] == cx && q[1] == cz)
+                if (q != null && q[0] == cx && q[1] == cz && built(cx - side, cz - k, 1) != null)
                     found.add(site(cx - side, cz - k));
             }
         return found;
@@ -347,7 +552,7 @@ public final class Highways {
                     // the route swings up to OFFSETS offsets off the line between the GATES, and a gate stands up to
                     // the radius across from its centre, on a road line (half a chunk more); a box from the centres
                     // alone left a chunk asking nothing and a road ending at its edge
-                    int pad = OFFSETS * OFFSET + halfWidth + SIDE + RUN_OUT + 64 + Math.max(here.radius(), there.radius());
+                    int pad = OFFSETS * OFFSET + maxHalf + SIDE + RUN_OUT + 64 + Math.max(here.radius(), there.radius());
                     int bx0 = Math.min(here.centreX(), there.centreX()) - pad, bx1 = Math.max(here.centreX(), there.centreX()) + pad;
                     int bz0 = Math.min(here.centreZ(), there.centreZ()) - pad, bz1 = Math.max(here.centreZ(), there.centreZ()) + pad;
                     if (x1 < bx0 || x0 > bx1 || z1 < bz0 || z0 > bz1)
@@ -355,6 +560,15 @@ public final class Highways {
                     wanted.add(new Object[] { cx, cz, dir, here, there });
                 }
             }
+        // of the roads that could reach here, the ones that are built (7.10: not a triangle's longest side); asked only
+        // of these, so only their cities' triangles are worked out
+        if (prune && !wanted.isEmpty()) {
+            List<int[]> ask = new ArrayList<>();
+            for (Object[] w : wanted)
+                ask.add(new int[] { (int) w[0], (int) w[1] });
+            prejudgeBuilt(ask);
+            wanted.removeIf(w -> built((int) w[0], (int) w[1], (int) w[2]) == null);
+        }
         // First plan every link nobody has started, this thread taking each in turn; then wait for the ones others are
         // planning. Taken in order and waited on one by one, a chunk wanting five links waited out the first while
         // every other worker did too, then queued behind the second: the owner's spawn area at the smallest spacing
@@ -379,7 +593,7 @@ public final class Highways {
      * blocks: a village street laid across one turns its pavement to a dirt path, and a house stands on it.
      */
     public boolean crosses(int x0, int z0, int x1, int z1, int margin) {
-        int reach = halfWidth + SIDE + 1 + margin;
+        int reach = maxHalf + SIDE + 1 + margin;
         for (Link link : linksTouching(x0 - reach, z0 - reach, x1 + reach, z1 + reach)) {
             double[] xs = link.x(), zs = link.z();
             for (int i = 0; i < xs.length; i++)
@@ -393,13 +607,20 @@ public final class Highways {
     public List<Link> linksOfCells(int cx0, int cz0, int cx1, int cz1) {
         List<Link> found = new ArrayList<>();
         int cell = sites.cell();
+        if (prune) {
+            List<int[]> ask = new ArrayList<>();
+            for (int cx = cx0; cx <= cx1; cx++)
+                for (int cz = cz0; cz <= cz1; cz++)
+                    ask.add(new int[] { cx, cz });
+            prejudgeBuilt(ask);
+        }
         for (int cx = cx0; cx <= cx1; cx++)
             for (int cz = cz0; cz <= cz1; cz++) {
                 CitySites.Site here = site(cx, cz);
                 if (here == null)
                     continue;
                 for (int dir = 0; dir < 2; dir++) {
-                    int[] p = partner(cx, cz, dir);
+                    int[] p = built(cx, cz, dir);
                     if (p == null)
                         continue;
                     CitySites.Site there = site(p[0], p[1]);
@@ -553,6 +774,95 @@ public final class Highways {
     static int nearestRoadLine(int chunk) {
         int base = Math.floorDiv(chunk - 2, 5) * 5 + 2;
         return chunk - base <= 2 ? base : base + 5;
+    }
+
+    /**
+     * Make a band one a line no steeper than {@code perStep} can run in: its floor raised to the least such slope
+     * over it, its roof lowered to the greatest under it, and where the two then cross (the band itself is steeper
+     * than that, both ways) both set halfway between, which is such a slope too.
+     */
+    public static void slopes(double[] lo, double[] hi, double perStep) {
+        int n = lo.length;
+        for (int i = 1; i < n; i++) {
+            lo[i] = Math.max(lo[i], lo[i - 1] - perStep);
+            hi[i] = Math.min(hi[i], hi[i - 1] + perStep);
+        }
+        for (int i = n - 2; i >= 0; i--) {
+            lo[i] = Math.max(lo[i], lo[i + 1] - perStep);
+            hi[i] = Math.min(hi[i], hi[i + 1] + perStep);
+        }
+        for (int i = 0; i < n; i++)
+            if (lo[i] > hi[i])
+                lo[i] = hi[i] = (lo[i] + hi[i]) / 2;
+    }
+
+    /**
+     * The taut string: the shortest line from {@code lo[0]} to {@code lo[n - 1]} that stays between {@code lo} and
+     * {@code hi} at every sample: straight wherever the band lets it be, bending only round a point of the band.
+     * It is no steeper than the band's own edges ({@link #slopes}), and a road laid on it has the fewest changes of
+     * climb the band allows. The funnel walk: from the last corner, the steepest line the floor allows and the
+     * least steep the roof allows are narrowed sample by sample, and when a new point of one edge lies beyond the
+     * other, that other edge's point is the next corner.
+     */
+    public static double[] taut(double[] lo, double[] hi) {
+        int n = lo.length;
+        double[] out = new double[n];
+        if (n == 0)
+            return out;
+        int[] cornerAt = new int[n + 1];
+        double[] cornerY = new double[n + 1];
+        int corners = 0;
+        int apex = 0, roofAt = 0, floorAt = 0;
+        double apexY = lo[0], roofY = apexY, floorY = apexY;
+        cornerAt[corners] = 0;
+        cornerY[corners++] = apexY;
+        for (int i = 1; i < n; i++) {
+            double floor = lo[i], roof = i == n - 1 ? lo[i] : hi[i];
+            if (floorAt == apex || above(apex, apexY, floorAt, floorY, i, floor) >= 0) {
+                if (roofAt == apex || above(apex, apexY, roofAt, roofY, i, floor) <= 0) {
+                    floorAt = i;
+                    floorY = floor;
+                } else {
+                    // the floor has come up over the roof's line: the roof's point is a corner
+                    cornerAt[corners] = roofAt;
+                    cornerY[corners++] = roofY;
+                    apex = roofAt;
+                    apexY = roofY;
+                    floorAt = apex;
+                    floorY = apexY;
+                    i = apex;
+                    continue;
+                }
+            }
+            if (roofAt == apex || above(apex, apexY, roofAt, roofY, i, roof) <= 0) {
+                if (floorAt == apex || above(apex, apexY, floorAt, floorY, i, roof) >= 0) {
+                    roofAt = i;
+                    roofY = roof;
+                } else {
+                    cornerAt[corners] = floorAt;
+                    cornerY[corners++] = floorY;
+                    apex = floorAt;
+                    apexY = floorY;
+                    roofAt = apex;
+                    roofY = apexY;
+                    i = apex;
+                    continue;
+                }
+            }
+        }
+        cornerAt[corners] = n - 1;
+        cornerY[corners++] = lo[n - 1];
+        for (int c = 0; c + 1 < corners; c++) {
+            int from = cornerAt[c], to = cornerAt[c + 1];
+            for (int i = from; i <= to; i++)
+                out[i] = to == from ? cornerY[c] : cornerY[c] + (cornerY[c + 1] - cornerY[c]) * (i - from) / (double) (to - from);
+        }
+        return out;
+    }
+
+    /** Over 0 where the point {@code (c, cy)} lies above the line from {@code a} through {@code b}, to its right. */
+    private static double above(int a, double ay, int b, double by, int c, double cy) {
+        return (double) (b - a) * (cy - ay) - (double) (c - a) * (by - ay);
     }
 
     private Link plan(CitySites.Site a, CitySites.Site b) {
@@ -736,17 +1046,37 @@ public final class Highways {
                 i = j;
             }
         // smoothed, then held to the grade and pinned to each city's level at its gate
-        double[] deck = new double[n];
-        for (int i = 0; i < n; i++) {
-            double sum = 0;
-            int count = 0;
-            for (int j = Math.max(0, i - SMOOTH); j <= Math.min(n - 1, i + SMOOTH); j++) {
-                sum += ground[j];
-                count++;
-            }
-            deck[i] = sum / count;
-        }
         double perStep = grade * STEP;
+        double[] deck = new double[n];
+        if (band > 0) {
+            // 7.10: the tightest line that stays within the band of the ground. What must hold comes first (the ends
+            // at their gates, a bridge clear of its water, a tube under it), each made a slope the grade can follow;
+            // the band is held inside that, and where the ground is steeper than the grade both ways (no line near
+            // it can be driven) the line runs halfway between: part cut, part bank
+            double[] mustLo = new double[n], mustHi = new double[n], lo = new double[n], hi = new double[n];
+            for (int i = 0; i < n; i++) {
+                double upper = Math.min(a.level() + i * perStep, b.level() + (n - 1 - i) * perStep);
+                double lower = Math.max(a.level() - i * perStep, b.level() - (n - 1 - i) * perStep);
+                mustLo[i] = wet[i] && !tube[i] ? Math.max(lower, Math.min(upper, ground[i])) : lower;
+                mustHi[i] = tube[i] ? Math.max(lower, Math.min(upper, ground[i])) : upper;
+            }
+            slopes(mustLo, mustHi, perStep);
+            for (int i = 0; i < n; i++) {
+                lo[i] = Math.max(mustLo[i], Math.min(mustHi[i], wet[i] && !tube[i] ? ground[i] : ground[i] - band));
+                hi[i] = Math.max(mustLo[i], Math.min(mustHi[i], tube[i] ? ground[i] : ground[i] + band));
+            }
+            slopes(lo, hi, perStep);
+            deck = taut(lo, hi);
+        } else
+            for (int i = 0; i < n; i++) {
+                double sum = 0;
+                int count = 0;
+                for (int j = Math.max(0, i - SMOOTH); j <= Math.min(n - 1, i + SMOOTH); j++) {
+                    sum += ground[j];
+                    count++;
+                }
+                deck[i] = sum / count;
+            }
         for (int i = 0; i < n; i++) {
             double fromA = i * perStep, fromB = (n - 1 - i) * perStep;
             double upper = Math.min(a.level() + fromA, b.level() + fromB);
@@ -827,14 +1157,15 @@ public final class Highways {
             i = j;
         }
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
-        int reach = halfWidth + SIDE + 2;
+        int reach = maxHalf + SIDE + 2;
         for (int i = 0; i < n; i++) {
             minX = Math.min(minX, (int) Math.floor(xs[i]) - reach);
             maxX = Math.max(maxX, (int) Math.ceil(xs[i]) + reach);
             minZ = Math.min(minZ, (int) Math.floor(zs[i]) - reach);
             maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]) + reach);
         }
-        return new Link(a, b, xs, zs, ys, deck, kind, minX, minZ, maxX, maxZ, (System.nanoTime() - started) / 1_000_000);
+        return new Link(a, b, xs, zs, ys, deck, kind, minX, minZ, maxX, maxZ, (System.nanoTime() - started) / 1_000_000,
+                halfWidth, halfBetween(a, b));
     }
 
     /** Whether the crossing that starts at sample {@code start} of the link from a to b goes under the water: [0, 1). */
@@ -984,7 +1315,22 @@ public final class Highways {
 
     /** The nearest highway centreline to this column within {@code reach} blocks, among {@code candidates}; or null. */
     public static Near nearest(List<Link> candidates, double px, double pz, double reach) {
+        return nearest(candidates, px, pz, reach, false);
+    }
+
+    /**
+     * The road a column belongs to (7.10, where roads differ in width): the one whose deck's EDGE is nearest, and
+     * of two decks it lies on, the one whose centreline is. By centrelines alone a column six blocks from a single
+     * road and seven from a motorway's middle went to the single road, as its bank, in the motorway's carriageway.
+     * Where every road is one width this is {@link #nearest(List, double, double, double)}.
+     */
+    public static Near nearestDeck(List<Link> candidates, double px, double pz, double reach) {
+        return nearest(candidates, px, pz, reach, true);
+    }
+
+    private static Near nearest(List<Link> candidates, double px, double pz, double reach, boolean byEdge) {
         Near best = null;
+        double bestPast = 0;
         for (Link link : candidates) {
             if (px < link.minX || px > link.maxX || pz < link.minZ || pz > link.maxZ)
                 continue;
@@ -998,7 +1344,11 @@ public final class Highways {
                 double f = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((px - x0) * dx + (pz - z0) * dz) / len2));
                 double cx = x0 + dx * f, cz = z0 + dz * f;
                 double d = Math.hypot(px - cx, pz - cz);
-                if (d <= reach && (best == null || d < best.distance)) {
+                if (d > reach)
+                    continue;
+                double past = byEdge ? Math.max(0, d - link.halfAt((i + f) * STEP)) : 0;
+                if (best == null || past < bestPast || (past == bestPast && d < best.distance)) {
+                    bestPast = past;
                     int y = (int) Math.round(link.y[i] + (link.y[i + 1] - link.y[i]) * f);
                     double h = link.h[i] + (link.h[i + 1] - link.h[i]) * f;
                     Kind k = link.kind[f < 0.5 ? i : i + 1];

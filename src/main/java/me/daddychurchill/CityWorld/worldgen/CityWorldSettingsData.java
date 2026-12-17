@@ -472,11 +472,12 @@ public record CityWorldSettingsData(
      * {@code true} lays them in the chunks an older world has yet to make. {@code mainSpacing}: a main road every
      * this many lines of the road grid on average (1: every road is one); {@code mainJitter}: how many lines the
      * seed may move each one, so they do not come as a ruled pattern (0: exactly every {@code mainSpacing}).
+     * {@code highwayEvery} (7.10): one main road in every this many is a highway (0: none).
      */
     public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
-            boolean narrowRoads) {
+            boolean narrowRoads, int highwayEvery) {
 
-        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true);
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3);
 
         public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
@@ -484,19 +485,25 @@ public record CityWorldSettingsData(
                 Codec.intRange(0, 15).optionalFieldOf("mainJitter", 1).forGetter(Kinds::mainJitter),
                 Codec.doubleRange(0.0, 4.0).optionalFieldOf("missingStreets", 1.0).forGetter(Kinds::missingStreets),
                 // 7.9: a kind's `width` is kept (lanes and tracks narrower than the ten blocks, with verges)
-                Codec.BOOL.optionalFieldOf("narrowRoads", true).forGetter(Kinds::narrowRoads)
+                Codec.BOOL.optionalFieldOf("narrowRoads", true).forGetter(Kinds::narrowRoads),
+                // 7.10: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
+                Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery)
         ).apply(i, Kinds::new));
 
         public Kinds withEnabled(java.util.Optional<Boolean> v) {
-            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads);
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery);
         }
 
         public Kinds withMissingStreets(double v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads);
+            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery);
         }
 
         public Kinds withNarrowRoads(boolean v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery);
+        }
+
+        public Kinds withHighwayEvery(int v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v);
         }
     }
 
@@ -777,10 +784,10 @@ public record CityWorldSettingsData(
      * own height (Terrarium's, GitHub issue #12).
      */
     public record Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
-            int reach, String surface, double underwater) {
+            int reach, String surface, double underwater, int smoothing, int dual, int motorway, boolean prune) {
 
         public static final String DEFAULT_SURFACE = "minecraft:cobbled_deepslate";
-        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5);
+        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5, 6, 3, 4, true);
         public static final Highways OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Highways> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -793,7 +800,19 @@ public record CityWorldSettingsData(
                 Codec.intRange(10, 120).optionalFieldOf("speedLimit", 70).forGetter(Highways::speedLimit),
                 Codec.intRange(1, 6).optionalFieldOf("reach", 3).forGetter(Highways::reach),
                 Codec.STRING.optionalFieldOf("surface", DEFAULT_SURFACE).forGetter(Highways::surface),
-                Codec.doubleRange(0.0, 1.0).optionalFieldOf("underwater", 0.5).forGetter(Highways::underwater)
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("underwater", 0.5).forGetter(Highways::underwater),
+                // 7.10: how far (blocks) the deck may leave the ground to run straight: it is the tightest line that
+                // stays that near (worldgen/Highways.taut). 0: a rolling average of the ground, as worlds made
+                // before 7.10 keep whatever this says
+                Codec.intRange(0, 16).optionalFieldOf("smoothing", 6).forGetter(Highways::smoothing),
+                // 7.10: a highway between two cities both at least this many districts across is a dual carriageway
+                // (two roads of two lanes and a median), or a motorway (three lanes each way). 0: never. It narrows
+                // to `width` where it meets each city's street
+                Codec.intRange(0, 64).optionalFieldOf("dual", 3).forGetter(Highways::dual),
+                Codec.intRange(0, 64).optionalFieldOf("motorway", 4).forGetter(Highways::motorway),
+                // 7.10: where three cities are each linked to the other two, the longest of the three roads is not
+                // built (the other two already join its ends)
+                Codec.BOOL.optionalFieldOf("prune", true).forGetter(Highways::prune)
         ).apply(i, Highways::new));
 
         /** The 7.4 shape, for callers from before {@code underwater}: the default chance. */
@@ -802,13 +821,19 @@ public record CityWorldSettingsData(
             this(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, 0.5);
         }
 
+        /** The 7.5 shape, for callers from before {@code smoothing}: the default. */
+        public Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
+                int reach, String surface, double underwater) {
+            this(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, 6, 3, 4, true);
+        }
+
         public Highways withEnabled(boolean v) {
-            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater);
+            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, smoothing, dual, motorway, prune);
         }
 
         public Highways withReach(int v) {
             return new Highways(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, Math.max(1, Math.min(6, v)), surface,
-                    underwater);
+                    underwater, smoothing, dual, motorway, prune);
         }
     }
 

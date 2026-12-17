@@ -1388,6 +1388,8 @@ public class RoadLot extends ConnectedLot {
 			// crossings and its lines (which stay where the roadway still is)
 			if (lay != null)
 				drawVerges(generator, chunk, lay, pavementLevel, sidewalkLevel);
+			if (lay != null && laidDual)
+				drawDual(generator, chunk, context, lay, pavementLevel, sidewalkLevel);
 
 			// a pedestrian market street (cities.marketStreets, 7.4): the roadway paved over at the sidewalk's level from
 			// one side to the other, covering its lines and kerbs, so the street is one floor for the stalls and the
@@ -1490,9 +1492,10 @@ public class RoadLot extends ConnectedLot {
 
 				// light posts
 				if (inACity) {
-					boolean lightPostNW = lamps && generateLightPost(generator, chunk, context, sidewalkLevel, sidewalkWidth - 1,
+					// (a dual carriageway is lit from its median, and has no pavement for a post or a sign)
+					boolean lightPostNW = lamps && !laidDual && generateLightPost(generator, chunk, context, sidewalkLevel, sidewalkWidth - 1,
 							sidewalkWidth - 1);
-					boolean lightPostSE = lamps && generateLightPost(generator, chunk, context, sidewalkLevel,
+					boolean lightPostSE = lamps && !laidDual && generateLightPost(generator, chunk, context, sidewalkLevel,
 							chunk.width - sidewalkWidth, chunk.width - sidewalkWidth);
 
 					// put signs up?
@@ -1511,7 +1514,7 @@ public class RoadLot extends ConnectedLot {
 				}
 
 				// overhead lines down a street of a district with poles (7.4: a mod's utility pole, its arm and wire)
-				if (inACity)
+				if (inACity && !laidDual)
 					drawUtilityLine(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// traffic lights at a junction (7.4: a mod's signal head, hung on its post)
@@ -1519,7 +1522,7 @@ public class RoadLot extends ConnectedLot {
 					drawTrafficLights(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// the road mod's signs: stop at a T, dead end, a speed limit on a straight, the town's board at its edge
-				if (inACity && (signKit != null || me.daddychurchill.CityWorld.worldgen.PoleSigns.any()))
+				if (inACity && !laidDual && (signKit != null || me.daddychurchill.CityWorld.worldgen.PoleSigns.any()))
 					generateRoadSigns(generator, chunk, platmap, platX, platZ, roads, sidewalkLevel);
 
 				// a rope bridge between two towers across this street, if the platmap's one is here (Apocalypse)
@@ -1527,11 +1530,11 @@ public class RoadLot extends ConnectedLot {
 					FinishedBuildingLot.drawStreetRope(generator, platmap, chunk, platX, platZ);
 
 				// a vehicle parked at the kerb, if one of the platmap's few is on this street (Immersive Vehicles)
-				if (inACity)
+				if (inACity && !laidDual)
 					parkStreetVehicle(generator, chunk, platmap, platX, platZ, roads, pavementLevel + 1);
 
 				// a boulevard's trees, two to a pavement in every chunk of its street (cities.boulevards, 7.4)
-				if (inACity)
+				if (inACity && !laidDual)
 					plantBoulevard(generator, chunk, roads, laidVerge() > 0 ? pavementLevel : sidewalkLevel);
 
 				// half as likely in the middle of the road
@@ -2132,7 +2135,8 @@ public class RoadLot extends ConnectedLot {
 						deep++;
 					if (cornerColumn)
 						deep = Math.min(deep, sidewalkWidth + laidVerge);
-					last = Math.max(last, deep - 1);
+					// (a dual carriageway's shoulder is narrower than the pavement: the drive ends where it does)
+					last = laidDual ? deep - 1 : Math.max(last, deep - 1);
 				} else if (!cornerColumn) {
 					int x = s == 0 || s == 1 ? along : s == 2 ? 15 - sidewalkWidth : sidewalkWidth;
 					int z = s == 2 || s == 3 ? along : s == 1 ? 15 - sidewalkWidth : sidewalkWidth;
@@ -2535,6 +2539,8 @@ public class RoadLot extends ConnectedLot {
 			// where two lines of the grid cross and only one is built, this chunk answers for both lines and may be
 			// of another kind than the street through it: there it is as wide as the street
 			boolean crossing = Math.floorMod(chunkX - 2, 5) == 0 && Math.floorMod(chunkZ - 2, 5) == 0;
+			if (dualKind(generator))
+				return layDual(generator, north);
 			int v = !crossing ? own : north ? Math.min(n, s) : Math.min(w, e);
 			if (v <= 0)
 				return null;
@@ -2590,6 +2596,153 @@ public class RoadLot extends ConnectedLot {
 		}
 		laidVerge = box;
 		return lay;
+	}
+
+	/**
+	 * Whether this road's kind is wider than the ten blocks or has a median (7.10: a dual carriageway), here where
+	 * the street is plain. It is drawn so only where it runs straight ({@link #layDual}); a junction, a bend, a
+	 * tunnel and a bridge on it are the street of ten.
+	 */
+	private boolean dualKind(CityWorldGenerator generator) {
+		return road != null && (road.verge() < 0 || road.median() != null) && road.verge() <= 0 && generator.roadKinds
+				&& generator.getSettings().narrowRoads && plainStreet(generator);
+	}
+
+	/** Whether the road chunk here is a dual carriageway running straight on this axis: read from its plan, for drawing only. */
+	private static boolean dualAt(CityWorldGenerator generator, int chunkX, int chunkZ, boolean northSouth,
+			me.daddychurchill.CityWorld.worldgen.RoadKinds.Road like) {
+		PlatMap map = generator.getPlatMap(chunkX, chunkZ);
+		if (map == null || !(map.getMapLot(chunkX, chunkZ) instanceof RoadLot lot) || !lot.dualKind(generator))
+			return false;
+		// of the same section: where a wider road meets a narrower, or their medians differ, both narrow to the street
+		if (lot.road.verge() != like.verge() || medianWidth(lot.road) != medianWidth(like))
+			return false;
+		SurroundingRoads around = new SurroundingRoads(map, chunkX - map.originX, chunkZ - map.originZ, true);
+		return around.getNeighborCount() == 2
+				&& (northSouth ? around.toNorth() && around.toSouth() : around.toWest() && around.toEast());
+	}
+
+	private static int medianWidth(me.daddychurchill.CityWorld.worldgen.RoadKinds.Road road) {
+		return road.median() == null ? 0 : road.median().width();
+	}
+
+	/** How far from an end that meets the street of ten a dual carriageway is still ten wide, and where it is full. */
+	private static final int DUAL_NECK = 2, DUAL_FULL = 5;
+
+	/**
+	 * A dual carriageway's layout ({@link #laid}): the roadway out to a cell from each edge, the median down the
+	 * middle (3), a shoulder of the kind's pavement outside. Where the next chunk along is not one too (a
+	 * junction, a tunnel, a bridge, the street of a town) the last cells narrow to the street it meets: ten wide
+	 * for {@link #DUAL_NECK}, a cell wider to {@link #DUAL_FULL}, the median beginning there.
+	 */
+	private byte[] layDual(CityWorldGenerator generator, boolean northSouth) {
+		int wide = Math.min(2, -road.verge());
+		int strip = road.median() == null ? 0 : road.median().width();
+		int m0 = 8 - strip / 2, m1 = m0 + strip;
+		boolean neckLow = !dualAt(generator, chunkX - (northSouth ? 0 : 1), chunkZ - (northSouth ? 1 : 0), northSouth, road);
+		boolean neckHigh = !dualAt(generator, chunkX + (northSouth ? 0 : 1), chunkZ + (northSouth ? 1 : 0), northSouth, road);
+		byte[] lay = new byte[256];
+		for (int along = 0; along < 16; along++) {
+			int d = Math.min(neckLow ? along : 99, neckHigh ? 15 - along : 99);
+			int more = d < DUAL_NECK ? 0 : d < DUAL_FULL ? Math.min(wide, 1) : wide;
+			boolean median = d >= DUAL_FULL && strip > 0;
+			for (int across = 0; across < 16; across++) {
+				byte what = (byte) (across < sidewalkWidth - more || across >= 16 - sidewalkWidth + more ? 1
+						: median && across >= m0 && across < m1 ? 3 : 0);
+				lay[northSouth ? along * 16 + across : across * 16 + along] = what;
+			}
+		}
+		laidVerge = 0;
+		laidDual = true;
+		laidDualNorthSouth = northSouth;
+		return lay;
+	}
+
+	/** Whether this chunk was drawn as a dual carriageway ({@link #layDual}), and which way it runs. */
+	private volatile boolean laidDual, laidDualNorthSouth;
+
+	/**
+	 * A dual carriageway over the street of ten: its roadway where the pavements were, its median with its rail,
+	 * a lane line down each carriageway and a lamp in the median.
+	 */
+	private void drawDual(CityWorldGenerator generator, RealBlocks chunk, DataContext context, byte[] lay, int pavementLevel,
+			int sidewalkLevel) {
+		long seed = generator.getWorldSeed();
+		boolean northSouth = laidDualNorthSouth;
+		me.daddychurchill.CityWorld.worldgen.RoadKinds.Strip strip = road.median();
+		for (int along = 0; along < 16; along++) {
+			int first = -1, last = -1, m0 = -1, m1 = -1;
+			for (int across = 0; across < 16; across++) {
+				int x = northSouth ? across : along, z = northSouth ? along : across;
+				byte what = lay[z * 16 + x];
+				if (what == 1)
+					continue;
+				if (first < 0)
+					first = across;
+				last = across;
+				if (what == 3) {
+					if (m0 < 0)
+						m0 = across;
+					m1 = across + 1;
+					chunk.setBlock(x, pavementLevel, z, strip.mix().at(seed, chunk.getBlockX(x), chunk.getBlockZ(z)));
+					// (a hedge for a rail: leaves that stay, with no trunk to keep them)
+					if (strip.rail() != null && strip.rail().getBlockState().hasProperty(
+							net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT))
+						chunk.setLeaves(x, pavementLevel + 1, z, strip.rail());
+					else
+						chunk.setBlock(x, pavementLevel + 1, z, strip.rail() != null ? strip.rail() : Material.AIR);
+				} else if (across < sidewalkWidth || across >= 16 - sidewalkWidth) {
+					// roadway where the street of ten has its pavement
+					paveRoadArea(generator, chunk, x, x + 1, pavementLevel, z, z + 1, false, false);
+					if (sidewalkLevel > pavementLevel)
+						chunk.setBlock(x, sidewalkLevel, z, Material.AIR);
+				}
+			}
+			if (m0 < 0 || !markings)
+				continue;
+			// a lane line down the middle of each carriageway: the mod's edge stripe on the cell before the middle, or
+			// two blocks on and two off, the two carriageways mirrored
+			for (int side = 0; side < 2; side++) {
+				int lo = side == 0 ? first : m1, hi = side == 0 ? m0 - 1 : last, width = hi - lo + 1;
+				if (width < 4)
+					continue;
+				boolean kitLine = kit != null && kit.hasLine();
+				int across = kitLine || side == 0 ? lo + width / 2 - 1 : hi - (width / 2 - 1);
+				int x = northSouth ? across : along, z = northSouth ? along : across;
+				if (kitLine)
+					kit.line(chunk, x, pavementLevel, z, northSouth);
+				else if ((along & 3) < 2)
+					chunk.setBlock(x, pavementLevel, z, linesMat);
+			}
+		}
+		if (strip == null)
+			return;
+		int m0 = 8 - strip.width() / 2;
+		if (strip.rail() != null) {
+			if (northSouth)
+				chunk.reconnect(m0, m0 + strip.width(), pavementLevel + 1, pavementLevel + 2, 0, 16);
+			else
+				chunk.reconnect(0, 16, pavementLevel + 1, pavementLevel + 2, m0, m0 + strip.width());
+			// the rail's last cell each end joins the next chunk's, which may not be made yet (a wall or a fence
+			// stood with no arm toward it: a gap at every chunk on one side). There is a median at the edge only
+			// where the next chunk has the same one, so the cell is the cell beside it over again
+			for (int across = m0; across < m0 + strip.width(); across++)
+				for (int along = 0; along < 16; along += 15) {
+					int inner = along == 0 ? 1 : 14;
+					if (lay[northSouth ? along * 16 + across : across * 16 + along] != 3
+							|| lay[northSouth ? inner * 16 + across : across * 16 + inner] != 3)
+						continue;
+					var edge = chunk.getActualBlock(northSouth ? across : along, pavementLevel + 1, northSouth ? along : across);
+					var beside = chunk.getActualBlock(northSouth ? across : inner, pavementLevel + 1, northSouth ? inner : across)
+							.getBlockData();
+					if (edge.getBlockData().getBlock() == beside.getBlock() && edge.getBlockData() != beside)
+						edge.setBlockData(beside);
+				}
+		}
+		// one lamp a chunk, in the median, lighting both carriageways
+		int lampX = northSouth ? m0 : 8, lampZ = northSouth ? 8 : m0;
+		if (strip.lamps() && lay[lampZ * 16 + lampX] == 3)
+			generateLightPost(generator, chunk, context, pavementLevel, lampX, lampZ);
 	}
 
 	/** A narrow road's pavements and verges ({@link #layStreet}), and a road mod's kerb lip along the roadway they leave. */
