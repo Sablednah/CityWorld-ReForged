@@ -120,17 +120,18 @@ public class PlatMap {
 	 */
 	private void retierRoads() {
 		try {
-			var settings = generator.getSettings();
-			long seed = generator.getWorldSeed();
 			int[] lines = { 2, 7 };
-			boolean[] northSouthMain = new boolean[2], westEastMain = new boolean[2];
+			// each line's level: 0 a side street, 1 a main road, 2 a highway (RoadKinds.tierOf)
+			int[] northSouthLevel = new int[2], westEastLevel = new int[2];
 			for (int i = 0; i < 2; i++) {
-				northSouthMain[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(seed, true,
-						Math.floorDiv(originX + lines[i], 5), settings.mainRoadSpacing, settings.mainRoadJitter)
-						|| crossesWorks(lines[i], true);
-				westEastMain[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(seed, false,
-						Math.floorDiv(originZ + lines[i], 5), settings.mainRoadSpacing, settings.mainRoadJitter)
-						|| crossesWorks(lines[i], false);
+				northSouthLevel[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.lineLevel(generator, true,
+						Math.floorDiv(originX + lines[i], 5));
+				if (northSouthLevel[i] < 1 && crossesWorks(lines[i], true))
+					northSouthLevel[i] = 1;
+				westEastLevel[i] = me.daddychurchill.CityWorld.worldgen.RoadKinds.lineLevel(generator, false,
+						Math.floorDiv(originZ + lines[i], 5));
+				if (westEastLevel[i] < 1 && crossesWorks(lines[i], false))
+					westEastLevel[i] = 1;
 			}
 			for (int x = 0; x < Width; x++)
 				for (int z = 0; z < Width; z++) {
@@ -139,17 +140,19 @@ public class PlatMap {
 							|| road.isRoundaboutRoad())
 						continue;
 					int chunkX = originX + x, chunkZ = originZ + z;
-					if (generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ))
-						continue; // a highway's way out is a main road whatever it crosses
-					boolean main;
+					// a highway's way out is a main road at the least, whatever it crosses (and no more than its own
+					// line where it crosses a line that is not built: review, 2026-12-17)
+					boolean wayOut = generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ);
+					int level;
 					if (onNorthSouth >= 0 && onWestEast >= 0) {
 						boolean northSouth = isRoad(x, z - 1) || isRoad(x, z + 1), westEast = isRoad(x - 1, z) || isRoad(x + 1, z);
-						main = northSouth == westEast ? northSouthMain[onNorthSouth] || westEastMain[onWestEast]
-								: northSouth ? northSouthMain[onNorthSouth] : westEastMain[onWestEast];
+						level = northSouth == westEast ? Math.max(northSouthLevel[onNorthSouth], westEastLevel[onWestEast])
+								: northSouth ? northSouthLevel[onNorthSouth] : westEastLevel[onWestEast];
 					} else
-						main = onNorthSouth >= 0 ? northSouthMain[onNorthSouth] : westEastMain[onWestEast];
-					String tier = main ? me.daddychurchill.CityWorld.worldgen.RoadKinds.MAIN
-							: me.daddychurchill.CityWorld.worldgen.RoadKinds.SIDE;
+						level = onNorthSouth >= 0 ? northSouthLevel[onNorthSouth] : westEastLevel[onWestEast];
+					if (wayOut && level < 1)
+						level = 1;
+					String tier = me.daddychurchill.CityWorld.worldgen.RoadKinds.tierOf(level);
 					if (tier.equals(me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, chunkX, chunkZ)))
 						continue;
 					if (roadTiers == null)
@@ -583,7 +586,7 @@ public class PlatMap {
 					&& HeightInfo.isBuildableAt(generator, (originX + x1) * SupportBlocks.sectionBlockWidth,
 							(originZ + z1) * SupportBlocks.sectionBlockWidth);
 			// a main road runs on through (7.8, worldgen/RoadKinds): only side streets go missing
-			if (clear && generator.roadKinds && me.daddychurchill.CityWorld.worldgen.RoadKinds.MAIN.equals(
+			if (clear && generator.roadKinds && !me.daddychurchill.CityWorld.worldgen.RoadKinds.SIDE.equals(
 					me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, originX + (x0 + x1) / 2, originZ + (z0 + z1) / 2)))
 				clear = false;
 			if (clear) {

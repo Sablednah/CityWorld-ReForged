@@ -278,6 +278,7 @@ public final class CityWorldSelfTest {
             checkVaultRegions();
             checkZones();
             checkRoadKinds(server);
+            checkTautDeck();
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4191,6 +4192,58 @@ public final class CityWorldSelfTest {
      * lines apart on both axes and answer the same asked again, and the self-test's world (made now, so stamped for
      * them) lays a kind on some of its roads and leaves the world's one road on the rest.
      */
+    /**
+     * 7.10: a highway's deck is the tightest line in a band round the ground ({@code Highways.taut}). On bands made at
+     * random: it stays in its band, keeps to the grade the band was made for, is straight where a straight line
+     * fits, and is no longer than the middle of the band (which any smoothing may fall back on).
+     */
+    private void checkTautDeck() {
+        java.util.Random random = new java.util.Random(PLAN_SEED);
+        int outside = 0, steep = 0, longer = 0, bent = 0;
+        double perStep = 0.2;
+        for (int trial = 0; trial < 200; trial++) {
+            int n = 20 + random.nextInt(200);
+            double[] lo = new double[n], hi = new double[n];
+            double y = 64;
+            boolean flat = trial % 10 == 0;
+            for (int i = 0; i < n; i++) {
+                y += flat ? 0 : random.nextGaussian() * (1 + random.nextInt(3));
+                lo[i] = y - 6;
+                hi[i] = y + 6;
+            }
+            lo[0] = hi[0] = 64;
+            lo[n - 1] = hi[n - 1] = flat ? 70 : Math.max(64 - (n - 1) * perStep, Math.min(64 + (n - 1) * perStep, y));
+            me.daddychurchill.CityWorld.worldgen.Highways.slopes(lo, hi, perStep);
+            double[] line = me.daddychurchill.CityWorld.worldgen.Highways.taut(lo, hi);
+            double length = 0, middle = 0;
+            boolean out = false, over = false;
+            for (int i = 0; i < n; i++) {
+                out |= line[i] < lo[i] - 1e-6 || line[i] > hi[i] + 1e-6;
+                if (i > 0) {
+                    over |= Math.abs(line[i] - line[i - 1]) > perStep + 1e-6;
+                    length += Math.hypot(1, line[i] - line[i - 1]);
+                    middle += Math.hypot(1, (lo[i] + hi[i]) / 2 - (lo[i - 1] + hi[i - 1]) / 2);
+                }
+            }
+            if (out)
+                outside++;
+            if (over)
+                steep++;
+            if (length > middle + 1e-6)
+                longer++;
+            if (flat && n > 40)
+                for (int i = 0; i < n; i++)
+                    if (Math.abs(line[i] - (64 + 6.0 * i / (n - 1))) > 1e-6) {
+                        bent++;
+                        break;
+                    }
+        }
+        if (outside + steep + longer + bent > 0)
+            fail("highway smoothing: of 200 bands " + outside + " lines leave their band, " + steep + " are steeper than the grade, "
+                    + longer + " are longer than the band's middle, " + bent + " are bent where a straight line fits");
+        report.put("highways.taut", "200 bands: " + outside + " outside, " + steep + " steep, " + longer + " longer, " + bent + " bent");
+    }
+
     private void checkRoadKinds(MinecraftServer server) {
         int kinds = me.daddychurchill.CityWorld.worldgen.RoadKinds.count();
         if (kinds < 9)
@@ -4215,6 +4268,17 @@ public final class CityWorldSelfTest {
                 fail("road kinds: main " + (northSouth ? "north-south" : "east-west") + " roads come " + least + " to "
                         + most + " lines apart (2 to 4)");
             report.put("roads.mains." + (northSouth ? "ns" : "we"), mains + " of 6001, " + least + " to " + most + " apart");
+            // 7.10: one main road in every three is a highway, and only a main road is one
+            int highways = 0;
+            for (int line = -3000; line <= 3000; line++)
+                if (me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(PLAN_SEED, northSouth, line, 3, 1)
+                        && me.daddychurchill.CityWorld.worldgen.RoadKinds.highwayLine(PLAN_SEED, northSouth, line, 3, 3))
+                    highways++;
+            if (highways < mains / 3 - 1 || highways > mains / 3 + 1
+                    || me.daddychurchill.CityWorld.worldgen.RoadKinds.highwayLine(PLAN_SEED, northSouth, 0, 3, 0))
+                fail("road kinds: " + highways + " highways among " + mains + " main "
+                        + (northSouth ? "north-south" : "east-west") + " roads (one in three, none at every 0)");
+            report.put("roads.highways." + (northSouth ? "ns" : "we"), highways + " of " + mains + " main roads");
         }
         if (!(server.overworld().getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw))
             return;
@@ -4266,6 +4330,8 @@ public final class CityWorldSelfTest {
             fail("road widths: a verge outside 0 to 3: " + verges);
         if (laid.keySet().stream().noneMatch(k -> k.indexOf(':') >= 0))
             fail("road kinds: no road within six platmaps of the origin is of a kind (" + laid + ")");
+        if (laid.keySet().stream().noneMatch(k -> k.endsWith("highway") || k.endsWith("(highway)")))
+            fail("road kinds: no road within six platmaps of the origin is a highway (" + laid + ")");
         if (!laid.containsKey("main") || !laid.containsKey("side"))
             fail("road kinds: no road within six platmaps of the origin keeps the world's own road (" + laid + ")");
     }
