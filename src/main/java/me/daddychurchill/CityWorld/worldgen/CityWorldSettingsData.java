@@ -473,23 +473,30 @@ public record CityWorldSettingsData(
      * this many lines of the road grid on average (1: every road is one); {@code mainJitter}: how many lines the
      * seed may move each one, so they do not come as a ruled pattern (0: exactly every {@code mainSpacing}).
      */
-    public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets) {
+    public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
+            boolean narrowRoads) {
 
-        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0);
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true);
 
         public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
                 Codec.intRange(1, 16).optionalFieldOf("mainSpacing", 3).forGetter(Kinds::mainSpacing),
                 Codec.intRange(0, 15).optionalFieldOf("mainJitter", 1).forGetter(Kinds::mainJitter),
-                Codec.doubleRange(0.0, 4.0).optionalFieldOf("missingStreets", 1.0).forGetter(Kinds::missingStreets)
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("missingStreets", 1.0).forGetter(Kinds::missingStreets),
+                // 7.9: a kind's `width` is kept (lanes and tracks narrower than the ten blocks, with verges)
+                Codec.BOOL.optionalFieldOf("narrowRoads", true).forGetter(Kinds::narrowRoads)
         ).apply(i, Kinds::new));
 
         public Kinds withEnabled(java.util.Optional<Boolean> v) {
-            return new Kinds(v, mainSpacing, mainJitter, missingStreets);
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads);
         }
 
         public Kinds withMissingStreets(double v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, v);
+            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads);
+        }
+
+        public Kinds withNarrowRoads(boolean v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v);
         }
     }
 
