@@ -1,0 +1,383 @@
+package me.daddychurchill.CityWorld.worldgen;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import me.daddychurchill.CityWorld.CityWorldGenerator;
+import me.daddychurchill.CityWorld.CityWorldMod;
+import me.daddychurchill.CityWorld.Support.MaterialTags;
+import me.daddychurchill.CityWorld.Support.Palettes;
+import me.daddychurchill.CityWorld.Support.PlatMap;
+import me.daddychurchill.CityWorld.compat.Material;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+
+/**
+ * The kinds of road a world lays (7.8): {@code data/<namespace>/cityworld/road/<name>.json}.
+ *
+ * <pre>
+ * {
+ *   "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern"], "looks": [], "states": [], "land": "any" },
+ *   "weight": 1,
+ *   "surface": { "minecraft:dirt_path": 6, "minecraft:coarse_dirt": 2 },
+ *   "sidewalk": "minecraft:grass_block",
+ *   "lines": "minecraft:quartz_block",
+ *   "bridge": "minecraft:spruce_slab", "bridge_rail": "minecraft:spruce_fence",
+ *   "markings": false, "lamps": false, "signals": false
+ * }
+ * </pre>
+ *
+ * Until 7.8 every road of a world was the same road: one surface, one line, one pavement, picked once
+ * ({@code #cityworld:palette/street/*}). A road kind says what a road is made of <em>somewhere</em>: in a district
+ * ({@code districts}, the names palettes use: {@code highrise}, {@code farm}, {@code neighborhood}…), on a tier of
+ * the road grid ({@code tiers}: {@code main} or {@code side}, see {@link #tier}), in a world style or look
+ * ({@code styles}, {@code looks}), in a zone's state ({@code states}: {@code standing}, {@code abandoned},
+ * {@code ruined}), on CityWorld's own land or vanilla's ({@code land}). An empty list is "any". Of the kinds that
+ * fit a road chunk, the ones that ask for most win (a look before a state, a state before a style, a style before
+ * a district, a district before a tier), and among those one is drawn by {@code weight}, the same for a whole
+ * district.
+ *
+ * <p>Each part is optional, and a part left out is the world's own, as it always was. {@code surface} is the
+ * roadway: a block, a tag ({@code "#namespace:path"}: one block of it for the world) or a map of blocks to weights,
+ * laid cell by cell as a mix (a gravel track of three stones). {@code sidewalk}, {@code lines}, {@code bridge} (a
+ * slab) and {@code bridge_rail} are a block or a tag. {@code markings} (the centre line, crossings, manholes, a road
+ * mod's kerb lip), {@code lamps} and {@code signals} (traffic lights) switch that dressing off for a track.
+ *
+ * <p>A look that fills a street palette of its own ({@code palette/look/<look>/street/surface}) keeps that part
+ * against any kind that does not name the look: what a pack said of its own world outranks what was said of every
+ * world.
+ *
+ * <p>Asked for on GitHub issue #16 ("three tiers of roads ... each tier should be able to look different depending
+ * on the city style, look or zone"), and by the owner: "farm = dirt path".
+ */
+public final class RoadKinds {
+
+    private RoadKinds() {}
+
+    private static final Codec<List<String>> NAMES = Codec.STRING.listOf();
+
+    public record Where(List<String> tiers, List<String> districts, List<String> styles, List<String> looks,
+            List<String> states, String land) {
+        public static final Where ANY = new Where(List.of(), List.of(), List.of(), List.of(), List.of(), "any");
+        public static final Codec<Where> CODEC = RecordCodecBuilder.create(i -> i.group(
+                NAMES.optionalFieldOf("tiers", List.of()).forGetter(Where::tiers),
+                NAMES.optionalFieldOf("districts", List.of()).forGetter(Where::districts),
+                NAMES.optionalFieldOf("styles", List.of()).forGetter(Where::styles),
+                NAMES.optionalFieldOf("looks", List.of()).forGetter(Where::looks),
+                NAMES.optionalFieldOf("states", List.of()).forGetter(Where::states),
+                Codec.STRING.optionalFieldOf("land", "any").forGetter(Where::land))
+                .apply(i, Where::new));
+
+        /** How much this asks for: the more, the sooner it is chosen over a kind that asks for less. */
+        int rank() {
+            return (looks.isEmpty() ? 0 : 16) + (states.isEmpty() ? 0 : 8) + (styles.isEmpty() ? 0 : 4)
+                    + (districts.isEmpty() ? 0 : 2) + (tiers.isEmpty() ? 0 : 1);
+        }
+    }
+
+    public record Kind(Where where, double weight, Optional<Either<String, Map<String, Integer>>> surface,
+            Optional<String> sidewalk, Optional<String> lines, Optional<String> bridge, Optional<String> bridgeRail,
+            boolean markings, boolean lamps, boolean signals) {
+        public static final Codec<Kind> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Where.CODEC.optionalFieldOf("where", Where.ANY).forGetter(Kind::where),
+                Codec.doubleRange(0.0, 1000.0).optionalFieldOf("weight", 1.0).forGetter(Kind::weight),
+                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
+                        .optionalFieldOf("surface").forGetter(Kind::surface),
+                Codec.STRING.optionalFieldOf("sidewalk").forGetter(Kind::sidewalk),
+                Codec.STRING.optionalFieldOf("lines").forGetter(Kind::lines),
+                Codec.STRING.optionalFieldOf("bridge").forGetter(Kind::bridge),
+                Codec.STRING.optionalFieldOf("bridge_rail").forGetter(Kind::bridgeRail),
+                Codec.BOOL.optionalFieldOf("markings", true).forGetter(Kind::markings),
+                Codec.BOOL.optionalFieldOf("lamps", true).forGetter(Kind::lamps),
+                Codec.BOOL.optionalFieldOf("signals", true).forGetter(Kind::signals))
+                .apply(i, Kind::new));
+    }
+
+    public static final ResourceKey<Registry<Kind>> ROADS = ResourceKey
+            .createRegistryKey(new ResourceLocation(CityWorldMod.MODID, "road"));
+
+    /** A roadway: one block, or several laid cell by cell by their weights. */
+    public static final class Surface {
+        private final Material[] blocks;
+        private final int[] upTo; // running totals of the weights
+        private final int total;
+
+        private Surface(List<Material> blocks, List<Integer> weights) {
+            this.blocks = blocks.toArray(new Material[0]);
+            this.upTo = new int[this.blocks.length];
+            int sum = 0;
+            for (int n = 0; n < upTo.length; n++)
+                upTo[n] = sum += weights.get(n);
+            this.total = sum;
+        }
+
+        /** The block there is most of: what a drive across the pavement or a car park that meets the road is laid in. */
+        public Material main() {
+            int best = 0;
+            for (int n = 1; n < blocks.length; n++)
+                if (upTo[n] - upTo[n - 1] > (best == 0 ? upTo[0] : upTo[best] - upTo[best - 1]))
+                    best = n;
+            return blocks[best];
+        }
+
+        public boolean mixed() {
+            return blocks.length > 1;
+        }
+
+        /** The block of the cell at these world coordinates: the same every time it is asked. */
+        public Material at(long worldSeed, int blockX, int blockZ) {
+            if (blocks.length == 1)
+                return blocks[0];
+            long h = worldSeed ^ 0x726F61646D6978L; // "roadmix"
+            h ^= blockX * 0xC2B2AE3D27D4EB4FL;
+            h ^= blockZ * 0x165667B19E3779F9L;
+            h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+            h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+            h ^= h >>> 31;
+            int roll = (int) Math.floorMod(h, (long) total);
+            for (int n = 0; n < upTo.length; n++)
+                if (roll < upTo[n])
+                    return blocks[n];
+            return blocks[blocks.length - 1];
+        }
+    }
+
+    /**
+     * A road chunk's kind, with its blocks found: every part null where the kind leaves it out (or names nothing
+     * this game has), and the road then keeps the world's own.
+     */
+    public record Road(String id, String tier, Surface surface, Material sidewalk, Material lines, Material bridge,
+            Material bridgeRail, boolean markings, boolean lamps, boolean signals) {}
+
+    private record Bound(String id, Kind kind) {}
+
+    /** The files of this game, and each one's blocks as they are first asked for (a tag is read when the world is up). */
+    private record Loaded(List<Bound> kinds, Map<String, Object[]> parts) {}
+
+    private static volatile Loaded loaded = new Loaded(List.of(), new ConcurrentHashMap<>());
+
+    /** Reads the registry off a loaded level. */
+    public static void bind(RegistryAccess access) {
+        try {
+            Registry<Kind> registry = access.registryOrThrow(ROADS);
+            List<Bound> kinds = new ArrayList<>();
+            for (var e : registry.entrySet())
+                kinds.add(new Bound(e.getKey().location().toString(), e.getValue()));
+            kinds.sort(Comparator.comparing(Bound::id));
+            loaded = new Loaded(List.copyOf(kinds), new ConcurrentHashMap<>());
+            if (!kinds.isEmpty())
+                CityWorldMod.LOGGER.info("CityWorld roads: {} kind(s)", kinds.size());
+        } catch (RuntimeException e) {
+            loaded = new Loaded(List.of(), new ConcurrentHashMap<>());
+            CityWorldMod.LOGGER.warn("CityWorld roads: could not read the registry: {}", e.toString());
+        }
+    }
+
+    /** How many road kinds are known (the self-test). */
+    public static int count() {
+        return loaded.kinds().size();
+    }
+
+    // ---------------------------------------------------------------------------------------------- the tiers
+
+    /** A road of the grid that carries traffic through: every few lines of the grid, the same for its whole length. */
+    public static final String MAIN = "main";
+    /** Every other road of the grid: the streets between the main roads. */
+    public static final String SIDE = "side";
+
+    /**
+     * Whether line {@code index} of the road grid is a main road. The grid's lines lie five chunks apart
+     * (chunk 5n + 2); along each axis the main roads lie {@code spacing} lines apart on average, each moved up to
+     * {@code jitter} lines on by the seed, so they come 2 to 4 lines apart with the defaults (3 and 1) and no two
+     * side by side. A pure function of the seed: every chunk of a line gives the same answer, in any order, and a
+     * main road runs unbroken across the world.
+     */
+    public static boolean mainLine(long worldSeed, boolean northSouth, int index, int spacing, int jitter) {
+        spacing = Math.max(1, spacing);
+        if (spacing == 1)
+            return true;
+        jitter = Math.max(0, Math.min(jitter, spacing - 1));
+        int group = Math.floorDiv(index, spacing), offset = index - group * spacing;
+        long h = worldSeed ^ (northSouth ? 0x6D61696E4E53L : 0x6D61696E5745L); // "mainNS" / "mainWE"
+        h ^= group * 0x9E3779B97F4A7C15L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return offset == (int) Math.floorMod(h, (long) (jitter + 1));
+    }
+
+    /**
+     * The tier of the road chunk here: {@link #MAIN} on a main line of the grid ({@link #mainLine}), at a junction
+     * either of whose roads is one, and on the street a highway leaves a city by; {@link #SIDE} everywhere else.
+     * From the seed and the chunk alone: no plan is read.
+     */
+    public static String tier(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        var settings = generator.getSettings();
+        long seed = generator.getWorldSeed();
+        // the grid's lines are at chunk 5n + 2 (2 and 7 of every platmap); a chunk off them answers for the nearest
+        boolean onNS = Math.floorMod(chunkX, 5) == 2, onWE = Math.floorMod(chunkZ, 5) == 2;
+        boolean mainNS = mainLine(seed, true, Math.floorDiv(chunkX, 5), settings.mainRoadSpacing, settings.mainRoadJitter);
+        boolean mainWE = mainLine(seed, false, Math.floorDiv(chunkZ, 5), settings.mainRoadSpacing, settings.mainRoadJitter);
+        boolean main = onNS == onWE ? mainNS || mainWE : onNS ? mainNS : mainWE;
+        if (!main && generator.highways != null && generator.highways.exitRoadAt(chunkX, chunkZ))
+            main = true;
+        return main ? MAIN : SIDE;
+    }
+
+    /**
+     * For F3: the kind and tier of the road chunk here ("cityworld:lane (side)", or the tier alone where the world's
+     * own road is laid), or null: not a road, or its platmap is not planned yet (nothing is planned to answer).
+     */
+    public static String describe(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        if (!generator.roadKinds)
+            return null;
+        PlatMap map = generator.peekPlatMap(chunkX, chunkZ);
+        if (map == null)
+            return null;
+        return map.getMapLot(chunkX, chunkZ) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road
+                ? road.roadKindName(generator) : null;
+    }
+
+    // ---------------------------------------------------------------------------------------------- the choice
+
+    /**
+     * The kind of the road chunk here, or null: the world lays no kinds (one made before 7.8, or
+     * {@code roads.kinds.enabled: false}), or none fits. Asked while the chunk's platmap is planned or drawn, so
+     * the zone on the thread is the chunk's.
+     */
+    public static Road at(CityWorldGenerator generator, PlatMap platmap, int chunkX, int chunkZ) {
+        Loaded now = loaded;
+        if (!generator.roadKinds || now.kinds().isEmpty())
+            return null;
+        String tier = tier(generator, chunkX, chunkZ);
+        String district = Palettes.districtOf(platmap);
+        String style = generator.styleHere().name();
+        String look = Palettes.lookOf(generator);
+        CityWorldGenerator.Zone zone = CityWorldGenerator.drawingZone();
+        String state = zone == null || zone == CityWorldGenerator.Zone.WORLD ? null : zone.name();
+        boolean vanillaLand = generator.citySites != null;
+
+        List<Bound> fit = new ArrayList<>();
+        int best = -1;
+        for (Bound b : now.kinds()) {
+            Where w = b.kind().where();
+            if (b.kind().weight() <= 0.0 || !has(w.tiers(), tier) || !has(w.districts(), district)
+                    || !has(w.styles(), style) || !has(w.looks(), look) || !has(w.states(), state))
+                continue;
+            String land = w.land().toLowerCase(Locale.ROOT);
+            if (land.equals("cityworld") && vanillaLand || land.equals("vanilla") && !vanillaLand)
+                continue;
+            int rank = w.rank();
+            if (rank > best) {
+                best = rank;
+                fit.clear();
+            }
+            if (rank == best)
+                fit.add(b);
+        }
+        if (fit.isEmpty())
+            return null;
+        Bound chosen = fit.get(0);
+        if (fit.size() > 1) {
+            double total = 0;
+            for (Bound b : fit)
+                total += b.kind().weight();
+            // one draw a district and tier: every road of the tier in a platmap is the same kind
+            long h = generator.getWorldSeed() ^ 0x726F61646B696E64L ^ tier.hashCode(); // "roadkind"
+            h ^= platmap.originX * 0xC2B2AE3D27D4EB4FL;
+            h ^= platmap.originZ * 0x165667B19E3779F9L;
+            h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+            h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+            h ^= h >>> 31;
+            double roll = (h >>> 11) * 0x1.0p-53 * total;
+            for (Bound b : fit) {
+                chosen = b;
+                if ((roll -= b.kind().weight()) < 0)
+                    break;
+            }
+        }
+        Kind k = chosen.kind();
+        // a look's own street palette outranks a kind that was not written for the look
+        boolean named = !k.where().looks().isEmpty();
+        Object[] parts = now.parts().computeIfAbsent(chosen.id(), id -> find(id, k, generator.getWorldSeed()));
+        return new Road(chosen.id(), tier,
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_SURFACE) ? (Surface) parts[0] : null,
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_SIDEWALK) ? (Material) parts[1] : null,
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_LINES) ? (Material) parts[2] : null,
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE) ? (Material) parts[3] : null,
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE_RAIL) ? (Material) parts[4] : null,
+                k.markings(), k.lamps(), k.signals());
+    }
+
+    /** An empty list is "any"; a road with no value for it (no district, no look) fits only "any". */
+    private static boolean has(List<String> names, String value) {
+        if (names.isEmpty())
+            return true;
+        if (value == null)
+            return false;
+        for (String n : names)
+            if (n.trim().equalsIgnoreCase(value))
+                return true;
+        return false;
+    }
+
+    /** A kind's blocks: {surface, sidewalk, lines, bridge, bridge rail}, each null where it names none. */
+    private static Object[] find(String id, Kind k, long worldSeed) {
+        Surface surface = null;
+        if (k.surface().isPresent()) {
+            List<Material> blocks = new ArrayList<>();
+            List<Integer> weights = new ArrayList<>();
+            k.surface().get().ifLeft(name -> {
+                Material m = one(id, "surface", name, worldSeed);
+                if (m != null) {
+                    blocks.add(m);
+                    weights.add(1);
+                }
+            }).ifRight(mix -> mix.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
+                Material m = one(id, "surface", e.getKey(), worldSeed);
+                if (m != null) {
+                    blocks.add(m);
+                    weights.add(e.getValue());
+                }
+            }));
+            if (!blocks.isEmpty())
+                surface = new Surface(blocks, weights);
+        }
+        return new Object[] { surface, k.sidewalk().map(n -> one(id, "sidewalk", n, worldSeed)).orElse(null),
+                k.lines().map(n -> one(id, "lines", n, worldSeed)).orElse(null),
+                k.bridge().map(n -> one(id, "bridge", n, worldSeed)).orElse(null),
+                k.bridgeRail().map(n -> one(id, "bridge_rail", n, worldSeed)).orElse(null) };
+    }
+
+    /** A block by id, or one of a tag's ({@code #namespace:path}) for the world; null (and a line in the log) for neither. */
+    private static Material one(String id, String part, String name, long worldSeed) {
+        name = name.trim();
+        if (name.startsWith("#")) {
+            List<Material> pool = ResourceLocation.tryParse(name.substring(1)) == null ? List.of()
+                    : MaterialTags.resolve(MaterialTags.key(name.substring(1)));
+            if (pool.isEmpty())
+                return null; // an empty tag is how a pack leaves a part to a mod that may not be there: no warning
+            long h = worldSeed ^ (id.hashCode() * 0x9E3779B97F4A7C15L) ^ part.hashCode();
+            h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+            h ^= h >>> 31;
+            return pool.get((int) Math.floorMod(h, (long) pool.size()));
+        }
+        Material m = ResourceLocation.tryParse(name) == null ? null : Material.of(name);
+        if (m == null || m == Material.AIR || m.getBlock() == null) {
+            CityWorldMod.LOGGER.warn("CityWorld roads: {} names {} \"{}\", which is no block here: left out", id, part, name);
+            return null;
+        }
+        return m;
+    }
+}

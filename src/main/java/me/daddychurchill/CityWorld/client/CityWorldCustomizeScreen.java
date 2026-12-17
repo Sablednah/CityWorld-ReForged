@@ -746,6 +746,18 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "With a bridge mod (Macaw's Bridges): walkways between neighbouring towers"));
         pair(row, tip(onOff("Wild rope bridges", roads.wildBridges(), v -> roads = roads.withWildBridges(v)),
                 "With a bridge mod (Macaw's Bridges): a rope bridge across the odd valley in the wild"));
+        // 7.8: road kinds (worldgen/RoadKinds). Unset is by the world's age, which for a world made here is on
+        pair(row, tip(cycle("Road styles", BY_STYLE, roads.kinds().enabled(),
+                v -> Component.literal(v.isEmpty() ? "By district" : v.get() ? "By district (always)" : "One road"),
+                v -> roads = roads.withKinds(roads.kinds().withEnabled(v))),
+                "By district: dirt tracks through farmland and the wild, concrete in industry, quiet lanes among the"
+                        + " houses, with main roads every few streets. A datapack can add road kinds of its own."
+                        + " One road: every street the same, as before 7.8."));
+        pair(row, tip(cycle("Missing streets", MISSING_STREET_CHOICES, nearestMissing(roads.kinds().missingStreets()),
+                v -> Component.literal(v <= 0.0 ? "None" : v < 1.0 ? "Fewer" : v > 1.0 ? "More" : "Default"),
+                v -> roads = roads.withKinds(roads.kinds().withMissingStreets(v))),
+                "How often a quiet district (houses, low and mid rise, shops) leaves one of its inner streets out,"
+                        + " for bigger blocks. Main roads always run through."));
         flush(row);
         applyLand();
     }
@@ -1260,6 +1272,16 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private static Double nearestWarmth(double value) {
         Double best = WARMTH_CHOICES[0];
         for (Double choice : WARMTH_CHOICES)
+            if (Math.abs(choice - value) < Math.abs(best - value))
+                best = choice;
+        return best;
+    }
+
+    private static final Double[] MISSING_STREET_CHOICES = { 0.0, 0.5, 1.0, 2.0 };
+
+    private static Double nearestMissing(double value) {
+        Double best = MISSING_STREET_CHOICES[0];
+        for (Double choice : MISSING_STREET_CHOICES)
             if (Math.abs(choice - value) < Math.abs(best - value))
                 best = choice;
         return best;
