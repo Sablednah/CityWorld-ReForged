@@ -349,15 +349,16 @@ One file a kind, `data/<namespace>/cityworld/road/<name>.json`:
 
 | Key | What it matches |
 |---|---|
-| `tiers` | `main` or `side`. The street grid has a main road every few lines (`roads.kinds.mainSpacing`, 3 by default, moved about by the seed), the same on both axes; a junction is main if either of its streets is, and so is the street a highway leaves a city by. Everything else is a side street. |
+| `tiers` | `main` or `side`. The street grid has a main road every few lines (`roads.kinds.mainSpacing`, 3 by default, moved about by the seed), the same on both axes; a junction is main if either of its streets is, and so is the street a highway leaves a city by. A street that runs through a tunnel or over water is a main road for its whole length in that platmap (and so is one that leaves the platmap with a hill or the sea within three chunks), so a track is not what leads to a bridge. Everything else is a side street. |
 | `districts` | The district the road runs through, by the names palettes use: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `shopping`, `park`, `farm`, `nature`, `outland`, `roundabout`, `astral`. |
 | `styles` | The world's style (`modern`, `apocalypse`, `classic`, `flooded`, `metro`, `sparse`, `destroyed`, ...); inside a zone, the style the zone is drawn in. |
 | `looks` | The look in force: the world's (`world.look`) or the zone's. |
 | `states` | A zone's state: `standing`, `abandoned`, `ruined`. |
 | `land` | `cityworld` (CityWorld's own land), `vanilla` (cities on vanilla land) or `any`. |
+| `biomes` | From 7.9: the biome the road chunk stands in, named as a palette theme names biomes: exact ids, `#tags`, words found in the id, `!` to take one back out (`["#c:is_desert", "desert", "dune", "beach", "!snowy"]`). The way to make a track sandstone where the ground is sand. |
 
 Of the kinds that fit a road, **the ones that ask for most win**: a kind that names a look beats one that names a
-state, then a style, then a district, then a tier. Among equals one is drawn by `weight` (1 unless set), the same
+state, then a biome, then a style, then a district, then a tier. Among equals one is drawn by `weight` (1 unless set), the same
 for a whole district, so a district's side streets match each other.
 
 **What it is made of** (every part is optional; a part left out is the world's own, as it always was):
@@ -371,20 +372,41 @@ for a whole district, so a district's side streets match each other.
 | `markings` | `false`: no centre line, crossings, manholes in the line, or a road mod's kerb lip. A track. |
 | `lamps` | `false`: no street lamps (and no street-name signs, which hang on them). |
 | `signals` | `false`: no traffic lights at its junctions. |
+| `width` | From 7.9: the roadway in blocks, 4 to 10 (10 when left out: the road every world had; an odd number is the next even one). A narrower road lies in the middle of the street and leaves a verge each side, between the kerb and the pavement. |
+| `verge` | From 7.9: what a narrow road's verge is made of: a block, a tag or a mix, as `surface`. Grass when left out. |
 
 With Macaw's Roads or Ultimate Car Mod installed, a kind whose surface is one of that mod's blocks is marked with
 that block's own lines and crossings; any other surface is marked with `lines`. The mod's road signs stand along
 every road either way.
+
+**Narrow roads (from 7.9).** The street is always sixteen blocks from building line to building line: three of
+pavement each side and ten between them. A kind with `"width": 6` uses the middle six of the ten as roadway and
+lays two of verge each side, level with the roadway (so the only step is the pavement's own half block). A straight stretch keeps its own width from end to end. At a
+junction, a bend or a dead end each road keeps its width up to the junction's middle, the middle is as wide as the
+widest road into it, and the pavement steps out to a narrow road's kerb where its crossing is. A bridge, a tunnel,
+a roundabout and a street on a deck over water keep the full ten: there a kind gives materials only. A drive into
+a car park or a house plot crosses the verge. Cars are parked at the kerb only where the roadway is 8 or more; a
+boulevard's trees stand in the verge; a spawn file's `sidewalk` spot is never on a verge, and its `roadway:a-b`
+band is cut to the roadway there is (`roadway:3-3` is still the cell at the kerb).
+
+**A pavement level with the road (`flush`, from 7.9).** A town's pavement is a step above the roadway. A kind
+whose `sidewalk` is ground rather than paving (grass, sand) can say `"flush": true`: its pavement then lies at the
+road's own height, and the lamps, signs and poles along it stand one block lower with it. Like a width, it is
+for the plain street only: a bridge, a tunnel, a roundabout and a deck over water keep their step, and in a
+tunnel and on a deck a `flush` kind's ground pavement gives way to the world's own paving.
 
 **A look's own streets come first.** A pack that fills `palette/look/<look>/street/surface` (or `lines`,
 `sidewalk`, `bridge`, `bridge_rail`) has said what its world's roads are; a kind that does not name that look
 leaves that part alone. To vary roads inside a look, write kinds with `"looks": ["<look>"]`.
 
 **CityWorld's own kinds** (in `data/cityworld/cityworld/road/`, for the Modern, Apocalypse, Classic, Flooded,
-Metro, Sparse and Destroyed styles): `farm_track` and `country_track` (dirt tracks with grass verges on the side
-streets of farmland and the wild), `farm_road` and `country_road` (the main roads there: paved, with grass
-verges), `lane` (a housing district's side streets: no markings), `industrial_road` and `industrial_yard_road`
-(concrete, yellow lines on the main ones), `construction_road` (half laid) and `park_drive`. Highrise, midrise,
+Metro, Sparse and Destroyed styles): `farm_track` and `country_track` (dirt tracks 6 wide with grass verges on the side
+streets of farmland and the wild), `farm_road` and `country_road` (the main roads there: paved, 8 wide, with grass
+verges), `lane` (a housing district's side streets: 6 wide, grass verges, no markings), `industrial_road` and
+`industrial_yard_road` (concrete), `construction_road` (half laid) and `park_drive`
+(stone, 6 wide). The tracks and the country roads have a grass edge level with the road (`flush`). In a desert or on
+a beach `desert_track`, `desert_road` and `desert_lane` take their place (a sandstone track, sand edges and
+verges), and in badlands `badlands_track`, `badlands_road` and `badlands_lane` (red sandstone, red sand). Highrise, midrise,
 lowrise, municipal and shopping districts keep the world's own road. A file of the same id replaces one of these;
 `{ "where": { "districts": ["nowhere"] } }` switches one off.
 

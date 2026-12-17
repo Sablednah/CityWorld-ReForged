@@ -580,7 +580,7 @@ road is made of comes from data files (`data/<namespace>/cityworld/road/`, see *
 Palettes); these settings say whether a world lays them and how its grid is dealt.
 
 ```json
-"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0 } }
+"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0, "narrowRoads": true } }
 ```
 
 | Setting | Default | What it does |
@@ -589,6 +589,7 @@ Palettes); these settings say whether a world lays them and how its grid is deal
 | `mainSpacing` | `3` | A main road every this many lines of the street grid (a line is five chunks from the next), on both axes. `1`: every street is a main road. 1 to 16. |
 | `mainJitter` | `1` | How far the seed may move each main road from an even spacing, in lines, so they are not ruler-regular. `0`: evenly spaced. |
 | `missingStreets` | `1.0` | **Missing streets** in Customize. How often a quiet district (houses, low and mid rise, shops, construction) leaves one of its inner streets out, as a share of CityWorld's own odds: `0` never, `1` as it has always been, up to `4`. With road kinds on, a main road is never left out. This one applies to worlds of any age. |
+| `narrowRoads` | `true` | **Narrow roads** in Customize (from 7.9). A road kind may be narrower than the ten blocks every street was (its `width`), with a verge each side: CityWorld's own lanes, farm and country tracks and park drives are 6 wide, the main roads through farmland and the wild 8. `false`: every road is the full width, whatever its kind says. |
 
 `carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
 lowrise districts (the mall keeps its own whatever these say).

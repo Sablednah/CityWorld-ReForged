@@ -5,17 +5,51 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 7.9.0 (unreleased)
+
+### Added
+
+- **Narrow roads with verges.** A road kind can say how wide its roadway is (`width`, 4 to 10 blocks; every road
+  was 10) and what its `verge` is made of. A narrower road lies in the middle of the street with a verge each side,
+  level with the road, between it and the pavement. CityWorld's own lanes, farm tracks, country tracks and park drives are 6 wide
+  now, and the main roads through farmland and the wild 8, all with grass verges. At a junction each road keeps
+  its width up to the junction and the pavement steps out to its kerb. Bridges, tunnels, roundabouts and streets
+  on a deck over water keep the full width. Drives into car parks and house plots cross the verge; cars park at
+  the kerb only where the road is at least 8 wide; a boulevard's trees stand in the verge. PALETTES.md "Kinds of
+  road".
+- **Grass edges level with the road.** A track's or a country road's grass edge was a whole block above the road,
+  like a town's pavement. It lies at the road's height now, and the lamps and signs along it with it (a road
+  kind's `flush`).
+- **Sandstone tracks where the ground is sand.** A road kind can name the biomes it is for (`where.biomes`). In a
+  desert or on a beach the tracks are sandstone with sand edges, and in badlands red sandstone with red sand,
+  instead of dirt and cobble on sand.
+
+### Changed
+
+- Industrial main roads have the same white lines as every other road (7.8's were yellow, which reads as "no
+  parking").
+
+### Fixed
+
+- **Trees in road tunnels.** A Modern world scatters trees on the hill over a tunnel, and where the hill was no
+  higher than the tunnel (at its mouth) they were planted on the roadway inside. (Since the tunnel roofs got
+  their trees.)
+- **One chunk of main road in the middle of a track.** Where a track crossed the line of a main road that was not
+  built there, that one chunk was drawn as the main road. It is a chunk of the track now.
+- **Customize: a setting's tooltip went away once the setting was changed**, until the screen was opened again.
+  The same on the Structures page. (In every release with a Customize screen.)
+
 ## 7.8.0 (unreleased)
 
 ### Added
 
 - **Roads by district.** A new world's streets are no longer all one road. Farmland and the wild have dirt tracks
   with grass verges, and paved country roads where a main road crosses them; housing districts have quiet lanes
-  without markings; industry has concrete roads, with yellow lines on the main ones; a construction district's
+  without markings; industry has concrete roads; a construction district's
   streets are half laid; parks have a stone drive. The tall and busy districts keep the road the world always had.
   (Asked for on GitHub issue #16.)
 - **Main roads and side streets.** The street grid has a main road every few streets, placed by the seed, the same
-  north-south as east-west. Main roads run through quiet districts unbroken (a district that leaves a street out
+  north-south as east-west. A street that runs through a tunnel or over a bridge is a main road too. Main roads run through quiet districts unbroken (a district that leaves a street out
   never leaves out a main one) and keep their markings, lamps and paving where the side streets around them are
   tracks. The street a highway leaves a city by is a main road.
 - **Road kinds are data**: `data/<namespace>/cityworld/road/<name>.json` says where a kind of road goes (district,

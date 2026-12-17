@@ -1104,9 +1104,14 @@ Cobbled side streets among the houses, `data/oldtown/cityworld/road/cobbled_lane
   "surface": { "minecraft:cobblestone": 5, "minecraft:mossy_cobblestone": 1, "minecraft:andesite": 2 },
   "sidewalk": "minecraft:stone_brick_slab",
   "markings": false,
-  "signals": false
+  "signals": false,
+  "width": 6,
+  "verge": { "minecraft:grass_block": 5, "minecraft:moss_block": 1 }
 }
 ```
+
+`width` and `verge` are from 7.9: the lane is six blocks wide instead of ten, with two of grass and moss each side
+between its kerb and the pavement. Leave both out for a road of the full width.
 
 A brick high street on every main road in town, `data/oldtown/cityworld/road/high_street.json`:
 
