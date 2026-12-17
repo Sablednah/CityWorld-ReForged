@@ -230,6 +230,13 @@ public class CityWorldGenerator {
     public volatile boolean buildingKinds;
 
     /**
+     * Whether this world lays road kinds ({@code worldgen/RoadKinds}): one made with 7.8 or later, unless its
+     * settings say otherwise ({@code roads.kinds.enabled}). An older world's roads are half laid in the one road it
+     * always had.
+     */
+    public volatile boolean roadKinds;
+
+    /**
      * What has become of a place, in a world of zones ({@code zones}): {@code WORLD} is "whatever the world's own
      * settings say", which is every place of a world without zones, and a zone that names no state.
      */

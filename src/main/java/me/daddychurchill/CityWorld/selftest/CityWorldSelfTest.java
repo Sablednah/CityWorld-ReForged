@@ -286,6 +286,7 @@ public final class CityWorldSelfTest {
             checkAirshipHeadings();
             checkVaultRegions();
             checkZones();
+            checkRoadKinds(server);
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4175,6 +4176,56 @@ public final class CityWorldSelfTest {
                     fail("spill: the cities at " + a.centreX() + ", " + a.centreZ() + " and " + b.centreX() + ", "
                             + b.centreZ() + " share ground");
             }
+    }
+
+    /**
+     * Road kinds (7.8, worldgen/RoadKinds): CityWorld's own files are read, the main roads of the grid come 2 to 4
+     * lines apart on both axes and answer the same asked again, and the self-test's world (made now, so stamped for
+     * them) lays a kind on some of its roads and leaves the world's one road on the rest.
+     */
+    private void checkRoadKinds(MinecraftServer server) {
+        int kinds = me.daddychurchill.CityWorld.worldgen.RoadKinds.count();
+        if (kinds < 9)
+            fail("road kinds: " + kinds + " known, and CityWorld ships 9");
+        report.put("roads.kinds", String.valueOf(kinds));
+        for (boolean northSouth : new boolean[] { true, false }) {
+            int last = Integer.MIN_VALUE, least = Integer.MAX_VALUE, most = 0, mains = 0;
+            for (int line = -3000; line <= 3000; line++) {
+                boolean main = me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(PLAN_SEED, northSouth, line, 3, 1);
+                if (main != me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(PLAN_SEED, northSouth, line, 3, 1))
+                    fail("road kinds: line " + line + " is a main road on one asking and not on the next");
+                if (!main)
+                    continue;
+                if (last != Integer.MIN_VALUE) {
+                    least = Math.min(least, line - last);
+                    most = Math.max(most, line - last);
+                }
+                last = line;
+                mains++;
+            }
+            if (least < 2 || most > 4)
+                fail("road kinds: main " + (northSouth ? "north-south" : "east-west") + " roads come " + least + " to "
+                        + most + " lines apart (2 to 4)");
+            report.put("roads.mains." + (northSouth ? "ns" : "we"), mains + " of 6001, " + least + " to " + most + " apart");
+        }
+        if (!(server.overworld().getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw))
+            return;
+        CityWorldGenerator context = cw.getContext(server.overworld());
+        if (!context.roadKinds) {
+            fail("road kinds: the self-test's world, made now, does not lay them");
+            return;
+        }
+        java.util.Map<String, Integer> laid = new java.util.TreeMap<>();
+        int width = me.daddychurchill.CityWorld.Support.PlatMap.Width;
+        for (int cx = -6 * width; cx < 6 * width; cx++)
+            for (int cz = -6 * width; cz < 6 * width; cz++)
+                if (context.getPlatMap(cx, cz).getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road)
+                    laid.merge(road.roadKindName(context), 1, Integer::sum);
+        report.put("roads.laid", laid.toString());
+        if (laid.keySet().stream().noneMatch(k -> k.indexOf(':') >= 0))
+            fail("road kinds: no road within six platmaps of the origin is of a kind (" + laid + ")");
+        if (!laid.containsKey("main") || !laid.containsKey("side"))
+            fail("road kinds: no road within six platmaps of the origin keeps the world's own road (" + laid + ")");
     }
 
     private void checkZones() {

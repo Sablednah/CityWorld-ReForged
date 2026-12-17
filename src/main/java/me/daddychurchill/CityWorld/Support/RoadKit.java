@@ -172,6 +172,30 @@ public final class RoadKit {
         return KITS.computeIfAbsent(generator, g -> Optional.ofNullable(pick(g.getWorldSeed()))).orElse(null);
     }
 
+    private static final Map<CityWorldGenerator, Map<String, Optional<RoadKit>>> BY_SURFACE =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * The kit for a road kind's own surface (7.8, worldgen/RoadKinds), or null where no mod marks that block: its
+     * line, crossing, manhole and kerb found from the surface as {@link #forWorld}'s are from the world's. A plain
+     * block (a dirt path, a concrete) has none and its road is marked with the kind's {@code lines} block.
+     */
+    public static RoadKit forSurface(CityWorldGenerator generator, Material surface) {
+        if (surface == null || surface.getBlock() == null)
+            return null;
+        String id = BuiltInRegistries.BLOCK.getKey(surface.getBlock()).toString();
+        RoadKit world = forWorld(generator);
+        if (world != null && world.surface == surface)
+            return world;
+        return BY_SURFACE.computeIfAbsent(generator, g -> new java.util.concurrent.ConcurrentHashMap<>())
+                .computeIfAbsent(id, i -> {
+                    RoadKit kit = new RoadKit(surface, i);
+                    boolean marks = kit.paint || kit.halfLine != null || kit.brokenLine != null || kit.crosswalk != null
+                            || kit.manhole != null;
+                    return Optional.ofNullable(marks ? kit : null);
+                }).orElse(null);
+    }
+
     private static RoadKit pick(long worldSeed) {
         // Ultimate Car Mod's road wins when it is in the pool (the owner's call: its roads, Macaw's signs); otherwise
         // one pick from the pool

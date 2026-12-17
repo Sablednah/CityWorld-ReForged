@@ -1,0 +1,26 @@
+{
+  "where": {
+    "tiers": [
+      "side"
+    ],
+    "districts": [
+      "construction"
+    ],
+    "styles": [
+      "modern",
+      "apocalypse",
+      "classic",
+      "flooded",
+      "metro",
+      "sparse",
+      "destroyed"
+    ]
+  },
+  "surface": {
+    "minecraft:light_gray_concrete": 3,
+    "minecraft:coarse_dirt": 2,
+    "minecraft:packed_mud": 1
+  },
+  "markings": false,
+  "signals": false
+}
