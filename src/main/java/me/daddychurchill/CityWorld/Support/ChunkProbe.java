@@ -752,10 +752,30 @@ public final class ChunkProbe {
         // how smooth the decks are and how tidy the network: reversals of climb (a rise of two blocks or more after a
         // fall of two or more, or the other way) a kilometre, the share on bridges and in tunnels, and the links that
         // cross one another (compared on their centrelines, away from the cities they share)
-        long blocks = 0, reversals = 0, bridged = 0, bored = 0;
+        long blocks = 0, reversals = 0, bridged = 0, bored = 0, loneJogs = 0, steady = 0;
         for (me.daddychurchill.CityWorld.worldgen.Highways.Link link : links) {
             int n = link.x().length;
             blocks += link.length();
+            // lone jogs: a step of one block sideways with no other within 16 blocks of the line either side of it
+            // (a road a few degrees off the compass); and how much of the line has no step sideways within 32
+            int before = -1000, pending = -1;
+            for (int j = 8; j < n - 8; j++) {
+                boolean alongX = Math.abs(link.x()[j + 8] - link.x()[j - 8]) >= Math.abs(link.z()[j + 8] - link.z()[j - 8]);
+                double[] across = alongX ? link.z() : link.x();
+                // (by the block the deck's edge column is in: a line a rounding error either side of a block's edge
+                // steps a block at every sample, and so did the kerb drawn from it)
+                if (Math.floor(across[j]) == Math.floor(across[j - 1])) {
+                    if (j - before > 16)
+                        steady++;
+                    continue;
+                }
+                if (pending >= 0 && j - pending > 8)
+                    loneJogs++;
+                pending = j - before > 8 ? j : -1;
+                before = j;
+            }
+            if (pending >= 0)
+                loneJogs++;
             int turn = link.y()[0], way = 0;
             for (int j = 1; j < n; j++) {
                 int y = link.y()[j];
@@ -838,6 +858,9 @@ public final class ChunkProbe {
                 }
         CityWorldMod.LOGGER.warn("SURVEY highways triangles: {} among {} links; their longest sides {} blocks", triangles,
                 links.size(), spare);
+        CityWorldMod.LOGGER.warn("SURVEY highways lines: {} lone one-block jogs a km; {}% of the line more than 32 blocks from its last step sideways",
+                String.format("%.1f", blocks == 0 ? 0 : loneJogs * 1000.0 / blocks),
+                blocks == 0 ? 0 : steady * me.daddychurchill.CityWorld.worldgen.Highways.STEP * 100 / blocks);
         CityWorldMod.LOGGER.warn("SURVEY highways network: {} km; {} reversals a km; bridge {}%; tunnel {}%; {} pairs of links cross",
                 String.format("%.1f", blocks / 1000.0), String.format("%.1f", blocks == 0 ? 0 : reversals * 1000.0 / blocks),
                 blocks == 0 ? 0 : bridged * 200 / blocks, blocks == 0 ? 0 : bored * 200 / blocks, crossed);

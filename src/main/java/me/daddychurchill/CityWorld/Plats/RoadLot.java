@@ -463,8 +463,11 @@ public class RoadLot extends ConnectedLot {
 			chunk.setBlock(x, y, z, bridgeRailMaterial);
 	}
 
-	private void placeEWBridgeCap(AbstractBlocks chunk, int x, int baseY, int topY) {
+	private void placeEWBridgeCap(CityWorldGenerator generator, AbstractBlocks chunk, int x, int baseY, int topY) {
 		chunk.setBlocks(x, x + 2, baseY, topY, 0, 16, retainingWallMaterial);
+		// stone brick under the road's own surface, as the wall it stands in (7.8: masonryPiers)
+		if (masonryPiers(generator) && topY - 1 > baseY)
+			chunk.setBlocks(x, x + 2, baseY, topY - 1, 0, 16, Material.STONE_BRICKS);
 	}
 
 	private void placeEWBridgePartA(AbstractBlocks chunk, int x, int baseY) {
@@ -611,12 +614,40 @@ public class RoadLot extends ConnectedLot {
 		for (int x = x1; x < x2; x++)
 			for (int z = z1; z < z2; z++)
 				// from under the deck's own cross beam, down to the bottom of the world
-				for (int y = baseY - 2; y >= generator.worldMinY; y--)
+				for (int y = baseY - 2, water = Integer.MIN_VALUE; y >= generator.worldMinY; y--) {
+					// (the water's top, as this lot sees it: it is drawn at its city's height, not the world's)
+					if (water == Integer.MIN_VALUE && chunk.isWaterAt(x, y, z))
+						water = y;
 					if (!chunk.isEmpty(x, y, z) && !chunk.isWaterAt(x, y, z)) {
+						if (masonryPiers(generator)) {
+							// the riverside wall's stone brick (7.8; owner, 2026-12-18: "can we carry it through to
+							// the bridge support parts as well?"): mossy by the water, now and then cracked
+							int mossTo = (water == Integer.MIN_VALUE ? y : water) + 3;
+							for (int yy = y; yy < baseY; yy++)
+								chunk.setBlock(x, yy, z, pierBrick(chunk.getBlockX(x), yy, chunk.getBlockZ(z), mossTo));
+							break;
+						}
 						chunk.setBlock(x, y, z, bridgeFootingMaterial);
 						chunk.setBlocks(x, y + 1, baseY, z, bridgeEdgeMaterial);
 						break;
 					}
+				}
+	}
+
+	/** Whether a bridge stands on stone-brick piers: a city on vanilla's land, in a world made with 7.8 or later. */
+	private static boolean masonryPiers(CityWorldGenerator generator) {
+		return generator.vanillaTerrain && generator.roadKinds
+				&& generator.worldEnvironment == me.daddychurchill.CityWorld.compat.Environment.NORMAL;
+	}
+
+	/** A pier's brick, by place: as the riverside wall's ({@code CityWorldChunkGenerator.wallBrick}). */
+	private static Material pierBrick(int x, int y, int z, int mossTo) {
+		long h = (x * 73428767L) ^ (y * 912931L) ^ (z * 42317861L);
+		h ^= h >>> 13;
+		h *= 0x9E3779B97F4A7C15L;
+		int roll = (int) ((h >>> 40) % 12);
+		return y <= mossTo && roll < 6 ? Material.MOSSY_STONE_BRICKS
+				: roll == 11 ? Material.CRACKED_STONE_BRICKS : Material.STONE_BRICKS;
 	}
 
 	private void placeWBridgeColumns(CityWorldGenerator generator, AbstractBlocks chunk, int baseY) {
@@ -629,9 +660,10 @@ public class RoadLot extends ConnectedLot {
 		placeBridgeColumn(generator, chunk, 15, 16, baseY, 12, 14);
 	}
 
-	private void placeNSBridgeCap(AbstractBlocks chunk, int z, int baseY, int topY) {
+	private void placeNSBridgeCap(CityWorldGenerator generator, AbstractBlocks chunk, int z, int baseY, int topY) {
 		if (inACity) {
-			chunk.setBlocks(0, 16, baseY, topY - 1, z, z + 2, retainingWallMaterial);
+			chunk.setBlocks(0, 16, baseY, topY - 1, z, z + 2,
+					masonryPiers(generator) ? Material.STONE_BRICKS : retainingWallMaterial);
 		}
 	}
 
@@ -990,7 +1022,7 @@ public class RoadLot extends ConnectedLot {
 
 						// ramp down
 					} else {
-						placeEWBridgeCap(chunk, 14, base1Y, pavementLevel + 1);
+						placeEWBridgeCap(generator, chunk, 14, base1Y, pavementLevel + 1);
 						placeEWBridgePartAE(chunk, 14, pavementLevel + 1);
 						placeEWBridgePartBE(chunk, 12, pavementLevel + 1);
 						placeEWBridgePartA(chunk, 10, pavementLevel + 2);
@@ -1006,7 +1038,7 @@ public class RoadLot extends ConnectedLot {
 
 					// ramp up
 					if (toEast) {
-						placeEWBridgeCap(chunk, 0, base1Y, pavementLevel + 1);
+						placeEWBridgeCap(generator, chunk, 0, base1Y, pavementLevel + 1);
 						placeEWBridgePartAW(chunk, 0, pavementLevel + 1);
 						placeEWBridgePartBW(chunk, 2, pavementLevel + 1);
 						placeEWBridgePartA(chunk, 4, pavementLevel + 2);
@@ -1019,7 +1051,7 @@ public class RoadLot extends ConnectedLot {
 
 						// short span
 					} else {
-						placeEWBridgeCap(chunk, 0, base1Y, pavementLevel + 1);
+						placeEWBridgeCap(generator, chunk, 0, base1Y, pavementLevel + 1);
 						placeEWBridgePartAW(chunk, 0, pavementLevel + 1);
 						placeEWBridgePartBW(chunk, 2, pavementLevel + 1);
 						placeEWBridgePartA(chunk, 4, pavementLevel + 2);
@@ -1028,7 +1060,7 @@ public class RoadLot extends ConnectedLot {
 						placeEWBridgePartA(chunk, 10, pavementLevel + 2);
 						placeEWBridgePartBE(chunk, 12, pavementLevel + 1);
 						placeEWBridgePartAE(chunk, 14, pavementLevel + 1);
-						placeEWBridgeCap(chunk, 14, base1Y, pavementLevel + 1);
+						placeEWBridgeCap(generator, chunk, 14, base1Y, pavementLevel + 1);
 					}
 				}
 
@@ -1055,7 +1087,7 @@ public class RoadLot extends ConnectedLot {
 
 						// ramp down
 					} else {
-						placeNSBridgeCap(chunk, 14, base1Y, pavementLevel + 1);
+						placeNSBridgeCap(generator, chunk, 14, base1Y, pavementLevel + 1);
 						placeNSBridgePartAS(chunk, 14, pavementLevel + 1);
 						placeNSBridgePartBS(chunk, 12, pavementLevel + 1);
 						placeNSBridgePartA(chunk, 10, pavementLevel + 2);
@@ -1071,7 +1103,7 @@ public class RoadLot extends ConnectedLot {
 
 					// ramp up
 					if (toSouth) {
-						placeNSBridgeCap(chunk, 0, base1Y, pavementLevel + 1);
+						placeNSBridgeCap(generator, chunk, 0, base1Y, pavementLevel + 1);
 						placeNSBridgePartAN(chunk, 0, pavementLevel + 1);
 						placeNSBridgePartBN(chunk, 2, pavementLevel + 1);
 						placeNSBridgePartA(chunk, 4, pavementLevel + 2);
@@ -1084,7 +1116,7 @@ public class RoadLot extends ConnectedLot {
 
 						// short span
 					} else {
-						placeNSBridgeCap(chunk, 0, base1Y, pavementLevel + 1);
+						placeNSBridgeCap(generator, chunk, 0, base1Y, pavementLevel + 1);
 						placeNSBridgePartAN(chunk, 0, pavementLevel + 1);
 						placeNSBridgePartBN(chunk, 2, pavementLevel + 1);
 						placeNSBridgePartA(chunk, 4, pavementLevel + 2);
@@ -1093,7 +1125,7 @@ public class RoadLot extends ConnectedLot {
 						placeNSBridgePartA(chunk, 10, pavementLevel + 2);
 						placeNSBridgePartBS(chunk, 12, pavementLevel + 1);
 						placeNSBridgePartAS(chunk, 14, pavementLevel + 1);
-						placeNSBridgeCap(chunk, 14, base1Y, pavementLevel + 1);
+						placeNSBridgeCap(generator, chunk, 14, base1Y, pavementLevel + 1);
 					}
 				}
 			}
