@@ -18,9 +18,8 @@
     ]
   },
   "surface": {
-    "minecraft:dirt_path": 4,
-    "minecraft:coarse_dirt": 3,
-    "minecraft:cobblestone": 1
+    "minecraft:coarse_dirt": 5,
+    "minecraft:rooted_dirt": 2
   },
   "sidewalk": "minecraft:grass_block",
   "bridge": "minecraft:spruce_slab",
