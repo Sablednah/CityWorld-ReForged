@@ -76,6 +76,14 @@ public final class Railways {
 
     public enum Kind { GROUND, VIADUCT, BORE, LEVEL }
 
+    /** How far from a station's track its footpath may reach: a line is asked for in every chunk this near one. */
+    public static final int STATION_REACH = 160;
+    /**
+     * A main line's second track, this many blocks to the side of the first. Four: a diagonal is a staircase with a
+     * straight piece every few cells (a powered rail cannot be a corner), three cells in a row, and at three apart the
+     * two tracks' straight pieces met end to end.
+     */
+    public static final int TWIN = 4;
     /** Moves between cells: east, south, west, north (+x, +z, -x, -z). */
     public static final int[] DX = { 1, 0, -1, 0 }, DZ = { 0, 1, 0, -1 };
 
@@ -87,10 +95,20 @@ public final class Railways {
      */
     public record Link(CitySites.Site a, CitySites.Site b, int[] x, int[] z, int[] bed, RailShape[] shape,
             boolean[] powered, Kind[] kind, boolean[] overRoad, int[] bufferA, int[] bufferB, int platformA,
-            int platformB, int minX, int minZ, int maxX, int maxZ, Stats stats) {
+            int platformB, int twinX, int twinZ, int minX, int minZ, int maxX, int maxZ, Stats stats,
+            java.util.concurrent.atomic.AtomicReferenceArray<Object> memo) {
 
         public int cells() {
             return x.length;
+        }
+
+        /**
+         * A main line: a second track beside the first, {@code twinX, twinZ} from it cell for cell (the same beds,
+         * shapes and powered rails), on the side away from the highway. {@link #TWIN} blocks apart: on a diagonal
+         * that leaves the two staircases clear of each other.
+         */
+        public boolean twin() {
+            return twinX != 0 || twinZ != 0;
         }
 
         public boolean touches(int x0, int z0, int x1, int z1) {
@@ -114,7 +132,7 @@ public final class Railways {
     private final CitySites sites;
     private final Highways highways;
     private final CitySites.Heights rough;
-    private final int reach, seaLevel, poweredEvery;
+    private final int reach, seaLevel, poweredEvery, doubleTrack;
     private final boolean levelCrossings;
     private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<java.util.Optional<Link>>> links =
             new ConcurrentHashMap<>();
@@ -136,6 +154,7 @@ public final class Railways {
         this.seaLevel = sites.seaLevel();
         this.poweredEvery = settings.poweredEvery();
         this.levelCrossings = settings.levelCrossings();
+        this.doubleTrack = settings.doubleTrack();
     }
 
     /** Whether this column is on a highway's deck or kerb, or within {@code margin} of it. */
@@ -143,6 +162,39 @@ public final class Railways {
         int r = (int) Math.ceil(highways.halfWidth() + 1.5 + margin) + 2;
         var near = Highways.nearest(highways.linksTouching(x - r, z - r, x + r, z + r), x + 0.5, z + 0.5, r);
         return near != null && near.distance() <= near.link().halfAt(near.along()) + 1.5 + margin;
+    }
+
+    /**
+     * The y of a highway's deck where this column is on it or its kerb, at the land's own height: a road a footpath
+     * may end at and must not be laid over. {@code Integer.MIN_VALUE} where there is none, where the road is in a
+     * tunnel or a tube under the ground, and where it is a bridge more than {@code clear} blocks over {@code ground}
+     * (a path goes under that). {@code Integer.MAX_VALUE} for a bridge lower than that: it has a parapet, so a path
+     * can neither join it nor cross it.
+     */
+    int deckMet(int x, int z, int ground, int clear) {
+        int r = (int) Math.ceil(highways.halfWidth() + 1.5) + 2;
+        var near = Highways.nearestDeck(highways.linksTouching(x - r, z - r, x + r, z + r), x + 0.5, z + 0.5, r);
+        if (near == null || near.distance() > near.link().halfAt(near.along()) + 1.5
+                || near.kind() == Highways.Kind.TUNNEL || near.kind() == Highways.Kind.TUBE)
+            return Integer.MIN_VALUE;
+        if (near.kind() == Highways.Kind.BRIDGE)
+            return near.deck() - (ground == Integer.MIN_VALUE ? exactGround(x, z) : ground) > clear ? Integer.MIN_VALUE
+                    : Integer.MAX_VALUE;
+        return near.deck();
+    }
+
+    /** The ground's top block here as the city leaves it: exact, and dear (4 to 5 ms a column). */
+    int exactGround(int x, int z) {
+        return shaped(x, z, sites.heights().top(x, z));
+    }
+
+    int seaLevel() {
+        return seaLevel;
+    }
+
+    /** Whether the land is under water here, by the cheap estimate the routes are chosen by: a river or the sea. */
+    public boolean wetAt(int x, int z) {
+        return sites.isRiverColumn(x, z) || gridTop(x + 0.5, z + 0.5) < seaLevel - 1;
     }
 
     public CitySites sitesForSurvey() {
@@ -211,7 +263,7 @@ public final class Railways {
      * of blocks ({@link LinearWorks}: a village, a mall).
      */
     public boolean crosses(int x0, int z0, int x1, int z1, int margin) {
-        int r = (int) Math.ceil(2.5 + SIDE) + 1 + margin;
+        int r = (int) Math.ceil(2.5 + SIDE) + 1 + margin + TWIN;
         for (Link link : linksTouching(x0 - r, z0 - r, x1 + r, z1 + r)) {
             int[] xs = link.x(), zs = link.z();
             for (int i = 0; i < xs.length; i++)
@@ -277,7 +329,7 @@ public final class Railways {
 
     /** One way to lay a link: the stations' rows and where the diagonal goes, and what the route search made of it. */
     private record Route(double cost, int acrossA, int acrossB, int startA, int startB, int endA, int m, int moved,
-            int a1, int side) {
+            int a1, int side, int twin) {
     }
 
     private Link plan(long key, int cx, int cz, CitySites.Site a, CitySites.Site b) {
@@ -304,19 +356,24 @@ public final class Railways {
         // the routes: both sides of the road, two offsets, five places for the diagonal; cheapest first
         List<Route> routes = new ArrayList<>();
         String why = "no candidate";
+        // a main line has a second track, on the side away from the highway
+        // a main line: one of its cities is this big (most lines, with cities of two to four districts: owner, 2026-12-17)
+        boolean main = doubleTrack > 0 && Math.max(a.districts(), b.districts()) >= doubleTrack;
         for (int sideTry : new int[] { side, -side })
             for (int offsetTry : new int[] { OFFSET, 2 * OFFSET }) {
+                int twin = main ? sideTry * TWIN : 0;
+                int lo = Math.min(0, twin) - CLEAR_OF_CITY, hi = Math.max(0, twin) + CLEAR_OF_CITY;
                 int cA = (int) Math.floor(gateA) + sideTry * offsetTry;
                 int cB = (int) Math.floor(gateB) + sideTry * offsetTry;
-                int sA = stationStart(a, alongX, su, cA);
-                int sB = stationStart(b, alongX, -su, cB);
+                int sA = stationStart(a, alongX, su, cA, lo, hi);
+                int sB = stationStart(b, alongX, -su, cB, lo, hi);
                 int eA = sA + su * (STATION_LEN - 1), eB = sB - su * (STATION_LEN - 1);
                 int mm = cB - cA, mv = 0;
                 if (mm != 0 && Math.abs(mm) < MIN_SHIFT) {
                     // too small a step for two bends: station B moves onto A's row
                     mv = Math.abs(mm);
                     cB = cA;
-                    sB = stationStart(b, alongX, -su, cB);
+                    sB = stationStart(b, alongX, -su, cB, lo, hi);
                     eB = sB - su * (STATION_LEN - 1);
                     mm = 0;
                 }
@@ -336,6 +393,10 @@ public final class Railways {
                         var near = Highways.nearest(roads, px, pz, widest + Highways.SIDE + 6);
                         if (near != null && near.distance() <= near.link().halfAt(near.along()) + Highways.SIDE + 6)
                             stationClash += 50000;
+                        // nor one standing in the water, where there is dry land for it (a platform over a river and a
+                        // path into the sea: owner, 2026-12-17)
+                        if (gridTop(px, pz) < seaLevel - 1 || sites.isRiverColumn((int) Math.floor(px), (int) Math.floor(pz)))
+                            stationClash += 150;
                     }
                 for (int f = 0; f <= 4; f++) {
                     if (mm == 0 && f > 0)
@@ -343,7 +404,7 @@ public final class Railways {
                     int a1 = (int) Math.ceil(TANGENT + RUN_OUT) + (int) Math.round(free * f / 4.0);
                     double cost = routeCost(a, b, alongX, su, mm >= 0 ? 1 : -1, eA, cA, a1, Math.abs(mm), al, roads)
                             + (offsetTry - OFFSET) * 2 + (sideTry != side ? 200 : 0) + stationClash;
-                    routes.add(new Route(cost, cA, cB, sA, sB, eA, mm, mv, a1, sideTry));
+                    routes.add(new Route(cost, cA, cB, sA, sB, eA, mm, mv, a1, sideTry, twin));
                 }
             }
         if (routes.isEmpty()) {
@@ -405,6 +466,22 @@ public final class Railways {
         int[] move = new int[Math.max(0, n - 1)];
         for (int i = 0; i < n - 1; i++)
             move[i] = moveOf(xs[i + 1] - xs[i], zs[i + 1] - zs[i]);
+        // nothing of a line stands on a city's ground: not its stations, not its track, not the slopes beside them
+        int twinX = alongX ? 0 : route.twin(), twinZ = alongX ? route.twin() : 0;
+        for (int i = 0; i < n; i += 4) {
+            // the line's heading here, over a few cells (a diagonal is a staircase), and the points to each side of it
+            int i0 = Math.max(0, i - 4), i1 = Math.min(n - 1, i + 4);
+            double hx = xs[i1] - xs[i0], hz = zs[i1] - zs[i0], hl = Math.max(1e-9, Math.hypot(hx, hz));
+            int px = (int) Math.round(-hz / hl * CLEAR_OF_CITY), pz = (int) Math.round(hx / hl * CLEAR_OF_CITY);
+            boolean city = false;
+            for (int t = 0; t < 2 && !city; t++) {
+                int cx = xs[i] + t * twinX, cz = zs[i] + t * twinZ;
+                city = sites.isCityChunk(cx >> 4, cz >> 4) || sites.isCityChunk((cx + px) >> 4, (cz + pz) >> 4)
+                        || sites.isCityChunk((cx - px) >> 4, (cz - pz) >> 4);
+            }
+            if (city)
+                return String.format("route %d: on a city's ground at (%d,%d)", tried, xs[i], zs[i]);
+        }
         // the path's length at each cell: a step the same way as the last is a block, a staircase step half a diagonal
         double[] s = new double[n];
         for (int i = 1; i < n; i++)
@@ -490,6 +567,8 @@ public final class Railways {
         for (int i = 0; i < n; i++)
             lift[i] = wet[i] ? seaLevel + WATER_CLEARANCE : Double.NEGATIVE_INFINITY;
         List<Crossing> crossings = new ArrayList<>();
+        // a second track meets a road crossed on the slant a few cells along from the first: its level run is longer
+        int apron = LEVEL_APRON + (route.twin() != 0 ? TWIN + 1 : 0);
         for (int i = 0; i < n;) {
             if (!onDeck[i]) {
                 i++;
@@ -542,7 +621,7 @@ public final class Railways {
                     }
                     case LEVEL -> {
                         // a deck the same height all the way across, reachable at the grade from the stations, clear of them
-                        int from = i - LEVEL_APRON, to = j + LEVEL_APRON;
+                        int from = i - apron, to = j + apron;
                         can = across && flat && from > lastA && to < firstB;
                         for (int k = Math.max(0, from); k <= Math.min(n - 1, to) && can; k++)
                             can = lowerR[k] <= surface + 1e-9 && surface <= upperR[k] + 1e-9 && pin[k] == Integer.MIN_VALUE;
@@ -567,7 +646,7 @@ public final class Railways {
                 for (int k = i; k <= j; k++)
                     lift[k] = Math.max(lift[k], deckHi + Crossings.over(meets));
             else if (chosen == Crossings.Way.LEVEL) {
-                for (int k = i - LEVEL_APRON; k <= j + LEVEL_APRON; k++)
+                for (int k = i - apron; k <= j + apron; k++)
                     pin[k] = surface;
                 // the approaches are on the ground, not raised for being beside the road
                 for (int k = Math.max(0, i - LEVEL_APPROACH); k <= Math.min(n - 1, j + LEVEL_APPROACH); k++)
@@ -688,9 +767,10 @@ public final class Railways {
         boolean[] levelCell = new boolean[n];
         for (Crossing c : crossings)
             if (c.way() == Crossings.Way.LEVEL) {
-                for (int k = c.first(); k <= c.last(); k++)
+                int more = apron - LEVEL_APRON; // the second track's cells on the deck
+                for (int k = c.first() - more; k <= c.last() + more; k++)
                     kind[k] = Kind.LEVEL;
-                for (int k = c.first() - LEVEL_APRON; k <= c.last() + LEVEL_APRON; k++)
+                for (int k = c.first() - apron; k <= c.last() + apron; k++)
                     levelCell[k] = true;
             }
 
@@ -745,14 +825,24 @@ public final class Railways {
         for (int i = STATION_LEN; i < n - STATION_LEN; i++)
             if (sites.isCityChunk(xs[i] >> 4, zs[i] >> 4))
                 cityCells++;
-        // the buffers, one cell past each end; the platforms, on the side away from the highway
+        // the buffers, one cell past each end; each station's platform on the side its city is (the highway's side
+        // where the city is dead ahead): it was away from the highway, which beside a city is away from the city
+        // too (owner, 2026-12-17: "station needs to work out which side is nearest city")
         int moveA = move[0], moveB = move[n - 2];
         int[] bufferA = { xs[0] - DX[moveA], zs[0] - DZ[moveA] };
         int[] bufferB = { xs[n - 1] + DX[moveB], zs[n - 1] + DZ[moveB] };
-        int platform = alongX ? (side > 0 ? 1 : 3) : (side > 0 ? 0 : 2);
+        int towardA = (int) Math.signum((alongX ? a.centreZ() : a.centreX()) - acrossA);
+        int towardB = (int) Math.signum((alongX ? b.centreZ() : b.centreX()) - acrossB);
+        if (towardA == 0)
+            towardA = -side;
+        if (towardB == 0)
+            towardB = -side;
+        int platformA = alongX ? (towardA > 0 ? 1 : 3) : (towardA > 0 ? 0 : 2);
+        int platformB = alongX ? (towardB > 0 ? 1 : 3) : (towardB > 0 ? 0 : 2);
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
-        int pad = SIDE + 6;
         for (int i = 0; i < n; i++) {
+            // round a station, as far as its footpath may go to reach a street (RailwayDrawing.pathOf)
+            int pad = i < STATION_LEN || i >= n - STATION_LEN ? STATION_REACH : SIDE + 6 + TWIN;
             minX = Math.min(minX, xs[i] - pad);
             maxX = Math.max(maxX, xs[i] + pad);
             minZ = Math.min(minZ, zs[i] - pad);
@@ -761,8 +851,8 @@ public final class Railways {
         Stats stats = new Stats(s[n - 1], crossings.size(), over, under, level, clear, blocking, cityCells, endMismatch,
                 minSpacing == Double.MAX_VALUE ? -1 : minSpacing, climbs, moved, tried,
                 (System.nanoTime() - started) / 1_000_000, ground, detail.toString());
-        return new Link(a, b, xs, zs, bed, shape, powered, kind, overRoad, bufferA, bufferB, platform, platform,
-                minX, minZ, maxX, maxZ, stats);
+        return new Link(a, b, xs, zs, bed, shape, powered, kind, overRoad, bufferA, bufferB, platformA, platformB,
+                twinX, twinZ, minX, minZ, maxX, maxZ, stats, new java.util.concurrent.atomic.AtomicReferenceArray<>(2));
     }
 
     /** The block a highway's deck is laid in here, as the generator draws it (its deckY: a slab step is the half above). */
@@ -770,26 +860,34 @@ public final class Railways {
         return (int) Math.floor(near.height());
     }
 
+    /** How far to each side of a track its works reach (the bed, a platform, the slopes): kept off a city's ground. */
+    static final int CLEAR_OF_CITY = SIDE + 4;
+
     /**
-     * The along coordinate of a station's city-end cell on row {@code across}: out from the city's centre in
-     * direction {@code dir} to the first chunk that is not city ground on that row or the rows of its platform (as a
-     * highway's gate is found), then {@link #STATION_GAP} blocks more.
+     * The along coordinate of a station's city-end cell on row {@code across}: the first block past the LAST chunk
+     * of city ground on that row and the rows its works reach (rows {@code across + lo .. across + hi}), looking in
+     * direction {@code dir} from the city's centre, then {@link #STATION_GAP} blocks more. Found from outside the city
+     * inwards: a city's edge wanders, and walking out from the centre took the first notch in it for the city's end
+     * (a station across a street, a line through a farm: owner, 2026-12-17). A row that misses the city altogether
+     * starts level with its centre: the station stands beside the city.
      */
-    private int stationStart(CitySites.Site site, boolean alongX, int dir, int across) {
+    private int stationStart(CitySites.Site site, boolean alongX, int dir, int across, int lo, int hi) {
         int start = Math.floorDiv(alongX ? site.centreX() : site.centreZ(), 16);
-        int r0 = Math.floorDiv(across - 5, 16), r1 = Math.floorDiv(across + 5, 16);
-        int c = start;
-        for (int i = 0; i < 64; i++) {
+        int r0 = Math.floorDiv(across + lo, 16), r1 = Math.floorDiv(across + hi, 16);
+        int far = site.reach() / 16 + 2;
+        int c = start + dir * far;
+        for (int i = 0; i < far; i++, c -= dir) {
             boolean city = false;
-            for (int r = r0; r <= r1; r++)
-                city |= alongX ? sites.isCityChunk(c, r) : sites.isCityChunk(r, c);
-            if (!city && i > 0)
+            for (int r = r0; r <= r1 && !city; r++)
+                city = alongX ? sites.isCityChunk(c, r) : sites.isCityChunk(r, c);
+            if (city)
                 break;
-            c += dir;
         }
-        int edge = dir > 0 ? c * 16 : c * 16 + 15; // the first block past the city's last chunk
+        // c: the last city chunk that way, or the centre's own where the row misses the city
+        int edge = dir > 0 ? (c + 1) * 16 : c * 16 - 1; // the first block past it
         return edge + dir * STATION_GAP;
     }
+
 
     /**
      * Whole-block beds from the continuous profile: every cell with a level it must keep ({@code pin}: the stations, a

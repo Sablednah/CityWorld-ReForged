@@ -627,7 +627,7 @@ public record CityWorldSettingsData(
             double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
             java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
             java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots,
-            int settledLargest, Railways railways) {
+            int settledLargest, Railways railways, int riverWalls) {
 
         /**
          * The most districts across a city from a settlement map (real-world towns: the Terrarium add-on) is built, in
@@ -644,7 +644,7 @@ public record CityWorldSettingsData(
                 int settledLargest) {
             this(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans,
                     highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest,
-                    Railways.DEFAULT);
+                    Railways.DEFAULT, RIVER_WALLS);
         }
 
         /** The sixteen-field form, from before {@code settledLargest} (7.7): that one at its default. */
@@ -659,17 +659,20 @@ public record CityWorldSettingsData(
         public Cities withSettledLargest(int v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
                     rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, v,
-                    railways);
+                    railways, riverWalls);
         }
 
         public Cities withRailways(Railways v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
                     rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots,
-                    settledLargest, v);
+                    settledLargest, v, riverWalls);
         }
 
+        /** The default of {@code riverWalls}: the least drop from a city's ground to its river that is walled. */
+        public static final int RIVER_WALLS = 8;
+
         /** The last of the cities fields, grouped to stay under RecordCodecBuilder's sixteen (flat in the JSON). */
-        private record Tail(Lots lots, int settledLargest, Railways railways) {
+        private record Tail(Lots lots, int settledLargest, Railways railways, int riverWalls) {
         }
 
         private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -677,7 +680,10 @@ public record CityWorldSettingsData(
                 Lots.CODEC.optionalFieldOf("lots", Lots.DEFAULT).forGetter(Tail::lots),
                 Codec.intRange(1, 64).optionalFieldOf("settledLargest", SETTLED_LARGEST).forGetter(Tail::settledLargest),
                 // railways beside the highways (vanilla land, worlds made with 7.8 or later; off by default)
-                Railways.CODEC.optionalFieldOf("railways", Railways.DEFAULT).forGetter(Tail::railways)
+                Railways.CODEC.optionalFieldOf("railways", Railways.DEFAULT).forGetter(Tail::railways),
+                // a city standing this far or more above its river is given a retaining wall along the water
+                // (vanilla land, worlds made with 7.8 or later; owner, 2026-12-17); 0: none
+                Codec.intRange(0, 64).optionalFieldOf("riverWalls", RIVER_WALLS).forGetter(Tail::riverWalls)
         ).apply(i, Tail::new));
 
         /**
@@ -728,51 +734,52 @@ public record CityWorldSettingsData(
                 // pavement (7.4, in worlds made with it; Spawns.boulevard picks which; a market street is never one)
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards),
                 // ⚠ sixteen fields: the last is a group of its own (still flat in the JSON: "lots", "settledLargest",
-                // "railways")
-                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest(), c.railways()))
+                // "railways", "riverWalls")
+                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest(), c.railways(), c.riverWalls()))
         ).apply(i, (vt, sp, di, dv, lr, mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail) -> new Cities(vt, sp, di, dv, lr,
-                mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail.lots(), tail.settledLargest(), tail.railways())));
+                mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail.lots(), tail.settledLargest(), tail.railways(),
+                tail.riverWalls())));
 
         public Cities withVanillaTerrain(boolean v) {
-            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withSpacing(int v) {
-            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withDistricts(int v) {
-            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withDistrictsVariance(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withRivers(boolean v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withLevelRange(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withMaxWater(double v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange,
-                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withDistrictMix(java.util.Map<String, java.util.Map<String, Integer>> v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers,
-                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withHighways(Highways v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
 
         public Cities withOceans(Oceans v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
         }
     }
 
@@ -869,18 +876,21 @@ public record CityWorldSettingsData(
      *                       over it at its grade; off, such a line is not built. A dual carriageway or a motorway is
      *                       only ever crossed over (worldgen/Crossings)
      */
-    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings) {
+    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
 
-        public static final Railways DEFAULT = new Railways(false, 24, true);
+        public static final Railways DEFAULT = new Railways(false, 24, true, 3);
 
         public static final Codec<Railways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Railways::enabled),
                 Codec.intRange(8, 96).optionalFieldOf("poweredEvery", 24).forGetter(Railways::poweredEvery),
-                Codec.BOOL.optionalFieldOf("levelCrossings", true).forGetter(Railways::levelCrossings)
+                Codec.BOOL.optionalFieldOf("levelCrossings", true).forGetter(Railways::levelCrossings),
+                // a main line has two tracks, one each way (owner, 2026-12-17: "most rail lines are dual"): a line
+                // with a city this many districts across or more at either end; 0: every line is single
+                Codec.intRange(0, 16).optionalFieldOf("doubleTrack", 3).forGetter(Railways::doubleTrack)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack);
         }
     }
 

@@ -177,10 +177,14 @@ public final class RailSmoothing {
             }
             if (best < 0)
                 continue;
-            BlockPos rail = new BlockPos(link.x()[best], link.bed()[best] + 1, link.z()[best]);
-            if (unlessSmoothed && smoothed(level, rail))
-                continue;
-            PENDING.add(new Pending(level, rail, due, 30));
+            // (a main line's second track is the first again, a few blocks to the side)
+            for (int t = 0; t < (link.twin() ? 2 : 1); t++) {
+                BlockPos rail = new BlockPos(link.x()[best] + t * link.twinX(), link.bed()[best] + 1,
+                        link.z()[best] + t * link.twinZ());
+                if (unlessSmoothed && smoothed(level, rail))
+                    continue;
+                PENDING.add(new Pending(level, rail, due, 30));
+            }
         }
     }
 

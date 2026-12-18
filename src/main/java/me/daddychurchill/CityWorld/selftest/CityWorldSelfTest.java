@@ -4203,9 +4203,9 @@ public final class CityWorldSelfTest {
         me.daddychurchill.CityWorld.worldgen.CitySites.Heights land = (x, z) -> x >= ridgeX0 && x <= ridgeX1 ? 110
                 : z >= riverZ0 && z <= riverZ1 ? 55 : 70;
         var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
-        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true);
+        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3);
         java.util.List<String> signatures = new java.util.ArrayList<>();
-        int lines = 0, cells = 0, widest = 0, refused = 0;
+        int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0;
         java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
         for (int pass = 0; pass < 2; pass++) {
             var sites = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, land,
@@ -4268,6 +4268,35 @@ public final class CityWorldSelfTest {
                     fail(name + ": " + gap + " rails between two powered rails, over the " + settings.poweredEvery() + " asked");
                 if (link.stats().blocking() > 0)
                     fail(name + ": " + link.stats().blocking() + " crossings leave a road less room than the table asks");
+                // nothing of a line on a city's ground: its stations stand past the city's last chunk
+                int onCity = 0;
+                for (int i = 0; i < n; i++)
+                    if (sites.isCityChunk(link.x()[i] >> 4, link.z()[i] >> 4))
+                        onCity++;
+                if (onCity > 0)
+                    fail(name + ": " + onCity + " cells of track on a city's ground");
+                // a main line (one of its cities three districts across or more) has a second track, clear of the first
+                boolean main = Math.max(link.a().districts(), link.b().districts()) >= settings.doubleTrack();
+                if (link.twin() != main)
+                    fail(name + (main ? " is a main line with one track" : " is a lesser line with two tracks"));
+                if (link.twin()) {
+                    doubles++;
+                    java.util.Set<Long> first = new java.util.HashSet<>();
+                    for (int i = 0; i < n; i++)
+                        first.add(((long) link.x()[i] << 32) ^ (link.z()[i] & 0xffffffffL));
+                    int touching = 0;
+                    for (int i = 0; i < n; i++) {
+                        int tx = link.x()[i] + link.twinX(), tz = link.z()[i] + link.twinZ();
+                        if (first.contains(((long) tx << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) (tx + 1) << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) (tx - 1) << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) tx << 32) ^ ((tz + 1) & 0xffffffffL))
+                                || first.contains(((long) tx << 32) ^ ((tz - 1) & 0xffffffffL)))
+                            touching++;
+                    }
+                    if (touching > 0)
+                        fail(name + ": " + touching + " rails of its second track touch the first");
+                }
             }
             if (pass == 0)
                 refused = refusals.size();
@@ -4290,7 +4319,7 @@ public final class CityWorldSelfTest {
             fail("railways: on by default");
         // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
-        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false);
+        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2);
         var written = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(asked)).result().orElse(null);
         var read = written == null ? null : codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
         if (read == null || !asked.equals(read.railways()))
@@ -4302,7 +4331,16 @@ public final class CityWorldSelfTest {
                 fail("cities without a railways group does not read as railways off");
         } else
             fail("cities.railways is not written under that name in the cities group: " + written);
-        report.put("railways.check", lines + " lines, " + refused + " refused, " + cells + " cells " + kinds
+        // cities.riverWalls the same way: the default where it was never written, and its own value back
+        if (read != null && read.riverWalls() != me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.RIVER_WALLS)
+            fail("cities.riverWalls does not read as its default where it is not asked for: " + read.riverWalls());
+        if (written != null && written.isJsonObject()) {
+            written.getAsJsonObject().addProperty("riverWalls", 0);
+            var off = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+            if (off == null || off.riverWalls() != 0)
+                fail("cities.riverWalls 0 did not survive its codec");
+        }
+        report.put("railways.check", lines + " lines (" + doubles + " of two tracks), " + refused + " refused, " + cells + " cells " + kinds
                 + "; at most " + widest + " rails between powered rails; the same planned twice");
     }
 

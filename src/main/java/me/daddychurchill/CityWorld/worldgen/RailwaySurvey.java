@@ -40,6 +40,18 @@ public final class RailwaySurvey {
             }
             generate(level, chunks);
             report(level);
+            // the footpath of each station whose line reaches these chunks: every column with its planned height
+            if (level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made && made.railways() != null) {
+                java.util.Set<Railways.Link> lines = new java.util.LinkedHashSet<>();
+                for (long[] c : chunks)
+                    lines.addAll(made.railways().plannedTouching((int) c[0] * 16, (int) c[1] * 16, (int) c[0] * 16 + 15,
+                            (int) c[1] * 16 + 15));
+                for (Railways.Link link : lines)
+                    for (int end = 0; end < 2; end++)
+                        CityWorldMod.LOGGER.warn("SURVEY rails path {},{} to {},{} end {}: {}", link.a().centreX(),
+                                link.a().centreZ(), link.b().centreX(), link.b().centreZ(), end,
+                                RailwayDrawing.pathForSurvey(made.getContext(level), made.railways(), link, end));
+            }
             return;
         }
         if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator cw) || cw.railways() == null)
@@ -94,13 +106,14 @@ public final class RailwaySurvey {
                     case LEVEL -> "x ";
                     default -> " ";
                 });
-            CityWorldMod.LOGGER.warn("SURVEY rail {}: ({},{}) y{} -> ({},{}) y{}; {} cells, {} blocks of track; bed y{}..{}; "
+            CityWorldMod.LOGGER.warn("SURVEY rail {}: ({},{}) y{} -> ({},{}) y{}; {} ({}, {} districts); {} cells, {} blocks of track; bed y{}..{}; "
                     + "ground {}% (cut {}%, bank {}%, at grade {}%), viaduct {}%, bore {}%; steepest {} ({} climbs); "
                     + "powered {}; highway crossings {} (over {}, under a bridge {}, level {} on {} cells, tube {}; blocking the "
                     + "road {}); cells on a city's ground {}; station B moved {}; ends off level {}; rail cells not joining "
                     + "both neighbours {}; route {} of those tried; planned in {} ms; station A /tp {} {} {}; station B /tp {} {} {}",
                     li, link.a().centreX(), link.a().centreZ(), link.a().level(), link.b().centreX(), link.b().centreZ(),
-                    link.b().level(), n, Math.round(st.length()), lo, hi, (cut + bank + grade) * 100 / n, cut * 100 / n,
+                    link.b().level(), link.twin() ? "two tracks" : "one track", link.a().districts(), link.b().districts(),
+                    n, Math.round(st.length()), lo, hi, (cut + bank + grade) * 100 / n, cut * 100 / n,
                     bank * 100 / n, grade * 100 / n, viaduct * 100 / n, bore * 100 / n, steepest, st.climbs(), powered,
                     st.crossings(), st.over(), st.under(), st.level(), levelCells, st.clear(), st.blocking(), st.cityCells(),
                     st.moved(), st.endMismatch(), breaks, st.tried(), st.planMs(), link.x()[2], link.bed()[2] + 2, link.z()[2], link.x()[n - 3], link.bed()[n - 3] + 2,

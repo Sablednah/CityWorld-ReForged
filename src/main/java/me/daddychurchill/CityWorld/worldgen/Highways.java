@@ -138,6 +138,8 @@ public final class Highways {
     public Highways(CitySites sites, CitySites.Heights rough, CityWorldSettingsData.Highways settings,
             CitySites.Water water, boolean realWater, boolean taut) {
         this.joinsRails = taut;
+        this.gatesFromOutside = taut;
+        this.straightRuns = taut;
         this.band = taut ? settings.smoothing() : 0;
         this.prune = taut && settings.prune();
         this.dualFrom = taut ? settings.dual() : 0;
@@ -722,16 +724,37 @@ public final class Highways {
             Gate g = gateOf(site, there);
             int gx = Math.floorDiv((int) Math.floor(g.x - g.dx * 8), 16), gz = Math.floorDiv((int) Math.floor(g.z - g.dz * 8), 16);
             if (g.dz == 0) {
-                int start = Math.floorDiv(site.centreX(), 16);
+                int start = streetStart(Math.floorDiv(site.centreX(), 16), (int) g.dx);
                 if (chunkZ == gz && chunkX >= Math.min(start, gx) && chunkX <= Math.max(start, gx))
                     return true;
             } else {
-                int start = Math.floorDiv(site.centreZ(), 16);
+                int start = streetStart(Math.floorDiv(site.centreZ(), 16), (int) g.dz);
                 if (chunkX == gx && chunkZ >= Math.min(start, gz) && chunkZ <= Math.max(start, gz))
                     return true;
             }
         }
         return false;
+    }
+
+    /**
+     * A world made with 7.10 or later: a gate is found from outside the city inwards, and its street is paved on past
+     * the city's centre line to the next line of streets. A city's edge wanders, and on a row near its rim the walk
+     * out from the centre line met open ground at once: the gate stood short of the city, the highway then ran through
+     * the city's last chunks, whose own street was drawn across it (owner, 2026-12-17: "highway road cut by farm
+     * track"). And a street that stopped at the centre line could stop a chunk short of the streets it was to join
+     * (his "bridge just ending": the next chunk was the city's river).
+     */
+    private final boolean gatesFromOutside;
+
+    /**
+     * Where a gate's street begins: the city's centre line, or (7.10) the line of streets next past it, away from the
+     * gate, so the street always reaches a crossing.
+     */
+    private int streetStart(int centre, int outward) {
+        if (!gatesFromOutside)
+            return centre;
+        int line = nearestRoadLine(centre);
+        return (line - centre) * outward < 0 ? line : centre;
     }
 
     /** A site's gate toward another, worked out once (outside any map lock: it reads the city's plan). */
@@ -775,6 +798,16 @@ public final class Highways {
             if (!city && i > 0)
                 break;
             c += sign;
+        }
+        if (gatesFromOutside) {
+            // from outside the city inwards: the chunk past the LAST city ground on the row (the walk above stays
+            // where the row holds none)
+            int far = site.reach() / 16 + 2;
+            for (int k = start + sign * far, i = 0; i <= far; i++, k -= sign)
+                if (alongX ? sites.isCityChunk(k, row) : sites.isCityChunk(row, k)) {
+                    c = k + sign;
+                    break;
+                }
         }
         // the boundary between the last city chunk and the first that is not
         double edge = sign > 0 ? c * 16.0 : (c + 1) * 16.0;
@@ -880,9 +913,155 @@ public final class Highways {
     private Link plan(CitySites.Site a, CitySites.Site b) {
         long started = System.nanoTime();
         Gate ga = gateOf(a, b), gb = gateOf(b, a);
-        List<double[]> dense = route(a, b, ga, gb);
+        List<double[]> dense = straightRuns ? straightRoute(a, b, ga, gb) : route(a, b, ga, gb);
         double[][] line = resample(dense, STEP);
+        // A straight run's points are the same number to the last bit (7.8). A run along the compass lies on a
+        // chunk's middle line, where a column at the deck's edge is exactly as far out as the deck is wide: with
+        // the points a rounding error apart, that column was in the deck at one sample and out of it at the next,
+        // and the kerb stepped a block in and out all along the road (owner, 2026-12-18: "still a bit jiggly").
+        if (straightRuns)
+            for (double[] p : line) {
+                p[0] = Math.rint(p[0] * 64) / 64;
+                p[1] = Math.rint(p[1] * 64) / 64;
+            }
         return finish(a, b, line, started);
+    }
+
+    /** Whether a road is laid on straight runs and 45-degree runs (7.8): {@link #straightRoute}. */
+    private final boolean straightRuns;
+
+    /**
+     * The line between two gates in a world made with 7.8 or later. {@link #route} sets its waypoints out along the
+     * straight line from one city to the other, which lies at whatever angle the two cities happen to: a road a few
+     * degrees off east ran for a kilometre with its kerbs stepping a block sideways every twenty (owner, 2026-12-18:
+     * "ALMOST straight - but has these tiny 1 block wiggles"). Here the waypoints are set out along a line of runs
+     * that blocks draw cleanly: along the compass where the two cities are furthest apart, and at 45 degrees for the
+     * rest, the diagonal between two halves of the straight where the road leaves and arrives along it. A waypoint
+     * still moves sideways to go round a hill; a stretch whose waypoints do not move is exactly straight, and the
+     * whole sideways move is made between the two waypoints that differ.
+     */
+    private List<double[]> straightRoute(CitySites.Site a, CitySites.Site b, Gate ga, Gate gb) {
+        double[] endA = { ga.x + ga.dx * ga.run, ga.z + ga.dz * ga.run }, endB = { gb.x + gb.dx * gb.run, gb.z + gb.dz * gb.run };
+        double lx = endB[0] - endA[0], lz = endB[1] - endA[1];
+        double sx = lx < 0 ? -1 : 1, sz = lz < 0 ? -1 : 1;
+        double slant = Math.min(Math.abs(lx), Math.abs(lz)), along = Math.abs(Math.abs(lx) - Math.abs(lz));
+        double[] axis = Math.abs(lx) >= Math.abs(lz) ? new double[] { sx, 0 } : new double[] { 0, sz };
+        double half = Math.sqrt(0.5);
+        boolean leaves = ga.dx * axis[0] + ga.dz * axis[1] > 0.9, arrives = -(gb.dx * axis[0] + gb.dz * axis[1]) > 0.9;
+        double first = leaves == arrives ? along / 2 : leaves ? along : 0;
+        // the runs: {from x, from z, heading x, heading z, length}
+        List<double[]> runs = new ArrayList<>();
+        double x = endA[0], z = endA[1];
+        double[][] wanted = { { axis[0], axis[1], first }, { sx * half, sz * half, slant / half }, { axis[0], axis[1], along - first } };
+        double total = 0;
+        for (double[] run : wanted)
+            if (run[2] >= 0.5) {
+                runs.add(new double[] { x, z, run[0], run[1], run[2] });
+                x += run[0] * run[2];
+                z += run[1] * run[2];
+                total += run[2];
+            }
+        if (runs.isEmpty())
+            return route(a, b, ga, gb);
+        int segments = Math.max(1, (int) Math.round(total / WAYPOINT));
+        int states = 2 * OFFSETS + 1;
+        // each waypoint on the runs, and the heading there: the runs' own, but for one within TURN of a corner
+        double[][] base = new double[segments + 1][], heading = new double[segments + 1][];
+        for (int i = 0; i <= segments; i++) {
+            double at = total * i / segments;
+            base[i] = i == 0 ? endA : i == segments ? endB : onRuns(runs, at);
+            heading[i] = unit(onRuns(runs, Math.min(total, at + TURN)), onRuns(runs, Math.max(0, at - TURN)));
+        }
+
+        // the cheapest offsets: Viterbi over (previous offset, this offset), as route() does
+        double[][][] cost = new double[segments + 1][states][states];
+        int[][][] from = new int[segments + 1][states][states];
+        for (double[][] plane : cost)
+            for (double[] row : plane)
+                java.util.Arrays.fill(row, Double.MAX_VALUE);
+        for (int k = 0; k < states; k++) {
+            int ok = k - OFFSETS;
+            if (segments > 1 || ok == 0)
+                cost[1][OFFSETS][k] = runCost(a, b, base, heading, 0, 0, 1, ok, segments);
+        }
+        for (int i = 2; i <= segments; i++)
+            for (int p = 0; p < states; p++)
+                for (int k = 0; k < states; k++) {
+                    if (i == segments && k != OFFSETS)
+                        continue;
+                    double here = runCost(a, b, base, heading, i - 1, p - OFFSETS, i, k - OFFSETS, segments);
+                    for (int pp = 0; pp < states; pp++) {
+                        double before = cost[i - 1][pp][p];
+                        if (before == Double.MAX_VALUE)
+                            continue;
+                        double total2 = before + here + Math.abs((k - p) - (p - pp)) * TURN_COST;
+                        if (total2 < cost[i][p][k]) {
+                            cost[i][p][k] = total2;
+                            from[i][p][k] = pp;
+                        }
+                    }
+                }
+        int bestP = OFFSETS;
+        double best = Double.MAX_VALUE;
+        for (int p = 0; p < states; p++)
+            if (cost[segments][p][OFFSETS] < best) {
+                best = cost[segments][p][OFFSETS];
+                bestP = p;
+            }
+        int[] offset = new int[segments + 1];
+        int k = OFFSETS, p = bestP;
+        for (int i = segments; i >= 1; i--) {
+            offset[i] = k - OFFSETS;
+            int pp = from[i][p][k];
+            k = p;
+            p = pp;
+        }
+        offset[0] = 0;
+
+        List<double[]> stops = new ArrayList<>();
+        for (int i = 0; i <= segments; i++)
+            stops.add(new double[] { base[i][0] - heading[i][1] * offset[i] * OFFSET, base[i][1] + heading[i][0] * offset[i] * OFFSET });
+        List<double[]> dense = new ArrayList<>();
+        straight(dense, new double[] { ga.x, ga.z }, stops.get(0));
+        double[] leaving = { ga.dx, ga.dz };
+        for (int i = 0; i < segments; i++) {
+            double[] arriving;
+            if (i == segments - 1)
+                arriving = new double[] { -gb.dx, -gb.dz };
+            else if ((offset[i + 1] - offset[i]) * (offset[i + 2] - offset[i + 1]) > 0)
+                arriving = unit(stops.get(i + 2), stops.get(i)); // moving the same way through it: on through
+            else
+                arriving = heading[i + 1];
+            cubic(dense, stops.get(i), leaving, stops.get(i + 1), arriving);
+            leaving = arriving;
+        }
+        straight(dense, stops.get(segments), new double[] { gb.x, gb.z });
+        dense.add(new double[] { gb.x, gb.z });
+        return dense;
+    }
+
+    /** How far either side of a waypoint its heading is read from the runs: a corner nearer than this turns it. */
+    private static final double TURN = 48;
+
+    /** The point {@code at} blocks along a line of runs ({from x, from z, heading x, heading z, length}). */
+    private static double[] onRuns(List<double[]> runs, double at) {
+        for (int i = 0; i < runs.size(); i++) {
+            double[] run = runs.get(i);
+            if (at <= run[4] || i == runs.size() - 1) {
+                double along = Math.min(at, run[4]);
+                return new double[] { run[0] + run[2] * along, run[1] + run[3] * along };
+            }
+            at -= run[4];
+        }
+        throw new IllegalStateException("no runs");
+    }
+
+    /** {@link #segmentCost} between two waypoints of {@link #straightRoute}, each at its offset. */
+    private double runCost(CitySites.Site a, CitySites.Site b, double[][] base, double[][] heading, int i0, int k0, int i1,
+            int k1, int segments) {
+        double x0 = base[i0][0] - heading[i0][1] * k0 * OFFSET, z0 = base[i0][1] + heading[i0][0] * k0 * OFFSET;
+        double x1 = base[i1][0] - heading[i1][1] * k1 * OFFSET, z1 = base[i1][1] + heading[i1][0] * k1 * OFFSET;
+        return stretchCost(a, b, x0, z0, x1, z1, i0 / (double) segments, i1 / (double) segments);
     }
 
     /** The line between two gates: Viterbi waypoints, straight runs, one-way cubics (dense, about a block apart). */
@@ -1207,6 +1386,12 @@ public final class Highways {
         double t0 = i0 / (double) segments, t1 = i1 / (double) segments;
         double x0 = ax + ux * length * t0 + nx * k0 * OFFSET, z0 = az + uz * length * t0 + nz * k0 * OFFSET;
         double x1 = ax + ux * length * t1 + nx * k1 * OFFSET, z1 = az + uz * length * t1 + nz * k1 * OFFSET;
+        return stretchCost(a, b, x0, z0, x1, z1, t0, t1);
+    }
+
+    /** The cost of the straight stretch between two points, {@code t0} and {@code t1} of the way from a to b. */
+    private double stretchCost(CitySites.Site a, CitySites.Site b, double x0, double z0, double x1, double z1, double t0,
+            double t1) {
         double run = Math.hypot(x1 - x0, z1 - z0);
         int samples = Math.max(1, (int) Math.ceil(run / 16));
         double cost = 0;

@@ -615,6 +615,7 @@ lowrise districts (the mall keeps its own whatever these say).
 | `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. In a world made with 7.0 or later a size too big for the spacing is built as the biggest that fits (Customize's **City size** shows "(N fit)" in gold); before 7.0 that city was not built at all. |
 | `districtsVariance` | `1` | How much each city's size varies from `districts`, plus or minus. `0`–`3`. |
 | `settledLargest` | `16` | From 7.7. **Biggest real city** in Customize. With a settlement map (real-world towns: the Terrarium add-on), in a world made with 7.7 or later: the most districts (160 blocks each) across a city is built. A city is as big as the map has it up to this. `1`–`64`; London at Terrarium's zoom 12 is about 16 across. |
+| `riverWalls` | `8` | From 7.10, in a world made with 7.8 or later. Where a city stands this many blocks or more above its river (the bank or the water at the edge of a built lot), the drop is a stone-brick retaining wall with buttresses and a coping, from the river's bed up to just over the street, and not a face of bare rock. A mooring or a loading quay keeps its open side. `0` for no walls; `1`–`64`. |
 | `levelRange` | `40` | How far above CityWorld's street level (y 64) a vanilla-world city may stand, to sit on the land around it. `0`–`120`. |
 | `maxWater` | `0.35` | The share of a candidate site that may be under the sea. A city fills that part in to its own level, so a coastal city takes a bite out of the ocean; `0` keeps cities off the water (the site is judged on a grid of points, so an inlet narrower than the grid can still be filled). **Sea under a city** in Customize (from 7.3.1). |
 | `districtMix` | `{}` | From 7.4. Re-deals districts, for a world type that wants a different city: `{ "farm": { "industrial": 2, "lowrise": 1 } }` turns every farm district into industry two times in three and lowrise the third. CityWorld's own rule (how wild the ground is; on vanilla land, how far from the city's middle) still decides where each district falls, and a district the mix does not name is left alone. Names: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `farm`, `park`, `outland`, `nature`, `shopping`; weights are whole numbers; a district may name itself to keep a share. On both lands. `-Dcityworld.probe=survey:schematics:12` prints the districts a settings entry gives over 576 platmaps. Datapack only. **`shopping`** (7.4) is a district nothing deals by itself: a mid-rise quarter where three buildings in four are stores. Name it here (`{ "midrise": { "midrise": 5, "shopping": 1 } }`) and palettes, spawn files and schematics can make it a place of its own. |
@@ -667,7 +668,7 @@ lowrise districts (the mall keeps its own whatever these say).
 only where highways are on):
 
 ```json
-"cities": { "railways": { "enabled": true, "poweredEvery": 24, "levelCrossings": true } }
+"cities": { "railways": { "enabled": true, "poweredEvery": 24, "levelCrossings": true, "doubleTrack": 3 } }
 ```
 
 | Setting | Default | What it does |
@@ -675,6 +676,7 @@ only where highways are on):
 | `enabled` | `false` | **Railways** in Customize. A railway beside each highway that is built, from a station outside one city to a station outside the next: vanilla rails on gravel, powered rails, cuttings, embankments, viaducts and tunnels, a buffer stop and a name board at each end. No trains. Planning a line reads the land along it, so a world with railways on takes longer to start and to reach a new city. |
 | `poweredEvery` | `24` | The most rails from one powered rail to the next on level track (there is one on every climb too). `8`–`96`. |
 | `levelCrossings` | `true` | A line may cross a single-carriageway highway on the level where it cannot climb over it. Off, such a line is not built. A dual carriageway or a motorway is only ever crossed on a viaduct. |
+| `doubleTrack` | `3` | A main line has two tracks, one each way, four blocks apart, and a platform on each side at its stations: a line with a city this many districts across or more at either end, which is most lines. A lesser line, between two small towns, has one track. `0` for single track everywhere, `1` for two tracks everywhere. |
 
 `oceans` is a group of its own:
 

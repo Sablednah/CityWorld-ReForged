@@ -64,8 +64,20 @@ public final class SurroundingRoads extends Surroundings {
 				} else {
 					roads[x][z] = platlot.isConnected(neighbor);
 				}
+				// a street planned past the edge of a vanilla-land city is never drawn: it is no road to this one,
+				// which then ends as a street does and not as a carriageway cut off at the chunk's edge (7.8;
+				// owner, 2026-12-18: "the roads dont end nicely")
+				if (roads[x][z] && (x != 1 || z != 1) && offCity(platmap, platX + x - 1, platZ + z - 1))
+					roads[x][z] = false;
 			}
 		}
+	}
+
+	/** Whether a chunk lies off its city's ground, in a world of cities on vanilla land made with 7.8 or later. */
+	private static boolean offCity(PlatMap platmap, int platX, int platZ) {
+		var generator = platmap.generator;
+		return generator != null && generator.roadKinds && generator.citySites != null
+				&& !generator.citySites.isCityChunk(platmap.originX + platX, platmap.originZ + platZ);
 	}
 
 	// adjacent roads?

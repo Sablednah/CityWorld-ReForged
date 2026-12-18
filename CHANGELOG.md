@@ -17,8 +17,15 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   across a single-carriageway road on the level where it cannot climb that high, and under a highway's bridge;
   a line that could only cross a dual carriageway on the level, or would have to run along a road, is not built.
   Malls and vanilla's villages keep off the line as they do off the highways. Setting `cities.railways`
-  {`enabled` (false), `poweredEvery` (24), `levelCrossings` (true)}, Customize "Railways". Worlds made with 7.8 or
-  later only. There are no trains: a minecart and a push. With Slash Rails installed the line's bends and
+  {`enabled` (false), `poweredEvery` (24), `levelCrossings` (true), `doubleTrack` (3)}, Customize "Railways".
+  Worlds made with 7.8 or later only. There are no trains: a minecart and a push. A main line, with a city three
+  districts across or more at either end (most lines), has two tracks, one each way, and a platform on each side at
+  its stations; a lesser line, between two small towns, has one. A station stands past its city's last chunk with its platform on the city's side, and
+  nothing of a line is on a city's ground. The footpath goes to the nearest street, paved square or park, or to a highway's kerb where it comes to one first,
+  and is a dirt path (cobblestone on rock, sandstone on sand, a plank walk over water where there is no dry way
+  round). It is graded: never more than a block up or down from one step to the next, from the platform's level
+  to the street's, cut into a bank or raised on a little fill (or on piles) where the ground steps more than that.
+  At a narrow street it goes on across the verge to the roadway. A cutting is kept dry: a pond it cuts into is walled off. With Slash Rails installed the line's bends and
   diagonals, which are staircases of short rails in vanilla, are smoothed as the subway's bends are
   (`subways.smoothBends`; not while Choo Choo is installed, as for the subway).
 
@@ -32,6 +39,20 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   carriageway narrows to meet it. A road kind can ask for this of any road (`width` up to 14 and a `median`), and
   name the `highway` tier in `where.tiers`. Setting `roads.kinds.highwayEvery` (3; 0 for none), Customize
   "Dual carriageways". PALETTES.md "Kinds of road".
+- **Cities apart: a highway leaves a city at the city's real edge.** A city's edge wanders, and on a row near
+  its rim the gate was found short of the city: the highway then ran on through the city's last chunks, where the
+  city's own street was drawn across it. The gate is now the last chunk of city ground on its row, and the street
+  the highway leaves by is paved on past the city's centre line to the next line of streets, so it no longer
+  stops a chunk short of them (a bridge that ended at the city's river). Worlds made with 7.8 or later.
+- **A retaining wall where a city stands high over its river** (vanilla land, worlds made with 7.8 or later).
+  A city's river is left as vanilla made it and the city beside it is flat at its own level; where the two met at
+  the edge of a built lot the drop was a sheer face of bare rock, 36 blocks of it under one city. It is now a
+  stone-brick wall from the river's bed to a coping just over the street, mossy at the waterline, with a buttress
+  every five blocks. Setting `cities.riverWalls` (8): the least drop that is walled, `0` for none. A mooring or a
+  loading quay keeps its open side. The wall runs on under the end of a street's bridge, and the bridge stands on
+  piers of the same stone brick. Open ground beside a river, in the city or round it, comes down to the
+  river's own banks as a slope: it stood over the river as a cliff a chunk square wherever it had been brought to
+  the city's level.
 - **Cities apart: bigger cities get bigger roads.** A highway between two cities of three districts or more is a
   dual carriageway (two lanes each way, a median with a barrier), and between two of four or more a motorway
   (three lanes each way). It leaves each city at the street's width and widens over the first hundred blocks.
@@ -47,6 +68,17 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Cities apart: no more triangles of highways.** Where three cities were each linked to the other two, the
   longest of the three roads is no longer built. Every city is still joined to every city it was joined to.
   Setting `cities.highways.prune`.
+- **Cities apart: highways on straight runs.** A highway was set out along the straight line between its two
+  cities, at whatever angle they happened to lie: a road a few degrees off east ran for a kilometre with its kerbs
+  stepping a block sideways every twenty. It is now set out along the compass and at 45 degrees, with a bend
+  between the runs; it still moves aside for a hill, in one curve between two straight stretches. A straight run
+  is straight to the block: its kerbs do not step in and out. One-block jogs on their own fell from about 2 to
+  0.5 a kilometre on the test seed.
+- **Cities apart: no gaps in a city's streets at its edge.** A city's edge wanders, and it left notches one or two
+  chunks wide in the city's ground; a street planned across one was drawn up to it and on from its far side with
+  bare land between. Such a notch is city ground now, so the street is whole (and a house or two may stand
+  there). And a street that reaches the city's real edge ends as a street does, with its pavement round the end:
+  it was cut off at the chunk's edge as if it went on. Worlds made before 7.8 keep their cities as they were.
 
 ## 7.9.0 (unreleased)
 
@@ -71,6 +103,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 - Industrial main roads have the same white lines as every other road (7.8's were yellow, which reads as "no
   parking").
+- A farm track is dirt path from edge to edge and a country track a mix of coarse and rooted dirt (7.8's mixed
+  dirt path with whole blocks, and the game shades every whole block beside a path).
 
 ### Fixed
 

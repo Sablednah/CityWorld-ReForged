@@ -337,7 +337,7 @@ One file a kind, `data/<namespace>/cityworld/road/<name>.json`:
 ```json
 {
   "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern", "apocalypse"] },
-  "surface": { "minecraft:dirt_path": 6, "minecraft:coarse_dirt": 2, "minecraft:rooted_dirt": 1 },
+  "surface": { "minecraft:coarse_dirt": 5, "minecraft:rooted_dirt": 2 },
   "sidewalk": "minecraft:grass_block",
   "bridge": "minecraft:spruce_slab",
   "bridge_rail": "minecraft:spruce_fence",
@@ -410,7 +410,9 @@ leaves that part alone. To vary roads inside a look, write kinds with `"looks": 
 
 **CityWorld's own kinds** (in `data/cityworld/cityworld/road/`, for the Modern, Apocalypse, Classic, Flooded,
 Metro, Sparse and Destroyed styles): `farm_track` and `country_track` (dirt tracks 6 wide with grass verges on the side
-streets of farmland and the wild), `farm_road` and `country_road` (the main roads there: paved, 8 wide, with grass
+streets of farmland and the wild: the first all dirt path, the second a mix of coarse and rooted dirt. Not the two
+together: a dirt path is a little lower than a whole block, and the game shades every whole block beside one, so
+a mix of them looks like a chequerboard. Nor plain dirt, which the verge's grass grows over), `farm_road` and `country_road` (the main roads there: paved, 8 wide, with grass
 verges), `lane` (a housing district's side streets: 6 wide, grass verges, no markings), `industrial_road` and
 `industrial_yard_road` (concrete), `construction_road` (half laid) and `park_drive`
 (stone, 6 wide), and `highway` (the highway tier through farmland and the wild: 14 wide with a grass median and
