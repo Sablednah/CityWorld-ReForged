@@ -816,7 +816,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             me.daddychurchill.CityWorld.api.CitySettlements.find(new me.daddychurchill.CityWorld.api.CitySettlements.Land(
                                     land, levelSeed, (presetTwin != null ? presetTwin : this).resolvedSettings().addons(),
                                     madeWith())),
-                            madeWith() >= MADE_WITH_SPILL);
+                            madeWith() >= MADE_WITH_SPILL, madeWith() >= MADE_WITH_ROAD_KINDS);
                     // a terrain mod's own rivers (Terrarium's: in any biome, at their own height) run through its
                     // cities as vanilla's do, and are poured into the city's river chunks (7.7: an older world's
                     // cities keep their ground)
@@ -1616,7 +1616,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 if (isBuiltLot(context, chunkX, chunkZ))
                     clearAbove(chunk, site.level());
                 else
-                    easeRiverLand(chunk, site, chunkX, chunkZ);
+                    easeRiverLand(context, chunk, site, chunkX, chunkZ);
                 dredgeBerths(context, chunk);
             }
             // a terrain mod pours its rivers in at a later stage that a city's whole patch skips, its blend ring too
@@ -1624,6 +1624,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             // surface, in the city and in the ring, where a river chunk's ground is the land's own
             if (cityWater != null)
                 pourRiver(chunk, cityWater);
+            // and where the city stands high over the water, a retaining wall along it
+            // (under a street's bridge too, where its end meets the city: the bridge's abutment)
+            if (madeWith() >= MADE_WITH_ROAD_KINDS && citiesConfig().riverWalls() > 0) {
+                boolean built = cityChunk && isBuiltLot(context, chunkX, chunkZ);
+                boolean bridge = built && context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ)
+                        instanceof me.daddychurchill.CityWorld.Plats.RoadLot;
+                if (!built || bridge)
+                    wallRiverside(context, chunk, site, chunkX, chunkZ, citiesConfig().riverWalls(), bridge);
+            }
             return;
         }
         int[] targets = new int[256];
@@ -1633,7 +1642,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 tops[x << 4 | z] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
         boolean[][] riverBeside = new boolean[3][3];
         boolean bank = false;
-        if (cityChunk && !isBuiltLot(context, chunkX, chunkZ))
+        // (a world made with 7.8 or later banks every unbuilt chunk near a river chunk, city or ring, further down)
+        boolean banked = madeWith() >= MADE_WITH_ROAD_KINDS;
+        boolean open = !(cityChunk && isBuiltLot(context, chunkX, chunkZ));
+        if (cityChunk && open && !banked)
             for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++)
                     if ((dx != 0 || dz != 0) && citySites.isChannelChunk(chunkX + dx, chunkZ + dz)) {
@@ -1687,7 +1699,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             int[] spillX = null, spillZ = null;
             for (int dx = -spillReach; dx <= spillReach; dx++)
                 for (int dz = -spillReach; dz <= spillReach; dz++)
-                    if ((dx != 0 || dz != 0) && isSpillLot(context, chunkX + dx, chunkZ + dz)) {
+                    if ((dx != 0 || dz != 0) && (isSpillLot(context, chunkX + dx, chunkZ + dz)
+                            || citySites.isClosedNotch(chunkX + dx, chunkZ + dz))) {
                         if (spillX == null) {
                             spillX = new int[(2 * spillReach + 1) * (2 * spillReach + 1)];
                             spillZ = new int[spillX.length];
@@ -1725,6 +1738,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     targets[x << 4 | z] = target;
                 }
         }
+        if (banked && open)
+            bankToRivers(context, chunk, chunkX, chunkZ, tops, targets);
         BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -1751,6 +1766,155 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             cutColumns.put(ChunkPos.pack(chunkX, chunkZ), cut);
     }
 
+    /**
+     * A retaining wall along a river chunk's edge with the city, where the city's ground stands {@code least} blocks
+     * or more above the river's bank or water there: the river is left as vanilla made it, the city beside it is flat at its own level,
+     * and where the two meet at a chunk's edge the drop was a sheer face of bare rock, 36 blocks of it under one city
+     * (owner, 2026-12-17: "extreme carving! ... curious if we can improve the look"; his pick: a retaining wall).
+     * Stone brick, in the river chunk's own edge column, from the bank or the river's bed up to a coping a block and a
+     * half over the city's ground, with a buttress every {@link #BUTTRESS_EVERY} blocks where it is tall. Only beside
+     * city ground that is flat to its edge: a built lot, or open ground that is not a river bank (a bank eases down
+     * to the water by itself).
+     */
+    private void wallRiverside(CityWorldGenerator context, ChunkAccess chunk, CitySites.Site site, int chunkX, int chunkZ,
+            int least, boolean underBridge) {
+        int minX = chunkX << 4, minZ = chunkZ << 4, level = site.level(), floor = chunk.getMinY();
+        if (level + 3 >= chunk.getMaxY())
+            return;
+        net.minecraft.world.level.chunk.CarvingMask carving = null;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockState coping = net.minecraft.world.level.block.Blocks.STONE_BRICK_SLAB.defaultBlockState();
+        int mossTo = citySites.seaLevel() + 2;
+        for (int side = 0; side < 4; side++) {
+            int dx = side == 0 ? 1 : side == 2 ? -1 : 0, dz = side == 1 ? 1 : side == 3 ? -1 : 0;
+            if (!retainsItsEdge(context, chunkX + dx, chunkZ + dz))
+                continue;
+            // a mooring or a loading quay keeps its open side: boats come to it ({north, south, west, east})
+            if (context.getPlatMap(chunkX + dx, chunkZ + dz).getMapLot(chunkX + dx, chunkZ + dz)
+                    instanceof me.daddychurchill.CityWorld.Plats.Vanilla.ShorelineLot quay
+                    && quay.berthsOn(dz > 0 ? 0 : dz < 0 ? 1 : dx > 0 ? 2 : 3))
+                continue;
+            BlockState cap = net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(
+                    net.minecraft.world.level.block.StairBlock.FACING, dx > 0 ? net.minecraft.core.Direction.EAST
+                            : dx < 0 ? net.minecraft.core.Direction.WEST
+                            : dz > 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH);
+            for (int u = 0; u < 16; u++) {
+                // the column against the city, and the one before it for a buttress
+                int x = dx > 0 ? 15 : dx < 0 ? 0 : u, z = dz > 0 ? 15 : dz < 0 ? 0 : u;
+                int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                // the drop that is seen: to the bank, or to the water over the river's bed
+                int drop = level - Math.max(ground, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
+                if (drop < least)
+                    continue;
+                int from = Math.max(floor + 1, ground + 1);
+                // under a bridge the wall stops below its deck (the lot draws that after), and has no coping
+                for (int y = from; y <= (underBridge ? level - 1 : level + 1); y++)
+                    chunk.setBlockState(cursor.set(minX + x, y, minZ + z), wallBrick(minX + x, y, minZ + z, mossTo));
+                if (!underBridge)
+                    chunk.setBlockState(cursor.set(minX + x, level + 2, minZ + z), coping);
+                if (carving != null)
+                    for (int y = Math.max(floor, ground - 4); y <= level + 2; y++)
+                        carving.carve(x, y, z);
+                if (drop < BUTTRESS_FROM || Math.floorMod(dx != 0 ? minZ + z : minX + x, BUTTRESS_EVERY) != 2)
+                    continue;
+                int bx = x - dx, bz = z - dz;
+                int foot = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, bx, bz);
+                if (level - Math.max(foot, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, bx, bz)) < BUTTRESS_FROM)
+                    continue;
+                for (int y = Math.max(floor + 1, foot + 1); y <= level - 2; y++)
+                    chunk.setBlockState(cursor.set(minX + bx, y, minZ + bz), wallBrick(minX + bx, y, minZ + bz, mossTo));
+                chunk.setBlockState(cursor.set(minX + bx, level - 1, minZ + bz), cap);
+                if (carving != null)
+                    for (int y = Math.max(floor, foot - 4); y <= level - 1; y++)
+                        carving.carve(bx, y, bz);
+            }
+        }
+    }
+
+    /** A river wall is buttressed where it is this tall, every so many blocks along it. */
+    private static final int BUTTRESS_FROM = 6, BUTTRESS_EVERY = 5;
+
+    /** A river wall's brick: mossy as often as not near the water, now and then cracked. By place, not by chance. */
+    private static BlockState wallBrick(int x, int y, int z, int mossTo) {
+        long h = (x * 73428767L) ^ (y * 912931L) ^ (z * 42317861L);
+        h ^= h >>> 13;
+        h *= 0x9E3779B97F4A7C15L;
+        int roll = (int) ((h >>> 40) % 12);
+        if (y <= mossTo && roll < 6)
+            return net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+        return (roll == 11 ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS
+                : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState();
+    }
+
+    /**
+     * Whether a chunk is city ground that is flat at the city's level right to its edge with a river chunk: a built
+     * lot. Open ground is a bank and comes down to the river by itself ({@link #bankToRivers}).
+     */
+    private boolean retainsItsEdge(CityWorldGenerator context, int chunkX, int chunkZ) {
+        return citySites.isCityChunk(chunkX, chunkZ) && !citySites.isRiverChunk(chunkX, chunkZ)
+                && isBuiltLot(context, chunkX, chunkZ);
+    }
+
+    /**
+     * Open ground near a river chunk comes down (or up) to the land's own height at the river chunk's edge, in a
+     * world made with 7.8 or later: the river chunk is left as vanilla made it, and ground brought to the city's level
+     * beside it stood over it as a chunk-square cliff, wherever the two were not both city (owner, 2026-12-18: "flat
+     * faced cliffs next to city - no city there - but they still carve a chunk out"). By column, from the distance to
+     * the nearest river chunk within two chunks: the land's own height beside it, the chunk's target past
+     * {@link #BANK_EASE} blocks (as many more as the difference is tall, up to 32), and the target always at an edge
+     * with a built lot, which is flat. Standing water is left as it is.
+     */
+    private void bankToRivers(CityWorldGenerator context, ChunkAccess chunk, int chunkX, int chunkZ, int[] tops, int[] targets) {
+        int rivers = 0, builts = 0;
+        int[] riverX = new int[24], riverZ = new int[24], builtX = new int[24], builtZ = new int[24];
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++)
+                if ((dx != 0 || dz != 0) && citySites.isRiverChunk(chunkX + dx, chunkZ + dz)) {
+                    riverX[rivers] = dx << 4;
+                    riverZ[rivers++] = dz << 4;
+                }
+        if (rivers == 0)
+            return;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                if ((dx != 0 || dz != 0) && !citySites.isRiverChunk(chunkX + dx, chunkZ + dz)
+                        && isBuiltLot(context, chunkX + dx, chunkZ + dz)) {
+                    builtX[builts] = dx << 4;
+                    builtZ[builts++] = dz << 4;
+                }
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int top = tops[x << 4 | z], target = targets[x << 4 | z];
+                if (top == target)
+                    continue;
+                double ease = Math.max(BANK_EASE, Math.min(32, Math.abs(top - target)));
+                double t = Math.min(1.0, (gap(riverX, riverZ, rivers, x, z) - 1) / ease);
+                double natural = 1.0 - t * t * (3.0 - 2.0 * t);
+                if (natural <= 0)
+                    continue;
+                if (builts > 0) {
+                    double c = Math.max(0.0, Math.min(1.0, (gap(builtX, builtZ, builts, x, z) - 1) / RIVER_EASE));
+                    natural *= c * c * (3.0 - 2.0 * c);
+                }
+                if (chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) > top) {
+                    targets[x << 4 | z] = top; // water standing here: the river's own, or a pond beside it
+                    continue;
+                }
+                targets[x << 4 | z] = target + (int) Math.round((top - target) * natural);
+            }
+    }
+
+    /** Blocks from a column of this chunk to the nearest of some chunks (their corners, relative to this chunk's). */
+    private static double gap(int[] cornerX, int[] cornerZ, int count, int x, int z) {
+        double nearest = Double.MAX_VALUE;
+        for (int i = 0; i < count; i++) {
+            int gapX = Math.max(0, Math.max(cornerX[i] - x, x - (cornerX[i] + 15)));
+            int gapZ = Math.max(0, Math.max(cornerZ[i] - z, z - (cornerZ[i] + 15)));
+            nearest = Math.min(nearest, Math.sqrt((double) gapX * gapX + (double) gapZ * gapZ));
+        }
+        return nearest;
+    }
+
     /** How far a bank eases from its natural height at the river's edge to the city's level inland. */
     private static final int BANK_EASE = 12;
     /** How far a river chunk's land eases toward the city's level from a city edge, and how much water it keeps clear of. */
@@ -1773,13 +1937,16 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * city ground, so a hill on the bank is not a sheer wall above the flattened streets (owner, 2026-10-04) — but
      * never the water, nor the land within {@link #WATER_MARGIN} of it: the river and its own edge stay vanilla's.
      */
-    private void easeRiverLand(ChunkAccess chunk, CitySites.Site site, int chunkX, int chunkZ) {
+    private void easeRiverLand(CityWorldGenerator context, ChunkAccess chunk, CitySites.Site site, int chunkX, int chunkZ) {
         boolean[][] cityBeside = new boolean[3][3];
         boolean any = false;
+        // (7.8: toward what is built only; open ground beside the river comes down to the river: bankToRivers)
+        boolean banked = madeWith() >= MADE_WITH_ROAD_KINDS;
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++)
                 if ((dx != 0 || dz != 0) && citySites.isCityChunk(chunkX + dx, chunkZ + dz)
-                        && !citySites.isRiverChunk(chunkX + dx, chunkZ + dz)) {
+                        && !citySites.isRiverChunk(chunkX + dx, chunkZ + dz)
+                        && (!banked || isBuiltLot(context, chunkX + dx, chunkZ + dz))) {
                     cityBeside[dx + 1][dz + 1] = true;
                     any = true;
                 }

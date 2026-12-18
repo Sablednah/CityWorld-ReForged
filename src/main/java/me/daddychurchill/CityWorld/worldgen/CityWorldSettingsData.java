@@ -627,7 +627,7 @@ public record CityWorldSettingsData(
             double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
             java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
             java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots,
-            int settledLargest) {
+            int settledLargest, int riverWalls) {
 
         /**
          * The most districts across a city from a settlement map (real-world towns: the Terrarium add-on) is built, in
@@ -636,28 +636,34 @@ public record CityWorldSettingsData(
          */
         public static final int SETTLED_LARGEST = 16;
 
+        /** The default of {@code riverWalls}: the least drop from a city's ground to its river that is walled. */
+        public static final int RIVER_WALLS = 8;
+
         /** The sixteen-field form, from before {@code settledLargest} (7.7): that one at its default. */
         public Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
                 double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
                 java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
                 java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots) {
             this(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans,
-                    highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, SETTLED_LARGEST);
+                    highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, SETTLED_LARGEST, RIVER_WALLS);
         }
 
         public Cities withSettledLargest(int v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
-                    rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, v);
+                    rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, v, riverWalls);
         }
 
         /** The last of the cities fields, grouped to stay under RecordCodecBuilder's sixteen (flat in the JSON). */
-        private record Tail(Lots lots, int settledLargest) {
+        private record Tail(Lots lots, int settledLargest, int riverWalls) {
         }
 
         private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
                 // kinds of lot within a district, each a share (7.4): fields under glass, parks as zen gardens
                 Lots.CODEC.optionalFieldOf("lots", Lots.DEFAULT).forGetter(Tail::lots),
-                Codec.intRange(1, 64).optionalFieldOf("settledLargest", SETTLED_LARGEST).forGetter(Tail::settledLargest)
+                Codec.intRange(1, 64).optionalFieldOf("settledLargest", SETTLED_LARGEST).forGetter(Tail::settledLargest),
+                // a city standing this far or more above its river is given a retaining wall along the water
+                // (vanilla land, worlds made with 7.8 or later; owner, 2026-12-17); 0: none
+                Codec.intRange(0, 64).optionalFieldOf("riverWalls", RIVER_WALLS).forGetter(Tail::riverWalls)
         ).apply(i, Tail::new));
 
         /**
@@ -707,51 +713,52 @@ public record CityWorldSettingsData(
                 // the share of streets (junction to junction) that are boulevards: a row of small trees down each
                 // pavement (7.4, in worlds made with it; Spawns.boulevard picks which; a market street is never one)
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards),
-                // ⚠ sixteen fields: the last is a group of its own (still flat in the JSON: "lots", "settledLargest")
-                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest()))
+                // ⚠ sixteen fields: the last is a group of its own (still flat in the JSON: "lots", "settledLargest",
+                // "riverWalls")
+                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest(), c.riverWalls()))
         ).apply(i, (vt, sp, di, dv, lr, mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail) -> new Cities(vt, sp, di, dv, lr,
-                mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail.lots(), tail.settledLargest())));
+                mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail.lots(), tail.settledLargest(), tail.riverWalls())));
 
         public Cities withVanillaTerrain(boolean v) {
-            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withSpacing(int v) {
-            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withDistricts(int v) {
-            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withDistrictsVariance(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withRivers(boolean v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withLevelRange(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withMaxWater(double v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange,
-                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withDistrictMix(java.util.Map<String, java.util.Map<String, Integer>> v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers,
-                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withHighways(Highways v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
 
         public Cities withOceans(Oceans v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, riverWalls);
         }
     }
 
