@@ -154,6 +154,17 @@ public final class CitySites {
     public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
             CityWorldSettingsData.Cities config, boolean fitToCell,
             me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements, boolean spill) {
+        this(seed, streetLevel, seaLevel, heights, rivers, config, fitToCell, settlements, spill, false);
+    }
+
+    /**
+     * @param closeNotches a city's ground has no notch one or two chunks wide (7.8): see {@link #isCityChunk}
+     */
+    public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
+            CityWorldSettingsData.Cities config, boolean fitToCell,
+            me.daddychurchill.CityWorld.api.CitySettlements.SettlementMap settlements, boolean spill,
+            boolean closeNotches) {
+        this.closeNotches = closeNotches;
         this.settlements = settlements;
         this.spill = spill && settlements != null;
         this.fitToCell = fitToCell;
@@ -635,8 +646,51 @@ public final class CitySites {
     /**
      * Whether a whole chunk is city ground: its centre and four corners inside the disc. The same five columns
      * {@code HeightInfo} samples, so "buildable" and "levelled" can never disagree about a chunk.
+     *
+     * <p>In a world made with 7.8 or later a notch in that ground is closed too: a chunk outside the wandering edge
+     * with city ground one or two chunks away on both sides of it, along its row or its column, three chunks apart
+     * at most. The edge's noise left such notches, and holes, all round a city, and a street planned across one was
+     * drawn up to it and on from its far side with nothing between (owner, 2026-12-18: "missing road ... even if
+     * right it looks like a bug if there's a clear gap like that").
      */
     public boolean isCityChunk(int chunkX, int chunkZ) {
+        if (!closeNotches)
+            return inDisc(chunkX, chunkZ);
+        long key = ((long) chunkX << 32) ^ (chunkZ & 0xffffffffL);
+        Boolean known = cityChunks.get(key);
+        if (known == null) {
+            known = inDisc(chunkX, chunkZ) || closesNotch(chunkX, chunkZ);
+            cityChunks.put(key, known);
+        }
+        return known;
+    }
+
+    private final boolean closeNotches;
+    private final ConcurrentHashMap<Long, Boolean> cityChunks = new ConcurrentHashMap<>();
+
+    /**
+     * A chunk outside the disc that counts as city ground all the same ({@link #isCityChunk}): the ring is eased
+     * to it as it is to the disc ({@link #groundBeside}).
+     */
+    public boolean isClosedNotch(int chunkX, int chunkZ) {
+        return closeNotches && isCityChunk(chunkX, chunkZ) && !inDisc(chunkX, chunkZ);
+    }
+
+    private boolean closesNotch(int chunkX, int chunkZ) {
+        if (influencing(chunkX, chunkZ) == null)
+            return false;
+        for (int axis = 0; axis < 2; axis++) {
+            int dx = axis == 0 ? 1 : 0, dz = 1 - dx;
+            for (int before = 1; before <= 2; before++)
+                for (int after = 1; before + after <= 3; after++)
+                    if (inDisc(chunkX - dx * before, chunkZ - dz * before) && inDisc(chunkX + dx * after, chunkZ + dz * after))
+                        return true;
+        }
+        return false;
+    }
+
+    /** A chunk wholly inside the disc and its wandering edge. */
+    private boolean inDisc(int chunkX, int chunkZ) {
         int x = chunkX * 16, z = chunkZ * 16;
         Site site = siteAt(x + 8, z + 8);
         if (site == null)
