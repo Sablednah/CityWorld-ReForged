@@ -24,6 +24,16 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
+**▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
+brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**
+
+**▶ 2026-12-18: FEEDBACK ROUND 4 (road gaps at a city's edge, cliffs by rivers, highway wiggles, station paths to
+squares) is on all twelve lines' source, uncommitted: its bullet follows round 3's below.**
+
+**▶ 2026-12-17 evening: the owner's FEEDBACK ROUND 3 (stations, footpaths, gates, double track) is built on
+master's source and its road-level part (with the riverside retaining wall, `cities.riverWalls`) on the eleven
+other lines' source, ALL UNCOMMITTED: see the "FEEDBACK ROUND 3" bullet below.**
+
 **▶ Resume here (2026-12-17, morning): 7.8 ROADS, 7.9 WIDTHS and 7.10 HIGHWAYS (+ its review fixes, "710b") are
 BUILT on all twelve lines, and a first 8.0 RAILWAY on master only (default off): COMMITTED LOCALLY on all twelve
 (owner, 2026-12-17: "yes commit locally"), NOT pushed, version still 7.7.1** — master `94b23b1e` (7.8), `9dd8d6c2`
@@ -264,6 +274,176 @@ commit time. Where the bullets below say "uncommitted" they describe the night i
   **Deployed `DEPLOYED-roads710-rail-wip11`** (CityWork-ReForged only) = master's source as it stands; the
   saved state and `rail-on-710b.patch` in `~/.cache/cityworld-roads710/` were made again after it, and every
   line's 7.10 + 710b state is there too (`<line>.patch` + `<line>-untracked.tgz`, `verdicts/`).
+- **FEEDBACK ROUND 3 (owner's eleven screenshots, 2026-12-17 evening; world `New World (186)`: seed 8675309,
+  Modern, Land "Cities apart", rivers and railways on). UNCOMMITTED EVERYWHERE.** Master has all of it; the
+  road-level part (`Highways` gate + `streetStart`, `farm_track.json`, `country_track.json`) is applied to the
+  eleven other lines' source too (`~/.cache/cityworld-roads710/fb3-roads.patch`, clean `git apply` on each,
+  all eleven compile; their self-tests NOT run again, their docs not touched). Rail is master only.
+  What each was, and what was done:
+  (1) "railway track into a road and gap" was the station's FOOTPATH (gravel, no rails) along the city's edge,
+  cut by a cave. The path is now planned once a station (`RailwayDrawing.pathOf` / `planPath`: from the platform
+  to the nearest road lot that has an open side, two straight legs, a block over water costs eight, never
+  across the track or a built lot; no such street = straight to the city's built edge), the caves are kept from
+  under it at the fill stage (`path`) and it is LAID IN THE SWEEP (`layPath`): ⚠ at the fill stage a city's ring
+  is bare rock, and a path written then was buried by the surface (measured: 19 blocks set, none in the world).
+  Dirt path on earth, cobblestone on rock, sandstone on sand, spruce planks on piles over water.
+  (2) "stone on the track": a taiga's mossy boulders on the bed. The sweep clears the bed and its shoulders
+  (not at a station). (3) "water leaking": a pond in a cutting's side; the sweep dries the cutting and walls the
+  pond off. (4) "extreme carving": a city at y 98 over its own river at y 62 (`cities.rivers` keeps the channel
+  as vanilla made it): a RETAINING WALL, see the end of this bullet (owner: "go with the retaining wall"). (5) "station through a road" / (9) "which side is
+  nearest city": `Railways.stationStart` walks from OUTSIDE in to the last city chunk on the rows the station
+  uses, a route with any cell on a city's ground is refused (`CLEAR_OF_CITY`, across the heading only), and the
+  platform is on the side of the city's centre (`platformA` / `platformB`). (6) "bridge just ending": the exit
+  street stopped at the city's centre line, one chunk short of its junction, over a river chunk:
+  `Highways.streetStart`. (7) "station path into water": (1)'s water cost. (8) "highway road cut by farm
+  track": `Highways.gate` walked out from the centre and stopped at a notch in the city's wandering edge, so
+  the highway ran on through city chunks; it now walks from outside in (`gatesFromOutside`, stamp 78).
+  (10) "dirt track is not growing on me": `farm_track` is dirt path only, `country_track` coarse + rooted dirt.
+  (11) "yet to see a dual carriageway": on "Cities apart" land they run between cities both 3 districts
+  across; on CityWorld's own land seed 8675309 has one at chunks 23..26,-8.
+  **And his new ask, "Most rail lines are dual ... single track for lesser routes": `cities.railways.doubleTrack`
+  (3):** a line with a city that many districts across at EITHER end has a second track, the first translated
+  `Railways.TWIN` = 4 blocks across (`Link.twinX/twinZ`, `twin()`; same cells, beds, shapes). ⚠ Not 3: a
+  diagonal has a three-in-a-row straight every 12 cells (a powered rail cannot be a corner) and at 3 apart the
+  two tracks' straights met end to end (182 touching cells on one line). The bed is whole between the tracks
+  (`inner` in `draw`), a platform each side, a buffer each, level crossings lengthened by the apron.
+  **Measured (side copy, seed 8675309, pack `railpack`, `FAILED` 0 throughout):** survey 9 lines, 0 not planned,
+  8 of two tracks (the one between two 2-district towns is single); lines 7 and 3 generated whole and walked by
+  `mywalk.py` on BOTH tracks: 1440 of 1440 and 1472 of 1472 each, buffer to buffer, every powered rail lit
+  (line 3 has 938 diagonal cells, bores and viaducts); a cart with a passenger along both tracks of line 3 both
+  ways (2534 to 2546 ticks) with Slash Rails smoothing 936 of 938 corners on each, no refusal; a two-track level
+  crossing read back on seed 4242 (line 0, cells 8479..8494, a diagonal road: both rows of rail whole across
+  the deck). Before/after on his spots with detectors that fired on the "before" world: boulders on the bed
+  35 blocks -> 0, water with air beside it in a cutting 1 -> 0. Stations 1A, 1B, 6A, 6B, 4A, 0B: each path
+  ends at a street on dry land; 5A's nearest street is walled in by houses, so its path ends at the city's edge.
+  Renders: his bridge (exit street whole across the river chunk) and his highway/street spot (the deck starts
+  at the city's real edge and meets a junction square). NOT seen in a client; the Customize screen has no
+  double-track row. Tools kept: `~/.cache/cityworld-roads710/tools/fb3/` (`col.py`, `find.py`,
+  `railcheck2.py`, chunk lists) and `RideTest.java` (now takes `-Dcw.ride.dx/dz` for the second track).
+  The side copy's seed is 8675309 now (was 1688298913692546204).
+  **Master's self-test on this code: PASS** (20:50; plans unchanged c4b95b7c / 5be00684 / fd6df8c0, failures 0,
+  `railways.check` "8 lines (8 of two tracks) ... the same planned twice", with new fails for a cell on a
+  city's chunk, a main line with one track, and second-track rails touching the first; the single-track branch
+  is not exercised there: all 8 are double). Jar built in master (`119d5ea6-dirty`); **deployed
+  `DEPLOYED-roads710-rail-wip12`** (CityWork-ReForged only, 22:32, the same bytes as master's `build/libs`). A
+  station or line moves only in chunks made with the new build.
+  **Later the same evening (owner: "and yes either end is right - go with the retaining wall"):** the double-track
+  rule (a 3-district city at EITHER end) is confirmed. **`cities.riverWalls` (8; 0 = none; in the Cities codec's
+  `Tail`, `Cities.RIVER_WALLS`), stamp 78, ON ALL TWELVE LINES' SOURCE, uncommitted:**
+  `CityWorldChunkGenerator.wallRiverside` (from `shapeCityGround`'s river branch, after `pourRiver`, for an unbuilt
+  river chunk): along a side whose neighbour is city ground flat to its edge (`retainsItsEdge`: a built lot, or
+  open ground that is not a bank) and where the city stands `riverWalls` or more above the bank or water in the
+  river chunk's own edge column: stone bricks from the bed to level + 1, a slab coping at level + 2 (not wall
+  blocks: no connections at the fill stage), mossy up to sea level + 2, cracked now and then (by place, a hash),
+  a buttress one column out every 5 blocks (by world coordinate) where the drop is 6 or more, a stair cap; the
+  carving mask keeps caves out; a `ShorelineLot` that `berthsOn` that side keeps it open. Nothing is written in
+  the built lot. **Measured (side copy, seed 8675309, his spot, chunks round -32,84):** before 0 coped wall
+  columns, after 70 in four chunks with 13 buttresses (x -465, z 1344..1375: 36 blocks of brick from y 62 to 98,
+  coping at 99); a low riverside city (chunks round 200,72) 0; `FAILED` 0. Not seen in a client. Port:
+  `~/.cache/cityworld-roads710/tools/fb3/port-riverwalls.py <checkout>` (the lines' `Cities` has no `railways`,
+  so it is a script, not a patch; 1.20.1/1.21.1 take `setBlockState(.., false)` and the mask's `Carving.AIR`,
+  26.3 has no mask: vanilla carves before us there); all eleven compile, their self-tests NOT run. Docs on
+  master (CHANGELOG 7.10.0, CURSEFORGE-CONFIGURATION `riverWalls`); self-test: the setting through its codec.
+  **Master's self-test on this code: PASS** (23:17; failures 0, plans unchanged c4b95b7c / 5be00684 / fd6df8c0,
+  `railways.check` as before, no `populateLots FAILED`). It does not generate a wall: the wall is proved only
+  by the readback above.
+  **Deployed `DEPLOYED-roads710-rail-wip13`** (CityWork-ReForged, 22:50). ⚠ I ran `git checkout -- <file>` on
+  six worktrees' `CityWorldChunkGenerator.java` to redo the port, BEFORE checking what else was uncommitted in
+  it (nothing: round 3's road patch is `Highways.java` + two JSON): check first next time.
+- **FEEDBACK ROUND 4 (owner's six screenshots, 2026-12-18 morning, same world, on wip13). UNCOMMITTED, on all
+  twelve lines' source (the station path is master only).** His verdict on the rest: "new dirt only paths are good -
+  paths/roads in general are working well - as are the dual roads and railway tracks". All four changes are
+  gated on stamp 78. What each was:
+  (1) "missing road ... even if right it looks like a bug" (chunks -23,83..84 and -52..-51,102): NOT the missing
+  streets setting. A city's edge is `radius * (1 + WOBBLE * noise(x, z))`, which is not star-shaped: it leaves
+  notches and holes one or two chunks wide, and a RoadLot planned in one is not drawn (not a city chunk).
+  `CitySites.isCityChunk` = `inDisc` OR `closesNotch` (city ground one or two chunks away on both sides along the
+  row or the column, three apart at most; memoised; constructor flag `closeNotches`); `isClosedNotch` for the
+  ring, which eases to such a chunk as it does to a mall past the edge (`groundBeside`). The Flats: 31 chunks
+  gained, 0 lost, road-gap-road along a line 2 -> 0 (`survey:sites` + `probe.at` prints the `PLAN` map).
+  And "the roads dont end nicely": a RoadLot is planned past the city's edge too and never drawn, so the last
+  drawn chunk thought it went on and ended as cut asphalt (read back: no cap at z 1360). `SurroundingRoads.offCity`
+  (`generator.roadKinds` + `citySites`): such a neighbour is no road, so the street ends as a dead end does and a
+  junction has no arm that way; a highway's exit still counts (`highwayExits` is set after). Seen in a render.
+  (2) "flat faced cliffs next to city - no city there" (chunk -30,102): open ground brought to the city's level
+  (an unbuilt city chunk with no CHANNEL chunk beside it, or the ring) beside a river chunk that is not the
+  city's, which is left natural. `bankToRivers` (after the targets, for every chunk that is not a built lot):
+  by column, natural at a river chunk's edge, the target past `BANK_EASE` 12 (up to 32 where the difference is
+  taller), the target at an edge with a built lot; replaces the old bank branch in such a world;
+  `easeRiverLand` eases toward BUILT neighbours only; the retaining wall is beside built lots only
+  (`retainsItsEdge`). Measured with `~/.cache/cityworld-roads710/tools/fb4/cliffs.py` (steps of 10+ between
+  neighbouring columns, x -560..-400, z 1552..1712): 386 (248 on a chunk edge) -> 234 (70, of which 56 are a
+  bridge's deck over the gorge). The "before" was made in the side copy with `banked` forced false.
+  (3) "ALMOST straight - but has these tiny 1 block wiggles" (his highway: Rosebrook 5424,3360 to 7360,3408):
+  `Highways.straightRoute` (flag `straightRuns` = `taut`; `route()` kept untouched for old worlds): the
+  waypoints are set out along runs on the compass and at 45 degrees (the diagonal between two halves of the
+  straight where the road leaves and arrives along it), a waypoint's heading is the runs' own (a chord of 48
+  either side, so a corner turns it), and a sideways move is made wholly between the two waypoints that differ.
+  `survey:highways` prints `lines`: lone one-block jogs 2.1 -> 0.3 a km, line more than 32 blocks from its last
+  step sideways 5% -> 19% (27 links, 71.6 -> 73.7 km; the "before" with `straightRuns` forced false in the side
+  copy). His stretch generated and read back: the carriageway's edge at z 3392 from x 5736 to 6586.
+  (4) "could have connected to the park/plaza lot nearby": `RailwayDrawing.walkedOn` (RoadLot, ConcreteLot,
+  ParkLot, PlazaLot) are all doors for a station's footpath; his station at -710,1700 now walks 20 blocks to
+  the square. Port: `~/.cache/cityworld-roads710/tools/fb4/port-fb4.py <checkout>` (lifts the blocks from
+  master as it stands; after `fb3/port-riverwalls.py`); all eleven compile, their self-tests NOT run.
+  ⚠ The survey's jog count must not `floor()` a coordinate lying exactly on a block's edge (a quarter is added).
+  **Master's self-test on the final code: PASS** (2026-12-18 12:35; failures 0, plans unchanged c4b95b7c /
+  5be00684 / fd6df8c0, `highways.taut` 200 bands 0 outside, `highways.check` 8 links, `railways.check` as
+  before, no `populateLots FAILED`). **Deployed `DEPLOYED-roads710-rail-wip14`** (CityWork-ReForged, 12:01): the
+  jar was built in the side copy from the same source while master's self-test ran (Build-Commit `unknown`),
+  and copied into master's `build/libs`.
+  NOT done: no self-test check for the notches, the banks or the straight runs; nothing seen in a client.
+- **FEEDBACK ROUND 5 (owner's thirteen screenshots, 2026-12-18 16:26 to 16:50, same world, on wip14).
+  UNCOMMITTED; the path is master only, the rest is on all twelve lines' source.** His words: the wall "loving
+  this", the path to the railway "routes alot better now". What each was:
+  (1) "path over the road" (-1554,3396; 9427,10731; -9157,-9517): a street's door for a station path is the middle
+  of an open side of its chunk, and where a highway leaves by that side the middle is the highway's own
+  carriageway. `Railways.deckMet(x, z, ground, clear)`: the deck's y where a column is on a highway's deck or
+  kerb; MIN_VALUE for none, a tunnel, a tube, or a bridge more than `PATH_UNDER` 4 over the ground (walked
+  under); MAX_VALUE for a lower bridge (a parapet: that candidate is refused). `planPath` ends a path at the
+  first such column (the kerb), `layPath` never lays on one.
+  (2) "doesnt go over verge" (-9080,-9807, a farm track's bend): the path stopped at the lot's edge with the
+  verge between it and the track. `RoadLot.softEdge(generator, platmap, platX, platZ, dx, dz)` (the cells from
+  the middle of a side in to the roadway, from `layStreet`); `planPath` adds them as `VERGE` cells, laid by
+  **`RailwayDrawing.stepIn`, called from `applyBiomeDecoration`'s built-lot branch AFTER the lot's
+  `generateBlocks`** (verges are drawn at decoration; a neighbour's sweep would be painted over), on soft ground
+  only (grass, earth, sand).
+  (3) "struggles with elevations ... a 2 block or more drop to its ends": the path was laid on the ground as
+  found. A path's cells are now `{x, z, heading, y, kind}`: `grade()` reads `Railways.exactGround` every
+  `PATH_EXACT` 4 cells (over water: sea level), clamps to a step a column from the platform's block
+  (`bed + 1`) and from the street's (`site.level()`, or the deck met), then the two-pass min-plus (no step over
+  one; cut-only). `layPath` lays at that y: level or banked up to `PATH_FILL` 3 (dirt under dirt path), a plank
+  walk on piles over water or a bigger drop, cut into the land's own blocks (`pathClears`) up to `PATH_CUT` 6
+  (deeper = the plan misread the ground: the ground's own height). ⚠ `WORLD_SURFACE_WG` is NOT updated during
+  features: it is the ground before trees and before our own cut or fill, so every later sweep finds the same
+  start; each branch is idempotent. A sandstone path stays sandstone (a second sweep made it cobblestone).
+  The survey's chunk mode prints `SURVEY rails path <a> to <b> end <e>: x,z,y,kind ...` for every station.
+  (4) "can we carry it through to the bridge support parts": `RoadLot.masonryPiers` (vanilla land, stamp 78,
+  overworld): `placeBridgeColumn` in the wall's brick (`pierBrick`; ⚠ the lot is drawn at CityWorld's own height
+  through `ShiftedRegion`, so "near the water" is by the water the column itself passed, not `seaLevel`: the
+  first try was mossy to the deck), the caps (`placeEWBridgeCap` / `placeNSBridgeCap`) stone brick under the
+  road's surface, and `wallRiverside(..., underBridge)` runs in a built RoadLot river chunk too, to level - 1
+  with no coping.
+  (5) "still a bit jiggly ... this whole stretch could be straight line": **my round-4 measure hid it.** A run
+  along the compass lies on a chunk's middle line, where the deck's edge column is EXACTLY `half + 0.5` out; the
+  resampled points differed by a rounding error, so the column was in at one sample and out at the next. I had
+  added a quarter in the survey so that it would "not read this as stepping": the drawing read it exactly so.
+  `Highways.plan` snaps a straight-run world's points to 1/64 (exact in binary); the survey's fudge is gone.
+  **Measured (side copy, seed 8675309, `railpack`, `FAILED` 0 in every run):** his highway stretch: the asphalt's
+  north edge ONE run at z 3392 and its south edge one at z 3407 over x 5736..6585 (wip14: 70 runs between 3392
+  and 3393); `survey:highways` 0.5 lone jogs a km with the honest count, 27 links, 73.7 km. Eight station paths
+  at his spots read back by `~/.cache/cityworld-roads710/tools/fb5/pathcheck.py <log> <region>`: every column
+  laid at its planned height, biggest step as laid 0 or 1, headroom everywhere, none on asphalt; the farm
+  track's 5 verge cells laid; the bridge-side path ends at a ground-level kerb two blocks before the parapet
+  begins. The bridge at chunks -29,87: piers brick from the bed, mossy to y 65 only, the abutment brick with a
+  buttress every 5, smooth stone only in the road's surface row. Port:
+  `~/.cache/cityworld-roads710/tools/fb5/port-fb5.py <checkout>` (after `fb4/port-fb4.py`); chunk lists beside it.
+  **Deployed `DEPLOYED-roads710-rail-wip15`** (CityWork-ReForged, 17:46; built in the side copy). **Master's
+  self-test on this code: PASS** (18:11; failures 0, plans unchanged c4b95b7c / 5be00684 / fd6df8c0,
+  `highways.taut`, `highways.check` and `railways.check` as before, no `populateLots FAILED`); all eleven other
+  lines compile with the port, their self-tests NOT run.
+  NOT done: nothing seen in a client; no self-test check of a path's grade or its ends; a path may be a long
+  plank walk over open water where land was a little further round (3208,1071: 51 planks).
 - **7.10 + 710b ON EVERY LINE, self-tests (final states, 2026-12-17 03:30 to 06:40):** master PASS (also with
   rail); mc1.20.1, mc1.20.1-fabric PASS before and after 710b; mc26.1, mc26.2, mc26.3, mc1.21.11-fabric,
   mc26.1-fabric, mc26.2-fabric, mc26.3-fabric PASS with 710b; mc1.21.1 (05:52) and fabric-1.21.1 (06:23) PASS
