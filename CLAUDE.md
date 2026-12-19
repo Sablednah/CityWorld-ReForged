@@ -24,6 +24,127 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
+**▶ 2026-12-18 night: ROUNDS 3 TO 5 ARE COMMITTED LOCALLY on all twelve lines (owner: "ok all those worked, great!",
+"yes commit locally and port the railway"), NOT pushed.** Master `1a9c7890` (+ this file); the lines one commit each:
+1.20.1 `4205547a`, 1.20.1-fabric `baf39ca1`, 1.21.1 `172e305b`, fabric-1.21.1 `f9a2d611`, 1.21.11-fabric `e5d78b25`,
+26.1 `994c2e6f`, 26.1-fabric `cb4e4158`, 26.2 `cade1d0a`, 26.2-fabric `96ce130e`, 26.3 and 26.3-fabric (see their
+`git log -1`). Where the bullets below say "uncommitted" they describe the day it was built. The eleven lines'
+self-tests on that state were NOT run (started, then stopped by me to free the worktrees for the rail port).
+**His asks that night, for the morning (his words):** "mtr/create rails would be cool - and improved stations (and of
+course datapack options for people to configure them) - it'd be good if they did cross over roads/rails so they had
+viaducts/level crossings or road bridges sometimes as appropriate. And then finally ... the longer gaps between
+cities in regular city world could be joined by highways too - even if they are plotted 2 chunk wide plots - and
+if we can also get a railway network in - probably more level crossings there". **Set going overnight, four agents,
+each in its own copy, each to hand back `~/.cache/cityworld-overnight/<name>.patch` against the base
+`~/.cache/cityworld-base-r5/src` (= master `1a9c7890`), `<name>-docs.md` and `pics/`:** `stations` (station kinds as
+datapack files, `~/.cache/cityworld-agent-stations`), `crossings` (rail over/under roads and rails,
+`~/.cache/cityworld-agent-cross`), `country` (highways and a rail network on CityWorld's own land,
+`~/.cache/cityworld-agent-country`), `port` (the railway onto the eleven lines IN the worktrees, by a re-runnable
+`~/.cache/cityworld-roads710/tools/port-rail.py`; verdicts in `~/.cache/cityworld-roads710/verdicts-rail/`). A
+fifth for Create and MTR track on 1.21.1 starts when the port reaches that line. The brief every agent read is
+`~/.cache/cityworld-overnight/COMMON.md`. **Nothing an agent reports is true until checked** (merge the three master
+patches, compile, self-test, read back, then tell him).
+**Morning of 2026-12-19:** a usage limit stopped every agent twice in the night (00:05 and 03:20). **THE PORT IS
+DONE, UNCOMMITTED, in all eleven worktrees** (15 files each: the five rail classes new, ten hooks; each line's state
+also saved as `~/.cache/cityworld-roads710/rail-port/<line>.patch`): all eleven compile and their self-tests PASS
+(04:20 to 06:35; I read each report: failures 0, all three plan hashes, `railways.check` "8 lines (8 of two
+tracks) ... the same planned twice" as master, no `populateLots FAILED`). A line generated and walked buffer to
+buffer (3904 of 3904 cells, line 7) on mc1.21.1, mc1.20.1, mc26.3 and mc1.21.11-fabric by the agent (NOT rechecked
+by me). To port master's rail again after it changes: `git checkout -- . && git clean -fdq src` in the worktree,
+then `port-rail.py <worktree>`. ⚠ Differences it reported: 26.3 has no carving mask (the path's cave step returns
+early) and no `OVERWORLD_CARVER_REPLACEABLES` tag (`pathClears` uses stone, dirt, sand, terracotta tags); 26.3
+saves a default-state rail with no properties (`mywalk.py` needs a missing `shape` read as `north_south`); with
+Railcraft in `run/mods` the rails are Railcraft's and the walker stops. ⚠ **Seed 8675309 now plans 8 lines and 1 NOT
+planned at cells 2** (was 9 and 0 before round 5's highway snapping: every route of (-656,-3328) to (4912,-1200) is
+refused at a road bridge at 4041,-1192); the crossings agent's planner brings it back. Agents `stations`,
+`crossings`, `create` resumed at 09:12 (progress in `~/.cache/cityworld-overnight/<name>-progress.md`); `mtr` and
+`country` are held (cut off within half an hour of starting, little done) until one of those finishes.
+**2026-12-19 14:30:** the limit cut the agents off a third time (11:20). **STATIONS: MERGED INTO MASTER'S SOURCE,
+uncommitted** (`stations.patch`, clean; registry `cityworld:station`, `worldgen/StationKinds` + `StationDrawing`,
+seven built-ins in `data/cityworld/cityworld/station/`, setting `cities.railways.stations` true; docs text waiting in
+`~/.cache/cityworld-overnight/stations-docs.md`, NOT yet in CHANGELOG / CURSEFORGE-CONFIGURATION / PALETTES):
+master's self-test PASS (plans unchanged, `stations.check` 7 kinds, 112 layouts, none in a train's way; no
+`populateLots FAILED`); four stations generated from the merged source and read back by me (kinds' blocks there, no
+rail with a block in the three above); **deployed `DEPLOYED-roads710-rail-wip16`** (CityWork-ReForged, 10:46, built
+in the side copy). Not on the eleven lines. Limits: every station is a terminus; no Customize row. **CREATE TRACK:
+on the mc1.21.1 WORKTREE's source, uncommitted, over the port** (`create.patch` against
+`~/.cache/cityworld-base-1211/src`: `integration/TrackKit`, `TrackKits`, `CreateTrackLayout`, `CreateTrack`;
+`Railways.Link` gains `Runs`; settings record `Railways(..., String track)` "auto"|"vanilla"|"create"; Customize
+row "Railway track"): that line's self-test PASS without Create (f29cd995 / 5be00684 / fa29df71); with Create
+6.0.10 I generated line 6 and read it back: 1440 of 1440 planned `create:track`, 4 `create:track_station`, no
+vanilla rail, nothing over the track, two graphs in the log (90 and 89 nodes). The agent's own, NOT repeated by me:
+a two-carriage train assembled at Westcrest drove to Coalham and back on each track (1067 ticks), restart keeps the
+graphs. ⚠ Its traps: Create reads a curve through the REAL level when the curve's first end ticks (bends are radius
+23, ramps at most 16 long, or it loads chunks on the server thread: 3 s tick measured); write Create blocks through
+the chunk, not the region; `survey:rails:gen` now also writes `rail-track.txt`. Test listener (not in the patch):
+`~/.cache/cityworld-overnight/create-work/devtest-kept/`. **Deployed to the owner's `1.21.1` instance as
+`DEPLOYED-rail-create-wip1`** (it already has Create 6.0.10). ⚠ My agent copies were made with `rsync --exclude
+build`, which dropped `data/cityworld/tags/block/build` (11 tag files): restored in the create, mtr and country
+copies; the stations and crossings copies always had it. `crossings`, `mtr` (uses Create's seam;
+`mtr-over-create.patch`) and `country` (`worldgen/CountryRail*`, `Plats/RailLot`, setting `roads.kinds.railways`)
+resumed at 14:12; their notes are in `<name>-progress.md`.
+**2026-12-19 15:00: CROSSINGS MERGED INTO MASTER'S SOURCE over stations, uncommitted** (three-way `git merge-file`
+against `~/.cache/cityworld-base-r5/src`; five conflicts, all "keep both": the settings record is now
+`Railways(enabled, poweredEvery, levelCrossings, doubleTrack, boolean stations, RailCrossings crossings)` with 4- and
+5-argument convenience constructors; ⚠ Create's patch on 1.21.1 adds a `String track` to the same record: a third
+merge there). What it is: `Crossings` rewritten (each crossing takes the allowed way that moves the line least:
+single road level/over/under, wide road over/under, road bridge under/over, tunnel over, tube clear, railway
+over/under), new `worldgen/RailCrossingDrawing` (two-pass columns, piers outside kerbs and in a median, covered way
+under a ground road with parapets, level-crossing barriers/signs/stop lines, stand-alone `levelCrossing(...)` never
+yet called), planner in `Railways` (`frame`, lines planned in a strict order, `apart` 24, `tooClose`, a crossing
+costs `detour` 200 not 1500, a station either side of its highway), settings `cities.railways.crossings`
+{roadBridges, overEachOther, clearance 8, apart 24, detour 200, gates}. **Master's self-test on the merged code:
+PASS** (14:53; failures 0, plans unchanged, `railways.check` "... crossings {} ...", `stations.check` as before, no
+`populateLots FAILED`). **Read back by me from the merged build** (side copy, seed 8675309, 613 chunks, `FAILED` 0):
+town station and terminus as before the merge; level crossing at -1670,-967 (38 rails on the road's surface,
+barrier walls, lanterns, signs); road over rail at -2739,6487 and 3748,-1288 (35 and 36 rails under a deck); no rail
+with a block in the three above anywhere. Rides and the four-seed table (121 -> 125 lines, 6 -> 2 not built, 8 wide
+roads crossed) are the agent's, not repeated. ⚠ No two lines cross in any real world (they meet only beside a
+shared city's stations, with no room to climb); a shared corridor into a city is NOT built. Docs are in
+(CHANGELOG 8.0.0, CURSEFORGE-CONFIGURATION `stations` + `crossings.*`, PALETTES "Station kinds (from 8.0)").
+**Deployed `DEPLOYED-roads710-rail-wip17`** (CityWork-ReForged). Not on the eleven lines: re-port with
+`port-rail.py` after extending it for the two new classes, the station registry (per-line registry dialect, Fabric
+`DynamicRegistries`) and the seven JSON files.
+**2026-12-19 15:30: the last two agents handed back.** **MTR: on the mc1.21.1 worktree's source over Create,
+uncommitted** (`mtr-over-create.patch`: `integration/mtr/MtrLayout` (pure geometry) + `MtrTrack` (kit `"mtr"`, MTR
+4.1.0-beta.2 by reflection: `mtr:rail` nodes, `mtr:platform` edges at generation; the whole line handed to MTR from
+`tick()` in batches of 128, once, recorded in `<world>/data/cityworld_tracks.json`), `Railways.settings()`, record
+field `Mtr mtr {lineSpeed 120, bendSpeed 80}`, `cities.railways.track` takes `"mtr"`; "auto" = Create first, then
+MTR): **that line's self-test PASS with Create + MTR support in and neither installed** (f29cd995 / 5be00684 /
+fa29df71, `railways.check` as before, no NoClassDefFoundError); saved as
+`~/.cache/cityworld-roads710/rail-port/mc1.21.1-with-create-mtr.patch`; **deployed to his `1.21.1` instance as
+`DEPLOYED-rail-create-mtr-wip2`** (the instance has Create, not MTR). Everything with MTR installed is the AGENT'S
+(line 6 as 108 MTR rails, 2 stations, 4 platforms, MTR's path finder platform to platform, restart no doubles,
+about one skipped tick a line, a train only in MTR's `Simulator` class by a test program): none repeated by me.
+MTR has builds for 1.21.1 (4.1.0-beta.2) and 1.20.1 (4.0.5, an older mod layer `org.mtr.mod.*`: not built) only.
+Docs text NOT yet in the repo: `~/.cache/cityworld-overnight/create-docs.md`, `mtr-docs.md`.
+**COUNTRY (a railway on CityWorld's OWN land): MERGED INTO MASTER'S SOURCE, uncommitted** (`country.patch`, one
+"keep both" conflict in the self-test): `worldgen/CountryRail` (planner: west-east lines in platmap chunk row 4,
+north-south in column 9, a line in every `every` 3 rows/columns by seed, a station in the most built-up district of
+each `stationEvery` 4 platmaps by an ESTIMATE of town-ness from 25 heights, segments up to `longestRun` 24, refused
+over open water wider than `longestViaduct` 640 or through a street bridge's ramp; dead level at street level),
+`CountryRailDrawing` (overlay at the end of decoration; `drawStation`, `level`, `signals` are the marked places to
+swap for `StationDrawing` and `RailCrossingDrawing.levelCrossing`), `CountrySurvey` (`survey:country[:plan|:gen:we|ns:
+<line>:<from>:<to>]`), `Plats/RailLot`, `ShapeProvider.populateLots` claims after `validateRoads`; setting
+`roads.kinds.railways {enabled false, ...}`, Customize "Railways between towns"; self-test `checkCountryRail`.
+**Read back by me from the merged build** (side copy, pack `~/.cache/cityworld-overnight/country-work/countrypack`,
+`survey:country:gen:we:-3:-3:2`, `FAILED` 0): both tracks (z -410 and -406, y 65) 896 rails unbroken from x -464 to
+431, 49 powered all lit, none with a block in the three above, 96 on a street's surface. The agent's own, not
+repeated: 2432 of 2432 on both tracks of the longer run, a cart with a passenger end to end and back (6115 / 6157
+ticks), the line-over-line bridge, the step-1 measurements (seed 8675309: 123 towns, gaps median 320 blocks, hills
+57% / farm 25% / sea 18%, the grid joins 18 of 86 nearest pairs). **Highways across the gaps: designed, NOT built**
+(its report: lay `RoadLot`s through a hill or sea gap on a highway line by a pure judge; a 14-wide dual road fits
+one chunk). Docs text NOT yet in the repo: `country-docs.md`. **Deployed `DEPLOYED-roads710-rail-wip18`**
+(CityWork-ReForged, 15:14) = master's source with stations + crossings + country. **Master's self-test on it: PASS**
+(failures 0, plans unchanged c4b95b7c / 5be00684 / fd6df8c0, `railways.check`, `stations.check`, `countryrail.check`
+"22 lines, 110 stations, 103 segments built ... the same planned twice", no `populateLots FAILED`).
+**OPEN, in order:** (1) his look at wip18 and at `1.21.1`'s Create track; (2) the docs text for Create, MTR and
+country into CHANGELOG / CURSEFORGE-CONFIGURATION / PALETTES; (3) stations + crossings + country onto the eleven
+lines (extend `port-rail.py`), then Create + MTR merged with them on 1.21.1 (the `Railways` settings record is
+changed by four patches); (4) wire `StationDrawing` and `RailCrossingDrawing.levelCrossing` into the country
+railway; (5) highways across the gaps on CityWorld land; (6) a shared corridor for two lines into one city; (7)
+commits: NOTHING since `1a9c7890` is committed (he has not said).
+
 **▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
 brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**
 
