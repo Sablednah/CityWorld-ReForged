@@ -144,6 +144,23 @@ lines (extend `port-rail.py`), then Create + MTR merged with them on 1.21.1 (the
 changed by four patches); (4) wire `StationDrawing` and `RailCrossingDrawing.levelCrossing` into the country
 railway; (5) highways across the gaps on CityWorld land; (6) a shared corridor for two lines into one city; (7)
 commits: NOTHING since `1a9c7890` is committed (he has not said).
+**2026-12-19 18:30: COMMITTED LOCALLY on all twelve (owner: "ok loading now - commit away whilst i look"), NOT
+pushed.** Master `af338960` (stations + crossings + country + docs), `a8c61a67` (docs for Create, MTR, country);
+mc1.21.1 `5af52198` (rail port) + `eab45594` (Create + MTR); the other ten one commit each, the rail port (1.20.1
+`09789067`, 1.20.1-fabric `62984a79`, fabric-1.21.1 `74211f02`, 1.21.11-fabric `858473a5`, 26.1 `ddd4fb96`,
+26.1-fabric `53441ce4`, 26.2 `08e931a6`, 26.2-fabric `cec438f2`, 26.3 `ad3cb77f`, 26.3-fabric `cb9955ea`). So items
+(2) and (7) above are done. **His decisions on the CityWorld-land railway (memory `cityworld-railways-plan`):**
+density "sounds alot", he will say after looking (OPEN); a cart rolling through a station is fine; level crossings
+every 80 blocks in town are too close: "we'll need over/under. We can put small office/shop plots UNDER them london
+arches style" (photo: `~/.cache/cityworld-overnight/ref/london-arches.png`); stations claim lots, and "if they
+happen to be near subways they go "grander" and all link up". **Two agents running from 18:20:** the country agent
+resumed on that batch (viaduct through built-up districts, units in the arches, stations by kind on claimed lots,
+the subway link; copy `~/.cache/cityworld-agent-country` refreshed to `af338960`, base
+`~/.cache/cityworld-base-r6/src`, hands back `arches.patch` / `arches-docs.md` / `arches-progress.md`), and a new
+port agent (stations + crossings + country onto the eleven lines IN the worktrees, uncommitted, by a re-runnable
+`~/.cache/cityworld-roads710/tools/port-rail2.py`; `mc1.21.1` last, merged three-way with Create + MTR; notes
+`~/.cache/cityworld-overnight/port2-progress.md`, patches `~/.cache/cityworld-roads710/rail-port2/`). Neither's
+report is true until checked.
 
 **▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
 brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**
