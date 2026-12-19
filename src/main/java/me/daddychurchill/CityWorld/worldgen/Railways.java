@@ -70,7 +70,7 @@ public final class Railways {
     /** Cells either side of a level crossing whose line is not raised onto a viaduct for being beside the road. */
     static final int LEVEL_APPROACH = 24;
     /** How many of the cheapest routes are laid before a line is given up. */
-    static final int TRIES = 8;
+    static final int TRIES = 10;
     /** How far the cut and bank slopes reach past the bed's shoulder. */
     public static final int SIDE = 10;
 
@@ -126,7 +126,7 @@ public final class Railways {
      */
     public record Stats(double length, int crossings, int over, int under, int level, int clear, int blocking,
             int cityCells, int endMismatch, double minClimbSpacing, int climbs, int moved, int tried, long planMs,
-            double[] ground, String detail) {
+            double[] ground, String detail, Crossings.Made made) {
     }
 
     private final CitySites sites;
@@ -134,10 +134,20 @@ public final class Railways {
     private final CitySites.Heights rough;
     private final int reach, seaLevel, poweredEvery, doubleTrack;
     private final boolean levelCrossings;
+    /** {@code cities.railways.stations}: whether a station is built by kind ({@link StationKinds}) or as the plain platform. */
+    private final boolean stationKinds;
+    /** {@code cities.railways.crossings}: how a crossing is made, how far apart two lines keep, what a crossing costs a route. */
+    private final Crossings.Rules rules;
+    private final int apart, detour;
+    private final boolean gates;
+    /** Each line's stations and the routes it may take between them, from the sites and its highway alone. */
+    private final ConcurrentHashMap<Long, Frame> frames = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<java.util.Optional<Link>>> links =
             new ConcurrentHashMap<>();
     /** Why a link was not planned, for the survey. */
     private final ConcurrentHashMap<Long, String> refused = new ConcurrentHashMap<>();
+    /** The routes laid and given up before the one a line was built on, and why: for the survey. */
+    private final ConcurrentHashMap<Long, String> passedOver = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Integer> grid = new ConcurrentHashMap<>();
 
     /**
@@ -155,6 +165,33 @@ public final class Railways {
         this.poweredEvery = settings.poweredEvery();
         this.levelCrossings = settings.levelCrossings();
         this.doubleTrack = settings.doubleTrack();
+        this.stationKinds = settings.stations();
+        var crossing = settings.crossings();
+        this.rules = new Crossings.Rules(settings.levelCrossings(), crossing.roadBridges(), crossing.overEachOther(),
+                crossing.clearance());
+        this.apart = crossing.apart();
+        this.detour = crossing.detour();
+        this.gates = crossing.gates();
+    }
+
+    /** Whether a level crossing has its barriers and signs ({@code cities.railways.crossings.gates}). */
+    public boolean gates() {
+        return gates;
+    }
+
+    /** The rules this world's crossings are made by, for the survey and the drawing. */
+    public Crossings.Rules rules() {
+        return rules;
+    }
+
+    /** The least distance between the tracks of two lines that do not cross ({@code cities.railways.crossings.apart}). */
+    public int apart() {
+        return apart;
+    }
+
+    /** Whether this world's stations are built by kind ({@code cities.railways.stations}). */
+    public boolean stationKinds() {
+        return stationKinds;
     }
 
     /** Whether this column is on a highway's deck or kerb, or within {@code margin} of it. */
@@ -181,6 +218,44 @@ public final class Railways {
             return near.deck() - (ground == Integer.MIN_VALUE ? exactGround(x, z) : ground) > clear ? Integer.MIN_VALUE
                     : Integer.MAX_VALUE;
         return near.deck();
+    }
+
+    /**
+     * Where a column stands on a highway that is on the ground or a bridge here: {deck y, 0 carriageway / 1 kerb /
+     * 2 a dual carriageway's median, 1 on a bridge / 0 on the ground}, or null off every road. For the drawing of a
+     * crossing.
+     */
+    int[] roadAt(List<Highways.Link> roads, int x, int z) {
+        if (roads.isEmpty())
+            return null;
+        var near = Highways.nearestDeck(roads, x + 0.5, z + 0.5, highways.halfWidth() + 3.5);
+        if (near == null || near.kind() == Highways.Kind.TUNNEL || near.kind() == Highways.Kind.TUBE)
+            return null;
+        double edge = near.link().halfAt(near.along()) + 0.5;
+        if (near.distance() > edge + 1)
+            return null;
+        boolean median = near.link().dualAt(near.along()) && near.distance() <= Highways.MEDIAN / 2.0;
+        return new int[] { surface(near), near.distance() > edge ? 1 : median ? 2 : 0,
+                near.kind() == Highways.Kind.BRIDGE ? 1 : 0 };
+    }
+
+    /**
+     * How far a column is outside the kerb of the nearest highway on the ground or a bridge (0 or less on the road or
+     * its kerb); NaN with none within a few blocks. For the corners of a level crossing.
+     */
+    double outsideKerb(List<Highways.Link> roads, int x, int z) {
+        if (roads.isEmpty())
+            return Double.NaN;
+        var near = Highways.nearestDeck(roads, x + 0.5, z + 0.5, highways.halfWidth() + 8.5);
+        if (near == null || near.kind() == Highways.Kind.TUNNEL || near.kind() == Highways.Kind.TUBE)
+            return Double.NaN;
+        return near.distance() - (near.link().halfAt(near.along()) + 1.5);
+    }
+
+    /** The highways that could reach into this square of blocks, for {@link #roadAt}. */
+    List<Highways.Link> roadsTouching(int x0, int z0, int x1, int z1) {
+        int r = highways.halfWidth() + 4;
+        return highways.linksTouching(x0 - r, z0 - r, x1 + r, z1 + r);
     }
 
     /** The ground's top block here as the city leaves it: exact, and dear (4 to 5 ms a column). */
@@ -269,6 +344,9 @@ public final class Railways {
             for (int i = 0; i < xs.length; i++)
                 if (xs[i] >= x0 - r && xs[i] <= x1 + r && zs[i] >= z0 - r && zs[i] <= z1 + r)
                     return true;
+            // a station's building and forecourt stand further from the track than the bed's slopes
+            if (stationKinds && StationDrawing.mayReach(link, x0, z0, x1, z1, margin))
+                return true;
         }
         return false;
     }
@@ -291,6 +369,9 @@ public final class Railways {
                     continue;
                 CitySites.Site there = sites.cellSite(p[0], p[1]);
                 Link link = there == null ? null : link(cx, cz, dir, here, there);
+                if (link != null && refusals != null && passedOver.containsKey(key(cx, cz, dir)))
+                    refusals.add(String.format("PASSED OVER (%d,%d)->(%d,%d): %s", here.centreX(), here.centreZ(),
+                            there.centreX(), there.centreZ(), passedOver.get(key(cx, cz, dir))));
                 if (link != null)
                     found.add(link);
                 else if (refusals != null)
@@ -313,7 +394,7 @@ public final class Railways {
         if (known != null)
             return Waiting.join(known).orElse(null);
         try {
-            Link planned = plan(key, cx, cz, here, there);
+            Link planned = plan(key, cx, cz, dir, here, there);
             mine.complete(java.util.Optional.ofNullable(planned));
             return planned;
         } catch (RuntimeException e) {
@@ -329,11 +410,51 @@ public final class Railways {
 
     /** One way to lay a link: the stations' rows and where the diagonal goes, and what the route search made of it. */
     private record Route(double cost, int acrossA, int acrossB, int startA, int startB, int endA, int m, int moved,
-            int a1, int side, int twin) {
+            int a1, int side, int twin, int shape) {
     }
 
-    private Link plan(long key, int cx, int cz, CitySites.Site a, CitySites.Site b) {
-        long started = System.nanoTime();
+    /**
+     * A pair of stations a link may have: each on its own side of the highway's gate ({@code sideA}, {@code sideB}:
+     * on opposite sides the line crosses its own highway on the way), {@code offset} blocks from it.
+     */
+    private record Shape(int acrossA, int acrossB, int startA, int startB, int endA, int m, int moved, int along,
+            int free, int sideA, int sideB, int offset, int twin) {
+    }
+
+    /**
+     * What a link is laid out in, from the sites and its highway alone (no ground is read): its axis, its stations'
+     * places, and every route it may take as a line of four points ({@code lines}: x0, z0 .. x3, z3) in a box.
+     * Cheap, so one line can ask where another MIGHT go without planning it.
+     */
+    private record Frame(Highways.Link road, boolean alongX, int su, int side, boolean main, List<Shape> shapes,
+            String why, List<double[]> lines, double minX, double minZ, double maxX, double maxZ) {
+    }
+
+    /** A line by its key: a city's cell, which of its two roads, and the two cities. */
+    private record Line(long key, int cx, int cz, int dir, CitySites.Site a, CitySites.Site b) {
+    }
+
+    /** The lines this one keeps off or crosses: planned before it, each cell of each track in buckets of 16 blocks. */
+    private record Others(List<Link> links, java.util.Map<Long, List<int[]>> buckets) {
+    }
+
+    /** How near one line's works stand to another's rail where they cross: within this they are one crossing's core. */
+    private static final double CORE = 8.5;
+
+    /** A main line: one of its cities is this big (most lines, with cities of two to four districts: owner, 2026-12-17). */
+    private boolean main(CitySites.Site a, CitySites.Site b) {
+        return doubleTrack > 0 && Math.max(a.districts(), b.districts()) >= doubleTrack;
+    }
+
+    /** The number of cells along one of the first cells from a station's end to where a bend may begin. */
+    private static int firstBend(int free, int f) {
+        return (int) Math.ceil(TANGENT + RUN_OUT) + (int) Math.round(free * f / 4.0);
+    }
+
+    private Frame frame(long key, int cx, int cz, CitySites.Site a, CitySites.Site b) {
+        Frame known = frames.get(key);
+        if (known != null)
+            return known;
         // the highway between the same two cities: its gates are where the stations stand beside
         Highways.Link road = null;
         for (Highways.Link l : highways.linksOfCells(cx, cz, cx, cz))
@@ -348,23 +469,18 @@ public final class Railways {
                 : (alongX ? road.z()[0] : road.x()[0]);
         double gateB = road == null ? (alongX ? b.centreZ() : b.centreX())
                 : (alongX ? road.z()[road.z().length - 1] : road.x()[road.x().length - 1]);
-        // the highways near the pair: a line keeps off them, and crosses them by the table
-        int padBox = 3 * OFFSET + Math.max(a.radius(), b.radius()) + 64;
-        var roads = highways.linksTouching(Math.min(a.centreX(), b.centreX()) - padBox, Math.min(a.centreZ(), b.centreZ()) - padBox,
-                Math.max(a.centreX(), b.centreX()) + padBox, Math.max(a.centreZ(), b.centreZ()) + padBox);
-        int widest = highways.halfWidth();
-        // the routes: both sides of the road, two offsets, five places for the diagonal; cheapest first
-        List<Route> routes = new ArrayList<>();
+        // a main line has a second track, on the side away from the highway (at its first station)
+        boolean main = main(a, b);
+        List<Shape> shapes = new ArrayList<>();
+        List<double[]> lines = new ArrayList<>();
         String why = "no candidate";
-        // a main line has a second track, on the side away from the highway
-        // a main line: one of its cities is this big (most lines, with cities of two to four districts: owner, 2026-12-17)
-        boolean main = doubleTrack > 0 && Math.max(a.districts(), b.districts()) >= doubleTrack;
-        for (int sideTry : new int[] { side, -side })
+        // both sides of the road, and a station on each side of it (the line then crosses its own highway); two offsets
+        for (int[] sides : new int[][] { { side, side }, { -side, -side }, { side, -side }, { -side, side } })
             for (int offsetTry : new int[] { OFFSET, 2 * OFFSET }) {
-                int twin = main ? sideTry * TWIN : 0;
+                int twin = main ? sides[0] * TWIN : 0;
                 int lo = Math.min(0, twin) - CLEAR_OF_CITY, hi = Math.max(0, twin) + CLEAR_OF_CITY;
-                int cA = (int) Math.floor(gateA) + sideTry * offsetTry;
-                int cB = (int) Math.floor(gateB) + sideTry * offsetTry;
+                int cA = (int) Math.floor(gateA) + sides[0] * offsetTry;
+                int cB = (int) Math.floor(gateB) + sides[1] * offsetTry;
                 int sA = stationStart(a, alongX, su, cA, lo, hi);
                 int sB = stationStart(b, alongX, -su, cB, lo, hi);
                 int eA = sA + su * (STATION_LEN - 1), eB = sB - su * (STATION_LEN - 1);
@@ -384,54 +500,412 @@ public final class Railways {
                     continue;
                 }
                 int free = al - Math.abs(mm) - 2 * (int) Math.ceil(TANGENT + RUN_OUT);
-                // a station on (or beside) a highway is no station: its stretch must be clear of every road
-                double stationClash = 0;
-                for (int k = -1; k <= STATION_LEN; k += 3)
-                    for (int end = 0; end < 2; end++) {
-                        int al0 = end == 0 ? sA + su * k : sB - su * k, ac0 = end == 0 ? cA : cB;
-                        double px = (alongX ? al0 : ac0) + 0.5, pz = (alongX ? ac0 : al0) + 0.5;
-                        var near = Highways.nearest(roads, px, pz, widest + Highways.SIDE + 6);
-                        if (near != null && near.distance() <= near.link().halfAt(near.along()) + Highways.SIDE + 6)
-                            stationClash += 50000;
-                        // nor one standing in the water, where there is dry land for it (a platform over a river and a
-                        // path into the sea: owner, 2026-12-17)
-                        if (gridTop(px, pz) < seaLevel - 1 || sites.isRiverColumn((int) Math.floor(px), (int) Math.floor(pz)))
-                            stationClash += 150;
-                    }
+                shapes.add(new Shape(cA, cB, sA, sB, eA, mm, mv, al, free, sides[0], sides[1], offsetTry, twin));
                 for (int f = 0; f <= 4; f++) {
                     if (mm == 0 && f > 0)
                         break;
-                    int a1 = (int) Math.ceil(TANGENT + RUN_OUT) + (int) Math.round(free * f / 4.0);
-                    double cost = routeCost(a, b, alongX, su, mm >= 0 ? 1 : -1, eA, cA, a1, Math.abs(mm), al, roads)
-                            + (offsetTry - OFFSET) * 2 + (sideTry != side ? 200 : 0) + stationClash;
-                    routes.add(new Route(cost, cA, cB, sA, sB, eA, mm, mv, a1, sideTry, twin));
+                    double c1 = eA + su * (mm == 0 ? 0 : firstBend(free, f)), c2 = c1 + su * Math.abs(mm);
+                    double[] in = { sA, cA, c1, cA, c2, cB, sB, cB }; // along, across
+                    double[] line = new double[8];
+                    for (int k = 0; k < 4; k++) {
+                        line[2 * k] = alongX ? in[2 * k] : in[2 * k + 1];
+                        line[2 * k + 1] = alongX ? in[2 * k + 1] : in[2 * k];
+                    }
+                    lines.add(line);
                 }
             }
-        if (routes.isEmpty()) {
-            refused.put(key, why);
+        double minX = Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (double[] line : lines)
+            for (int k = 0; k < 4; k++) {
+                minX = Math.min(minX, line[2 * k]);
+                maxX = Math.max(maxX, line[2 * k]);
+                minZ = Math.min(minZ, line[2 * k + 1]);
+                maxZ = Math.max(maxZ, line[2 * k + 1]);
+            }
+        Frame made = new Frame(road, alongX, su, side, main, shapes, why, lines, minX, minZ, maxX, maxZ);
+        known = frames.putIfAbsent(key, made);
+        return known != null ? known : made;
+    }
+
+    /** Whether any route of one line comes within {@code reach} blocks of any route of another. */
+    private static boolean mayMeet(Frame a, Frame b, double reach) {
+        if (a.lines().isEmpty() || b.lines().isEmpty() || a.minX() > b.maxX() + reach || b.minX() > a.maxX() + reach
+                || a.minZ() > b.maxZ() + reach || b.minZ() > a.maxZ() + reach)
+            return false;
+        for (double[] p : a.lines())
+            for (double[] q : b.lines())
+                for (int i = 0; i < 3; i++)
+                    for (int j = 0; j < 3; j++)
+                        if (segmentsWithin(p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3], q[2 * j], q[2 * j + 1],
+                                q[2 * j + 2], q[2 * j + 3], reach))
+                            return true;
+        return false;
+    }
+
+    private static boolean segmentsWithin(double ax, double az, double bx, double bz, double cx, double cz, double dx,
+            double dz, double reach) {
+        double d1 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax), d2 = (bx - ax) * (dz - az) - (bz - az) * (dx - ax);
+        double d3 = (dx - cx) * (az - cz) - (dz - cz) * (ax - cx), d4 = (dx - cx) * (bz - cz) - (dz - cz) * (bx - cx);
+        if (d1 * d2 < 0 && d3 * d4 < 0)
+            return true; // they cross
+        double[] a = { ax, az }, b = { bx, bz }, c = { cx, cz }, d = { dx, dz };
+        return Math.min(Math.min(distanceToSegment(ax, az, c, d), distanceToSegment(bx, bz, c, d)),
+                Math.min(distanceToSegment(cx, cz, a, b), distanceToSegment(dx, dz, a, b))) <= reach;
+    }
+
+    /** Every line whose two cities' box, padded as {@link #linksTouching} pads it, reaches into this square: not planned. */
+    private List<Line> linesNear(int x0, int z0, int x1, int z1) {
+        int cell = sites.cell();
+        int cx0 = Math.floorDiv(x0, cell) - reach - 1, cx1 = Math.floorDiv(x1, cell) + reach + 1;
+        int cz0 = Math.floorDiv(z0, cell) - reach - 1, cz1 = Math.floorDiv(z1, cell) + reach;
+        List<int[]> cities = new ArrayList<>();
+        for (int cx = cx0; cx <= cx1; cx++)
+            for (int cz = cz0; cz <= cz1; cz++)
+                if (sites.cellSite(cx, cz) != null)
+                    cities.add(new int[] { cx, cz });
+        List<Line> found = new ArrayList<>();
+        List<int[][]> built = highways.builtFrom(cities);
+        for (int c = 0; c < cities.size(); c++) {
+            int cx = cities.get(c)[0], cz = cities.get(c)[1];
+            CitySites.Site here = sites.cellSite(cx, cz);
+            for (int dir = 0; dir < 2; dir++) {
+                int[] p = built.get(c)[dir];
+                CitySites.Site there = p == null ? null : sites.cellSite(p[0], p[1]);
+                if (there == null)
+                    continue;
+                int pad = boxPad(here, there);
+                if (x1 < Math.min(here.centreX(), there.centreX()) - pad || x0 > Math.max(here.centreX(), there.centreX()) + pad
+                        || z1 < Math.min(here.centreZ(), there.centreZ()) - pad
+                        || z0 > Math.max(here.centreZ(), there.centreZ()) + pad)
+                    continue;
+                found.add(new Line(key(cx, cz, dir), cx, cz, dir, here, there));
+            }
+        }
+        return found;
+    }
+
+    private static int boxPad(CitySites.Site here, CitySites.Site there) {
+        return 2 * OFFSET + STATION_GAP + 64 + SIDE + Math.max(here.radius(), there.radius()) * 2;
+    }
+
+    /**
+     * Which of two lines is planned first, the other keeping off it or crossing it: a main line before a lesser one,
+     * then the longer, then by key. A strict order from the sites alone, so no two lines ever wait on each other.
+     */
+    private boolean before(Line first, Line second) {
+        boolean m1 = main(first.a(), first.b()), m2 = main(second.a(), second.b());
+        if (m1 != m2)
+            return m1;
+        long d1 = span(first), d2 = span(second);
+        return d1 != d2 ? d1 > d2 : first.key() < second.key();
+    }
+
+    private static long span(Line line) {
+        long dx = line.b().centreX() - line.a().centreX(), dz = line.b().centreZ() - line.a().centreZ();
+        return dx * dx + dz * dz;
+    }
+
+    /**
+     * The lines a line must know of before it is laid: every one planned before it ({@link #before}) one of whose
+     * routes comes near one of its own. Each is planned here if it has not been (and the lines before it, the same
+     * way): the order is strict, so this ends. A line that was refused is no line.
+     */
+    private Others others(Line me, Frame frame) {
+        int pad = boxPad(me.a(), me.b());
+        List<Link> found = new ArrayList<>();
+        for (Line other : linesNear(Math.min(me.a().centreX(), me.b().centreX()) - pad,
+                Math.min(me.a().centreZ(), me.b().centreZ()) - pad, Math.max(me.a().centreX(), me.b().centreX()) + pad,
+                Math.max(me.a().centreZ(), me.b().centreZ()) + pad)) {
+            if (other.key() == me.key() || !before(other, me))
+                continue;
+            if (!mayMeet(frame, frame(other.key(), other.cx(), other.cz(), other.a(), other.b()), apart + 2 * TWIN + 16))
+                continue;
+            Link built = link(other.cx(), other.cz(), other.dir(), other.a(), other.b());
+            if (built != null)
+                found.add(built);
+        }
+        java.util.Map<Long, List<int[]>> buckets = new java.util.HashMap<>();
+        for (int o = 0; o < found.size(); o++) {
+            Link link = found.get(o);
+            for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+                for (int i = 0; i < link.cells(); i++) {
+                    int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ();
+                    buckets.computeIfAbsent(bucket(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[] { o, i, x, z });
+                }
+        }
+        return new Others(found, buckets);
+    }
+
+    /** A route refused before any ground was read (it runs beside another line): not one of a line's tries. */
+    private record Early(String why) {
+    }
+
+    /**
+     * Where a route meets a line planned before it, and crosses it: cells {@code ci..cj} of the route are within
+     * {@link #CORE} of its rails (the crossing proper), {@code from..to} near enough for a bank to reach them; the
+     * other line's bed there is {@code lo..hi}, in a bore or not, on the ground (or a viaduct).
+     */
+    private record Meeting(int ci, int cj, int from, int to, int lo, int hi, boolean bore, boolean onGround, String name) {
+    }
+
+    /**
+     * The meetings of a route with the lines planned before it: a list of {@link Meeting}, or why the route is
+     * refused. Two lines never run beside each other nearer than {@link #apart}: where they come that near they
+     * cross, from one side to the other, clear of both lines' stations.
+     */
+    private Object meetings(Others others, int[] xs, int[] zs, int twinX, int twinZ, int tracks, int tried) {
+        List<Meeting> found = new ArrayList<>();
+        if (others.links().isEmpty())
+            return found;
+        int n = xs.length, lastA = STATION_LEN - 1, firstB = n - STATION_LEN;
+        {
+            int count = others.links().size();
+            double[][] nearest = new double[count][];
+            int[][] theirs = new int[count][];
+            for (int i = 0; i < n; i++)
+                for (int tr = 0; tr < tracks; tr++) {
+                    int x = xs[i] + tr * twinX, z = zs[i] + tr * twinZ;
+                    for (int bx = (x - apart) >> 4; bx <= (x + apart) >> 4; bx++)
+                        for (int bz = (z - apart) >> 4; bz <= (z + apart) >> 4; bz++) {
+                            List<int[]> there = others.buckets().get(bucket(bx, bz));
+                            if (there == null)
+                                continue;
+                            for (int[] o : there) {
+                                double d = Math.hypot(o[2] - x, o[3] - z);
+                                if (d >= apart)
+                                    continue;
+                                if (nearest[o[0]] == null) {
+                                    nearest[o[0]] = new double[n];
+                                    java.util.Arrays.fill(nearest[o[0]], Double.MAX_VALUE);
+                                    theirs[o[0]] = new int[n];
+                                }
+                                if (d < nearest[o[0]][i]) {
+                                    nearest[o[0]][i] = d;
+                                    theirs[o[0]][i] = o[1];
+                                }
+                            }
+                        }
+                }
+            for (int o = 0; o < count; o++) {
+                if (nearest[o] == null)
+                    continue;
+                Link other = others.links().get(o);
+                String name = String.format("the line (%d,%d)->(%d,%d)", other.a().centreX(), other.a().centreZ(),
+                        other.b().centreX(), other.b().centreZ());
+                for (int i = 0; i < n;) {
+                    if (nearest[o][i] == Double.MAX_VALUE) {
+                        i++;
+                        continue;
+                    }
+                    int j = i; // (a gap of a few cells is the same meeting)
+                    for (int k = i + 1; k < n && k - j <= 4; k++)
+                        if (nearest[o][k] != Double.MAX_VALUE)
+                            j = k;
+                    int ci = -1, cj = -1;
+                    for (int k = i; k <= j; k++)
+                        if (nearest[o][k] <= CORE) {
+                            if (ci < 0)
+                                ci = k;
+                            cj = k;
+                        }
+                    // a crossing: from one side of it to the other, in no more cells than a line at 45 degrees takes
+                    boolean crosses = ci >= 0 && i - 3 > lastA && j + 3 < firstB && j - i + 1 <= 4 * (apart + 2 * TWIN) + 8
+                            && sideOf(other, xs[i - 3], zs[i - 3], theirs[o][i]) * sideOf(other, xs[j + 3], zs[j + 3], theirs[o][j]) < 0;
+                    if (!crosses)
+                        return String.format("route %d: beside %s at (%d,%d) for %d cells", tried, name, xs[(i + j) / 2],
+                                zs[(i + j) / 2], j - i + 1);
+                    int theirLo = Integer.MAX_VALUE, theirHi = Integer.MIN_VALUE;
+                    boolean bore = false, onGround = false, station = false;
+                    for (int k = ci; k <= cj; k++) {
+                        if (nearest[o][k] > CORE)
+                            continue;
+                        for (int q = Math.max(0, theirs[o][k] - 6); q <= Math.min(other.cells() - 1, theirs[o][k] + 6); q++) {
+                            theirLo = Math.min(theirLo, other.bed()[q]);
+                            theirHi = Math.max(theirHi, other.bed()[q]);
+                            bore |= other.kind()[q] == Kind.BORE;
+                            onGround |= other.kind()[q] != Kind.VIADUCT;
+                            station |= other.stationCell(q);
+                        }
+                    }
+                    int mid = (ci + cj) / 2;
+                    if (station)
+                        return String.format("route %d: across a station of %s at (%d,%d)", tried, name, xs[mid], zs[mid]);
+                    int from = ci, to = cj;
+                    for (int k = i; k <= j; k++)
+                        if (nearest[o][k] <= 2.5 + SIDE + 4) {
+                            from = Math.min(from, k);
+                            to = Math.max(to, k);
+                        }
+                    found.add(new Meeting(ci, cj, from, to, theirLo, theirHi, bore, onGround, name));
+                    i = j + 1;
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Where two lines break the rule between lines: a rail of one nearer than {@code apart} to a rail of another away
+     * from any crossing of the two, or within 8 blocks of one with less than {@code clearance} between their beds.
+     * One entry a pair of lines; empty in a world planned right. For the survey and the self-test.
+     */
+    public static List<String> tooClose(List<Link> links, int apart, int clearance) {
+        java.util.Map<Long, List<int[]>> buckets = new java.util.HashMap<>();
+        for (int l = 0; l < links.size(); l++) {
+            Link link = links.get(l);
+            for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+                for (int i = 0; i < link.cells(); i++) {
+                    int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ();
+                    buckets.computeIfAbsent(bucket(x >> 4, z >> 4), k -> new ArrayList<>()).add(new int[] { l, i, x, z });
+                }
+        }
+        int round = 4 * (apart + 2 * TWIN) + 8; // as far along a line as one meeting of two lines reaches
+        java.util.Map<String, int[]> found = new java.util.TreeMap<>();
+        for (int l = 0; l < links.size(); l++) {
+            Link link = links.get(l);
+            for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+                for (int i = 0; i < link.cells(); i++) {
+                    int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ();
+                    for (int bx = (x - apart) >> 4; bx <= (x + apart) >> 4; bx++)
+                        for (int bz = (z - apart) >> 4; bz <= (z + apart) >> 4; bz++) {
+                            List<int[]> there = buckets.get(bucket(bx, bz));
+                            if (there == null)
+                                continue;
+                            for (int[] o : there) {
+                                double d = Math.hypot(o[2] - x, o[3] - z);
+                                if (o[0] <= l || d >= apart)
+                                    continue;
+                                Link other = links.get(o[0]);
+                                boolean crossing = crossesARailwayNear(link, i, round) || crossesARailwayNear(other, o[1], round);
+                                boolean low = d <= 8 && Math.abs(link.bed()[i] - other.bed()[o[1]]) < clearance;
+                                if (crossing && !low)
+                                    continue;
+                                int[] f = found.computeIfAbsent(String.format("lines %d and %d", l, o[0]),
+                                        k -> new int[] { 0, 0, x, z });
+                                f[crossing ? 1 : 0]++;
+                            }
+                        }
+                }
+        }
+        List<String> said = new ArrayList<>();
+        for (var e : found.entrySet())
+            said.add(String.format("%s near (%d,%d): %d pairs of rails nearer than %d with no crossing, %d within 8 blocks "
+                    + "with less than %d between the beds", e.getKey(), e.getValue()[2], e.getValue()[3], e.getValue()[0],
+                    apart, e.getValue()[1], clearance));
+        return said;
+    }
+
+    private static boolean crossesARailwayNear(Link link, int i, int round) {
+        for (Crossings.Crossing c : link.stats().made().list())
+            if (!c.road() && i >= c.first() - round && i <= c.last() + round)
+                return true;
+        return false;
+    }
+
+    private static long bucket(int bx, int bz) {
+        return ((long) bx << 32) ^ (bz & 0xffffffffL);
+    }
+
+    /**
+     * Which side of another line's first track a point is on: by the track's heading at its nearest cell (looked for
+     * round cell {@code q}), +1 or -1; 0 on it.
+     */
+    private static int sideOf(Link other, int x, int z, int q) {
+        int n = other.cells(), best = q;
+        long bestD = Long.MAX_VALUE;
+        for (int k = Math.max(0, q - 96); k <= Math.min(n - 1, q + 96); k++) {
+            long dx = other.x()[k] - x, dz = other.z()[k] - z, d = dx * dx + dz * dz;
+            if (d < bestD) {
+                bestD = d;
+                best = k;
+            }
+        }
+        int k0 = Math.max(0, best - 6), k1 = Math.min(n - 1, best + 6);
+        long hx = other.x()[k1] - other.x()[k0], hz = other.z()[k1] - other.z()[k0];
+        return Long.signum(hx * (z - other.z()[best]) - hz * (x - other.x()[best]));
+    }
+
+    private Link plan(long key, int cx, int cz, int dir, CitySites.Site a, CitySites.Site b) {
+        Frame frame = frame(key, cx, cz, a, b);
+        if (frame.shapes().isEmpty()) {
+            refused.put(key, frame.why());
             return null;
+        }
+        // the lines planned before this one that it might meet: their time is theirs
+        Others others = others(new Line(key, cx, cz, dir, a, b), frame);
+        long started = System.nanoTime();
+        boolean alongX = frame.alongX();
+        int su = frame.su(), side = frame.side();
+        // the highways near the pair: a line keeps off them, and crosses them by the table
+        int padBox = 3 * OFFSET + Math.max(a.radius(), b.radius()) + 64;
+        var roads = highways.linksTouching(Math.min(a.centreX(), b.centreX()) - padBox, Math.min(a.centreZ(), b.centreZ()) - padBox,
+                Math.max(a.centreX(), b.centreX()) + padBox, Math.max(a.centreZ(), b.centreZ()) + padBox);
+        int widest = highways.halfWidth();
+        // the routes: every pair of stations, five places for the diagonal; cheapest first
+        List<Route> routes = new ArrayList<>();
+        for (int sh = 0; sh < frame.shapes().size(); sh++) {
+            Shape shape = frame.shapes().get(sh);
+            int cA = shape.acrossA(), cB = shape.acrossB(), sA = shape.startA(), sB = shape.startB(), mm = shape.m();
+            // a station on (or beside) a highway is no station: its stretch must be clear of every road
+            double stationClash = 0;
+            for (int k = -1; k <= STATION_LEN; k += 3)
+                for (int end = 0; end < 2; end++) {
+                    int al0 = end == 0 ? sA + su * k : sB - su * k, ac0 = end == 0 ? cA : cB;
+                    double px = (alongX ? al0 : ac0) + 0.5, pz = (alongX ? ac0 : al0) + 0.5;
+                    var near = Highways.nearest(roads, px, pz, widest + Highways.SIDE + 6);
+                    if (near != null && near.distance() <= near.link().halfAt(near.along()) + Highways.SIDE + 6)
+                        stationClash += 50000;
+                    // nor one standing in the water, where there is dry land for it (a platform over a river and a
+                    // path into the sea: owner, 2026-12-17)
+                    if (gridTop(px, pz) < seaLevel - 1 || sites.isRiverColumn((int) Math.floor(px), (int) Math.floor(pz)))
+                        stationClash += 150;
+                }
+            for (int f = 0; f <= 4; f++) {
+                if (mm == 0 && f > 0)
+                    break;
+                int a1 = firstBend(shape.free(), f);
+                double cost = routeCost(a, b, alongX, su, mm >= 0 ? 1 : -1, shape.endA(), cA, a1, Math.abs(mm), shape.along(), roads)
+                        + (shape.offset() - OFFSET) * 2 + (shape.sideA() != side ? 200 : 0) + stationClash;
+                routes.add(new Route(cost, cA, cB, sA, sB, shape.endA(), mm, shape.moved(), a1, shape.sideA(), shape.twin(), sh));
+            }
         }
         routes.sort(Comparator.comparingDouble(Route::cost)); // stable: a draw keeps the order above
         StringBuilder reasons = new StringBuilder();
         // the exact ground is the dear part (4 to 5 ms a column): what one route read, the next does not read again
         java.util.Map<Long, Integer> exact = new java.util.HashMap<>();
-        for (int t = 0; t < Math.min(TRIES, routes.size()); t++) {
-            Object made = lay(a, b, alongX, su, routes.get(t), t + 1, started, exact);
-            if (made instanceof Link link)
-                return link;
-            reasons.append(made).append("; ");
-        }
+        // a pair of stations two of whose routes have failed is left: what stops them is most often at a station
+        int[] failed = new int[frame.shapes().size()];
+        // (and where there are few pairs of stations, the routes left over in a second round)
+        boolean[] laid = new boolean[routes.size()];
+        for (int round = 0, tried = 0; round < 2; round++)
+            for (int t = 0; t < routes.size() && tried < TRIES; t++) {
+                Route route = routes.get(t);
+                if (laid[t] || round == 0 && failed[route.shape()] >= 2)
+                    continue;
+                laid[t] = true;
+                Object made = lay(a, b, alongX, su, route, tried + 1, started, exact, others);
+                if (made instanceof Early early) {
+                    // (beside another line: known before any ground was read, so not one of the tries)
+                    if (early.why().length() + reasons.length() < 1600)
+                        reasons.append(early.why()).append("; ");
+                    continue;
+                }
+                tried++;
+                if (made instanceof Link link) {
+                    if (reasons.length() > 0)
+                        passedOver.put(key, reasons.toString());
+                    return link;
+                }
+                failed[route.shape()]++;
+                reasons.append(made).append("; ");
+            }
         refused.put(key, "every route refused: " + reasons);
         return null;
     }
 
-    /** One crossing: a run of cells on one road's deck, what it is and how it was made. */
-    private record Crossing(int first, int last, Crossings.Meets meets, Crossings.Way way, int deck) {
-    }
-
     /** Lays one route: the line, or why it cannot be laid (a crossing the table cannot make). */
     private Object lay(CitySites.Site a, CitySites.Site b, boolean alongX, int su, Route route, int tried, long started,
-            java.util.Map<Long, Integer> exact) {
+            java.util.Map<Long, Integer> exact, Others others) {
         int acrossA = route.acrossA(), acrossB = route.acrossB(), startA = route.startA(), startB = route.startB();
         int endA = route.endA(), m = route.m(), moved = route.moved(), bestA1 = route.a1(), side = route.side();
         int sm = m >= 0 ? 1 : -1;
@@ -482,6 +956,12 @@ public final class Railways {
             if (city)
                 return String.format("route %d: on a city's ground at (%d,%d)", tried, xs[i], zs[i]);
         }
+        // the lines planned before this one: where it meets each (before the ground is read: this costs nothing)
+        Object meet = meetings(others, xs, zs, twinX, twinZ, route.twin() != 0 ? 2 : 1, tried);
+        if (meet instanceof String why)
+            return new Early(why);
+        @SuppressWarnings("unchecked")
+        List<Meeting> meetings = (List<Meeting>) meet;
         // the path's length at each cell: a step the same way as the last is a block, a staircase step half a diagonal
         double[] s = new double[n];
         for (int i = 1; i < n; i++)
@@ -556,7 +1036,7 @@ public final class Railways {
             overRoad[i] = true;
             onDeck[i] = nr.distance() <= edge;
         }
-        // each crossing, by the table: the first way it can make
+        // each crossing, by the table: of the ways it allows, the one that moves the line least first
         int[] pin = new int[n];
         java.util.Arrays.fill(pin, Integer.MIN_VALUE);
         for (int i = 0; i <= lastA; i++)
@@ -566,9 +1046,17 @@ public final class Railways {
         double[] lift = new double[n];
         for (int i = 0; i < n; i++)
             lift[i] = wet[i] ? seaLevel + WATER_CLEARANCE : Double.NEGATIVE_INFINITY;
-        List<Crossing> crossings = new ArrayList<>();
+        // what the crossings made so far leave the line: the lowest and the highest it may be, at the plan's grade
+        // (lo, hi) and at the steeper one a kept level is reached at (loR, hiR: the ones that count once a crossing
+        // is made on the level)
+        double[] lo = lower.clone(), hi = upper.clone(), loR = lowerR.clone(), hiR = upperR.clone();
+        boolean steep = false;
+        boolean[] covered = new boolean[n], pier = new boolean[n], noPier = new boolean[n], overRail = new boolean[n],
+                dips = new boolean[n];
+        List<Crossings.Crossing> crossings = new ArrayList<>();
         // a second track meets a road crossed on the slant a few cells along from the first: its level run is longer
-        int apron = LEVEL_APRON + (route.twin() != 0 ? TWIN + 1 : 0);
+        int more = route.twin() != 0 ? TWIN + 1 : 0;
+        int apron = LEVEL_APRON + more;
         for (int i = 0; i < n;) {
             if (!onDeck[i]) {
                 i++;
@@ -576,8 +1064,12 @@ public final class Railways {
             }
             Highways.Link which = near[i].link();
             int j = i;
-            while (j + 1 < n && onDeck[j + 1] && near[j + 1].link() == which)
-                j++;
+            // (a line on the slant weaves on and off a deck's edge a cell at a time: one crossing, not three)
+            for (int k = i + 1; k < n && k - j <= 6; k++)
+                if (onDeck[k] && near[k].link() == which)
+                    j = k;
+                else if (near[k] == null || near[k].link() != which)
+                    break;
             // the road as it is where the line is nearest its centreline
             int mid = i;
             int deckHi = Integer.MIN_VALUE, deckLo = Integer.MAX_VALUE;
@@ -592,44 +1084,74 @@ public final class Railways {
                 deckLo = Math.min(deckLo, near[k].deck());
                 flat &= surface(near[k]) == surface;
             }
+            // the deck's own block at its lowest (what a line under it must clear), under a second track too
+            int deckBlock = Integer.MAX_VALUE;
+            for (int k = i; k <= j; k++)
+                deckBlock = Math.min(deckBlock, surface(near[k]));
+            if (route.twin() != 0)
+                for (int k = Math.max(0, i - more - 1); k <= Math.min(n - 1, j + more + 1); k++) {
+                    var nr = Highways.nearest(List.of(which), xs[k] + twinX + 0.5, zs[k] + twinZ + 0.5, widest + 3);
+                    if (nr == null || nr.distance() > nr.link().halfAt(nr.along()) + 1.5)
+                        continue;
+                    deckHi = Math.max(deckHi, nr.deck());
+                    deckLo = Math.min(deckLo, nr.deck());
+                    deckBlock = Math.min(deckBlock, surface(nr));
+                    flat &= surface(nr) == surface;
+                }
             Crossings.Meets meets = Crossings.of(near[mid]);
             // a crossing, not a run along the road: on the deck no longer than a line at 45 degrees to it would be
             double edge = near[mid].link().halfAt(near[mid].along()) + 1.5;
             boolean across = j - i + 1 <= (int) Math.ceil(4 * edge) + 2;
+            // over it or under it the line may cross on the skew, down to some 15 degrees: three times as long
+            boolean skew = j - i + 1 <= 3 * ((int) Math.ceil(4 * edge) + 2);
+            int needOver = deckHi + rules.over(meets), needUnder = deckBlock - rules.clearance();
             Crossings.Way chosen = null;
             StringBuilder no = new StringBuilder();
-            for (Crossings.Way way : Crossings.ways(meets, levelCrossings)) {
+            for (Crossings.Way way : Crossings.order(meets, rules, t[mid], deckLo, deckHi, surface)) {
                 boolean can = true;
+                double[] floor = steep ? loR : lo, roof = steep ? hiR : hi;
                 switch (way) {
                     case CLEAR -> {
                     }
                     case UNDER -> {
-                        for (int k = i; k <= j && can; k++)
-                            can = t[k] <= deckLo - Crossings.UNDER;
+                        // under a road's bridge; or under a road on the ground, which is then carried over the line's
+                        // cutting: on dry land, clear of the stations
+                        boolean roadOnGround = meets != Crossings.Meets.ROAD_BRIDGE;
+                        int from = Math.max(0, i - more - 1), to = Math.min(n - 1, j + more + 1);
+                        double least = Double.NEGATIVE_INFINITY;
+                        boolean water = false;
+                        for (int k = from; k <= to; k++) {
+                            least = Math.max(least, Math.max(floor[k], wet[k] ? seaLevel + WATER_CLEARANCE : Double.NEGATIVE_INFINITY));
+                            water |= wet[k];
+                        }
+                        boolean dry = !roadOnGround || !water && dryUnder(wet, ground, s, from, to, needUnder);
+                        can = skew && needUnder >= least - 1e-9 && dry && (!roadOnGround || from > lastA + 1 && to < firstB - 1);
                         if (!can)
-                            no.append(" under: no room");
+                            no.append(!skew ? " under: runs along it" : roadOnGround && water ? " under: in the water"
+                                    : !dry ? String.format(" under: needs y%d, too far under the water's level", needUnder)
+                                            : String.format(" under: needs y%d, gets down to y%.0f", needUnder, Math.ceil(least)));
                     }
                     case OVER -> {
-                        int need = deckHi + Crossings.over(meets);
                         double reach = Double.POSITIVE_INFINITY;
                         for (int k = i; k <= j; k++)
-                            reach = Math.min(reach, upper[k]);
-                        can = across && need <= reach + 1e-9;
+                            reach = Math.min(reach, roof[k]);
+                        can = skew && needOver <= reach + 1e-9;
                         if (!can)
-                            no.append(across ? String.format(" over: needs y%d, reaches y%.0f", need, Math.floor(reach))
+                            no.append(skew ? String.format(" over: needs y%d, reaches y%.0f", needOver, Math.floor(reach))
                                     : " over: runs along it");
                     }
                     case LEVEL -> {
-                        // a deck the same height all the way across, reachable at the grade from the stations, clear of them
+                        // a deck the same height all the way across, reachable at the grade from the stations and
+                        // from the crossings already made, clear of the stations
                         int from = i - apron, to = j + apron;
                         can = across && flat && from > lastA && to < firstB;
                         for (int k = Math.max(0, from); k <= Math.min(n - 1, to) && can; k++)
-                            can = lowerR[k] <= surface + 1e-9 && surface <= upperR[k] + 1e-9 && pin[k] == Integer.MIN_VALUE;
+                            can = loR[k] <= surface + 1e-9 && surface <= hiR[k] + 1e-9 && pin[k] == Integer.MIN_VALUE;
                         if (!can)
                             no.append(!across ? " level: runs along it" : !flat ? " level: the deck is not one height"
                                     : from <= lastA || to >= firstB ? " level: at a station"
                                     : String.format(" level: y%d out of reach (y%.1f..%.1f)", surface,
-                                            lowerR[Math.max(0, from)], upperR[Math.max(0, from)]));
+                                            loR[Math.max(0, from)], hiR[Math.max(0, from)]));
                     }
                 }
                 if (can) {
@@ -640,29 +1162,123 @@ public final class Railways {
             if (chosen == null)
                 return String.format("route %d: %s at (%d,%d), deck y%d, %d cells:%s", tried, meets, xs[mid], zs[mid],
                         deckHi, j - i + 1, no);
-            crossings.add(new Crossing(i, j, meets, chosen, chosen == Crossings.Way.LEVEL ? surface
-                    : chosen == Crossings.Way.UNDER ? deckLo : deckHi));
-            if (chosen == Crossings.Way.OVER)
-                for (int k = i; k <= j; k++)
-                    lift[k] = Math.max(lift[k], deckHi + Crossings.over(meets));
-            else if (chosen == Crossings.Way.LEVEL) {
-                for (int k = i - apron; k <= j + apron; k++)
-                    pin[k] = surface;
-                // the approaches are on the ground, not raised for being beside the road
-                for (int k = Math.max(0, i - LEVEL_APPROACH); k <= Math.min(n - 1, j + LEVEL_APPROACH); k++)
-                    if (near[k] != null && near[k].link() == which)
-                        overRoad[k] = false;
+            crossings.add(new Crossings.Crossing(i, j, mid, meets, chosen, chosen == Crossings.Way.LEVEL ? surface
+                    : chosen == Crossings.Way.UNDER ? deckBlock : deckHi));
+            switch (chosen) {
+                case OVER -> {
+                    keep(lo, loR, s, i, j, needOver, true, PLAN_GRADE);
+                    // a pier outside each kerb, and one in a dual carriageway's median
+                    if (meets != Crossings.Meets.ROAD_TUNNEL) {
+                        for (int k = 2; k <= 2 + more; k++) {
+                            if (i - k > lastA)
+                                pier[i - k] = true;
+                            if (j + k < firstB)
+                                pier[j + k] = true;
+                        }
+                        if (near[mid].link().dualAt(near[mid].along()) && near[mid].distance() < 1.0)
+                            pier[mid] = true;
+                    }
+                }
+                case UNDER -> {
+                    keep(hi, hiR, s, i, j, needUnder, false, PLAN_GRADE);
+                    if (meets != Crossings.Meets.ROAD_BRIDGE) {
+                        // a covered way under the deck; the approaches in a cutting (or a bore), not on a viaduct
+                        // for being beside the road: they are under it, and their slopes keep off it
+                        for (int k = Math.max(0, i - more - 1); k <= Math.min(n - 1, j + more + 1); k++)
+                            covered[k] = true;
+                        for (int k = Math.max(0, i - 4 * LEVEL_APPROACH); k <= Math.min(n - 1, j + 4 * LEVEL_APPROACH); k++)
+                            if (near[k] != null && near[k].link() == which)
+                                dips[k] = true;
+                    }
+                }
+                case LEVEL -> {
+                    steep = true;
+                    for (int k = i - apron; k <= j + apron; k++)
+                        pin[k] = surface;
+                    keep(lo, loR, s, i - apron, j + apron, surface, true, REACH_GRADE);
+                    keep(hi, hiR, s, i - apron, j + apron, surface, false, REACH_GRADE);
+                    // the approaches are on the ground, not raised for being beside the road
+                    for (int k = Math.max(0, i - LEVEL_APPROACH); k <= Math.min(n - 1, j + LEVEL_APPROACH); k++)
+                        if (near[k] != null && near[k].link() == which)
+                            overRoad[k] = false;
+                }
+                case CLEAR -> {
+                }
             }
             i = j + 1;
         }
+        // the lines planned before this one: crossed over or under, never on the level; and never run beside, nearer
+        // than the two keep apart
+        {
+            {
+                for (Meeting met : meetings) {
+                    int ci = met.ci(), cj = met.cj(), theirLo = met.lo(), theirHi = met.hi(), mid = (ci + cj) / 2;
+                    boolean bore = met.bore(), onGround = met.onGround();
+                    String name = met.name();
+                    Crossings.Meets meets = bore ? Crossings.Meets.RAILWAY_BORE : Crossings.Meets.RAILWAY;
+                    int needOver = theirHi + rules.over(meets), needUnder = theirLo - rules.clearance();
+                    Crossings.Way chosen = null;
+                    StringBuilder no = new StringBuilder();
+                    for (Crossings.Way way : Crossings.order(meets, rules, t[mid], theirLo, theirHi, theirHi)) {
+                        double[] floor = steep ? loR : lo, roof = steep ? hiR : hi;
+                        boolean can;
+                        if (way == Crossings.Way.OVER) {
+                            double reach = Double.POSITIVE_INFINITY;
+                            for (int k = ci; k <= cj; k++)
+                                reach = Math.min(reach, roof[k]);
+                            can = needOver <= reach + 1e-9;
+                            if (!can)
+                                no.append(String.format(" over: needs y%d, reaches y%.0f", needOver, Math.floor(reach)));
+                        } else {
+                            double least = Double.NEGATIVE_INFINITY;
+                            boolean water = false;
+                            for (int k = Math.max(0, ci - 1); k <= Math.min(n - 1, cj + 1); k++) {
+                                least = Math.max(least, floor[k]);
+                                water |= wet[k];
+                            }
+                            boolean dry = !water && dryUnder(wet, ground, s, ci, cj, needUnder);
+                            can = needUnder >= least - 1e-9 && dry;
+                            if (!can)
+                                no.append(water ? " under: in the water"
+                                        : !dry ? String.format(" under: needs y%d, too far under the water's level", needUnder)
+                                                : String.format(" under: needs y%d, gets down to y%.0f", needUnder, Math.ceil(least)));
+                        }
+                        if (can) {
+                            chosen = way;
+                            break;
+                        }
+                    }
+                    if (chosen == null)
+                        return String.format("route %d: %s at (%d,%d), bed y%d..%d:%s", tried, name, xs[mid], zs[mid],
+                                theirLo, theirHi, no.length() == 0 ? " lines do not cross here" : no.toString());
+                    crossings.add(new Crossings.Crossing(ci, cj, mid, meets, chosen,
+                            chosen == Crossings.Way.OVER ? theirHi : theirLo));
+                    if (chosen == Crossings.Way.OVER) {
+                        keep(lo, loR, s, ci, cj, needOver, true, PLAN_GRADE);
+                        // on a viaduct as far as its banks would reach the other line's, a pier each side of it
+                        for (int k = met.from(); k <= met.to() && !bore; k++)
+                            overRail[k] = true;
+                        for (int k = ci; k <= cj; k++)
+                            noPier[k] = true;
+                        if (!bore) {
+                            pier[ci - 1] = true;
+                            pier[cj + 1] = true;
+                        }
+                    } else {
+                        keep(hi, hiR, s, ci, cj, needUnder, false, PLAN_GRADE);
+                        // under a line on the ground, a covered way; under a viaduct, as the ground has it
+                        if (onGround)
+                            for (int k = Math.max(0, ci - 1); k <= Math.min(n - 1, cj + 1); k++)
+                                covered[k] = true;
+                    }
+                }
+            }
+        }
         // the levels the line must keep (stations, level crossings) bound it both ways at the grade; with a level
         // crossing, at the steeper grade it was found reachable at
-        boolean steep = crossings.stream().anyMatch(c -> c.way() == Crossings.Way.LEVEL);
         double grade = steep ? REACH_GRADE : PLAN_GRADE;
-        if (steep) {
-            upper = upperR;
-            lower = lowerR;
-        }
+        upper = steep ? hiR : hi;
+        lower = steep ? loR : lo;
         double[] pu = new double[n], pl = new double[n];
         for (int i = 0; i < n; i++) {
             pu[i] = pin[i] != Integer.MIN_VALUE ? pin[i] : Double.POSITIVE_INFINITY;
@@ -685,7 +1301,7 @@ public final class Railways {
                 return String.format("route %d: the levels it must keep cannot be joined at the grade near (%d,%d)", tried,
                         xs[i], zs[i]);
         }
-        // lifted over water and the roads it crosses over, as far as the grade lets it
+        // lifted over water, as far as the grade and the crossings let it
         for (int i = 1; i < n; i++)
             lift[i] = Math.max(lift[i], lift[i - 1] - (s[i] - s[i - 1]) * PLAN_GRADE);
         for (int i = n - 2; i >= 0; i--)
@@ -704,19 +1320,21 @@ public final class Railways {
         // each crossing as made: the room the table asks for, or the route is refused
         int blocking = 0, over = 0, under = 0, level = 0, clear = 0;
         StringBuilder detail = new StringBuilder();
-        for (Crossing c : crossings) {
+        for (Crossings.Crossing c : crossings) {
             int worst = Integer.MAX_VALUE;
             boolean ok = true;
             for (int k = c.first(); k <= c.last(); k++) {
-                int d = near[k].deck();
+                // a road's deck where the line is on it; another line's bed, its highest or lowest in the crossing
+                int d = !c.road() ? c.level() : c.way() == Crossings.Way.UNDER ? Math.min(c.level(), surface(near[k]))
+                        : near[k].deck();
                 switch (c.way()) {
                     case OVER -> {
                         worst = Math.min(worst, bed[k] - d);
-                        ok &= bed[k] - d >= Crossings.over(c.meets());
+                        ok &= bed[k] - d >= rules.over(c.meets());
                     }
                     case UNDER -> {
                         worst = Math.min(worst, d - bed[k]);
-                        ok &= d - bed[k] >= Crossings.UNDER;
+                        ok &= d - bed[k] >= rules.clearance();
                     }
                     case LEVEL -> {
                         worst = 0;
@@ -735,14 +1353,15 @@ public final class Railways {
                 case CLEAR -> clear++;
             }
             detail.append(String.format("%s %s at (%d,%d) cells %d-%d bed %d deck %d; ", c.way(), c.meets(), xs[c.first()],
-                    zs[c.first()], c.first(), c.last(), bed[c.first()], near[c.first()].deck()));
+                    zs[c.first()], c.first(), c.last(), bed[c.mid()], c.level()));
         }
 
         // the kind of each cell
         Kind[] kind = new Kind[n];
         boolean[] high = new boolean[n], underground = new boolean[n];
         for (int i = 0; i < n; i++) {
-            high[i] = wet[i] || bed[i] - ground[i] > FILL_MAX || overRoad[i];
+            high[i] = wet[i] || bed[i] - ground[i] > FILL_MAX || overRail[i]
+                    || overRoad[i] && !(dips[i] && bed[i] <= surface(near[i]) - 4);
             underground[i] = !wet[i] && ground[i] - bed[i] > BORE_DEPTH;
         }
         for (int i = 0; i < n; i++) {
@@ -764,10 +1383,13 @@ public final class Railways {
                     kind[k] = Kind.GROUND;
             i = j;
         }
+        // a covered way, whatever the ground: under a road's deck, under another line's bed
+        for (int i = 0; i < n; i++)
+            if (covered[i])
+                kind[i] = Kind.BORE;
         boolean[] levelCell = new boolean[n];
-        for (Crossing c : crossings)
+        for (Crossings.Crossing c : crossings)
             if (c.way() == Crossings.Way.LEVEL) {
-                int more = apron - LEVEL_APRON; // the second track's cells on the deck
                 for (int k = c.first() - more; k <= c.last() + more; k++)
                     kind[k] = Kind.LEVEL;
                 for (int k = c.first() - apron; k <= c.last() + apron; k++)
@@ -850,7 +1472,8 @@ public final class Railways {
         }
         Stats stats = new Stats(s[n - 1], crossings.size(), over, under, level, clear, blocking, cityCells, endMismatch,
                 minSpacing == Double.MAX_VALUE ? -1 : minSpacing, climbs, moved, tried,
-                (System.nanoTime() - started) / 1_000_000, ground, detail.toString());
+                (System.nanoTime() - started) / 1_000_000, ground, detail.toString(),
+                new Crossings.Made(List.copyOf(crossings), covered, pier, noPier));
         return new Link(a, b, xs, zs, bed, shape, powered, kind, overRoad, bufferA, bufferB, platformA, platformB,
                 twinX, twinZ, minX, minZ, maxX, maxZ, stats, new java.util.concurrent.atomic.AtomicReferenceArray<>(2));
     }
@@ -975,6 +1598,45 @@ public final class Railways {
             out[i] = best < 0 || i <= best ? f[i - lo] : b[i - lo];
     }
 
+    /** How far under the sea's level a line may go to pass under a road or another line, where the land over it is dry. */
+    static final int UNDER_SEA = 5;
+
+    /**
+     * Whether a line may be taken down to {@code level} over cells {@code i..j} to pass under something: above the
+     * sea's level anywhere on land; up to {@link #UNDER_SEA} below it where the ground over the whole dip (as far each
+     * way as the line needs to climb back out) is dry land standing clear of the water, so that its cutting is cut in
+     * earth and not beside a shore.
+     */
+    private boolean dryUnder(boolean[] wet, double[] ground, double[] s, int i, int j, int level) {
+        if (level > seaLevel)
+            return true;
+        if (level < seaLevel - UNDER_SEA)
+            return false;
+        double out = (seaLevel + 2 - level) / PLAN_GRADE;
+        for (int k = 0; k < s.length; k++)
+            if (s[k] >= s[i] - out && s[k] <= s[j] + out && (wet[k] || ground[k] < seaLevel + 2))
+                return false;
+        return true;
+    }
+
+    /**
+     * A level the line must stay at or over ({@code floor}), or at or under, over cells {@code i..j}: carried out both
+     * ways along the line at the grade, into the bounds at the plan's grade and the ones at {@link #REACH_GRADE}.
+     */
+    private static void keep(double[] plan, double[] reach, double[] s, int i, int j, double level, boolean floor,
+            double planGrade) {
+        for (int x = 0; x < s.length; x++) {
+            double d = x < i ? s[i] - s[x] : x > j ? s[x] - s[j] : 0;
+            if (floor) {
+                plan[x] = Math.max(plan[x], level - d * planGrade);
+                reach[x] = Math.max(reach[x], level - d * REACH_GRADE);
+            } else {
+                plan[x] = Math.min(plan[x], level + d * planGrade);
+                reach[x] = Math.min(reach[x], level + d * REACH_GRADE);
+            }
+        }
+    }
+
     /** Held to {@link #PLAN_GRADE} both ways. */
     private static void gradeClamp(double[] t, double[] s) {
         int n = t.length;
@@ -997,7 +1659,7 @@ public final class Railways {
             int a1, int m, int along, List<Highways.Link> roads) {
         int widest = highways.halfWidth();
         boolean onRoad = false;
-        double cost = 0;
+        double cost = 0, onFor = 0;
         int samples = Math.max(2, along / 8);
         for (int k = 0; k <= samples; k++) {
             double f = k / (double) samples;
@@ -1028,15 +1690,29 @@ public final class Railways {
             if (crossing && !onRoad) {
                 Crossings.Meets meets = Crossings.of(near);
                 if (meets != Crossings.Meets.ROAD_TUBE) {
-                    cost += 1500;
-                    double run = along * f + STATION_LEN;
-                    double reachable = Math.min(a.level() + run * PLAN_GRADE,
-                            b.level() + (along * (1 - f) + STATION_LEN) * PLAN_GRADE);
-                    boolean under = meets == Crossings.Meets.ROAD_BRIDGE && near.deck() - Crossings.UNDER >= level;
-                    if (!under && near.deck() + Crossings.over(meets) > reachable)
-                        cost += Crossings.ways(meets, levelCrossings).contains(Crossings.Way.LEVEL) ? 3000 : 20000;
+                    // a crossing is a work: worth some awkward ground to be spared, no more (cities.railways.crossings
+                    // .detour); one that no way in the table could make here, by the stations' levels, is worth a lot
+                    cost += detour;
+                    double run = along * f + STATION_LEN, back = along * (1 - f) + STATION_LEN;
+                    double up = Math.min(a.level() + run * PLAN_GRADE, b.level() + back * PLAN_GRADE);
+                    double down = Math.max(a.level() - run * PLAN_GRADE, b.level() - back * PLAN_GRADE);
+                    boolean can = false;
+                    for (Crossings.Way way : Crossings.ways(meets, rules))
+                        can |= switch (way) {
+                            case OVER -> near.deck() + rules.over(meets) <= up;
+                            case UNDER -> near.deck() - rules.clearance() >= down
+                                    && (meets == Crossings.Meets.ROAD_BRIDGE || near.deck() - rules.clearance() >= seaLevel - UNDER_SEA);
+                            case LEVEL -> near.deck() <= up + 1 && near.deck() >= down - 1;
+                            case CLEAR -> true;
+                        };
+                    if (!can)
+                        cost += 20000;
                 }
             }
+            // on one road for longer than a crossing at 45 degrees takes: a run along it, which no way can make
+            onFor = crossing ? onFor + along / (double) samples : 0;
+            if (crossing && onFor > 6 * (edge + 8) && onFor - along / (double) samples <= 6 * (edge + 8))
+                cost += 20000;
             onRoad = crossing;
         }
         return cost;

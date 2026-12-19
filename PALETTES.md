@@ -430,6 +430,80 @@ no street changes halfway along). A world's settings can say either way: `"roads
 world's own road is laid. `-Dcityworld.probe=survey:roads` on a dev server prints the map of them without
 generating a chunk.
 
+### Station kinds (from 8.0)
+
+A railway station (vanilla land, `cities.railways.enabled`) is built from a **station kind**: a file in
+`data/<namespace>/cityworld/station/<name>.json`. CityWorld ships seven in `data/cityworld/cityworld/station/`:
+`halt`, `town_station`, `city_terminus`, `desert_station`, `desert_halt`, `badlands_station`, `badlands_halt`.
+
+**Which kind a station gets.** Every kind whose `where` fits the station is a candidate; the ones that ask for the
+most win (a look counts 32, biomes 8, styles 4, a size 2, tracks 1, ends 1), and among equals one is drawn by
+`weight`, by the world's seed and the station's place, so it is the same every time.
+
+| `where` field | Meaning | Left out |
+|---|---|---|
+| `min_districts`, `max_districts` | the city's width in districts (default cities are 2 to 4) | any size |
+| `tracks` | `[1]`, `[2]` or both: the line's tracks | either |
+| `ends` | `["terminus"]`, `["through"]`: whether the line ends at this station (today every station is a terminus) | either |
+| `biomes` | as a road kind's: biome ids, `#tags`, words found in the id, `!word` to exclude; the land's own biome where the station stands (a city's own biome may differ) | any biome |
+| `styles` | world styles (`modern`, `apocalypse`, ...) | any |
+| `looks` | the world's or the zone's look | any |
+
+`weight` (default 1): the share among equals. **`"weight": 0` takes a kind out**: to remove a built-in kind, ship a
+file of the same name with only that in it; to change one, ship the whole file again under the same name.
+
+**The parts.** Every part and every block may be left out; a block left out is CityWorld's own for that part. A block
+is an id, or a `#tag` (one block of the tag for the kind; an empty tag falls back without a warning, which is how to
+name a mod's block that may not be installed). Where the table says *mix* it may also be a map of ids to weights,
+laid block by block.
+
+| Part | Fields |
+|---|---|
+| `platform` | `surface` (mix), `edge` (the strip beside the track), `base` (what it stands on, down to the ground), `head` (true: a platform across the end of the line behind the buffers, joining the two side platforms) |
+| `canopy` | `type`: `none`, `flat` (a roof on posts), `pitched` (a gabled one), `shed` (a glazed train shed over tracks and platforms); `length` (4 to 40, centred on the building), `roof`, `posts`, `post_every` (3 to 16), and for a shed `frame` and `glass` |
+| `building` | `type`: `none`, `shelter` (an open-fronted hut with a bench), `house` (a station building: waiting room, ticket office, a door to the platform and one to the forecourt); `length` (5 to 36), `depth` (2 to 9), `height` (3 to 6); `walls` (mix), `base`, `trim` (corners), `floor` (mix), `ceiling`, `roof` (`pitched` or `flat`), `roof_block`, `roof_stairs`, `roof_slab`, `windows`, `door` (left out: an open doorway), `clock` (true), `rooms` (true: furnished) |
+| `forecourt` | `depth` (0 to 8; 0: none), `surface` (mix), `edge`, `lamps`, `benches` |
+| `footbridge` | between the two platforms of a double line. `type`: `none`, `crossing` (boards across the rails), `open`, `covered`; `deck`, `stairs`, `rail`, `roof` |
+| `fittings` | `lamp`, `lamp_post`, `lamp_every` (0: no platform lamps), `bench`, `sign`, `buffer` |
+
+A kind's platform is always the station's 40 blocks; a building longer than the platform is cut to it. Under a train
+shed the building's roof is flat and there is no footbridge (walk round by the head platform).
+
+**An example**: a small timber station for snowy places, `data/mypack/cityworld/station/snow_station.json`:
+
+```json
+{
+  "where": { "max_districts": 3, "biomes": ["#minecraft:is_taiga", "snowy", "frozen"] },
+  "weight": 1,
+  "platform": { "surface": "minecraft:spruce_planks", "edge": "minecraft:stripped_spruce_wood", "base": "minecraft:cobblestone" },
+  "canopy": { "type": "pitched", "length": 16, "roof": "minecraft:spruce_slab", "posts": "minecraft:spruce_fence", "post_every": 4 },
+  "building": {
+    "type": "house", "length": 11, "depth": 6, "height": 4,
+    "walls": { "minecraft:spruce_planks": 4, "minecraft:stripped_spruce_wood": 1 },
+    "base": "minecraft:cobblestone", "trim": "minecraft:spruce_log", "floor": "minecraft:spruce_planks",
+    "roof": "pitched", "roof_block": "minecraft:dark_oak_planks", "roof_stairs": "minecraft:dark_oak_stairs",
+    "roof_slab": "minecraft:dark_oak_slab", "windows": "minecraft:glass_pane", "door": "minecraft:spruce_door",
+    "clock": false, "rooms": true
+  },
+  "forecourt": { "depth": 4, "surface": "minecraft:cobblestone", "edge": "minecraft:mossy_cobblestone", "lamps": true, "benches": true },
+  "footbridge": { "type": "covered", "deck": "minecraft:spruce_planks", "stairs": "minecraft:spruce_stairs", "rail": "minecraft:spruce_fence", "roof": "minecraft:spruce_slab" },
+  "fittings": { "lamp": "minecraft:lantern", "lamp_post": "minecraft:spruce_fence", "lamp_every": 8, "bench": "minecraft:spruce_stairs", "sign": "minecraft:spruce_sign", "buffer": "minecraft:spruce_log" }
+}
+```
+
+Taking the built-in halt out, `data/mypack/cityworld/station/halt.json` in namespace `cityworld`
+(`data/cityworld/cityworld/station/halt.json` in your pack):
+
+```json
+{ "weight": 0 }
+```
+
+**Rooms.** A station building's rooms are furnished by CityWorld from the furniture pools. A room file may take a
+room instead: give it `"for": ["railway/waiting_room"]`, `["railway/ticket_office"]` or `["railway"]` (either).
+CityWorld's own furnishing weighs 3 against the files offered.
+
+All of the built-in kinds' blocks exist from Minecraft 1.20.1. A level crossing's stop lines are drawn in the world's `street/lines` palette.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They
@@ -1718,6 +1792,7 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
 | `cityworld/spawn` | anything placed by lot, district, place, style or schematic | [Spawns](#putting-anything-in-the-city-spawns-from-70) |
 | `cityworld/zone` | a kind of zone (from 7.7): a stretch of the world, or a whole city on vanilla land, drawn in a look and a state of its own | [Zones: a look by place](#zones-a-look-by-place-from-77) |
+| `cityworld/station` | a kind of railway station (from 8.0): which cities and biomes it is for, and what its platform, canopy, building, forecourt and footbridge are made of | [Station kinds](#station-kinds-from-80) |
 | `cityworld/road` | a kind of road (from 7.8): what a road is made of by district, main road or side street, style, look and zone | [Kinds of road](#kinds-of-road-from-78) |
 | `cityworld/look_swap` | block swaps for the worlds of one look (`world.look`): a look's own substitutes | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `cityworld/building` | a kind of building (from 7.4): placement, floors, walls, roof, palette, rooms, loot. CityWorld ships `fire_station`, `police_station` and four places of worship (`church`, `synagogue`, `mosque`, `temple`) | [Building Kinds](Building-Kinds) |

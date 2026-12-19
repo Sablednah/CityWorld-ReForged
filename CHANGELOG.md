@@ -13,9 +13,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   built, from a station outside one city to a station outside the next: vanilla rails on a gravel bed, a powered
   rail on every climb and every 24 rails of level track, cuttings and embankments, stone viaducts over water and
   valleys, lined tunnels through the hills, a buffer stop and a name board at each end and a footpath from the
-  station to the nearest street. The line climbs no more than 1 in 40. It goes over a highway on a viaduct, or
-  across a single-carriageway road on the level where it cannot climb that high, and under a highway's bridge;
-  a line that could only cross a dual carriageway on the level, or would have to run along a road, is not built.
+  station to the nearest street. The line climbs no more than 1 in 40. It crosses a highway on the level, on a viaduct or under a road bridge, as the
+  ground suits (see below).
   Malls and vanilla's villages keep off the line as they do off the highways. Setting `cities.railways`
   {`enabled` (false), `poweredEvery` (24), `levelCrossings` (true), `doubleTrack` (3)}, Customize "Railways".
   Worlds made with 7.8 or later only. There are no trains: a minecart and a push. A main line, with a city three
@@ -28,6 +27,69 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   At a narrow street it goes on across the verge to the roadway. A cutting is kept dry: a pond it cuts into is walled off. With Slash Rails installed the line's bends and
   diagonals, which are staircases of short rails in vanilla, are smoothed as the subway's bends are
   (`subways.smoothBends`; not while Choo Choo is installed, as for the subway).
+- **Railway stations are built by kind.** A station was a platform, a slab roof and a sign. It is now one of seven
+  built-in kinds, chosen by the size of its city and the biome it stands in:
+  - **Halt** (a city up to two districts across): a timber platform, an open-fronted shelter with a bench, lanterns
+    on posts, a gravel yard; on a line of two tracks, boards laid across the rails between the platforms.
+  - **Town station** (three districts): a brick station building with a tiled pitched roof, a waiting room and a
+    ticket office, doors to the platform and to a paved forecourt with lamps and benches, a clock over the door, a
+    flat canopy on posts along the platform, and an open footbridge between the platforms of a double line.
+  - **City terminus** (four districts or more): a glazed train shed over the tracks and both platforms, a long stone
+    building, a platform across the end of the line behind the buffers, a deep forecourt.
+  - **Desert station** and **desert halt** (sandstone, flat roofs), **badlands station** and **badlands halt**
+    (terracotta walls, red sandstone, a covered footbridge): the same by size, where the station stands in such a
+    biome (the land's own biome at the station, not its city's).
+- The station's **footpath** now leaves by the building's door and across the forecourt, level, goes two blocks on
+  before it may turn, and is graded from the forecourt's edge to the street. Where the street lies straight past the
+  buffers the path still leaves by the platform's end.
+- Where the land will not take a building (a city chunk, a highway or water behind the platform, or ground more than
+  8 blocks over the floor or 6 under it) the forecourt is cut down first, then the building and forecourt are left
+  out and the kind's platforms, canopy and footbridge are built alone; a station in a tunnel or across a level
+  crossing stays the plain platform. The ground round a building is cut or banked at one in one, and trees that
+  stood on a station are felled.
+- Rooms are furnished from the furniture pools (`furniture/sofa`, `furniture/chair`, `furniture/desk`,
+  `furniture/cabinet`, `furniture/bookshelf`: a furniture mod's pieces where one is installed, stairs for benches, a
+  cartography table for the ticket desk, bookshelves and a barrel otherwise), and a pack's room files may furnish
+  them instead (a room file `for` `railway/waiting_room`, `railway/ticket_office`, or `railway` for either). Forecourt lamps come from
+  `light/street_lamp` where a mod fills it.
+- **Station kinds are datapack files** (`data/<namespace>/cityworld/station/<name>.json`): a pack can add kinds,
+  change a built-in one (a file of the same name) or take one out (the same name with `"weight": 0`). See PALETTES.md,
+  "Station kinds".
+- New setting **`cities.railways.stations`** (true): false builds every station as the plain platform, roof and sign.
+- A mall or a village is no longer planned where a station's building or forecourt could stand (the keep-clear
+  register asks the stations too).
+- Probe `survey:rails` prints the kind dealt to each station; `survey:rails:stations` lays every station out without
+  generating a chunk and prints each one's kind, what was built and why not, a `/tp`, and a tally;
+  `survey:rails:chunks` prints how each station of the generated chunks was laid out, and
+  `survey:rails:chunks:stations` every block of it (for a readback against the saved world).
+- Self-test `stations.check`: the kinds load, every kind is laid out on one track and on two on every heading with
+  nothing in a train's way and a door to its forecourt, the same blocks twice, and every station of the railway
+  check's lines is dealt a kind.
+- **Railways cross roads three ways, chosen by the ground.** A line that meets a highway now takes whichever
+  crossing moves it least from the level it would run at anyway: a **level crossing** where road and line are
+  about one height (single roads only), a **viaduct over the road** where the line is already high or the road is a
+  dual carriageway or a motorway, and a **road bridge over the line** where the line is low or can drop under: the
+  line runs through a short covered way and the road is carried over it with a parapet along each kerb. Before,
+  a line climbed over or crossed on the level and a wide road was never crossed at all.
+- **Viaduct piers keep off the carriageways.** A viaduct over a road stands on a pier outside each kerb and, over a
+  dual carriageway, one in the median; there is full headroom over every lane.
+- **Level crossings have barriers.** At each of the four corners, where the road's kerb meets the edge of the track,
+  stands a raised red and white barrier with a lamp on top; each approach has a warning sign on the near side (the
+  left: these roads drive on the left) and a stop line across the road, three blocks short of the rails. Nothing
+  stands on the road or the track. `cities.railways.crossings.gates` turns the barriers, signs and lines off (a
+  plain lamp post stays at each corner).
+- **Lines cross more roads.** A crossing used to cost a route so much that a line all but never made one, and a
+  line whose every route met a wide road was not built. A crossing now costs what `cities.railways.crossings.detour`
+  says (200), a line may have a station on either side of its highway, and a road counts as wide only where it
+  is wide at the crossing.
+- **Two railways never lie a few blocks apart by accident.** Lines are planned in a fixed order (main lines first,
+  then the longer), and each keeps `cities.railways.crossings.apart` (24) blocks from the lines before it, or crosses
+  them: over on a viaduct, or under in a covered way, with `clearance` (8) blocks from one bed to the other. Vanilla
+  rails cannot cross on the level, so lines never do. A double line crosses a double line the same way.
+- A line that passes under a road or another line may dip up to five blocks below the sea's level, but only where
+  the whole dip lies under dry land standing two blocks or more above the water.
+- New settings `cities.railways.crossings` {`roadBridges`, `overEachOther`, `clearance`, `apart`, `detour`, `gates`}.
+- `survey:rails` prints the crossings by kind and every pair of lines within 8 blocks of each other.
 
 ## 7.10.0 (unreleased)
 

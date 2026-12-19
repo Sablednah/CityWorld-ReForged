@@ -2046,6 +2046,10 @@ public final class ChunkProbe {
                         rigs, rigsInOcean);
                 return;
             }
+            if (spec.startsWith("survey:country")) { // the railways of CityWorld's own land (worldgen/CountrySurvey)
+                me.daddychurchill.CityWorld.worldgen.CountrySurvey.run(level, spec);
+                return;
+            }
             if (spec.startsWith("survey:rails")) { // the railways (worldgen/RailwaySurvey)
                 me.daddychurchill.CityWorld.worldgen.RailwaySurvey.run(level, spec);
                 return;

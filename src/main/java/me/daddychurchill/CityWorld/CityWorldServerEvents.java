@@ -76,6 +76,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.worldgen.Wraps.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.ZoneKinds.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.RoadKinds.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.StationKinds.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.Airborne.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.RoomFiles.bind(level.registryAccess());
         }

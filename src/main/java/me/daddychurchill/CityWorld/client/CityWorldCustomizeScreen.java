@@ -775,6 +775,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withHighwayEvery(v))),
                 "With road styles by district: some main roads are highways, a dual carriageway with a median where"
                         + " they cross farmland and the wild, a main road in town. Needs Narrow roads on."));
+        // 8.0: railways across CityWorld's own land (worldgen/CountryRail); vanilla land has the Land page's row
+        pair(row, tip(onOff("Railways between towns", roads.kinds().railways().enabled(),
+                v -> roads = roads.withKinds(roads.kinds().withRailways(roads.kinds().railways().withEnabled(v)))),
+                "On CityWorld's own land, with road styles by district: railway lines from a station in one town to"
+                        + " a station in the next, over the streets on level crossings, over water on viaducts and"
+                        + " through the hills in tunnels, with powered rails all the way. Two tracks between the"
+                        + " bigger towns."));
         flush(row);
         applyLand();
     }

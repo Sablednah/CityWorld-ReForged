@@ -112,6 +112,12 @@ public record CityWorldSettingsData(
                 overgrowth, shops, chosen, caves, subways, structures, cities, roads, addons, zones);
     }
 
+    /** These settings with another {@code roads} group (the self-test's world with railways). */
+    public CityWorldSettingsData withRoads(Roads chosen) {
+        return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
+                overgrowth, shops, decay, caves, subways, structures, cities, chosen, addons, zones);
+    }
+
     /** These settings with another land choice (the Customize screen keeps it across a style change). */
     public CityWorldSettingsData withCities(Cities chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
@@ -475,9 +481,9 @@ public record CityWorldSettingsData(
      * {@code highwayEvery} (7.10): one main road in every this many is a highway (0: none).
      */
     public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
-            boolean narrowRoads, int highwayEvery) {
+            boolean narrowRoads, int highwayEvery, CountryRailways railways) {
 
-        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3);
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3, CountryRailways.DEFAULT);
 
         public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
@@ -487,23 +493,66 @@ public record CityWorldSettingsData(
                 // 7.9: a kind's `width` is kept (lanes and tracks narrower than the ten blocks, with verges)
                 Codec.BOOL.optionalFieldOf("narrowRoads", true).forGetter(Kinds::narrowRoads),
                 // 7.10: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
-                Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery)
+                Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery),
+                // 8.0: railways across CityWorld's own land (worldgen/CountryRail); off unless asked for
+                CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways)
         ).apply(i, Kinds::new));
 
         public Kinds withEnabled(java.util.Optional<Boolean> v) {
-            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery);
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways);
         }
 
         public Kinds withMissingStreets(double v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery);
+            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery, railways);
         }
 
         public Kinds withNarrowRoads(boolean v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery, railways);
         }
 
         public Kinds withHighwayEvery(int v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v, railways);
+        }
+
+        public Kinds withRailways(CountryRailways v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, v);
+        }
+    }
+
+    /**
+     * Railways across CityWorld's own land (8.0, {@code worldgen/CountryRail}; {@code roads.kinds.railways}): lines
+     * along the grid, in a strip of their own, from a station in one town to a station in the next, over the streets
+     * on level crossings, over water on a viaduct and through a hill in a bore. Vanilla land has its own
+     * ({@code cities.railways}). Off in any world made before 7.8 whatever this says.
+     *
+     * @param enabled        off by default
+     * @param every          a line in every this many districts, each way, on average (1: one through every district)
+     * @param stationEvery   a station in every this many districts along a line, where there is a town to put it in
+     * @param longestRun     the most districts from one station to the next: towns further apart are not joined
+     * @param longestViaduct the longest stretch of open water a line crosses, in blocks; a wider sea is not crossed
+     * @param doubleTrack    a line with a town this many districts big (of the nine round its station) at either end
+     *                       has two tracks; 0: every line is single
+     * @param poweredEvery   the most rails from one powered rail to the next
+     * @param northSouth     whether lines run north to south as well as west to east (they cross on a bridge)
+     */
+    public record CountryRailways(boolean enabled, int every, int stationEvery, int longestRun, int longestViaduct,
+            int doubleTrack, int poweredEvery, boolean northSouth) {
+
+        public static final CountryRailways DEFAULT = new CountryRailways(false, 3, 4, 24, 640, 5, 24, true);
+
+        public static final Codec<CountryRailways> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", false).forGetter(CountryRailways::enabled),
+                Codec.intRange(1, 16).optionalFieldOf("every", 3).forGetter(CountryRailways::every),
+                Codec.intRange(2, 16).optionalFieldOf("stationEvery", 4).forGetter(CountryRailways::stationEvery),
+                Codec.intRange(2, 96).optionalFieldOf("longestRun", 24).forGetter(CountryRailways::longestRun),
+                Codec.intRange(0, 4096).optionalFieldOf("longestViaduct", 640).forGetter(CountryRailways::longestViaduct),
+                Codec.intRange(0, 9).optionalFieldOf("doubleTrack", 5).forGetter(CountryRailways::doubleTrack),
+                Codec.intRange(8, 96).optionalFieldOf("poweredEvery", 24).forGetter(CountryRailways::poweredEvery),
+                Codec.BOOL.optionalFieldOf("northSouth", true).forGetter(CountryRailways::northSouth)
+        ).apply(i, CountryRailways::new));
+
+        public CountryRailways withEnabled(boolean v) {
+            return new CountryRailways(v, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery, northSouth);
         }
     }
 
@@ -875,10 +924,22 @@ public record CityWorldSettingsData(
      * @param levelCrossings whether a line may cross a single-carriageway highway on the level, where it cannot climb
      *                       over it at its grade; off, such a line is not built. A dual carriageway or a motorway is
      *                       only ever crossed over (worldgen/Crossings)
+     * @param stations       whether a station is built by kind (worldgen/StationKinds: a building, a canopy, a
+     *                       forecourt, a footbridge, from datapack files); off, every station is the plain platform
+     * @param crossings      how a line crosses roads and other lines ({@link RailCrossings})
      */
-    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
+    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
+            RailCrossings crossings) {
 
-        public static final Railways DEFAULT = new Railways(false, 24, true, 3);
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, true, RailCrossings.DEFAULT);
+        }
+
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, stations, RailCrossings.DEFAULT);
+        }
+
+        public static final Railways DEFAULT = new Railways(false, 24, true, 3, true);
 
         public static final Codec<Railways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Railways::enabled),
@@ -886,12 +947,50 @@ public record CityWorldSettingsData(
                 Codec.BOOL.optionalFieldOf("levelCrossings", true).forGetter(Railways::levelCrossings),
                 // a main line has two tracks, one each way (owner, 2026-12-17: "most rail lines are dual"): a line
                 // with a city this many districts across or more at either end; 0: every line is single
-                Codec.intRange(0, 16).optionalFieldOf("doubleTrack", 3).forGetter(Railways::doubleTrack)
+                Codec.intRange(0, 16).optionalFieldOf("doubleTrack", 3).forGetter(Railways::doubleTrack),
+                // stations by kind (worldgen/StationKinds: a building, a canopy, a forecourt, by the city's size and
+                // the biome, from data/<namespace>/cityworld/station); false: the plain platform, roof and sign
+                Codec.BOOL.optionalFieldOf("stations", true).forGetter(Railways::stations),
+                RailCrossings.CODEC.optionalFieldOf("crossings", RailCrossings.DEFAULT).forGetter(Railways::crossings)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings, doubleTrack);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings);
         }
+
+        public Railways withCrossings(RailCrossings v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v);
+        }
+    }
+
+    /**
+     * {@code cities.railways.crossings} (8.0): how a railway crosses the highways and the other railways
+     * (worldgen/Crossings). Whether it crosses a single road on the level at all is {@code railways.levelCrossings}.
+     *
+     * @param roadBridges   whether a line may pass under a highway that is on the ground, the road carried over its
+     *                      cutting on a bridge; off, a line goes over such a road or crosses it on the level
+     * @param overEachOther whether a line may cross another line, over it on a viaduct or under it; off, a line whose
+     *                      every route would cross another is not built
+     * @param clearance     blocks from a line's bed up to the deck (or the other line's bed) over it, and from a deck
+     *                      up to the bed of a line over it
+     * @param apart         the least distance between the tracks of two lines that do not cross
+     * @param detour        how much harder ground a line will take to be spared one crossing, as blocks of ground out
+     *                      of level along its way: low, lines cross roads freely; high, they keep to their side
+     * @param gates         whether a level crossing has its lamps, raised barriers and warning signs
+     */
+    public record RailCrossings(boolean roadBridges, boolean overEachOther, int clearance, int apart, int detour,
+            boolean gates) {
+
+        public static final RailCrossings DEFAULT = new RailCrossings(true, true, 8, 24, 200, true);
+
+        public static final Codec<RailCrossings> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("roadBridges", true).forGetter(RailCrossings::roadBridges),
+                Codec.BOOL.optionalFieldOf("overEachOther", true).forGetter(RailCrossings::overEachOther),
+                Codec.intRange(8, 12).optionalFieldOf("clearance", 8).forGetter(RailCrossings::clearance),
+                Codec.intRange(16, 96).optionalFieldOf("apart", 24).forGetter(RailCrossings::apart),
+                Codec.intRange(0, 5000).optionalFieldOf("detour", 200).forGetter(RailCrossings::detour),
+                Codec.BOOL.optionalFieldOf("gates", true).forGetter(RailCrossings::gates)
+        ).apply(i, RailCrossings::new));
     }
 
     public record Oceans(boolean enabled, int size, double rarity, int depth, double shelf, double rigs, double seas) {

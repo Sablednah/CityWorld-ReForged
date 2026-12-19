@@ -1,0 +1,49 @@
+{
+  "where": {
+    "max_districts": 2,
+    "biomes": [
+      "#c:is_desert",
+      "#forge:is_desert",
+      "desert",
+      "dune",
+      "!snowy"
+    ]
+  },
+  "platform": {
+    "surface": "minecraft:smooth_sandstone",
+    "edge": "minecraft:cut_sandstone",
+    "base": "minecraft:sandstone"
+  },
+  "canopy": {
+    "type": "none"
+  },
+  "building": {
+    "type": "shelter",
+    "length": 7,
+    "walls": "minecraft:sandstone",
+    "trim": "minecraft:cut_sandstone",
+    "base": "minecraft:sandstone",
+    "floor": "minecraft:smooth_sandstone",
+    "roof_slab": "minecraft:smooth_sandstone_slab",
+    "windows": "minecraft:birch_fence"
+  },
+  "forecourt": {
+    "depth": 3,
+    "surface": "minecraft:sandstone",
+    "edge": "minecraft:cut_sandstone",
+    "lamps": false,
+    "benches": false
+  },
+  "footbridge": {
+    "type": "crossing",
+    "deck": "minecraft:smooth_sandstone"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:sandstone_wall",
+    "lamp_every": 10,
+    "bench": "minecraft:birch_stairs",
+    "sign": "minecraft:birch_sign",
+    "buffer": "minecraft:chiseled_sandstone"
+  }
+}

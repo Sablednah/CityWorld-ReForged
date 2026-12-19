@@ -514,9 +514,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     {
                         final CityWorldGenerator bound = local;
                         local.buildingBiomes = (cx, cz) -> buildingBiome(bound, cx, cz);
+                        local.landBiomes = (x, z) -> landBiome(bound, x, z);
                         local.vanillaLand = vanillaTerrain();
                         local.buildingKinds = buildingKinds();
                         local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
+                        local.countryRail = CountryRail.of(local); // (null unless roads.kinds.railways is on)
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.
@@ -692,6 +694,20 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             CityWorldChunkGenerator source = twinSource(false);
             CityWorldGenerator theirs = source == null ? null : source.context;
             return theirs == null ? null : theirs.buildingBiomeAt(chunkX, chunkZ);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The biome of the land over a block column ({@code CityWorldGenerator.landBiomeAt}): on vanilla land the
+     * surface biome there, read at the sky as {@link #buildingBiome} does outside a city. Null elsewhere (the
+     * building biome answers).
+     */
+    private Holder<Biome> landBiome(CityWorldGenerator context, int x, int z) {
+        try {
+            return vanillaTerrain() ? vanillaOverworld().getBiomeSource().getNoiseBiome(x >> 2, (context.height - 1) >> 2, z >> 2,
+                    vanillaOverworldRandom.sampler()) : null;
         } catch (RuntimeException e) {
             return null;
         }
@@ -3410,6 +3426,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         super.createStructures(registryAccess, structureState, structureManager, chunk, templateManager, dimension);
         if (vanillaTerrain() && works != null && !works.isEmpty())
             dropStartsOnHighways(chunk);
+        // (as off the railways of CityWorld's own land: worldgen/CountryRail)
+        CountryRail countryRail = context(chunk).countryRail;
+        if (countryRail != null)
+            countryRail.dropStarts(chunk);
         // A set kept to the wild (settings structures.wildernessOnly, or #cityworld:wilderness_only) is taken back out
         // of a chunk the city would build: Arboria's ponds are structures, and every one of them cut a city in two
         // (a player's report, 2026-10-29). Done after vanilla's placement, with its own public setter, so the start
@@ -3830,6 +3850,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
 
         // A buried structure that got a cavern (#cityworld:carve_cavern — bastions) gets a way down to it.
         drawCavernShafts(context, level, chunk, structureManager);
+
+        // the railways of CityWorld's own land, over everything else of the chunk (worldgen/CountryRail)
+        if (context.countryRail != null)
+            CountryRailDrawing.draw(context.countryRail, context, level, chunk);
     }
 
     /**

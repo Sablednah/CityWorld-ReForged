@@ -675,8 +675,15 @@ only where highways are on):
 |---|---|---|
 | `enabled` | `false` | **Railways** in Customize. A railway beside each highway that is built, from a station outside one city to a station outside the next: vanilla rails on gravel, powered rails, cuttings, embankments, viaducts and tunnels, a buffer stop and a name board at each end. No trains. Planning a line reads the land along it, so a world with railways on takes longer to start and to reach a new city. |
 | `poweredEvery` | `24` | The most rails from one powered rail to the next on level track (there is one on every climb too). `8`–`96`. |
-| `levelCrossings` | `true` | A line may cross a single-carriageway highway on the level where it cannot climb over it. Off, such a line is not built. A dual carriageway or a motorway is only ever crossed on a viaduct. |
+| `levelCrossings` | `true` | Whether a line may cross a single-carriageway highway on the level where the two are about one height. Off, it goes over or under every road. A dual carriageway or a motorway is never crossed on the level. |
 | `doubleTrack` | `3` | A main line has two tracks, one each way, four blocks apart, and a platform on each side at its stations: a line with a city this many districts across or more at either end, which is most lines. A lesser line, between two small towns, has one track. `0` for single track everywhere, `1` for two tracks everywhere. |
+| `stations` | `true` | Stations are built by kind: a halt, a town station, a city terminus, desert and badlands ones, and any a datapack adds (`data/<namespace>/cityworld/station/`, see "Station kinds" in the palettes page). `false`: every station is the plain platform with a slab roof and a sign. Not in the Customize screen. |
+| `crossings.roadBridges` | `true` | Whether a railway may pass under a highway that is on the ground, the road carried over the line on a bridge. Off, a line goes over such a road on a viaduct or crosses it on the level. |
+| `crossings.overEachOther` | `true` | Whether a railway may cross another railway, over it on a viaduct or under it in a covered way. Off, a line whose every route would cross another line is not built. |
+| `crossings.clearance` | `8` | Blocks from a line's bed up to a road deck or another line's bed over it, and from a road's deck up to the bed of a line over it (8 to 12). |
+| `crossings.apart` | `24` | The least distance in blocks between the tracks of two lines that do not cross (16 to 96). |
+| `crossings.detour` | `200` | How much awkward ground a line will take to be spared one crossing. Low, lines cross roads freely; high (1500 was the old behaviour), they keep to their own side of every road. 0 to 5000. |
+| `crossings.gates` | `true` | Whether a level crossing has its barriers, warning signs and stop lines. Off, only a lamp at each corner. |
 
 `oceans` is a group of its own:
 
