@@ -288,6 +288,7 @@ public final class CityWorldSelfTest {
             checkZones();
             checkRoadKinds(server);
             checkTautDeck();
+            checkRailways();
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4184,6 +4185,159 @@ public final class CityWorldSelfTest {
      * lines apart on both axes and answer the same asked again, and the self-test's world (made now, so stamped for
      * them) lays a kind on some of its roads and leaves the world's one road on the rest.
      */
+    /**
+     * 8.0: railways on vanilla land, on the highway check's land (flat, a ridge and a river between the cells). Every
+     * line planned is one track from end to end: each cell beside the last and at most a block up or down, every rail
+     * joined to both its neighbours, a station level along its platform, a powered rail on every slope and never more
+     * than {@code poweredEvery} rails from the last (but across a level crossing, where there can be none), and no
+     * crossing left with less room than the table asks. Asked twice, the plan is the same.
+     */
+    private void checkRailways() {
+        final int ridgeX0 = 2000, ridgeX1 = 2096, riverZ0 = 2000, riverZ1 = 2040;
+        me.daddychurchill.CityWorld.worldgen.CitySites.Heights land = (x, z) -> x >= ridgeX0 && x <= ridgeX1 ? 110
+                : z >= riverZ0 && z <= riverZ1 ? 55 : 70;
+        var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
+        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3);
+        java.util.List<String> signatures = new java.util.ArrayList<>();
+        int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0;
+        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+        for (int pass = 0; pass < 2; pass++) {
+            var sites = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, land,
+                    (x, z) -> z >= riverZ0 && z <= riverZ1 && !(x >= ridgeX0 && x <= ridgeX1), cities);
+            var highways = new me.daddychurchill.CityWorld.worldgen.Highways(sites, null, cities.highways(), null, false, true);
+            var rails = new me.daddychurchill.CityWorld.worldgen.Railways(sites, highways, null, cities.highways().reach(),
+                    settings);
+            java.util.List<String> refusals = new java.util.ArrayList<>();
+            var links = rails.linksOfCells(0, 0, 1, 1, refusals);
+            StringBuilder signature = new StringBuilder();
+            for (var link : links) {
+                int n = link.cells();
+                signature.append(n).append(':').append(link.x()[0]).append(',').append(link.z()[0]).append(',')
+                        .append(java.util.Arrays.hashCode(link.x()) ^ java.util.Arrays.hashCode(link.z()) * 31
+                                ^ java.util.Arrays.hashCode(link.bed()) * 961)
+                        .append(' ');
+                if (pass > 0)
+                    continue;
+                lines++;
+                cells += n;
+                String name = "railway (" + link.a().centreX() + "," + link.a().centreZ() + ")->(" + link.b().centreX() + ","
+                        + link.b().centreZ() + ")";
+                int station = me.daddychurchill.CityWorld.worldgen.Railways.STATION_LEN;
+                if (n < 2 * station + 2) {
+                    fail(name + " is " + n + " cells: shorter than its two stations");
+                    continue;
+                }
+                int apart = 0, jumps = 0, slopesUnpowered = 0, gap = 0, lastPowered = -1;
+                boolean levelSince = false;
+                for (int i = 0; i < n; i++) {
+                    kinds.merge(link.kind()[i].name(), 1, Integer::sum);
+                    if (i > 0 && Math.abs(link.x()[i] - link.x()[i - 1]) + Math.abs(link.z()[i] - link.z()[i - 1]) != 1)
+                        apart++;
+                    if (i > 0 && Math.abs(link.bed()[i] - link.bed()[i - 1]) > 1)
+                        jumps++;
+                    if (link.shape()[i].isAscending() && !link.powered()[i] && i > 0 && i < n - 1)
+                        slopesUnpowered++;
+                    if (link.kind()[i] == me.daddychurchill.CityWorld.worldgen.Railways.Kind.LEVEL)
+                        levelSince = true;
+                    if (link.powered()[i]) {
+                        if (!levelSince && lastPowered >= 0)
+                            gap = Math.max(gap, i - lastPowered);
+                        lastPowered = i;
+                        levelSince = false;
+                    }
+                }
+                widest = Math.max(widest, gap);
+                for (int i = 1; i < station; i++)
+                    if (link.bed()[i] != link.bed()[0] || link.bed()[n - 1 - i] != link.bed()[n - 1]) {
+                        fail(name + ": a station is not level along its platform (cell " + i + ")");
+                        break;
+                    }
+                int breaks = me.daddychurchill.CityWorld.worldgen.Railways.breaks(link);
+                if (apart > 0 || jumps > 0 || breaks > 0)
+                    fail(name + " is not one track: " + apart + " cells not beside the last, " + jumps
+                            + " steps of more than a block, " + breaks + " rails not joined to both neighbours");
+                if (slopesUnpowered > 0)
+                    fail(name + ": " + slopesUnpowered + " climbing rails are not powered");
+                if (gap > settings.poweredEvery())
+                    fail(name + ": " + gap + " rails between two powered rails, over the " + settings.poweredEvery() + " asked");
+                if (link.stats().blocking() > 0)
+                    fail(name + ": " + link.stats().blocking() + " crossings leave a road less room than the table asks");
+                // nothing of a line on a city's ground: its stations stand past the city's last chunk
+                int onCity = 0;
+                for (int i = 0; i < n; i++)
+                    if (sites.isCityChunk(link.x()[i] >> 4, link.z()[i] >> 4))
+                        onCity++;
+                if (onCity > 0)
+                    fail(name + ": " + onCity + " cells of track on a city's ground");
+                // a main line (one of its cities three districts across or more) has a second track, clear of the first
+                boolean main = Math.max(link.a().districts(), link.b().districts()) >= settings.doubleTrack();
+                if (link.twin() != main)
+                    fail(name + (main ? " is a main line with one track" : " is a lesser line with two tracks"));
+                if (link.twin()) {
+                    doubles++;
+                    java.util.Set<Long> first = new java.util.HashSet<>();
+                    for (int i = 0; i < n; i++)
+                        first.add(((long) link.x()[i] << 32) ^ (link.z()[i] & 0xffffffffL));
+                    int touching = 0;
+                    for (int i = 0; i < n; i++) {
+                        int tx = link.x()[i] + link.twinX(), tz = link.z()[i] + link.twinZ();
+                        if (first.contains(((long) tx << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) (tx + 1) << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) (tx - 1) << 32) ^ (tz & 0xffffffffL))
+                                || first.contains(((long) tx << 32) ^ ((tz + 1) & 0xffffffffL))
+                                || first.contains(((long) tx << 32) ^ ((tz - 1) & 0xffffffffL)))
+                            touching++;
+                    }
+                    if (touching > 0)
+                        fail(name + ": " + touching + " rails of its second track touch the first");
+                }
+            }
+            if (pass == 0)
+                refused = refusals.size();
+            signatures.add(signature.toString());
+        }
+        if (lines == 0)
+            fail("railways: no line planned among four cells of flat land (" + refused + " refused)");
+        if (!signatures.get(0).equals(signatures.get(1)))
+            fail("railways: the same land planned twice gave different lines");
+        // the crossings table: a railway never meets another on the level, a wide road is only ever bridged
+        if (!me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.RAILWAY, true).isEmpty())
+            fail("railways: the crossings table lets a railway cross a railway");
+        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.WIDE_ROAD, true)
+                .contains(me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL))
+            fail("railways: the crossings table lets a railway cross a dual carriageway on the level");
+        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.ROAD, false)
+                .contains(me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL))
+            fail("railways: level crossings turned off, and the table still offers one");
+        if (me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.enabled())
+            fail("railways: on by default");
+        // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
+        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2);
+        var written = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(asked)).result().orElse(null);
+        var read = written == null ? null : codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+        if (read == null || !asked.equals(read.railways()))
+            fail("cities.railways did not survive its codec: " + (read == null ? null : read.railways()));
+        else if (written.isJsonObject() && written.getAsJsonObject().has("railways")) {
+            written.getAsJsonObject().remove("railways");
+            var old = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+            if (old == null || old.railways().enabled())
+                fail("cities without a railways group does not read as railways off");
+        } else
+            fail("cities.railways is not written under that name in the cities group: " + written);
+        // cities.riverWalls the same way: the default where it was never written, and its own value back
+        if (read != null && read.riverWalls() != me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.RIVER_WALLS)
+            fail("cities.riverWalls does not read as its default where it is not asked for: " + read.riverWalls());
+        if (written != null && written.isJsonObject()) {
+            written.getAsJsonObject().addProperty("riverWalls", 0);
+            var off = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+            if (off == null || off.riverWalls() != 0)
+                fail("cities.riverWalls 0 did not survive its codec");
+        }
+        report.put("railways.check", lines + " lines (" + doubles + " of two tracks), " + refused + " refused, " + cells + " cells " + kinds
+                + "; at most " + widest + " rails between powered rails; the same planned twice");
+    }
+
     /**
      * 7.10: a highway's deck is the tightest line in a band round the ground ({@code Highways.taut}). On bands made at
      * random: it stays in its band, keeps to the grade the band was made for, is straight where a straight line
