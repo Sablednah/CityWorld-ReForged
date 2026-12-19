@@ -454,6 +454,16 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "own streets, winding round the hills, cut through them, bridged over rivers and tunnelled "
                         + "under the ridges.")));
         addRow(highwaysButton, reach);
+        // cities.railways: a railway beside each highway that is built (worlds made with 7.8 or later)
+        CycleButton<Boolean> railwaysButton = cycle("Railways", new Boolean[] { false, true }, cities.railways().enabled(),
+                v -> Component.literal(v ? "On" : "Off"),
+                v -> cities = cities.withRailways(cities.railways().withEnabled(v)));
+        stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "Vanilla land with highways only: a railway beside each highway, from a station outside one city to a "
+                        + "station outside the other, on cuttings, banks, viaducts and through bores, with powered rails "
+                        + "along it. It crosses a highway over a bridge, or on the level where it cannot climb that "
+                        + "high.")));
+        addRow(railwaysButton, null);
         // cities.maxWater: how much of a city's disc may be sea, which the city then fills in (a player with a
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
         int sea = (int) Math.round(cities.maxWater() * 100);
@@ -476,7 +486,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "Terrarium's zoom 12 is about 16 across.")));
         addRow(coast, settled);
         addAddonRows();
-        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, coast, settled));
+        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, railwaysButton, coast, settled));
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
 
