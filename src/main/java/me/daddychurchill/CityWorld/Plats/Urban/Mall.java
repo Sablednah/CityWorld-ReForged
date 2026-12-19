@@ -309,7 +309,7 @@ public final class Mall {
     /**
      * Whether a mall or its car park may take this chunk as far as the city's ground goes. Anywhere on CityWorld's
      * own land; in a vanilla-land city, a chunk of its disc, or one just past the edge that the city's ground can
-     * be carried on under ({@code CitySites.spillSite}) and no highway crosses. Past that the land is vanilla's and
+     * be carried on under ({@code CitySites.spillSite}) and no highway or railway crosses. Past that the land is vanilla's and
      * nothing is built: the planner reads every chunk out there as one above the street, which passes for
      * levellable, and a mall planned across the edge was drawn only as far as it (owner, 2026-11-23).
      */
@@ -319,8 +319,8 @@ public final class Mall {
             return true;
         if (sites.spillSite(chunkX, chunkZ) == null)
             return false;
-        var highways = generator.highways;
-        return highways == null || !highways.crosses(chunkX * 16, chunkZ * 16, chunkX * 16 + 15, chunkZ * 16 + 15, 2);
+        var works = generator.works; // the highways and railways
+        return works == null || !works.crosses(chunkX * 16, chunkZ * 16, chunkX * 16 + 15, chunkZ * 16 + 15, 2);
     }
 
     private static boolean nominated(CityWorldGenerator generator, int originX, int originZ) {

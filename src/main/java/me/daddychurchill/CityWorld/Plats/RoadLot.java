@@ -2631,6 +2631,26 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	/**
+	 * How many blocks lie between the middle of one side of this chunk ({@code dx, dz}: the way out through it) and
+	 * the road's roadway: a narrow road's verge and pavement, which a footpath arriving there walks on across. 0 for
+	 * a road of the full width, whose pavement is at the chunk's edge. Reads the plan: for drawing only.
+	 */
+	public int softEdge(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ, int dx, int dz) {
+		if (isTunnelOrOverWater(generator))
+			return 0;
+		byte[] lay = layStreet(generator, platmap, platX, platZ, new SurroundingRoads(platmap, platX, platZ, true));
+		if (lay == null)
+			return 0;
+		int x = dx > 0 ? 15 : dx < 0 ? 0 : 8, z = dz > 0 ? 15 : dz < 0 ? 0 : 8, deep = 0;
+		while (deep < 8 && lay[z * 16 + x] != 0) {
+			deep++;
+			x -= dx;
+			z -= dz;
+		}
+		return deep < 8 ? deep : 0;
+	}
+
+	/**
 	 * Whether this road's kind is wider than the ten blocks or has a median (7.10: a dual carriageway), here where
 	 * the street is plain. It is drawn so only where it runs straight ({@link #layDual}); a junction, a bend, a
 	 * tunnel and a bridge on it are the street of ten.
