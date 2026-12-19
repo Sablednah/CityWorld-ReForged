@@ -4197,7 +4197,7 @@ public final class CityWorldSelfTest {
         me.daddychurchill.CityWorld.worldgen.CitySites.Heights land = (x, z) -> x >= ridgeX0 && x <= ridgeX1 ? 110
                 : z >= riverZ0 && z <= riverZ1 ? 55 : 70;
         var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
-        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3);
+        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3, "auto");
         java.util.List<String> signatures = new java.util.ArrayList<>();
         int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0;
         java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
@@ -4262,6 +4262,13 @@ public final class CityWorldSelfTest {
                     fail(name + ": " + gap + " rails between two powered rails, over the " + settings.poweredEvery() + " asked");
                 if (link.stats().blocking() > 0)
                     fail(name + ": " + link.stats().blocking() + " crossings leave a road less room than the table asks");
+                // a train mod's own track on the line (integration/TrackKit): its layout, which is arithmetic and
+                // needs no mod
+                for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits()) {
+                    String wrong = kit.check(link);
+                    if (wrong != null)
+                        fail(name + " as " + kit.id() + " track: " + wrong);
+                }
                 // nothing of a line on a city's ground: its stations stand past the city's last chunk
                 int onCity = 0;
                 for (int i = 0; i < n; i++)
@@ -4313,11 +4320,13 @@ public final class CityWorldSelfTest {
             fail("railways: on by default");
         // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
-        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2);
+        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2, "vanilla");
         var written = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(asked)).result().orElse(null);
         var read = written == null ? null : codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
         if (read == null || !asked.equals(read.railways()))
             fail("cities.railways did not survive its codec: " + (read == null ? null : read.railways()));
+        if (!"auto".equals(me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.track()))
+            fail("cities.railways.track is not automatic by default");
         else if (written.isJsonObject() && written.getAsJsonObject().has("railways")) {
             written.getAsJsonObject().remove("railways");
             var old = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);

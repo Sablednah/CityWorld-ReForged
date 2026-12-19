@@ -95,7 +95,7 @@ public final class Railways {
      */
     public record Link(CitySites.Site a, CitySites.Site b, int[] x, int[] z, int[] bed, RailShape[] shape,
             boolean[] powered, Kind[] kind, boolean[] overRoad, int[] bufferA, int[] bufferB, int platformA,
-            int platformB, int twinX, int twinZ, int minX, int minZ, int maxX, int maxZ, Stats stats,
+            int platformB, int twinX, int twinZ, int minX, int minZ, int maxX, int maxZ, Stats stats, Runs runs,
             java.util.concurrent.atomic.AtomicReferenceArray<Object> memo) {
 
         public int cells() {
@@ -121,6 +121,25 @@ public final class Railways {
     }
 
     /**
+     * The route as the planner set it out, before it was cut into cells: for a track kit that lays straights and
+     * curves of its own (integration/TrackKit) and must not guess them back from a staircase of cells. In
+     * (along, across): along is x where {@code alongX}, else z, and the line runs toward {@code su} (1 or -1) from
+     * cell 0 at {@code (startA, acrossA)} to its last cell at {@code (startB, acrossB)}. Where the two rows differ
+     * the line is three straights: along the first row to a bend whose corner (where the two centrelines meet) is the
+     * middle of the cell {@code corner1} along, then at 45 degrees to the corner in the cell {@code corner2} along on
+     * the second row, then along that row. Each bend is an arc of {@link #RADIUS}, {@link #TANGENT} from its corner
+     * either way. Where the rows are the same the line is one straight and the corners mean nothing.
+     */
+    public record Runs(boolean alongX, int su, int startA, int acrossA, int startB, int acrossB, int corner1,
+            int corner2) {
+
+        /** How far the second row is from the first, signed. */
+        public int shift() {
+            return acrossB - acrossA;
+        }
+    }
+
+    /**
      * What planning found, for the survey: the crossings by the way each was made, and how many leave the road with
      * less room than the table asks ({@code blocking}: 0 in any line that is built, the check of the check).
      */
@@ -134,6 +153,8 @@ public final class Railways {
     private final CitySites.Heights rough;
     private final int reach, seaLevel, poweredEvery, doubleTrack;
     private final boolean levelCrossings;
+    private final String track;
+    private final CityWorldSettingsData.Railways settings;
     private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<java.util.Optional<Link>>> links =
             new ConcurrentHashMap<>();
     /** Why a link was not planned, for the survey. */
@@ -155,6 +176,18 @@ public final class Railways {
         this.poweredEvery = settings.poweredEvery();
         this.levelCrossings = settings.levelCrossings();
         this.doubleTrack = settings.doubleTrack();
+        this.track = settings.track();
+        this.settings = settings;
+    }
+
+    /** {@code cities.railways} as this world has it (a track kit's own numbers are in it). */
+    public CityWorldSettingsData.Railways settings() {
+        return settings;
+    }
+
+    /** {@code cities.railways.track}: which track the lines are laid in (integration/TrackKits). */
+    public String track() {
+        return track;
     }
 
     /** Whether this column is on a highway's deck or kerb, or within {@code margin} of it. */
@@ -852,7 +885,10 @@ public final class Railways {
                 minSpacing == Double.MAX_VALUE ? -1 : minSpacing, climbs, moved, tried,
                 (System.nanoTime() - started) / 1_000_000, ground, detail.toString());
         return new Link(a, b, xs, zs, bed, shape, powered, kind, overRoad, bufferA, bufferB, platformA, platformB,
-                twinX, twinZ, minX, minZ, maxX, maxZ, stats, new java.util.concurrent.atomic.AtomicReferenceArray<>(2));
+                twinX, twinZ, minX, minZ, maxX, maxZ, stats,
+                new Runs(alongX, su, startA, acrossA, startB, acrossB, m == 0 ? startA : endA + su * bestA1,
+                        m == 0 ? startA : endA + su * bestA1 + su * Math.abs(m)),
+                new java.util.concurrent.atomic.AtomicReferenceArray<>(2));
     }
 
     /** The block a highway's deck is laid in here, as the generator draws it (its deckY: a slab step is the half above). */

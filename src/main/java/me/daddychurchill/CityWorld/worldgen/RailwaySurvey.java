@@ -121,6 +121,14 @@ public final class RailwaySurvey {
             CityWorldMod.LOGGER.warn("SURVEY rail {} profile (every 64 cells): {}", li, profile);
             if (!st.detail().isEmpty())
                 CityWorldMod.LOGGER.warn("SURVEY rail {} crossings: {}", li, st.detail());
+            // where its two stations are (the first and the last cell): somewhere to go and look
+            CityWorldMod.LOGGER.warn("SURVEY rail {} stations: {} {} {} and {} {} {}", li, link.x()[0], link.bed()[0] + 1,
+                    link.z()[0], link.x()[link.cells() - 1], link.bed()[link.cells() - 1] + 1, link.z()[link.cells() - 1]);
+            // a train mod's own layout of the line (integration/TrackKit), checked whether the mod is here or not
+            for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits()) {
+                String wrong = kit.check(link);
+                CityWorldMod.LOGGER.warn("SURVEY rail {} as {} track: {}", li, kit.id(), wrong == null ? "sound" : "WRONG: " + wrong);
+            }
         }
         // where two lines meet (a cell of one within two blocks of a cell of another): the table refuses it
         // (Crossings.Meets.RAILWAY), but a line is planned alone, so this is where it would be seen
@@ -189,7 +197,24 @@ public final class RailwaySurvey {
             java.nio.file.Files.writeString(java.nio.file.Path.of("rail-cells.txt"), cellFile);
             CityWorldMod.LOGGER.warn("SURVEY rail {}: generating {} chunks", which, chunks.size());
             generate(level, chunks);
-            walk(level, link, from, to);
+            var kit = me.daddychurchill.CityWorld.integration.TrackKits.begun(link);
+            if (kit == null)
+                walk(level, link, from, to);
+            else {
+                // a train mod's track: what the kit planned (written beside the cells, for a readback of the saved
+                // region) and what its mod has made of it, once the server has had the ticks to hand it over
+                java.nio.file.Path file = java.nio.file.Path.of("rail-track.txt");
+                List<String> said = List.of();
+                for (int waited = 0; waited < 120; waited++) {
+                    Thread.sleep(1000);
+                    said = level.getServer().submit(() -> kit.survey(level, cw.getContext(level), rails, link, file)).join();
+                    if (said.stream().noneMatch(s -> s.contains("still in hand")))
+                        break;
+                }
+                for (String line : said)
+                    CityWorldMod.LOGGER.warn("SURVEY rail {} {}", which, line);
+                level.getServer().submit(() -> level.getServer().saveEverything(true, true, true)).join();
+            }
             report(level);
         }
     }

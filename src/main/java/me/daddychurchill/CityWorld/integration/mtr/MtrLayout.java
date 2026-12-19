@@ -1,0 +1,494 @@
+package me.daddychurchill.CityWorld.integration.mtr;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+import me.daddychurchill.CityWorld.worldgen.Railways;
+
+/**
+ * A railway line set out for Minecraft Transit Railway: the nodes its rails run between, the rails, and the few
+ * blocks the line needs in the world for them ({@link MtrTrack} lays both). Pure arithmetic on the planner's line
+ * ({@link Railways.Link}: its cells for the heights, its {@link Railways.Runs} for the straights and the corners), so
+ * it is the same on every thread and in a game without the mod.
+ * <p>MTR's rails are not blocks. A rail is a piece of data joining two nodes (a block position and a compass angle
+ * each) and MTR draws it, and runs its trains, along the straight or the arc between them; the only blocks are the
+ * node blocks at its ends. So a line here is a chain of nodes:
+ * <ul>
+ * <li>each station's forty cells are one platform rail (MTR makes a platform of a platform rail, and a train stops
+ * at its middle);</li>
+ * <li>a straight has a node every {@link #SPLIT} blocks at most;</li>
+ * <li>each 45-degree bend is one rail from a node {@link #TANGENT} blocks before the corner to a node
+ * {@link #TANGENT_DIAGONAL} diagonal steps after it, which MTR draws as an arc of about the planner's radius;</li>
+ * <li>where the bed climbs a block, the rail climbs over the {@link #RAMP} blocks before the step (MTR eases a rail
+ * between two heights), with ballast under it where it leaves the bed: a slab under the upper half.</li>
+ * </ul>
+ * A main line's second track is the first again, {@code twinX, twinZ} to the side.
+ * <p>The idea of laying a planned line as MTR nodes and rails, and the form of MTR's own rail and station records,
+ * come from bnair123's fork of CityWorld ReForged (github.com/bnair123/CityWorld-ReForged, GPL-3.0, its
+ * {@code integration/mtr/MtrRails}); the layout here is written for this planner.
+ */
+public final class MtrLayout {
+
+    /** The longest rail of a straight, in blocks. */
+    public static final int SPLIT = 32;
+    /** How many blocks a rail takes to climb one. */
+    public static final int RAMP = 8;
+    /** A bend's nodes: this far from its corner along the compass, and this many diagonal steps from it. */
+    public static final int TANGENT = 14, TANGENT_DIAGONAL = 10;
+
+    /** What a block of the layout is. */
+    public static final byte NODE = 0, SLAB = 1, BALLAST = 2, PLATFORM = 3, BED = 4;
+
+    /** The compass, by eighths: east, south-east, south, south-west, west, north-west, north, north-east. */
+    public static final int[] STEP_X = { 1, 1, 0, -1, -1, -1, 0, 1 }, STEP_Z = { 0, 1, 1, 1, 0, -1, -1, -1 };
+
+    /** A rail's end: a block position, and the heading of the track through it (toward the line's far end). */
+    public record Node(int x, int y, int z, int dir) {
+    }
+
+    /**
+     * A rail from {@code a} to {@code b}, of the first track. {@code platform}: a station's (0 the first city's, 1
+     * the other's), else -1. {@code bend}: an arc.
+     */
+    public record Rail(Node a, Node b, int platform, boolean bend) {
+
+        public double length() {
+            return Math.hypot(b.x - a.x, b.z - a.z);
+        }
+    }
+
+    /** A block the line needs: {@code what} one of the constants above, {@code dir} a node's heading or a platform's facing. */
+    public record Put(int x, int y, int z, byte what, byte dir) {
+    }
+
+    private final Railways.Link link;
+    private final Map<Long, Integer> cellAt = new HashMap<>();
+    /** The first track's nodes in order, and its rails in order. */
+    public final List<Node> nodes = new ArrayList<>();
+    public final List<Rail> rails = new ArrayList<>();
+    /** Every block of both tracks, by chunk ({@code ChunkPos.asLong}). */
+    public final Map<Long, List<Put>> byChunk = new HashMap<>();
+    /** Each station's ground, both tracks and their platforms: {minX, minZ, maxX, maxZ}. */
+    public final int[][] station = new int[2][];
+    /** The most a rail stands over the bed and the most it is under it, anywhere: for the check. */
+    double highest, lowest;
+    int puts;
+
+    private MtrLayout(Railways.Link link) {
+        this.link = link;
+        for (int i = 0; i < link.cells(); i++)
+            cellAt.putIfAbsent(column(link.x()[i], link.z()[i]), i);
+    }
+
+    private static long column(int x, int z) {
+        return (long) x << 32 | z & 0xFFFFFFFFL;
+    }
+
+    /** The layout of this line, or null where it cannot be set out (such a line is laid in rails). */
+    public static MtrLayout of(Railways.Link link) {
+        try {
+            MtrLayout layout = new MtrLayout(link);
+            return layout.build() ? layout : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    // --- the ground under a rail ---------------------------------------------------------------------------------------
+
+    /** The cell at this column, or the nearest of the eight round it (the lowest index), or -1. */
+    private int cellNear(int x, int z) {
+        Integer at = cellAt.get(column(x, z));
+        if (at != null)
+            return at;
+        int best = -1;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                Integer c = cellAt.get(column(x + dx, z + dz));
+                if (c != null && (best < 0 || c < best))
+                    best = c;
+            }
+        return best;
+    }
+
+    /**
+     * The bed under a rail at this column: the cell's own, or between cells (a diagonal's centreline at a kink) the
+     * highest of the cells round it, which the layout then makes sure of ({@link #BED}).
+     */
+    private int support(int x, int z) {
+        Integer at = cellAt.get(column(x, z));
+        if (at != null)
+            return link.bed()[at];
+        int best = Integer.MIN_VALUE;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                Integer c = cellAt.get(column(x + dx, z + dz));
+                if (c != null)
+                    best = Math.max(best, link.bed()[c]);
+            }
+        if (best == Integer.MIN_VALUE)
+            throw new IllegalStateException("no bed at " + x + "," + z);
+        return best;
+    }
+
+    // --- setting out ---------------------------------------------------------------------------------------------------
+
+    /** A straight: {@code count + 1} columns from {@code (x, z)} by {@code dir}. */
+    private record Straight(int x, int z, int dir, int count, int platform) {
+
+        int xAt(int k) {
+            return x + STEP_X[dir] * k;
+        }
+
+        int zAt(int k) {
+            return z + STEP_Z[dir] * k;
+        }
+    }
+
+    private boolean build() {
+        Railways.Runs r = link.runs();
+        int n = link.cells(), len = Railways.STATION_LEN;
+        if (r == null || n < 2 * len + 2)
+            return false;
+        boolean ax = r.alongX();
+        int su = r.su(), m = r.shift(), sm = Integer.signum(m);
+        int axis = ax ? (su > 0 ? 0 : 4) : (su > 0 ? 2 : 6);
+        // the planner's (along, across) in the world
+        int x0 = ax ? r.startA() : r.acrossA(), z0 = ax ? r.acrossA() : r.startA();
+        int x1 = ax ? r.startB() : r.acrossB(), z1 = ax ? r.acrossB() : r.startB();
+        if (x0 != link.x()[0] || z0 != link.z()[0] || x1 != link.x()[n - 1] || z1 != link.z()[n - 1])
+            return false;
+        List<Straight> straights = new ArrayList<>();
+        straights.add(new Straight(x0, z0, axis, len - 1, 0));
+        int afterA = r.startA() + su * (len - 1), beforeB = r.startB() - su * (len - 1);
+        if (m == 0) {
+            int mid = su * (beforeB - afterA);
+            if (mid < 1)
+                return false;
+            straights.add(new Straight(x0 + STEP_X[axis] * (len - 1), z0 + STEP_Z[axis] * (len - 1), axis, mid, -1));
+        } else {
+            int t1 = r.corner1() - su * TANGENT, t4 = r.corner2() + su * TANGENT;
+            int first = su * (t1 - afterA), last = su * (beforeB - t4), slant = Math.abs(m) - 2 * TANGENT_DIAGONAL;
+            if (first < 1 || last < 1 || slant < 0)
+                return false;
+            straights.add(new Straight(x0 + STEP_X[axis] * (len - 1), z0 + STEP_Z[axis] * (len - 1), axis, first, -1));
+            // the diagonal: one along and one across at a step
+            int dx = ax ? su : sm, dz = ax ? sm : su;
+            int diagonal = dx > 0 ? (dz > 0 ? 1 : 7) : (dz > 0 ? 3 : 5);
+            int cx = ax ? r.corner1() : r.acrossA(), cz = ax ? r.acrossA() : r.corner1();
+            straights.add(new Straight(cx + dx * TANGENT_DIAGONAL, cz + dz * TANGENT_DIAGONAL, diagonal, slant, -1));
+            int ex = ax ? t4 : r.acrossB(), ez = ax ? r.acrossB() : t4;
+            straights.add(new Straight(ex, ez, axis, last, -1));
+        }
+        straights.add(new Straight(x1 - STEP_X[axis] * (len - 1), z1 - STEP_Z[axis] * (len - 1), axis, len - 1, 1));
+        // the height each straight begins and ends at: the bed's, but a bend is level, at the highest bed in it
+        int[] startY = new int[straights.size()], endY = new int[straights.size()];
+        for (int s = 0; s < straights.size(); s++) {
+            Straight a = straights.get(s);
+            startY[s] = support(a.x, a.z) + 1;
+            endY[s] = support(a.xAt(a.count), a.zAt(a.count)) + 1;
+        }
+        List<int[]> bends = new ArrayList<>(); // {the straight before it, its level, first cell, last cell}
+        for (int s = 0; s + 1 < straights.size(); s++) {
+            Straight a = straights.get(s), b = straights.get(s + 1);
+            if (a.dir == b.dir)
+                continue; // (they share a node: a platform's end)
+            int from = cellNear(a.xAt(a.count), a.zAt(a.count)), to = cellNear(b.x, b.z);
+            if (from < 0 || to < 0 || to < from)
+                return false;
+            int level = Math.max(endY[s], startY[s + 1]);
+            for (int c = from; c <= to; c++)
+                level = Math.max(level, link.bed()[c] + 1);
+            endY[s] = startY[s + 1] = level;
+            bends.add(new int[] { s, level, from, to });
+        }
+        // the nodes and the rails, a straight at a time
+        Node last = null;
+        for (int s = 0; s < straights.size(); s++) {
+            Straight a = straights.get(s);
+            int[] top = new int[a.count + 1], want = new int[a.count + 1];
+            for (int k = 0; k <= a.count; k++)
+                want[k] = top[k] = support(a.xAt(k), a.zAt(k)) + 1;
+            want[0] = startY[s];
+            want[a.count] = endY[s];
+            if (want[0] < top[0] || want[a.count] < top[a.count])
+                return false;
+            TreeSet<Integer> at = stops(want, a.platform < 0, true);
+            if (!sound(at, want, top)) {
+                at = stops(want, a.platform < 0, false);
+                if (!sound(at, want, top))
+                    return false;
+            }
+            Integer before = null;
+            for (int k : at) {
+                Node node = new Node(a.xAt(k), want[k], a.zAt(k), a.dir);
+                if (before == null) {
+                    if (last != null && last.x == node.x && last.z == node.z) {
+                        if (last.y != node.y)
+                            return false;
+                        node = last; // the node two straights share
+                    } else {
+                        if (last != null)
+                            rails.add(new Rail(last, node, -1, true));
+                        nodes.add(node);
+                    }
+                } else {
+                    nodes.add(node);
+                    rails.add(new Rail(last, node, a.platform, false));
+                    // what stands under the rail between the two
+                    for (int j = before; j < k; j++)
+                        under(a.xAt(j), a.zAt(j), top[j], eased(want[before], want[k], j - before, k - before));
+                }
+                before = k;
+                last = node;
+            }
+            under(a.xAt(a.count), a.zAt(a.count), top[a.count], want[a.count]);
+        }
+        // under each bend, the columns its arc passes over (MTR's arc between the two nodes, near enough: the curve
+        // that leaves each node along its heading by way of the corner where the two headings meet)
+        for (int[] bend : bends) {
+            Straight a = straights.get(bend[0]), b = straights.get(bend[0] + 1);
+            int fx = a.xAt(a.count), fz = a.zAt(a.count);
+            double ux = STEP_X[a.dir], uz = STEP_Z[a.dir], vx = STEP_X[b.dir], vz = STEP_Z[b.dir];
+            double s = ((b.x - fx) * vz - (b.z - fz) * vx) / (ux * vz - uz * vx);
+            double mx = fx + s * ux, mz = fz + s * uz;
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            seen.add(column(fx, fz));
+            seen.add(column(b.x, b.z));
+            for (int k = 1; k < 128; k++) {
+                double v = k / 128.0, w = 1 - v;
+                int x = (int) Math.floor(w * w * fx + 2 * v * w * mx + v * v * b.x + 0.5);
+                int z = (int) Math.floor(w * w * fz + 2 * v * w * mz + v * v * b.z + 0.5);
+                if (seen.add(column(x, z)) && cellNear(x, z) >= 0)
+                    under(x, z, support(x, z) + 1, bend[1]);
+            }
+        }
+        for (Node node : nodes)
+            both(node.x, node.y, node.z, NODE, (byte) node.dir);
+        stations();
+        return rails.size() == nodes.size() - 1 && !rails.isEmpty();
+    }
+
+    /**
+     * Where a straight's nodes stand, by its columns' heights: its two ends, the upper side of every step, the foot
+     * of each step's ramp (where {@code ramps}), and enough between for no rail to be longer than {@link #SPLIT}.
+     */
+    private static TreeSet<Integer> stops(int[] want, boolean split, boolean ramps) {
+        int n = want.length - 1;
+        TreeSet<Integer> at = new TreeSet<>();
+        at.add(0);
+        at.add(n);
+        for (int k = 0; k < n; k++) {
+            if (want[k + 1] > want[k]) {
+                at.add(k + 1);
+                int foot = k;
+                while (ramps && foot > 0 && k + 1 - foot < RAMP && want[foot - 1] == want[k])
+                    foot--;
+                at.add(foot);
+            } else if (want[k + 1] < want[k]) {
+                at.add(k);
+                int foot = k + 1;
+                while (ramps && foot < n && foot - k < RAMP && want[foot + 1] == want[k + 1])
+                    foot++;
+                at.add(foot);
+            }
+        }
+        if (split) {
+            List<Integer> more = new ArrayList<>();
+            Integer before = null;
+            for (int k : at) {
+                if (before != null && k - before > SPLIT) {
+                    int pieces = (k - before + SPLIT - 1) / SPLIT;
+                    for (int p = 1; p < pieces; p++)
+                        more.add(before + (int) Math.round((double) (k - before) * p / pieces));
+                }
+                before = k;
+            }
+            // (a node between two at one height stands at that height: every column between them is at it too,
+            // or there would be a step, and a step has a node)
+            at.addAll(more);
+        }
+        return at;
+    }
+
+    /** MTR's own easing of a rail between two heights (its RailMath, the quadratic shape): level at both ends. */
+    static double eased(double from, double to, double along, double length) {
+        if (from == to || length <= 0)
+            return from;
+        double v = along / length;
+        return v < 0.5 ? from + (to - from) * 2 * v * v : to - (to - from) * 2 * (1 - v) * (1 - v);
+    }
+
+    /** Whether no rail between these nodes runs under the bed, or more than a block and a bit over it. */
+    private boolean sound(TreeSet<Integer> at, int[] want, int[] top) {
+        Integer before = null;
+        for (int k : at) {
+            if (before != null)
+                for (int j = before; j <= k; j++) {
+                    double lift = eased(want[before], want[k], j - before, k - before) - top[j];
+                    if (lift < -0.05)
+                        return false;
+                }
+            before = k;
+        }
+        return true;
+    }
+
+    /** What stands between the bed and a rail {@code rail} high over a column whose first free block is {@code top}. */
+    private void under(int x, int z, int top, double rail) {
+        double lift = rail - top;
+        highest = Math.max(highest, lift);
+        lowest = Math.min(lowest, lift);
+        if (!cellAt.containsKey(column(x, z)))
+            both(x, top - 1, z, BED, (byte) 0); // (between cells: the bed may be a block lower here)
+        int whole = (int) Math.floor(lift + 0.01);
+        for (int j = 0; j < whole; j++)
+            both(x, top + j, z, BALLAST, (byte) 0);
+        if (lift - whole >= 0.49)
+            both(x, top + whole, z, SLAB, (byte) 0);
+    }
+
+    private void both(int x, int y, int z, byte what, byte dir) {
+        for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+            put(x + t * link.twinX(), y, z + t * link.twinZ(), what, dir);
+    }
+
+    private void put(int x, int y, int z, byte what, byte dir) {
+        byChunk.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4), k -> new ArrayList<>())
+                .add(new Put(x, y, z, what, dir));
+        puts++;
+    }
+
+    /**
+     * Each platform's edge, the row of blocks beside the track: MTR opens a train's doors only beside its own
+     * platform blocks. And each station's ground, for the station MTR is told of.
+     */
+    private void stations() {
+        int n = link.cells(), len = Railways.STATION_LEN, tracks = link.twin() ? 2 : 1;
+        for (int end = 0; end < 2; end++) {
+            int p = end == 0 ? link.platformA() : link.platformB();
+            int twinToCity = link.twinX() * Railways.DX[p] + link.twinZ() * Railways.DZ[p];
+            int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+            for (int f = 0; f < len; f++) {
+                int i = end == 0 ? f : n - 1 - f;
+                for (int t = 0; t < tracks; t++) {
+                    // the platform of a single line is on the city's side; a main line has one outside each track
+                    int side = !link.twin() ? 1 : (t == 1) == (twinToCity > 0) ? 1 : -1;
+                    int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ();
+                    int ex = x + 2 * side * Railways.DX[p], ez = z + 2 * side * Railways.DZ[p];
+                    put(ex, link.bed()[i] + 1, ez, PLATFORM, (byte) (side > 0 ? p : (p + 2) % 4));
+                    int fx = x + 4 * side * Railways.DX[p], fz = z + 4 * side * Railways.DZ[p];
+                    minX = Math.min(minX, Math.min(x, fx));
+                    maxX = Math.max(maxX, Math.max(x, fx));
+                    minZ = Math.min(minZ, Math.min(z, fz));
+                    maxZ = Math.max(maxZ, Math.max(z, fz));
+                }
+            }
+            station[end] = new int[] { minX - 2, minZ - 2, maxX + 2, maxZ + 2 };
+        }
+    }
+
+    /** The first track's two nodes of a station's platform rail, in the line's order. */
+    public Node[] platform(int end) {
+        for (Rail rail : rails)
+            if (rail.platform == end)
+                return new Node[] { rail.a, rail.b };
+        return null;
+    }
+
+    // --- the check -----------------------------------------------------------------------------------------------------
+
+    /**
+     * What is wrong with this line's layout, or null: one unbroken chain of rails from the first cell to the last,
+     * every straight rail along its nodes' heading and no longer than MTR is asked to draw, every bend a turn of 45
+     * degrees between two level nodes, a level platform rail the station's length at each end, every node on the bed
+     * or a block over it, no rail under the bed, and the same layout made twice.
+     */
+    public static String check(Railways.Link link) {
+        MtrLayout layout = of(link), again = of(link);
+        if (layout == null)
+            return "no layout";
+        if (again == null || !layout.rails.equals(again.rails) || layout.puts != again.puts)
+            return "laid out twice, two layouts";
+        int n = link.cells();
+        List<String> wrong = new ArrayList<>();
+        Node first = layout.nodes.get(0), last = layout.nodes.get(layout.nodes.size() - 1);
+        if (first.x != link.x()[0] || first.z != link.z()[0] || last.x != link.x()[n - 1] || last.z != link.z()[n - 1])
+            wrong.add("does not run from the line's first cell to its last");
+        int broken = 0, askew = 0, longer = 0, turns = 0, platforms = 0, off = 0, far = 0;
+        for (int k = 0; k < layout.rails.size(); k++) {
+            Rail rail = layout.rails.get(k);
+            if (k > 0 && layout.rails.get(k - 1).b != rail.a)
+                broken++;
+            int dx = rail.b.x - rail.a.x, dz = rail.b.z - rail.a.z;
+            if (rail.bend) {
+                int turn = Math.floorMod(rail.b.dir - rail.a.dir, 8);
+                if (turn != 1 && turn != 7 || rail.a.y != rail.b.y)
+                    turns++;
+                // both nodes ahead of each other, as their headings have it
+                if (dx * STEP_X[rail.a.dir] + dz * STEP_Z[rail.a.dir] <= 0 || dx * STEP_X[rail.b.dir] + dz * STEP_Z[rail.b.dir] <= 0)
+                    turns++;
+            } else {
+                int steps = Math.max(Math.abs(dx), Math.abs(dz));
+                if (rail.a.dir != rail.b.dir || steps < 1 || dx != STEP_X[rail.a.dir] * steps || dz != STEP_Z[rail.a.dir] * steps)
+                    askew++;
+                if (rail.platform < 0 && steps > SPLIT)
+                    longer++;
+                if (rail.platform >= 0) {
+                    platforms++;
+                    if (steps != Railways.STATION_LEN - 1 || rail.a.y != rail.b.y)
+                        wrong.add("a platform rail of " + steps + " blocks from y " + rail.a.y + " to " + rail.b.y);
+                }
+            }
+        }
+        for (Node node : layout.nodes) {
+            int c = layout.cellNear(node.x, node.z);
+            if (c < 0)
+                far++;
+            else if (node.y < link.bed()[c] + 1 || node.y > link.bed()[c] + 3)
+                off++;
+        }
+        if (broken > 0)
+            wrong.add(broken + " rails that do not begin where the one before ends");
+        if (askew > 0)
+            wrong.add(askew + " straight rails off their heading");
+        if (longer > 0)
+            wrong.add(longer + " rails longer than " + SPLIT);
+        if (turns > 0)
+            wrong.add(turns + " bends that are not a level turn of 45 degrees");
+        if (platforms != 2 || layout.platform(0) == null || layout.platform(1) == null)
+            wrong.add(platforms + " platform rails");
+        if (far > 0)
+            wrong.add(far + " nodes off the line");
+        if (off > 0)
+            wrong.add(off + " nodes off the bed's height");
+        if (layout.lowest < -0.05)
+            wrong.add("a rail " + (-layout.lowest) + " under the bed");
+        if (layout.highest > 2.05)
+            wrong.add("a rail " + layout.highest + " over the bed");
+        return wrong.isEmpty() ? null : String.join("; ", wrong);
+    }
+
+    /** For the survey: the layout in a line. */
+    public String summary() {
+        int platforms = 0, bends = 0, slabs = 0, ballast = 0, edge = 0;
+        for (Rail rail : rails) {
+            platforms += rail.platform >= 0 ? 1 : 0;
+            bends += rail.bend ? 1 : 0;
+        }
+        for (List<Put> list : byChunk.values())
+            for (Put put : list) {
+                slabs += put.what == SLAB ? 1 : 0;
+                ballast += put.what == BALLAST ? 1 : 0;
+                edge += put.what == PLATFORM ? 1 : 0;
+            }
+        int tracks = link.twin() ? 2 : 1;
+        return nodes.size() * tracks + " nodes, " + rails.size() * tracks + " rails (" + platforms * tracks + " platform, "
+                + bends * tracks + " bends), " + slabs + " slabs and " + ballast + " blocks of ballast under ramps, " + edge
+                + " platform edge blocks; a rail at most " + String.format(java.util.Locale.ROOT, "%.2f", highest)
+                + " over the bed";
+    }
+}

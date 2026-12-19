@@ -66,6 +66,7 @@ public final class RailwayDrawing {
         java.util.Arrays.fill(dist, Double.MAX_VALUE);
         java.util.Arrays.fill(track[0], Double.MAX_VALUE);
         java.util.Arrays.fill(track[1], Double.MAX_VALUE);
+        boolean[] near = new boolean[links.size()];
         for (int l = 0; l < links.size(); l++) {
             Railways.Link link = links.get(l);
             // a main line's second track is the first again, a few blocks to the side: the same cell, drawn twice
@@ -74,6 +75,7 @@ public final class RailwayDrawing {
                     int cx = link.x()[i] + t * link.twinX(), cz = link.z()[i] + t * link.twinZ();
                     if (cx < minX - r || cx > minX + 15 + r || cz < minZ - r || cz > minZ + 15 + r)
                         continue;
+                    near[l] = true;
                     for (int x = Math.max(0, cx - minX - r); x <= Math.min(15, cx - minX + r); x++)
                         for (int z = Math.max(0, cz - minZ - r); z <= Math.min(15, cz - minZ + r); z++) {
                             double d = Math.hypot(minX + x - cx, minZ + z - cz);
@@ -88,6 +90,12 @@ public final class RailwayDrawing {
                         }
                 }
         }
+        // a train mod's own track in place of rails (integration/TrackKit), by line: the bed is drawn as ever, without
+        // rails, powered rails or the redstone under them, and the kit lays its track on it afterwards
+        me.daddychurchill.CityWorld.integration.TrackKit[] kits = new me.daddychurchill.CityWorld.integration.TrackKit[links.size()];
+        for (int l = 0; l < kits.length; l++)
+            if (near[l])
+                kits[l] = me.daddychurchill.CityWorld.integration.TrackKits.of(context, railways, links.get(l));
         int floor = chunk.getMinBuildHeight(), ceiling = (chunk.getMaxBuildHeight() - 1);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         net.minecraft.world.level.chunk.CarvingMask carving = chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto
@@ -117,7 +125,7 @@ public final class RailwayDrawing {
                 if (carving != null && d <= 3.5)
                     for (int yy = Math.max(floor, y - 2); yy <= Math.min(ceiling - 1, y + 7); yy++)
                         carving.set(x, yy, z);
-                boolean rail = d < 0.01;
+                boolean rail = d < 0.01 && kits[whichLink[k]] == null;
                 // the bed proper: beside a rail, and all the way across between a main line's two tracks
                 boolean inner = d <= 1.5 || track[0][k] <= 2.5 && track[1][k] <= 2.5;
                 if (kind == Railways.Kind.BORE) {
@@ -216,6 +224,9 @@ public final class RailwayDrawing {
                     station(context, chunk, cursor, link, i, bx, bz, y, kind, top);
                 buffer(chunk, cursor, link, bx, bz);
             }
+        for (int l = 0; l < kits.length; l++)
+            if (kits[l] != null)
+                kits[l].draw(railways, context, chunk, links.get(l));
         for (Railways.Link link : links) {
             signals(railways, chunk, cursor, link, minX, minZ);
             for (int end = 0; end < 2; end++)
@@ -871,11 +882,18 @@ public final class RailwayDrawing {
             java.util.Arrays.fill(bedTop, Integer.MIN_VALUE);
             java.util.Arrays.fill(railBed, Integer.MIN_VALUE);
             int tracks = link.twin() ? 2 : 1;
+            // a train mod's track on this line (integration/TrackKit): it keeps its own track as planned
+            me.daddychurchill.CityWorld.integration.TrackKit kit = null;
+            boolean kitAsked = false;
             for (int t = 0; t < tracks; t++)
                 for (int i = 0; i < link.cells(); i++) {
                     int bx = link.x()[i] + t * link.twinX(), bz = link.z()[i] + t * link.twinZ();
                     if (bx < x0 - r || bx > x0 + 47 + r || bz < z0 - r || bz > z0 + 47 + r)
                         continue;
+                    if (!kitAsked) {
+                        kit = me.daddychurchill.CityWorld.integration.TrackKits.of(context, railways, link);
+                        kitAsked = true;
+                    }
                     int y = link.bed()[i];
                     // the columns this cell is the nearest of, and the bed's own (the cell and the eight round it)
                     for (int x = Math.max(0, bx - x0 - r); x <= Math.min(w - 1, bx - x0 + r); x++)
@@ -901,12 +919,12 @@ public final class RailwayDrawing {
                     // the bed and the rail as planned (a highway's own sweep clears its headroom, which at a low crossing
                     // took the bed from under the rail: measured, link 9 of the test seed), and a deck under a viaduct's bed
                     BlockState bedWant = link.powered()[i] ? REDSTONE : GRAVEL;
-                    if (link.kind()[i] != Railways.Kind.LEVEL && level.getBlockState(cursor.set(bx, y, bz)) != bedWant)
+                    if (kit == null && link.kind()[i] != Railways.Kind.LEVEL && level.getBlockState(cursor.set(bx, y, bz)) != bedWant)
                         level.setBlock(cursor, bedWant, 2); // (on a level crossing the road's own deck)
                     if (link.kind()[i] == Railways.Kind.VIADUCT && level.getBlockState(cursor.set(bx, y - 1, bz)).isAir())
                         level.setBlock(cursor, BRICKS, 2);
                     BlockState want = railState(link, i);
-                    if (level.getBlockState(cursor.set(bx, y + 1, bz)) != want)
+                    if (kit == null && level.getBlockState(cursor.set(bx, y + 1, bz)) != want)
                         level.setBlock(cursor, want, 2);
                     // a viaduct's parapets are walls, written a post at a time as the chunk was shaped: joined here
                     // into a wall (this chunk's own: every neighbour one could join is inside the region). Not a
@@ -928,6 +946,9 @@ public final class RailwayDrawing {
                                 }
                             }
                 }
+            if (kit != null)
+                kit.sweep(railways, context, level, chunk, link);
+            final me.daddychurchill.CityWorld.integration.TrackKit keeper = kit;
             // the buffers stand on the bed: not swept off it
             for (int t = 0; t < tracks; t++)
                 for (int[] at : new int[][] { link.bufferA(), link.bufferB() }) {
@@ -943,10 +964,12 @@ public final class RailwayDrawing {
                     int bx = x0 + x, bz = z0 + z;
                     // the bed, shoulder to shoulder: nothing stands on it but the rails (a forest's mossy boulders did)
                     if (bedTop[k] != Integer.MIN_VALUE) {
-                        int from = railBed[k] != Integer.MIN_VALUE ? Math.max(railBed[k] + 2, bedTop[k] + 1) : bedTop[k] + 1;
+                        // (a kit's track is not on every cell, a curve has no blocks at all, and what a kit lays it keeps)
+                        int from = keeper == null && railBed[k] != Integer.MIN_VALUE ? Math.max(railBed[k] + 2, bedTop[k] + 1)
+                                : bedTop[k] + 1;
                         for (int yy = from; yy <= bedTop[k] + 4; yy++) {
                             BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
-                            if (!there.isAir() && !there.is(BlockTags.RAILS))
+                            if (!there.isAir() && !there.is(BlockTags.RAILS) && (keeper == null || !keeper.keeps(there)))
                                 level.setBlock(cursor, AIR, 2);
                         }
                     }
@@ -960,7 +983,8 @@ public final class RailwayDrawing {
                             && !link.stationCell(Math.max(0, near - 2)) && !link.stationCell(Math.min(link.cells() - 1, near + 2)))
                         for (int yy = link.bed()[near] + 1; yy <= link.bed()[near] + 4; yy++) {
                             BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
-                            if (!there.isAir() && !there.is(BlockTags.RAILS) && !there.is(GRAVEL.getBlock()))
+                            if (!there.isAir() && !there.is(BlockTags.RAILS) && !there.is(GRAVEL.getBlock())
+                                    && (keeper == null || !keeper.keeps(there)))
                                 level.setBlock(cursor, AIR, 2);
                         }
                     int surface = link.bed()[cell[k]] + (dist[k] <= 2.5 ? 0 : (int) Math.ceil(dist[k] - 2.5));

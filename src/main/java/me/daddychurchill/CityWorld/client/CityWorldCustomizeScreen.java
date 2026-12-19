@@ -463,7 +463,31 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "station outside the other, on cuttings, banks, viaducts and through bores, with powered rails "
                         + "along it. It crosses a highway over a bridge, or on the level where it cannot climb that "
                         + "high.")));
-        addRow(railwaysButton, null);
+        // cities.railways.track: rails, or an installed train mod's own track (integration/TrackKits). The choices
+        // are what this game can lay, and whatever the setting holds already
+        java.util.List<String> trackChoices = new java.util.ArrayList<>(List.of(
+                me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.TRACK_AUTO,
+                me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.TRACK_VANILLA));
+        for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits())
+            if (kit.available())
+                trackChoices.add(kit.id());
+        if (!trackChoices.contains(cities.railways().track()))
+            trackChoices.add(cities.railways().track());
+        CycleButton<String> railwayTrack = cycle("Railway track", trackChoices.toArray(new String[0]), cities.railways().track(),
+                v -> Component.literal(switch (v) {
+                    case "auto" -> "Automatic";
+                    case "vanilla" -> "Rails";
+                    case "create" -> "Create track";
+                    case "mtr" -> "Transit Railway";
+                    default -> v;
+                }),
+                v -> cities = cities.withRailways(cities.railways().withTrack(v)));
+        stick(railwayTrack, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "What the railways are laid in. Automatic: the track of a train mod that is installed and that "
+                        + "CityWorld can lay (Create, or Minecraft Transit Railway), so its trains can run from city to city; otherwise rails. "
+                        + "Rails: vanilla rails with powered rails, whatever is installed. A line keeps the track it "
+                        + "was begun in.")));
+        addRow(railwaysButton, railwayTrack);
         // cities.maxWater: how much of a city's disc may be sea, which the city then fills in (a player with a
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
         int sea = (int) Math.round(cities.maxWater() * 100);
@@ -486,7 +510,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "Terrarium's zoom 12 is about 16 across.")));
         addRow(coast, settled);
         addAddonRows();
-        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, railwaysButton, coast, settled));
+        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, railwaysButton, railwayTrack, coast, settled));
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
 

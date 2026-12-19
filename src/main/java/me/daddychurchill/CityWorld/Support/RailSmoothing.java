@@ -160,6 +160,9 @@ public final class RailSmoothing {
             return;
         int x0 = chunkX << 4, z0 = chunkZ << 4;
         for (var link : railways.plannedTouching(x0, z0, x0 + 15, z0 + 15)) {
+            if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                    && me.daddychurchill.CityWorld.integration.TrackKits.begun(link) != null)
+                continue; // a train mod's own track (integration/TrackKit): no rails to round
             int best = -1, bestD = Integer.MAX_VALUE;
             for (int i = 0; i < link.cells(); i++) {
                 int x = link.x()[i], z = link.z()[i];

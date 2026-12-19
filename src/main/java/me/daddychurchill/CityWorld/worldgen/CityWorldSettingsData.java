@@ -875,10 +875,23 @@ public record CityWorldSettingsData(
      * @param levelCrossings whether a line may cross a single-carriageway highway on the level, where it cannot climb
      *                       over it at its grade; off, such a line is not built. A dual carriageway or a motorway is
      *                       only ever crossed over (worldgen/Crossings)
+     * @param track          which track the lines are laid in: "auto" (the default: an installed train mod's own track
+     *                       where CityWorld can lay it, else rails), "vanilla", or a kit by name (integration/TrackKits)
+     * @param mtr            for lines laid as Minecraft Transit Railway's rails (integration/mtr): its speed limits
      */
-    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
+    public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, String track,
+            Mtr mtr) {
 
-        public static final Railways DEFAULT = new Railways(false, 24, true, 3);
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, String track) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, track, Mtr.DEFAULT);
+        }
+
+        /** {@code track}: the track of an installed train mod where there is one that CityWorld can lay. */
+        public static final String TRACK_AUTO = "auto";
+        /** {@code track}: vanilla rails (or a rail mod's own rails through the subway's rail pools), always. */
+        public static final String TRACK_VANILLA = "vanilla";
+
+        public static final Railways DEFAULT = new Railways(false, 24, true, 3, TRACK_AUTO, Mtr.DEFAULT);
 
         public static final Codec<Railways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Railways::enabled),
@@ -886,11 +899,37 @@ public record CityWorldSettingsData(
                 Codec.BOOL.optionalFieldOf("levelCrossings", true).forGetter(Railways::levelCrossings),
                 // a main line has two tracks, one each way (owner, 2026-12-17: "most rail lines are dual"): a line
                 // with a city this many districts across or more at either end; 0: every line is single
-                Codec.intRange(0, 16).optionalFieldOf("doubleTrack", 3).forGetter(Railways::doubleTrack)
+                Codec.intRange(0, 16).optionalFieldOf("doubleTrack", 3).forGetter(Railways::doubleTrack),
+                // which track a line is laid in: "auto" (a train mod's own track where one is installed that
+                // CityWorld knows how to lay, else rails), "vanilla" (rails always), or one kit by name ("create")
+                Codec.STRING.optionalFieldOf("track", TRACK_AUTO).forGetter(Railways::track),
+                Mtr.CODEC.optionalFieldOf("mtr", Mtr.DEFAULT).forGetter(Railways::mtr)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings, doubleTrack);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, track, mtr);
+        }
+
+        public Railways withTrack(String v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, v, mtr);
+        }
+
+        /**
+         * A line laid as Minecraft Transit Railway's rails (track "mtr", or "auto" with that mod installed): the
+         * speed limits its rails are given, in kilometres an hour as MTR's own rails have them. A station's platform
+         * rail is MTR's own platform rail (80).
+         *
+         * @param lineSpeed the limit of a straight
+         * @param bendSpeed the limit of a bend
+         */
+        public record Mtr(int lineSpeed, int bendSpeed) {
+
+            public static final Mtr DEFAULT = new Mtr(120, 80);
+
+            public static final Codec<Mtr> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.intRange(20, 300).optionalFieldOf("lineSpeed", 120).forGetter(Mtr::lineSpeed),
+                    Codec.intRange(20, 300).optionalFieldOf("bendSpeed", 80).forGetter(Mtr::bendSpeed)
+            ).apply(i, Mtr::new));
         }
     }
 
