@@ -1,0 +1,982 @@
+package me.daddychurchill.CityWorld.worldgen;
+
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import me.daddychurchill.CityWorld.CityWorldGenerator;
+import me.daddychurchill.CityWorld.Support.Railway;
+
+/**
+ * Draws the {@link Railways} through a chunk of vanilla land, after the city's ground and the
+ * highways: per column, by the nearest cell of the nearest line. The cross-section: a three-wide gravel bed on a solid
+ * base, a shoulder each side, headroom over it; on the ground cut through what stands higher and banked up on what lies
+ * lower (1:1, dressed with the ground's own top block); across a highway on the level, the rail on the road's own deck
+ * with a signal post each side; a viaduct of stone bricks with parapets and piers over water,
+ * deep drops and highways; a lined bore through hills, lit along its crown. Vanilla rails from the subway's rail kit
+ * ({@code Support/Railway}: a rail mod that fills its pools lays its own), a powered one over a redstone block where
+ * the plan says. At each end a station: a platform three wide beside the track, a canopy on posts, a name board, and
+ * a buffer past the last rail.
+ */
+public final class RailwayDrawing {
+
+    private RailwayDrawing() {
+    }
+
+    /** How far from a cell anything of its line is drawn (the bed, its shoulders and slopes, a bore's wall). */
+    private static final double REACH = 2.5 + Railways.SIDE + 1;
+    /** Piers under a viaduct every this many cells; lamps in a bore every this many. */
+    private static final int PIER_EVERY = 16, LAMP_EVERY = 12;
+
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState(),
+            GRAVEL = Blocks.GRAVEL.defaultBlockState(), BRICKS = Blocks.STONE_BRICKS.defaultBlockState(),
+            WALL = Blocks.STONE_BRICK_WALL.defaultBlockState(), REDSTONE = Blocks.REDSTONE_BLOCK.defaultBlockState(),
+            LINING = Blocks.STONE_BRICKS.defaultBlockState(), LAMP = Blocks.SEA_LANTERN.defaultBlockState(),
+            PLATFORM = Blocks.POLISHED_ANDESITE.defaultBlockState(),
+            ROOF = Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), IRON = Blocks.IRON_BLOCK.defaultBlockState(),
+            POST = Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState(), SIGNAL = Blocks.LANTERN.defaultBlockState();
+
+    /** Draws every line through this chunk. */
+    public static void draw(Railways railways, CityWorldGenerator context, ChunkAccess chunk) {
+        ChunkPos pos = chunk.getPos();
+        int minX = pos.getMinBlockX(), minZ = pos.getMinBlockZ();
+        int r = (int) Math.ceil(REACH);
+        List<Railways.Link> links = railways.linksTouching(minX - r, minZ - r, minX + 15 + r, minZ + 15 + r);
+        if (links.isEmpty())
+            return;
+        // the nearest cell of any line, per column
+        double[] dist = new double[256];
+        // and how near each track of a two-track line comes: the columns between the two are bed, not shoulder
+        double[][] track = new double[2][256];
+        int[] whichLink = new int[256], whichCell = new int[256];
+        java.util.Arrays.fill(dist, Double.MAX_VALUE);
+        java.util.Arrays.fill(track[0], Double.MAX_VALUE);
+        java.util.Arrays.fill(track[1], Double.MAX_VALUE);
+        for (int l = 0; l < links.size(); l++) {
+            Railways.Link link = links.get(l);
+            // a main line's second track is the first again, a few blocks to the side: the same cell, drawn twice
+            for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+                for (int i = 0; i < link.cells(); i++) {
+                    int cx = link.x()[i] + t * link.twinX(), cz = link.z()[i] + t * link.twinZ();
+                    if (cx < minX - r || cx > minX + 15 + r || cz < minZ - r || cz > minZ + 15 + r)
+                        continue;
+                    for (int x = Math.max(0, cx - minX - r); x <= Math.min(15, cx - minX + r); x++)
+                        for (int z = Math.max(0, cz - minZ - r); z <= Math.min(15, cz - minZ + r); z++) {
+                            double d = Math.hypot(minX + x - cx, minZ + z - cz);
+                            int k = x << 4 | z;
+                            if (link.twin())
+                                track[t][k] = Math.min(track[t][k], d);
+                            if (d <= REACH && d < dist[k]) {
+                                dist[k] = d;
+                                whichLink[k] = l;
+                                whichCell[k] = i;
+                            }
+                        }
+                }
+        }
+        int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        net.minecraft.world.level.chunk.CarvingMask carving = chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto
+                ? proto.getOrCreateCarvingMask() : null;
+        int[] tops = new int[256];
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++)
+                tops[x << 4 | z] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int k = x << 4 | z;
+                if (dist[k] == Double.MAX_VALUE)
+                    continue;
+                Railways.Link link = links.get(whichLink[k]);
+                int i = whichCell[k];
+                double d = dist[k];
+                int bx = minX + x, bz = minZ + z;
+                int y = link.bed()[i];
+                if (y - 2 <= floor || y + 8 >= ceiling)
+                    continue;
+                int sky = Math.max(tops[k], chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
+                int top = groundTop(chunk, cursor, bx, tops[k], bz, floor);
+                BlockState dressing = dressing(chunk.getBlockState(cursor.set(bx, top, bz)));
+                Railways.Kind kind = link.kind()[i];
+                if (kind == Railways.Kind.BORE && hill(tops, x, z) < y + 8)
+                    kind = Railways.Kind.GROUND; // the hill does not reach over the crown here: a cut
+                if (carving != null && d <= 3.5)
+                    for (int yy = Math.max(floor, y - 2); yy <= Math.min(ceiling - 1, y + 7); yy++)
+                        carving.set(x, yy, z);
+                boolean rail = d < 0.01;
+                // the bed proper: beside a rail, and all the way across between a main line's two tracks
+                boolean inner = d <= 1.5 || track[0][k] <= 2.5 && track[1][k] <= 2.5;
+                if (kind == Railways.Kind.BORE) {
+                    if (d > 3.5)
+                        continue;
+                    boolean wall = d > 2.5, shoulder = !inner;
+                    if (wall) {
+                        for (int yy = y - 1; yy <= y + 6; yy++)
+                            chunk.setBlockState(cursor.set(bx, yy, bz), LINING);
+                    } else {
+                        int roof = shoulder ? y + 5 : y + 6;
+                        for (int yy = y + 1; yy < roof; yy++)
+                            chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                        chunk.setBlockState(cursor.set(bx, roof, bz), d < 0.5 && i % LAMP_EVERY == 0 ? LAMP : LINING);
+                        chunk.setBlockState(cursor.set(bx, roof + 1, bz), LINING);
+                        if (shoulder)
+                            chunk.setBlockState(cursor.set(bx, y, bz), LINING);
+                        else
+                            bed(chunk, cursor, link, i, bx, y, bz, rail);
+                        solidify(chunk, cursor, bx, y - 1, bz, LINING);
+                    }
+                } else if (kind == Railways.Kind.VIADUCT) {
+                    if (d > 2.5) {
+                        if (link.stationCell(i))
+                            station(context, chunk, cursor, link, i, bx, bz, y, kind, top);
+                        continue;
+                    }
+                    for (int yy = Math.max(sky, y + 5); yy > y; yy--)
+                        chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                    chunk.setBlockState(cursor.set(bx, y - 1, bz), BRICKS);
+                    if (inner) {
+                        bed(chunk, cursor, link, i, bx, y, bz, rail);
+                        // a pier under the middle every PIER_EVERY cells, down to the ground or the sea bed; never on a road
+                        if (i % PIER_EVERY == 0 && !link.overRoad()[i])
+                            for (int yy = y - 2; yy > floor; yy--) {
+                                BlockState was = chunk.getBlockState(cursor.set(bx, yy, bz));
+                                if (!was.isAir() && was.getFluidState().isEmpty() && !was.canBeReplaced()
+                                        && !was.is(BlockTags.LEAVES) && !was.is(BlockTags.LOGS))
+                                    break;
+                                chunk.setBlockState(cursor, BRICKS);
+                            }
+                    } else {
+                        chunk.setBlockState(cursor.set(bx, y, bz), BRICKS);
+                        chunk.setBlockState(cursor.set(bx, y + 1, bz), WALL);
+                    }
+                } else if (kind == Railways.Kind.LEVEL) {
+                    // across a highway on its own deck: the road stays under the rail; the kerb, a half-block step (a
+                    // slab: a rail cannot stand on one) and anything standing on the deck within the line's width are
+                    // cleared
+                    if (d <= 2.5) {
+                        for (int yy = y + 1; yy <= y + 5; yy++)
+                            chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                        if (!link.twin() || railways.onRoad(bx, bz, 0)) {
+                            solidify(chunk, cursor, bx, y, bz, STONE);
+                            if (rail)
+                                chunk.setBlockState(cursor.set(bx, y + 1, bz), railState(link, i));
+                        } else {
+                            // a main line's level run is longer than the road is wide (its second track crosses a
+                            // few cells along): off the deck, the bed as on the ground
+                            for (int yy = top + 1; yy < y; yy++)
+                                chunk.setBlockState(cursor.set(bx, yy, bz), STONE);
+                            if (inner) {
+                                bed(chunk, cursor, link, i, bx, y, bz, rail);
+                                solidify(chunk, cursor, bx, y - 1, bz, STONE);
+                            } else
+                                chunk.setBlockState(cursor.set(bx, y, bz), dressing);
+                        }
+                    }
+                } else {
+                    if (d <= 2.5) {
+                        for (int yy = Math.max(sky, y + 5); yy > y; yy--)
+                            chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                        for (int yy = top + 1; yy < y; yy++)
+                            chunk.setBlockState(cursor.set(bx, yy, bz), STONE);
+                        if (inner) {
+                            bed(chunk, cursor, link, i, bx, y, bz, rail);
+                            solidify(chunk, cursor, bx, y - 1, bz, STONE);
+                        } else
+                            chunk.setBlockState(cursor.set(bx, y, bz), dressing);
+                    } else {
+                        // the slopes: 1:1 down to the bed through higher ground, up to it from lower
+                        double e = d - 2.5;
+                        int cutTo = y + (int) Math.ceil(e), bankTo = y - (int) Math.ceil(e);
+                        if (top > cutTo) {
+                            for (int yy = sky; yy > cutTo; yy--)
+                                chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                            chunk.setBlockState(cursor.set(bx, cutTo, bz), dressing);
+                        } else if (top < bankTo && bankTo - top <= Railways.FILL_MAX + Railways.SIDE) {
+                            for (int yy = top + 1; yy < bankTo; yy++)
+                                chunk.setBlockState(cursor.set(bx, yy, bz), STONE);
+                            chunk.setBlockState(cursor.set(bx, bankTo, bz), dressing);
+                        }
+                    }
+                }
+                if (link.stationCell(i))
+                    station(context, chunk, cursor, link, i, bx, bz, y, kind, top);
+                buffer(chunk, cursor, link, bx, bz);
+            }
+        for (Railways.Link link : links) {
+            signals(railways, chunk, cursor, link, minX, minZ);
+            for (int end = 0; end < 2; end++)
+                path(context, railways, chunk, cursor, link, end, minX, minZ);
+        }
+    }
+
+    /** How far a station's path looks along the city's edge for a street to meet, either way, in blocks. */
+    private static final int PATH_SEARCH = 64;
+    /** How far a station's path goes to reach its city's edge. */
+    private static final int PATH_REACH = 64;
+
+    /**
+     * The columns of a station's footpath, each with its heading: from the platform on the city's side to the nearest
+     * street of the city that has an open side (a road lot of the city's plan on the city's edge), as two straight legs,
+     * by dry land where there is any and never across the track. Outside the city only: the street meets it. Reads
+     * the city's plan: for drawing, and once a station ({@code Link.memo}).
+     */
+    @SuppressWarnings("unchecked")
+    private static List<int[]> pathOf(CityWorldGenerator context, Railways railways, Railways.Link link, int end) {
+        Object known = link.memo().get(end);
+        if (known != null)
+            return (List<int[]>) known;
+        synchronized (link.memo()) {
+            known = link.memo().get(end);
+            if (known == null)
+                link.memo().set(end, known = planPath(context, railways, link, end));
+        }
+        return (List<int[]>) known;
+    }
+
+    /** A station's footpath for the survey: its columns as {@code x,z,y,kind} (kind 1: across a street's verge). */
+    static String pathForSurvey(CityWorldGenerator context, Railways railways, Railways.Link link, int end) {
+        StringBuilder out = new StringBuilder();
+        for (int[] leg : pathOf(context, railways, link, end))
+            out.append(leg[0]).append(',').append(leg[1]).append(',').append(leg[Y]).append(',').append(leg[KIND]).append(' ');
+        return out.toString().trim();
+    }
+
+    /** Whether the city's plan builds on this chunk: a path goes round it, and across the city's open ground. */
+    private static boolean built(CityWorldGenerator context, CitySites sites, java.util.Map<Long, Boolean> known, int cx, int cz) {
+        return known.computeIfAbsent(columnKey(cx, cz), key -> {
+            if (!sites.isCityChunk(cx, cz))
+                return false;
+            me.daddychurchill.CityWorld.Plats.PlatLot lot = context.getPlatMap(cx, cz).getMapLot(cx, cz);
+            return lot != null && lot.style != me.daddychurchill.CityWorld.Plats.PlatLot.LotStyle.NATURE;
+        });
+    }
+
+    /** A lot people walk on: a street, a paved square, a park. A station's footpath may end at any of them. */
+    private static boolean walkedOn(me.daddychurchill.CityWorld.Plats.PlatLot lot) {
+        return lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.Urban.ConcreteLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.Urban.ParkLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.PlazaLot;
+    }
+
+    private static long columnKey(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xffffffffL);
+    }
+
+    /** A footpath's column: where it is, its heading, the y of the block walked on, and which kind of cell it is. */
+    private static final int Y = 3, KIND = 4;
+    /** A cell laid at its planned height on open ground; and one across the soft edge of a street's own lot. */
+    private static final int OPEN = 0, VERGE = 1;
+    /** The exact ground is read once in this many cells of a path, and the rest lie between. */
+    private static final int PATH_EXACT = 4;
+    /** A path is cut into the ground no deeper than this, and banked up no higher; past it, it is a walk on piles. */
+    private static final int PATH_CUT = 6, PATH_FILL = 3;
+    /** A road's bridge this far over the ground is walked under, not onto. */
+    private static final int PATH_UNDER = 4;
+
+    private static List<int[]> planPath(CityWorldGenerator context, Railways railways, Railways.Link link, int end) {
+        CitySites sites = railways.sitesForSurvey();
+        int n = link.cells();
+        int c = end == 0 ? 0 : n - 1;
+        int move = end == 0 ? Railways.moveOf(link.x()[1] - link.x()[0], link.z()[1] - link.z()[0])
+                : Railways.moveOf(link.x()[n - 1] - link.x()[n - 2], link.z()[n - 1] - link.z()[n - 2]);
+        int toward = end == 0 ? (move + 2) % 4 : move; // along the track, from the station toward its city end
+        int p = end == 0 ? link.platformA() : link.platformB();
+        // the platform's outer edge: past the second track where that is on the city's side
+        int out = 5 + Math.max(0, link.twinX() * Railways.DX[p] + link.twinZ() * Railways.DZ[p]);
+        // where the path may begin: across from the platform (its city end, its middle, its far end), or on from its
+        // city end
+        int inward = end == 0 ? 1 : -1; // cells from the city end into the station
+        int[][] starts = { { c + inward * 3, p }, { c + inward * (Railways.STATION_LEN / 2), p },
+                { c + inward * (Railways.STATION_LEN - 4), p }, { c, toward } };
+        java.util.Map<Long, Boolean> known = new java.util.HashMap<>();
+        // where it may end: beside a street chunk with open ground on one side (outside the city, or a lot of the
+        // city's that nothing is built on), at the middle of that side; or at a square or a park the same way
+        // (owner, 2026-12-18: "could have connected to the park/plaza lot nearby ... ok to connect to pedestrian areas")
+        int mid = c + inward * (Railways.STATION_LEN / 2);
+        List<int[]> doors = new java.util.ArrayList<>();
+        int reach = PATH_REACH / 16 + 1;
+        for (int cx = (link.x()[mid] >> 4) - reach; cx <= (link.x()[mid] >> 4) + reach; cx++)
+            for (int cz = (link.z()[mid] >> 4) - reach; cz <= (link.z()[mid] >> 4) + reach; cz++) {
+                if (!sites.isCityChunk(cx, cz) || sites.isRiverChunk(cx, cz) || !walkedOn(context.getPlatMap(cx, cz).getMapLot(cx, cz)))
+                    continue;
+                for (int side = 0; side < 4; side++)
+                    if (!built(context, sites, known, cx + Railways.DX[side], cz + Railways.DZ[side]))
+                        doors.add(new int[] { cx * 16 + (Railways.DX[side] > 0 ? 16 : Railways.DX[side] < 0 ? -1 : 8),
+                                cz * 16 + (Railways.DZ[side] > 0 ? 16 : Railways.DZ[side] < 0 ? -1 : 8), cx, cz, side });
+            }
+        // the line's own columns near the station: a path does not cross the track
+        java.util.Set<Long> track = new java.util.HashSet<>();
+        for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+            for (int k = 0; k < Math.min(n, 320); k++) {
+                int i = c + inward * k;
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -1; dz <= 1; dz++)
+                        track.add(columnKey(link.x()[i] + t * link.twinX() + dx, link.z()[i] + t * link.twinZ() + dz));
+            }
+        // every start to every street end, as two straight legs either way round: the shortest, a block over water
+        // counted as eight (a path that had dry land to go by went into the sea: owner, 2026-12-17). A path that
+        // comes to a highway on the way has arrived: it ends at the kerb (one was laid across the carriageway to a
+        // street's end in the middle of it: owner, 2026-12-18, "path over the road").
+        java.util.Map<Long, Integer> decks = new java.util.HashMap<>();
+        List<int[]> legs = List.of();
+        double bestCost = Double.MAX_VALUE;
+        int[] bestDoor = null;
+        int bestDeck = Integer.MIN_VALUE, bestStart = c;
+        for (int[] start : starts) {
+            int head = start[1];
+            int off = head == p ? out - 1 : out - 2; // from the platform's edge, or along its middle
+            int sx = link.x()[start[0]] + Railways.DX[p] * off, sz = link.z()[start[0]] + Railways.DZ[p] * off;
+            for (int[] door : doors) {
+                if (Math.max(Math.abs(door[0] - sx), Math.abs(door[1] - sz)) > PATH_REACH + PATH_SEARCH)
+                    continue;
+                for (int order = 0; order < 2; order++) {
+                    List<int[]> way = new java.util.ArrayList<>();
+                    int x = sx, z = sz, deck = Integer.MIN_VALUE;
+                    boolean good = true;
+                    // clear of the platform first, the way the start faces
+                    for (int k = 0; k < 2; k++)
+                        way.add(new int[] { x += Railways.DX[head], z += Railways.DZ[head], head });
+                    for (int leg = 0; leg < 2 && good && deck == Integer.MIN_VALUE; leg++) {
+                        boolean alongX = (leg == 0) == (order == 0);
+                        int to = alongX ? door[0] : door[1];
+                        int heading = alongX ? (to > x ? 0 : 2) : (to > z ? 1 : 3);
+                        while (good && (alongX ? x : z) != to) {
+                            int nx = x + Railways.DX[heading], nz = z + Railways.DZ[heading];
+                            deck = deckAt(railways, decks, nx, nz);
+                            if (deck == Integer.MAX_VALUE)
+                                good = false; // a bridge's parapet in the way
+                            if (deck != Integer.MIN_VALUE)
+                                break;
+                            way.add(new int[] { x = nx, z = nz, heading });
+                            good = !track.contains(columnKey(x, z)) && !built(context, sites, known, x >> 4, z >> 4);
+                        }
+                    }
+                    if (!good || way.size() >= bestCost)
+                        continue;
+                    double cost = way.size();
+                    for (int k = 0; k < way.size() && cost < bestCost; k += 4)
+                        if (railways.wetAt(way.get(k)[0], way.get(k)[1]))
+                            cost += 4 * 8;
+                    if (cost < bestCost) {
+                        bestCost = cost;
+                        legs = way;
+                        bestDoor = deck == Integer.MIN_VALUE ? door : null;
+                        bestDeck = deck;
+                        bestStart = start[0];
+                    }
+                }
+            }
+        }
+        // no street's end near: straight to the city's edge from the platform, where the city is that way
+        for (int s = 0; s < starts.length && legs.isEmpty(); s++) {
+            int head = starts[s][1];
+            int off = head == p ? out - 1 : out - 2;
+            int x = link.x()[starts[s][0]] + Railways.DX[p] * off, z = link.z()[starts[s][0]] + Railways.DZ[p] * off;
+            List<int[]> way = new java.util.ArrayList<>();
+            boolean met = false;
+            int deck = Integer.MIN_VALUE;
+            for (int k = 0; k < PATH_REACH && !met; k++) {
+                x += Railways.DX[head];
+                z += Railways.DZ[head];
+                deck = k < 2 ? Integer.MIN_VALUE : deckAt(railways, decks, x, z);
+                if (deck == Integer.MAX_VALUE)
+                    break; // a bridge's parapet in the way
+                met = deck != Integer.MIN_VALUE || built(context, sites, known, x >> 4, z >> 4);
+                if (!met)
+                    way.add(new int[] { x, z, head });
+            }
+            if (met) {
+                legs = way;
+                bestDeck = deck;
+                bestStart = starts[s][0];
+            }
+        }
+        if (legs.isEmpty())
+            return legs;
+        CitySites.Site town = end == 0 ? link.a() : link.b();
+        int from = link.bed()[Math.max(0, Math.min(n - 1, bestStart))] + 1; // the platform's own block
+        List<int[]> graded = grade(railways, legs, from, bestDeck != Integer.MIN_VALUE ? bestDeck : town.level());
+        // at a narrow street the roadway is some way in from the lot's edge, across its verge: the path goes on to it
+        // (owner, 2026-12-18: "doesnt go over verge")
+        if (bestDoor != null) {
+            int cx = bestDoor[2], cz = bestDoor[3], side = bestDoor[4], in = (side + 2) % 4;
+            me.daddychurchill.CityWorld.Support.PlatMap map = context.getPlatMap(cx, cz);
+            if (map.getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road) {
+                int deep = road.softEdge(context, map, cx - map.originX, cz - map.originZ, Railways.DX[side], Railways.DZ[side]);
+                int x = cx * 16 + (Railways.DX[side] > 0 ? 15 : Railways.DX[side] < 0 ? 0 : 8);
+                int z = cz * 16 + (Railways.DZ[side] > 0 ? 15 : Railways.DZ[side] < 0 ? 0 : 8);
+                for (int k = 0; k < deep; k++, x += Railways.DX[in], z += Railways.DZ[in])
+                    graded.add(new int[] { x, z, in, town.level(), VERGE });
+            }
+        }
+        return graded;
+    }
+
+    /** The deck of a highway a path's column would be on ({@code Railways.deckMet}), or {@code Integer.MIN_VALUE}. */
+    private static int deckAt(Railways railways, java.util.Map<Long, Integer> known, int x, int z) {
+        return known.computeIfAbsent(columnKey(x, z), key -> railways.deckMet(x, z, Integer.MIN_VALUE, PATH_UNDER));
+    }
+
+    /**
+     * A path's columns with the height each is laid at: the ground's own (read exactly every {@link #PATH_EXACT}
+     * cells; over water, a block above it), but never more than a block up or down from one column to the next, from
+     * the platform's level at one end to the street's at the other. Where the ground steps more than that the path
+     * is cut into the high side. It followed the ground block for block, and ended in a drop of two or three at a
+     * platform on a bank and at a city's edge (owner, 2026-12-18: "struggles with elevations").
+     */
+    private static List<int[]> grade(Railways railways, List<int[]> way, int from, int to) {
+        int n = way.size();
+        int[] h = new int[n];
+        int last = -1, sea = railways.seaLevel();
+        for (int i = 0; i < n; i++) {
+            if (i % PATH_EXACT != 0 && i != n - 1)
+                continue;
+            int top = railways.exactGround(way.get(i)[0], way.get(i)[1]);
+            h[i] = top < sea - 1 ? sea : top;
+            for (int j = last + 1; j < i && last >= 0; j++)
+                h[j] = (int) Math.round(h[last] + (h[i] - h[last]) * ((j - last) / (double) (i - last)));
+            last = i;
+        }
+        // within reach of both ends: a step a column from the platform's level and from the street's
+        for (int i = 0; i < n; i++) {
+            int lo = Math.max(from - (i + 1), to - (n - i)), hi = Math.min(from + (i + 1), to + (n - i));
+            h[i] = lo > hi ? (int) Math.round(from + (to - from) * ((i + 1) / (double) (n + 1))) : Math.max(lo, Math.min(hi, h[i]));
+        }
+        // and no step of more than one: the highest such line under the ground's
+        for (int i = 1; i < n; i++)
+            h[i] = Math.min(h[i], h[i - 1] + 1);
+        for (int i = n - 2; i >= 0; i--)
+            h[i] = Math.min(h[i], h[i + 1] + 1);
+        List<int[]> out = new java.util.ArrayList<>(n + 8);
+        for (int i = 0; i < n; i++)
+            out.add(new int[] { way.get(i)[0], way.get(i)[1], way.get(i)[2], h[i], OPEN });
+        return out;
+    }
+
+    /**
+     * A footpath from a station's platform to its town ({@link #pathOf}), three wide. Here, as the chunk is filled,
+     * only the caves are kept from under it (the carving mask: one had cut a gap through a path). The path itself is
+     * laid after the land has its surface ({@link #layPath}): at this stage the ground is bare rock everywhere.
+     */
+    private static void path(CityWorldGenerator context, Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor,
+            Railways.Link link, int end, int minX, int minZ) {
+        if (!(chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) || tooFar(link, end, minX, minZ))
+            return;
+        net.minecraft.world.level.chunk.CarvingMask carving = proto.getOrCreateCarvingMask();
+        int floor = chunk.getMinY(), roof = chunk.getMaxY() - 1;
+        for (int[] leg : pathOf(context, railways, link, end))
+            for (int w = -1; w <= 1; w++) {
+                int bx = leg[0] - Railways.DZ[leg[2]] * w, bz = leg[1] + Railways.DX[leg[2]] * w;
+                if (leg[KIND] != OPEN || bx < minX || bx > minX + 15 || bz < minZ || bz > minZ + 15)
+                    continue;
+                for (int yy = Math.max(floor, leg[Y] - 6); yy <= Math.min(roof, leg[Y] + 3); yy++)
+                    carving.set(bx & 15, yy, bz & 15);
+            }
+    }
+
+    /** Whether a station is too far from a chunk for its path to reach it. */
+    private static boolean tooFar(Railways.Link link, int end, int minX, int minZ) {
+        int c = end == 0 ? 0 : link.cells() - 1;
+        int reach = Railways.STATION_LEN + PATH_REACH + PATH_SEARCH + 32;
+        return Math.abs(link.x()[c] - (minX + 8)) > reach || Math.abs(link.z()[c] - (minZ + 8)) > reach;
+    }
+
+    /** What a path may dig through and clear from over itself: the land's own blocks and what grows on it. */
+    private static boolean pathClears(BlockState state) {
+        return state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)
+                || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE) || state.canBeReplaced() && state.getFluidState().isEmpty();
+    }
+
+    /** The block a path is made of over this ground: dirt path on earth, sandstone on sand, cobblestone on rock. */
+    private static BlockState pathBlock(BlockState ground) {
+        return ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.DIRT) || ground.is(Blocks.DIRT_PATH)
+                ? Blocks.DIRT_PATH.defaultBlockState()
+                : ground.is(Blocks.SAND) || ground.is(Blocks.SANDSTONE) ? Blocks.SANDSTONE.defaultBlockState()
+                : ground.is(Blocks.RED_SAND) || ground.is(Blocks.RED_SANDSTONE) ? Blocks.RED_SANDSTONE.defaultBlockState()
+                : Blocks.COBBLESTONE.defaultBlockState();
+    }
+
+    /**
+     * Lays a station's footpath across the 3x3 chunks of a sweep, each column at its planned height
+     * ({@link #grade}): dirt path on grass and earth, sandstone on sand, cobblestone on anything else, a plank walk
+     * on piles over water and over a drop. Where the ground is higher the path is cut into it, where it is a little
+     * lower the path is banked up. Never gravel: that is the track's bed, and a path of it read as a line running
+     * into the street (owner, 2026-12-17). Never on a highway's deck, and not in a built lot.
+     */
+    private static void layPath(CityWorldGenerator context, Railways railways, WorldGenLevel level, BlockPos.MutableBlockPos cursor,
+            Railways.Link link, int end, int x0, int z0) {
+        if (tooFar(link, end, x0 + 16, z0 + 16))
+            return;
+        CitySites sites = railways.sitesForSurvey();
+        List<int[]> legs = pathOf(context, railways, link, end);
+        java.util.Map<Long, Boolean> known = new java.util.HashMap<>();
+        int floor = level.getMinY();
+        for (int l = 0; l < legs.size(); l++) {
+            int[] leg = legs.get(l);
+            if (leg[KIND] != OPEN)
+                continue;
+            for (int w = -1; w <= 1; w++) {
+                int bx = leg[0] - Railways.DZ[leg[2]] * w, bz = leg[1] + Railways.DX[leg[2]] * w;
+                if (bx < x0 || bx > x0 + 47 || bz < z0 || bz > z0 + 47 || !level.hasChunk(bx >> 4, bz >> 4)
+                        || built(context, sites, known, bx >> 4, bz >> 4))
+                    continue;
+                // the ground under any tree, plant or water
+                int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, bx, bz) - 1;
+                BlockState top = level.getBlockState(cursor.set(bx, y, bz));
+                while (y > floor + 1 && (top.isAir() || top.is(BlockTags.LEAVES) || top.is(BlockTags.LOGS) || top.canBeReplaced()))
+                    top = level.getBlockState(cursor.set(bx, --y, bz));
+                if (top.is(BlockTags.RAILS) || top.is(GRAVEL.getBlock()) && nearTrack(link, bx, bz) || top.is(PLATFORM.getBlock())
+                        || top.is(BRICKS.getBlock()) || top.is(REDSTONE.getBlock()) || top.is(Blocks.SPRUCE_PLANKS)
+                        || top.is(Blocks.SPRUCE_LOG))
+                    continue; // the line's own bed, platform or viaduct; a walk laid by the sweep of another chunk
+                int at = leg[Y];
+                if (railways.deckMet(bx, bz, y, PATH_UNDER) != Integer.MIN_VALUE)
+                    continue; // a road's deck or kerb
+                int water = y;
+                while (water < y + 48 && !level.getBlockState(cursor.set(bx, water + 1, bz)).getFluidState().isEmpty())
+                    water++;
+                // where the plan read the ground wrongly by a long way (it reads one column in four), the ground's own
+                if (water == y && (y - at > PATH_CUT || at - y > 24))
+                    at = y;
+                if (water > y || at - y > PATH_FILL) {
+                    // over water, or over a drop: planks (a block over the water at the least), on a pile under the
+                    // middle every few steps
+                    at = Math.max(at, water + 1);
+                    level.setBlock(cursor.set(bx, at, bz), Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+                    if (w == 0 && l % 5 == 0)
+                        for (int yy = at - 1; yy > y; yy--)
+                            level.setBlock(cursor.set(bx, yy, bz), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
+                } else if (at >= y) {
+                    // level with the ground, or banked up a little on its own kind of block
+                    BlockState with = pathBlock(top);
+                    BlockState under = with.is(Blocks.DIRT_PATH) ? Blocks.DIRT.defaultBlockState() : with;
+                    for (int yy = y + (at > y && top.is(Blocks.GRASS_BLOCK) ? 0 : 1); yy < at; yy++)
+                        level.setBlock(cursor.set(bx, yy, bz), under, 2);
+                    if (at > y || top != with)
+                        level.setBlock(cursor.set(bx, at, bz), with, 2);
+                } else {
+                    // cut into the ground: only through the land's own blocks
+                    boolean land = true;
+                    for (int yy = at + 1; yy <= y && land; yy++)
+                        land = pathClears(level.getBlockState(cursor.set(bx, yy, bz)));
+                    if (!land)
+                        continue;
+                    for (int yy = y; yy > at; yy--)
+                        level.setBlock(cursor.set(bx, yy, bz), AIR, 2);
+                    level.setBlock(cursor.set(bx, at, bz), pathBlock(level.getBlockState(cursor.set(bx, at, bz))), 2);
+                }
+                // headroom: what grows over it, and a tree's trunk all the way up
+                for (int yy = at + 1; yy <= at + 3 || yy <= at + 24 && level.getBlockState(cursor.set(bx, yy, bz)).is(BlockTags.LOGS); yy++) {
+                    BlockState over = level.getBlockState(cursor.set(bx, yy, bz));
+                    if (!over.isAir() && over.getFluidState().isEmpty()
+                            && (over.canBeReplaced() || over.is(BlockTags.LEAVES) || over.is(BlockTags.LOGS)))
+                        level.setBlock(cursor, AIR, 2);
+                }
+            }
+        }
+    }
+
+    /**
+     * In a street's own chunk, after the street is drawn: the last blocks of a station's footpath, across the
+     * street's verge to its roadway. Only on soft ground (grass, earth, sand): a pavement is the path's end already.
+     */
+    public static void stepIn(Railways railways, CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
+        ChunkPos pos = chunk.getPos();
+        int x0 = pos.getMinBlockX(), z0 = pos.getMinBlockZ(), floor = level.getMinY();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (Railways.Link link : railways.linksTouching(x0, z0, x0 + 15, z0 + 15))
+            for (int end = 0; end < 2; end++) {
+                if (tooFar(link, end, x0, z0))
+                    continue;
+                for (int[] leg : pathOf(context, railways, link, end)) {
+                    if (leg[KIND] != VERGE)
+                        continue;
+                    for (int w = -1; w <= 1; w++) {
+                        int bx = leg[0] - Railways.DZ[leg[2]] * w, bz = leg[1] + Railways.DX[leg[2]] * w;
+                        if (bx < x0 || bx > x0 + 15 || bz < z0 || bz > z0 + 15)
+                            continue;
+                        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, bx, bz) - 1;
+                        BlockState top = level.getBlockState(cursor.set(bx, y, bz));
+                        while (y > floor + 1 && (top.isAir() || top.canBeReplaced()))
+                            top = level.getBlockState(cursor.set(bx, --y, bz));
+                        if (!(top.is(Blocks.GRASS_BLOCK) || top.is(BlockTags.DIRT) || top.is(Blocks.SAND) || top.is(Blocks.RED_SAND)))
+                            continue;
+                        level.setBlock(cursor.set(bx, y, bz), pathBlock(top), 2);
+                        for (int yy = y + 1; yy <= y + 2; yy++)
+                            if (level.getBlockState(cursor.set(bx, yy, bz)).canBeReplaced()
+                                    && level.getBlockState(cursor).getFluidState().isEmpty())
+                                level.setBlock(cursor, AIR, 2);
+                    }
+                }
+            }
+    }
+
+    /** Whether a column is on a line's own bed (within its shoulders). */
+    private static boolean nearTrack(Railways.Link link, int bx, int bz) {
+        for (int t = 0; t < (link.twin() ? 2 : 1); t++)
+            for (int end = 0; end < 2; end++) {
+                int from = end == 0 ? 0 : link.cells() - Railways.STATION_LEN - 8;
+                for (int i = Math.max(0, from); i < Math.min(link.cells(), from + Railways.STATION_LEN + 8); i++)
+                    if (Math.abs(link.x()[i] + t * link.twinX() - bx) <= 2 && Math.abs(link.z()[i] + t * link.twinZ() - bz) <= 2)
+                        return true;
+            }
+        return false;
+    }
+
+    /**
+     * A signal each side of the line on both approaches to a level crossing, just past the cells kept at the deck's
+     * height: a post of polished blackstone wall with a lantern on it, three blocks off the track.
+     */
+    private static void signals(Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link,
+            int minX, int minZ) {
+        int n = link.cells();
+        for (int i = 0; i < n; i++) {
+            if (link.kind()[i] != Railways.Kind.LEVEL)
+                continue;
+            if (i == 0 || link.kind()[i - 1] != Railways.Kind.LEVEL)
+                post(railways, chunk, cursor, link, i - Railways.LEVEL_APRON - 1, -1, minX, minZ);
+            if (i == n - 1 || link.kind()[i + 1] != Railways.Kind.LEVEL)
+                post(railways, chunk, cursor, link, i + Railways.LEVEL_APRON + 1, 1, minX, minZ);
+        }
+    }
+
+    /**
+     * A post with a lantern each side of the track, three blocks out, at cell {@code j} of the line; a side whose spot is
+     * on the road (a road crossed on the slant) moves out along the line, {@code step} a cell, until it is off it.
+     */
+    private static void post(Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link,
+            int j0, int step, int minX, int minZ) {
+        for (int sign = -1; sign <= 1; sign += 2) {
+            int j = j0, bx = 0, bz = 0;
+            for (int k = 0; k < 24; k++, j += step) {
+                if (j < 1 || j >= link.cells() - 1)
+                    break;
+                int move = Railways.moveOf(link.x()[j + 1] - link.x()[j], link.z()[j + 1] - link.z()[j]);
+                int ox = -sign * Railways.DZ[move], oz = sign * Railways.DX[move];
+                // three blocks out from the track; on the side a main line's second track is, from that one
+                int out = 3 + (link.twinX() * ox + link.twinZ() * oz > 0 ? Railways.TWIN : 0);
+                bx = link.x()[j] + out * ox;
+                bz = link.z()[j] + out * oz;
+                if (!railways.onRoad(bx, bz, 1))
+                    break;
+            }
+            if (j < 1 || j >= link.cells() - 1 || railways.onRoad(bx, bz, 1))
+                continue;
+            int y = link.bed()[j];
+            if (bx < minX || bx > minX + 15 || bz < minZ || bz > minZ + 15)
+                continue;
+            solidify(chunk, cursor, bx, y, bz, STONE);
+            chunk.setBlockState(cursor.set(bx, y + 1, bz), POST);
+            chunk.setBlockState(cursor.set(bx, y + 2, bz), POST);
+            chunk.setBlockState(cursor.set(bx, y + 3, bz), SIGNAL);
+        }
+    }
+
+    /** The bed at one column: gravel, or under a powered rail a redstone block; and the rail on its own cell. */
+    private static void bed(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link, int i, int bx, int y,
+            int bz, boolean rail) {
+        boolean powered = rail && link.powered()[i];
+        chunk.setBlockState(cursor.set(bx, y, bz), powered ? REDSTONE : GRAVEL);
+        if (rail)
+            chunk.setBlockState(cursor.set(bx, y + 1, bz), railState(link, i));
+    }
+
+    /** The rail of cell {@code i}: the subway's kit (a rail mod's track where its pools hold one), shaped. */
+    public static BlockState railState(Railways.Link link, int i) {
+        boolean powered = link.powered()[i];
+        BlockState state = (powered ? Railway.booster() : Railway.track(false)).getBlockState();
+        state = withRailShape(state, link.shape()[i]);
+        if (state.hasProperty(BlockStateProperties.POWERED))
+            state = state.setValue(BlockStateProperties.POWERED, powered);
+        return state;
+    }
+
+    /** As {@code SupportBlocks.withRailShape}: a modded track names its own shape property. */
+    private static BlockState withRailShape(BlockState state, RailShape shape) {
+        if (state.getBlock() instanceof BaseRailBlock rail) {
+            Property<RailShape> p = rail.getShapeProperty();
+            return state.hasProperty(p) && p.getPossibleValues().contains(shape) ? state.setValue(p, shape) : state;
+        }
+        return state;
+    }
+
+    /** A base under the bed where there is none (a cave, water). */
+    private static void solidify(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int y, int bz, BlockState with) {
+        BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
+        if (was.isAir() || !was.getFluidState().isEmpty() || was.canBeReplaced())
+            chunk.setBlockState(cursor, with);
+    }
+
+    /** The ground's top block under any tree or plant on it. */
+    private static int groundTop(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int top, int bz, int floor) {
+        int y = top;
+        while (y > floor + 1) {
+            BlockState s = chunk.getBlockState(cursor.set(bx, y, bz));
+            if (s.isAir() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.canBeReplaced() || !s.getFluidState().isEmpty()
+                    && s.getFluidState().isSource() && false)
+                y--;
+            else
+                break;
+        }
+        return y;
+    }
+
+    /** What a cut's or bank's new top is dressed with: the ground's own top block where it is a whole block, else stone. */
+    private static BlockState dressing(BlockState top) {
+        if (top.isAir() || !top.getFluidState().isEmpty() || top.is(BlockTags.LEAVES) || top.is(BlockTags.LOGS)
+                || top.canBeReplaced() || top.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)
+            return STONE;
+        return top;
+    }
+
+    /** The highest ground among a column and the columns beside it in the chunk (a bore's say, as a highway tunnel's). */
+    private static int hill(int[] tops, int x, int z) {
+        int best = tops[x << 4 | z];
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                int nx = x + dx, nz = z + dz;
+                if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16)
+                    best = Math.max(best, tops[nx << 4 | nz]);
+            }
+        return best;
+    }
+
+    /**
+     * A station's platform beside a station cell: three wide on the side away from the highway, its top a block over
+     * the bed (level with a cart's floor), a slab canopy on posts every eight cells, and two cells from the city end a
+     * name board: the city, "Station", "to", the other city.
+     */
+    private static void station(CityWorldGenerator context, ChunkAccess chunk, BlockPos.MutableBlockPos cursor,
+            Railways.Link link, int i, int bx, int bz, int y, Railways.Kind kind, int top) {
+        boolean atA = i < Railways.STATION_LEN;
+        int p = atA ? link.platformA() : link.platformB();
+        int dx = bx - link.x()[i], dz = bz - link.z()[i];
+        int alongOff = Math.abs(dx * Railways.DZ[p]) + Math.abs(dz * Railways.DX[p]);
+        if (alongOff != 0)
+            return;
+        // blocks out from the outer track on the city's side; on a main line, also from the outer track on the other
+        int toCity = dx * Railways.DX[p] + dz * Railways.DZ[p];
+        int twinToCity = link.twinX() * Railways.DX[p] + link.twinZ() * Railways.DZ[p];
+        int across = toCity - Math.max(0, twinToCity);
+        if (across < 2 || across > 4) {
+            if (!link.twin())
+                return;
+            across = -toCity - Math.max(0, -twinToCity);
+            if (across < 2 || across > 4)
+                return;
+            p = (p + 2) % 4;
+        }
+        int fromEnd = atA ? i : link.cells() - 1 - i;
+        for (int yy = y + 2; yy <= y + 5; yy++)
+            chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+        chunk.setBlockState(cursor.set(bx, y + 1, bz), PLATFORM);
+        // held up: to the ground on land (a few blocks), on bricks over a viaduct
+        if (kind == Railways.Kind.VIADUCT)
+            chunk.setBlockState(cursor.set(bx, y, bz), BRICKS);
+        else
+            for (int yy = y; yy > Math.max(top, y - 12); yy--)
+                chunk.setBlockState(cursor.set(bx, yy, bz), STONE);
+        if (across == 4 && fromEnd % 8 == 3)
+            for (int yy = y + 2; yy <= y + 4; yy++)
+                chunk.setBlockState(cursor.set(bx, yy, bz), WALL);
+        chunk.setBlockState(cursor.set(bx, y + 5, bz), ROOF);
+        if (across == 3 && fromEnd == 2) {
+            CitySites.Site here = atA ? link.a() : link.b(), there = atA ? link.b() : link.a();
+            String name = me.daddychurchill.CityWorld.Support.PlaceNames.cityAt(context, here.centreX() >> 4, here.centreZ() >> 4);
+            String other = me.daddychurchill.CityWorld.Support.PlaceNames.cityAt(context, there.centreX() >> 4, there.centreZ() >> 4);
+            sign(chunk, cursor.set(bx, y + 2, bz).immutable(), (p + 2) % 4, name, "Station", "to", other);
+        }
+    }
+
+    /** An oak sign standing at {@code pos}, facing the track (side {@code facing}), the same text both faces. */
+    private static void sign(ChunkAccess chunk, BlockPos pos, int facing, String... lines) {
+        // the sign's rotation: 0 faces south, 4 west, 8 north, 12 east
+        int rotation = switch (facing) {
+            case 0 -> 12;
+            case 1 -> 0;
+            case 2 -> 4;
+            default -> 8;
+        };
+        BlockState state = Blocks.OAK_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, rotation);
+        chunk.setBlockState(pos, state);
+        if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk)
+            return;
+        SignBlockEntity sign = new SignBlockEntity(pos, state);
+        SignText front = sign.getFrontText(), back = sign.getText(false);
+        for (int k = 0; k < lines.length && k < SignText.LINES; k++) {
+            Component line = Component.literal(lines[k] == null ? "" : lines[k]);
+            front = front.setMessage(k, line);
+            back = back.setMessage(k, line);
+        }
+        sign.frontText = front;
+        sign.backText = back;
+        chunk.setBlockEntity(sign);
+    }
+
+    /** The buffer past each end of the line: a rail mod's buffer stop where its pool has one, else an iron block. */
+    private static void buffer(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link, int bx, int bz) {
+        for (int end = 0; end < 2; end++) {
+            int[] at = end == 0 ? link.bufferA() : link.bufferB();
+            if ((at[0] != bx || at[1] != bz)
+                    && (!link.twin() || at[0] + link.twinX() != bx || at[1] + link.twinZ() != bz))
+                continue;
+            int i = end == 0 ? 0 : link.cells() - 1;
+            int y = link.bed()[i] + 1;
+            var stop = Railway.bufferStop();
+            if (stop == null)
+                chunk.setBlockState(cursor.set(bx, y, bz), IRON);
+            else {
+                boolean ew = link.shape()[i] == RailShape.EAST_WEST;
+                chunk.setBlockState(cursor.set(bx, y, bz), withRailShape(stop.getBlockState(),
+                        ew ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH));
+            }
+        }
+    }
+
+    /**
+     * After vanilla's decoration: the line is cleared of what grew or was dropped on it (a tree over the track, a
+     * plant on a rail, a boulder on the bed), a rail a feature took is laid again, and a cutting is kept dry: water
+     * in it is taken out and water standing against its side is walled off with stone (a pond cut in half ran down
+     * the slope onto the track: owner, 2026-12-17). Swept across the 3x3 chunks decoration can write to, as the
+     * highways are.
+     */
+    public static void sweep(Railways railways, CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
+        ChunkPos pos = chunk.getPos();
+        int x0 = pos.getMinBlockX() - 16, z0 = pos.getMinBlockZ() - 16;
+        List<Railways.Link> links = railways.linksTouching(x0, z0, x0 + 47, z0 + 47);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        final int w = 48, r = (int) Math.ceil(REACH);
+        double[] dist = new double[w * w];
+        int[] cell = new int[w * w], bedTop = new int[w * w], railBed = new int[w * w];
+        for (Railways.Link link : links) {
+            for (int end = 0; end < 2; end++)
+                layPath(context, railways, level, cursor, link, end, x0, z0);
+            java.util.Arrays.fill(dist, Double.MAX_VALUE);
+            java.util.Arrays.fill(bedTop, Integer.MIN_VALUE);
+            java.util.Arrays.fill(railBed, Integer.MIN_VALUE);
+            int tracks = link.twin() ? 2 : 1;
+            for (int t = 0; t < tracks; t++)
+                for (int i = 0; i < link.cells(); i++) {
+                    int bx = link.x()[i] + t * link.twinX(), bz = link.z()[i] + t * link.twinZ();
+                    if (bx < x0 - r || bx > x0 + 47 + r || bz < z0 - r || bz > z0 + 47 + r)
+                        continue;
+                    int y = link.bed()[i];
+                    // the columns this cell is the nearest of, and the bed's own (the cell and the eight round it)
+                    for (int x = Math.max(0, bx - x0 - r); x <= Math.min(w - 1, bx - x0 + r); x++)
+                        for (int z = Math.max(0, bz - z0 - r); z <= Math.min(w - 1, bz - z0 + r); z++) {
+                            double d = Math.hypot(x0 + x - bx, z0 + z - bz);
+                            int k = x * w + z;
+                            if (d <= REACH && d < dist[k]) {
+                                dist[k] = d;
+                                cell[k] = i;
+                            }
+                            if (d < 1.5)
+                                bedTop[k] = Math.max(bedTop[k], y);
+                            if (d < 0.01)
+                                railBed[k] = y;
+                        }
+                    if (bx < x0 || bx > x0 + 47 || bz < z0 || bz > z0 + 47 || !level.hasChunk(bx >> 4, bz >> 4))
+                        continue;
+                    for (int yy = y + 2; yy <= y + 5; yy++) {
+                        BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
+                        if (!there.isAir())
+                            level.setBlock(cursor, AIR, 2);
+                    }
+                    // the bed and the rail as planned (a highway's own sweep clears its headroom, which at a low crossing
+                    // took the bed from under the rail: measured, link 9 of the test seed), and a deck under a viaduct's bed
+                    BlockState bedWant = link.powered()[i] ? REDSTONE : GRAVEL;
+                    if (link.kind()[i] != Railways.Kind.LEVEL && level.getBlockState(cursor.set(bx, y, bz)) != bedWant)
+                        level.setBlock(cursor, bedWant, 2); // (on a level crossing the road's own deck)
+                    if (link.kind()[i] == Railways.Kind.VIADUCT && level.getBlockState(cursor.set(bx, y - 1, bz)).isAir())
+                        level.setBlock(cursor, BRICKS, 2);
+                    BlockState want = railState(link, i);
+                    if (level.getBlockState(cursor.set(bx, y + 1, bz)) != want)
+                        level.setBlock(cursor, want, 2);
+                    // a viaduct's parapets are walls, written a post at a time as the chunk was shaped: joined here
+                    // into a wall (this chunk's own: every neighbour one could join is inside the region). Not a
+                    // station's, whose posts hold its roof
+                    if (link.kind()[i] == Railways.Kind.VIADUCT && !link.stationCell(i))
+                        for (int dx = -3; dx <= 3; dx++)
+                            for (int dz = -3; dz <= 3; dz++) {
+                                int wx = bx + dx, wz = bz + dz;
+                                if (wx >> 4 != pos.x() || wz >> 4 != pos.z() || Math.max(Math.abs(dx), Math.abs(dz)) < 2)
+                                    continue;
+                                for (int yy = y; yy <= y + 2; yy++) {
+                                    BlockState post = level.getBlockState(cursor.set(wx, yy, wz));
+                                    if (post != WALL)
+                                        continue;
+                                    BlockState joined = me.daddychurchill.CityWorld.Support.SupportBlocks
+                                            .shapedByNeighbours(post, level, cursor);
+                                    if (joined != post && !joined.isAir())
+                                        level.setBlock(cursor, joined, 2);
+                                }
+                            }
+                }
+            // the buffers stand on the bed: not swept off it
+            for (int t = 0; t < tracks; t++)
+                for (int[] at : new int[][] { link.bufferA(), link.bufferB() }) {
+                    int x = at[0] + t * link.twinX() - x0, z = at[1] + t * link.twinZ() - z0;
+                    if (x >= 0 && x < w && z >= 0 && z < w)
+                        bedTop[x * w + z] = Integer.MIN_VALUE;
+                }
+            for (int x = 0; x < w; x++)
+                for (int z = 0; z < w; z++) {
+                    int k = x * w + z;
+                    if (dist[k] == Double.MAX_VALUE || !level.hasChunk((x0 + x) >> 4, (z0 + z) >> 4))
+                        continue;
+                    int bx = x0 + x, bz = z0 + z;
+                    // the bed, shoulder to shoulder: nothing stands on it but the rails (a forest's mossy boulders did)
+                    if (bedTop[k] != Integer.MIN_VALUE) {
+                        int from = railBed[k] != Integer.MIN_VALUE ? Math.max(railBed[k] + 2, bedTop[k] + 1) : bedTop[k] + 1;
+                        for (int yy = from; yy <= bedTop[k] + 4; yy++) {
+                            BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
+                            if (!there.isAir() && !there.is(BlockTags.RAILS))
+                                level.setBlock(cursor, AIR, 2);
+                        }
+                    }
+                    // a cutting, kept dry
+                    Railways.Kind kind = link.kind()[cell[k]];
+                    if (kind != Railways.Kind.GROUND)
+                        continue;
+                    // the bed's shoulders too, away from a station's platform
+                    int near = cell[k];
+                    if (dist[k] <= 2.5 && bedTop[k] == Integer.MIN_VALUE && !link.stationCell(near)
+                            && !link.stationCell(Math.max(0, near - 2)) && !link.stationCell(Math.min(link.cells() - 1, near + 2)))
+                        for (int yy = link.bed()[near] + 1; yy <= link.bed()[near] + 4; yy++) {
+                            BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
+                            if (!there.isAir() && !there.is(BlockTags.RAILS) && !there.is(GRAVEL.getBlock()))
+                                level.setBlock(cursor, AIR, 2);
+                        }
+                    int surface = link.bed()[cell[k]] + (dist[k] <= 2.5 ? 0 : (int) Math.ceil(dist[k] - 2.5));
+                    for (int yy = surface + 1; yy <= surface + 14; yy++) {
+                        if (!level.getBlockState(cursor.set(bx, yy, bz)).getFluidState().isEmpty())
+                            level.setBlock(cursor, AIR, 2);
+                        for (int side = 0; side < 4; side++) {
+                            int nx = x + Railways.DX[side], nz = z + Railways.DZ[side];
+                            if (nx < 0 || nx >= w || nz < 0 || nz >= w || dist[nx * w + nz] != Double.MAX_VALUE
+                                    || !level.hasChunk((x0 + nx) >> 4, (z0 + nz) >> 4))
+                                continue; // (a column of the cutting itself is dried above)
+                            if (!level.getBlockState(cursor.set(x0 + nx, yy, z0 + nz)).getFluidState().isEmpty())
+                                level.setBlock(cursor, STONE, 2);
+                        }
+                    }
+                }
+        }
+    }
+}
