@@ -1939,6 +1939,10 @@ public final class ChunkProbe {
                         rigs, rigsInOcean);
                 return;
             }
+            if (spec.startsWith("survey:rails")) { // the railways (worldgen/RailwaySurvey)
+                me.daddychurchill.CityWorld.worldgen.RailwaySurvey.run(level, spec);
+                return;
+            }
             if (spec.startsWith("survey:highways")) {
                 surveyHighways(level);
                 return;
