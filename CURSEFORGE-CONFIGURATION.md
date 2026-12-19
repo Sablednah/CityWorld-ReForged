@@ -591,6 +591,26 @@ Palettes); these settings say whether a world lays them and how its grid is deal
 | `missingStreets` | `1.0` | **Missing streets** in Customize. How often a quiet district (houses, low and mid rise, shops, construction) leaves one of its inner streets out, as a share of CityWorld's own odds: `0` never, `1` as it has always been, up to `4`. With road kinds on, a main road is never left out. This one applies to worlds of any age. |
 | `narrowRoads` | `true` | **Narrow roads** in Customize (from 7.9). A road kind may be narrower than the ten blocks every street was (its `width`), with a verge each side: CityWorld's own lanes, farm and country tracks and park drives are 6 wide, the main roads through farmland and the wild 8. `false`: every road is the full width, whatever its kind says. |
 | `highwayEvery` | `3` | **Highways** in Customize (from 7.10). One main road in every this many is a highway: a dual carriageway with a median where it crosses farmland and the wild, a main road in town, at junctions, in tunnels and on bridges. `0` for none. A road kind for the `highway` tier says what it is made of. Needs `narrowRoads`. |
+| `railways.enabled` | `false` | **Railways between towns** in Customize (from 8.0). Railways between the towns of CityWorld's own land: lines along the grid from station to station, with level crossings over the streets, viaducts over water and tunnels through hills. Needs road styles by district (a world made with 7.8 or later). The "Cities apart" land has its own railways, `cities.railways`. |
+| `railways.every` | `3` | About one row of districts in this many has a west-east line, and one column in this many a north-south line (1 to 16). A district is 160 blocks across. Never two lines in neighbouring rows from 3 up. |
+| `railways.northSouth` | `true` | Whether there are north-south lines as well as west-east ones. Off: no line ever crosses another. |
+| `railways.stationEvery` | `4` | Along a line the districts are taken this many at a time (2 to 16), and the most built-up town district of each group gets the station. Lower: more stations, closer together. |
+| `railways.longestRun` | `24` | The furthest apart, in districts, two stations may be and still be joined (2 to 96). 24 is 3,840 blocks. |
+| `railways.longestViaduct` | `640` | The widest stretch of open water, in blocks, a line will cross on one viaduct (0 to 4096). A line that would need a longer one is not built. 0: no line crosses water more than a chunk wide. |
+| `railways.doubleTrack` | `5` | A line has two tracks where the town at either end counts this many town districts among the nine round its station (1 to 9); 0: every line is a single track. |
+| `railways.poweredEvery` | `24` | A powered rail on a redstone block every this many rails (8 to 96). There is always one either side of a street, since none is laid in the street itself. |
+
+The `railways.*` rows are a group inside `roads.kinds` (a railway on CityWorld's own land; the "Cities apart" land has its own, `cities.railways` below). Example, in a world settings file:
+
+```json
+{
+  "roads": {
+    "kinds": {
+      "railways": { "enabled": true, "every": 3, "stationEvery": 4 }
+    }
+  }
+}
+```
 
 `carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
 lowrise districts (the mall keeps its own whatever these say).
@@ -684,6 +704,36 @@ only where highways are on):
 | `crossings.apart` | `24` | The least distance in blocks between the tracks of two lines that do not cross (16 to 96). |
 | `crossings.detour` | `200` | How much awkward ground a line will take to be spared one crossing. Low, lines cross roads freely; high (1500 was the old behaviour), they keep to their own side of every road. 0 to 5000. |
 | `crossings.gates` | `true` | Whether a level crossing has its barriers, warning signs and stop lines. Off, only a lamp at each corner. |
+| `track` | `"auto"` | **Railway track** in Customize. **Minecraft 1.21.1 only for now.** What the railways are laid in. `"auto"`: the track of an installed train mod that CityWorld can lay (Create first, then Minecraft Transit Railway), otherwise vanilla rails. `"vanilla"`: rails with powered rails, whatever is installed. `"create"`: Create's track (rails if Create is not installed). `"mtr"`: Minecraft Transit Railway's rails, with its stations and platforms (rails if it is not installed). A line keeps the track it was begun in, so changing mods later never leaves a line half one and half the other. |
+| `mtr.lineSpeed` | `120` | On a line laid as Minecraft Transit Railway's rails: the speed limit of its straights, in km/h (20 to 300). |
+| `mtr.bendSpeed` | `80` | The same for the rail of a 45-degree bend (20 to 300). A platform's rail is MTR's own platform rail, 80. |
+
+> **With Create.** Stations have a Create station block on each platform, named "<city> Station". To run a train:
+> stand on the platform, put the station into assembly mode, build the train on the track beside the platform
+> (the marked track block is three in from the buffer, and the train is built away from the buffer), and give it
+> controls facing both ways: the line is a shuttle between two buffers, with no loop to turn on. On a main line
+> each of the two tracks is its own line with its own pair of stations. `subways.smoothBends` and
+> `cities.railways.poweredEvery` have nothing to do on a line laid in Create's track.
+
+> **With Minecraft Transit Railway.** The rails, the stations and the platforms are in MTR's dashboard from the
+> moment the first chunk of a line is seen. To run a train you do what any MTR line needs:
+> 1. Lay a siding for the train to live in: two rail nodes joined with MTR's siding rail connector, long enough
+>    for the train, and joined to the line by at least one ordinary MTR rail (take away the iron block at a line's
+>    end and carry on from its last node: an ordinary rail first, then the siding. A siding joined straight on to
+>    the platform's own end is refused by MTR: "path not found").
+> 2. In the dashboard make a depot whose area covers the siding, choose the train in the siding, and set the
+>    siding to ONE train: a track is used both ways, so two trains on it would meet head on.
+> 3. Make a route and add the two platforms of the track (platform 1 at one city, platform 1 at the other; a main
+>    line's second track has platform 2 at each), and give the route to the depot.
+> 4. In the depot, refresh the path and set how often trains leave.
+> A platform is 39 blocks long: one long carriage or a few short ones.
+> Each track of a main line is a line of its own: the two do not join, and a train on one shuttles between that
+> track's two platforms, turning back in each. Trains run on MTR's own data, not on loaded chunks, so a train can
+> be sent to a city nobody has visited.
+> The stations' names, the platforms' numbers and everything else can be changed in the dashboard afterwards:
+> CityWorld gives a line to MTR once and does not put back what you change.
+> `cities.railways.poweredEvery` and `subways.smoothBends` have nothing to do on a line laid as MTR's rails.
+> A line that was begun in minecart rails before MTR was added stays in minecart rails to its far end.
 
 `oceans` is a group of its own:
 

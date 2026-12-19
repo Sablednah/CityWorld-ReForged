@@ -90,6 +90,66 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   the whole dip lies under dry land standing two blocks or more above the water.
 - New settings `cities.railways.crossings` {`roadBridges`, `overEachOther`, `clearance`, `apart`, `detour`, `gates`}.
 - `survey:rails` prints the crossings by kind and every pair of lines within 8 blocks of each other.
+- **Railways in Create's train track (Minecraft 1.21.1 only for now).** With Create installed, the railways between cities are laid in Create's own
+  track instead of rails, so a Create train can be driven, or sent by a schedule, from one city's station to the
+  next. The line is the same line (the same route, cuttings, banks, viaducts and bores); on it are straights of
+  Create track along the compass and at 45 degrees, a curve for each bend and a gentle ramp for each climb (a rail's
+  one-block steps become slopes a train rides smoothly). Each platform has a Create station block named after its
+  city ("Westcrest Station"), three blocks in from the buffer: build a train there, or send one to it by name. A main
+  line's two tracks are two separate lines, each with a station at either end. Level crossings are Create track
+  across the road's own deck. Powered rails and the redstone under them are left out.
+- The track is part of Create's network from the moment any chunk of a line is first seen: a train can be sent to a
+  station nobody has visited yet. (A station's name is only known to Create once its platform has been visited, so
+  for a schedule to a far city, go there once, or drive there by hand the first time.)
+- New setting `cities.railways.track` and Customize row "Railway track": Automatic (the default: Create's track
+  where Create is installed, otherwise rails), Rails (vanilla rails always), or Create track. The setting is in the
+  1.21.1 build only so far.
+- A line keeps the track it was begun in. Adding Create to a world that already has a railway changes nothing that
+  has been made: lines already begun carry on in rails to their far end, and only lines not yet begun are laid in
+  Create's track. Nothing is converted. (The world remembers in `data/cityworld_tracks.json`.)
+- For add-on makers: `integration/TrackKit` is the hook a train mod's own track goes through (`TrackKits.register`).
+- **Railways as Minecraft Transit Railway's rails (Minecraft 1.21.1 only for now).** With Minecraft Transit Railway (MTR) installed, the railways
+  between cities can be laid as MTR's own rails instead of minecart rails. The line is the same line (the same
+  route, cuttings, banks, viaducts and bores); on it are MTR rails: one platform rail the length of each platform, a
+  rail every 32 blocks at most along the straights, one curved rail for each bend, and a gentle ramp where the bed
+  climbs a block. Each station is an MTR station named after its city and the side of the city it stands on
+  ("Westcrest South"), with a platform for each track ("1", and "2" on a main line), and the edge of each platform
+  is MTR's own platform block, so a train's doors open there. Open MTR's dashboard and the stations, platforms and
+  rails are there already.
+- **CityWorld runs no trains.** It lays the track and tells MTR where the stations and platforms are; the depot,
+  the route and the train are yours to set up, as on any MTR line (see the configuration page for the steps).
+- The whole line is given to MTR the first time any chunk of it is seen, so a route can be set up to a city nobody
+  has visited yet. MTR does that work on its own thread; the server's part is a few hundredths of a second a line,
+  once.
+- `cities.railways.track` (Customize row "Railway track") takes `"mtr"` as well: Automatic lays MTR's rails where
+  MTR is installed and Create is not (with both installed, Automatic lays Create's track; choose "Transit Railway"
+  to have MTR's). "Rails" keeps minecart rails whatever is installed.
+- New settings `cities.railways.mtr.lineSpeed` (120) and `cities.railways.mtr.bendSpeed` (80): the speed limits, in
+  kilometres an hour, that the rails of a straight and of a bend are given.
+- MTR has builds for Minecraft 1.20.1 and 1.21.1 only (Forge/NeoForge and Fabric), so this is for those lines;
+  **built and tried on 1.21.1 NeoForge with MTR 4.1.0-beta.2 only.**
+- **Railways between towns on CityWorld's own land** (`roads.kinds.railways`, off by default; Customize: "Railways
+  between towns"). Until now a railway needed the "Cities apart" land. On CityWorld's own land the towns stand on
+  one great grid, and on a wide survey of it the streets join fewer than a quarter of neighbouring towns: hills and
+  sea lie between the rest. With this on, railway lines run along the grid in a strip of their own, one in about
+  every three rows of districts and one in every three columns:
+  - a **station** in the most built-up town district of every few along a line, two chunks long beside one of the
+    town's streets, with a platform, a roof, lamps and a sign with the district's name;
+  - **level crossings** wherever a line crosses a street (about every eighty blocks in town): the rails lie in the
+    street's own surface, the pavement is cut through, and a lamp stands on a post at each corner;
+  - a **stone-brick viaduct** on piers over rivers, lakes and bays, a **cutting** through low rises and a **lined,
+    lit tunnel** through the hills, so a line joins towns the streets do not;
+  - where a north-south line meets a west-east one it climbs over it on a **brick bridge**;
+  - **two tracks** between the bigger towns, one between the smaller;
+  - vanilla rails, with a powered rail on a redstone block every 24 rails and either side of every street, so a
+    minecart given a push at one station rolls to the end of the line. A rail mod's track is used where the
+    subway's rail pools hold one.
+  Every town on CityWorld's land is at the same height, so the track is level from end to end.
+  A stretch between two stations is left out where it would need a viaduct longer than `longestViaduct`, or
+  would run through the ramp of a street's bridge over water (on a wide survey 11 stretches of 153). Only for
+  worlds made with 7.8 or later (road styles by district), on the ordinary land of the Modern, Classic,
+  Apocalypse, Destroyed and Sparse styles in the overworld; a line appears only in chunks made after the setting
+  is turned on. A cart does not stop at a station it passes: it rolls on to the end of the line.
 
 ## 7.10.0 (unreleased)
 
