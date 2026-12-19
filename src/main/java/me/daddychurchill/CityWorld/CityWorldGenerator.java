@@ -219,6 +219,12 @@ public class CityWorldGenerator {
      */
     public volatile me.daddychurchill.CityWorld.worldgen.Highways highways;
 
+    /**
+     * Every linear work of a vanilla-terrain world (its highways and railways), bound with {@link #highways}: what a mall
+     * or a village keeps clear of. Null in any other world.
+     */
+    public volatile me.daddychurchill.CityWorld.worldgen.LinearWorks works;
+
     /** Whether this is vanilla land (cities in a vanilla world): set by the chunk generator with the binding below. */
     public volatile boolean vanillaLand;
 
