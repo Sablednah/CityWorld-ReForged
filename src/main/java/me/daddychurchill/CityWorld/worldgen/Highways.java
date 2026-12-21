@@ -71,9 +71,19 @@ public final class Highways {
      * (in blocks, the slopes included) it can change anything in.
      */
     public record Link(CitySites.Site a, CitySites.Site b, double[] x, double[] z, int[] y, double[] h, Kind[] kind,
-            int minX, int minZ, int maxX, int maxZ, long planMs, int base, int half) {
+            int minX, int minZ, int maxX, int maxZ, long planMs, int base, int half, boolean joinA, boolean joinB,
+            double[] gates) {
         public int length() {
             return (x.length - 1) * STEP;
+        }
+
+        /**
+         * Where the road leaves city {@code a} ({@code end} 0) or {@code b} (1): its gate there, {x, z}. The road's
+         * own first or last sample, unless that end {@link #joinA joins} a bigger road on its way in (8.0): then
+         * the gate it would have had, which is where a railway's station still stands beside.
+         */
+        public double[] gate(int end) {
+            return new double[] { gates[end * 2], gates[end * 2 + 1] };
         }
 
         /**
@@ -84,8 +94,10 @@ public final class Highways {
         public int halfAt(double along) {
             if (half <= base)
                 return half;
-            double fromEnd = Math.min(along, length() - along);
-            return Math.max(base, Math.min(half, base + (int) Math.floor((fromEnd - WIDEN_FROM) / WIDEN_EVERY)));
+            // (only a gate narrows it: an end that joins another road keeps its width to the junction)
+            double fromEnd = Math.min(joinA ? Double.MAX_VALUE : along, joinB ? Double.MAX_VALUE : length() - along);
+            // (in doubles: an end that joins another road is infinitely far from a gate)
+            return (int) Math.max(base, Math.min(half, base + Math.floor((fromEnd - WIDEN_FROM) / WIDEN_EVERY)));
         }
 
         /** Whether the road is two carriageways with a median here: where it is at its full width. */
@@ -142,6 +154,7 @@ public final class Highways {
         this.straightRuns = taut;
         this.band = taut ? settings.smoothing() : 0;
         this.prune = taut && settings.prune();
+        this.merges = taut && settings.merge();
         this.dualFrom = taut ? settings.dual() : 0;
         // (no dual carriageways, no motorways either: `dual: 0` alone gives the roads of 7.7)
         this.motorwayFrom = taut && settings.dual() > 0 ? settings.motorway() : 0;
@@ -167,6 +180,8 @@ public final class Highways {
     private final int band;
     /** The least districts across both a road's cities are for it to be a dual carriageway, a motorway (7.10); 0 never. */
     private final int dualFrom, motorwayFrom;
+    /** Whether a road ends at a bigger road of the same city that it meets on its way in ({@code highways.merge}). */
+    private final boolean merges;
     /** Whether the longest road of a triangle of roads is left out ({@code highways.prune}, 7.10 worlds). */
     private final boolean prune;
     /** Half the widest deck any road of this world has: what everything that asks "is a highway near" allows for. */
@@ -698,6 +713,8 @@ public final class Highways {
         int cx = Math.floorDiv(site.centreX(), cell), cz = Math.floorDiv(site.centreZ(), cell);
         int bits = 0;
         for (CitySites.Site there : linkedTo(cx, cz)) {
+            if (!reaches(site, there))
+                continue; // it ends at a bigger road before it gets here (8.0): no street is run out to meet it
             Gate g = gateOf(site, there);
             int gx = Math.floorDiv((int) Math.floor(g.x - g.dx * 8), 16), gz = Math.floorDiv((int) Math.floor(g.z - g.dz * 8), 16);
             if (gx == chunkX && gz == chunkZ)
@@ -721,6 +738,8 @@ public final class Highways {
         int cell = sites.cell();
         int cx = Math.floorDiv(site.centreX(), cell), cz = Math.floorDiv(site.centreZ(), cell);
         for (CitySites.Site there : linkedTo(cx, cz)) {
+            if (!reaches(site, there))
+                continue; // it ends at a bigger road before it gets here (8.0): no street is run out to meet it
             Gate g = gateOf(site, there);
             int gx = Math.floorDiv((int) Math.floor(g.x - g.dx * 8), 16), gz = Math.floorDiv((int) Math.floor(g.z - g.dz * 8), 16);
             if (g.dz == 0) {
@@ -912,6 +931,43 @@ public final class Highways {
 
     private Link plan(CitySites.Site a, CitySites.Site b) {
         long started = System.nanoTime();
+        double[][] line = lineOf(a, b);
+        int n = line.length;
+        double[] gates = { line[0][0], line[0][1], line[n - 1][0], line[n - 1][1] };
+        Cut ca = cutOf(a, b, a), cb = cutOf(a, b, b);
+        Near intoA = ca == null ? null : joined(ca), intoB = cb == null ? null : joined(cb);
+        if (intoA == null)
+            ca = null;
+        if (intoB == null)
+            cb = null;
+        if (ca == null && cb == null)
+            return finish(a, b, line, started, a.level(), b.level(), null, null, gates);
+        // the road as it is built: out of the junction at a's end, along its own line, into the junction at b's
+        List<double[]> built = new ArrayList<>();
+        if (ca != null)
+            for (int i = ca.stub.length - 1; i >= 0; i--)
+                built.add(ca.stub[i]);
+        for (int i = ca == null ? 0 : ca.keep; i <= (cb == null ? n - 1 : n - 1 - cb.keep); i++)
+            built.add(line[i]);
+        if (cb != null)
+            built.addAll(java.util.Arrays.asList(cb.stub));
+        return finish(a, b, built.toArray(new double[0][]), started, intoA != null ? intoA.height() : a.level(),
+                intoB != null ? intoB.height() : b.level(), intoA != null ? intoA.kind() : null,
+                intoB != null ? intoB.kind() : null, gates);
+    }
+
+    /** A road's line between its two gates, before any height is read: a sample every {@link #STEP} blocks. */
+    private final ConcurrentHashMap<List<Integer>, double[][]> lines = new ConcurrentHashMap<>();
+
+    private static List<Integer> pairKey(CitySites.Site a, CitySites.Site b) {
+        return List.of(a.centreX(), a.centreZ(), b.centreX(), b.centreZ());
+    }
+
+    private double[][] lineOf(CitySites.Site a, CitySites.Site b) {
+        List<Integer> key = pairKey(a, b);
+        double[][] known = lines.get(key);
+        if (known != null)
+            return known;
         Gate ga = gateOf(a, b), gb = gateOf(b, a);
         List<double[]> dense = straightRuns ? straightRoute(a, b, ga, gb) : route(a, b, ga, gb);
         double[][] line = resample(dense, STEP);
@@ -924,7 +980,186 @@ public final class Highways {
                 p[0] = Math.rint(p[0] * 64) / 64;
                 p[1] = Math.rint(p[1] * 64) / 64;
             }
-        return finish(a, b, line, started);
+        double[][] raced = lines.putIfAbsent(key, line);
+        return raced != null ? raced : line;
+    }
+
+    // --- roads that meet on their way into a city ------------------------------------------------------------
+
+    /**
+     * How near a bigger road's edge a road comes before it turns in to join it; the least of a road that must be
+     * left for it to be cut at all, the least taken off it, and how far from either end of the bigger road a
+     * junction may be (blocks): nearer its gate than that the two roads are simply at the city.
+     */
+    static final int MERGE_ROOM = 24, MERGE_LEAVES = 96, MERGE_TAKES = 64, MERGE_CLEAR = 96;
+
+    /**
+     * Where a road ends short of one of its cities, at a bigger road going there: the samples of its line (counted
+     * OUT from that city) from {@code keep} on are built, then {@code stub} takes it from sample {@code keep} to the
+     * other road's edge ({@code stub}'s last point) — which belongs to {@code into}, at ({@code atX}, {@code atZ})
+     * on its centreline.
+     */
+    private record Cut(int keep, double[][] stub, CitySites.Site intoA, CitySites.Site intoB, double atX, double atZ) {
+    }
+
+    private final ConcurrentHashMap<List<Integer>, java.util.Map<List<Integer>, Cut>> cutsByCity = new ConcurrentHashMap<>();
+
+    /** One of a city's roads, its line turned to run out from the city. */
+    private record Spoke(CitySites.Site a, CitySites.Site b, double[][] out, int half) {
+    }
+
+    /**
+     * The roads of a city that end short of it (8.0, {@code highways.merge}), by {@link #pairKey}. Two roads into
+     * one city from much the same way each ran to its own gate: side by side for half a kilometre at different
+     * heights, a column going to whichever was nearer, and one across the other where their gates lay the other
+     * way round (owner, 2026-12-21: "crossings that clash"). Now the roads of a city are taken widest first, then
+     * shortest: each is followed in from its far end, and where it first comes within {@link #MERGE_ROOM} of the
+     * edge of a road taken before it, it turns in and ends at that road's kerb, a junction, and the bigger road
+     * carries its traffic the rest of the way.
+     * <p>From the lines alone (no height is read), so a city's street can ask whether its gate is still a gate
+     * ({@link #exitsAt}) without a road being planned; and from this city's roads alone, so every chunk agrees.
+     */
+    private java.util.Map<List<Integer>, Cut> cuts(CitySites.Site city) {
+        List<Integer> key = List.of(city.centreX(), city.centreZ());
+        java.util.Map<List<Integer>, Cut> known = cutsByCity.get(key);
+        if (known != null)
+            return known;
+        int cell = sites.cell();
+        List<CitySites.Site[]> pairs = linksAt(Math.floorDiv(city.centreX(), cell), Math.floorDiv(city.centreZ(), cell));
+        java.util.Map<List<Integer>, Cut> made = new java.util.HashMap<>();
+        if (pairs.size() > 1) {
+            List<Spoke> spokes = new ArrayList<>();
+            for (CitySites.Site[] pair : pairs) {
+                double[][] line = lineOf(pair[0], pair[1]);
+                double[][] out = line;
+                if (pair[1].equals(city)) {
+                    out = new double[line.length][];
+                    for (int i = 0; i < line.length; i++)
+                        out[i] = line[line.length - 1 - i];
+                }
+                spokes.add(new Spoke(pair[0], pair[1], out, halfBetween(pair[0], pair[1])));
+            }
+            spokes.sort(java.util.Comparator.<Spoke>comparingInt(k -> -k.half).thenComparingInt(k -> k.out.length)
+                    .thenComparingInt(k -> k.a.centreX()).thenComparingInt(k -> k.a.centreZ())
+                    .thenComparingInt(k -> k.b.centreX()).thenComparingInt(k -> k.b.centreZ()));
+            List<Spoke> taken = new ArrayList<>();
+            List<Integer> takenFrom = new ArrayList<>();
+            for (Spoke spoke : spokes) {
+                Cut cut = meets(spoke, taken, takenFrom);
+                if (cut != null)
+                    made.put(pairKey(spoke.a, spoke.b), cut);
+                taken.add(spoke);
+                takenFrom.add(cut == null ? 0 : cut.keep);
+            }
+        }
+        java.util.Map<List<Integer>, Cut> raced = cutsByCity.putIfAbsent(key, made);
+        return raced != null ? raced : made;
+    }
+
+    /** Where {@code spoke}, followed in from its far end, first meets one of the roads {@code taken} before it. */
+    private Cut meets(Spoke spoke, List<Spoke> taken, List<Integer> takenFrom) {
+        double[][] mine = spoke.out;
+        int n = mine.length, leaves = MERGE_LEAVES / STEP, takes = MERGE_TAKES / STEP, clear = MERGE_CLEAR / STEP;
+        for (int i = n - 1 - leaves; i >= takes; i--) {
+            Spoke best = null;
+            int bestAt = -1, bestFrom = 0;
+            double bestGap = Double.MAX_VALUE;
+            for (int t = 0; t < taken.size(); t++) {
+                Spoke other = taken.get(t);
+                double[][] theirs = other.out;
+                double room = spoke.half + other.half + 1 + MERGE_ROOM;
+                for (int j = Math.max(takenFrom.get(t), clear); j < theirs.length - clear; j++) {
+                    double dx = mine[i][0] - theirs[j][0], dz = mine[i][1] - theirs[j][1];
+                    if (Math.abs(dx) > room || Math.abs(dz) > room)
+                        continue;
+                    double gap = Math.hypot(dx, dz) - spoke.half - other.half;
+                    if (gap < MERGE_ROOM + 1 && gap < bestGap) {
+                        best = other;
+                        bestAt = j;
+                        bestFrom = takenFrom.get(t);
+                        bestGap = gap;
+                    }
+                }
+            }
+            if (best == null)
+                continue;
+            // turned in: the further along the other road the nearer it was running beside it, so the turn is one
+            // sweep and the road arrives square to the kerb it ends at
+            double[][] theirs = best.out;
+            double[] heading = unit(mine[i - 1], mine[i]);
+            double[] along = unit(theirs[Math.max(0, bestAt - 1)], theirs[Math.min(theirs.length - 1, bestAt + 1)]);
+            double beside = Math.max(0, heading[0] * along[0] + heading[1] * along[1]);
+            int at = Math.max(Math.max(Math.max(1, clear / 2), bestFrom), bestAt - (int) Math.round(beside * MERGE_ROOM / STEP));
+            along = unit(theirs[at - 1], theirs[Math.min(theirs.length - 1, at + 1)]);
+            double[] centre = theirs[at];
+            double side = along[0] * (mine[i][1] - centre[1]) - along[1] * (mine[i][0] - centre[0]) >= 0 ? 1 : -1;
+            double[] out = { -along[1] * side, along[0] * side };
+            double[] kerb = { centre[0] + out[0] * (best.half + 0.5), centre[1] + out[1] * (best.half + 0.5) };
+            List<double[]> curve = new ArrayList<>();
+            cubic(curve, mine[i], heading, kerb, new double[] { -out[0], -out[1] });
+            curve.add(kerb);
+            double[][] stub = resample(curve, STEP);
+            // (the road's own sample is the built line's; the curve goes on from it, and ends on the kerb itself)
+            List<double[]> tail = new ArrayList<>(java.util.Arrays.asList(stub).subList(1, stub.length));
+            if (tail.isEmpty() || Math.hypot(tail.get(tail.size() - 1)[0] - kerb[0], tail.get(tail.size() - 1)[1] - kerb[1]) > 1e-6)
+                tail.add(kerb);
+            return new Cut(i, tail.toArray(new double[0][]), best.a, best.b, centre[0], centre[1]);
+        }
+        return null;
+    }
+
+    /** The road a cut joins, where it joins it: its deck's height and kind there. Null if it is not built there. */
+    private Near joined(Cut cut) {
+        int cell = sites.cell();
+        int cx = Math.floorDiv(cut.intoA.centreX(), cell), cz = Math.floorDiv(cut.intoA.centreZ(), cell);
+        for (int dir = 0; dir < 2; dir++) {
+            int[] to = built(cx, cz, dir);
+            if (to == null || !cut.intoB.equals(site(to[0], to[1])))
+                continue;
+            Link into = link(cx, cz, dir, cut.intoA, cut.intoB);
+            return into == null ? null : nearest(List.of(into), cut.atX, cut.atZ, 4);
+        }
+        return null;
+    }
+
+    /**
+     * The cut at {@code end}'s end of the road from {@code a} to {@code b}, or null: from the lines alone, so the
+     * city's street ({@link #reaches}) and the road's plan agree. A road cut at both ends until little is left of it
+     * between is not cut at all.
+     */
+    private Cut cutOf(CitySites.Site a, CitySites.Site b, CitySites.Site end) {
+        if (!merges)
+            return null;
+        List<Integer> key = pairKey(a, b);
+        Cut ca = cuts(a).get(key), cb = cuts(b).get(key);
+        if (ca != null && cb != null && ca.keep + cb.keep >= lineOf(a, b).length - 1 - MERGE_LEAVES / STEP)
+            return null;
+        return end.equals(a) ? ca : cb;
+    }
+
+    /** Whether a road still comes to this city's gate: false where it ends at a bigger road on its way in (8.0). */
+    private boolean reaches(CitySites.Site city, CitySites.Site other) {
+        if (!merges)
+            return true;
+        for (CitySites.Site[] pair : linksAt(Math.floorDiv(city.centreX(), sites.cell()), Math.floorDiv(city.centreZ(), sites.cell())))
+            if (pair[0].equals(other) || pair[1].equals(other))
+                return cutOf(pair[0], pair[1], city) == null;
+        return true;
+    }
+
+    /** A city's roads, each as {from, to}: the city that plans it first. */
+    private List<CitySites.Site[]> linksAt(int cx, int cz) {
+        List<CitySites.Site[]> found = new ArrayList<>();
+        CitySites.Site here = site(cx, cz);
+        for (CitySites.Site there : linkedTo(cx, cz)) {
+            boolean mine = false;
+            for (int dir = 0; dir < 2 && !mine; dir++) {
+                int[] p = built(cx, cz, dir);
+                mine = p != null && there.equals(site(p[0], p[1]));
+            }
+            found.add(mine ? new CitySites.Site[] { here, there } : new CitySites.Site[] { there, here });
+        }
+        return found;
     }
 
     /** Whether a road is laid on straight runs and 45-degree runs (7.8): {@link #straightRoute}. */
@@ -1148,7 +1383,13 @@ public final class Highways {
     }
 
     /** Heights, kinds and the bounds of a planned line: the link. */
-    private Link finish(CitySites.Site a, CitySites.Site b, double[][] line, long started) {
+    /**
+     * @param levelA,levelB the deck's height at each end: the city's street level at a gate, the other road's deck
+     *                      where the road ends at a junction with it ({@code joinA}, {@code joinB}: that road's kind
+     *                      there, else null)
+     */
+    private Link finish(CitySites.Site a, CitySites.Site b, double[][] line, long started, double levelA, double levelB,
+            Kind joinA, Kind joinB, double[] gates) {
         int n = line.length;
         double[] xs = new double[n], zs = new double[n];
         for (int i = 0; i < n; i++) {
@@ -1236,6 +1477,22 @@ public final class Highways {
                 }
                 i = j;
             }
+        // a road that ends at a junction in a tube goes down to it as a tube: the water it ends in is under water too
+        for (int end = 0; end < 2; end++) {
+            if ((end == 0 ? joinA : joinB) != Kind.TUBE)
+                continue;
+            int step = end == 0 ? 1 : -1, from = end == 0 ? 0 : n - 1, to = from;
+            double surface = Double.MAX_VALUE;
+            while (to >= 0 && to < n && wet[to] && !tube[to]) {
+                surface = Math.min(surface, level[to]);
+                to += step;
+            }
+            for (int t = from; t != to; t += step) {
+                tube[t] = true;
+                tubeSurface[t] = surface;
+                ground[t] = Math.min(floor[t] + 1, surface - 1 - TUBE_COVER - TUBE_HEIGHT);
+            }
+        }
         // smoothed, then held to the grade and pinned to each city's level at its gate
         double perStep = grade * STEP;
         double[] deck = new double[n];
@@ -1246,8 +1503,8 @@ public final class Highways {
             // it can be driven) the line runs halfway between: part cut, part bank
             double[] mustLo = new double[n], mustHi = new double[n], lo = new double[n], hi = new double[n];
             for (int i = 0; i < n; i++) {
-                double upper = Math.min(a.level() + i * perStep, b.level() + (n - 1 - i) * perStep);
-                double lower = Math.max(a.level() - i * perStep, b.level() - (n - 1 - i) * perStep);
+                double upper = Math.min(levelA + i * perStep, levelB + (n - 1 - i) * perStep);
+                double lower = Math.max(levelA - i * perStep, levelB - (n - 1 - i) * perStep);
                 mustLo[i] = wet[i] && !tube[i] ? Math.max(lower, Math.min(upper, ground[i])) : lower;
                 mustHi[i] = tube[i] ? Math.max(lower, Math.min(upper, ground[i])) : upper;
             }
@@ -1270,8 +1527,8 @@ public final class Highways {
             }
         for (int i = 0; i < n; i++) {
             double fromA = i * perStep, fromB = (n - 1 - i) * perStep;
-            double upper = Math.min(a.level() + fromA, b.level() + fromB);
-            double lower = Math.max(a.level() - fromA, b.level() - fromB);
+            double upper = Math.min(levelA + fromA, levelB + fromB);
+            double lower = Math.max(levelA - fromA, levelB - fromB);
             deck[i] = Math.max(lower, Math.min(upper, deck[i]));
         }
         for (int i = 1; i < n; i++)
@@ -1290,7 +1547,7 @@ public final class Highways {
             for (int i = n - 2; i >= 0; i--)
                 lift[i] = Math.max(lift[i], lift[i + 1] - perStep);
             for (int i = 0; i < n; i++) {
-                double upper = Math.min(a.level() + i * perStep, b.level() + (n - 1 - i) * perStep);
+                double upper = Math.min(levelA + i * perStep, levelB + (n - 1 - i) * perStep);
                 deck[i] = Math.max(deck[i], Math.min(lift[i], upper));
             }
         }
@@ -1356,7 +1613,7 @@ public final class Highways {
             maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]) + reach);
         }
         return new Link(a, b, xs, zs, ys, deck, kind, minX, minZ, maxX, maxZ, (System.nanoTime() - started) / 1_000_000,
-                halfWidth, halfBetween(a, b));
+                halfWidth, halfBetween(a, b), joinA != null, joinB != null, gates);
     }
 
     /** Whether the crossing that starts at sample {@code start} of the link from a to b goes under the water: [0, 1). */
@@ -1532,6 +1789,12 @@ public final class Highways {
             if (px < link.minX || px > link.maxX || pz < link.minZ || pz > link.maxZ)
                 continue;
             double[] xs = link.x, zs = link.z;
+            // an end that joins another road is cut square at that road's edge: a column behind it is the other
+            // road's, where an end at a gate is rounded (and lies in its city's street)
+            int last = xs.length - 1;
+            if (last >= 1 && (link.joinA && (px - xs[0]) * (xs[1] - xs[0]) + (pz - zs[0]) * (zs[1] - zs[0]) < 0
+                    || link.joinB && (px - xs[last]) * (xs[last - 1] - xs[last]) + (pz - zs[last]) * (zs[last - 1] - zs[last]) < 0))
+                continue;
             for (int i = 0; i < xs.length - 1; i++) {
                 double x0 = xs[i], z0 = zs[i];
                 if (Math.abs(px - x0) > reach + STEP || Math.abs(pz - z0) > reach + STEP)

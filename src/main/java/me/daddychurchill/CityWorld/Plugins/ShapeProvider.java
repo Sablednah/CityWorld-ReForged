@@ -79,6 +79,9 @@ public abstract class ShapeProvider extends Provider {
 				platmap.populateRoads(); // this will see the platmap's context as natural since it hasn't been re-set
 				// yet, see below
 				platmap.validateRoads();
+				// the railways of CityWorld's own land take their strip before the buildings (worldgen/CountryRail)
+				if (generator.countryRail != null)
+					generator.countryRail.claim(platmap);
 
 				// place the buildings: the player's schematics and nothing else (settings world.schematics "only",
 				// 7.4), or the district's own with any schematics among them

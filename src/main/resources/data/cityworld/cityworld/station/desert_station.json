@@ -1,0 +1,72 @@
+{
+  "where": {
+    "biomes": [
+      "#c:is_desert",
+      "#forge:is_desert",
+      "desert",
+      "dune",
+      "!snowy"
+    ]
+  },
+  "platform": {
+    "surface": {
+      "minecraft:smooth_sandstone": 3,
+      "minecraft:cut_sandstone": 1
+    },
+    "edge": "minecraft:cut_sandstone",
+    "base": "minecraft:sandstone"
+  },
+  "canopy": {
+    "type": "flat",
+    "length": 20,
+    "roof": "minecraft:smooth_sandstone_slab",
+    "posts": "minecraft:sandstone_wall",
+    "post_every": 5
+  },
+  "building": {
+    "type": "house",
+    "length": 13,
+    "depth": 7,
+    "height": 4,
+    "walls": {
+      "minecraft:sandstone": 4,
+      "minecraft:cut_sandstone": 2,
+      "minecraft:smooth_sandstone": 1
+    },
+    "base": "minecraft:cut_sandstone",
+    "trim": "minecraft:chiseled_sandstone",
+    "floor": "minecraft:smooth_sandstone",
+    "ceiling": "minecraft:birch_planks",
+    "roof": "flat",
+    "roof_block": "minecraft:smooth_sandstone",
+    "roof_slab": "minecraft:sandstone_slab",
+    "windows": "minecraft:birch_fence",
+    "door": "minecraft:birch_door",
+    "clock": true,
+    "rooms": true
+  },
+  "forecourt": {
+    "depth": 5,
+    "surface": {
+      "minecraft:smooth_sandstone": 2,
+      "minecraft:sandstone": 1
+    },
+    "edge": "minecraft:cut_sandstone",
+    "lamps": true,
+    "benches": true
+  },
+  "footbridge": {
+    "type": "open",
+    "deck": "minecraft:cut_sandstone",
+    "stairs": "minecraft:sandstone_stairs",
+    "rail": "minecraft:sandstone_wall"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:sandstone_wall",
+    "lamp_every": 8,
+    "bench": "minecraft:birch_stairs",
+    "sign": "minecraft:birch_sign",
+    "buffer": "minecraft:chiseled_sandstone"
+  }
+}

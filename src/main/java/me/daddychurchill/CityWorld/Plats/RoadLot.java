@@ -2112,9 +2112,24 @@ public class RoadLot extends ConnectedLot {
 		return m == Material.WHITE_TERRACOTTA ? pavementClay : m;
 	}
 
+	/**
+	 * Whether a drive may join this road here: not where it is a bridge (its deck or a ramp, with a parapet along
+	 * its side and the deck above the street's level) and not in a tunnel. A gas station's forecourt was paved up
+	 * to the side of a bridge and the bridge's parapet cut open for it (owner, 2026-12-19). For drawing: a bridge
+	 * is told by the whole run of street over the water, which reads other platmaps' plans.
+	 */
+	public boolean takesDrives(CityWorldGenerator generator) {
+		if (!inACity || roundaboutRoad)
+			return true;
+		return blockYs.getMaxHeight() <= generator.streetLevel + tunnelHeight + 1
+				&& !isBridge(generator, chunkX, chunkZ);
+	}
+
 	private void dropKerbs(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, int platX, int platZ) {
 		if (!inACity)
 			return; // outside town the verge is already at road level
+		if (!takesDrives(generator))
+			return; // a bridge keeps its parapet, a tunnel its wall
 		int street = generator.streetLevel;
 		Material surface = kit != null ? kit.surface : pavementIsClay ? pavementClay : pavementMat; // what the road itself is
 		int[][] sides = { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } }; // N S E W: where the neighbour lies
@@ -3005,6 +3020,12 @@ public class RoadLot extends ConnectedLot {
 		boolean ns = roads.toNorth() && roads.toSouth(), ew = roads.toWest() && roads.toEast();
 		if (roundaboutRoad || roads.getNeighborCount() != 2 || !(ns || ew)
 				|| !me.daddychurchill.CityWorld.worldgen.Spawns.boulevard(generator, this, chunk.sectionX, chunk.sectionZ))
+			return;
+		// (none in the chunk a railway crosses: they stood at the rails' side with their crowns over the track.
+		// Owner, 2026-12-20: "boulevard trees need adjusting for crossings")
+		var rail = generator.countryRail;
+		if (rail != null && (rail.pieceOn(false, chunk.sectionX, chunk.sectionZ) != null
+				|| rail.pieceOn(true, chunk.sectionX, chunk.sectionZ) != null))
 			return;
 		long street = me.daddychurchill.CityWorld.worldgen.Spawns.streetKey(chunk.sectionX, chunk.sectionZ);
 		me.daddychurchill.CityWorld.compat.TreeType kind = me.daddychurchill.CityWorld.compat.TreeType.TREE;

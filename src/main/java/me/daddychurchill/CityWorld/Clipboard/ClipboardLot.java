@@ -561,8 +561,10 @@ public class ClipboardLot extends IsolatedLot {
 		int[][] off = { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } };
 		for (int s = 0; s < 4; s++) {
 			int nx = platX + off[s][0], nz = platZ + off[s][1];
-			if (!platmap.inBounds(nx, nz) || !(platmap.getLot(nx, nz) instanceof RoadLot))
+			if (!platmap.inBounds(nx, nz) || !(platmap.getLot(nx, nz) instanceof RoadLot road))
 				continue;
+			if (!road.takesDrives(generator))
+				continue; // the side of a bridge, or a tunnel: no way in there
 			boolean[] open = roadOpening(generator, sides[s]);
 			if (open == null)
 				continue;

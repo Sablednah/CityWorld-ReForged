@@ -243,6 +243,12 @@ public class CityWorldGenerator {
     public volatile boolean roadKinds;
 
     /**
+     * The railways of CityWorld's own land ({@code worldgen/CountryRail}, {@code roads.kinds.railways}), or null: off
+     * (the default), vanilla land, or a world made before road kinds.
+     */
+    public volatile me.daddychurchill.CityWorld.worldgen.CountryRail countryRail;
+
+    /**
      * What has become of a place, in a world of zones ({@code zones}): {@code WORLD} is "whatever the world's own
      * settings say", which is every place of a world without zones, and a zone that names no state.
      */
@@ -437,6 +443,20 @@ public class CityWorldGenerator {
     public volatile java.util.function.BiFunction<Integer, Integer, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> buildingBiomes;
 
     private final java.util.concurrent.ConcurrentHashMap<Long, java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>>> buildingBiomeMemo = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The biome of the land itself over a block column, bound by the chunk generator (null until then): on vanilla
+     * land the surface biome there, whatever city is near. A railway station outside its city goes by it
+     * ({@code worldgen/StationKinds}); a building in a city goes by {@link #buildingBiomeAt}.
+     */
+    public volatile java.util.function.BiFunction<Integer, Integer, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> landBiomes;
+
+    /** The land's own biome over this column, or the building biome of its chunk where the land has none of its own to give. */
+    public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> landBiomeAt(int x, int z) {
+        var probe = landBiomes;
+        var found = probe == null ? null : probe.apply(x, z);
+        return found != null ? found : buildingBiomeAt(x >> 4, z >> 4);
+    }
 
     /**
      * The biome a building at this chunk stands in, or {@code null}. On CityWorld's land it is the chunk's own
