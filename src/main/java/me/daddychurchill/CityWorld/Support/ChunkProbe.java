@@ -571,6 +571,13 @@ public final class ChunkProbe {
             for (int end = 0; end < 2; end++) {
                 int n = link.x().length, k0 = end == 0 ? 0 : n - 1, k1 = end == 0 ? Math.min(n - 1, 4) : Math.max(0, n - 5);
                 double gx = link.x()[k0], gz = link.z()[k0];
+                if (end == 0 ? link.joinA() : link.joinB()) {
+                    // (8.0) this end is a junction with a bigger road of the same city, not a gate
+                    CityWorldMod.LOGGER.warn("SURVEY highway JOINS: ({},{})->({},{}) end {} at {} {} y{} {}; its gate would have been {} {}",
+                            link.a().centreX(), link.a().centreZ(), link.b().centreX(), link.b().centreZ(), end, (int) gx, (int) gz,
+                            link.y()[k0], link.kind()[k0], (int) link.gate(end)[0], (int) link.gate(end)[1]);
+                    continue;
+                }
                 double dx = link.x()[k1] - gx, dz = link.z()[k1] - gz, len = Math.max(1e-6, Math.hypot(dx, dz));
                 dx /= len;
                 dz /= len;
@@ -653,6 +660,8 @@ public final class ChunkProbe {
                 }
             }
             for (int end = 0; end < 2; end++) {
+                if (end == 0 ? link.joinA() : link.joinB())
+                    continue; // a junction, not a gate: it turns in to the road it joins
                 int k0 = end == 0 ? 0 : n - 1, dir = end == 0 ? 1 : -1;
                 double gx = link.x()[k0], gz = link.z()[k0];
                 double ax = link.x()[k0 + dir * Math.min(n - 1, 2)] - gx, az = link.z()[k0 + dir * Math.min(n - 1, 2)] - gz;
@@ -1937,6 +1946,10 @@ public final class ChunkProbe {
                     }
                 CityWorldMod.LOGGER.warn("SURVEY rigs: {} chunks, {} in 7.0 oceans; {} rigs, {} of them in those oceans", chunks, ocean,
                         rigs, rigsInOcean);
+                return;
+            }
+            if (spec.startsWith("survey:country")) { // the railways of CityWorld's own land (worldgen/CountrySurvey)
+                me.daddychurchill.CityWorld.worldgen.CountrySurvey.run(level, spec);
                 return;
             }
             if (spec.startsWith("survey:rails")) { // the railways (worldgen/RailwaySurvey)
