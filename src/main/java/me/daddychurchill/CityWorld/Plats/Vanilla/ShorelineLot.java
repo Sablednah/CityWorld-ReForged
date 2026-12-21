@@ -97,6 +97,28 @@ public class ShorelineLot extends IsolatedLot {
 		return side == mainSide && (kind == Kind.MOORING || kind == Kind.LOADING);
 	}
 
+	/**
+	 * Whether this is the bank left as the land made it. In a world made with 7.8 or later the chunk generator
+	 * then shapes it as open ground beside the river and vanilla surfaces and plants it, the lot adding only its
+	 * jetty ({@link #drawJetty}). Before that it was levelled like any built lot and nothing was drawn on it: a bare
+	 * square of grass standing in the water (owner, 2026-12-20: "often just a grass block near the river with nothing
+	 * on it").
+	 */
+	public boolean isNaturalBank() {
+		return kind == Kind.RUSTIC;
+	}
+
+	/** Whether the lot draws a quay wall of its own along this side ({north, south, west, east}). */
+	public boolean wallsSide(int side) {
+		return kind != Kind.RUSTIC && water[side];
+	}
+
+	/** The natural bank's one plank jetty, for the chunk generator's own decoration of open ground. */
+	public void drawJetty(CityWorldGenerator generator, me.daddychurchill.CityWorld.Support.SupportBlocks chunk) {
+		me.daddychurchill.CityWorld.Plats.River.Waterside.rusticJetty(chunk, waterTop(generator), generator.streetLevel,
+				getChunkX() * 341873128712L ^ getChunkZ() * 132897987541L);
+	}
+
 	/** Whether this chunk should be a shoreline lot: city ground beside a river channel. */
 	public static boolean belongsAt(CitySites sites, int chunkX, int chunkZ) {
 		return sites != null && !sites.isChannelChunk(chunkX, chunkZ) && sites.isCityChunk(chunkX, chunkZ)

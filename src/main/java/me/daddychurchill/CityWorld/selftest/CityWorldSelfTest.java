@@ -4381,6 +4381,13 @@ public final class CityWorldSelfTest {
             var off = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
             if (off == null || off.riverWalls() != 0)
                 fail("cities.riverWalls 0 did not survive its codec");
+            // ...and cities.riverQuays beside it
+            if (off != null && off.riverQuays() != me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.RIVER_QUAYS)
+                fail("cities.riverQuays does not read as its default where it is not asked for: " + off.riverQuays());
+            written.getAsJsonObject().addProperty("riverQuays", 5);
+            var five = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+            if (five == null || five.riverQuays() != 5 || five.riverWalls() != 0)
+                fail("cities.riverQuays 5 did not survive its codec");
         }
         report.put("railways.check", lines + " lines (" + doubles + " of two tracks), " + refused + " refused, " + cells + " cells " + kinds
                 + "; crossings " + crossed + "; at most " + widest + " rails between powered rails; the same planned twice");
@@ -4436,6 +4443,54 @@ public final class CityWorldSelfTest {
             fail("highway smoothing: of 200 bands " + outside + " lines leave their band, " + steep + " are steeper than the grade, "
                     + longer + " are longer than the band's middle, " + bent + " are bent where a straight line fits");
         report.put("highways.taut", "200 bands: " + outside + " outside, " + steep + " steep, " + longer + " longer, " + bent + " bent");
+        checkHighwayJunctionEnd();
+    }
+
+    /**
+     * A road that ends at a junction with a bigger road (8.0, {@code cities.highways.merge}) is cut square there and
+     * keeps its width to it; an end at a gate is rounded and narrows to the street. On a road laid out by hand: a
+     * motorway of 200 blocks along x, asked about a column 3 blocks past each end and about its width 10 blocks in.
+     */
+    private void checkHighwayJunctionEnd() {
+        int n = 101;
+        double[] xs = new double[n], zs = new double[n], h = new double[n];
+        int[] ys = new int[n];
+        var kinds = new me.daddychurchill.CityWorld.worldgen.Highways.Kind[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = i * me.daddychurchill.CityWorld.worldgen.Highways.STEP;
+            ys[i] = 70;
+            h[i] = 70;
+            kinds[i] = me.daddychurchill.CityWorld.worldgen.Highways.Kind.GROUND;
+        }
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        for (int join = 0; join < 4; join++) {
+            boolean joinA = (join & 1) != 0, joinB = (join & 2) != 0;
+            var link = new me.daddychurchill.CityWorld.worldgen.Highways.Link(null, null, xs, zs, ys, h, kinds, -40, -40, 240, 40, 0,
+                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 });
+            var links = java.util.List.of(link);
+            boolean pastA = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, -3, 0.5, 20) != null;
+            boolean pastB = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 203, 0.5, 20) != null;
+            boolean beside = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 100, 3.5, 20) != null;
+            if (pastA == joinA || pastB == joinB || !beside)
+                wrong.add("ends " + joinA + "/" + joinB + ": a column past a is " + (pastA ? "the road's" : "not the road's")
+                        + ", past b " + (pastB ? "the road's" : "not the road's") + ", beside its middle "
+                        + (beside ? "the road's" : "not the road's"));
+            if (link.halfAt(10) != (joinA ? 10 : 4) || link.halfAt(190) != (joinB ? 10 : 4) || link.halfAt(100) != 10)
+                wrong.add("ends " + joinA + "/" + joinB + ": half its width 10 blocks in is " + link.halfAt(10) + " and "
+                        + link.halfAt(190) + ", in the middle " + link.halfAt(100));
+        }
+        if (!wrong.isEmpty())
+            fail("a highway's end at a junction: " + wrong);
+        var on = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Highways.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result().orElse(null);
+        com.google.gson.JsonObject asked = new com.google.gson.JsonObject();
+        asked.addProperty("merge", false);
+        var off = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Highways.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, asked).result().orElse(null);
+        if (on == null || !on.merge() || off == null || off.merge())
+            fail("cities.highways.merge: unset reads " + (on == null ? "nothing" : on.merge()) + ", false reads "
+                    + (off == null ? "nothing" : off.merge()));
+        report.put("highways.junction", "four ends cut or rounded as asked, " + wrong.size() + " wrong; merge on by default");
     }
 
     private void checkRoadKinds(MinecraftServer server) {

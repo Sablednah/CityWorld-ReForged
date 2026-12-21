@@ -47,7 +47,13 @@ public class RailLot extends IsolatedLot {
 	protected void generateActualBlocks(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk,
 			DataContext context, int platX, int platZ) {
 		// grass (or the biome's own cover), no trees: the line is drawn over it
-		generateSurface(generator, chunk, false);
+		// (nothing grows beside the line through an industrial district: its verge is bare, behind a metal fence)
+		if (!(context instanceof me.daddychurchill.CityWorld.Context.IndustrialContext))
+			generateSurface(generator, chunk, false);
+		// through a town the line is up on its viaduct, and the arches and what stands in them are this lot's own
+		// building: drawn here, so that what follows a lot's drawing (decay, overgrowth, a pack's spawns) follows it
+		if (generator.countryRail != null)
+			me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.drawLot(generator.countryRail, generator, chunk);
 	}
 
 	@Override

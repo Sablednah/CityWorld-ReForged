@@ -504,6 +504,45 @@ CityWorld's own furnishing weighs 3 against the files offered.
 
 All of the built-in kinds' blocks exist from Minecraft 1.20.1. A level crossing's stop lines are drawn in the world's `street/lines` palette.
 
+### The railway viaduct and its arches (from 8.0)
+
+On CityWorld's own land with `roads.kinds.railways` on, a line through a town runs on a brick viaduct with a unit in each arch.
+
+Block tags (all in `data/cityworld/tags/block/rail/`; a pack adds to them or replaces them, and a look or a
+district's palette may carry its own copy as for any `build/*` pool):
+
+| Tag | What it is | As shipped |
+|---|---|---|
+| `#cityworld:rail/viaduct_brick` | The viaduct's brick. One block is chosen for each run of viaduct; its stairs, wall and slab are found by name (`<name>_stairs`, `_wall`, `_slab`; a block ending in `bricks` loses the `s`), and stone brick is used for any of the three it lacks. | bricks, mud bricks |
+| `#cityworld:rail/viaduct_girder` | The plate girders of a span over a street or over another line. | gray concrete, polished deepslate |
+| `#cityworld:rail/arch_footway` | The paving of the footway, of an open arch's floor and of a station's square. | smooth stone, polished andesite, stone bricks |
+| `#cityworld:rail/arch_shutter` | A roller shutter. | blue and cyan terracotta, light gray and gray concrete |
+| `#cityworld:rail/industrial_fence` | The line's edge through an industrial district: a fence two blocks high along a line on the ground (in place of the hedge), and the parapet of the viaduct. One kind is chosen for each district. A fence, a pane or a wall is joined along the line; any other block (a sheet of metal, a chain-link panel that is a whole block) stands as it is. | iron bars, and everything in `#cityworld:fittings/site_fence` (with Macaw's Fences: the panelled, mesh, expanded mesh, bastion and fortress metal fences) |
+| `#cityworld:rail/industrial_panel` | A panel in that fence now and then (a graffiti block, a hoarding), on a line on the ground. How often: `roads.kinds.railways.panelEvery`. | empty: nothing until a pack fills it |
+| `#cityworld:rail/arch_machine` | The machines of a machine shop in an arch of an industrial district: four along the back wall and two down one side, each turned to face the door where the block has a facing. | blast furnace, stonecutter, grindstone, anvil, smithing table, piston, dropper |
+
+A unit's floor is from `#cityworld:build/planks`, its doors from `#cityworld:fittings/store_door` (shop, office)
+and `#cityworld:fittings/industrial_door` (workshop, lock-up), a shop's board from `#cityworld:build/terracotta`.
+
+Inside a unit, in this order:
+
+1. **A room file** offered for `arch/shop`, `arch/office`, `arch/workshop` or `arch/lockup` (the `uses` of a
+   file in `data/<namespace>/cityworld/room/`). The room is 6 by 6 and 3 high (the arch rises to 5 in the
+   middle); the door is in the front wall. Our own furnishing weighs 3 against a file's `weight`.
+   In an industrial district a machine shop asks for `arch/machine_shop` first and then `arch/workshop`, and a
+   store for `arch/storage` first and then `arch/lockup`.
+2. **A shop** is then fitted as every shop is: the trade's shop kind where a pack defines one (counter, wares,
+   stock table, keeper), else the trade's job block; a till from `#cityworld:shop/till`; a barrel of stock from
+   `cityworld:chests/shop_<trade>`; wares along the side walls from `#cityworld:shop/<trade>/wares` and
+   `#cityworld:shop/wares` where a mod fills them, else shelves. An office is furnished as a study
+   (`Furniture.study`: the desk, chair, shelf and lamp pools). A workshop has job-site benches and a barrel
+   from `chests/woodworks` or `chests/stoneworks`; a lock-up barrels and a chest from `chests/storage_shed`.
+
+A station on this railway uses the station kinds described under "Station kinds (from 8.0)" with no new field:
+it is dealt as a three-district city's station, or a four-district city's where its district's subway
+station is within three chunks of it. A kind's building and forecourt stand at the street and its platforms on
+the viaduct; a kind needs nothing changed for that.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They

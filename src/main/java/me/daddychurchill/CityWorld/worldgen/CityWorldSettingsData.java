@@ -2,6 +2,7 @@ package me.daddychurchill.CityWorld.worldgen;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -534,25 +535,93 @@ public record CityWorldSettingsData(
      *                       has two tracks; 0: every line is single
      * @param poweredEvery   the most rails from one powered rail to the next
      * @param northSouth     whether lines run north to south as well as west to east (they cross on a bridge)
+     * @param gates          a level crossing has raised barriers and warning signs as well as its lamps
+     * @param arches         the viaduct of brick arches a line runs on through a town
+     * @param panelEvery     through an industrial district the line's metal fence has a panel (a pack's graffiti:
+     *                       {@code #cityworld:rail/industrial_panel}) at about one block in this many; 0: none
+     * @param joinSubway     the share of the stations in a district with a subway whose subway station is planned
+     *                       beside them, a door from one to the other (0: never; the others are told the way by a board)
+     * @param oneBuilding    the share of those joined stations whose building and subway hall are one building: the
+     *                       station's, in its kind's materials, over both lots, the way down inside its concourse
      */
     public record CountryRailways(boolean enabled, int every, int stationEvery, int longestRun, int longestViaduct,
-            int doubleTrack, int poweredEvery, boolean northSouth) {
+            int doubleTrack, int poweredEvery, boolean northSouth, boolean gates, Arches arches, int panelEvery,
+            double joinSubway, double oneBuilding) {
 
-        public static final CountryRailways DEFAULT = new CountryRailways(false, 3, 4, 24, 640, 5, 24, true);
+        public static final CountryRailways DEFAULT = new CountryRailways(false, 4, 4, 24, 640, 5, 24, true, true,
+                Arches.DEFAULT, 6, 0.5, 0.5);
 
         public static final Codec<CountryRailways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(CountryRailways::enabled),
-                Codec.intRange(1, 16).optionalFieldOf("every", 3).forGetter(CountryRailways::every),
+                Codec.intRange(1, 16).optionalFieldOf("every", 4).forGetter(CountryRailways::every),
                 Codec.intRange(2, 16).optionalFieldOf("stationEvery", 4).forGetter(CountryRailways::stationEvery),
                 Codec.intRange(2, 96).optionalFieldOf("longestRun", 24).forGetter(CountryRailways::longestRun),
                 Codec.intRange(0, 4096).optionalFieldOf("longestViaduct", 640).forGetter(CountryRailways::longestViaduct),
                 Codec.intRange(0, 9).optionalFieldOf("doubleTrack", 5).forGetter(CountryRailways::doubleTrack),
                 Codec.intRange(8, 96).optionalFieldOf("poweredEvery", 24).forGetter(CountryRailways::poweredEvery),
-                Codec.BOOL.optionalFieldOf("northSouth", true).forGetter(CountryRailways::northSouth)
+                Codec.BOOL.optionalFieldOf("northSouth", true).forGetter(CountryRailways::northSouth),
+                Codec.BOOL.optionalFieldOf("gates", true).forGetter(CountryRailways::gates),
+                Arches.CODEC.optionalFieldOf("arches", Arches.DEFAULT).forGetter(CountryRailways::arches),
+                Codec.intRange(0, 64).optionalFieldOf("panelEvery", 6).forGetter(CountryRailways::panelEvery),
+                Codec.doubleRange(0, 1).optionalFieldOf("joinSubway", 0.5).forGetter(CountryRailways::joinSubway),
+                Codec.doubleRange(0, 1).optionalFieldOf("oneBuilding", 0.5).forGetter(CountryRailways::oneBuilding)
         ).apply(i, CountryRailways::new));
 
         public CountryRailways withEnabled(boolean v) {
-            return new CountryRailways(v, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery, northSouth);
+            return new CountryRailways(v, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery, northSouth,
+                    gates, arches, panelEvery, joinSubway, oneBuilding);
+        }
+
+        public CountryRailways withArches(Arches v) {
+            return new CountryRailways(enabled, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery,
+                    northSouth, gates, v, panelEvery, joinSubway, oneBuilding);
+        }
+    }
+
+    /**
+     * How a railway of CityWorld's own land goes through a town ({@code roads.kinds.railways.arches}): up on a
+     * viaduct of brick arches, the streets passing under it, with a small unit in each arch.
+     *
+     * @param enabled   off: a line stays on the ground through a town and crosses its streets on the level
+     * @param rise      how far the track's bed stands over the streets (7 or 8): a street's lamps are five high
+     * @param gap       a district that is not built-up keeps the line up where built-up ones lie within this many
+     *                  districts either side of it together (the line does not come down for one field)
+     * @param units     what the arches hold, each kind with its weight: {@code shop}, {@code office},
+     *                  {@code workshop}, {@code lockup}, and {@code open} (an arch left open as a way through)
+     * @param shuttered the share of the shops, offices and workshops that are shut behind a roller shutter
+     * @param lampEvery a lamp on the footway side of a pier, one pier in this many
+     * @param industrialUnits what the arches of an industrial district hold, the same kinds: there a workshop is a
+     *                  machine shop and a lock-up is storage
+     * @param rampChunks how many chunks a ramp between the ground and the viaduct takes (1: a block up in two; 2: a
+     *                  block in four), from the first chunk of a district
+     * @param share     the share of the built-up districts along the lines that carry the line on the viaduct; the
+     *                  others keep it on the ground, over level crossings (1: every one; 0: none). Dealt a town at a
+     *                  time by the seed, the denser districts of a town the likelier to be raised
+     */
+    public record Arches(boolean enabled, int rise, int gap, Map<String, Integer> units, double shuttered, int lampEvery,
+            Map<String, Integer> industrialUnits, int rampChunks, double share) {
+
+        public static final Map<String, Integer> UNITS = Map.of("shop", 4, "office", 2, "workshop", 2, "lockup", 1, "open", 1);
+
+        public static final Map<String, Integer> INDUSTRIAL_UNITS = Map.of("workshop", 5, "lockup", 4, "open", 1);
+
+        public static final Arches DEFAULT = new Arches(true, 8, 1, UNITS, 0.2, 2, INDUSTRIAL_UNITS, 2, 0.5);
+
+        public static final Codec<Arches> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", true).forGetter(Arches::enabled),
+                Codec.intRange(7, 8).optionalFieldOf("rise", 8).forGetter(Arches::rise),
+                Codec.intRange(0, 8).optionalFieldOf("gap", 1).forGetter(Arches::gap),
+                Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1000)).optionalFieldOf("units", UNITS).forGetter(Arches::units),
+                Codec.doubleRange(0, 1).optionalFieldOf("shuttered", 0.2).forGetter(Arches::shuttered),
+                Codec.intRange(1, 16).optionalFieldOf("lampEvery", 2).forGetter(Arches::lampEvery),
+                Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1000)).optionalFieldOf("industrialUnits", INDUSTRIAL_UNITS)
+                        .forGetter(Arches::industrialUnits),
+                Codec.intRange(1, 2).optionalFieldOf("rampChunks", 2).forGetter(Arches::rampChunks),
+                Codec.doubleRange(0, 1).optionalFieldOf("share", 0.5).forGetter(Arches::share)
+        ).apply(i, Arches::new));
+
+        public Arches withEnabled(boolean v) {
+            return new Arches(v, rise, gap, units, shuttered, lampEvery, industrialUnits, rampChunks, share);
         }
     }
 
@@ -676,7 +745,7 @@ public record CityWorldSettingsData(
             double maxWater, double minNear, boolean rivers, Oceans oceans, Highways highways,
             java.util.Map<String, java.util.Map<String, Integer>> districtMix, int districtGrain,
             java.util.Map<String, Double> districtRuin, double marketStreets, double boulevards, Lots lots,
-            int settledLargest, Railways railways, int riverWalls) {
+            int settledLargest, Railways railways, int riverWalls, int riverQuays) {
 
         /**
          * The most districts across a city from a settlement map (real-world towns: the Terrarium add-on) is built, in
@@ -693,7 +762,7 @@ public record CityWorldSettingsData(
                 int settledLargest) {
             this(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans,
                     highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest,
-                    Railways.DEFAULT, RIVER_WALLS);
+                    Railways.DEFAULT, RIVER_WALLS, RIVER_QUAYS);
         }
 
         /** The sixteen-field form, from before {@code settledLargest} (7.7): that one at its default. */
@@ -708,20 +777,27 @@ public record CityWorldSettingsData(
         public Cities withSettledLargest(int v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
                     rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, v,
-                    railways, riverWalls);
+                    railways, riverWalls, riverQuays);
         }
 
         public Cities withRailways(Railways v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
                     rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots,
-                    settledLargest, v, riverWalls);
+                    settledLargest, v, riverWalls, riverQuays);
         }
 
         /** The default of {@code riverWalls}: the least drop from a city's ground to its river that is walled. */
         public static final int RIVER_WALLS = 8;
 
+        /**
+         * The default of {@code riverQuays}: the least drop from a built lot to the water or the bank beside it that is
+         * faced with a plain stone-brick quay edge, level with the city's ground (a drop of {@code riverWalls} or
+         * more has the retaining wall with its coping instead).
+         */
+        public static final int RIVER_QUAYS = 2;
+
         /** The last of the cities fields, grouped to stay under RecordCodecBuilder's sixteen (flat in the JSON). */
-        private record Tail(Lots lots, int settledLargest, Railways railways, int riverWalls) {
+        private record Tail(Lots lots, int settledLargest, Railways railways, int riverWalls, int riverQuays) {
         }
 
         private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -732,7 +808,10 @@ public record CityWorldSettingsData(
                 Railways.CODEC.optionalFieldOf("railways", Railways.DEFAULT).forGetter(Tail::railways),
                 // a city standing this far or more above its river is given a retaining wall along the water
                 // (vanilla land, worlds made with 7.8 or later; owner, 2026-12-17); 0: none
-                Codec.intRange(0, 64).optionalFieldOf("riverWalls", RIVER_WALLS).forGetter(Tail::riverWalls)
+                Codec.intRange(0, 64).optionalFieldOf("riverWalls", RIVER_WALLS).forGetter(Tail::riverWalls),
+                // ...and a lower drop from a built lot to the water beside it is faced with a plain quay edge
+                // (owner, 2026-12-20: "when there IS something in the chunk can we pretty up the exposed edge?"); 0: none
+                Codec.intRange(0, 64).optionalFieldOf("riverQuays", RIVER_QUAYS).forGetter(Tail::riverQuays)
         ).apply(i, Tail::new));
 
         /**
@@ -783,52 +862,52 @@ public record CityWorldSettingsData(
                 // pavement (7.4, in worlds made with it; Spawns.boulevard picks which; a market street is never one)
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("boulevards", 0.1).forGetter(Cities::boulevards),
                 // ⚠ sixteen fields: the last is a group of its own (still flat in the JSON: "lots", "settledLargest",
-                // "railways", "riverWalls")
-                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest(), c.railways(), c.riverWalls()))
+                // "railways", "riverWalls", "riverQuays")
+                TAIL.forGetter(c -> new Tail(c.lots(), c.settledLargest(), c.railways(), c.riverWalls(), c.riverQuays()))
         ).apply(i, (vt, sp, di, dv, lr, mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail) -> new Cities(vt, sp, di, dv, lr,
                 mw, mn, rv, oc, hw, dm, dg, dr, ms, bv, tail.lots(), tail.settledLargest(), tail.railways(),
-                tail.riverWalls())));
+                tail.riverWalls(), tail.riverQuays())));
 
         public Cities withVanillaTerrain(boolean v) {
-            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(v, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withSpacing(int v) {
-            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, v, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withDistricts(int v) {
-            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, v, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withDistrictsVariance(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, districts, v, levelRange, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withRivers(boolean v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, v, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withLevelRange(int v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, v, maxWater, minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withMaxWater(double v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange,
-                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+                    Math.max(0.0, Math.min(1.0, v)), minNear, rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withDistrictMix(java.util.Map<String, java.util.Map<String, Integer>> v) {
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers,
-                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+                    oceans, highways, v == null ? java.util.Map.of() : v, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withHighways(Highways v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, oceans, v, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
 
         public Cities withOceans(Oceans v) {
-            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls);
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear, rivers, v, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots, settledLargest, railways, riverWalls, riverQuays);
         }
     }
 
@@ -861,10 +940,11 @@ public record CityWorldSettingsData(
      * own height (Terrarium's, GitHub issue #12).
      */
     public record Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
-            int reach, String surface, double underwater, int smoothing, int dual, int motorway, boolean prune) {
+            int reach, String surface, double underwater, int smoothing, int dual, int motorway, boolean prune,
+            boolean merge) {
 
         public static final String DEFAULT_SURFACE = "minecraft:cobbled_deepslate";
-        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5, 6, 3, 4, true);
+        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5, 6, 3, 4, true, true);
         public static final Highways OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Highways> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -889,7 +969,10 @@ public record CityWorldSettingsData(
                 Codec.intRange(0, 64).optionalFieldOf("motorway", 4).forGetter(Highways::motorway),
                 // 7.10: where three cities are each linked to the other two, the longest of the three roads is not
                 // built (the other two already join its ends)
-                Codec.BOOL.optionalFieldOf("prune", true).forGetter(Highways::prune)
+                Codec.BOOL.optionalFieldOf("prune", true).forGetter(Highways::prune),
+                // 8.0: a road that meets a bigger road of the same city on its way in ends there, at a junction, and
+                // the bigger road carries it on (worldgen/Highways.cuts). Off: every road runs to its own gate
+                Codec.BOOL.optionalFieldOf("merge", true).forGetter(Highways::merge)
         ).apply(i, Highways::new));
 
         /** The 7.4 shape, for callers from before {@code underwater}: the default chance. */
@@ -901,16 +984,16 @@ public record CityWorldSettingsData(
         /** The 7.5 shape, for callers from before {@code smoothing}: the default. */
         public Highways(boolean enabled, int width, double grade, int fillMax, int clearance, int tunnel, int speedLimit,
                 int reach, String surface, double underwater) {
-            this(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, 6, 3, 4, true);
+            this(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, 6, 3, 4, true, true);
         }
 
         public Highways withEnabled(boolean v) {
-            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, smoothing, dual, motorway, prune);
+            return new Highways(v, width, grade, fillMax, clearance, tunnel, speedLimit, reach, surface, underwater, smoothing, dual, motorway, prune, merge);
         }
 
         public Highways withReach(int v) {
             return new Highways(enabled, width, grade, fillMax, clearance, tunnel, speedLimit, Math.max(1, Math.min(6, v)), surface,
-                    underwater, smoothing, dual, motorway, prune);
+                    underwater, smoothing, dual, motorway, prune, merge);
         }
     }
 

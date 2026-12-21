@@ -150,7 +150,7 @@ public final class StationDrawing {
         private int[] pad;
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         /** What was built, for the survey and the self-test. */
-        boolean house, shelter, bridge, shed, head;
+        boolean house, shelter, bridge, shed, head, wing;
         /** Why it was laid out as it was, for the survey. */
         String note = "";
         int doorU, forecourt, lead, blocks;
@@ -187,6 +187,11 @@ public final class StationDrawing {
 
         public boolean hasShelter() {
             return shelter;
+        }
+
+        /** Whether the building stands against a hall at the platform's far end, a doorway between them. */
+        public boolean wing() {
+            return wing;
         }
 
         public int blocks() {
@@ -503,6 +508,26 @@ public final class StationDrawing {
         }
     }
 
+    /** Whether the canopy over block {@code u} of platform {@code t} stands free: laid, and not against a building's or a shelter's wall. */
+    private static boolean freeCanopy(int u, int t, int c0, int c1, int g0, int g1, boolean house, boolean shelter, int b0, int b1,
+            int s0, int s1) {
+        if (u < c0 || u > c1 || u >= g0 && u <= g1)
+            return false;
+        return !(t == 0 && (house && u >= b0 - 1 && u <= b1 + 1 || shelter && u >= s0 - 1 && u <= s1 + 1));
+    }
+
+    /**
+     * Whether a canopy post may stand at ({@code u}, {@code w}): nothing of the station there yet, not in the way out
+     * (the outer row at {@code doorU}, where there is one on this platform's level),
+     * and nothing standing in the cell before or after it along its row (the foot or the head of a stair, whose
+     * landing it would block; a bench; another post).
+     */
+    private static boolean postFits(Builder b, int u, int w, int row, int doorU) {
+        if (row == 4 && doorU != Integer.MIN_VALUE && Math.abs(u - doorU) <= 1)
+            return false;
+        return !b.has(u, 2, w) && !b.has(u, 3, w) && !b.has(u, 4, w) && !b.has(u - 1, 2, w) && !b.has(u + 1, 2, w);
+    }
+
     // ================================================================================================ the layout
 
     /** Lays a station out. Everything is put where nothing stands yet, so what is laid first wins a cell. */
@@ -514,6 +539,8 @@ public final class StationDrawing {
         final Map<Long, Cell> cells = new HashMap<>();
         final Map<Long, Col> columns = new HashMap<>();
         final int near, far, len;
+        /** What is laid now stands this much above the platforms' own level (a viaduct's station building: below). */
+        int lift;
 
         Builder(Place p, StationKinds.Station k, long seed) {
             this.p = p;
@@ -526,7 +553,7 @@ public final class StationDrawing {
         }
 
         boolean has(int u, int y, int w) {
-            return cells.containsKey(BlockPos.asLong(p.wx(u, w), p.bed() + y, p.wz(u, w)));
+            return cells.containsKey(BlockPos.asLong(p.wx(u, w), p.bed() + lift + y, p.wz(u, w)));
         }
 
         /** A block, where nothing of the station stands yet. */
@@ -538,17 +565,18 @@ public final class StationDrawing {
             if (state == null)
                 return;
             int x = p.wx(u, w), z = p.wz(u, w);
-            cells.putIfAbsent(BlockPos.asLong(x, p.bed() + y, z), new Cell(x, p.bed() + y, z, state, joins, lines));
+            cells.putIfAbsent(BlockPos.asLong(x, p.bed() + lift + y, z), new Cell(x, p.bed() + lift + y, z, state, joins, lines));
         }
 
         /** A block, whatever stands there. */
         void set(int u, int y, int w, BlockState state) {
             int x = p.wx(u, w), z = p.wz(u, w);
-            cells.put(BlockPos.asLong(x, p.bed() + y, z), new Cell(x, p.bed() + y, z, state, joinsByItself(state), null));
+            cells.put(BlockPos.asLong(x, p.bed() + lift + y, z),
+                    new Cell(x, p.bed() + lift + y, z, state, joinsByItself(state), null));
         }
 
         void mix(int u, int y, int w, StationKinds.Mix mix) {
-            put(u, y, w, mix.at(seed, p.wx(u, w), p.bed() + y, p.wz(u, w)));
+            put(u, y, w, mix.at(seed, p.wx(u, w), p.bed() + lift + y, p.wz(u, w)));
         }
 
         /** A column the station stands on: the first to claim it keeps its floor; the highest clearing wins. */
@@ -556,13 +584,13 @@ public final class StationDrawing {
             int x = p.wx(u, w), z = p.wz(u, w);
             long key = columnKey(x, z);
             Col was = columns.get(key);
-            columns.put(key, was == null ? new Col(x, z, floor, clear, cap, fill)
-                    : new Col(x, z, was.floor, Math.max(was.clear, clear), was.cap, was.fill));
+            columns.put(key, was == null ? new Col(x, z, floor + lift, clear + lift, cap, fill)
+                    : new Col(x, z, was.floor, Math.max(was.clear, clear + lift), was.cap, was.fill));
         }
 
         void fitting(int u, int y, int w, TagKey<Block> pool, int look, BlockState fallback, int room) {
             int x = p.wx(u, w), z = p.wz(u, w);
-            plan.part(x, z).fittings.add(new Fitting(x, p.bed() + y, z, pool, look, fallback, room));
+            plan.part(x, z).fittings.add(new Fitting(x, p.bed() + lift + y, z, pool, look, fallback, room));
         }
 
         boolean deck(int u) {
@@ -598,7 +626,34 @@ public final class StationDrawing {
      * {@code building}: false leaves a building out whatever the kind says (the land will not take it).
      */
     public static Plan plan(long worldSeed, StationKinds.Station kind, Place place, int doorU, int clearDepth, boolean building) {
+        return plan(worldSeed, kind, place, doorU, clearDepth, building, 0);
+    }
+
+    /**
+     * As {@link #plan(long, StationKinds.Station, Place, int, int, boolean)}, for a station whose platforms are up on a
+     * viaduct. {@code below}: how many blocks under the platforms the building, the shelter and the forecourt stand
+     * (0: a station on the ground, laid out exactly as it always was). With any, they are at the street, their
+     * platform door on the way that runs under the platform, and a stair goes up to each platform at its first end.
+     */
+    public static Plan plan(long worldSeed, StationKinds.Station kind, Place place, int doorU, int clearDepth, boolean building,
+            int below) {
+        return plan(worldSeed, kind, place, doorU, clearDepth, building, below, false);
+    }
+
+    /** The first row behind the track of a wing's doorway: the rows of the building's inside that a hall beside it shares. */
+    public static final int WING_DOOR = 9;
+
+    /**
+     * As {@link #plan(long, StationKinds.Station, Place, int, int, boolean, int)}. {@code wing}: another hall is built
+     * against the far end of the station's ground (a subway's ticket hall, on CityWorld's own land: one building
+     * with this one). The station building then stands at that end, its end wall on the last block of the station's
+     * ground, with a doorway through it into the hall (three high, from row {@link #WING_DOOR} to the building's back
+     * wall). Whether it was built so is {@link Plan#wing()}.
+     */
+    public static Plan plan(long worldSeed, StationKinds.Station kind, Place place, int doorU, int clearDepth, boolean building,
+            int below, boolean wing) {
         Builder b = new Builder(place, kind, worldSeed);
+        b.lift = -Math.max(0, below);
         StationKinds.Kind k = kind.kind();
         int len = place.length(), near = place.near(), far = place.far();
         boolean twin = place.twin() != 0;
@@ -627,6 +682,14 @@ public final class StationDrawing {
         int length = Math.min(k.building().length(), len - 2);
         int b0 = firstOf(len, length, doorU), b1 = b0 + length - 1;
         int wb0 = near + 5, wb1 = wb0 + depth - 1;
+        wing &= house && wb1 - 1 >= near + WING_DOOR;
+        if (wing) {
+            b1 = len;
+            b0 = b1 - length + 1;
+            doorU = Math.max(b0 + 2, Math.min(b1 - 3, doorU));
+            b.plan.doorU = doorU;
+            b.plan.wing = true;
+        }
         // a shelter stands beside the way out, not across it
         int s0 = 0, s1 = 0;
         if (shelter) {
@@ -658,6 +721,14 @@ public final class StationDrawing {
                         b.put(u, wall + 2, w, pitched ? kind.ceiling() : kind.roofBlock());
                         continue;
                     }
+                    // one building with the hall beside it: the doorway through the end wall
+                    if (wing && u == b1 && w >= near + WING_DOOR && w < wb1) {
+                        for (int y = 2; y <= 4; y++)
+                            b.put(u, y, w, AIR);
+                        for (int y = 5; y <= wall + 1; y++)
+                            b.mix(u, y, w, kind.walls());
+                        continue;
+                    }
                     // the doors: one to the platform, one to the forecourt, in line
                     if (u == doorU && !corner && (w == wb0 || w == wb1)) {
                         Direction inward = w == wb0 ? wPlus : wMinus;
@@ -675,7 +746,7 @@ public final class StationDrawing {
                         for (int y = 4; y <= wall + 1; y++)
                             b.put(u, y, w, corner ? kind.trim() : kind.walls().at(b.seed, place.wx(u, w), place.bed() + y, place.wz(u, w)));
                         if (w == wb1)
-                            b.plan.door = new int[] { place.wx(u, w), place.bed() + 2, place.wz(u, w) };
+                            b.plan.door = new int[] { place.wx(u, w), place.bed() + b.lift + 2, place.wz(u, w) };
                         continue;
                     }
                     boolean bay = !corner && ((w == wb0 || w == wb1)
@@ -783,6 +854,7 @@ public final class StationDrawing {
         }
 
         // ---- the platforms
+        b.lift = 0;
         int platformClear = shed ? 10 : 6;
         for (int u = 0; u < len; u++)
             for (int r = 2; r <= 4; r++)
@@ -807,6 +879,28 @@ public final class StationDrawing {
                     else
                         b.mix(u, 1, w, kind.platform());
                 }
+        }
+
+        // ---- a station over the street: a stair up to each platform at its first end, in the platform's outer row,
+        // the three lowest steps solid under and the rest open, so that the way under the platform is walked beneath them
+        // (at the platform's last end instead where the footbridge, below, takes the first for its own stairs)
+        if (below > 0) {
+            BlockState step = kind.bridgeStairs() != null ? kind.bridgeStairs() : Blocks.STONE_BRICK_STAIRS.defaultBlockState();
+            int lo = house ? b0 : shelter ? Math.min(s0, doorU - 1) : doorU - 1;
+            int hi = house ? b1 : shelter ? Math.max(s1, doorU + 1) : doorU + 1;
+            boolean last = twin && kind.bridge() && !shed && !(hi + 3 + 6 <= len - 1 && len - 1 - hi >= lo) && lo - 3 - 6 >= 0;
+            for (int t = 0; t < (twin ? 2 : 1); t++) {
+                int w = t == 0 ? near + 4 : far - 4;
+                for (int i = 0; i < below && i < len; i++) {
+                    int u = last ? len - 1 - i : i, y = i + 2 - below;
+                    b.set(u, y, w, stair(step, last ? uMinus : uPlus));
+                    for (int yy = y + 1; yy <= 4; yy++)
+                        b.set(u, yy, w, AIR);
+                    if (i <= 2)
+                        for (int yy = 2 - below; yy < y; yy++)
+                            b.set(u, yy, w, kind.platformBase());
+                }
+            }
         }
 
         // ---- the footbridge between the two platforms of a double line (a train shed's arch is too low for one;
@@ -921,11 +1015,39 @@ public final class StationDrawing {
                         else
                             b.put(u, 5, w, kind.canopyRoof());
                     }
-                    if (!byWall && Math.floorMod(u - c0, every) == every / 2) {
-                        int w = t == 0 ? near + 4 : far - 4;
-                        for (int y = 2; y <= 4; y++)
-                            b.put(u, y, w, kind.canopyPosts());
+                }
+            // its posts: down both edges of the platform (its edge row and its outer row; the row between is the way
+            // along it), at each end of every stretch of canopy that stands free of a wall and no further apart than
+            // the kind's spacing, evenly. A post gives way to what already stands in its cell (a stair, a bench) and
+            // to the way out, and moves along to the nearest free cell of its stretch. (Up on a viaduct the building
+            // is down at the street: its wall holds nothing up, and every stretch of the canopy stands free.)
+            boolean leans = below == 0;
+            for (int t = 0; t < (twin ? 2 : 1); t++)
+                for (int u = c0; u <= c1; u++) {
+                    if (!freeCanopy(u, t, c0, c1, g0, g1, house && leans, shelter && leans, b0, b1, s0, s1))
+                        continue;
+                    int r1 = u;
+                    while (freeCanopy(r1 + 1, t, c0, c1, g0, g1, house && leans, shelter && leans, b0, b1, s0, s1))
+                        r1++;
+                    int n = Math.max(1, (r1 - u + every - 1) / every);
+                    for (int row = 2; row <= 4; row += 2) {
+                        int w = t == 0 ? near + row : far - row;
+                        for (int i = 0; i <= n; i++) {
+                            int want = u + (int) Math.round(i * (r1 - u) / (double) n);
+                            for (int d = 0; d <= r1 - u; d++) {
+                                int at = want + d <= r1 && postFits(b, want + d, w, row, leans && t == 0 ? doorU : Integer.MIN_VALUE) ? want + d
+                                        : want - d >= u && postFits(b, want - d, w, row, leans && t == 0 ? doorU : Integer.MIN_VALUE) ? want - d : Integer.MIN_VALUE;
+                                if (at == Integer.MIN_VALUE)
+                                    continue;
+                                for (int y = 2; y <= 4; y++)
+                                    b.put(at, y, w, kind.canopyPosts());
+                                break;
+                            }
+                            if (r1 == u)
+                                break;
+                        }
                     }
+                    u = r1;
                 }
         }
 
@@ -1067,7 +1189,7 @@ public final class StationDrawing {
     private static int addRoom(Builder b, int u0, int w0, int u1, int w1, int wall, String use, Set<Long> keep) {
         Place p = b.p;
         int xa = p.wx(u0, w0), xb = p.wx(u1, w1), za = p.wz(u0, w0), zb = p.wz(u1, w1);
-        b.plan.rooms.add(new Room(Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), p.bed() + 2, wall,
+        b.plan.rooms.add(new Room(Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), p.bed() + b.lift + 2, wall,
                 use, keep));
         return b.plan.rooms.size() - 1;
     }

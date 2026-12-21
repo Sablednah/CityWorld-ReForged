@@ -466,9 +466,9 @@ public final class Railways {
         double minor = alongX ? dz : dx;
         int side = minor >= 0 ? 1 : -1;
         double gateA = road == null ? (alongX ? a.centreZ() : a.centreX())
-                : (alongX ? road.z()[0] : road.x()[0]);
+                : road.gate(0)[alongX ? 1 : 0];
         double gateB = road == null ? (alongX ? b.centreZ() : b.centreX())
-                : (alongX ? road.z()[road.z().length - 1] : road.x()[road.x().length - 1]);
+                : road.gate(1)[alongX ? 1 : 0];
         // a main line has a second track, on the side away from the highway (at its first station)
         boolean main = main(a, b);
         List<Shape> shapes = new ArrayList<>();

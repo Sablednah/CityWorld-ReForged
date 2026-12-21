@@ -128,6 +128,10 @@ public final class CountryRail {
 
     // ---------------------------------------------------------------------------------------------- the land
 
+    public static long stationKey(boolean northSouth, int line, int platmap) {
+        return key(northSouth, line, platmap);
+    }
+
     private boolean buildable(int chunkX, int chunkZ) {
         return HeightInfo.isBuildableAt(generator, chunkX << 4, chunkZ << 4);
     }
@@ -173,6 +177,123 @@ public final class CountryRail {
                 if (town(px + dx, pz + dz))
                     size++;
         return size;
+    }
+
+    // ------------------------------------------------------------------------------------------ the height
+
+    /**
+     * Whether platmap {@code p} along a line is built-up: a town, by the land ({@link #town}, the estimate). Not the
+     * district's real kind, which only its own plan knows: the line's height is asked while platmaps are planned
+     * and by every chunk for the districts beside its own, and all of them must have one answer.
+     */
+    public boolean builtUp(boolean northSouth, int line, int p) {
+        return settings.arches().enabled() && (northSouth ? town(line, p) : town(p, line));
+    }
+
+    /** Whether platmap {@code p} is one of a kind ({@code lifted}: on the viaduct by choice; else built-up) or lies between two of them no more than {@code arches.gap} apart. */
+    private boolean orBetween(boolean northSouth, int line, int p, boolean lifted) {
+        if (lifted ? lifted(northSouth, line, p) : builtUp(northSouth, line, p))
+            return true;
+        int gap = settings.arches().enabled() ? settings.arches().gap() : 0;
+        int below = 0, above = 0;
+        for (int d = 1; d <= gap && below == 0; d++)
+            if (lifted ? lifted(northSouth, line, p - d) : builtUp(northSouth, line, p - d))
+                below = d;
+        for (int d = 1; d <= gap && above == 0; d++)
+            if (lifted ? lifted(northSouth, line, p + d) : builtUp(northSouth, line, p + d))
+                above = d;
+        return below > 0 && above > 0 && below + above - 1 <= gap;
+    }
+
+    /**
+     * Whether a built-up district carries the line on its viaduct ({@code arches.share}; the others keep it on the
+     * ground, over level crossings). Dealt a town at a time: one number, by the seed, for the whole run of built-up
+     * districts the line passes through (a field in the run does not end it, within {@code arches.gap}), and each
+     * district of the run is raised where that number is under its own chance, which is the share for a district of
+     * middling density, more for a denser one and less for a sparser (the share to the power a half at the densest,
+     * squared at the sparsest that is still a town). So a town is all on the viaduct, all on the ground, or on the
+     * viaduct over its centre and on the ground through its outskirts: not up and down from one district to the next.
+     */
+    private boolean lifted(boolean northSouth, int line, int p) {
+        if (!builtUp(northSouth, line, p))
+            return false;
+        double share = settings.arches().share();
+        if (share >= 1 || share <= 0)
+            return share >= 1;
+        int start = p;
+        for (int k = 0; k < 64 && orBetween(northSouth, line, start - 1, false); k++)
+            start--;
+        double middling = TOWN_NATURE / 2, n = northSouth ? nature(line, p) : nature(p, line);
+        double chance = Math.pow(share, Math.pow(2, Math.max(-1, Math.min(1, (n - middling) / middling))));
+        return roll(northSouth, line, start, 0x6c696674) % 100000 < chance * 100000;
+    }
+
+    /**
+     * Whether a line runs on its viaduct through platmap {@code p}: a built-up district that is dealt the viaduct
+     * ({@link #lifted}), or one lying between two of those no more than {@code arches.gap} apart (so a line does not
+     * come down and go up again for one field, or for one district of the other kind).
+     */
+    public boolean raised(boolean northSouth, int line, int p) {
+        return orBetween(northSouth, line, p, true);
+    }
+
+    /** The first platmap of the run of raised districts that platmap {@code p} of a line belongs to ({@code p} itself where it is not raised). */
+    public int runStart(boolean northSouth, int line, int p) {
+        int start = p;
+        for (int k = 0; k < 64 && raised(northSouth, line, start) && raised(northSouth, line, start - 1); k++)
+            start--;
+        return start;
+    }
+
+    /** A number for one thing on a line (a kit, a unit), by the seed: the same from every chunk that asks. */
+    public long roll(boolean northSouth, int line, int index, int salt) {
+        return mix(mix(seed ^ (northSouth ? 0x4E53L : 0x5745L) ^ line * 0x9E3779B97F4A7C15L) ^ index * 0xC2B2AE3D27D4EB4FL ^ salt) >>> 1;
+    }
+
+    /** How far a viaduct's bed stands over the streets. */
+    public int viaductRise() {
+        return settings.arches().rise();
+    }
+
+    /**
+     * How far the bed of a line stands over the streets' level at block {@code w} along it, without the hump by
+     * which one line crosses another: the viaduct's rise through a raised district, 0 on the ground, and between
+     * them a ramp, which is always the first {@code arches.rampChunks} chunks of a district (chunks 0 and 1 along the
+     * line: no street, no station, no roundabout's ring and no other line is ever there; the first street is chunk
+     * 2), going up into a raised district or down out of the one before: a block in every four over two chunks.
+     */
+    public int base(boolean northSouth, int line, int w) {
+        int chunk = w >> 4, p = Math.floorDiv(chunk, PlatMap.Width), rise = viaductRise();
+        int local = chunk - p * PlatMap.Width, length = settings.arches().rampChunks() * 16;
+        boolean here = raised(northSouth, line, p);
+        if (local * 16 >= length)
+            return here ? rise : 0;
+        boolean before = raised(northSouth, line, p - 1);
+        if (here == before)
+            return here ? rise : 0;
+        int along = local * 16 + (w & 15), d = before ? along + 1 : length - along; // blocks from the level viaduct
+        return Math.max(0, rise - d * rise / length);
+    }
+
+    /** How two lines pass where a north-south one meets a west-east one that is built. */
+    public enum Meeting {
+        /** No built west-east line there. */
+        NONE,
+        /** Both at one height: the north-south line climbs over on a hump. */
+        HUMP,
+        /** The north-south line is on its viaduct and the other on the ground: it passes over as it is. */
+        OVER,
+        /** The west-east line is on its viaduct and the north-south one on the ground: it passes under a span. */
+        UNDER
+    }
+
+    /** How north-south line {@code line} meets the west-east line of the row of platmaps {@code pz}. */
+    public Meeting meeting(int line, int pz) {
+        int cx = line * PlatMap.Width + COL_NS, cz = pz * PlatMap.Width + ROW_WE;
+        if (pieceOn(false, cx, cz) == null || pieceOn(true, cx, cz) == null)
+            return Meeting.NONE;
+        int ns = base(true, line, cz * 16 + 8), we = base(false, pz, cx * 16 + 8);
+        return ns == we ? Meeting.HUMP : ns > we ? Meeting.OVER : Meeting.UNDER;
     }
 
     // -------------------------------------------------------------------------------------------- stations
@@ -440,12 +561,71 @@ public final class CountryRail {
      * street the line crosses stays a street (a level crossing, drawn over it); hill or water is left as plain wild
      * land, without whatever stood there, for the bore or the viaduct.
      */
+    /** The stations as they are laid out, by line and district (worldgen/CountryRailDrawing): made once, then read. */
+    public final java.util.concurrent.ConcurrentHashMap<Long, Object> stationPlans = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Where a district's subway station is planned when it is joined to the railway station of a line: a chunk of the district. */
+    public static int[] joinCell(boolean northSouth) {
+        // west-east: beside the station's square, on its far side from the first street (the square keeps the station's
+        // building); north-south: the first of the two lots beside the station (the other is the district's last row,
+        // where no subway station goes), so the subway's hall stands at the foot of the platform stairs
+        return northSouth ? new int[] { COL_NS - 1, STATION_NS } : new int[] { STATION_WE + STATION_CHUNKS, ROW_WE - 1 };
+    }
+
+    /**
+     * Whether the subway station of a platmap stands where {@link #joinCell} puts it for a line: joined to that
+     * line's station. Read from the plan as it is (while the platmap is drawn, or planned and past {@link #claim}).
+     */
+    public static boolean joined(PlatMap platmap, boolean northSouth) {
+        int[] cell = joinCell(northSouth);
+        return platmap.subwayStation != null && platmap.subwayStation[0] == cell[0] && platmap.subwayStation[1] == cell[1]
+                && platmap.getLot(cell[0], cell[1]) instanceof me.daddychurchill.CityWorld.Plats.Urban.SubwayStationLot;
+    }
+
+    /**
+     * Whether the station of a line in platmap {@code p}, where it is joined to its district's subway
+     * ({@link #joined}), is one building with the subway's hall ({@code oneBuilding}, by the seed): the hall in the
+     * station kind's materials, and where the station has a building beside it, a doorway from one into the other.
+     */
+    public boolean oneBuilding(boolean northSouth, int line, int p) {
+        return settings.oneBuilding() > 0 && roll(northSouth, line, p, 0x6f6e6562) % 1000 < settings.oneBuilding() * 1000;
+    }
+
+    /**
+     * Plans the district's subway station beside the railway station of a line through it, for the share of such
+     * stations the setting asks ({@code joinSubway}), by the seed: only in a district that would have a subway
+     * station anyway (an urban one, in a world with subways), on flat ground, before anything else is planned there.
+     * The subway's own planner then finds the district has its station and leaves it alone; its tunnels follow from
+     * the station's place, as they do wherever it stands.
+     */
+    private void join(PlatMap platmap, boolean northSouth, int line) {
+        if (settings.joinSubway() <= 0 || !(platmap.context instanceof me.daddychurchill.CityWorld.Context.UrbanContext)
+                || !me.daddychurchill.CityWorld.Support.Subway.planned(generator))
+            return;
+        int p = Math.floorDiv(northSouth ? platmap.originZ : platmap.originX, PlatMap.Width);
+        int sx = northSouth ? COL_NS : STATION_WE, sz = northSouth ? STATION_NS : ROW_WE;
+        Piece station = pieceOn(northSouth, platmap.originX + sx, platmap.originZ + sz);
+        if (station == null || !station.station() || roll(northSouth, line, p, 0x6a6f696e) % 1000 >= settings.joinSubway() * 1000)
+            return;
+        // the station's own two chunks and the lots beside it must be ground to build on, as its square asks
+        int[] cell = joinCell(northSouth);
+        for (int i = 0; i < STATION_CHUNKS; i++)
+            if (!buildable(platmap.originX + sx + (northSouth ? 0 : i), platmap.originZ + sz + (northSouth ? i : 0))
+                    || !buildable(platmap.originX + (northSouth ? sx - 1 : sx + i), platmap.originZ + (northSouth ? sz + i : sz - 1)))
+                return;
+        if (!buildable(platmap.originX + cell[0], platmap.originZ + cell[1]))
+            return;
+        me.daddychurchill.CityWorld.Support.Subway.placeStationAt(generator, platmap, cell[0], cell[1],
+                (int) (roll(northSouth, line, p, 0x636f6c) % 6));
+    }
+
     public void claim(PlatMap platmap) {
         for (int axis = 0; axis < 2; axis++) {
             boolean northSouth = axis == 1;
             int line = Math.floorDiv(northSouth ? platmap.originX : platmap.originZ, PlatMap.Width);
             if (!lineAt(northSouth, line))
                 continue;
+            join(platmap, northSouth, line);
             for (int i = 0; i < PlatMap.Width; i++) {
                 int x = northSouth ? COL_NS : i, z = northSouth ? i : ROW_WE;
                 int chunkX = platmap.originX + x, chunkZ = platmap.originZ + z;
@@ -460,6 +640,16 @@ public final class CountryRail {
                 } else {
                     platmap.emptyLot(x, z);
                     platmap.recycleLot(x, z);
+                }
+                // a station takes the lot beside it on the town's side too, for its building and its forecourt: where
+                // that is a lot to build on (never a street, a subway station, or ground that is not flat)
+                if (piece.station()) {
+                    int sx = northSouth ? x - 1 : x, sz = northSouth ? z : z - 1;
+                    PlatLot beside = platmap.getLot(sx, sz);
+                    if (!(beside instanceof RailLot) && !(beside instanceof me.daddychurchill.CityWorld.Plats.Urban.SubwayStationLot)
+                            && (beside == null || beside.style != LotStyle.ROAD && beside.style != LotStyle.ROUNDABOUT)
+                            && buildable(platmap.originX + sx, platmap.originZ + sz) && buildable(chunkX, chunkZ))
+                        platmap.setLot(sx, sz, new RailLot(platmap, platmap.originX + sx, platmap.originZ + sz));
                 }
             }
         }

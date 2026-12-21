@@ -9,6 +9,17 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Added
 
+- **Cities apart: a highway that meets a bigger road on its way into a city joins it.** Two roads into one city
+  from much the same way each ran to a gate of its own: side by side for half a kilometre at different heights,
+  and one across the other where their gates lay the other way round. Now the roads of a city are taken widest
+  first: a narrower road that comes within 24 blocks of a bigger one on its way in turns in and ends at its kerb,
+  a junction at the bigger road's height, and the bigger road carries it the rest of the way; its station still
+  stands by the city. On the owner's world the two roads that crossed at grade now meet at a junction (crossings
+  1 to 0). Setting `cities.highways.merge` (true), in worlds made with 7.10 or later.
+- **One Railways switch in Customize.** The row "Railways" under Land (vanilla land, "Cities apart") and the row
+  "Railways between towns" under Roads (CityWorld's own land) turn each other, and each is greyed on the land it
+  does not apply to. They were two separate switches, and a world on one land with the other land's switch on had
+  no railway.
 - **Cities apart: railways (a first version, off unless you turn it on).** A railway beside each highway that is
   built, from a station outside one city to a station outside the next: vanilla rails on a gravel bed, a powered
   rail on every climb and every 24 rails of level track, cuttings and embankments, stone viaducts over water and
@@ -128,14 +139,30 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   kilometres an hour, that the rails of a straight and of a bend are given.
 - MTR has builds for Minecraft 1.20.1 and 1.21.1 only (Forge/NeoForge and Fabric), so this is for those lines;
   **built and tried on 1.21.1 NeoForge with MTR 4.1.0-beta.2 only.**
+- **The railways between towns on CityWorld's own land are laid in Create's track or MTR's rails too**
+  (Minecraft 1.21.1 only for now). The same setting, `cities.railways.track`, chooses for both kinds of railway.
+  Each track of each stretch between two stations is its own line in the mod, with a Create station block (or an MTR
+  platform) at each station it stops at, named after the town district ("Ashford Station"). A ramp up to a viaduct
+  is a smooth slope of Create track (or an MTR rail that climbs), and level crossings are the mod's track in the
+  street's surface. On a mod's track there are no powered rails and no redstone blocks, and a buffer at a line's end
+  is an iron block. Where two stretches meet at a station a train runs through, they are joined in the mod's
+  network (one Create track graph, or one run of MTR rails), so a train can run the whole line. The Customize row
+  "Railway track" is no longer greyed out on CityWorld's own land. A world remembers which track each stretch was
+  begun in (`data/cityworld_tracks.json`), so adding or removing a mod later never leaves a stretch half one and
+  half the other.
+- **Create's track on the railways between cities no longer has the bed's gravel beside it at the track's own
+  height.** Where the track runs below the old rail's height (on a bend that climbs, and over the lower half of a
+  ramp), the gravel between and beside the two tracks, and the ground of the shoulders, now give way to the track's
+  level two blocks either side of each track: gravel becomes an andesite slab or air, and grass and earth on a
+  shoulder are taken down a block. A viaduct's parapet, a cutting's sides and a bore's lining are left as they were.
 - **Railways between towns on CityWorld's own land** (`roads.kinds.railways`, off by default; Customize: "Railways
   between towns"). Until now a railway needed the "Cities apart" land. On CityWorld's own land the towns stand on
   one great grid, and on a wide survey of it the streets join fewer than a quarter of neighbouring towns: hills and
   sea lie between the rest. With this on, railway lines run along the grid in a strip of their own, one in about
-  every three rows of districts and one in every three columns:
+  every four rows of districts and one in every four columns:
   - a **station** in the most built-up town district of every few along a line, two chunks long beside one of the
     town's streets, with a platform, a roof, lamps and a sign with the district's name;
-  - **level crossings** wherever a line crosses a street (about every eighty blocks in town): the rails lie in the
+  - **level crossings** wherever a line on the ground crosses a street (in town it is on a viaduct, below): the rails lie in the
     street's own surface, the pavement is cut through, and a lamp stands on a post at each corner;
   - a **stone-brick viaduct** on piers over rivers, lakes and bays, a **cutting** through low rises and a **lined,
     lit tunnel** through the hills, so a line joins towns the streets do not;
@@ -150,6 +177,93 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   worlds made with 7.8 or later (road styles by district), on the ordinary land of the Modern, Classic,
   Apocalypse, Destroyed and Sparse styles in the overworld; a line appears only in chunks made after the setting
   is turned on. A cart does not stop at a station it passes: it rolls on to the end of the line.
+- **Through about half the towns the railway runs on a brick viaduct.** Where a line passes through built-up
+  districts it is either raised eight blocks on brick arches along its own strip, every street passing under
+  it through a girder span (no level crossing, the road, kerbs and pavements whole underneath), or it stays on
+  the ground and crosses each street on the level. Which a town gets is dealt by the seed, one answer for the
+  whole run of built-up districts a line passes through, so a line does not go up and down inside one town;
+  the densest districts are the likeliest to have the viaduct and thin neighbourhoods the likeliest to keep
+  the line on the ground. The share is a setting (`roads.kinds.railways.arches.share`, 0.5; `1` is a viaduct
+  through every town, `0` none). At the edge of a raised town the line comes down a ramp of powered rail over
+  the first two chunks of the district (a block down in every four; no street, roundabout, station or other
+  line is ever there), or stays up where the next thing is another raised district. Level crossings have
+  barrier posts, lamps, warning signs and stop lines (`roads.kinds.railways.gates`). A station in a town on
+  the ground is a ground station of its kind: platforms at street level, the building beside them.
+- **Units in the arches.** Each bay under the viaduct in a town is a small unit, as under a city's railway
+  arches: a shop (one of the trades every shop in the world is dealt from, with its counter, stock, keeper and
+  name over the door), an office, a workshop open across its whole front under a rolled-up shutter (or, when it is shut, behind a shutter with
+  a door in it), a lock-up behind a roller shutter, or an arch
+  left open as a way through. A paved footway runs along the foot of the viaduct from street to street, lit by
+  lamps on the piers. Which a bay is, how many are shuttered and how often a lamp hangs are settings; the brick,
+  the girder, the paving and the shutter are block tags; the inside comes from the same pools and room files as
+  every other shop and study, so a furniture or shop mod upgrades them too. In a ruined world or zone they decay
+  and overgrow like any building.
+- **Stations by kind.** A station on this railway is now one of the station kinds (the same files as on a
+  "Cities apart" world: `data/<namespace>/cityworld/station/`). It takes the lot beside the platforms on the
+  town's side for its building and a paved forecourt that opens on the street. In a town the platforms are up on
+  the viaduct: the building stands at the street, its platform door on the covered way under the platform, and a
+  stair goes up to each platform. Where the district has a subway, about half the railway stations are joined to it
+  (`roads.kinds.railways.joinSubway`): the district's subway station is built beside the railway station, with a
+  door from the station's square (or from the foot of the platform stairs) straight into the subway's ticket
+  hall, and its stairs down to the platforms. About half of those joined stations are one building with the
+  subway (`roads.kinds.railways.oneBuilding`): the subway's hall is built of the station kind's own walls, trim,
+  windows and roof, and where the station has a building it stands wall to wall with the hall, a wide doorway
+  from the booking hall straight into the subway's, with no street or pavement between. Only the colour over
+  the hall's doors is still the subway line's. Where the station has no building of its own (a north-south
+  line's, or a station with platforms only) the hall is the station's building. The others keep the subway where it was: a board on the station's
+  square gives its name, the distance and the way, and where it is within three chunks the railway station is
+  the great one (the kind a four-district city gets). Nothing about the subway changes in a world without the
+  railway between towns. A station beside a roundabout, or on ground that is not flat, has its platforms
+  and stairs but no building.
+- In an industrial district the arches hold machine shops and storage instead of shops and offices
+  (`roads.kinds.railways.arches.industrialUnits`). A machine shop's machines are a block tag
+  (`#cityworld:rail/arch_machine`), so a mod's lathes, presses and engines come in through a pack.
+- When two lines meet, one goes over the other on its own bridge whatever height each is at.
+- **Fewer railway lines by default.** `roads.kinds.railways.every` is 4 (was 3): about one row of districts in
+  four has a west-east line and one column in four a north-south line.
+- **Canopies stand on posts on both sides.** A platform canopy that does not lean on a building has a row of
+  posts along the platform's edge side and another along its back, at each end of every stretch and no more
+  than the kind's `post_every` apart, moved off any stair, bench or doorway. A canopy up on a viaduct no longer
+  counts the station building down at the street as holding it. On every railway, "Cities apart" too.
+- Where a unit's front or back wall met the stepped underside of its arch there was a see-through gap at each
+  shoulder: the wall is whole brick there. An open-fronted workshop has no door and no jamb; a unit with a door
+  has a whole front.
+- Everything that grows is cut back over the whole width of the line as high as the tallest tree, and leaves
+  left with no trunk are taken with it. Trees on the hill over a tunnel, and anything above a roof, are left.
+  A giant mushroom is a tree for this: a cap whose stem the line cut goes with it.
+- A shopping mall and its car park never take a chunk the railway between towns runs through, and a boulevard
+  has no trees in the chunk where a line crosses it.
+- A tunnel is an arch, not a square: the crown stands six blocks over the track bed with a curve of upturned
+  stairs down to each wall, the same family as the railway between cities on vanilla land, and the mouth is the
+  same arch in a ring of stone brick.
+- Through an industrial district the line is edged with a metal fence instead of a hedge, and nothing grows
+  beside the track: the ground there is coarse dirt and gravel. On a viaduct the fence is its parapet. The fence
+  is a block tag, so a mod's chain-link or sheet metal comes in through a pack, and a second tag gives an
+  occasional panel (graffiti, where a pack has any). Hedges and flowers stay everywhere else.
+- Where one line climbs over another, each ramp now uses the whole of its chunk: a block up in every three,
+  with every rail of it powered, instead of a block in every two over half the chunk.
+- Stations differ from town to town: a halt where the town is small, a town station in a middling one, a city
+  terminus in a big one or where the subway is a short walk away (and the desert and badlands kinds in their
+  biomes). A pack's own station kinds are dealt the same way, by `where.min_districts` / `max_districts`: the
+  railway counts a district for every three of the nine districts round the station that are town, from 2 to 4.
+
+### Fixed
+
+- **Cities apart: no more "Tried to access a block entity before it was created" in the log.** A city on vanilla
+  land is drawn at CityWorld's street level and lifted to its own. Where furniture of a kind that can hold a block
+  entity has none (most of Decocraft's and Cluttered's), CityWorld removes the placeholder the game keeps for it,
+  but it removed the one that many blocks under the piece and left the piece's own; the loot pass then asked for
+  an entity that was never made. On a test area with Decocraft: 8,165 warnings before, 0 after. In 7.6.0 and later.
+- **Cities apart: a city above the street level read its biome, its snow line and its joining furniture at the
+  wrong height.** The same lift: a biome was looked up as many blocks under the spot as the city stands above
+  CityWorld's street level (a cave biome under a hill town), the snow test went by that height too, and a sofa
+  that joins its neighbours when the chunk is finished was marked at the cell under it, so it never joined.
+- **A build's driveway no longer joins the side of a bridge.** A schematic with a `Driveway` (the gas stations, a
+  church, a bank) could be turned to face a street that is a bridge, a bridge's ramp or a tunnel there; its forecourt
+  was then paved up to the bridge and the bridge's kerb and parapet cut open for it. A road no longer drops its kerb
+  for a drive or a car park where it is a bridge or in a tunnel (every world, in chunks made from now on). In worlds
+  made with 7.8 or later such a build is only ever turned to face an ordinary street, and where a district has none
+  for it the build is not placed there.
 
 ## 7.10.0 (unreleased)
 
@@ -175,6 +289,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   piers of the same stone brick. Open ground beside a river, in the city or round it, comes down to the
   river's own banks as a slope: it stood over the river as a cliff a chunk square wherever it had been brought to
   the city's level.
+- **A quay edge where a city stands a little over its river** (vanilla land, worlds made with 7.8 or later).
+  Below the height that gets the retaining wall, a built lot beside the water showed a face of bare earth along
+  the chunk's edge. It is now a plain stone-brick quay edge from the river's bed to the city's ground, with no
+  coping. Setting `cities.riverQuays` (2): the least drop that is faced, `0` for none. A promenade or a mooring
+  keeps the quay wall it already had.
+- **A river bank left to nature is left to nature** (vanilla land, worlds made with 7.8 or later). Some
+  riverside lots are "the natural bank", and such a lot was levelled like a built one with nothing drawn on it:
+  a bare square of grass standing in the river. It is now shaped as the bank it is, down to the water, surfaced and
+  planted by vanilla, with its plank jetty where there is water for one. Water standing on open ground beside a river
+  shallows and ends on a slope too, where it met the ground filled in beyond it as a straight wall of earth.
 - **Cities apart: bigger cities get bigger roads.** A highway between two cities of three districts or more is a
   dual carriageway (two lanes each way, a median with a barrier), and between two of four or more a motorway
   (three lanes each way). It leaves each city at the street's width and widens over the first hundred blocks.
