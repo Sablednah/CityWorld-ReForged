@@ -514,9 +514,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     {
                         final CityWorldGenerator bound = local;
                         local.buildingBiomes = (cx, cz) -> buildingBiome(bound, cx, cz);
+                        local.landBiomes = (x, z) -> landBiome(bound, x, z);
                         local.vanillaLand = vanillaTerrain();
                         local.buildingKinds = buildingKinds();
                         local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
+                        local.countryRail = CountryRail.of(local); // (null unless roads.kinds.railways is on)
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.
@@ -692,6 +694,20 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             CityWorldChunkGenerator source = twinSource(false);
             CityWorldGenerator theirs = source == null ? null : source.context;
             return theirs == null ? null : theirs.buildingBiomeAt(chunkX, chunkZ);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The biome of the land over a block column ({@code CityWorldGenerator.landBiomeAt}): on vanilla land the
+     * surface biome there, read at the sky as {@link #buildingBiome} does outside a city. Null elsewhere (the
+     * building biome answers).
+     */
+    private Holder<Biome> landBiome(CityWorldGenerator context, int x, int z) {
+        try {
+            return vanillaTerrain() ? vanillaOverworld().getBiomeSource().getNoiseBiome(x >> 2, (context.height - 1) >> 2, z >> 2,
+                    vanillaOverworldRandom.sampler()) : null;
         } catch (RuntimeException e) {
             return null;
         }
@@ -1100,6 +1116,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             // {sample, direction of travel along the samples (+1 / -1), sign}
             List<Object[]> spots = new java.util.ArrayList<>();
             for (int end = 0; end < 2; end++) {
+                if (end == 0 ? link.joinA() : link.joinB())
+                    continue; // (8.0) it ends at a junction with a bigger road, which has the signs of its own gate
                 int dir = end == 0 ? 1 : -1, k = end == 0 ? 0 : n - 1;
                 while (k >= 0 && k < n && citySites.isCityChunk(Math.floorDiv((int) Math.floor(link.x()[k]), 16),
                         Math.floorDiv((int) Math.floor(link.z()[k]), 16)))
@@ -1568,7 +1586,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (!citySites.isCityChunk(chunkX, chunkZ))
             return isSpillLot(context, chunkX, chunkZ);
         me.daddychurchill.CityWorld.Plats.PlatLot lot = context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ);
-        return lot != null && lot.style != me.daddychurchill.CityWorld.Plats.PlatLot.LotStyle.NATURE;
+        if (lot == null || lot.style == me.daddychurchill.CityWorld.Plats.PlatLot.LotStyle.NATURE)
+            return false;
+        // a shoreline lot left as the natural bank draws nothing, and in a world made with 7.8 or later it is the
+        // land's own at every stage: banked to the river, surfaced and planted by vanilla. Levelled as a built lot
+        // it stood in the water as a bare square of grass (owner, 2026-12-20)
+        return !(madeWith() >= MADE_WITH_ROAD_KINDS
+                && lot instanceof me.daddychurchill.CityWorld.Plats.Vanilla.ShorelineLot bank && bank.isNaturalBank());
     }
 
     /**
@@ -1627,12 +1651,14 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 pourRiver(chunk, cityWater);
             // and where the city stands high over the water, a retaining wall along it
             // (under a street's bridge too, where its end meets the city: the bridge's abutment)
-            if (madeWith() >= MADE_WITH_ROAD_KINDS && citiesConfig().riverWalls() > 0) {
+            // (and where it stands only a little over it, a plain quay edge: cities.riverQuays)
+            if (madeWith() >= MADE_WITH_ROAD_KINDS && (citiesConfig().riverWalls() > 0 || citiesConfig().riverQuays() > 0)) {
                 boolean built = cityChunk && isBuiltLot(context, chunkX, chunkZ);
                 boolean bridge = built && context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ)
                         instanceof me.daddychurchill.CityWorld.Plats.RoadLot;
                 if (!built || bridge)
-                    wallRiverside(context, chunk, site, chunkX, chunkZ, citiesConfig().riverWalls(), bridge);
+                    wallRiverside(context, chunk, site, chunkX, chunkZ, citiesConfig().riverQuays(),
+                            citiesConfig().riverWalls(), bridge);
             }
             return;
         }
@@ -1762,6 +1788,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             }
         if (cut != null)
             cutColumns.put(ChunkPos.asLong(chunkX, chunkZ), cut);
+        // open ground keeps the water that stands on it beside a river, and the ring keeps its river's banks: where
+        // either lies under the edge of a built lot, the same wall or quay edge as a river chunk has
+        if (banked && open && (citiesConfig().riverWalls() > 0 || citiesConfig().riverQuays() > 0))
+            wallRiverside(context, chunk, site, chunkX, chunkZ, citiesConfig().riverQuays(), citiesConfig().riverWalls(),
+                    false);
     }
 
     /**
@@ -1771,11 +1802,16 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * (owner, 2026-12-17: "extreme carving! ... curious if we can improve the look"; his pick: a retaining wall).
      * Stone brick, in the river chunk's own edge column, from the bank or the river's bed up to a coping a block and a
      * half over the city's ground, with a buttress every {@link #BUTTRESS_EVERY} blocks where it is tall. Only beside
-     * city ground that is flat to its edge: a built lot, or open ground that is not a river bank (a bank eases down
-     * to the water by itself).
+     * a built lot, which is flat to its edge: open ground is a bank, and eases down to the water by itself.
+     *
+     * <p>A drop of {@code quay} blocks or more that is less than {@code wall} has a plain quay edge instead: the same
+     * brick to the city's ground and no higher, no coping and no buttress (owner, 2026-12-20, of a car park two
+     * blocks over its river with a face of bare earth: "when there IS something in the chunk can we pretty up the
+     * exposed edge?"). Not beside a promenade or a mooring, which has a quay wall of its own. Either number 0: none
+     * of that kind. Called for any chunk that is not built: a river chunk, open ground, the ring.
      */
     private void wallRiverside(CityWorldGenerator context, ChunkAccess chunk, CitySites.Site site, int chunkX, int chunkZ,
-            int least, boolean underBridge) {
+            int quay, int wall, boolean underBridge) {
         int minX = chunkX << 4, minZ = chunkZ << 4, level = site.level(), floor = chunk.getMinY();
         if (level + 3 >= chunk.getMaxY())
             return;
@@ -1789,10 +1825,14 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             if (!retainsItsEdge(context, chunkX + dx, chunkZ + dz))
                 continue;
             // a mooring or a loading quay keeps its open side: boats come to it ({north, south, west, east})
+            boolean ownQuay = false;
             if (context.getPlatMap(chunkX + dx, chunkZ + dz).getMapLot(chunkX + dx, chunkZ + dz)
-                    instanceof me.daddychurchill.CityWorld.Plats.Vanilla.ShorelineLot quay
-                    && quay.berthsOn(dz > 0 ? 0 : dz < 0 ? 1 : dx > 0 ? 2 : 3))
-                continue;
+                    instanceof me.daddychurchill.CityWorld.Plats.Vanilla.ShorelineLot shore) {
+                int facing = dz > 0 ? 0 : dz < 0 ? 1 : dx > 0 ? 2 : 3;
+                if (shore.berthsOn(facing))
+                    continue;
+                ownQuay = shore.wallsSide(facing);
+            }
             BlockState cap = net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(
                     net.minecraft.world.level.block.StairBlock.FACING, dx > 0 ? net.minecraft.core.Direction.EAST
                             : dx < 0 ? net.minecraft.core.Direction.WEST
@@ -1803,18 +1843,20 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 // the drop that is seen: to the bank, or to the water over the river's bed
                 int drop = level - Math.max(ground, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
-                if (drop < least)
+                boolean tall = wall > 0 && drop >= wall;
+                if (!tall && (quay <= 0 || drop < quay || ownQuay))
                     continue;
                 int from = Math.max(floor + 1, ground + 1);
-                // under a bridge the wall stops below its deck (the lot draws that after), and has no coping
-                for (int y = from; y <= (underBridge ? level - 1 : level + 1); y++)
+                // under a bridge the wall stops below its deck (the lot draws that after), and has no coping;
+                // a quay edge stops at the city's ground
+                for (int y = from; y <= (underBridge ? level - 1 : tall ? level + 1 : level); y++)
                     chunk.setBlockState(cursor.set(minX + x, y, minZ + z), wallBrick(minX + x, y, minZ + z, mossTo));
-                if (!underBridge)
+                if (tall && !underBridge)
                     chunk.setBlockState(cursor.set(minX + x, level + 2, minZ + z), coping);
                 if (carving != null)
                     for (int y = Math.max(floor, ground - 4); y <= level + 2; y++)
                         carving.set(x, y, z);
-                if (drop < BUTTRESS_FROM || Math.floorMod(dx != 0 ? minZ + z : minX + x, BUTTRESS_EVERY) != 2)
+                if (!tall || drop < BUTTRESS_FROM || Math.floorMod(dx != 0 ? minZ + z : minX + x, BUTTRESS_EVERY) != 2)
                     continue;
                 int bx = x - dx, bz = z - dz;
                 int foot = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, bx, bz);
@@ -1861,7 +1903,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * faced cliffs next to city - no city there - but they still carve a chunk out"). By column, from the distance to
      * the nearest river chunk within two chunks: the land's own height beside it, the chunk's target past
      * {@link #BANK_EASE} blocks (as many more as the difference is tall, up to 32), and the target always at an edge
-     * with a built lot, which is flat. Standing water is left as it is.
+     * with a built lot, which is flat. Water standing on it is banked the same way, its bed rising to the shore.
      */
     private void bankToRivers(CityWorldGenerator context, ChunkAccess chunk, int chunkX, int chunkZ, int[] tops, int[] targets) {
         int rivers = 0, builts = 0;
@@ -1895,10 +1937,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     double c = Math.max(0.0, Math.min(1.0, (gap(builtX, builtZ, builts, x, z) - 1) / RIVER_EASE));
                     natural *= c * c * (3.0 - 2.0 * c);
                 }
-                if (chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) > top) {
-                    targets[x << 4 | z] = top; // water standing here: the river's own, or a pond beside it
+                if (top > target && chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) > top) {
+                    targets[x << 4 | z] = top; // water standing over the city's level: left
                     continue;
                 }
+                // (water below the city's level is banked as the land is: its bed comes up with the distance, so the
+                // water shallows and ends on a slope. Left whole to the end of the bank's reach, it met the ground
+                // filled in beyond as a straight wall of earth a chunk long; owner, 2026-12-20)
                 targets[x << 4 | z] = target + (int) Math.round((top - target) * natural);
             }
     }
@@ -3410,6 +3455,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         super.createStructures(registryAccess, structureState, structureManager, chunk, templateManager, dimension);
         if (vanillaTerrain() && works != null && !works.isEmpty())
             dropStartsOnHighways(chunk);
+        // (as off the railways of CityWorld's own land: worldgen/CountryRail)
+        CountryRail countryRail = context(chunk).countryRail;
+        if (countryRail != null)
+            countryRail.dropStarts(chunk);
         // A set kept to the wild (settings structures.wildernessOnly, or #cityworld:wilderness_only) is taken back out
         // of a chunk the city would build: Arboria's ponds are structures, and every one of them cut a city in two
         // (a player's report, 2026-10-29). Done after vanilla's placement, with its own public setter, so the start
@@ -3753,6 +3802,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             CitySites.Site site = citySites.influencing(chunkX, chunkZ);
             if (site == null || !isBuiltLot(context, chunkX, chunkZ)) {
                 super.applyBiomeDecoration(level, chunk, structureManager);
+                // a natural bank's one plank jetty, where the bank as it now stands has water for one
+                if (site != null && citySites.isCityChunk(chunkX, chunkZ)
+                        && context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ)
+                                instanceof me.daddychurchill.CityWorld.Plats.Vanilla.ShorelineLot bank && bank.isNaturalBank())
+                    bank.drawJetty(context, new RealBlocks(context, ShiftedRegion.of(level, citySites.shift(site)), pos));
                 if (highways != null)
                     sweepHighways(context, level, chunk);
                 if (railways != null)
@@ -3830,6 +3884,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
 
         // A buried structure that got a cavern (#cityworld:carve_cavern — bastions) gets a way down to it.
         drawCavernShafts(context, level, chunk, structureManager);
+
+        // the railways of CityWorld's own land, over everything else of the chunk (worldgen/CountryRail)
+        if (context.countryRail != null)
+            CountryRailDrawing.draw(context.countryRail, context, level, chunk);
     }
 
     /**
