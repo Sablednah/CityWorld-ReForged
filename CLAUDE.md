@@ -161,6 +161,206 @@ port agent (stations + crossings + country onto the eleven lines IN the worktree
 `~/.cache/cityworld-roads710/tools/port-rail2.py`; `mc1.21.1` last, merged three-way with Create + MTR; notes
 `~/.cache/cityworld-overnight/port2-progress.md`, patches `~/.cache/cityworld-roads710/rail-port2/`). Neither's
 report is true until checked.
+**2026-12-19 21:00, his look at wip18 (words in memory `cityworld-railways-plan`):** cities-apart stations "10/10";
+three tweaks to the CityWorld-land railway (arched tunnels, metal fencing in industrial districts, bridge ramps the
+whole chunk long) and "variation in city stations" passed to the arches agent; and ONE BUG, fixed by me on master,
+UNCOMMITTED: a gas station's drive joined the side of a street bridge (Rosebrook, chunk 329,217). `RoadLot.takesDrives`
+(not a bridge, not a tunnel: `dropKerbs` returns, `ClipboardLot.paveDriveways` skips that side; every world),
+`PlatMap.isRoadForADrive` (stamp 78: `placeClipByDriveway` counts only a road that is not `isTunnelOrOverWater`),
+and (his follow-up: "if they have no non-bridge roads dont place that building") `placeSpecificClip` /
+`placeClipScanning` return false for a build with a driveway that no road suits (stamp 78). Read back on seed
+8675309 (side copy, `railpack`, probe 329,217 radius 3, `FAILED` 0): before, 48 asphalt cells through the bridge's
+kerb and parapet at z 3485..3487; after, 0, the parapet whole, the station one chunk west on the plain street.
+**Master's self-test PASS, plans UNCHANGED** (c4b95b7c / 5be00684 / fd6df8c0, no `populateLots FAILED`). CHANGELOG
+8.0.0 "Fixed". **Deployed `DEPLOYED-roads710-rail-wip19`** (CityWork-ReForged). Not on the eleven lines (the next
+`port-rail2.py` round carries it: three files outside the rail set, check the script takes them). The port agent
+handed back early (all eleven compile, self-tests in two unattended lanes: six PASS by 20:36 by the lane's own
+line, verdicts to be read by me with `~/.cache/cityworld-roads710/tools/verdict2.py <line>` only after `lane.log`
+says a line ended; both probes NOT run; ⚠ on mc1.21.1 the MTR kit lays its platform blocks only where the old
+platform's polished andesite edge stands, so with station kinds on it probably lays none: unchecked).
+**2026-12-19 22:00: THE ARCHES BATCH IS MERGED INTO MASTER'S SOURCE, uncommitted** (`arches.patch`, clean `patch -p1`
+over r6 + the driveway fix): `worldgen/ArchUnits` (new), `CountryRail` / `CountryRailDrawing` / `CountrySurvey`,
+`Plats/RailLot` (the arches are drawn WITH the lot), `StationDrawing` (one change: `plan(..., int below)`, the old
+6-argument `plan` = below 0), `Support/ShopFitter` (three methods public, `tills()`), `MaterialTags`, six tags in
+`data/cityworld/tags/block/rail/` (`viaduct_brick`, `viaduct_girder`, `arch_footway`, `arch_shutter`,
+`industrial_fence`, `industrial_panel`), settings `roads.kinds.railways.{gates, arches {enabled, rise 8, gap 1,
+units, shuttered 0.2, lampEvery 2}, panelEvery 6}`. What: a brick viaduct through built-up districts (the agent's
+land-only town estimate) with every street under a girder span, a unit in each bay (shop / office / workshop /
+lock-up / open), stations by kind on a claimed lot with stairs up, `RailCrossingDrawing.levelCrossing` at ground
+crossings, arched bores, iron-bar fence (or parapet) in industrial districts, a line-over-line ramp a block in 3
+over the whole chunk. **Read back by me** (side copy, `countrypack`, `survey:country:gen:we:-3:-3:2`, `FAILED` 0):
+both tracks 896 of 896 at y 73, powered all lit, none blocked; the bays hold glass fronts, shutters, doors,
+lanterns, shelves, barrels. **Master's self-test PASS** (plans unchanged, `countryrail.check` "... bridges over a
+line 103 ...", no `populateLots FAILED`). Docs in (CHANGELOG, CURSEFORGE-CONFIGURATION `railways.gates` to
+`panelEvery`, PALETTES "The railway viaduct and its arches"). **Deployed `DEPLOYED-roads710-rail-wip20`**. The
+agent's own, not repeated: 116 bays / 102 doors none blocked, 12 streets under with headroom, the rides, five
+stations walked, 58 stations surveyed (25 terminus, 25 town, 4 halt, 4 desert; 21 platforms only: 15 beside a
+roundabout). **His decisions on it (memory):** subway "a mix - sometimes grander building - sometimes - have them
+truely join"; industrial arches "machine shops and storage"; viaduct ramps "two chunks". **The agent is resumed on
+those three** (copy and base refreshed to `~/.cache/cityworld-base-r7/src` = master's source now; hands back
+`arches2.patch`, `arches2-docs.md`). **Port lanes:** ten of eleven self-tests ended PASS by 21:43 (the lane's own
+line; reports to be read by me), mc1.20.1-fabric last.
+**2026-12-19 22:25: THE SECOND PORT (stations + crossings + country at master `af338960`) IS PROVED ON ALL ELEVEN
+LINES, UNCOMMITTED in the worktrees** (22 paths each; `~/.cache/cityworld-roads710/tools/port-rail2.py <worktree>
+[--base <old master src> --src <new master src>] [--ours head|worktree]`, a three-way merge of master's delta in the
+line's dialect onto the line's committed file; patches `rail-port2/<line>.patch`). **All eleven self-tests PASS, each
+report read by me** (`verdict2.py`: failures 0, plans as before, `populateLots FAILED` 0, `railways.check` and
+`stations.check` as master's, `countryrail.check` as master's at `af338960` ("bridges over a line 78"; master now
+reads 103 with the arches)). `stations.check` reads 89448 blocks, not 89616, on mc1.21.1 and mc26.1: the two lines
+with Railcraft in `run/mods` (its buffer stop replaces the iron block). **Generated and walked by me:** mc1.21.1
+(Railcraft moved aside and put back), `survey:rails:gen:7`: 1472 of 1472 in the planned order, 70 powered on
+redstone, none blocked, an iron block and a sign at each end, a town station at one end (bricks 146, deepslate tile
+stairs 136: master's own counts) and a terminus at the other (glass 468), `FAILED` 0; mc1.20.1-fabric,
+`survey:country:gen:we:-3:-3:2`: both tracks 896 rails x -464..431, 49 powered all lit, none blocked, `FAILED` 0
+(master's own numbers). ⚠ `probe2.sh` defaults to port 25643, which the country agent's copy uses: give a port.
+NEXT for the port: one more round for r6 -> master with the arches, the driveway fix (three files outside the rail
+set) and `arches2`, with `--ours worktree` ONCE.
+**2026-12-19 23:15: `arches2.patch` MERGED INTO MASTER'S SOURCE, uncommitted** (clean `patch -p1` over r7; his three
+decisions): `roads.kinds.railways.joinSubway` 0.5 (`Support/Subway.placeStationAt`, `SubwayStationLot` door onto a
+`RailLot`; a west-east line's hall beside the square, a north-south line's at the stairs' foot with no station
+building), `arches.industrialUnits` {workshop 5, lockup 4, open 1} + tag `rail/arch_machine`, `arches.rampChunks` 2
+(8 in 32). Docs in. **Read back by me** (side copy, `FAILED` 0): ramps at x -959..-931 and -797..-769 a block every 4
+on both tracks, lit, none blocked; under chunk 15,-27 a subway station now (60 rails, 120 stairs, 6 signs) where
+wip20 had 14 rails of tunnel. **Deployed `DEPLOYED-roads710-rail-wip21`**; he is testing it. Master's self-test on
+it: background task, verdict in `build/selftest/1.21.11.json` (check it ran after 23:10). **Port round 2 applied to
+all eleven worktrees** (`port-rail2.py <wt> --base ~/.cache/cityworld-base-r6/src --src ~/.cache/cityworld-base-r8/src
+--ours worktree`, dry run clean; r8 = master's source at 23:10; DO NOT run it again with `--ours worktree`),
+compiling by `compile2.sh` (results `rail-port2/compile-<line>.log`); their self-tests NOT yet run on this round
+(queue: `rail-port2/queue.txt` + `selftest-lane2.sh <port> <lane>`). The owner's allowance was at 9% at 23:15,
+renewing 00:10: no agents until then. UNCOMMITTED: master (driveway fix, arches, arches2, docs), eleven worktrees
+(port rounds 1 and 2).
+**2026-12-20 01:45: `arches3.patch` MERGED INTO MASTER'S SOURCE, uncommitted** (clean `patch -p1` over r8; his look at
+wip21, words in memory `cityworld-railways-plan`): `railways.every` 3 -> 4; `arches.share` 0.5 (`CountryRail.lifted`:
+one roll per town, the densest likelier raised; the rest on the ground with level crossings); `oneBuilding` 0.5 (of
+the joined stations: the subway hall in the station kind's materials, wall to wall, a 3-wide doorway); whole brick at
+the arch shoulders; an open workshop has no door; canopy posts on both rows (`StationDrawing`, so "Cities apart"
+stations too); trees cut back over the whole strip (`trim`). Docs in. **Read back by me** (side copy, `FAILED` 0 in
+five runs): ground town we -7 chunks 31..37,-66 both tracks 112 of 112 at y 65, lit, none blocked, 13 to 14 rails on
+a street's concrete; doorway at 559,66..68,-1061..-1059 open with the hall's stairs (128) and 64 subway rails
+beside; on the wip21 layout (pack `country-work/countrypack-e3s1`) the agent's `archcheck.py <region> -416 64 -464
+431`: holes 520 -> 0, door beside an open front 16 -> 0, 74 bays; Deervale's canopy 96 slabs, 0 with no post within
+4, posts on both rows of both platforms; growth over the strip with open air beneath (we -3 platmaps -7..-5) 76 ->
+0. **Deployed `DEPLOYED-roads710-rail-wip22`** (01:41). Master's self-test on it: background, verdict in
+`build/selftest/1.21.11.json` (must be later than 01:45; the agent's own run read `countryrail.check` "18 lines, 85
+stations, 81 segments built ... bridges over a line 84", `stations.check` 90680 blocks). r9 = master's source now
+(`~/.cache/cityworld-base-r9/src`). **Port round 2's self-tests** (lanes, `rail-port2/lane.log`): PASS by the
+lane's own line on mc1.21.1, mc26.3, mc1.20.1, mc1.21.11-fabric, mc26.1, mc26.2, mc26.1-fabric, mc26.2-fabric so far;
+verdicts to be read by `verdict2.py`. **Port round 3 (r8 -> r9) NOT yet applied**: after the lanes end,
+`port-rail2.py <wt> --base ~/.cache/cityworld-base-r8/src --src ~/.cache/cityworld-base-r9/src --ours worktree`.
+**02:40: master's self-test on wip22 PASS** (02:09; failures 0, plans unchanged, `countryrail.check` "18 lines, 85
+stations, 81 segments built ... bridges over a line 84", `stations.check` 90680 blocks, `populateLots FAILED` 0).
+**Port round 2: all eleven self-tests PASS, read by me** (`verdict2.py`; failures 0, plans as before). **Port round 3
+(r8 -> r9) APPLIED to all eleven worktrees and all compile** (a third 26.x rule in `port-rail2.py`: a `ChunkPos`
+local named `centre`); their self-tests queued in the two lanes at 02:40 (`rail-port2/lane.log`; round 2's log is
+`lane-round2.log`, round 2's patches `<line>-round2.patch`; run `save-patch2.sh <line>` after they pass).
+**05:15: PORT ROUND 3: ALL ELEVEN SELF-TESTS PASS, each verdict read by me** (failures 0, plans as before,
+`populateLots FAILED` 0, `railways.check` and `countryrail.check` master's word for word on all eleven,
+`stations.check` master's on nine and its Railcraft number on mc1.21.1 and mc26.1). So every line carries master's
+source as deployed in wip22; patches saved `rail-port2/<line>.patch`. Nothing generated on a ported line this round.
+OPEN: his look at wip22 (a NEW world) and his four rulings (level crossings 31 -> 97 in ground towns, canopy posts
+on "Cities apart" stations too, the parked car on a crossing, an iron door nobody can open on shut units); commits
+(NOTHING since `308c7184` on master or `eab45594` / the ports on the lines; he has not said).
+**2026-12-20 16:15, his look at wip22: "all the above looks ok. found a few quirks but mostly there - need to check
+create and mtr"** (so the four rulings stand as built) and three quirks, fixed by me on master, UNCOMMITTED:
+`CountryRailDrawing.unhang` (a giant mushroom's cap with no stem goes as a leaf does; ⚠ a red cap's skirt touches the
+rest only at a corner, so caps are followed through 26 neighbours and only a stem holds one: the first try stripped
+48 cap blocks off whole mushrooms), `Mall.onCityGround` (never a chunk `countryRail.pieceOn` answers for: where the
+ground is not flat the line leaves the lot wild and a car park took it), `RoadLot.plantBoulevard` (none in a chunk a
+line crosses). Read back before/after at his spots (side copy, `FAILED` 0; seed 8675309 probe 1,-66: caps with no
+stem 9 -> 0, 216 left all with a stem; seed 4952276913314907633 probe -17,-16: row -16 Parking -> Nature, both
+tracks 112 rails; probe 289,36: cherry leaves in the crossing chunk 78 -> 0). **Master's self-test PASS** (15:52,
+plans unchanged). **Deployed `DEPLOYED-roads710-rail-wip23`.** r10 = master's source now. **Port round 4 (r9 -> r10)
+applied to all eleven, all compile.**
+**CREATE AND MTR WITH STATION KINDS, mc1.21.1 ONLY, fixed by me in that worktree** (`RailwayDrawing`: the kits'
+`draw` AFTER `StationDrawing.draw`, and the kits' `sweep` once more after `StationDrawing.sweep`; `MtrTrack.wanted`:
+a platform edge goes into any whole block that is not gravel, not only polished andesite). Before (round 3 code, line
+7, Create 6.0.10): 1440 of 1440 track, graphs whole, but 4 of 4 `create:track_station` AIR. After: 4 of 4 with entity
+and name, track as before; MTR 4.1.0-beta.2: 160 of 160 `mtr:platform` as planned (was 0), 110 nodes, 108 rails given
+to MTR, `FAILED` 0. Recipe: Railcraft to `run/mods-held`, the mod's jar from
+`~/.cache/cityworld-overnight/mtr-work/jars/` into `run/mods`, `probe2.sh mc1.21.1 jdk21 $T/railpack
+"-Dcityworld.probe=survey:rails:gen:7 -Dcityworld.probe.cells=2" <out> 25645`, then
+`create-work/tools/trackcheck.py` / `mtr-work/tools/mtrcheck.py <out>/region <out>/rail-track.txt <master>/scripts`.
+⚠ These two edits are the LINE'S OWN (master has no kits): `port-rail2.py` merges onto the worktree's file, so a
+later round keeps them only with `--ours worktree` or once committed. **Deployed to his `1.21.1` instance as
+`DEPLOYED-rail-create-mtr-wip3`** (16:09; Create there, no MTR). Self-tests of round 4 on all eleven queued 16:12
+(`rail-port2/lane.log`; round 3's is `lane-round3.log`). Not done: a train on Create track through a station kind;
+MTR's own path finder on this build.
+**18:52: PORT ROUND 4: ALL ELEVEN SELF-TESTS PASS, each verdict read by me** (failures 0, plans as before,
+`populateLots FAILED` 0, `railways.check` and `countryrail.check` master's word for word on all eleven,
+`stations.check` master's on nine, the Railcraft number on mc1.21.1 and mc26.1; mc1.21.1 with the kit-order fix in).
+Every line = master's source as in wip23; patches `rail-port2/<line>.patch` saved. OPEN: his look at Create on
+`1.21.1`; commits (NOTHING since `308c7184` / the first ports; he has not said).
+**2026-12-20 23:50 to 12-21 01:00 (his look at wip23/wip3 on `1.21.1`; then "work through those fixes. and then port
+the create/mtr stuff to cityworld land cities too ... im off to bed - so press on - be mindful of limits"), ALL
+UNCOMMITTED:** (1) **No railway in his Cities-apart world:** he had turned on Roads' "Railways between towns", not
+Land's "Railways": the two rows are now ONE switch (`CityWorldCustomizeScreen.setRailways`). (2) **Bare square grass
+blocks by rivers** were RUSTIC ("natural bank") `ShorelineLot`s levelled flat: `isBuiltLot` false for them in stamp-78
+worlds (shaped as open ground, vanilla surface), `ShorelineLot.drawJetty` at decoration; `bankToRivers` banks water
+columns below the city as land; built lots get a QUAY edge at low drops (`cities.riverQuays` 2; `wallRiverside(...,
+quay, wall, underBridge)`, also from open/ring chunks). Measured, his seed 6207342099373706095, pack
+`~/.cache/cityworld-roads710/tools/hispack`, `tools/fb6/edges.py`: built/bare/water faces 564 -> 35, flat open
+blocks 0; on mc1.21.1 too. Deployed `DEPLOYED-roads710-rail-wip24` (CityWork-ReForged) and
+`DEPLOYED-rail-create-mtr-wip4` (`1.21.1`, 00:00). **Master's self-test on r11 (= wip24): PASS** (00:32, failures 0,
+plans fd6df8c0 / 5be00684, `populateLots FAILED` 0). Port round 5 (r10 -> r11) applied to all eleven, all compile
+(`rail-port2/compile-round5.txt`); their self-tests NOT run. r11 = `~/.cache/cityworld-base-r11/src`.
+(3) **"Tried to access a block entity before it was created", 3,301 lines in his log:** every one Decocraft or
+Cluttered furniture in Cities-apart cities. `compat/Block` and `SupportBlocks.dropPlaceholderBlockEntity` removed the
+placeholder at the DRAWN position straight on the chunk, which the lifting `ShiftedRegion` does not lift: the wrong
+cell's went. Fixed (`Block.inChunk`); side copy + Decocraft, his seed, probe -47,-45 r3: 8165 warnings -> 0, "Tried
+to load" 4951 -> 0, `FAILED` 0. **His ask "check for any other lift issues":** audited every direct chunk call and
+every position-taking read; three more fixed: `ShiftedRegion.getNoiseBiome` (vanilla's biome manager reads the
+chunk's biomes through `getNoiseBiome`, NOT `getUncachedNoiseBiome`: every biome a lifted city read was `shift`
+under it), `SupportBlocks.joinWhenFinished` (post-processing mark one cell low), `RealBlocks.coldEnoughToSnow`
+(height). Already right: RoadKit, Wraps, Vehicles, Railway carts, Spawns, PoleSigns (given lifted coords), ContainerLoot.
+(4) **"crossings that clash"** (his 00.06.23/48/57 at -1602,-968 and -1415,-924): two highways into Frostmoor from
+the west, (-4624,-3392) and (-3200,-448), ran to two gates: side by side at different heights, then one across the
+other at grade through the median. **`cities.highways.merge` (true; `Highways.cuts/meets/cutOf/reaches`):** a city's
+roads taken widest first then shortest; a road that comes within `MERGE_ROOM` 24 of a road taken before it turns in
+(a cubic) and ends square at its kerb at that road's height (`Link.joinA/joinB`, `Link.gate(end)` keeps the old
+gate for the railway's stations; `nearest` cuts a joined end square; `halfAt` does not narrow it; no gate street
+for it, `exitsAt`/`exitRoadAt` skip it; no signs at that end). Survey on his seed: CROSSING 1 -> 0, `JOINS
+(-3200,-448)->(-768,-720) end 1 at -1604 -975 y68 BRIDGE`. Self-test `checkHighwayJunctionEnd`. His 00.07.14 (rail
+bridge under the road bridge at -1314,-809) is the crossing table's `UNDER ROAD_BRIDGE at (-1321,-824) bed 65 deck
+73`, not luck. ⚠ A junction onto a TUNNEL stretch is not prevented (rare; unseen).
+**01:56: master's self-test on r13 PASS** (failures 0, plans c4b95b7c / fd6df8c0 / 5be00684, `highways.junction` 0
+wrong, `populateLots FAILED` 0; its first run on r12 FAILED that new check and found two real faults: `halfAt` overflowed
+for a road joined at both ends, and a joined end was not cut square: the next segment took the column; fixed).
+Junction generated and rendered (side copy, `railpack`, probe -101,-61): the road out of its tube climbs 62 -> 68 to
+the motorway's kerb at its height, the motorway's railing open only there, `FAILED` 0. Rail survey with the merge on
+his seed: 11 lines, the same 2 not planned, 0 breaks, 0 too close. **Deployed `DEPLOYED-roads710-rail-wip26`**
+(CityWork-ReForged). **Port rounds 6 (r11 -> r12, a resolver `snow_lift` for 1.20.1/1.21.1's one-argument snow test)
+and 7 (r12 -> r13) applied to all eleven, all compile; their self-tests in the lanes from 01:21**
+(`rail-port2/lane.log`; the round-6 lanes were stopped by me for round 7, `lane-round6-stopped.log`). r13 =
+`~/.cache/cityworld-base-r13/src` = master's source now.
+(5) **Agent `kits2` (opus) started 00:20** in `~/.cache/cityworld-agent-kits` (a copy of the mc1.21.1 worktree, base
+`~/.cache/cityworld-base-kits/src`, port 25650): Create/MTR track on the CityWorld-land railway, and his "excess
+gravels" beside Create track on a climbing bend (-566,76,-416). Hands back `~/.cache/cityworld-overnight/kits2.patch`,
+`kits2-progress.md`, `kits2-docs.md`. Nothing it reports is true until checked.
+(6) **`kits2` HANDED BACK 02:30; MERGED INTO THE mc1.21.1 WORKTREE over rounds 6/7** (clean `patch -p1` of
+`kits2.patch` with offsets; the worktree's src before it saved as `rail-port2/mc1.21.1-src-before-kits2.tgz`;
+compiles). What: Create/MTR track on the CityWorld-land railway (`worldgen/CountryTrack`, `integration/StraightTrack`;
+same setting `cities.railways.track`; Customize "Railway track" no longer greyed on CityWorld land; keys
+`country:<we|ns>:<line>:<platmap>:<track>` in `data/cityworld_tracks.json`), and the gravel beside Create track on a
+climbing bend (`CreateTrackLayout.BED_REACH` 2, `DEEP` give-way). **Checked by me on the worktree's own build**
+(Create 6.0.10, Railcraft and Slash Rails moved aside and put back): country line `survey:country:gen:we:-16:-9:5`,
+seed 8675309, `countrypack`: 4398 of 4398 planned `create:track` stand, 0 blocks in the three over, 0 vanilla rail or
+redstone on the line's cells, 10 of 10 `create:track_station` with entity and name, the survey's two graphs of 372
+nodes, `FAILED` 0. His line 7 (`survey:rails:gen:7 -Dcityworld.probe.at=-566,-416 -Dcityworld.probe.cells=2`, his
+seed, `railpack`): 2956 of 2956 track, 0 over, 4 of 4 stations named (Frostmoor, Springbrook); the agent's
+`excess.py` (copy that skips `crossing` lines: scratchpad `excess2.py`) on its "before" world and on mine: his spot
+bed blocks more than half a block over the track 16 -> 2, over at all 63 -> 30; whole line 162 -> 58, 1526 -> 765.
+MTR 4.1.0-beta.2 on the same country line, my run: 186 of 186 nodes `mtr:rail`, 180 of 180 platform edges
+`mtr:platform`, 72 of 72 slabs, 0 over a node, 0 vanilla rail, every track "given to Minecraft Transit Railway",
+`FAILED` 0. NOT checked by me: MTR's path finder and the restart (the agent's), a train on either kit.
+Docs in (CHANGELOG 8.0.0 after the MTR bullets, CURSEFORGE-CONFIGURATION `track` and `railways.enabled` rows).
+**04:30: PORT ROUNDS 6+7: ALL ELEVEN SELF-TESTS PASS, each verdict read by me** (failures 0, plans as before,
+`populateLots FAILED` 0, `highways.junction` 0 wrong, `railways.check` master's on all; `stations.check` the Railcraft
+number on mc1.21.1 and mc26.1), and mc1.21.1 AGAIN with kits2 in: PASS (`countryrail.check` adds "as a train mod's
+tracks 151 (302 station stops), sound"). Patches saved (`rail-port2/<line>.patch`). **Deployed
+`DEPLOYED-rail-create-mtr-wip5`** to his `1.21.1` instance (04:31). ⚠ kits2 lives ONLY in the mc1.21.1 worktree
+(master has no kits): a later `port-rail2.py` round must keep it (`--ours worktree`, or commit first).
+The car on a level crossing (his 23.11.37) is `RoadLot.parkStreetVehicle`, left alone on his word. ⚠ An existing
+world takes the new defaults in new chunks: lines move; he needs a new world to judge.
 
 **▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
 brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**
