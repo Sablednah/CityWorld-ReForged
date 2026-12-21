@@ -314,6 +314,12 @@ public final class Mall {
      * levellable, and a mall planned across the edge was drawn only as far as it (owner, 2026-11-23).
      */
     private static boolean onCityGround(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        // (never a chunk the railway between towns runs through: where its ground is not flat the line leaves the
+        // lot wild and is drawn over it, and a car park took that lot. Owner, 2026-12-20: "trainline through a
+        // mall carpark")
+        var rail = generator.countryRail;
+        if (rail != null && (rail.pieceOn(false, chunkX, chunkZ) != null || rail.pieceOn(true, chunkX, chunkZ) != null))
+            return false;
         var sites = generator.citySites;
         if (sites == null || sites.isCityChunk(chunkX, chunkZ))
             return true;

@@ -1,0 +1,53 @@
+{
+  "where": {
+    "max_districts": 2,
+    "biomes": [
+      "#minecraft:is_badlands",
+      "#c:is_badlands",
+      "badlands",
+      "mesa"
+    ]
+  },
+  "platform": {
+    "surface": "minecraft:smooth_red_sandstone",
+    "edge": "minecraft:cut_red_sandstone",
+    "base": "minecraft:red_sandstone"
+  },
+  "canopy": {
+    "type": "none"
+  },
+  "building": {
+    "type": "shelter",
+    "length": 7,
+    "walls": {
+      "minecraft:terracotta": 4,
+      "minecraft:orange_terracotta": 2,
+      "minecraft:brown_terracotta": 1,
+      "minecraft:light_gray_terracotta": 1
+    },
+    "trim": "minecraft:stripped_dark_oak_log",
+    "base": "minecraft:red_sandstone",
+    "floor": "minecraft:dark_oak_planks",
+    "roof_slab": "minecraft:red_sandstone_slab",
+    "windows": "minecraft:glass_pane"
+  },
+  "forecourt": {
+    "depth": 3,
+    "surface": "minecraft:red_sand",
+    "edge": "minecraft:cut_red_sandstone",
+    "lamps": false,
+    "benches": false
+  },
+  "footbridge": {
+    "type": "crossing",
+    "deck": "minecraft:dark_oak_planks"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:dark_oak_fence",
+    "lamp_every": 10,
+    "bench": "minecraft:dark_oak_stairs",
+    "sign": "minecraft:dark_oak_sign",
+    "buffer": "minecraft:red_sandstone"
+  }
+}

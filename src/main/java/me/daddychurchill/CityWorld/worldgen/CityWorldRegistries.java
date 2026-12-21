@@ -101,5 +101,7 @@ public final class CityWorldRegistries {
         event.worldRegistry(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
         // kinds of road (RoadKinds): what a road is made of by district, tier, look and zone
         event.worldRegistry(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
+        // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
+        event.worldRegistry(StationKinds.STATIONS, StationKinds.Kind.CODEC);
     }
 }
