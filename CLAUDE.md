@@ -290,6 +290,13 @@ MTR's own path finder on this build.
 `stations.check` master's on nine, the Railcraft number on mc1.21.1 and mc26.1; mc1.21.1 with the kit-order fix in).
 Every line = master's source as in wip23; patches `rail-port2/<line>.patch` saved. OPEN: his look at Create on
 `1.21.1`; commits (NOTHING since `308c7184` / the first ports; he has not said).
+**2026-12-21 morning: COMMITTED LOCALLY on all twelve (owner: "commmit, and carry on"), NOT pushed.** Master
+`6c148988` (everything since `308c7184`) + `525cb64a` (CLAUDE.md); lines one commit each: 1.20.1 `30e033dd`,
+1.20.1-fabric `3cdad0cf`, 1.21.1 `ae8bc372` (with kits2), fabric-1.21.1 `cb119a2d`, 1.21.11-fabric `6badc0ee`, 26.1
+`3248b602`, 26.1-fabric `525c700e`, 26.2 `a314f477`, 26.2-fabric `fba4ebd7`, 26.3 `cefad173`, 26.3-fabric `fe177955`.
+**Deployed `DEPLOYED-rail-create-mtr-wip6`** to `1.21.1` (Build-Commit `ae8bc372`, clean). Where the bullets below say
+"uncommitted" they describe the night it was built. The next `port-rail2.py` round's base is
+`~/.cache/cityworld-base-r13/src` (= master `6c148988`).
 **2026-12-20 23:50 to 12-21 01:00 (his look at wip23/wip3 on `1.21.1`; then "work through those fixes. and then port
 the create/mtr stuff to cityworld land cities too ... im off to bed - so press on - be mindful of limits"), ALL
 UNCOMMITTED:** (1) **No railway in his Cities-apart world:** he had turned on Roads' "Railways between towns", not
