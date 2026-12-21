@@ -864,6 +864,18 @@ public class PlatMap {
 	 *
 	 * @return false when no turn at any position faces a road
 	 */
+	/**
+	 * A road a build's driveway may be turned to face: any road, and in a world made with 7.8 or later not a
+	 * street in a tunnel or over water (a bridge, its ramp, a deck on piles), which has a wall or a parapet where
+	 * the drive would join. By the land alone, since this is asked while the platmap is planned.
+	 */
+	private boolean isRoadForADrive(int x, int z) {
+		if (!isExistingRoad(x, z))
+			return false;
+		return !generator.roadKinds
+				|| !(getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road && road.isTunnelOrOverWater(generator));
+	}
+
 	private boolean placeClipByDriveway(CityWorldGenerator generator, Odds odds, Clipboard clip) {
 		java.util.List<Object[]> fits = new java.util.ArrayList<>();
 		for (net.minecraft.world.level.block.Rotation rotation : Clipboard.ROTATIONS) {
@@ -888,10 +900,10 @@ public class PlatMap {
 							continue;
 						boolean faces = false;
 						for (int[] c : cells) {
-							if (c[0] == 0 && isExistingRoad(px - 1, pz + (offZ + c[1]) / 16)
-									|| c[0] == rotSizeX - 1 && isExistingRoad(px + chunksX, pz + (offZ + c[1]) / 16)
-									|| c[1] == 0 && isExistingRoad(px + (offX + c[0]) / 16, pz - 1)
-									|| c[1] == rotSizeZ - 1 && isExistingRoad(px + (offX + c[0]) / 16, pz + chunksZ)) {
+							if (c[0] == 0 && isRoadForADrive(px - 1, pz + (offZ + c[1]) / 16)
+									|| c[0] == rotSizeX - 1 && isRoadForADrive(px + chunksX, pz + (offZ + c[1]) / 16)
+									|| c[1] == 0 && isRoadForADrive(px + (offX + c[0]) / 16, pz - 1)
+									|| c[1] == rotSizeZ - 1 && isRoadForADrive(px + (offX + c[0]) / 16, pz + chunksZ)) {
 								faces = true;
 								break;
 							}
@@ -935,6 +947,8 @@ public class PlatMap {
 			return placeSpecificClip(generator, odds, clip);
 		if (!clip.driveways.isEmpty() && placeClipByDriveway(generator, odds, clip))
 			return true;
+		if (!clip.driveways.isEmpty() && generator.roadKinds)
+			return false; // no road for its drive: not built here (see placeSpecificClip)
 		net.minecraft.world.level.block.Rotation first = Clipboard.ROTATIONS[odds.getRandomInt(4)];
 		net.minecraft.world.level.block.Mirror mirror = net.minecraft.world.level.block.Mirror.NONE;
 		if (clip.flipableZ && odds.flipCoin())
@@ -962,10 +976,16 @@ public class PlatMap {
 
 	public boolean placeSpecificClip(CityWorldGenerator generator, Odds odds, Clipboard clip) {
 		// A build with a driveway (a forecourt, a car park, a drive) is turned and sited so that the driveway
-		// meets one of this platmap's roads; only when no site and turn of the platmap manages that does it
-		// take its chances like any other build (and its driveway then meets whatever is there).
-		if (!clip.driveways.isEmpty() && !clip.ocean && placeClipByDriveway(generator, odds, clip))
-			return true;
+		// meets one of this platmap's roads. Where no site and turn of the platmap manages that, a world made
+		// before 7.8 lets it take its chances like any other build (and its driveway then meets whatever is
+		// there); from 7.8 it is not built in this district at all (owner, 2026-12-19, of a gas station whose
+		// only road was a bridge: "if they have no non-bridge roads dont place that building").
+		if (!clip.driveways.isEmpty() && !clip.ocean) {
+			if (placeClipByDriveway(generator, odds, clip))
+				return true;
+			if (generator.roadKinds)
+				return false;
+		}
 
 		// Pick the building's facing once, up front, so the reserved footprint matches the turned
 		// shape (a 90/270 turn swaps its X and Z extents) and every footprint chunk shares it. Mirror
