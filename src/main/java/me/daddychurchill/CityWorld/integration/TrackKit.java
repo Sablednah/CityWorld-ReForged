@@ -76,4 +76,37 @@ public interface TrackKit {
             java.nio.file.Path cells) {
         return List.of();
     }
+
+    // --- the railways of CityWorld's own land: straight tracks (worldgen/CountryTrack) ---------------------------------
+
+    /**
+     * Whether the kit can lay this straight track (one it cannot is laid in vanilla rails). The same answer every time.
+     * A kit that has no straight tracks answers no, and the railways of CityWorld's land are rails.
+     */
+    default boolean laysStraight(StraightTrack track) {
+        return false;
+    }
+
+    /**
+     * The kit's track in this chunk, at the end of the chunk's decoration (a generation worker): after the line's bed,
+     * its stations and its level crossings have been drawn without this track's rails. Written into {@code chunk}
+     * (the chunk being decorated, as {@code level} holds it), never past it.
+     */
+    default void drawStraight(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk, StraightTrack track) {
+    }
+
+    /** What is wrong with the kit's layout of this straight track, or null (as {@link #check}). */
+    default String checkStraight(StraightTrack track) {
+        return null;
+    }
+
+    /** A chunk this straight track passes near has come in at full (the server thread; as {@link #loaded}). */
+    default void loadedStraight(ServerLevel level, StraightTrack track) {
+    }
+
+    /** For the survey of CityWorld land's railways: as {@link #survey}, for one straight track. */
+    default List<String> surveyStraight(ServerLevel level, CityWorldGenerator context, StraightTrack track,
+            java.nio.file.Path cells, int index) {
+        return List.of();
+    }
 }

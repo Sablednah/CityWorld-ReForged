@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:blast_furnace",
+    "minecraft:stonecutter",
+    "minecraft:grindstone",
+    "minecraft:anvil",
+    "minecraft:smithing_table",
+    "minecraft:piston",
+    "minecraft:dropper"
+  ]
+}

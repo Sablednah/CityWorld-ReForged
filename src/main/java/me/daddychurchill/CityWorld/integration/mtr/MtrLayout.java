@@ -65,20 +65,32 @@ public final class MtrLayout {
     }
 
     private final Railways.Link link;
+    /** Or a straight track of CityWorld's own land ({@link #ofStraight}): then {@code link} is null. */
+    public final me.daddychurchill.CityWorld.integration.StraightTrack straight;
+    /** How many tracks, and the second's offset from the first. */
+    public final int tracks, twinX, twinZ;
     private final Map<Long, Integer> cellAt = new HashMap<>();
     /** The first track's nodes in order, and its rails in order. */
     public final List<Node> nodes = new ArrayList<>();
     public final List<Rail> rails = new ArrayList<>();
     /** Every block of both tracks, by chunk ({@code ChunkPos.asLong}). */
     public final Map<Long, List<Put>> byChunk = new HashMap<>();
-    /** Each station's ground, both tracks and their platforms: {minX, minZ, maxX, maxZ}. */
-    public final int[][] station = new int[2][];
+    /**
+     * Each station's ground, both tracks and their platforms: {minX, minZ, maxX, maxZ}; the first city's and the
+     * other's, or a straight track's platforms' in order.
+     */
+    public final int[][] station;
     /** The most a rail stands over the bed and the most it is under it, anywhere: for the check. */
     double highest, lowest;
     int puts;
 
     private MtrLayout(Railways.Link link) {
         this.link = link;
+        this.straight = null;
+        this.tracks = link.twin() ? 2 : 1;
+        this.twinX = link.twinX();
+        this.twinZ = link.twinZ();
+        this.station = new int[2][];
         for (int i = 0; i < link.cells(); i++)
             cellAt.putIfAbsent(column(link.x()[i], link.z()[i]), i);
     }
@@ -342,7 +354,7 @@ public final class MtrLayout {
         double lift = rail - top;
         highest = Math.max(highest, lift);
         lowest = Math.min(lowest, lift);
-        if (!cellAt.containsKey(column(x, z)))
+        if (straight == null && !cellAt.containsKey(column(x, z)))
             both(x, top - 1, z, BED, (byte) 0); // (between cells: the bed may be a block lower here)
         int whole = (int) Math.floor(lift + 0.01);
         for (int j = 0; j < whole; j++)
@@ -352,8 +364,8 @@ public final class MtrLayout {
     }
 
     private void both(int x, int y, int z, byte what, byte dir) {
-        for (int t = 0; t < (link.twin() ? 2 : 1); t++)
-            put(x + t * link.twinX(), y, z + t * link.twinZ(), what, dir);
+        for (int t = 0; t < tracks; t++)
+            put(x + t * twinX, y, z + t * twinZ, what, dir);
     }
 
     private void put(int x, int y, int z, byte what, byte dir) {
@@ -485,10 +497,149 @@ public final class MtrLayout {
                 ballast += put.what == BALLAST ? 1 : 0;
                 edge += put.what == PLATFORM ? 1 : 0;
             }
-        int tracks = link.twin() ? 2 : 1;
         return nodes.size() * tracks + " nodes, " + rails.size() * tracks + " rails (" + platforms * tracks + " platform, "
                 + bends * tracks + " bends), " + slabs + " slabs and " + ballast + " blocks of ballast under ramps, " + edge
                 + " platform edge blocks; a rail at most " + String.format(java.util.Locale.ROOT, "%.2f", highest)
                 + " over the bed";
+    }
+
+    // --- a straight track: the railways of CityWorld's own land ---------------------------------------------------------
+
+    private MtrLayout(me.daddychurchill.CityWorld.integration.StraightTrack straight) {
+        this.link = null;
+        this.straight = straight;
+        this.tracks = 1;
+        this.twinX = 0;
+        this.twinZ = 0;
+        this.station = new int[straight.platforms().size()][];
+    }
+
+    /** A straight track's layout, or null where it cannot be set out (such a track is laid in rails). */
+    public static MtrLayout ofStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        try {
+            MtrLayout layout = new MtrLayout(track);
+            return layout.buildStraight() ? layout : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * As {@link #build}, for one straight track: a node at each end, at each step's top and its ramp's foot, at each end
+     * of each platform (a platform rail from one to the other, with no node between), and enough between for no rail
+     * to be longer than {@link #SPLIT}.
+     */
+    private boolean buildStraight() {
+        var s = straight;
+        int n = s.length() - 1, dir = s.alongX() ? 0 : 2;
+        if (n < 8)
+            return false;
+        int[] want = s.rail().clone(), top = s.rail().clone();
+        TreeSet<Integer> at = stops(want, true, true);
+        if (!sound(at, want, top)) {
+            at = stops(want, true, false);
+            if (!sound(at, want, top))
+                return false;
+        }
+        int[] platformOf = new int[n + 1];
+        java.util.Arrays.fill(platformOf, -1);
+        for (int p = 0; p < s.platforms().size(); p++) {
+            var platform = s.platforms().get(p);
+            int a = platform.from() - s.from(), b = platform.to() - s.from();
+            if (a < 0 || b > n || b <= a)
+                return false;
+            for (int k = a; k <= b; k++)
+                if (want[k] != want[a])
+                    return false; // (a platform is level)
+            at.removeIf(k -> k > a && k < b);
+            at.add(a);
+            at.add(b);
+            for (int k = a; k < b; k++)
+                platformOf[k] = p;
+            station[p] = platform.box();
+        }
+        // (a node taken out of a platform may leave a rail longer than SPLIT beside it: split it again)
+        List<Integer> more = new ArrayList<>();
+        Integer before = null;
+        for (int k : at) {
+            if (before != null && k - before > SPLIT && platformOf[before] < 0) {
+                int pieces = (k - before + SPLIT - 1) / SPLIT;
+                for (int q = 1; q < pieces; q++)
+                    more.add(before + (int) Math.round((double) (k - before) * q / pieces));
+            }
+            before = k;
+        }
+        at.addAll(more);
+        before = null;
+        Node last = null;
+        for (int k : at) {
+            Node node = new Node(s.x(s.from() + k), want[k], s.z(s.from() + k), dir);
+            nodes.add(node);
+            if (before != null) {
+                rails.add(new Rail(last, node, platformOf[before], false));
+                for (int j = before; j < k; j++)
+                    under(s.x(s.from() + j), s.z(s.from() + j), top[j], eased(want[before], want[k], j - before, k - before));
+            }
+            before = k;
+            last = node;
+        }
+        for (Node node : nodes)
+            put(node.x, node.y, node.z, NODE, (byte) node.dir);
+        // each platform's edge, beside the track on its side
+        for (int p = 0; p < s.platforms().size(); p++) {
+            var platform = s.platforms().get(p);
+            int facing = s.alongX() ? (platform.side() > 0 ? 1 : 3) : (platform.side() > 0 ? 0 : 2);
+            for (int w = platform.from(); w <= platform.to(); w++) {
+                int c = s.across() + platform.side() * 2;
+                put(s.alongX() ? w : c, s.railAt(w), s.alongX() ? c : w, PLATFORM, (byte) facing);
+            }
+        }
+        return rails.size() == nodes.size() - 1 && !rails.isEmpty();
+    }
+
+    /** What is wrong with a straight track's layout, or null (as {@link #check}). */
+    public static String checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        MtrLayout layout = ofStraight(track), again = ofStraight(track);
+        if (layout == null)
+            return "no layout";
+        if (again == null || !layout.rails.equals(again.rails) || layout.puts != again.puts)
+            return "laid out twice, two layouts";
+        List<String> wrong = new ArrayList<>();
+        Node first = layout.nodes.get(0), last = layout.nodes.get(layout.nodes.size() - 1);
+        if (track.alongOf(first.x, first.z) != track.from() || track.alongOf(last.x, last.z) != track.to())
+            wrong.add("does not run from the track's first block to its last");
+        int broken = 0, longer = 0, platforms = 0, off = 0;
+        for (int k = 0; k < layout.rails.size(); k++) {
+            Rail rail = layout.rails.get(k);
+            if (k > 0 && layout.rails.get(k - 1).b != rail.a)
+                broken++;
+            int steps = Math.abs(rail.b.x - rail.a.x) + Math.abs(rail.b.z - rail.a.z);
+            if (rail.platform < 0 && steps > SPLIT)
+                longer++;
+            if (rail.platform >= 0) {
+                platforms++;
+                var p = track.platforms().get(rail.platform);
+                if (steps != p.to() - p.from() || rail.a.y != rail.b.y)
+                    wrong.add("a platform rail of " + steps + " blocks from y " + rail.a.y + " to " + rail.b.y);
+            }
+        }
+        for (Node node : layout.nodes) {
+            int rail = track.railAt(track.alongOf(node.x, node.z));
+            if (rail == Integer.MIN_VALUE || node.y < rail || node.y > rail + 2)
+                off++;
+        }
+        if (broken > 0)
+            wrong.add(broken + " rails that do not begin where the one before ends");
+        if (longer > 0)
+            wrong.add(longer + " rails longer than " + SPLIT);
+        if (platforms != track.platforms().size())
+            wrong.add(platforms + " platform rails for " + track.platforms().size() + " platforms");
+        if (off > 0)
+            wrong.add(off + " nodes off the bed's height");
+        if (layout.lowest < -0.05)
+            wrong.add("a rail " + (-layout.lowest) + " under the bed");
+        if (layout.highest > 2.05)
+            wrong.add("a rail " + layout.highest + " over the bed");
+        return wrong.isEmpty() ? null : String.join("; ", wrong);
     }
 }

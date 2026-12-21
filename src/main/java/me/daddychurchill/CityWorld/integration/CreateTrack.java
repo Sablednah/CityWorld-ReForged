@@ -211,8 +211,10 @@ final class CreateTrack implements TrackKit {
                 .getBytes(StandardCharsets.UTF_8));
     }
 
-    private static String stationName(CityWorldGenerator context, Railways.Link link, int end) {
-        var site = end == 0 ? link.a() : link.b();
+    private static String stationName(CityWorldGenerator context, Railways.Link link, CreateTrackLayout.Stop stop) {
+        if (stop.name() != null)
+            return stop.name().endsWith("Station") ? stop.name() : stop.name() + " Station";
+        var site = stop.end() == 0 ? link.a() : link.b();
         return PlaceNames.cityAt(context, site.centreX() >> 4, site.centreZ() >> 4) + " Station";
     }
 
@@ -227,7 +229,7 @@ final class CreateTrack implements TrackKit {
         tag.put("TargetTrack", NbtUtils.writeBlockPos(new BlockPos(stop.tx() - stop.x(), stop.ty() - stop.y(), stop.tz() - stop.z())));
         tag.putBoolean("TargetDirection", stop.positive());
         CompoundTag name = new CompoundTag();
-        name.putString("Name", stationName(context, link, stop.end()));
+        name.putString("Name", stationName(context, link, stop));
         tag.put("Migrate", name);
         return tag;
     }
@@ -254,6 +256,8 @@ final class CreateTrack implements TrackKit {
             BlockState there = chunk.getBlockState(cursor.set(b.x(), b.y(), b.z()));
             if (b.how() == CreateTrackLayout.FILL ? there.isAir() : there.is(Blocks.GRAVEL))
                 chunk.setBlockState(cursor, b.how() == CreateTrackLayout.AIR ? AIR : SLAB, false);
+            else if (b.how() != CreateTrackLayout.FILL && shoulder(there) && !carries(chunk, cursor))
+                lower(chunk, cursor, there); // (a shoulder's ground has no slab of its own: it gives way whole)
         }
         for (CreateTrackLayout.Piece piece : layout.byChunk.getOrDefault(at.toLong(), List.of()))
             put(chunk, cursor.set(piece.x, piece.y, piece.z).immutable(), stateOf(piece), piece.turn() ? tagOf(piece) : null);
@@ -270,6 +274,14 @@ final class CreateTrack implements TrackKit {
             return;
         ChunkPos at = chunk.getPos();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        // the shoulders are dressed in the ground's own block by the line's sweep, after the fill: where the track runs
+        // under them they give way now (this chunk's own, through the chunk)
+        if (!(chunk instanceof ImposterProtoChunk))
+            for (CreateTrackLayout.Ballast b : layout.ballast.getOrDefault(at.toLong(), List.of())) {
+                BlockState there = chunk.getBlockState(cursor.set(b.x(), b.y(), b.z()));
+                if (b.how() != CreateTrackLayout.FILL && shoulder(there) && !carries(chunk, cursor))
+                    lower(chunk, cursor, there);
+            }
         for (int cx = at.x - 1; cx <= at.x + 1; cx++)
             for (int cz = at.z - 1; cz <= at.z + 1; cz++) {
                 List<CreateTrackLayout.Piece> here = layout.byChunk.get(ChunkPos.asLong(cx, cz));
@@ -290,6 +302,32 @@ final class CreateTrack implements TrackKit {
             }
     }
 
+    /** Whether the block over this one is a wall, a fence or bars (a parapet, a fence along the line): this one stays. */
+    private static boolean carries(ChunkAccess chunk, BlockPos.MutableBlockPos cursor) {
+        int x = cursor.getX(), y = cursor.getY(), z = cursor.getZ();
+        BlockState over = chunk.getBlockState(cursor.set(x, y + 1, z));
+        cursor.set(x, y, z);
+        return over.is(net.minecraft.tags.BlockTags.WALLS) || over.is(net.minecraft.tags.BlockTags.FENCES)
+                || over.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock;
+    }
+
+    /** The ground a line's shoulders are dressed in (grass, earth, sand, snow): it gives way as the bed does. */
+    private static boolean shoulder(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.SAND)
+                || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.SNOW);
+    }
+
+    /** A shoulder's block taken out where the track runs under it, the ground under it dressed as it was. */
+    private static void lower(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, BlockState there) {
+        int x = cursor.getX(), y = cursor.getY(), z = cursor.getZ();
+        chunk.setBlockState(cursor, AIR, false);
+        chunk.setBlockState(cursor.set(x, y + 1, z), AIR, false); // (what grew on it)
+        BlockState under = chunk.getBlockState(cursor.set(x, y - 1, z));
+        if (!under.isAir() && under.getFluidState().isEmpty() && (under.is(Blocks.STONE) || under.is(net.minecraft.tags.BlockTags.DIRT)))
+            chunk.setBlockState(cursor, there.is(Blocks.SNOW) ? Blocks.SNOW_BLOCK.defaultBlockState() : there, false);
+        cursor.set(x, y, z);
+    }
+
     // --- Create's graph -----------------------------------------------------------------------------------------------
 
     /**
@@ -306,6 +344,8 @@ final class CreateTrack implements TrackKit {
         final CreateTrackLayout layout;
         final String key;
         final Map<Long, BlockEntity> entities = new HashMap<>();
+        /** A straight track's: the blocks of the tracks it meets end to end, near where they meet (they join). */
+        final Map<Long, CreateTrackLayout.Piece> beside = new HashMap<>();
         int track, anchor, calls, limit, tried = -1;
         long nanos, worst;
         boolean checked;
@@ -363,7 +403,7 @@ final class CreateTrack implements TrackKit {
                 // handed over in an earlier session: left alone (a player may have taken track up since), unless
                 // Create has nothing of it at all (its own save was lost)
                 boolean any = false;
-                if (TrackKits.handed(job.link))
+                if (job.link != null ? TrackKits.handed(job.link) : TrackKits.handed(job.key))
                     for (List<CreateTrackLayout.Anchor> anchors : job.layout.anchors)
                         any |= hasNode(anchors.get(0)) || hasNode(anchors.get(anchors.size() - 1));
                 if (any) {
@@ -403,7 +443,10 @@ final class CreateTrack implements TrackKit {
                 return; // one call a tick
             }
             queue.poll();
-            TrackKits.setHanded(job.link);
+            if (job.link != null)
+                TrackKits.setHanded(job.link);
+            else
+                TrackKits.setHanded(job.key);
             handed.put(job.key, new Handed(job.calls, job.nanos / 1e6, job.worst / 1e6, ticksOf.getOrDefault(job.key, 0)));
         } catch (InvocationTargetException e) {
             queue.poll();
@@ -423,6 +466,7 @@ final class CreateTrack implements TrackKit {
         handed.clear();
         ticksOf.clear();
         layouts.clear();
+        straights.clear();
         manager = null;
     }
 
@@ -468,6 +512,8 @@ final class CreateTrack implements TrackKit {
                         entity = name.equals("getBlockEntity");
                 CreateTrackLayout.Piece piece = state || fluid || entity ? job.layout.pieces.get(pos.asLong()) : null;
                 boolean later = piece != null && piece.track == job.track && piece.index >= job.limit;
+                if (piece == null && (state || fluid || entity))
+                    piece = job.beside.get(pos.asLong());
                 if (later)
                     piece = null;
                 if ((state || fluid || entity)
@@ -491,6 +537,184 @@ final class CreateTrack implements TrackKit {
         };
         return (LevelAccessor) Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] { LevelAccessor.class },
                 handler);
+    }
+
+    // --- straight tracks: the railways of CityWorld's own land ---------------------------------------------------------
+
+    private final Map<String, Optional<CreateTrackLayout>> straights = new ConcurrentHashMap<>();
+
+    private CreateTrackLayout layout(StraightTrack track) {
+        return straights.computeIfAbsent(track.key(), k -> Optional.ofNullable(CreateTrackLayout.ofStraight(track))).orElse(null);
+    }
+
+    @Override
+    public boolean laysStraight(StraightTrack track) {
+        return layout(track) != null;
+    }
+
+    @Override
+    public String checkStraight(StraightTrack track) {
+        return CreateTrackLayout.checkStraight(track);
+    }
+
+    /** The slab of a bed's own block (bricks: brick slab, stone bricks: stone brick slab), or andesite's. */
+    private static BlockState slabOf(BlockState bed) {
+        if (bed.is(Blocks.GRAVEL) || bed.isAir())
+            return SLAB;
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(bed.getBlock());
+        String path = id.getPath();
+        String[] tries = { path + "_slab", path.endsWith("s") ? path.substring(0, path.length() - 1) + "_slab" : null,
+                path.endsWith("_block") ? path.substring(0, path.length() - 6) + "_slab" : null };
+        for (String t : tries) {
+            if (t == null)
+                continue;
+            ResourceLocation slab = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), t);
+            if (BuiltInRegistries.BLOCK.containsKey(slab)) {
+                BlockState state = BuiltInRegistries.BLOCK.get(slab).defaultBlockState();
+                if (state.hasProperty(BlockStateProperties.SLAB_TYPE))
+                    return state.setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM);
+            }
+        }
+        return SLAB;
+    }
+
+    @Override
+    public void drawStraight(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk, StraightTrack track) {
+        CreateTrackLayout layout = layout(track);
+        if (layout == null || chunk instanceof ImposterProtoChunk)
+            return;
+        ChunkPos at = chunk.getPos();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        // the bed gives way where the track runs under the line's own height (a ramp's curves): whatever the bed is
+        // made of there (gravel, a bridge's brick), a slab of it where the track is half a block under
+        for (CreateTrackLayout.Ballast b : layout.ballast.getOrDefault(at.toLong(), List.of())) {
+            BlockState there = chunk.getBlockState(cursor.set(b.x(), b.y(), b.z()));
+            if (b.how() != CreateTrackLayout.FILL && carries(chunk, cursor))
+                continue; // (a parapet's footing)
+            if (b.how() == CreateTrackLayout.FILL) {
+                if (there.isAir())
+                    chunk.setBlockState(cursor, slabOf(chunk.getBlockState(cursor.set(b.x(), b.y() - 1, b.z()))), false);
+            } else if ((b.how() == CreateTrackLayout.AIR || b.how() == CreateTrackLayout.DEEP) && shoulder(there))
+                lower(chunk, cursor, there);
+            else if (!there.isAir() && !keeps(there) && !there.is(Blocks.BEDROCK) && !shoulder(there)
+                    && there.isCollisionShapeFullBlock(chunk, cursor))
+                chunk.setBlockState(cursor, b.how() == CreateTrackLayout.AIR ? AIR : slabOf(there), false);
+        }
+        for (CreateTrackLayout.Piece piece : layout.byChunk.getOrDefault(at.toLong(), List.of())) {
+            put(chunk, cursor.set(piece.x, piece.y, piece.z).immutable(), stateOf(piece), piece.turn() ? tagOf(piece) : null);
+            // the bed under it whole, and the gauge over it clear (a rail mod's buffer, a lamp, a sign)
+            if (chunk.getBlockState(cursor.set(piece.x, piece.y - 1, piece.z)).isAir())
+                chunk.setBlockState(cursor, GRAVEL, false);
+            for (int dy = 1; dy <= 3; dy++) {
+                BlockState over = chunk.getBlockState(cursor.set(piece.x, piece.y + dy, piece.z));
+                if (!over.isAir() && !keeps(over))
+                    chunk.setBlockState(cursor, AIR, false);
+            }
+        }
+        Block station = BuiltInRegistries.BLOCK.get(STATION);
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            if (stop.x() >> 4 == at.x && stop.z() >> 4 == at.z)
+                put(chunk, new BlockPos(stop.x(), stop.y(), stop.z()), station.defaultBlockState(), stationTag(context, null, stop));
+        // (the chunks beside: what their own drawing may have laid over this track's blocks since)
+        for (int cx = at.x - 1; cx <= at.x + 1; cx++)
+            for (int cz = at.z - 1; cz <= at.z + 1; cz++) {
+                if (cx == at.x && cz == at.z)
+                    continue;
+                List<CreateTrackLayout.Piece> here = layout.byChunk.get(ChunkPos.asLong(cx, cz));
+                if (here == null || !level.hasChunk(cx, cz))
+                    continue;
+                ChunkAccess into = level.getChunk(cx, cz);
+                if (into instanceof ImposterProtoChunk)
+                    continue;
+                for (CreateTrackLayout.Piece piece : here) {
+                    if (into.getBlockState(cursor.set(piece.x, piece.y, piece.z)) != stateOf(piece))
+                        put(into, cursor.immutable(), stateOf(piece), piece.turn() ? tagOf(piece) : null);
+                }
+            }
+    }
+
+    @Override
+    public void loadedStraight(ServerLevel level, StraightTrack track) {
+        if (level.dimension() != Level.OVERWORLD || !asked.add(track.key()))
+            return;
+        CreateTrackLayout layout = layout(track);
+        if (layout == null)
+            return;
+        Job job = new Job(level, null, layout, track.key());
+        // the tracks it meets end to end, as far as JOIN blocks from where they meet, where they are this kit's: so
+        // its graph and theirs are one (Create joins a graph it finds at the end of the track it is shown)
+        for (String other : new String[] { track.low(), track.high() }) {
+            StraightTrack them = TrackKits.straight(other);
+            if (them == null || TrackKits.begunStraight(them) != this)
+                continue;
+            CreateTrackLayout theirs = layout(them);
+            if (theirs == null)
+                continue;
+            int meet = other.equals(track.low()) ? track.from() : track.to();
+            for (CreateTrackLayout.Piece piece : theirs.pieces.values())
+                if (Math.abs(them.alongOf(piece.x, piece.z) - meet) <= JOIN)
+                    job.beside.put(BlockPos.asLong(piece.x, piece.y, piece.z), piece);
+        }
+        queue.add(job);
+    }
+
+    /** How far into a track it meets end to end a straight track's hand-over is shown it. */
+    private static final int JOIN = 24;
+
+    @Override
+    public List<String> surveyStraight(ServerLevel level, CityWorldGenerator context, StraightTrack track,
+            java.nio.file.Path cells, int index) {
+        List<String> out = new ArrayList<>();
+        CreateTrackLayout layout = layout(track);
+        if (layout == null)
+            return out;
+        StringBuilder file = new StringBuilder();
+        for (CreateTrackLayout.Piece piece : layout.tracks.get(0)) {
+            file.append(String.format("track %d %d %d %d %s %s", index, piece.x, piece.y, piece.z, piece.shape, piece.turn()));
+            for (CreateTrackLayout.Curve c : piece.curves)
+                file.append(String.format(java.util.Locale.ROOT, " curve %d %d %d %s %.3f %.3f %.3f %.3f %.3f %.3f",
+                        c.other().getX(), c.other().getY(), c.other().getZ(), c.primary(), c.sx(), c.sy(), c.sz(),
+                        c.tx(), c.ty(), c.tz()));
+            file.append('\n');
+        }
+        for (List<CreateTrackLayout.Ballast> list : layout.ballast.values())
+            for (CreateTrackLayout.Ballast b : list)
+                file.append(String.format("ballast %d %d %d %s%n", b.x(), b.y(), b.z(),
+                        b.how() == CreateTrackLayout.AIR ? "air" : b.how() == CreateTrackLayout.FILL ? "fill" : "slab"));
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            file.append(String.format("station %d %d %d target %d %d %d %s end %d track %d id %s name %s%n", stop.x(), stop.y(),
+                    stop.z(), stop.tx(), stop.ty(), stop.tz(), stop.positive(), stop.end(), index, stationId(stop),
+                    stationName(context, null, stop)));
+        try {
+            if (cells != null)
+                java.nio.file.Files.writeString(cells, file, java.nio.file.StandardOpenOption.CREATE,
+                        java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            out.add("could not write " + cells + ": " + e);
+        }
+        out.add(String.format("Create track %s (%d): %d track blocks, %d ramps; the bed taken out at %d columns, a slab at %d, "
+                + "a slab laid on it at %d; %d station blocks; check: %s", track.key(), index, layout.pieces.size(),
+                layout.ramps, layout.lowered, layout.slabs, layout.filled, layout.stops.size(),
+                java.util.Objects.requireNonNullElse(checkStraight(track), "sound")));
+        Handed cost = handed.get(track.key());
+        out.add(cost == null ? "Create graph: not handed to Create (" + (asked.contains(track.key()) ? "still in hand"
+                : "no chunk of it has loaded") + ")"
+                : cost.ticks() == 0 ? "Create graph: handed over in an earlier session, left as it is"
+                : String.format("Create graph: handed over in %d calls over %d ticks, %.1f ms in all, the longest call %.1f ms",
+                        cost.calls(), cost.ticks(), cost.millis(), cost.worst()));
+        try {
+            if (onRailAdded == null)
+                reflect();
+            out.add("Create graph: " + graphOf(layout.anchors.get(0)));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            out.add("Create graph: could not be read: " + e);
+        }
+        return out;
+    }
+
+    /** Whether a straight track is still being handed to Create (for the survey: it waits). */
+    boolean inHand(String key) {
+        return asked.contains(key) && !handed.containsKey(key);
     }
 
     // --- the survey ---------------------------------------------------------------------------------------------------
@@ -518,11 +742,11 @@ final class CreateTrack implements TrackKit {
         for (List<CreateTrackLayout.Ballast> list : layout.ballast.values())
             for (CreateTrackLayout.Ballast b : list)
                 file.append(String.format("ballast %d %d %d %s%n", b.x(), b.y(), b.z(),
-                        b.how() == CreateTrackLayout.AIR ? "air" : b.how() == CreateTrackLayout.SLAB ? "slab" : "fill"));
+                        b.how() == CreateTrackLayout.AIR ? "air" : b.how() == CreateTrackLayout.FILL ? "fill" : "slab"));
         for (CreateTrackLayout.Stop stop : layout.stops)
             file.append(String.format("station %d %d %d target %d %d %d %s end %d track %d id %s name %s%n", stop.x(), stop.y(),
                     stop.z(), stop.tx(), stop.ty(), stop.tz(), stop.positive(), stop.end(), stop.track(), stationId(stop),
-                    stationName(context, link, stop.end())));
+                    stationName(context, link, stop)));
         try {
             java.nio.file.Files.writeString(cells, file);
         } catch (java.io.IOException e) {

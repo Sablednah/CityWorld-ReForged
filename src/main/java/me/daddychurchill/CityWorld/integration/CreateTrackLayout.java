@@ -39,6 +39,12 @@ final class CreateTrackLayout {
     static final int RAMP_AXIS = 5, RAMP_DIAG = 4;
     /** The longest curve, in blocks along either axis: see the class comment. */
     static final int CURVE_MAX = 16;
+    /**
+     * How far either side of a track its bed and shoulders reach, in blocks: where the track runs under the line's own
+     * height, the bed (and the shoulders' ground, and between a main line's two tracks) gives way this far across, so
+     * nothing of it stands over the track (the owner's "excess gravels" on a bend that climbs).
+     */
+    static final int BED_REACH = 2;
 
     /** One track block. {@code shape}: Create's own name of it ("xo", "zo", "pd", "nd"). */
     static final class Piece {
@@ -84,9 +90,11 @@ final class CreateTrackLayout {
     }
 
     static final int AIR = 0, SLAB = 1, FILL = 2;
+    /** As {@link #SLAB}, with the track more than half a block under the bed's top: a shoulder's ground gives way whole. */
+    static final int DEEP = 3;
 
     /** A station block: where it stands, the track block it marks, and which way a train is built from there. */
-    record Stop(int x, int y, int z, int tx, int ty, int tz, boolean positive, int end, int track) {
+    record Stop(int x, int y, int z, int tx, int ty, int tz, boolean positive, int end, int track, String name) {
     }
 
     /** A place Create will put a node of its graph: the track block there, and the node's place. */
@@ -104,6 +112,8 @@ final class CreateTrackLayout {
     double length;
 
     private final Railways.Link link;
+    /** Or a straight track of CityWorld's own land ({@link #ofStraight}): then {@code link} is null. */
+    final StraightTrack straight;
     private final Map<Long, Integer> cellAt = new HashMap<>();
 
     private static long column(int x, int z) {
@@ -134,6 +144,7 @@ final class CreateTrackLayout {
 
     private CreateTrackLayout(Railways.Link link) {
         this.link = link;
+        this.straight = null;
         for (int i = 0; i < link.cells(); i++)
             cellAt.putIfAbsent(column(link.x()[i], link.z()[i]), i);
     }
@@ -231,6 +242,8 @@ final class CreateTrackLayout {
 
     /** Whether this column of the FIRST track is a cell of the plan or beside one. */
     private boolean onBed(int x, int z) {
+        if (straight != null)
+            return Math.abs(straight.acrossOf(x, z)) <= 1 && straight.railAt(straight.alongOf(x, z)) != Integer.MIN_VALUE;
         for (int ox = -1; ox <= 1; ox++)
             for (int oz = -1; oz <= 1; oz++)
                 if (cellAt.containsKey(column(x + ox, z + oz)))
@@ -240,6 +253,10 @@ final class CreateTrackLayout {
 
     /** The bed of the plan's cell at, or nearest to, this column of the FIRST track; MIN_VALUE where there is none near. */
     private int bedAt(int x, int z) {
+        if (straight != null) {
+            int rail = Math.abs(straight.acrossOf(x, z)) > 3 ? Integer.MIN_VALUE : straight.railAt(straight.alongOf(x, z));
+            return rail == Integer.MIN_VALUE ? rail : rail - 1;
+        }
         Integer i = cellAt.get(column(x, z));
         for (int r = 1; i == null && r <= 2; r++)
             for (int ox = -r; ox <= r && i == null; ox++)
@@ -305,9 +322,18 @@ final class CreateTrackLayout {
                 made[k] = piece;
                 int bed = bedAt(run.at.get(k)[0], run.at.get(k)[1]);
                 if (piece.y < bed + 1) {
-                    // a block of track under the plan's height: the bed's own block gives way to it, and those beside it
+                    // a block of track under the plan's height: the bed's own block gives way to it, and the bed and
+                    // shoulders across from it, each column by its own bed
                     for (int side = 0; side < 4; side++)
                         ballast(piece.x + Railways.DX[side], bed, piece.z + Railways.DZ[side], 1);
+                    for (int dx = -BED_REACH; dx <= BED_REACH; dx++)
+                        for (int dz = -BED_REACH; dz <= BED_REACH; dz++) {
+                            if (Math.abs(dx) + Math.abs(dz) <= 1)
+                                continue;
+                            int there = bedAt(piece.x + dx - ox, piece.z + dz - oz);
+                            if (there != Integer.MIN_VALUE && there + 1 > piece.y)
+                                ballast(piece.x + dx, there, piece.z + dz, there + 1 - piece.y);
+                        }
                 } else if (piece.y > bed + 1)
                     raised++;
             }
@@ -449,17 +475,23 @@ final class CreateTrackLayout {
             double dx = 3 * v * v * (c1x - sx) + 6 * v * u * (c2x - c1x) + 3 * u * u * (tx - c2x);
             double dz = 3 * v * v * (c1z - sz) + 6 * v * u * (c2z - c1z) + 3 * u * u * (tz - c2z);
             double dl = Math.max(1e-9, Math.hypot(dx, dz));
-            for (int side = -1; side <= 1; side++) {
-                int cx = (int) Math.floor(px - dz / dl * side), cz = (int) Math.floor(pz + dx / dl * side);
-                // each column by the bed of the plan's cell nearest to it (a step in the bed lies across the track)
-                // only the bed itself (a cell and the column each side of it): past it are the bank, the cutting's
-                // side and a viaduct's parapet, which are the line's own to draw
-                if (!onBed(cx - ox, cz - oz))
+            int fx = (int) Math.floor(px), fz = (int) Math.floor(pz);
+            for (int cx = fx - BED_REACH; cx <= fx + BED_REACH; cx++)
+                for (int cz = fz - BED_REACH; cz <= fz + BED_REACH; cz++) {
+                // each column by the bed of the plan's cell nearest to it (a step in the bed lies across the track);
+                // the bed itself (a cell and the column each side of it: within a block and a half of the curve), and
+                // out to the shoulders (two and a half), which give way only where they would stand over the track
+                // (the kit leaves a viaduct's parapet and a bore's lining)
+                double off = Math.hypot(cx + 0.5 - px, cz + 0.5 - pz);
+                boolean inner = off <= 1.5;
+                if (off > BED_REACH + 0.5 || inner && !onBed(cx - ox, cz - oz))
                     continue;
                 int bed = bedAt(cx - ox, cz - oz);
                 if (bed == Integer.MIN_VALUE)
                     continue;
                 double below = bed + 1 - py;
+                if (!inner && below < 0.25)
+                    continue; // (out on the shoulder, only where it would stand over the track)
                 double[] was = under.get(column(cx, cz));
                 if (was == null || below > was[0])
                     under.put(column(cx, cz), new double[] { below, bed, cx, cz });
@@ -473,25 +505,29 @@ final class CreateTrackLayout {
     private void ballast(int x, int y, int z, double below) {
         if (below < 0.25 && below > -0.6)
             return;
-        int how = below >= 0.75 ? AIR : below >= 0.25 ? SLAB : FILL;
+        int how = below >= 0.75 ? AIR : below >= 0.5 ? DEEP : below >= 0.25 ? SLAB : FILL;
         if (how == FILL)
             y++;
         List<Ballast> list = ballast.computeIfAbsent(ChunkPos.asLong(x >> 4, z >> 4), k -> new ArrayList<>());
         for (int i = 0; i < list.size(); i++) {
             Ballast was = list.get(i);
             if (was.x() == x && was.z() == z && was.y() == y) {
-                if (was.how() == SLAB && how == AIR)
-                    list.set(i, new Ballast(x, y, z, AIR));
+                if ((was.how() == SLAB || was.how() == DEEP) && how != FILL && deeper(how) > deeper(was.how()))
+                    list.set(i, new Ballast(x, y, z, how));
                 return;
             }
         }
         list.add(new Ballast(x, y, z, how));
-        if (how == SLAB)
+        if (how == SLAB || how == DEEP)
             slabs++;
         else if (how == AIR)
             lowered++;
         else
             filled++;
+    }
+
+    private static int deeper(int how) {
+        return how == AIR ? 3 : how == DEEP ? 2 : how == SLAB ? 1 : 0;
     }
 
     /**
@@ -514,8 +550,210 @@ final class CreateTrackLayout {
                 int side = !link.twin() || (twinToCity > 0) == (t == 1) ? p : (p + 2) % 4;
                 int sx = x + 2 * Railways.DX[side], sz = z + 2 * Railways.DZ[side];
                 boolean positive = end == 0 ? plan.su() > 0 : plan.su() < 0;
-                stops.add(new Stop(sx, y + 1, sz, x, y, z, positive, end, t));
+                stops.add(new Stop(sx, y + 1, sz, x, y, z, positive, end, t, null));
             }
         }
+    }
+
+    // --- a straight track: the railways of CityWorld's own land ---------------------------------------------------------
+
+    /**
+     * How far either side of a step in a straight track's bed its ramp reaches, in track blocks; steps closer than
+     * twice this are one ramp, which is laid as one curve, or as a few of at most {@link #CURVE_MAX} blocks end to end
+     * (a viaduct's ramp climbs a block in four over one or two chunks).
+     */
+    static final int RAMP_STRAIGHT = RAMP_AXIS;
+
+    private CreateTrackLayout(StraightTrack straight) {
+        this.link = null;
+        this.straight = straight;
+    }
+
+    /** A straight track's layout, or null where it is too short for one. */
+    static CreateTrackLayout ofStraight(StraightTrack track) {
+        if (track.length() < 8)
+            return null;
+        CreateTrackLayout layout = new CreateTrackLayout(track);
+        layout.straightTrack();
+        layout.straightStations();
+        return layout;
+    }
+
+    private void straightTrack() {
+        StraightTrack s = straight;
+        Run run = straight(s.alongX(), s.from(), s.to(), 1, s.across());
+        run.h = s.rail().clone();
+        straightRamps(run);
+        String shape = s.alongX() ? "xo" : "zo";
+        int n = run.at.size(), w = 0;
+        Piece[] made = new Piece[n];
+        for (int k = 0; k < n; k++) {
+            while (w < run.windows.size() && run.windows.get(w)[1] <= k)
+                w++;
+            if (w < run.windows.size() && k > run.windows.get(w)[0] && k < run.windows.get(w)[1])
+                continue; // under a ramp's curve
+            made[k] = new Piece(run.at.get(k)[0], run.h[k], run.at.get(k)[1], shape, 0);
+        }
+        List<Anchor> nodes = new ArrayList<>();
+        Piece first = made[0], last = made[n - 1];
+        nodes.add(new Anchor(first, first.x + 0.5 - 0.5 * run.dx, first.y, first.z + 0.5 - 0.5 * run.dz));
+        for (int[] window : run.windows) {
+            curve(made[window[0]], run.dx, run.dz, made[window[1]], -run.dx, -run.dz, true, 0, 0);
+            ramps++;
+        }
+        List<Piece> order = new ArrayList<>();
+        for (int k = 0; k < n; k++) {
+            Piece piece = made[k];
+            if (piece == null)
+                continue;
+            piece.index = order.size();
+            order.add(piece);
+            length++;
+            if (!piece.turn()) {
+                if (shape.equals("xo") && (piece.x & 15) == 0)
+                    nodes.add(new Anchor(piece, piece.x, piece.y, piece.z + 0.5));
+                else if (shape.equals("zo") && (piece.z & 15) == 0)
+                    nodes.add(new Anchor(piece, piece.x + 0.5, piece.y, piece.z));
+            } else
+                for (Curve c : piece.curves)
+                    nodes.add(new Anchor(piece, c.sx, c.sy, c.sz));
+        }
+        nodes.add(new Anchor(last, last.x + 0.5 + 0.5 * run.dx, last.y, last.z + 0.5 + 0.5 * run.dz));
+        for (Piece piece : order) {
+            pieces.put(BlockPos.asLong(piece.x, piece.y, piece.z), piece);
+            byChunk.computeIfAbsent(ChunkPos.asLong(piece.x >> 4, piece.z >> 4), k -> new ArrayList<>()).add(piece);
+        }
+        tracks.add(order);
+        anchors.add(nodes);
+    }
+
+    /**
+     * A straight track's ramps: its steps in runs of one way (up or down) with less than twice
+     * {@link #RAMP_STRAIGHT} level blocks between them, each run from {@link #RAMP_STRAIGHT} before its first step to as
+     * far after its last, cut into curves of at most {@link #CURVE_MAX} blocks end to end; where two runs come closer
+     * than that, they part in the middle of the level stretch between them. Never past either end of the track.
+     */
+    private void straightRamps(Run run) {
+        int[] h = run.h;
+        int n = h.length, pad = RAMP_STRAIGHT;
+        List<int[]> zones = new ArrayList<>(); // {first step, last step, way}
+        for (int j = 0; j < n - 1; j++) {
+            if (h[j] == h[j + 1])
+                continue;
+            int way = Integer.signum(h[j + 1] - h[j]);
+            int[] last = zones.isEmpty() ? null : zones.get(zones.size() - 1);
+            if (last != null && last[2] == way && j - last[1] <= 2 * pad)
+                last[1] = j;
+            else
+                zones.add(new int[] { j, j, way });
+        }
+        for (int i = 0; i < zones.size(); i++) {
+            int[] z = zones.get(i);
+            int s = Math.max(0, z[0] - pad), e = Math.min(n - 1, z[1] + 1 + pad);
+            if (i > 0) {
+                int[] before = zones.get(i - 1);
+                s = Math.max(s, (before[1] + 1 + z[0] + 1) / 2);
+            }
+            if (i + 1 < zones.size()) {
+                int[] after = zones.get(i + 1);
+                e = Math.min(e, (z[1] + 1 + after[0]) / 2);
+            }
+            if (s > z[0])
+                s = z[0];
+            if (e < z[1] + 1)
+                e = z[1] + 1;
+            int parts = Math.max(1, (int) Math.ceil((e - s) / (double) (CURVE_MAX + 1)));
+            int from = s;
+            for (int k = 1; k <= parts; k++) {
+                int to = k == parts ? e : s + (int) Math.round(k * (e - s) / (double) parts);
+                if (to - from >= 2)
+                    run.windows.add(new int[] { from, to });
+                from = to;
+            }
+        }
+    }
+
+    /** A station block where each platform of a straight track wants one: its edge, three blocks in from the end the train stops at. */
+    private void straightStations() {
+        StraightTrack s = straight;
+        for (int k = 0; k < s.platforms().size(); k++) {
+            StraightTrack.Platform p = s.platforms().get(k);
+            for (int way = 0; way < 2; way++) {
+                if (way == 0 ? !p.stopLow() : !p.stopHigh())
+                    continue;
+                // (a train running toward the low end stops with its front three in from it: the mark faces the high)
+                int along = way == 0 ? p.from() + 3 : p.to() - 3;
+                int y = s.railAt(along);
+                if (y == Integer.MIN_VALUE || !pieces.containsKey(BlockPos.asLong(s.x(along), y, s.z(along))))
+                    continue;
+                int ac = s.across() + p.side() * StraightTrack.EDGE;
+                int sx = s.alongX() ? along : ac, sz = s.alongX() ? ac : along;
+                stops.add(new Stop(sx, y + 1, sz, s.x(along), y, s.z(along), way == 0, k, 0, p.name()));
+            }
+        }
+    }
+
+    /**
+     * What is wrong with a straight track's layout, or null: one unbroken run of blocks and curves from its first
+     * block to its last, no curve reaching past the chunks beside its first end's, no track block more than a block
+     * off the bed or over it, a station block wherever a platform wants one, and the same layout made twice.
+     */
+    static String checkStraight(StraightTrack track) {
+        CreateTrackLayout layout = ofStraight(track), again = ofStraight(track);
+        if (layout == null)
+            return "no layout";
+        if (again == null || !layout.pieces.keySet().equals(again.pieces.keySet()))
+            return "laid out twice, two layouts";
+        List<String> wrong = new ArrayList<>();
+        List<Piece> order = layout.tracks.get(0);
+        Piece first = order.get(0), last = order.get(order.size() - 1);
+        if (track.alongOf(first.x, first.z) != track.from() || track.alongOf(last.x, last.z) != track.to())
+            wrong.add("the track does not run from its first block to its last");
+        int gaps = 0, far = 0, off = 0, over = 0, lone = 0;
+        for (int k = 0; k < order.size(); k++) {
+            Piece p = order.get(k);
+            int bed = layout.bedAt(p.x, p.z);
+            if (Math.abs(p.y - (bed + 1)) > 1)
+                off++;
+            if (p.y > bed + 1)
+                over++;
+            for (Curve c : p.curves) {
+                Piece q = layout.pieces.get(c.other().asLong());
+                boolean back = false;
+                if (q != null)
+                    for (Curve r : q.curves)
+                        back |= r.other().equals(p.pos()) && r.primary() != c.primary();
+                if (!back)
+                    lone++;
+                if (c.primary()) {
+                    double x0 = Math.min(c.sx(), c.tx()), x1 = Math.max(c.sx(), c.tx()) - 1e-6;
+                    double z0 = Math.min(c.sz(), c.tz()), z1 = Math.max(c.sz(), c.tz()) - 1e-6;
+                    if (((int) Math.floor(x0) >> 4) < (p.x >> 4) - 1 || ((int) Math.floor(x1) >> 4) > (p.x >> 4) + 1
+                            || ((int) Math.floor(z0) >> 4) < (p.z >> 4) - 1 || ((int) Math.floor(z1) >> 4) > (p.z >> 4) + 1)
+                        far++;
+                }
+            }
+            if (k == 0)
+                continue;
+            Piece b = order.get(k - 1);
+            boolean beside = b.y == p.y && Math.abs(b.x - p.x) + Math.abs(b.z - p.z) == 1;
+            boolean curved = false;
+            for (Curve c : b.curves)
+                curved |= c.other().equals(p.pos());
+            if (!beside && !curved)
+                gaps++;
+        }
+        if (gaps > 0 || lone > 0)
+            wrong.add("not one track: " + gaps + " blocks joined to the one before by nothing, " + lone + " curves kept at one end only");
+        if (far > 0)
+            wrong.add(far + " curves reach past the chunks beside their first end");
+        if (off > 0 || over > 0)
+            wrong.add(off + " track blocks more than a block off the bed, " + over + " over it");
+        int wanted = 0;
+        for (StraightTrack.Platform p : track.platforms())
+            wanted += (p.stopLow() ? 1 : 0) + (p.stopHigh() ? 1 : 0);
+        if (layout.stops.size() != wanted)
+            wrong.add(layout.stops.size() + " station blocks, not " + wanted);
+        return wrong.isEmpty() ? null : String.join("; ", wrong);
     }
 }

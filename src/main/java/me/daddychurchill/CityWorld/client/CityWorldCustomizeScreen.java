@@ -455,14 +455,18 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "under the ridges.")));
         addRow(highwaysButton, reach);
         // cities.railways: a railway beside each highway that is built (worlds made with 7.8 or later)
-        CycleButton<Boolean> railwaysButton = cycle("Railways", new Boolean[] { false, true }, cities.railways().enabled(),
+        // (one switch for both lands: this row and "Railways between towns" under Roads turn each other. The owner,
+        // 2026-12-20, turned that one on, chose "Cities apart" and found no railway: "i set them to be on")
+        CycleButton<Boolean> railwaysButton = cycle("Railways", new Boolean[] { false, true },
+                cities.railways().enabled() || roads.kinds().railways().enabled(),
                 v -> Component.literal(v ? "On" : "Off"),
-                v -> cities = cities.withRailways(cities.railways().withEnabled(v)));
+                v -> setRailways(v, railwaysBetweenTowns));
+        railwaysOnVanillaLand = railwaysButton;
         stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Vanilla land with highways only: a railway beside each highway, from a station outside one city to a "
                         + "station outside the other, on cuttings, banks, viaducts and through bores, with powered rails "
                         + "along it. It crosses a highway over a bridge, or on the level where it cannot climb that "
-                        + "high.")));
+                        + "high. The same switch as Railways between towns, which is CityWorld's own land.")));
         // cities.railways.track: rails, or an installed train mod's own track (integration/TrackKits). The choices
         // are what this game can lay, and whatever the setting holds already
         java.util.List<String> trackChoices = new java.util.ArrayList<>(List.of(
@@ -485,8 +489,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         stick(railwayTrack, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "What the railways are laid in. Automatic: the track of a train mod that is installed and that "
                         + "CityWorld can lay (Create, or Minecraft Transit Railway), so its trains can run from city to city; otherwise rails. "
-                        + "Rails: vanilla rails with powered rails, whatever is installed. A line keeps the track it "
-                        + "was begun in.")));
+                        + "Rails: vanilla rails with powered rails, whatever is installed. On either land: the "
+                        + "railways between cities apart, and the railways between towns on CityWorld's own land. A "
+                        + "line keeps the track it was begun in.")));
         addRow(railwaysButton, railwayTrack);
         // cities.maxWater: how much of a city's disc may be sea, which the city then fills in (a player with a
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
@@ -510,7 +515,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "Terrarium's zoom 12 is about 16 across.")));
         addRow(coast, settled);
         addAddonRows();
-        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, railwaysButton, railwayTrack, coast, settled));
+        // (the railway track is not one of them: it is the track of CityWorld land's railways too)
+        cityDials.addAll(List.of(spacing, size, vary, rise, highwaysButton, reach, railwaysButton, coast, settled));
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
 
@@ -799,6 +805,18 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withHighwayEvery(v))),
                 "With road styles by district: some main roads are highways, a dual carriageway with a median where"
                         + " they cross farmland and the wild, a main road in town. Needs Narrow roads on."));
+        // 8.0: railways across CityWorld's own land (worldgen/CountryRail); vanilla land has the Land page's row
+        CycleButton<Boolean> betweenTowns = onOff("Railways between towns",
+                roads.kinds().railways().enabled() || cities.railways().enabled(),
+                v -> setRailways(v, railwaysOnVanillaLand));
+        railwaysBetweenTowns = betweenTowns;
+        setRailways(betweenTowns.getValue(), null); // a preset with one of the two on: both, as the rows show
+        pair(row, tip(betweenTowns,
+                "On CityWorld's own land, with road styles by district: railway lines from a station in one town to"
+                        + " a station in the next, over the streets on level crossings, over water on viaducts and"
+                        + " through the hills in tunnels, with powered rails all the way. Two tracks between the"
+                        + " bigger towns. On vanilla land (Cities apart) the row is Railways, under Land: the same"
+                        + " switch."));
         flush(row);
         applyLand();
     }
@@ -1319,13 +1337,24 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      * "Vanilla, cities apart": CityWorld's own underground and terrain, the treasure in places that are not built
      * there, and the dials that shape CityWorld's biomes and wild land. By label, as the style locks are.
      */
+    /** The two railway rows, one a land: either turns both settings and the other row ({@link #setRailways}). */
+    private CycleButton<Boolean> railwaysOnVanillaLand, railwaysBetweenTowns;
+
+    /** Railways on or off on both lands (cities.railways and roads.kinds.railways), and the other row shown so. */
+    private void setRailways(boolean on, CycleButton<Boolean> other) {
+        cities = cities.withRailways(cities.railways().withEnabled(on));
+        roads = roads.withKinds(roads.kinds().withRailways(roads.kinds().railways().withEnabled(on)));
+        if (other != null && other.getValue() != on)
+            other.setValue(on);
+    }
+
     private static final java.util.Set<String> VANILLA_LAND_IGNORES = java.util.Set.of("Mines", "Bunkers",
             "Airborne structures", "Subways", "Caves", "Winding caves", "Large caverns", "Lava fields", "Seas",
             "Mountains", "Ores", "Underground fluids", "Decayed nature", "Chests in mines", "Spawners in mines",
             "Chests in bunkers", "Spawners in bunkers", "Spawners in subways", "Chest odds: mines",
             "Chest odds: bunkers", "Mine alcove odds", "Tree style", "Tree density", "Under-floating fill",
             "Ruralness", "Wild plants", "Climate warmth", "Biome scale", "Modded biomes", "Modded biome share",
-            "Rivers", "Oceans", "Ocean share");
+            "Rivers", "Oceans", "Ocean share", "Railways between towns");
 
     /** Every option widget by its label, for {@link #applyLand}. */
     private final java.util.Map<String, AbstractWidget> byLabel = new java.util.HashMap<>();

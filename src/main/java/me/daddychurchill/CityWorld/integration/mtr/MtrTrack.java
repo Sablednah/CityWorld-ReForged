@@ -175,8 +175,10 @@ public final class MtrTrack implements TrackKit {
             case MtrLayout.NODE -> nodeStates[put.dir() % 4];
             case MtrLayout.SLAB -> SLAB;
             case MtrLayout.BALLAST -> BALLAST;
-            // only where the station's own platform stands (its edge), and the bed only where there is none
-            case MtrLayout.PLATFORM -> there.is(Blocks.POLISHED_ANDESITE) ? platformStates[put.dir() % 4] : null;
+            // only where the station's own platform stands (its edge, whatever block the station's kind lays there),
+            // and the bed only where there is none
+            case MtrLayout.PLATFORM -> !there.isAir() && !there.canBeReplaced() && !there.is(Blocks.GRAVEL)
+                    && there.getFluidState().isEmpty() ? platformStates[put.dir() % 4] : null;
             default -> there.isAir() || there.canBeReplaced() ? GRAVEL : null;
         };
         return want == there ? null : want;
@@ -301,7 +303,10 @@ public final class MtrTrack implements TrackKit {
         final Railways.Link link;
         final MtrLayout layout;
         final String key;
-        final String[] names = new String[2];
+        final String[] names;
+        final long[] ids;
+        /** What MTR's platforms of each track are called: 1 and 2, or a straight track's number. */
+        final int number;
         final List<String> batches = new ArrayList<>();
         int rails, stage = LIST, batch, sent, stations, platforms, requests;
         long building, nanos, worstTick, askedAt, worstAnswer, firstTick, tick;
@@ -316,6 +321,11 @@ public final class MtrTrack implements TrackKit {
             this.link = link;
             this.layout = layout;
             this.key = key;
+            this.names = new String[layout.station.length];
+            this.ids = new long[layout.station.length];
+            for (int end = 0; end < ids.length; end++)
+                ids[end] = stationId(key, end);
+            this.number = layout.straight == null ? 0 : layout.straight.number();
         }
     }
 
@@ -408,15 +418,18 @@ public final class MtrTrack implements TrackKit {
                 }
                 default -> {
                     queue.poll();
-                    TrackKits.setHanded(job.link);
+                    if (job.link != null)
+                        TrackKits.setHanded(job.link);
+                    else
+                        TrackKits.setHanded(job.key);
                     Given cost = new Given(job.rails, job.stations, job.platforms, job.requests, job.building / 1e6,
                             (job.nanos + System.nanoTime() - started) / 1e6, job.worstTick / 1e6, job.worstAnswer / 1e6,
                             ticks - job.firstTick);
                     given.put(job.key, cost);
-                    CityWorldMod.LOGGER.info("CityWorld: the railway from {} to {} is in Minecraft Transit Railway: {} rails, "
+                    CityWorldMod.LOGGER.info("CityWorld: the railway by {} is in Minecraft Transit Railway: {} rails, "
                             + "{} stations, {} platforms; {} requests over {} ticks, {} ms of the server's time (the "
-                            + "longest tick {} ms) after {} ms setting it out, its longest answer {} ms", job.names[0],
-                            job.names[1], cost.rails, cost.stations, cost.platforms, cost.requests, cost.ticks,
+                            + "longest tick {} ms) after {} ms setting it out, its longest answer {} ms",
+                            String.join(", ", job.names), cost.rails, cost.stations, cost.platforms, cost.requests, cost.ticks,
                             String.format(java.util.Locale.ROOT, "%.1f", cost.millis),
                             String.format(java.util.Locale.ROOT, "%.1f", cost.worstTick),
                             String.format(java.util.Locale.ROOT, "%.1f", cost.building),
@@ -472,14 +485,15 @@ public final class MtrTrack implements TrackKit {
                         areas.add(box);
                 }
                 JsonArray stations = new JsonArray();
-                for (int end = 0; end < 2; end++) {
-                    long id = stationId(job.key, end);
+                Set<Long> sent = new HashSet<>();
+                for (int end = 0; end < job.ids.length; end++) {
+                    long id = job.ids[end];
                     int[] box = job.layout.station[end];
                     long midX = (box[0] + box[2]) / 2, midZ = (box[1] + box[3]) / 2;
                     boolean covered = false;
                     for (long[] area : areas)
                         covered |= midX >= area[0] && midX <= area[2] && midZ >= area[1] && midZ <= area[3];
-                    if (ids.contains(id) || covered)
+                    if (ids.contains(id) || covered || !sent.add(id))
                         continue;
                     JsonObject s = new JsonObject();
                     s.addProperty("id", id);
@@ -513,15 +527,18 @@ public final class MtrTrack implements TrackKit {
                     JsonObject p1 = p.getAsJsonObject("position1"), p2 = p.getAsJsonObject("position2");
                     if (p1 == null || p2 == null)
                         continue;
-                    for (int end = 0; end < 2; end++)
-                        for (int t = 0; t < (job.link.twin() ? 2 : 1); t++) {
+                    for (int end = 0; end < job.layout.station.length; end++)
+                        for (int t = 0; t < job.layout.tracks; t++) {
                             MtrLayout.Node[] ends = job.layout.platform(end);
-                            int ox = t * job.link.twinX(), oz = t * job.link.twinZ();
+                            if (ends == null)
+                                continue;
+                            int ox = t * job.layout.twinX, oz = t * job.layout.twinZ;
                             if (!(at(p1, ends[0], ox, oz) && at(p2, ends[1], ox, oz))
                                     && !(at(p1, ends[1], ox, oz) && at(p2, ends[0], ox, oz)))
                                 continue;
                             job.platforms++;
-                            String name = p.has("name") ? p.get("name").getAsString() : "", want = Integer.toString(t + 1);
+                            String name = p.has("name") ? p.get("name").getAsString() : "",
+                                    want = Integer.toString(job.number > 0 ? job.number : t + 1);
                             if ((name.isEmpty() || name.equals("1")) && !name.equals(want)) {
                                 p.addProperty("name", want);
                                 renamed.add(p);
@@ -564,7 +581,184 @@ public final class MtrTrack implements TrackKit {
         asked.clear();
         given.clear();
         layouts.clear();
+        straights.clear();
         ticks = 0;
+    }
+
+    // --- straight tracks: the railways of CityWorld's own land ---------------------------------------------------------
+
+    private final Map<String, Optional<MtrLayout>> straights = new ConcurrentHashMap<>();
+
+    private MtrLayout layout(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        return straights.computeIfAbsent(track.key(), k -> Optional.ofNullable(MtrLayout.ofStraight(track))).orElse(null);
+    }
+
+    @Override
+    public boolean laysStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        return layout(track) != null;
+    }
+
+    @Override
+    public String checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        return MtrLayout.checkStraight(track);
+    }
+
+    @Override
+    public void drawStraight(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk,
+            me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        MtrLayout layout = layout(track);
+        if (layout == null || chunk instanceof ImposterProtoChunk)
+            return;
+        ChunkPos at = chunk.getPos();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (MtrLayout.Put put : layout.byChunk.getOrDefault(at.toLong(), List.of())) {
+            BlockState want = wanted(put, chunk.getBlockState(cursor.set(put.x(), put.y(), put.z())));
+            if (want != null)
+                chunk.setBlockState(cursor, want, false);
+            if (put.what() == MtrLayout.NODE) {
+                // the gauge over a node clear (a rail mod's buffer, a lamp), and the bed under it whole
+                for (int dy = 1; dy <= 3; dy++) {
+                    BlockState over = chunk.getBlockState(cursor.set(put.x(), put.y() + dy, put.z()));
+                    if (!over.isAir() && !keeps(over))
+                        chunk.setBlockState(cursor, Blocks.AIR.defaultBlockState(), false);
+                }
+                if (chunk.getBlockState(cursor.set(put.x(), put.y() - 1, put.z())).isAir())
+                    chunk.setBlockState(cursor, GRAVEL, false);
+            }
+        }
+        // (the chunks beside: what their own drawing may have laid over this track's blocks since: a station's lot
+        // draws its platforms over the chunk beside it too)
+        for (int cx = at.x - 1; cx <= at.x + 1; cx++)
+            for (int cz = at.z - 1; cz <= at.z + 1; cz++) {
+                if (cx == at.x && cz == at.z)
+                    continue;
+                List<MtrLayout.Put> here = layout.byChunk.get(ChunkPos.asLong(cx, cz));
+                if (here == null || !level.hasChunk(cx, cz))
+                    continue;
+                ChunkAccess into = level.getChunk(cx, cz);
+                if (into instanceof ImposterProtoChunk)
+                    continue;
+                for (MtrLayout.Put put : here)
+                    if (put.what() == MtrLayout.NODE || put.what() == MtrLayout.PLATFORM) {
+                        BlockState want = wanted(put, into.getBlockState(cursor.set(put.x(), put.y(), put.z())));
+                        if (want != null)
+                            into.setBlockState(cursor, want, false);
+                    }
+            }
+    }
+
+    @Override
+    public void loadedStraight(ServerLevel level, me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        if (level.dimension() != Level.OVERWORLD || TrackKits.handed(track.key()) || !asked.add(track.key()))
+            return;
+        MtrLayout layout = layout(track);
+        if (layout == null || !(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
+            return;
+        long started = System.nanoTime();
+        Job job = new Job(level, null, layout, track.key());
+        CityWorldGenerator context = made.getContext(level);
+        for (int end = 0; end < job.names.length; end++) {
+            var platform = track.platforms().get(end);
+            job.names[end] = platform.name();
+            // (one station for every track of it: the same id from each)
+            job.ids[end] = stationId("country:" + platform.station(), 0);
+        }
+        var railways = context.getSettings().cities == null ? null : context.getSettings().cities.railways();
+        CityWorldSettingsData.Railways.Mtr speeds = railways == null ? CityWorldSettingsData.Railways.Mtr.DEFAULT : railways.mtr();
+        JsonArray batch = new JsonArray();
+        for (MtrLayout.Rail rail : layout.rails) {
+            batch.add(railJson(rail, 0, 0, speeds));
+            job.rails++;
+            if (batch.size() == BATCH) {
+                job.batches.add(request("rails", batch));
+                batch = new JsonArray();
+            }
+        }
+        // where the line runs on through a station into the next stretch, laid in MTR too: a rail from this track's end
+        // to that one's (each end's node block is laid by its own track; MTR keeps one rail for two nodes, so the
+        // join given from both sides is one rail)
+        for (int side = 0; side < 2; side++) {
+            boolean high = side == 1;
+            if (high ? track.bufferHigh() : track.bufferLow())
+                continue;
+            String key = high ? track.high() : track.low();
+            var next = TrackKits.straight(key);
+            if (next == null || !id().equals(TrackKits.begunId(key)) || layout(next) == null)
+                continue;
+            MtrLayout.Node mine = high ? layout.nodes.get(layout.nodes.size() - 1) : layout.nodes.get(0);
+            MtrLayout there = layout(next);
+            MtrLayout.Node theirs = high ? there.nodes.get(0) : there.nodes.get(there.nodes.size() - 1);
+            if (Math.abs(theirs.x() - mine.x()) + Math.abs(theirs.z() - mine.z()) != 1 || theirs.dir() != mine.dir())
+                continue; // (not end to end: nothing to join)
+            batch.add(railJson(high ? new MtrLayout.Rail(mine, theirs, -1, false) : new MtrLayout.Rail(theirs, mine, -1, false), 0, 0,
+                    speeds));
+            job.rails++;
+        }
+        // where the line runs on through a station into the next stretch, laid in MTR too: a rail from this track's end
+        // to that one's (each end's node block is laid by its own track; MTR keeps one rail for two nodes, so the
+        // join given from both sides is one rail)
+        for (int side = 0; side < 2; side++) {
+            boolean high = side == 1;
+            if (high ? track.bufferHigh() : track.bufferLow())
+                continue;
+            String key = high ? track.high() : track.low();
+            var next = TrackKits.straight(key);
+            if (next == null || !id().equals(TrackKits.begunId(key)) || layout(next) == null)
+                continue;
+            MtrLayout.Node mine = high ? layout.nodes.get(layout.nodes.size() - 1) : layout.nodes.get(0);
+            MtrLayout there = layout(next);
+            MtrLayout.Node theirs = high ? there.nodes.get(0) : there.nodes.get(there.nodes.size() - 1);
+            if (Math.abs(theirs.x() - mine.x()) + Math.abs(theirs.z() - mine.z()) != 1 || theirs.dir() != mine.dir())
+                continue; // (not end to end: nothing to join)
+            batch.add(railJson(high ? new MtrLayout.Rail(mine, theirs, -1, false) : new MtrLayout.Rail(theirs, mine, -1, false), 0, 0,
+                    speeds));
+            job.rails++;
+        }
+        if (!batch.isEmpty())
+            job.batches.add(request("rails", batch));
+        job.building = System.nanoTime() - started;
+        queue.add(job);
+    }
+
+    @Override
+    public List<String> surveyStraight(ServerLevel level, CityWorldGenerator context,
+            me.daddychurchill.CityWorld.integration.StraightTrack track, java.nio.file.Path cells, int index) {
+        List<String> said = new ArrayList<>();
+        MtrLayout layout = layout(track);
+        if (layout == null)
+            return List.of("mtr track " + track.key() + ": no layout");
+        String key = track.key();
+        StringBuilder names = new StringBuilder();
+        for (var p : track.platforms())
+            names.append(p.name()).append(" (id ").append(stationId("country:" + p.station(), 0)).append(") ");
+        said.add("mtr track " + key + " (" + index + "): " + layout.summary() + "; stations " + names + "; check: "
+                + java.util.Objects.requireNonNullElse(checkStraight(track), "sound"));
+        Given cost = given.get(key);
+        if (cost == null)
+            said.add(asked.contains(key) ? "mtr track: still in hand" : TrackKits.handed(key)
+                    ? "mtr track: given to Minecraft Transit Railway in an earlier session" : "mtr track: not given (no chunk of it has come in)");
+        else
+            said.add("mtr track: given to Minecraft Transit Railway: " + cost);
+        if (cells == null)
+            return said;
+        StringBuilder out = new StringBuilder();
+        String[] kinds = { "node", "slab", "ballast", "platform", "bed" };
+        for (List<MtrLayout.Put> list : layout.byChunk.values())
+            for (MtrLayout.Put put : list)
+                out.append(kinds[put.what()]).append(' ').append(put.x()).append(' ').append(put.y()).append(' ')
+                        .append(put.z()).append(' ').append(put.dir()).append('\n');
+        for (MtrLayout.Rail rail : layout.rails)
+            out.append("rail ").append(index).append(' ').append(rail.a().x()).append(' ').append(rail.a().y())
+                    .append(' ').append(rail.a().z()).append(' ').append(rail.b().x()).append(' ').append(rail.b().y())
+                    .append(' ').append(rail.b().z()).append(' ').append(rail.platform()).append(' ').append(rail.bend())
+                    .append(' ').append(rail.a().dir()).append(' ').append(rail.b().dir()).append('\n');
+        try {
+            java.nio.file.Files.writeString(cells, out.toString(), java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            said.add("mtr track: could not write " + cells + ": " + e);
+        }
+        return said;
     }
 
     @Override

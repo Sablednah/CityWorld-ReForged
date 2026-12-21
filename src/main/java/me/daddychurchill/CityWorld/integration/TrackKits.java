@@ -62,8 +62,75 @@ public final class TrackKits {
     }
 
     public static void setHanded(Railways.Link link) {
-        if (HANDED.add(key(link)))
+        setHanded(key(link));
+    }
+
+    /** As {@link #handed(Railways.Link)}, by the record's key (a {@link StraightTrack}'s own). */
+    public static boolean handed(String key) {
+        return HANDED.contains(key);
+    }
+
+    public static void setHanded(String key) {
+        if (HANDED.add(key))
             dirty = true;
+    }
+
+    // --- straight tracks: the railways of CityWorld's own land -------------------------------------------------------
+
+    /** The straight tracks drawn this session (and the ones that meet them end to end), by key. */
+    private static final Map<String, StraightTrack> STRAIGHTS = new ConcurrentHashMap<>();
+
+    /**
+     * The kit this straight track is laid in, or null for vanilla rails: as {@link #of}, by the same setting
+     * ({@code cities.railways.track}: one meaning of track for the whole world) and the same record. Called as a chunk
+     * of the track is drawn (a generation worker). {@code beside}: the tracks that meet this one end to end, made known
+     * for the handing over of a kit's network ({@link #straight}).
+     */
+    public static TrackKit ofStraight(CityWorldGenerator context, StraightTrack track, java.util.Collection<StraightTrack> beside) {
+        if (context == null || context.worldEnvironment != me.daddychurchill.CityWorld.compat.Environment.NORMAL)
+            return null;
+        STRAIGHTS.putIfAbsent(track.key(), track);
+        for (StraightTrack t : beside)
+            STRAIGHTS.putIfAbsent(t.key(), t);
+        String begun = BEGUN.computeIfAbsent(track.key(), k -> {
+            dirty = true;
+            return chooseStraight(context, track);
+        });
+        return straightKit(begun, track);
+    }
+
+    /** The kit a straight track was begun in, or null: rails, or a track no chunk has been drawn with yet. */
+    public static TrackKit begunStraight(StraightTrack track) {
+        return straightKit(BEGUN.get(track.key()), track);
+    }
+
+    /** The id of the kit a straight track was begun in ("vanilla" for rails), or null where nothing has begun it. */
+    public static String begunId(String key) {
+        return key == null ? null : BEGUN.get(key);
+    }
+
+    /** A straight track this session knows of, by key, or null. */
+    public static StraightTrack straight(String key) {
+        return key == null ? null : STRAIGHTS.get(key);
+    }
+
+    private static TrackKit straightKit(String id, StraightTrack track) {
+        if (id == null || CityWorldSettingsData.Railways.TRACK_VANILLA.equals(id))
+            return null;
+        for (TrackKit kit : KITS)
+            if (kit.id().equals(id))
+                return kit.available() && kit.laysStraight(track) ? kit : null;
+        return null;
+    }
+
+    private static String chooseStraight(CityWorldGenerator context, StraightTrack track) {
+        var railways = context.getSettings().cities == null ? null : context.getSettings().cities.railways();
+        String asked = railways == null ? CityWorldSettingsData.Railways.TRACK_AUTO : railways.track();
+        for (TrackKit kit : KITS)
+            if ((CityWorldSettingsData.Railways.TRACK_AUTO.equals(asked) || kit.id().equals(asked)) && kit.available()
+                    && kit.laysStraight(track))
+                return kit.id();
+        return CityWorldSettingsData.Railways.TRACK_VANILLA;
     }
 
     private static String key(Railways.Link link) {
@@ -121,6 +188,7 @@ public final class TrackKits {
             return;
         BEGUN.clear();
         HANDED.clear();
+        STRAIGHTS.clear();
         dirty = false;
         unfinished = List.of();
         file = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data")
@@ -159,10 +227,30 @@ public final class TrackKits {
             return;
         me.daddychurchill.CityWorld.Support.Planners.run(() -> {
             try {
+                CityWorldGenerator context = made.getContext(level);
+                for (String key : left) {
+                    if (!me.daddychurchill.CityWorld.worldgen.CountryTrack.isKey(key))
+                        continue;
+                    StraightTrack track = me.daddychurchill.CityWorld.worldgen.CountryTrack.ofKey(context, key);
+                    if (track == null)
+                        continue;
+                    STRAIGHTS.putIfAbsent(key, track);
+                    for (StraightTrack t : me.daddychurchill.CityWorld.worldgen.CountryTrack.beside(context, track))
+                        STRAIGHTS.putIfAbsent(t.key(), t);
+                    TrackKit kit = begunStraight(track);
+                    if (kit != null)
+                        server.execute(() -> kit.loadedStraight(level, track));
+                }
+            } catch (Exception e) {
+                CityWorldMod.LOGGER.error("CityWorld: could not plan again the railways begun in an earlier session", e);
+            }
+            try {
                 Railways railways = made.railways();
                 if (railways == null)
                     return;
                 for (String key : left) {
+                    if (me.daddychurchill.CityWorld.worldgen.CountryTrack.isKey(key))
+                        continue; // (a straight track of CityWorld's own land: below)
                     String[] ends = key.split(">"), a = ends[0].split(","), b = ends[1].split(",");
                     int ax = Integer.parseInt(a[0]), az = Integer.parseInt(a[1]), bx = Integer.parseInt(b[0]),
                             bz = Integer.parseInt(b[1]);
@@ -207,6 +295,13 @@ public final class TrackKits {
     public static void loaded(ServerLevel level, int chunkX, int chunkZ) {
         if (BEGUN.isEmpty() || level.dimension() != Level.OVERWORLD || !(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
             return;
+        // (only the tracks some chunk has been drawn with: nothing is planned here, on the server thread)
+        for (StraightTrack track : STRAIGHTS.values())
+            if (track.near(chunkX, chunkZ)) {
+                TrackKit kit = begunStraight(track);
+                if (kit != null)
+                    kit.loadedStraight(level, track);
+            }
         Railways railways = made.railwaysIfBuilt();
         if (railways == null)
             return;
@@ -236,6 +331,7 @@ public final class TrackKits {
             kit.clear();
         BEGUN.clear();
         HANDED.clear();
+        STRAIGHTS.clear();
         unfinished = List.of();
         file = null;
         dirty = false;

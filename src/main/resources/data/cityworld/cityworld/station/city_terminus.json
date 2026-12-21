@@ -1,0 +1,65 @@
+{
+  "where": {
+    "min_districts": 4
+  },
+  "platform": {
+    "surface": {
+      "minecraft:polished_andesite": 3,
+      "minecraft:smooth_stone": 1
+    },
+    "edge": "minecraft:polished_diorite",
+    "base": "minecraft:stone_bricks",
+    "head": true
+  },
+  "canopy": {
+    "type": "shed",
+    "length": 40,
+    "frame": "minecraft:polished_deepslate",
+    "glass": "minecraft:glass"
+  },
+  "building": {
+    "type": "house",
+    "length": 25,
+    "depth": 8,
+    "height": 6,
+    "walls": {
+      "minecraft:stone_bricks": 8,
+      "minecraft:cracked_stone_bricks": 1
+    },
+    "base": "minecraft:polished_andesite",
+    "trim": "minecraft:polished_deepslate",
+    "floor": {
+      "minecraft:polished_andesite": 1,
+      "minecraft:polished_diorite": 1
+    },
+    "ceiling": "minecraft:smooth_stone",
+    "roof": "flat",
+    "roof_block": "minecraft:smooth_stone",
+    "roof_slab": "minecraft:stone_brick_slab",
+    "windows": "minecraft:glass_pane",
+    "door": "minecraft:dark_oak_door",
+    "clock": true,
+    "rooms": true
+  },
+  "forecourt": {
+    "depth": 7,
+    "surface": {
+      "minecraft:stone_bricks": 3,
+      "minecraft:polished_andesite": 2
+    },
+    "edge": "minecraft:polished_deepslate",
+    "lamps": true,
+    "benches": true
+  },
+  "footbridge": {
+    "type": "none"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:polished_blackstone_wall",
+    "lamp_every": 8,
+    "bench": "minecraft:dark_oak_stairs",
+    "sign": "minecraft:dark_oak_sign",
+    "buffer": "minecraft:iron_block"
+  }
+}
