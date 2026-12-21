@@ -61,13 +61,22 @@ public final class RailwayDrawing {
         // the nearest cell of any line, per column
         double[] dist = new double[256];
         // and how near each track of a two-track line comes: the columns between the two are bed, not shoulder
-        double[][] track = new double[2][256];
+        double[][][] tracks = new double[links.size()][2][];
         int[] whichLink = new int[256], whichCell = new int[256];
         java.util.Arrays.fill(dist, Double.MAX_VALUE);
-        java.util.Arrays.fill(track[0], Double.MAX_VALUE);
-        java.util.Arrays.fill(track[1], Double.MAX_VALUE);
+        // and of each line by itself: where two cross, each is drawn (RailCrossingDrawing.Columns)
+        double[][] nearOf = new double[links.size()][];
+        int[][] cellOf = new int[links.size()][];
+        double[] none = new double[256];
+        java.util.Arrays.fill(none, Double.MAX_VALUE);
         for (int l = 0; l < links.size(); l++) {
             Railways.Link link = links.get(l);
+            double[][] track = tracks[l];
+            track[0] = track[1] = none;
+            if (link.twin()) {
+                track[0] = none.clone();
+                track[1] = none.clone();
+            }
             // a main line's second track is the first again, a few blocks to the side: the same cell, drawn twice
             for (int t = 0; t < (link.twin() ? 2 : 1); t++)
                 for (int i = 0; i < link.cells(); i++) {
@@ -85,34 +94,56 @@ public final class RailwayDrawing {
                                 whichLink[k] = l;
                                 whichCell[k] = i;
                             }
+                            if (d <= REACH) {
+                                if (nearOf[l] == null) {
+                                    nearOf[l] = none.clone();
+                                    cellOf[l] = new int[256];
+                                }
+                                if (d < nearOf[l][k]) {
+                                    nearOf[l][k] = d;
+                                    cellOf[l][k] = i;
+                                }
+                            }
                         }
                 }
         }
+        RailCrossingDrawing.Columns columns = new RailCrossingDrawing.Columns(railways, links, nearOf, cellOf, dist,
+                whichLink, minX, minZ);
+        BlockState stopLine = railways.gates() ? RailCrossingDrawing.lines(context) : null;
         int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         net.minecraft.world.level.chunk.CarvingMask carving = chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto
                 ? proto.getOrCreateCarvingMask() : null;
+        // a station built by kind (StationKinds) is drawn whole by StationDrawing, after the lines: not the platform here
+        boolean[][] byKind = new boolean[links.size()][];
+        for (int l = 0; l < links.size(); l++)
+            byKind[l] = StationDrawing.replaces(context, railways, links.get(l));
         int[] tops = new int[256];
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++)
                 tops[x << 4 | z] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        // (a second pass only where one line passes under another: the upper is drawn, then the lower under it)
+        for (int pass = 0; pass < columns.passes(); pass++)
         for (int x = 0; x < 16; x++)
             for (int z = 0; z < 16; z++) {
                 int k = x << 4 | z;
-                if (dist[k] == Double.MAX_VALUE)
+                if (!columns.at(pass, k))
                     continue;
-                Railways.Link link = links.get(whichLink[k]);
-                int i = whichCell[k];
-                double d = dist[k];
+                Railways.Link link = links.get(columns.link);
+                double[][] track = tracks[columns.link];
+                int i = columns.cellIndex;
+                double d = columns.d;
                 int bx = minX + x, bz = minZ + z;
                 int y = link.bed()[i];
                 if (y - 2 <= floor || y + 8 >= ceiling)
                     continue;
-                int sky = Math.max(tops[k], chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
-                int top = groundTop(chunk, cursor, bx, tops[k], bz, floor);
+                // what is over the line here and not its to clear: a road's deck, a line that crosses over it
+                int limit = columns.limit(pass, k, bx, bz, y);
+                int sky = Math.min(limit, Math.max(tops[k], chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z)));
+                int top = groundTop(chunk, cursor, bx, Math.min(limit, tops[k]), bz, floor);
                 BlockState dressing = dressing(chunk.getBlockState(cursor.set(bx, top, bz)));
                 Railways.Kind kind = link.kind()[i];
-                if (kind == Railways.Kind.BORE && hill(tops, x, z) < y + 8)
+                if (kind == Railways.Kind.BORE && hill(tops, x, z) < y + 8 && !link.stats().made().covered()[i])
                     kind = Railways.Kind.GROUND; // the hill does not reach over the crown here: a cut
                 if (carving != null && d <= 3.5)
                     for (int yy = Math.max(floor, y - 2); yy <= Math.min(ceiling - 1, y + 7); yy++)
@@ -125,10 +156,10 @@ public final class RailwayDrawing {
                         continue;
                     boolean wall = d > 2.5, shoulder = !inner;
                     if (wall) {
-                        for (int yy = y - 1; yy <= y + 6; yy++)
+                        for (int yy = y - 1; yy <= Math.min(y + 6, limit + 1); yy++)
                             chunk.setBlockState(cursor.set(bx, yy, bz), LINING);
                     } else {
-                        int roof = shoulder ? y + 5 : y + 6;
+                        int roof = Math.min(shoulder ? y + 5 : y + 6, limit);
                         for (int yy = y + 1; yy < roof; yy++)
                             chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
                         chunk.setBlockState(cursor.set(bx, roof, bz), d < 0.5 && i % LAMP_EVERY == 0 ? LAMP : LINING);
@@ -141,17 +172,18 @@ public final class RailwayDrawing {
                     }
                 } else if (kind == Railways.Kind.VIADUCT) {
                     if (d > 2.5) {
-                        if (link.stationCell(i))
+                        if (link.stationCell(i) && !byKind[whichLink[k]][i < Railways.STATION_LEN ? 0 : 1])
                             station(context, chunk, cursor, link, i, bx, bz, y, kind, top);
                         continue;
                     }
-                    for (int yy = Math.max(sky, y + 5); yy > y; yy--)
+                    for (int yy = Math.min(limit, Math.max(sky, y + 5)); yy > y; yy--)
                         chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
                     chunk.setBlockState(cursor.set(bx, y - 1, bz), BRICKS);
                     if (inner) {
                         bed(chunk, cursor, link, i, bx, y, bz, rail);
-                        // a pier under the middle every PIER_EVERY cells, down to the ground or the sea bed; never on a road
-                        if (i % PIER_EVERY == 0 && !link.overRoad()[i])
+                        // a pier under the middle every PIER_EVERY cells, down to the ground or the sea bed; never on a
+                        // road: at a crossing one outside each kerb, and one in a dual carriageway's median
+                        if (columns.pier(PIER_EVERY, k, bx, bz, y))
                             for (int yy = y - 2; yy > floor; yy--) {
                                 BlockState was = chunk.getBlockState(cursor.set(bx, yy, bz));
                                 if (!was.isAir() && was.getFluidState().isEmpty() && !was.canBeReplaced()
@@ -185,10 +217,11 @@ public final class RailwayDrawing {
                             } else
                                 chunk.setBlockState(cursor.set(bx, y, bz), dressing);
                         }
-                    }
+                    } else if (stopLine != null && d >= 3 && d < 4 && columns.carriageway(bx, bz, y))
+                        RailCrossingDrawing.stopLine(chunk, cursor, bx, y, bz, stopLine); // where the traffic waits
                 } else {
                     if (d <= 2.5) {
-                        for (int yy = Math.max(sky, y + 5); yy > y; yy--)
+                        for (int yy = Math.min(limit, Math.max(sky, y + 5)); yy > y; yy--)
                             chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
                         for (int yy = top + 1; yy < y; yy++)
                             chunk.setBlockState(cursor.set(bx, yy, bz), STONE);
@@ -201,7 +234,9 @@ public final class RailwayDrawing {
                         // the slopes: 1:1 down to the bed through higher ground, up to it from lower
                         double e = d - 2.5;
                         int cutTo = y + (int) Math.ceil(e), bankTo = y - (int) Math.ceil(e);
-                        if (top > cutTo) {
+                        if (columns.keepsOff(pass, k, bx, bz)) {
+                            // a road's, or another line's: not this line's to cut or bank
+                        } else if (top > cutTo) {
                             for (int yy = sky; yy > cutTo; yy--)
                                 chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
                             chunk.setBlockState(cursor.set(bx, cutTo, bz), dressing);
@@ -212,15 +247,16 @@ public final class RailwayDrawing {
                         }
                     }
                 }
-                if (link.stationCell(i))
+                if (link.stationCell(i) && !byKind[whichLink[k]][i < Railways.STATION_LEN ? 0 : 1])
                     station(context, chunk, cursor, link, i, bx, bz, y, kind, top);
                 buffer(chunk, cursor, link, bx, bz);
             }
         for (Railways.Link link : links) {
-            signals(railways, chunk, cursor, link, minX, minZ);
+            RailCrossingDrawing.furnish(railways, chunk, cursor, link, minX, minZ, railways.gates());
             for (int end = 0; end < 2; end++)
                 path(context, railways, chunk, cursor, link, end, minX, minZ);
         }
+        StationDrawing.draw(context, railways, chunk, links);
     }
 
     /** How far a station's path looks along the city's edge for a street to meet, either way, in blocks. */
@@ -245,6 +281,12 @@ public final class RailwayDrawing {
                 link.memo().set(end, known = planPath(context, railways, link, end));
         }
         return (List<int[]>) known;
+    }
+
+    /** Where a station's footpath leaves the platform: its first column {x, z, heading}, or null where it has none. */
+    static int[] pathStart(CityWorldGenerator context, Railways railways, Railways.Link link, int end) {
+        List<int[]> legs = pathOf(context, railways, link, end);
+        return legs.isEmpty() ? null : legs.get(0);
     }
 
     /** A station's footpath for the survey: its columns as {@code x,z,y,kind} (kind 1: across a street's verge). */
@@ -336,9 +378,14 @@ public final class RailwayDrawing {
         List<int[]> legs = List.of();
         double bestCost = Double.MAX_VALUE;
         int[] bestDoor = null;
-        int bestDeck = Integer.MIN_VALUE, bestStart = c;
+        int bestDeck = Integer.MIN_VALUE, bestStart = c, bestHeld = 0;
+        // a station with a building or a forecourt (StationKinds): the path leaves by its door and across its
+        // forecourt, level, and begins past them; by the platform's end only where there is no other way
+        boolean front = StationDrawing.hasFront(context, railways, link, end);
         for (int[] start : starts) {
             int head = start[1];
+            int[] inside = StationDrawing.leadAndHeld(context, railways, link, end, start[0], head == p);
+            int lead = inside[0];
             int off = head == p ? out - 1 : out - 2; // from the platform's edge, or along its middle
             int sx = link.x()[start[0]] + Railways.DX[p] * off, sz = link.z()[start[0]] + Railways.DZ[p] * off;
             for (int[] door : doors) {
@@ -349,7 +396,7 @@ public final class RailwayDrawing {
                     int x = sx, z = sz, deck = Integer.MIN_VALUE;
                     boolean good = true;
                     // clear of the platform first, the way the start faces
-                    for (int k = 0; k < 2; k++)
+                    for (int k = 0; k < lead; k++)
                         way.add(new int[] { x += Railways.DX[head], z += Railways.DZ[head], head });
                     for (int leg = 0; leg < 2 && good && deck == Integer.MIN_VALUE; leg++) {
                         boolean alongX = (leg == 0) == (order == 0);
@@ -368,7 +415,10 @@ public final class RailwayDrawing {
                     }
                     if (!good || way.size() >= bestCost)
                         continue;
-                    double cost = way.size();
+                    // (and a way out where the station's building has room before one where it has none)
+                    double cost = way.size() + (front && head != p ? 1000 : 0) + inside[2] * 500;
+                    if (cost >= bestCost)
+                        continue;
                     for (int k = 0; k < way.size() && cost < bestCost; k += 4)
                         if (railways.wetAt(way.get(k)[0], way.get(k)[1]))
                             cost += 4 * 8;
@@ -378,6 +428,7 @@ public final class RailwayDrawing {
                         bestDoor = deck == Integer.MIN_VALUE ? door : null;
                         bestDeck = deck;
                         bestStart = start[0];
+                        bestHeld = inside[1];
                     }
                 }
             }
@@ -385,18 +436,20 @@ public final class RailwayDrawing {
         // no street's end near: straight to the city's edge from the platform, where the city is that way
         for (int s = 0; s < starts.length && legs.isEmpty(); s++) {
             int head = starts[s][1];
+            int[] inside = StationDrawing.leadAndHeld(context, railways, link, end, starts[s][0], head == p);
+            int lead = inside[0];
             int off = head == p ? out - 1 : out - 2;
             int x = link.x()[starts[s][0]] + Railways.DX[p] * off, z = link.z()[starts[s][0]] + Railways.DZ[p] * off;
             List<int[]> way = new java.util.ArrayList<>();
             boolean met = false;
             int deck = Integer.MIN_VALUE;
-            for (int k = 0; k < PATH_REACH && !met; k++) {
+            for (int k = 0; k < PATH_REACH + lead && !met; k++) {
                 x += Railways.DX[head];
                 z += Railways.DZ[head];
-                deck = k < 2 ? Integer.MIN_VALUE : deckAt(railways, decks, x, z);
+                deck = k < lead ? Integer.MIN_VALUE : deckAt(railways, decks, x, z);
                 if (deck == Integer.MAX_VALUE)
                     break; // a bridge's parapet in the way
-                met = deck != Integer.MIN_VALUE || built(context, sites, known, x >> 4, z >> 4);
+                met = deck != Integer.MIN_VALUE || k >= lead && built(context, sites, known, x >> 4, z >> 4);
                 if (!met)
                     way.add(new int[] { x, z, head });
             }
@@ -404,13 +457,15 @@ public final class RailwayDrawing {
                 legs = way;
                 bestDeck = deck;
                 bestStart = starts[s][0];
+                bestHeld = inside[1];
             }
         }
         if (legs.isEmpty())
             return legs;
         CitySites.Site town = end == 0 ? link.a() : link.b();
         int from = link.bed()[Math.max(0, Math.min(n - 1, bestStart))] + 1; // the platform's own block
-        List<int[]> graded = grade(railways, legs, from, bestDeck != Integer.MIN_VALUE ? bestDeck : town.level());
+        List<int[]> graded = grade(railways, legs, from, bestDeck != Integer.MIN_VALUE ? bestDeck : town.level(),
+                Math.min(bestHeld, legs.size()));
         // at a narrow street the roadway is some way in from the lot's edge, across its verge: the path goes on to it
         // (owner, 2026-12-18: "doesnt go over verge")
         if (bestDoor != null) {
@@ -439,7 +494,7 @@ public final class RailwayDrawing {
      * is cut into the high side. It followed the ground block for block, and ended in a drop of two or three at a
      * platform on a bank and at a city's edge (owner, 2026-12-18: "struggles with elevations").
      */
-    private static List<int[]> grade(Railways railways, List<int[]> way, int from, int to) {
+    private static List<int[]> grade(Railways railways, List<int[]> way, int from, int to, int held) {
         int n = way.size();
         int[] h = new int[n];
         int last = -1, sea = railways.seaLevel();
@@ -452,10 +507,13 @@ public final class RailwayDrawing {
                 h[j] = (int) Math.round(h[last] + (h[i] - h[last]) * ((j - last) / (double) (i - last)));
             last = i;
         }
-        // within reach of both ends: a step a column from the platform's level and from the street's
+        // within reach of both ends: a step a column from the platform's level and from the street's ({@code held}:
+        // the first cells that lie on a station's own floor, through its building and across its forecourt: level)
         for (int i = 0; i < n; i++) {
-            int lo = Math.max(from - (i + 1), to - (n - i)), hi = Math.min(from + (i + 1), to + (n - i));
-            h[i] = lo > hi ? (int) Math.round(from + (to - from) * ((i + 1) / (double) (n + 1))) : Math.max(lo, Math.min(hi, h[i]));
+            int out = i - held;
+            int lo = Math.max(from - (out + 1), to - (n - i)), hi = Math.min(from + (out + 1), to + (n - i));
+            h[i] = out < 0 ? from
+                    : lo > hi ? (int) Math.round(from + (to - from) * ((i + 1) / (double) (n + 1))) : Math.max(lo, Math.min(hi, h[i]));
         }
         // and no step of more than one: the highest such line under the ground's
         for (int i = 1; i < n; i++)
@@ -534,7 +592,8 @@ public final class RailwayDrawing {
             for (int w = -1; w <= 1; w++) {
                 int bx = leg[0] - Railways.DZ[leg[2]] * w, bz = leg[1] + Railways.DX[leg[2]] * w;
                 if (bx < x0 || bx > x0 + 47 || bz < z0 || bz > z0 + 47 || !level.hasChunk(bx >> 4, bz >> 4)
-                        || built(context, sites, known, bx >> 4, bz >> 4))
+                        || built(context, sites, known, bx >> 4, bz >> 4)
+                        || StationDrawing.owns(context, railways, link, end, bx, bz))
                     continue;
                 // the ground under any tree, plant or water
                 int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, bx, bz) - 1;
@@ -637,55 +696,6 @@ public final class RailwayDrawing {
                         return true;
             }
         return false;
-    }
-
-    /**
-     * A signal each side of the line on both approaches to a level crossing, just past the cells kept at the deck's
-     * height: a post of polished blackstone wall with a lantern on it, three blocks off the track.
-     */
-    private static void signals(Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link,
-            int minX, int minZ) {
-        int n = link.cells();
-        for (int i = 0; i < n; i++) {
-            if (link.kind()[i] != Railways.Kind.LEVEL)
-                continue;
-            if (i == 0 || link.kind()[i - 1] != Railways.Kind.LEVEL)
-                post(railways, chunk, cursor, link, i - Railways.LEVEL_APRON - 1, -1, minX, minZ);
-            if (i == n - 1 || link.kind()[i + 1] != Railways.Kind.LEVEL)
-                post(railways, chunk, cursor, link, i + Railways.LEVEL_APRON + 1, 1, minX, minZ);
-        }
-    }
-
-    /**
-     * A post with a lantern each side of the track, three blocks out, at cell {@code j} of the line; a side whose spot is
-     * on the road (a road crossed on the slant) moves out along the line, {@code step} a cell, until it is off it.
-     */
-    private static void post(Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link,
-            int j0, int step, int minX, int minZ) {
-        for (int sign = -1; sign <= 1; sign += 2) {
-            int j = j0, bx = 0, bz = 0;
-            for (int k = 0; k < 24; k++, j += step) {
-                if (j < 1 || j >= link.cells() - 1)
-                    break;
-                int move = Railways.moveOf(link.x()[j + 1] - link.x()[j], link.z()[j + 1] - link.z()[j]);
-                int ox = -sign * Railways.DZ[move], oz = sign * Railways.DX[move];
-                // three blocks out from the track; on the side a main line's second track is, from that one
-                int out = 3 + (link.twinX() * ox + link.twinZ() * oz > 0 ? Railways.TWIN : 0);
-                bx = link.x()[j] + out * ox;
-                bz = link.z()[j] + out * oz;
-                if (!railways.onRoad(bx, bz, 1))
-                    break;
-            }
-            if (j < 1 || j >= link.cells() - 1 || railways.onRoad(bx, bz, 1))
-                continue;
-            int y = link.bed()[j];
-            if (bx < minX || bx > minX + 15 || bz < minZ || bz > minZ + 15)
-                continue;
-            solidify(chunk, cursor, bx, y, bz, STONE);
-            chunk.setBlockState(cursor.set(bx, y + 1, bz), POST);
-            chunk.setBlockState(cursor.set(bx, y + 2, bz), POST);
-            chunk.setBlockState(cursor.set(bx, y + 3, bz), SIGNAL);
-        }
     }
 
     /** The bed at one column: gravel, or under a powered rail a redstone block; and the rail on its own cell. */
@@ -867,6 +877,7 @@ public final class RailwayDrawing {
         for (Railways.Link link : links) {
             for (int end = 0; end < 2; end++)
                 layPath(context, railways, level, cursor, link, end, x0, z0);
+            RailCrossingDrawing.sweep(railways, level, cursor, link, x0, z0);
             java.util.Arrays.fill(dist, Double.MAX_VALUE);
             java.util.Arrays.fill(bedTop, Integer.MIN_VALUE);
             java.util.Arrays.fill(railBed, Integer.MIN_VALUE);
@@ -978,5 +989,6 @@ public final class RailwayDrawing {
                     }
                 }
         }
+        StationDrawing.sweep(context, railways, level, chunk, links);
     }
 }
