@@ -297,6 +297,11 @@ Every line = master's source as in wip23; patches `rail-port2/<line>.patch` save
 **Deployed `DEPLOYED-rail-create-mtr-wip6`** to `1.21.1` (Build-Commit `ae8bc372`, clean). Where the bullets below say
 "uncommitted" they describe the night it was built. The next `port-rail2.py` round's base is
 `~/.cache/cityworld-base-r13/src` (= master `6c148988`).
+**The sofa-join lift fix is proved** (mc1.21.1, Another Furniture 4.0.3, his seed, `hispack`, probe -47,-45 r4): a
+probe's chunks away from spawn never tick, so every sofa there stays `single` (701 of 701, a false alarm: my CityWorld-
+land "control" at 0,0 joined because the spawn area ticks); instead the saved chunks' pending `PostProcessing` lists
+were read: 540 of 540 sofas with a like neighbour marked on their own cell, 0 at the cell `lift` (3) under it. ⚠ To
+see a join happen, the probe must be at spawn, or read the `PostProcessing` list.
 **2026-12-20 23:50 to 12-21 01:00 (his look at wip23/wip3 on `1.21.1`; then "work through those fixes. and then port
 the create/mtr stuff to cityworld land cities too ... im off to bed - so press on - be mindful of limits"), ALL
 UNCOMMITTED:** (1) **No railway in his Cities-apart world:** he had turned on Roads' "Railways between towns", not
