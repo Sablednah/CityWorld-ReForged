@@ -1,0 +1,74 @@
+{
+  "where": {
+    "biomes": [
+      "#minecraft:is_badlands",
+      "#c:is_badlands",
+      "badlands",
+      "mesa"
+    ]
+  },
+  "platform": {
+    "surface": {
+      "minecraft:smooth_red_sandstone": 3,
+      "minecraft:cut_red_sandstone": 1
+    },
+    "edge": "minecraft:cut_red_sandstone",
+    "base": "minecraft:red_sandstone"
+  },
+  "canopy": {
+    "type": "pitched",
+    "length": 20,
+    "roof": "minecraft:red_sandstone_slab",
+    "posts": "minecraft:dark_oak_fence",
+    "post_every": 5
+  },
+  "building": {
+    "type": "house",
+    "length": 13,
+    "depth": 7,
+    "height": 4,
+    "walls": {
+      "minecraft:terracotta": 4,
+      "minecraft:orange_terracotta": 2,
+      "minecraft:brown_terracotta": 1,
+      "minecraft:light_gray_terracotta": 1
+    },
+    "base": "minecraft:red_sandstone",
+    "trim": "minecraft:stripped_dark_oak_log",
+    "floor": "minecraft:dark_oak_planks",
+    "ceiling": "minecraft:dark_oak_planks",
+    "roof": "pitched",
+    "roof_block": "minecraft:red_sandstone",
+    "roof_stairs": "minecraft:red_sandstone_stairs",
+    "roof_slab": "minecraft:red_sandstone_slab",
+    "windows": "minecraft:glass_pane",
+    "door": "minecraft:dark_oak_door",
+    "clock": true,
+    "rooms": true
+  },
+  "forecourt": {
+    "depth": 5,
+    "surface": {
+      "minecraft:smooth_red_sandstone": 2,
+      "minecraft:terracotta": 1
+    },
+    "edge": "minecraft:cut_red_sandstone",
+    "lamps": true,
+    "benches": true
+  },
+  "footbridge": {
+    "type": "covered",
+    "deck": "minecraft:dark_oak_planks",
+    "stairs": "minecraft:dark_oak_stairs",
+    "rail": "minecraft:dark_oak_fence",
+    "roof": "minecraft:red_sandstone_slab"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:dark_oak_fence",
+    "lamp_every": 8,
+    "bench": "minecraft:dark_oak_stairs",
+    "sign": "minecraft:dark_oak_sign",
+    "buffer": "minecraft:red_sandstone"
+  }
+}

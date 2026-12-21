@@ -143,6 +143,26 @@ public final class Subway {
         }
     }
 
+    /**
+     * Claim one given chunk of a platmap as its station, before {@link #placeStation} looks for one (which then
+     * leaves the platmap alone): a railway station of CityWorld's own land has its district's subway station planned
+     * beside it (worldgen/CountryRail). Asked while that platmap is planned, of that platmap alone; the tunnels
+     * follow from the station's place as they do from any other. False: no subway here, the platmap has a station,
+     * the chunk is on a road line or outside the interior, or it could not be set.
+     */
+    public static boolean placeStationAt(CityWorldGenerator generator, PlatMap platmap, int x, int z, int colour) {
+        if (!planned(generator) || platmap.subwayStation != null || x < 1 || x > PlatMap.Width - 2 || z < 1
+                || z > PlatMap.Width - 2 || x == RoadLot.PlatMapRoadInset - 1 || x == PlatMap.Width - RoadLot.PlatMapRoadInset
+                || z == RoadLot.PlatMapRoadInset - 1 || z == PlatMap.Width - RoadLot.PlatMapRoadInset || !platmap.isEmptyLot(x, z))
+            return false;
+        SubwayStationLot lot = new SubwayStationLot(platmap, platmap.originX + x, platmap.originZ + z,
+                Math.floorMod(colour, LINE_COLOURS.length));
+        if (!platmap.setLot(x, z, lot))
+            return false;
+        platmap.subwayStation = new int[] { x, z };
+        return true;
+    }
+
     /** The station of the platmap holding chunk {@code (chunkX, chunkZ)}, as absolute chunk coords, or null. */
     public static int[] stationNear(CityWorldGenerator generator, int chunkX, int chunkZ) {
         return stationOf(generator.getPlatMap(chunkX, chunkZ));

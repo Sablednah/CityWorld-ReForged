@@ -62,7 +62,9 @@ public final class RealBlocks extends SupportBlocks {
 				return false;
 			net.minecraft.server.level.ServerLevel lvl = sla.getLevel();
 			net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(getOriginX() + x, y, getOriginZ() + z);
-			return sla.getBiome(pos).value().coldEnoughToSnow(pos, lvl.getSeaLevel());
+			// the height the test goes by is the real one: a city on vanilla land is drawn below where it stands
+			int lift = me.daddychurchill.CityWorld.worldgen.ShiftedRegion.shiftOf(sla);
+			return sla.getBiome(pos).value().coldEnoughToSnow(lift == 0 ? pos : pos.above(lift), lvl.getSeaLevel());
 		} catch (Throwable t) {
 			return false;
 		}
