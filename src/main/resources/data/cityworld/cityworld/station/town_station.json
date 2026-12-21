@@ -1,0 +1,63 @@
+{
+  "where": {
+    "min_districts": 3,
+    "max_districts": 3
+  },
+  "platform": {
+    "surface": "minecraft:polished_andesite",
+    "edge": "minecraft:smooth_stone",
+    "base": "minecraft:stone_bricks"
+  },
+  "canopy": {
+    "type": "flat",
+    "length": 24,
+    "roof": "minecraft:smooth_stone_slab",
+    "posts": "minecraft:spruce_fence",
+    "post_every": 6
+  },
+  "building": {
+    "type": "house",
+    "length": 15,
+    "depth": 7,
+    "height": 4,
+    "walls": {
+      "minecraft:bricks": 1
+    },
+    "base": "minecraft:stone_bricks",
+    "trim": "minecraft:stone_bricks",
+    "floor": "minecraft:spruce_planks",
+    "ceiling": "minecraft:spruce_planks",
+    "roof": "pitched",
+    "roof_block": "minecraft:deepslate_tiles",
+    "roof_stairs": "minecraft:deepslate_tile_stairs",
+    "roof_slab": "minecraft:deepslate_tile_slab",
+    "windows": "minecraft:glass_pane",
+    "door": "minecraft:spruce_door",
+    "clock": true,
+    "rooms": true
+  },
+  "forecourt": {
+    "depth": 5,
+    "surface": {
+      "minecraft:stone_bricks": 4,
+      "minecraft:andesite": 1
+    },
+    "edge": "minecraft:smooth_stone",
+    "lamps": true,
+    "benches": true
+  },
+  "footbridge": {
+    "type": "open",
+    "deck": "minecraft:stone_bricks",
+    "stairs": "minecraft:stone_brick_stairs",
+    "rail": "minecraft:iron_bars"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:spruce_fence",
+    "lamp_every": 8,
+    "bench": "minecraft:spruce_stairs",
+    "sign": "minecraft:spruce_sign",
+    "buffer": "minecraft:iron_block"
+  }
+}

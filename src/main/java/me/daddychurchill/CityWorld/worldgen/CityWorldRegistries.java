@@ -50,5 +50,7 @@ public final class CityWorldRegistries {
         DynamicRegistries.register(LookSwaps.SWAPS, LookSwaps.File.CODEC);
         DynamicRegistries.register(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
         DynamicRegistries.register(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
+        // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
+        DynamicRegistries.register(StationKinds.STATIONS, StationKinds.Kind.CODEC);
     }
 }
