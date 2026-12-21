@@ -141,7 +141,7 @@ public final class Block {
             BlockState old = level.getBlockState(pos);
             if (old.hasBlockEntity() && old.getBlock() != state.getBlock())
                 try {
-                    level.getChunk(pos).removeBlockEntity(pos);
+                    level.getChunk(pos).removeBlockEntity(inChunk(pos));
                 } catch (RuntimeException e) {
                     // a chunk that will not say: the write goes on as it always did
                 }
@@ -156,7 +156,7 @@ public final class Block {
                 && state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock maker)
             try {
                 if (maker.newBlockEntity(pos, state) == null)
-                    level.getChunk(pos).removeBlockEntity(pos);
+                    level.getChunk(pos).removeBlockEntity(inChunk(pos));
             } catch (RuntimeException e) {
                 // a block that cannot say during generation keeps its placeholder, as before
             }
@@ -212,4 +212,16 @@ public final class Block {
     public String toString() {
         return "Block(" + pos.toShortString() + " = " + getBlockData().getBlock() + ")";
     }
+    /**
+     * Where a position of this block's level lies in the chunk itself. On vanilla land a city is drawn through a
+     * region that lifts every position by the city's shift, and a call straight on the chunk is not lifted: it
+     * dropped the placeholder of the cell that many blocks below and left the one meant, and the loot pass then asked
+     * for an entity the block does not have ("Tried to access a block entity before it was created", 3,301 lines in
+     * one flight over a city with Decocraft and Cluttered; owner, 2026-12-20).
+     */
+    private BlockPos inChunk(BlockPos pos) {
+        int lift = me.daddychurchill.CityWorld.worldgen.ShiftedRegion.shiftOf(level);
+        return lift == 0 ? pos : pos.above(lift);
+    }
+
 }

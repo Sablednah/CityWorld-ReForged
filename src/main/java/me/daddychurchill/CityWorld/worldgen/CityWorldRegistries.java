@@ -51,5 +51,7 @@ public final class CityWorldRegistries {
         DynamicRegistries.register(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
         // kinds of road (RoadKinds): what a road is made of by district, tier, look and zone
         DynamicRegistries.register(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
+        // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
+        DynamicRegistries.register(StationKinds.STATIONS, StationKinds.Kind.CODEC);
     }
 }

@@ -257,7 +257,7 @@ public final class ShopFitter {
      * {@code #cityworld:shop/wares}, which any shop takes. Both ship empty: a mod with shop fittings fills them
      * (Yuushya Townscape's goods shelves, 7.4).
      */
-    static List<Material> tradeWares(ShopTrade trade) {
+    public static List<Material> tradeWares(ShopTrade trade) {
         List<Material> own = MaterialTags.resolve(TRADE_WARES.get(trade));
         return own.isEmpty() ? MaterialTags.resolve(SHOP_WARES) : own;
     }
@@ -338,7 +338,7 @@ public final class ShopFitter {
     }
 
     /** The vanilla job-site block that marks each trade (all present in {@code Material}). */
-    private static Material jobBlockFor(ShopTrade trade) {
+    public static Material jobBlockFor(ShopTrade trade) {
         return switch (trade) {
             case NEWSAGENT, BOOKSHOP -> Material.LECTERN;
             case GREENGROCER -> Material.COMPOSTER;
@@ -359,7 +359,12 @@ public final class ShopFitter {
     }
 
     /** A shop-front mat colour that hints at the trade. */
-    private static Material matFor(ShopTrade trade) {
+    /** What stands on a shop's counter where a pack supplies one ({@code #cityworld:shop/till}; empty as shipped). */
+    public static List<Material> tills() {
+        return MaterialTags.resolve(SHOP_TILL);
+    }
+
+    public static Material matFor(ShopTrade trade) {
         return switch (trade) {
             case BUTCHER -> Material.RED_CARPET;
             case FISHMONGER -> Material.LIGHT_BLUE_CARPET;
