@@ -58,6 +58,19 @@ public final class MaterialTags {
     public static final TagKey<Block> BUILD_MODERN_STONES = key("cityworld:build/modern_stones");
     /** A paved square's stones (Plats/PlazaLot): two picks per site, the paving and its lines. */
     public static final TagKey<Block> BUILD_PLAZA = key("cityworld:build/plaza");
+    /** A railway viaduct's brick on CityWorld's own land (its stairs, wall and slab are found by name), the plate
+     *  of its girder spans, and the paving of the footway along its arches (worldgen/CountryRailDrawing). */
+    public static final TagKey<Block> RAIL_VIADUCT_BRICK = key("cityworld:rail/viaduct_brick");
+    public static final TagKey<Block> RAIL_VIADUCT_GIRDER = key("cityworld:rail/viaduct_girder");
+    public static final TagKey<Block> RAIL_ARCH_FOOTWAY = key("cityworld:rail/arch_footway");
+    /** The roller shutter of a unit in a railway arch (worldgen/ArchUnits). */
+    public static final TagKey<Block> RAIL_ARCH_SHUTTER = key("cityworld:rail/arch_shutter");
+    /** The machines of a machine shop in a railway arch of an industrial district (worldgen/ArchUnits). */
+    public static final TagKey<Block> RAIL_ARCH_MACHINE = key("cityworld:rail/arch_machine");
+    /** The fence along a railway on CityWorld's own land through an industrial district (worldgen/CountryRailDrawing). */
+    public static final TagKey<Block> RAIL_INDUSTRIAL_FENCE = key("cityworld:rail/industrial_fence");
+    /** A panel in that fence now and then (a pack's graffiti, a hoarding): empty unless a pack fills it. */
+    public static final TagKey<Block> RAIL_INDUSTRIAL_PANEL = key("cityworld:rail/industrial_panel");
     /** The End's own building blocks, blended into the build pools of a CityWorld End; see {@code MaterialProvider}. */
     public static final TagKey<Block> BUILD_END_STONES = key("cityworld:build/end_stones");
 

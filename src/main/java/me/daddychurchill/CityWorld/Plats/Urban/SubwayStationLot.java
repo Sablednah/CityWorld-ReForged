@@ -139,10 +139,16 @@ public class SubwayStationLot extends BuildingLot {
         return "Subway";
     }
 
+    /** A road, or the ground of a railway station this station was planned beside (its square, the foot of its stairs). */
+    private static boolean opensOnto(PlatMap platmap, int x, int z) {
+        return platmap.isExistingRoad(x, z)
+                || platmap.inBounds(x, z) && platmap.getLot(x, z) instanceof me.daddychurchill.CityWorld.Plats.RailLot;
+    }
+
     /** Which sides of this chunk face a road: {N, S, E, W}. */
     private static boolean[] roadSides(PlatMap platmap, int platX, int platZ) {
-        return new boolean[] { platmap.isExistingRoad(platX, platZ - 1), platmap.isExistingRoad(platX, platZ + 1),
-                platmap.isExistingRoad(platX + 1, platZ), platmap.isExistingRoad(platX - 1, platZ) };
+        return new boolean[] { opensOnto(platmap, platX, platZ - 1), opensOnto(platmap, platX, platZ + 1),
+                opensOnto(platmap, platX + 1, platZ), opensOnto(platmap, platX - 1, platZ) };
     }
 
     /**
@@ -150,25 +156,51 @@ public class SubwayStationLot extends BuildingLot {
      * for the name on the outside), five high, white tile with a glass band and the line's stripe, brick
      * corners and pillars, a flat roof, a doorway in every road-facing wall (the south one if none), the
      * name over each door inside and out, lit, with a ticket booth in the middle.
+     * <p>One building with a railway station ({@code CountryRailDrawing.wingOf}; the railway of CityWorld's own land,
+     * where the two were planned together and the seed deals them so): the hall is built of the station kind's
+     * walls, trim, windows and roof, the line's colour over its doors alone, and the railway station's name beside the
+     * subway's outside. Where the station's own building stands against the hall's west side the hall has no
+     * pavement and no wall of its own there: the building's end wall, with its doorway, is the wall between them.
      */
     private void ticketHall(CityWorldGenerator generator, RealBlocks chunk, PlatMap platmap, int platX, int platZ,
             int floor, int stand, String name) {
         Material stripe = lineColour();
+        me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.Wing wing = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing
+                .wingOf(generator, platmap, platX, platZ);
+        me.daddychurchill.CityWorld.worldgen.StationKinds.Station kind = wing == null ? null : wing.kind();
+        // against the station's building: the hall runs to the chunk's west edge, and from the building's front wall
+        // south that edge is open to the building's end wall
+        int west = wing != null && wing.depth() > 0 ? 0 : 1, shared = wing != null && wing.depth() > 0 ? 18 - wing.depth() : 99;
+        Material trim = kind == null ? Subway.RING : Material.of(kind.trim().getBlock());
+        Material glazing = kind == null ? Material.GLASS_PANE : Material.of(kind.windows().getBlock());
         chunk.setLayer(floor, Subway.PLATFORM);
         chunk.setBlocks(0, 16, stand, stand + 7, 0, 16, Material.AIR);
-        for (int i = 1; i <= 14; i++)
-            for (int[] w : new int[][] { { i, 1 }, { i, 14 }, { 1, i }, { 14, i } }) {
-                int x = w[0], z = w[1];
-                boolean pillar = i == 1 || i == 14 || i % 4 == 2;
-                chunk.setBlock(x, stand, z, pillar ? Subway.RING : Subway.HALL_WALL);
-                chunk.setBlocks(x, stand + 1, stand + 3, z, pillar ? Subway.RING : Material.GLASS_PANE);
-                chunk.setBlock(x, stand + 3, z, pillar ? Subway.RING : stripe);
-                chunk.setBlock(x, stand + 4, z, pillar ? Subway.RING : Subway.HALL_WALL);
+        for (int x = west; x <= 14; x++)
+            for (int z = 1; z <= 14; z++) {
+                boolean sideWall = x == west || x == 14;
+                if (!sideWall && z != 1 && z != 14 || x == 0 && z >= shared && z < 14)
+                    continue;
+                int i = sideWall ? z : x;
+                boolean pillar = sideWall && (z == 1 || z == 14) || i % 4 == 2;
+                for (int y = stand; y <= stand + 4; y++) {
+                    Material here;
+                    if (pillar)
+                        here = trim;
+                    else if (y == stand + 1 || y == stand + 2)
+                        here = glazing;
+                    else if (kind == null)
+                        here = y == stand + 3 ? stripe : Subway.HALL_WALL;
+                    else
+                        here = Material.of(kind.walls().at(generator.getWorldSeed(), chunk.getBlockX(x), y, chunk.getBlockZ(z)).getBlock());
+                    chunk.setBlock(x, y, z, here);
+                }
+                // a low parapet
+                Material parapet = kind == null ? Subway.RING : pillar ? trim
+                        : kind.roofSlab() != null ? Material.of(kind.roofSlab().getBlock()) : null;
+                if (parapet != null)
+                    chunk.setBlock(x, stand + 6, z, parapet);
             }
-        chunk.setBlocks(1, 15, stand + 5, stand + 6, 1, 15, Subway.SHELL); // the roof
-        for (int i = 1; i <= 14; i++) // a low parapet
-            for (int[] w : new int[][] { { i, 1 }, { i, 14 }, { 1, i }, { 14, i } })
-                chunk.setBlock(w[0], stand + 6, w[1], Subway.RING);
+        chunk.setBlocks(west, 15, stand + 5, stand + 6, 1, 15, kind == null ? Subway.SHELL : Material.of(kind.roofBlock().getBlock())); // the roof
 
         boolean[] roads = roadSides(platmap, platX, platZ);
         if (!roads[0] && !roads[1] && !roads[2] && !roads[3])
@@ -182,10 +214,12 @@ public class SubwayStationLot extends BuildingLot {
             case 2 -> BlockFace.WEST;
             default -> BlockFace.EAST;
             };
-            int wall = side == 0 || side == 3 ? 1 : 14; // where that wall stands
+            int wall = side == 3 ? west : side == 0 ? 1 : 14; // where that wall stands
             for (int along = 7; along <= 9; along++) { // three wide, between the pillars at 6 and 10
                 int x = side < 2 ? along : wall, z = side < 2 ? wall : along;
                 chunk.setBlocks(x, stand, stand + 3, z, Material.AIR);
+                if (kind != null) // one building with the railway's: the subway line's colour is over its doors
+                    chunk.setBlock(x, stand + 3, z, stripe);
             }
             // the name over the door: inside, facing into the hall, and outside, facing the street
             for (int face = 0; face < 2; face++) {
@@ -193,8 +227,14 @@ public class SubwayStationLot extends BuildingLot {
                 int sx = side < 2 ? 7 : wall + (side == 2 ? -d : d), sz = side < 2 ? wall + (side == 0 ? d : -d) : 7;
                 int dx = side < 2 ? 1 : 0, dz = side < 2 ? 0 : 1;
                 BlockFace facing = face == 0 ? into : into.getOppositeFace();
+                if (sx < 0 || sx > 15 || sz < 0 || sz > 15)
+                    continue; // (a wall on the chunk's edge: its outside is another chunk's)
                 chunk.setWallSign(sx, stand + 3, sz, facing, "SUBWAY", name, "Station");
-                chunk.setWallSign(sx + dx, stand + 3, sz + dz, facing, face == 0 ? "\u2193 platforms" : "SUBWAY", "", "");
+                if (face == 1 && wing != null)
+                    chunk.setWallSign(sx + dx, stand + 3, sz + dz, facing,
+                            me.daddychurchill.CityWorld.Support.PlaceNames.fit(wing.name() == null ? "" : wing.name(), 15), "Station", "");
+                else
+                    chunk.setWallSign(sx + dx, stand + 3, sz + dz, facing, face == 0 ? "\u2193 platforms" : "SUBWAY", "", "");
             }
         }
 

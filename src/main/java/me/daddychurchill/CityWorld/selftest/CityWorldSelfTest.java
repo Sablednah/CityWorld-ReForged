@@ -279,6 +279,8 @@ public final class CityWorldSelfTest {
             checkRoadKinds(server);
             checkTautDeck();
             checkRailways();
+            checkStations();
+            checkCountryRail();
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4214,10 +4216,10 @@ public final class CityWorldSelfTest {
         me.daddychurchill.CityWorld.worldgen.CitySites.Heights land = (x, z) -> x >= ridgeX0 && x <= ridgeX1 ? 110
                 : z >= riverZ0 && z <= riverZ1 ? 55 : 70;
         var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
-        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3);
+        var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3, true);
         java.util.List<String> signatures = new java.util.ArrayList<>();
         int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0;
-        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>(), crossed = new java.util.TreeMap<>();
         for (int pass = 0; pass < 2; pass++) {
             var sites = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, land,
                     (x, z) -> z >= riverZ0 && z <= riverZ1 && !(x >= ridgeX0 && x <= ridgeX1), cities);
@@ -4309,28 +4311,66 @@ public final class CityWorldSelfTest {
                         fail(name + ": " + touching + " rails of its second track touch the first");
                 }
             }
-            if (pass == 0)
+            if (pass == 0) {
                 refused = refusals.size();
+                // between lines: a real distance, or a crossing with a loading gauge of clear air
+                for (String wrong : me.daddychurchill.CityWorld.worldgen.Railways.tooClose(links, rails.apart(),
+                        rails.rules().clearance()))
+                    fail("railways: " + wrong);
+                // (and that check can see: a line laid on top of a copy of itself is the plainest breach there is)
+                if (!links.isEmpty() && me.daddychurchill.CityWorld.worldgen.Railways
+                        .tooClose(java.util.List.of(links.get(0), links.get(0)), rails.apart(), rails.rules().clearance()).isEmpty())
+                    fail("railways: the check of lines too close to each other does not see a line laid on top of another");
+                for (var link : links)
+                    for (var c : link.stats().made().list()) {
+                        crossed.merge(c.way() + " " + c.meets(), 1, Integer::sum);
+                        if (c.way() == me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL
+                                && c.meets() != me.daddychurchill.CityWorld.worldgen.Crossings.Meets.ROAD)
+                            fail("railways: a level crossing of a " + c.meets());
+                    }
+            }
             signatures.add(signature.toString());
         }
         if (lines == 0)
             fail("railways: no line planned among four cells of flat land (" + refused + " refused)");
         if (!signatures.get(0).equals(signatures.get(1)))
             fail("railways: the same land planned twice gave different lines");
-        // the crossings table: a railway never meets another on the level, a wide road is only ever bridged
-        if (!me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.RAILWAY, true).isEmpty())
-            fail("railways: the crossings table lets a railway cross a railway");
-        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.WIDE_ROAD, true)
-                .contains(me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL))
+        // the crossings table: a railway never meets another on the level (vanilla rails cannot cross), a wide road is
+        // only ever bridged, and each switch takes its way out of the table
+        var meetsRail = me.daddychurchill.CityWorld.worldgen.Crossings.Meets.RAILWAY;
+        var meetsRoad = me.daddychurchill.CityWorld.worldgen.Crossings.Meets.ROAD;
+        var meetsWide = me.daddychurchill.CityWorld.worldgen.Crossings.Meets.WIDE_ROAD;
+        var wayLevel = me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL;
+        var wayOver = me.daddychurchill.CityWorld.worldgen.Crossings.Way.OVER;
+        var wayUnder = me.daddychurchill.CityWorld.worldgen.Crossings.Way.UNDER;
+        var byDefault = me.daddychurchill.CityWorld.worldgen.Crossings.Rules.DEFAULT;
+        var railWays = me.daddychurchill.CityWorld.worldgen.Crossings.ways(meetsRail, byDefault);
+        if (railWays.contains(wayLevel) || !railWays.contains(wayOver) || !railWays.contains(wayUnder))
+            fail("railways: the crossings table gives a railway meeting a railway " + railWays + ", not over and under only");
+        if (!me.daddychurchill.CityWorld.worldgen.Crossings.ways(meetsRail,
+                new me.daddychurchill.CityWorld.worldgen.Crossings.Rules(true, true, false, 8)).isEmpty())
+            fail("railways: lines told not to cross each other, and the table still lets them");
+        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(meetsWide, true).contains(wayLevel))
             fail("railways: the crossings table lets a railway cross a dual carriageway on the level");
-        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(me.daddychurchill.CityWorld.worldgen.Crossings.Meets.ROAD, false)
-                .contains(me.daddychurchill.CityWorld.worldgen.Crossings.Way.LEVEL))
+        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(meetsRoad, false).contains(wayLevel))
             fail("railways: level crossings turned off, and the table still offers one");
+        if (me.daddychurchill.CityWorld.worldgen.Crossings.ways(meetsRoad,
+                new me.daddychurchill.CityWorld.worldgen.Crossings.Rules(true, false, true, 8)).contains(wayUnder))
+            fail("railways: road bridges turned off, and the table still passes a line under a road on the ground");
+        // and the way is chosen by the ground: on the level where road and line are one height, over where the line is
+        // already high, under where it is low
+        for (int[] ask : new int[][] { { 70, 0 }, { 79, 1 }, { 60, 2 } }) {
+            var first = me.daddychurchill.CityWorld.worldgen.Crossings.order(meetsRoad, byDefault, ask[0], 70, 70, 70).get(0);
+            var want = ask[1] == 0 ? wayLevel : ask[1] == 1 ? wayOver : wayUnder;
+            if (first != want)
+                fail("railways: a line at y" + ask[0] + " meeting a road at y70 would first try " + first + ", not " + want);
+        }
         if (me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.enabled())
             fail("railways: on by default");
         // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
-        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2);
+        var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2, false)
+                .withCrossings(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.RailCrossings(false, false, 10, 32, 50, false));
         var written = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(asked)).result().orElse(null);
         var read = written == null ? null : codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
         if (read == null || !asked.equals(read.railways()))
@@ -4340,6 +4380,8 @@ public final class CityWorldSelfTest {
             var old = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
             if (old == null || old.railways().enabled())
                 fail("cities without a railways group does not read as railways off");
+            else if (!old.railways().crossings().equals(me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.RailCrossings.DEFAULT))
+                fail("railways without a crossings group does not read as the default crossings: " + old.railways().crossings());
         } else
             fail("cities.railways is not written under that name in the cities group: " + written);
         // cities.riverWalls the same way: the default where it was never written, and its own value back
@@ -4350,9 +4392,16 @@ public final class CityWorldSelfTest {
             var off = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
             if (off == null || off.riverWalls() != 0)
                 fail("cities.riverWalls 0 did not survive its codec");
+            // ...and cities.riverQuays beside it
+            if (off != null && off.riverQuays() != me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.RIVER_QUAYS)
+                fail("cities.riverQuays does not read as its default where it is not asked for: " + off.riverQuays());
+            written.getAsJsonObject().addProperty("riverQuays", 5);
+            var five = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
+            if (five == null || five.riverQuays() != 5 || five.riverWalls() != 0)
+                fail("cities.riverQuays 5 did not survive its codec");
         }
         report.put("railways.check", lines + " lines (" + doubles + " of two tracks), " + refused + " refused, " + cells + " cells " + kinds
-                + "; at most " + widest + " rails between powered rails; the same planned twice");
+                + "; crossings " + crossed + "; at most " + widest + " rails between powered rails; the same planned twice");
     }
 
     /**
@@ -4405,6 +4454,54 @@ public final class CityWorldSelfTest {
             fail("highway smoothing: of 200 bands " + outside + " lines leave their band, " + steep + " are steeper than the grade, "
                     + longer + " are longer than the band's middle, " + bent + " are bent where a straight line fits");
         report.put("highways.taut", "200 bands: " + outside + " outside, " + steep + " steep, " + longer + " longer, " + bent + " bent");
+        checkHighwayJunctionEnd();
+    }
+
+    /**
+     * A road that ends at a junction with a bigger road (8.0, {@code cities.highways.merge}) is cut square there and
+     * keeps its width to it; an end at a gate is rounded and narrows to the street. On a road laid out by hand: a
+     * motorway of 200 blocks along x, asked about a column 3 blocks past each end and about its width 10 blocks in.
+     */
+    private void checkHighwayJunctionEnd() {
+        int n = 101;
+        double[] xs = new double[n], zs = new double[n], h = new double[n];
+        int[] ys = new int[n];
+        var kinds = new me.daddychurchill.CityWorld.worldgen.Highways.Kind[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = i * me.daddychurchill.CityWorld.worldgen.Highways.STEP;
+            ys[i] = 70;
+            h[i] = 70;
+            kinds[i] = me.daddychurchill.CityWorld.worldgen.Highways.Kind.GROUND;
+        }
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        for (int join = 0; join < 4; join++) {
+            boolean joinA = (join & 1) != 0, joinB = (join & 2) != 0;
+            var link = new me.daddychurchill.CityWorld.worldgen.Highways.Link(null, null, xs, zs, ys, h, kinds, -40, -40, 240, 40, 0,
+                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 });
+            var links = java.util.List.of(link);
+            boolean pastA = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, -3, 0.5, 20) != null;
+            boolean pastB = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 203, 0.5, 20) != null;
+            boolean beside = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 100, 3.5, 20) != null;
+            if (pastA == joinA || pastB == joinB || !beside)
+                wrong.add("ends " + joinA + "/" + joinB + ": a column past a is " + (pastA ? "the road's" : "not the road's")
+                        + ", past b " + (pastB ? "the road's" : "not the road's") + ", beside its middle "
+                        + (beside ? "the road's" : "not the road's"));
+            if (link.halfAt(10) != (joinA ? 10 : 4) || link.halfAt(190) != (joinB ? 10 : 4) || link.halfAt(100) != 10)
+                wrong.add("ends " + joinA + "/" + joinB + ": half its width 10 blocks in is " + link.halfAt(10) + " and "
+                        + link.halfAt(190) + ", in the middle " + link.halfAt(100));
+        }
+        if (!wrong.isEmpty())
+            fail("a highway's end at a junction: " + wrong);
+        var on = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Highways.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result().orElse(null);
+        com.google.gson.JsonObject asked = new com.google.gson.JsonObject();
+        asked.addProperty("merge", false);
+        var off = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Highways.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, asked).result().orElse(null);
+        if (on == null || !on.merge() || off == null || off.merge())
+            fail("cities.highways.merge: unset reads " + (on == null ? "nothing" : on.merge()) + ", false reads "
+                    + (off == null ? "nothing" : off.merge()));
+        report.put("highways.junction", "four ends cut or rounded as asked, " + wrong.size() + " wrong; merge on by default");
     }
 
     private void checkRoadKinds(MinecraftServer server) {
@@ -4497,6 +4594,171 @@ public final class CityWorldSelfTest {
             fail("road kinds: no road within six platmaps of the origin is a highway (" + laid + ")");
         if (!laid.containsKey("main") || !laid.containsKey("side"))
             fail("road kinds: no road within six platmaps of the origin keeps the world's own road (" + laid + ")");
+    }
+
+    /**
+     * The railways of CityWorld's own land (8.0, {@code worldgen/CountryRail}; {@code roads.kinds.railways}): off
+     * unless asked for and never in a world made before road kinds; on, the lines, stations and segments are the
+     * same on a second planner asked in another order, every chunk of a built segment answers as a piece of it and
+     * none beyond a buffer does, a platmap's plan holds a rail lot, a street or wild land on every one, the bridge
+     * over another line climbs a block at a time with a powered rail on every climb, and a cart is never more than
+     * {@code poweredEvery} rails (a street's width more at a level crossing) from a powered one.
+     */
+    private void checkCountryRail() {
+        var data = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
+        var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryRailways.DEFAULT;
+        if (def.enabled() || data.roads().kinds().railways().enabled())
+            fail("country railways: on by default");
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryRailways.CODEC;
+        var absent = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result();
+        var asked = codec.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"enabled\":true,\"every\":2,\"doubleTrack\":0}")).result();
+        if (absent.isEmpty() || !absent.get().equals(def) || asked.isEmpty() || !asked.get().enabled() || asked.get().every() != 2
+                || asked.get().doubleTrack() != 0 || asked.get().poweredEvery() != def.poweredEvery())
+            fail("country railways: the setting through its codec reads " + absent + " when absent and " + asked + " when asked for");
+        var withRail = data.withRoads(data.roads().withKinds(data.roads().kinds().withRailways(def.withEnabled(true))));
+        java.util.function.BiFunction<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, Boolean, CityWorldGenerator> world = (
+                settings, kinds) -> {
+            CityWorldGenerator g = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320, java.util.Optional.empty(),
+                    settings);
+            g.roadKinds = kinds;
+            g.countryRail = me.daddychurchill.CityWorld.worldgen.CountryRail.of(g);
+            return g;
+        };
+        if (world.apply(data, true).countryRail != null)
+            fail("country railways: planned with the setting off");
+        if (world.apply(withRail, false).countryRail != null)
+            fail("country railways: planned in a world made before road kinds");
+        CityWorldGenerator one = world.apply(withRail, true), two = world.apply(withRail, true);
+        var rail = one.countryRail;
+        var again = two.countryRail;
+        if (rail == null) {
+            fail("country railways: none with the setting on");
+            return;
+        }
+        final int w = PlatMap.Width, reach = 16;
+        int lines = 0, stations = 0, built = 0, twin = 0, refused = 0, chunks = 0, differ = 0, bad = 0, beside = 0, bridges = 0;
+        java.util.List<int[]> walked = new java.util.ArrayList<>(); // {axis, line, first chunk, last chunk} of built segments
+        for (int axis = 0; axis < 2; axis++) {
+            boolean ns = axis == 1;
+            for (int line = -reach; line <= reach; line++) {
+                if (!rail.lineAt(ns, line))
+                    continue;
+                lines++;
+                if (rail.lineAt(ns, line + 1))
+                    beside++;
+                int from = ns ? me.daddychurchill.CityWorld.worldgen.CountryRail.STATION_NS
+                        : me.daddychurchill.CityWorld.worldgen.CountryRail.STATION_WE;
+                for (int p = -reach; p <= reach; p++) {
+                    if (!rail.stationOf(ns, line, p))
+                        continue;
+                    stations++;
+                    var s = rail.segmentFrom(ns, line, p);
+                    if (s == null)
+                        continue;
+                    if (s.built()) {
+                        built++;
+                        if (s.twin())
+                            twin++;
+                        walked.add(new int[] { axis, line, s.from() * w + from, s.to() * w + from + 1 });
+                    } else
+                        refused++;
+                }
+            }
+        }
+        // the second planner, asked from the far end back: the same answers
+        for (int axis = 1; axis >= 0; axis--)
+            for (int line = reach; line >= -reach; line--) {
+                boolean ns = axis == 1;
+                if (rail.lineAt(ns, line) != again.lineAt(ns, line))
+                    differ++;
+                for (int p = reach; p >= -reach; p--) {
+                    if (rail.stationOf(ns, line, p) != again.stationOf(ns, line, p))
+                        differ++;
+                    else if (rail.stationOf(ns, line, p)
+                            && !java.util.Objects.equals(rail.segmentFrom(ns, line, p), again.segmentFrom(ns, line, p)))
+                        differ++;
+                }
+            }
+        if (differ > 0)
+            fail("country railways: " + differ + " answers differ between two planners of the same seed");
+        if (beside > 0)
+            fail("country railways: " + beside + " lines run in neighbouring rows");
+        int planned = 0, lotsRail = 0, lotsStreet = 0, lotsWild = 0, lotsRiver = 0, widest = 0;
+        for (int[] seg : walked) {
+            boolean ns = seg[0] == 1;
+            var s = rail.segmentFrom(ns, seg[1], Math.floorDiv(seg[2], w));
+            int tracks = s.twin() ? 2 : 1;
+            for (int along = seg[2]; along <= seg[3]; along++) {
+                int[] c = me.daddychurchill.CityWorld.worldgen.CountryRail.chunkOf(ns, seg[1], along);
+                var piece = rail.pieceOn(ns, c[0], c[1]);
+                boolean station = along < seg[2] + 2 || along > seg[3] - 2;
+                chunks++;
+                if (piece == null || piece.station() != station || !station && piece.tracks() != tracks || station && piece.tracks() < tracks) {
+                    if (bad++ == 0)
+                        fail("country railways: chunk " + c[0] + "," + c[1] + " of a built segment answers " + piece);
+                    continue;
+                }
+                // the plan's lot (a few segments: planning is the costly part)
+                if (planned < 6) {
+                    PlatLot lot = one.getPlatMap(c[0], c[1]).getMapLot(c[0], c[1]);
+                    boolean street = lot != null && (lot.style == PlatLot.LotStyle.ROAD || lot.style == PlatLot.LotStyle.ROUNDABOUT);
+                    if (lot instanceof me.daddychurchill.CityWorld.Plats.RailLot)
+                        lotsRail++;
+                    else if (street && Math.floorMod(along, 5) == 2)
+                        lotsStreet++;
+                    else if (lot != null && lot.style == PlatLot.LotStyle.NATURE)
+                        lotsWild++;
+                    else if (lot != null && lot.getClass().getPackageName().endsWith(".River"))
+                        lotsRiver++; // a town's river and its quays keep their lots: the line goes over on its viaduct
+                    else if (bad++ == 0)
+                        fail("country railways: the plan has " + (lot == null ? "nothing" : lot.getClass().getSimpleName())
+                                + " at chunk " + c[0] + "," + c[1] + " of a line");
+                }
+            }
+            planned++;
+            // the rails: a block at a time up and down, a powered rail on every climb, and never far from one
+            int last = seg[2] * 16, gap = 0;
+            for (int at = seg[2] * 16; at <= seg[3] * 16 + 15; at++) {
+                int rise = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.rise(rail, ns, seg[1], at);
+                int next = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.rise(rail, ns, seg[1], at + 1);
+                boolean powered = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.powered(rail, ns, seg[1], at);
+                var shape = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.shape(rail, ns, seg[1], at);
+                if (Math.abs(next - rise) > 1 || shape.isAscending() != (next > rise
+                        || me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.rise(rail, ns, seg[1], at - 1) > rise)
+                        || shape.isAscending() && !powered) {
+                    if (bad++ == 0)
+                        fail("country railways: the rail at " + at + " along line " + seg[1] + " is " + shape + " at " + rise
+                                + " with " + next + " next, powered " + powered);
+                }
+                if (rise == me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.BRIDGE_RISE && next < rise)
+                    bridges++;
+                if (powered) {
+                    gap = Math.max(gap, at - last);
+                    last = at;
+                }
+            }
+            widest = Math.max(widest, gap);
+            // and nothing of the line beyond a station where no segment goes on
+            int[] before = me.daddychurchill.CityWorld.worldgen.CountryRail.chunkOf(ns, seg[1], seg[2] - 1);
+            if (rail.segmentTo(ns, seg[1], Math.floorDiv(seg[2], w)) == null && rail.pieceOn(ns, before[0], before[1]) != null
+                    && bad++ == 0)
+                fail("country railways: a piece of line before the first station of line " + seg[1] + " at chunk " + before[0] + ","
+                        + before[1]);
+        }
+        if (bad > 1)
+            fail("country railways: " + bad + " faults in all (the first is above)");
+        int allowed = Math.max(def.poweredEvery(), 18);
+        if (widest > allowed)
+            fail("country railways: " + widest + " rails from one powered rail to the next (" + allowed + " at most)");
+        if (lines == 0 || built == 0 || lotsRail == 0 || lotsStreet == 0)
+            fail("country railways: within " + reach + " platmaps of the origin " + lines + " lines, " + built + " segments built, "
+                    + lotsRail + " rail lots and " + lotsStreet + " streets crossed in the plan");
+        report.put("countryrail.check", lines + " lines, " + stations + " stations, " + built + " segments built (" + twin
+                + " of two tracks), " + refused + " not built, " + chunks + " chunks; planned " + Math.min(planned, 6) + " segments: "
+                + lotsRail + " rail lots, " + lotsStreet + " streets crossed, " + lotsWild + " wild, " + lotsRiver
+                + " riverside; bridges over a line " + bridges
+                + "; at most " + widest + " rails between powered rails; the same planned twice");
     }
 
     private void checkZones() {
@@ -5592,6 +5854,97 @@ public final class CityWorldSelfTest {
         String got = BuildInfo.parse(in).commit();
         if (!wantCommit.equals(got))
             fail("build stamp parse (" + name + "): expected commit " + wantCommit + ", got " + got);
+    }
+
+    /**
+     * 8.0: station kinds (worldgen/StationKinds, StationDrawing). The built-in kinds are read; every kind is laid out
+     * on a line of one track and of two, on every heading and either side, with nothing in a train's way, a door to
+     * a station building's forecourt, and the same blocks when it is laid out again; and every station of the
+     * railway check's lines is dealt a kind, the same one twice.
+     */
+    private void checkStations() {
+        int failedBefore = failures.size();
+        var ids = me.daddychurchill.CityWorld.worldgen.StationKinds.ids();
+        if (ids.size() < 5) {
+            fail("stations: " + ids.size() + " station kinds were read, of the built-in seven (data/cityworld/cityworld/station)");
+            return;
+        }
+        int laid = 0, buildings = 0;
+        long blocks = 0;
+        for (String id : ids) {
+            var kind = me.daddychurchill.CityWorld.worldgen.StationKinds.named(id, PLAN_SEED);
+            if (kind == null) {
+                fail("stations: kind " + id + " is offered and cannot be found");
+                continue;
+            }
+            for (int twin = 0; twin <= 4; twin += 4)
+                for (int along = 0; along < 4; along++)
+                    for (int turn = 1; turn <= 3; turn += 2) {
+                        int side = (along + turn) & 3;
+                        var place = new me.daddychurchill.CityWorld.worldgen.StationDrawing.Place(1000 + 37 * along, -500 + 11 * turn,
+                                along, side, turn == 1 ? twin : -twin, 70, me.daddychurchill.CityWorld.worldgen.Railways.STATION_LEN,
+                                null, true, 3, "Here", "There");
+                        var plan = me.daddychurchill.CityWorld.worldgen.StationDrawing.plan(PLAN_SEED, kind, place, 20, 99, true);
+                        var again = me.daddychurchill.CityWorld.worldgen.StationDrawing.plan(PLAN_SEED, kind, place, 20, 99, true);
+                        String where = "stations: " + id + " (" + (twin == 0 ? "one track" : "two tracks") + ", heading " + along
+                                + ", town side " + side + ")";
+                        laid++;
+                        blocks += plan.blocks();
+                        if (plan.hasBuilding())
+                            buildings++;
+                        if (plan.blocks() < me.daddychurchill.CityWorld.worldgen.Railways.STATION_LEN * 3)
+                            fail(where + " is " + plan.blocks() + " blocks: less than a platform");
+                        if (plan.fault() != null)
+                            fail(where + ": " + plan.fault());
+                        if (plan.signature() != again.signature())
+                            fail(where + " is not the same laid out twice");
+                        if (kind.house() != plan.hasBuilding())
+                            fail(where + ": a kind with a station building, on open level ground, was laid out without it");
+                    }
+        }
+        // every station of the railway check's lines is dealt a kind, and the same one when asked again
+        final int ridgeX0 = 2000, ridgeX1 = 2096, riverZ0 = 2000, riverZ1 = 2040;
+        me.daddychurchill.CityWorld.worldgen.CitySites.Heights land = (x, z) -> x >= ridgeX0 && x <= ridgeX1 ? 110
+                : z >= riverZ0 && z <= riverZ1 ? 55 : 70;
+        var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
+        var sites = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, land,
+                (x, z) -> z >= riverZ0 && z <= riverZ1 && !(x >= ridgeX0 && x <= ridgeX1), cities);
+        var highways = new me.daddychurchill.CityWorld.worldgen.Highways(sites, null, cities.highways(), null, false, true);
+        var rails = new me.daddychurchill.CityWorld.worldgen.Railways(sites, highways, null, cities.highways().reach(),
+                new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3, true));
+        CityWorldGenerator generator = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        java.util.Map<String, Integer> dealt = new java.util.TreeMap<>();
+        int stations = 0;
+        for (var link : rails.linksOfCells(0, 0, 1, 1, null))
+            for (int end = 0; end < 2; end++) {
+                int c = end == 0 ? 0 : link.cells() - 1;
+                int districts = (end == 0 ? link.a() : link.b()).districts();
+                var kind = me.daddychurchill.CityWorld.worldgen.StationKinds.at(generator, districts, link.twin() ? 2 : 1, true,
+                        link.x()[c], link.z()[c]);
+                var again = me.daddychurchill.CityWorld.worldgen.StationKinds.at(generator, districts, link.twin() ? 2 : 1, true,
+                        link.x()[c], link.z()[c]);
+                stations++;
+                if (kind == null)
+                    fail("stations: no kind for the station at " + link.x()[c] + "," + link.z()[c] + " (a city " + districts
+                            + " districts across)");
+                else if (again == null || !kind.id().equals(again.id()))
+                    fail("stations: the station at " + link.x()[c] + "," + link.z()[c] + " is dealt " + kind.id() + ", then "
+                            + (again == null ? null : again.id()));
+                else {
+                    dealt.merge(kind.id(), 1, Integer::sum);
+                    var place = me.daddychurchill.CityWorld.worldgen.StationDrawing.placeOf(generator, rails, link, end);
+                    var plan = me.daddychurchill.CityWorld.worldgen.StationDrawing.plan(PLAN_SEED, kind, place, 20, 99, true);
+                    if (plan.fault() != null)
+                        fail("stations: the station at " + link.x()[c] + "," + link.z()[c] + " (" + kind.id() + "): " + plan.fault());
+                }
+            }
+        if (stations == 0)
+            fail("stations: the railway check's land has no station to deal a kind to");
+        if (!me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.stations())
+            fail("stations: cities.railways.stations is off by default");
+        report.put("stations.check", ids.size() + " kinds " + ids + "; " + laid + " layouts (" + buildings + " with a building, "
+                + blocks + " blocks), " + (failures.size() == failedBefore ? "none in a train's way, the same twice" : (failures.size() - failedBefore) + " FAULTS")
+                + "; " + stations + " stations dealt " + dealt);
     }
 
     private void fail(String why) {

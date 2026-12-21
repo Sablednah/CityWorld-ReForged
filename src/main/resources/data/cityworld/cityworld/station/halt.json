@@ -1,0 +1,48 @@
+{
+  "where": {
+    "max_districts": 2
+  },
+  "platform": {
+    "surface": {
+      "minecraft:spruce_planks": 5,
+      "minecraft:dark_oak_planks": 1
+    },
+    "edge": "minecraft:stripped_spruce_wood",
+    "base": "minecraft:cobblestone"
+  },
+  "canopy": {
+    "type": "none"
+  },
+  "building": {
+    "type": "shelter",
+    "length": 7,
+    "walls": "minecraft:spruce_planks",
+    "trim": "minecraft:stripped_spruce_log",
+    "base": "minecraft:cobblestone",
+    "floor": "minecraft:spruce_planks",
+    "roof_slab": "minecraft:dark_oak_slab",
+    "windows": "minecraft:glass_pane"
+  },
+  "forecourt": {
+    "depth": 3,
+    "surface": {
+      "minecraft:gravel": 3,
+      "minecraft:coarse_dirt": 1
+    },
+    "edge": "minecraft:cobblestone",
+    "lamps": false,
+    "benches": false
+  },
+  "footbridge": {
+    "type": "crossing",
+    "deck": "minecraft:spruce_planks"
+  },
+  "fittings": {
+    "lamp": "minecraft:lantern",
+    "lamp_post": "minecraft:spruce_fence",
+    "lamp_every": 10,
+    "bench": "minecraft:spruce_stairs",
+    "sign": "minecraft:spruce_sign",
+    "buffer": "minecraft:oak_log"
+  }
+}

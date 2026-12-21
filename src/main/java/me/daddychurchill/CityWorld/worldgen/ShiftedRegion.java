@@ -126,6 +126,17 @@ public final class ShiftedRegion extends WorldGenRegion {
         return real.getHeight(type, x, z) - shift;
     }
 
+    /**
+     * The biome of a place, at the place itself. Vanilla answers from the chunk's own biomes when it has them (always,
+     * by the time a city is decorated) and comes to {@link #getUncachedNoiseBiome} only when it has not, so shifting
+     * that one alone left every biome a lifted city asked for read {@code shift} blocks under the spot: a cave biome
+     * under a city that stands high over CityWorld's street level.
+     */
+    @Override
+    public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ) {
+        return real.getNoiseBiome(quartX, quartY + (shift >> 2), quartZ);
+    }
+
     @Override
     public Holder<Biome> getUncachedNoiseBiome(int quartX, int quartY, int quartZ) {
         return real.getUncachedNoiseBiome(quartX, quartY + (shift >> 2), quartZ);

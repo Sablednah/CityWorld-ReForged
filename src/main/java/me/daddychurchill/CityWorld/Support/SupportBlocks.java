@@ -1097,8 +1097,11 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		BlockState state = block.getBlockData();
 		if (shapedByNeighbours(state, block.getLevel(), block.getPos()).isAir())
 			return;
+		// (the chunk's own position: a region that lifts a city on vanilla land does not lift a call on the chunk,
+		// so on such a city the cell marked was the one that many blocks under the piece, and no sofa joined)
+		int lift = me.daddychurchill.CityWorld.worldgen.ShiftedRegion.shiftOf(block.getLevel());
 		if (block.getLevel().getChunk(block.getPos()) instanceof net.minecraft.world.level.chunk.ProtoChunk making)
-			making.markPosForPostprocessing(block.getPos());
+			making.markPosForPostprocessing(lift == 0 ? block.getPos() : block.getPos().above(lift));
 	}
 
 	/**
@@ -1115,8 +1118,11 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			return;
 		var pos = getActualBlock(x, y, z).getPos();
 		if (state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock entityBlock
-				&& entityBlock.newBlockEntity(pos, state) == null)
-			world.getChunk(pos).removeBlockEntity(pos);
+				&& entityBlock.newBlockEntity(pos, state) == null) {
+			// (the chunk's own position: a region that lifts a city on vanilla land does not lift this call)
+			int lift = me.daddychurchill.CityWorld.worldgen.ShiftedRegion.shiftOf(world);
+			world.getChunk(pos).removeBlockEntity(lift == 0 ? pos : pos.above(lift));
+		}
 	}
 
 	/**
