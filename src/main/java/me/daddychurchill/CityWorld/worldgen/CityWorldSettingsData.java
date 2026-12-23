@@ -359,10 +359,63 @@ public record CityWorldSettingsData(
      * station each way along its row and column, up to six districts off (see {@code Support/Subway}). Its own group because {@code Features} is at the codec's
      * sixteen-field cap. {@code spawners} puts the sewer mob bag's spawners in the tunnels. {@code stops} marks
      * each platform's stop for Improvement Minecarts when it is installed; {@code oddsOfTrain} and
-     * {@code trainCarriages} park a train mod's train at a station ({@code Support/Railway}).
+     * {@code trainCarriages} park a train mod's train at a station ({@code Support/Railway}). {@code track}: what the
+     * lines are laid in ({@code integration/MetroKits}): "auto" (Minecraft Transit Railway's track, else Create's, else
+     * rails), "vanilla", or a train mod's by name ("mtr", "create"); only in a world made with road styles (7.8 on).
+     * {@code bendRadius}: in a world whose subway is in a train mod's track, the radius (along the line's middle, in
+     * blocks) of the long bends a line takes from one row (column) of the city to the next, where it has the room.
      */
     public record Subways(boolean enabled, boolean spawners, boolean stops, double oddsOfTrain, int trainCarriages,
-            boolean smoothBends, boolean electric, int stationCharge) {
+            boolean smoothBends, boolean electric, int stationCharge, String track, int bendRadius, String loops,
+            Trains trains) {
+
+        /**
+         * {@code loops}, where the subway is in a train mod's track: an interchange with one line each way joins its two
+         * dead ends by a loop ({@code Support/Subway}). "wide": a loop out round the eight chunks beside the station's
+         * corner, curves of 15.5 and 10.5 (room for a train three wide), where all eight are clear, else the two halls
+         * end in buffers; "tight": the loop in the three chunks beside the corner, as before (curves of 9.5 and 4.5,
+         * too tight for a train's corners); "none": the halls always end in buffers. Rails' worlds keep their loops.
+         */
+        public static final String LOOPS_WIDE = "wide", LOOPS_TIGHT = "tight", LOOPS_NONE = "none";
+
+        /**
+         * The trains of a subway laid in a train mod's track: {@code service} as {@code cities.railways.trains.service}
+         * (both: the first track of each line keeps a train for a player to drive, the second runs one to a timetable;
+         * timetable; drive; none); {@code mtrCars}: Minecraft Transit Railway's train, car by car by its own names (a
+         * single 1995 tube car with a cab at each end by default: it fits every platform); {@code carriages}: Create's
+         * carriages (fewer where a platform is short); {@code siding}: in Minecraft Transit Railway, the blocks of a
+         * track's siding (where its train is kept: on the line's own track, between the first hall and the next bend; 0
+         * = none, so no MTR train), long enough for {@code mtrCars}.
+         */
+        public record Trains(String service, List<String> mtrCars, int carriages, int siding) {
+
+            public static final List<String> MTR_CARS = List.of("london_underground_1995_cab_3");
+            /** An MTR siding's length, by default: a 1995 tube car (21 blocks) and room either end. */
+            public static final int SIDING = 26;
+            public static final Trains DEFAULT = new Trains(Railways.Trains.SERVICE_BOTH, MTR_CARS, 2, SIDING);
+
+            public static final Codec<Trains> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.STRING.validate(v -> List.of(Railways.Trains.SERVICE_BOTH, Railways.Trains.SERVICE_TIMETABLE,
+                            Railways.Trains.SERVICE_DRIVE, Railways.Trains.SERVICE_NONE).contains(v)
+                                    ? com.mojang.serialization.DataResult.success(v)
+                                    : com.mojang.serialization.DataResult.error(() -> "subways.trains.service: both, timetable, drive or none"))
+                            .optionalFieldOf("service", Railways.Trains.SERVICE_BOTH).forGetter(Trains::service),
+                    Codec.STRING.listOf().optionalFieldOf("mtrCars", MTR_CARS).forGetter(Trains::mtrCars),
+                    Codec.intRange(1, 3).optionalFieldOf("carriages", 2).forGetter(Trains::carriages),
+                    Codec.intRange(0, 96).optionalFieldOf("siding", SIDING).forGetter(Trains::siding)
+            ).apply(i, Trains::new));
+        }
+
+        /** The shape before loops and trains were settings. */
+        public Subways(boolean enabled, boolean spawners, boolean stops, double oddsOfTrain, int trainCarriages,
+                boolean smoothBends, boolean electric, int stationCharge, String track, int bendRadius) {
+            this(enabled, spawners, stops, oddsOfTrain, trainCarriages, smoothBends, electric, stationCharge, track,
+                    bendRadius, LOOPS_WIDE, Trains.DEFAULT);
+        }
+
+        /** The long bends' radius, by default; and the least and most a world may ask (past 40 a bend's curve would
+         *  reach past the chunks beside its first end, which Create reads through the level). */
+        public static final int BEND_RADIUS = 32, BEND_RADIUS_MIN = 12, BEND_RADIUS_MAX = 40;
 
         /** A station's odds of a parked train on one platform (only while a train mod supplies a locomotive). */
         public static final double TRAIN_ODDS = 0.5;
@@ -373,10 +426,30 @@ public record CityWorldSettingsData(
         public static final int STATION_CHARGE = 20;
 
         public static final Subways DEFAULT = new Subways(true, true, true, TRAIN_ODDS, TRAIN_CARRIAGES, true, true,
-                STATION_CHARGE);
+                STATION_CHARGE, Railways.TRACK_AUTO, BEND_RADIUS, LOOPS_WIDE, Trains.DEFAULT);
 
         public Subways(boolean enabled, boolean spawners) {
-            this(enabled, spawners, true, TRAIN_ODDS, TRAIN_CARRIAGES, true, true, STATION_CHARGE);
+            this(enabled, spawners, true, TRAIN_ODDS, TRAIN_CARRIAGES, true, true, STATION_CHARGE, Railways.TRACK_AUTO,
+                    BEND_RADIUS);
+        }
+
+        /** The shape before the long bends' radius was a setting: 32. */
+        public Subways(boolean enabled, boolean spawners, boolean stops, double oddsOfTrain, int trainCarriages,
+                boolean smoothBends, boolean electric, int stationCharge, String track) {
+            this(enabled, spawners, stops, oddsOfTrain, trainCarriages, smoothBends, electric, stationCharge, track,
+                    BEND_RADIUS);
+        }
+
+        /** The shape before the subway had a track of its own to choose: "auto". */
+        public Subways(boolean enabled, boolean spawners, boolean stops, double oddsOfTrain, int trainCarriages,
+                boolean smoothBends, boolean electric, int stationCharge) {
+            this(enabled, spawners, stops, oddsOfTrain, trainCarriages, smoothBends, electric, stationCharge,
+                    Railways.TRACK_AUTO, BEND_RADIUS);
+        }
+
+        public Subways withTrack(String track) {
+            return new Subways(enabled, spawners, stops, oddsOfTrain, trainCarriages, smoothBends, electric, stationCharge,
+                    track, bendRadius, loops, trains);
         }
 
         public static final Codec<Subways> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -390,7 +463,18 @@ public record CityWorldSettingsData(
                 Codec.BOOL.optionalFieldOf("smoothBends", true).forGetter(Subways::smoothBends),
                 // Railcraft Reborn: an electric line, a battery in each station charged from the city
                 Codec.BOOL.optionalFieldOf("electric", true).forGetter(Subways::electric),
-                Codec.intRange(0, 100000).optionalFieldOf("stationCharge", STATION_CHARGE).forGetter(Subways::stationCharge)
+                Codec.intRange(0, 100000).optionalFieldOf("stationCharge", STATION_CHARGE).forGetter(Subways::stationCharge),
+                // a train mod's own track (integration/MetroKits)
+                Codec.STRING.optionalFieldOf("track", Railways.TRACK_AUTO).forGetter(Subways::track),
+                // the long bends of a line in a train mod's track (integration/MetroLine)
+                Codec.intRange(BEND_RADIUS_MIN, BEND_RADIUS_MAX).optionalFieldOf("bendRadius", BEND_RADIUS)
+                        .forGetter(Subways::bendRadius),
+                // an interchange's loop, and the trains, of a subway in a train mod's track
+                Codec.STRING.validate(v -> List.of(LOOPS_WIDE, LOOPS_TIGHT, LOOPS_NONE).contains(v)
+                        ? com.mojang.serialization.DataResult.success(v)
+                        : com.mojang.serialization.DataResult.error(() -> "subways.loops: wide, tight or none"))
+                        .optionalFieldOf("loops", LOOPS_WIDE).forGetter(Subways::loops),
+                Trains.CODEC.optionalFieldOf("trains", Trains.DEFAULT).forGetter(Subways::trains)
         ).apply(i, Subways::new));
     }
 
@@ -482,9 +566,10 @@ public record CityWorldSettingsData(
      * {@code highwayEvery} (7.10): one main road in every this many is a highway (0: none).
      */
     public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
-            boolean narrowRoads, int highwayEvery, CountryRailways railways) {
+            boolean narrowRoads, int highwayEvery, CountryRailways railways, CountryHighways highways) {
 
-        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3, CountryRailways.DEFAULT);
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3, CountryRailways.DEFAULT,
+                CountryHighways.DEFAULT);
 
         public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
@@ -496,27 +581,67 @@ public record CityWorldSettingsData(
                 // 7.10: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
                 Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery),
                 // 8.0: railways across CityWorld's own land (worldgen/CountryRail); off unless asked for
-                CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways)
+                CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways),
+                // 8.0: highways across the gaps between towns on CityWorld's own land (worldgen/CountryHighways)
+                CountryHighways.CODEC.optionalFieldOf("highways", CountryHighways.DEFAULT).forGetter(Kinds::highways)
         ).apply(i, Kinds::new));
 
         public Kinds withEnabled(java.util.Optional<Boolean> v) {
-            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways);
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways, highways);
         }
 
         public Kinds withMissingStreets(double v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery, railways, highways);
         }
 
         public Kinds withNarrowRoads(boolean v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery, railways, highways);
         }
 
         public Kinds withHighwayEvery(int v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v, railways, highways);
         }
 
         public Kinds withRailways(CountryRailways v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, v);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, v, highways);
+        }
+
+        public Kinds withHighways(CountryHighways v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways, v);
+        }
+    }
+
+    /**
+     * Highways across the gaps between towns on CityWorld's own land (8.0, {@code worldgen/CountryHighways};
+     * {@code roads.kinds.highways}): where a highway line of the street grid meets hills or water between two towns that
+     * the grid does not cross, the road is carried on through a tunnel, over a bridge or across the open land to the
+     * first street on the far side. Off in any world made before 7.8 whatever this says.
+     *
+     * @param enabled       on by default (a world made with 7.8 or later)
+     * @param mainRoads     every main road, not only the highways, is carried across a gap
+     * @param longestGap    the longest gap crossed, flat junction to flat junction, in blocks
+     * @param longestBridge the widest open water crossed, in blocks (a bridge over more than 768 would be a flat deck)
+     * @param townReach     a town must lie within this many districts of each end, along the flat land beyond it
+     * @param giveWay       a highway is not built where a structure (a ruined portal, a shipwreck, a village) would
+     *                      stand on it; off: the highway is built and the structure is left out (one that lies wholly
+     *                      underground stays)
+     */
+    public record CountryHighways(boolean enabled, boolean mainRoads, int longestGap, int longestBridge, int townReach,
+            boolean giveWay) {
+
+        public static final CountryHighways DEFAULT = new CountryHighways(true, false, 1280, 640, 3, false);
+
+        public static final Codec<CountryHighways> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", true).forGetter(CountryHighways::enabled),
+                Codec.BOOL.optionalFieldOf("mainRoads", false).forGetter(CountryHighways::mainRoads),
+                Codec.intRange(160, 4096).optionalFieldOf("longestGap", 1280).forGetter(CountryHighways::longestGap),
+                Codec.intRange(0, 768).optionalFieldOf("longestBridge", 640).forGetter(CountryHighways::longestBridge),
+                Codec.intRange(1, 8).optionalFieldOf("townReach", 3).forGetter(CountryHighways::townReach),
+                Codec.BOOL.optionalFieldOf("giveWay", false).forGetter(CountryHighways::giveWay)
+        ).apply(i, CountryHighways::new));
+
+        public CountryHighways withEnabled(boolean v) {
+            return new CountryHighways(v, mainRoads, longestGap, longestBridge, townReach, giveWay);
         }
     }
 
@@ -1015,7 +1140,14 @@ public record CityWorldSettingsData(
      * @param mtr            for lines laid as Minecraft Transit Railway's rails (integration/mtr): its speed limits
      */
     public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
-            RailCrossings crossings, String track, Mtr mtr) {
+            RailCrossings crossings, String track, Mtr mtr, Trains trains, Create create) {
+
+        /** (the record before trains) */
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
+                RailCrossings crossings, String track, Mtr mtr) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, Trains.DEFAULT,
+                    Create.DEFAULT);
+        }
 
         public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
             this(enabled, poweredEvery, levelCrossings, doubleTrack, true, RailCrossings.DEFAULT, TRACK_AUTO, Mtr.DEFAULT);
@@ -1046,7 +1178,7 @@ public record CityWorldSettingsData(
         public static final String TRACK_VANILLA = "vanilla";
 
         public static final Railways DEFAULT = new Railways(false, 24, true, 3, true, RailCrossings.DEFAULT, TRACK_AUTO,
-                Mtr.DEFAULT);
+                Mtr.DEFAULT, Trains.DEFAULT, Create.DEFAULT);
 
         public static final Codec<Railways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Railways::enabled),
@@ -1062,19 +1194,79 @@ public record CityWorldSettingsData(
                 // which track a line is laid in: "auto" (a train mod's own track where one is installed that
                 // CityWorld knows how to lay, else rails), "vanilla" (rails always), or one kit by name ("create")
                 Codec.STRING.optionalFieldOf("track", TRACK_AUTO).forGetter(Railways::track),
-                Mtr.CODEC.optionalFieldOf("mtr", Mtr.DEFAULT).forGetter(Railways::mtr)
+                Mtr.CODEC.optionalFieldOf("mtr", Mtr.DEFAULT).forGetter(Railways::mtr),
+                // the trains of a line laid in a train mod's track (MTR's, Create's): which tracks run to a timetable
+                // and which keep a train for a driver (integration/mtr/MtrTrains, integration/CreateTrains)
+                Trains.CODEC.optionalFieldOf("trains", Trains.DEFAULT).forGetter(Railways::trains),
+                Create.CODEC.optionalFieldOf("create", Create.DEFAULT).forGetter(Railways::create)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains, create);
         }
 
         public Railways withCrossings(RailCrossings v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v, track, mtr);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v, track, mtr, trains, create);
         }
 
         public Railways withTrack(String v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, v, mtr);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, v, mtr, trains, create);
+        }
+
+        public Railways withTrains(Trains v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, v, create);
+        }
+
+        public Railways withMtr(Mtr v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, v, trains, create);
+        }
+
+        /**
+         * {@code cities.railways.trains} (8.0): the trains a line comes with where it is laid in a train mod's track
+         * (Minecraft Transit Railway's or Create's; vanilla rails have none). Every track is a line of its own, used
+         * both ways, so it has one train: one that runs to a timetable to and fro between the track's platforms, or
+         * one that waits for a player to drive it.
+         *
+         * @param service "both": a track's first track keeps a train for a driver and a main line's second track runs
+         *                one to a timetable; "timetable": every track runs one to a timetable; "drive": every track
+         *                keeps one for a driver; "none": no trains (the track only, as before)
+         * @param siding  with Minecraft Transit Railway, the length in blocks of the siding a train is kept in, on the
+         *                line's own track a little past one station's platform (the train must fit it, and the
+         *                platform: forty blocks)
+         */
+        /**
+         * {@code cities.railways.create} (8.0): the train a line in Create's track is given at a station ({@code
+         * trains}), built there and put together by Create's own station once that station's ground is loaded.
+         *
+         * @param carriages how many carriages (each seven blocks on two bogeys: a floor of train casing, five seats;
+         *                  the first and the last carriage have a controls block at the train's end, so it can be
+         *                  driven either way)
+         * @param dwell     seconds a train on a timetable waits at each station
+         */
+        public record Create(int carriages, int dwell) {
+
+            public static final Create DEFAULT = new Create(2, 20);
+
+            public static final Codec<Create> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.intRange(1, 4).optionalFieldOf("carriages", 2).forGetter(Create::carriages),
+                    Codec.intRange(1, 600).optionalFieldOf("dwell", 20).forGetter(Create::dwell)
+            ).apply(i, Create::new));
+        }
+
+        public record Trains(String service, int siding) {
+
+            public static final String SERVICE_BOTH = "both", SERVICE_TIMETABLE = "timetable", SERVICE_DRIVE = "drive",
+                    SERVICE_NONE = "none";
+
+            public static final Trains DEFAULT = new Trains(SERVICE_BOTH, 40);
+
+            public static final Codec<Trains> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.STRING.validate(v -> List.of(SERVICE_BOTH, SERVICE_TIMETABLE, SERVICE_DRIVE, SERVICE_NONE).contains(v)
+                            ? com.mojang.serialization.DataResult.success(v)
+                            : com.mojang.serialization.DataResult.error(() -> "trains.service is both, timetable, drive or none: " + v))
+                            .optionalFieldOf("service", SERVICE_BOTH).forGetter(Trains::service),
+                    Codec.intRange(16, 120).optionalFieldOf("siding", 40).forGetter(Trains::siding)
+            ).apply(i, Trains::new));
         }
 
         /**
@@ -1082,16 +1274,34 @@ public record CityWorldSettingsData(
          * speed limits its rails are given, in kilometres an hour as MTR's own rails have them. A station's platform
          * rail is MTR's own platform rail (80).
          *
-         * @param lineSpeed the limit of a straight
-         * @param bendSpeed the limit of a bend
+         * @param lineSpeed    the limit of a straight
+         * @param bendSpeed    the limit of a bend
+         * @param cars         the train in each siding ({@code trains}), car by car, as MTR names its train cars
+         *                     (the dashboard's list: a cab facing forwards first, one facing backwards last)
+         * @param trainsPerHour how often a track run to a timetable has a departure, in MTR's own hours (a day of
+         *                     its clock is a Minecraft day: an hour is fifty seconds); a train that is late leaves as
+         *                     soon as it is back, so with one train to a track anything over one keeps it running
+         * @param driveSpeed   the fastest a player may drive a train, km/h
+         * @param takeOver     seconds after its driver leaves it before a driven train carries on by itself
          */
-        public record Mtr(int lineSpeed, int bendSpeed) {
+        public record Mtr(int lineSpeed, int bendSpeed, List<String> cars, int trainsPerHour, int driveSpeed, int takeOver) {
 
-            public static final Mtr DEFAULT = new Mtr(120, 80);
+            /** A Class 802 (GWR) in two short cars: 38 blocks, a platform's length. */
+            public static final List<String> CARS = List.of("class_802_gwr_mini_cab_1", "class_802_gwr_mini_cab_2");
+
+            public static final Mtr DEFAULT = new Mtr(120, 80, CARS, 8, 120, 10);
+
+            public Mtr(int lineSpeed, int bendSpeed) {
+                this(lineSpeed, bendSpeed, CARS, 8, 120, 10);
+            }
 
             public static final Codec<Mtr> CODEC = RecordCodecBuilder.create(i -> i.group(
                     Codec.intRange(20, 300).optionalFieldOf("lineSpeed", 120).forGetter(Mtr::lineSpeed),
-                    Codec.intRange(20, 300).optionalFieldOf("bendSpeed", 80).forGetter(Mtr::bendSpeed)
+                    Codec.intRange(20, 300).optionalFieldOf("bendSpeed", 80).forGetter(Mtr::bendSpeed),
+                    Codec.STRING.listOf().optionalFieldOf("cars", CARS).forGetter(Mtr::cars),
+                    Codec.intRange(1, 60).optionalFieldOf("trainsPerHour", 8).forGetter(Mtr::trainsPerHour),
+                    Codec.intRange(20, 300).optionalFieldOf("driveSpeed", 120).forGetter(Mtr::driveSpeed),
+                    Codec.intRange(1, 600).optionalFieldOf("takeOver", 10).forGetter(Mtr::takeOver)
             ).apply(i, Mtr::new));
         }
     }

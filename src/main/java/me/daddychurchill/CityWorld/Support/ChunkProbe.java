@@ -1947,8 +1947,16 @@ public final class ChunkProbe {
                         rigs, rigsInOcean);
                 return;
             }
+            if (spec.startsWith("survey:gaps")) { // the highways across the gaps between towns (worldgen/GapSurvey)
+                me.daddychurchill.CityWorld.worldgen.GapSurvey.run(level, spec);
+                return;
+            }
             if (spec.startsWith("survey:country")) { // the railways of CityWorld's own land (worldgen/CountrySurvey)
                 me.daddychurchill.CityWorld.worldgen.CountrySurvey.run(level, spec);
+                return;
+            }
+            if (spec.startsWith("survey:metro")) { // the subway in a train mod's track (integration/MetroSurvey)
+                me.daddychurchill.CityWorld.integration.MetroSurvey.run(level, spec);
                 return;
             }
             if (spec.startsWith("survey:rails")) { // the railways (worldgen/RailwaySurvey)

@@ -94,7 +94,12 @@ final class CreateTrackLayout {
     static final int DEEP = 3;
 
     /** A station block: where it stands, the track block it marks, and which way a train is built from there. */
-    record Stop(int x, int y, int z, int tx, int ty, int tz, boolean positive, int end, int track, String name) {
+    record Stop(int x, int y, int z, int tx, int ty, int tz, boolean positive, int end, int track, String name, int room) {
+
+        /** A stop whose platform's room is not counted (a main line's: its platform holds its train). */
+        Stop(int x, int y, int z, int tx, int ty, int tz, boolean positive, int end, int track, String name) {
+            this(x, y, z, tx, ty, tz, positive, end, track, name, -1);
+        }
     }
 
     /** A place Create will put a node of its graph: the track block there, and the node's place. */
@@ -553,6 +558,165 @@ final class CreateTrackLayout {
                 stops.add(new Stop(sx, y + 1, sz, x, y, z, positive, end, t, null));
             }
         }
+    }
+
+    // --- a subway line (MetroLine) -----------------------------------------------------------------------------------
+
+    /**
+     * A subway line's layout: a track block on every cell of a straight, and round a bend (and an interchange's loop)
+     * a curve from the edge block where the bend begins to the edge block where it ends, inside the one chunk, so Create
+     * never reads past the chunks beside a curve's first end. Where a loop's curve runs under the floor it was given
+     * (it eases from one height to the other) the floor gives way ({@link Ballast}). A station block on the platform,
+     * two from each track, a third and two thirds of the way along each hall (the line's first hall's facing on toward
+     * the other end, its last's back toward the first).
+     */
+    /**
+     * A subway hall's name for Create (its stations, and a timetable, go by name): the station's own, but where both
+     * halls of a line are called the same (two stations on one street) each is told apart by its side: "West" and "East"
+     * (or "North" and "South"), so the line's timetable has two places to go to.
+     */
+    static String stopName(MetroLine line, int h) {
+        MetroLine.Hall hall = line.halls.get(h);
+        if (line.halls.size() != 2 || !line.halls.get(0).name().equals(line.halls.get(1).name()))
+            return hall.name();
+        MetroLine.Hall other = line.halls.get(1 - h);
+        boolean low = hall.alongX() ? hall.stationX() < other.stationX() : hall.stationZ() < other.stationZ();
+        return hall.name() + (hall.alongX() ? low ? " West" : " East" : low ? " North" : " South");
+    }
+
+    static CreateTrackLayout ofMetro(MetroLine line) {
+        CreateTrackLayout layout = new CreateTrackLayout((StraightTrack) null);
+        for (int t = 0; t < line.tracks.size(); t++) {
+            List<MetroLine.Cell> cells = line.tracks.get(t);
+            if (cells.size() < 2)
+                return null;
+            List<Piece> order = new ArrayList<>();
+            List<Anchor> nodes = new ArrayList<>();
+            Piece before = null;
+            MetroLine.Cell was = null;
+            for (MetroLine.Cell c : cells) {
+                int dx = MetroLine.DX[c.dir()], dz = MetroLine.DZ[c.dir()];
+                Piece piece = new Piece(c.x(), c.y(), c.z(), !MetroLine.diagonal(c.dir()) ? (dx != 0 ? "xo" : "zo")
+                        : dx * dz > 0 ? "pd" : "nd", t);
+                if (c.curve() == 2 && before != null)
+                    layout.metroCurve(before, MetroLine.DX[was.dir()], MetroLine.DZ[was.dir()], piece, -dx, -dz);
+                piece.index = order.size();
+                order.add(piece);
+                layout.length += MetroLine.diagonal(c.dir()) ? Math.sqrt(2) : 1;
+                before = piece;
+                was = c;
+            }
+            for (int k = 0; k < order.size(); k++) {
+                Piece piece = order.get(k);
+                MetroLine.Cell c = cells.get(k);
+                if (k == 0)
+                    nodes.add(new Anchor(piece, piece.x + 0.5 - 0.5 * MetroLine.DX[c.dir()], piece.y,
+                            piece.z + 0.5 - 0.5 * MetroLine.DZ[c.dir()]));
+                if (!piece.turn()) {
+                    if (piece.shape.equals("xo") && (piece.x & 15) == 0)
+                        nodes.add(new Anchor(piece, piece.x, piece.y, piece.z + 0.5));
+                    else if (piece.shape.equals("zo") && (piece.z & 15) == 0)
+                        nodes.add(new Anchor(piece, piece.x + 0.5, piece.y, piece.z));
+                    else if ((piece.shape.equals("pd") || piece.shape.equals("nd")) && (piece.x & 15) == 0)
+                        nodes.add(new Anchor(piece, piece.x, piece.y, piece.shape.equals("pd") ? piece.z : piece.z + 1));
+                } else
+                    for (Curve curve : piece.curves)
+                        nodes.add(new Anchor(piece, curve.sx(), curve.sy(), curve.sz()));
+                if (k == order.size() - 1)
+                    nodes.add(new Anchor(piece, piece.x + 0.5 + 0.5 * MetroLine.DX[c.dir()], piece.y,
+                            piece.z + 0.5 + 0.5 * MetroLine.DZ[c.dir()]));
+            }
+            for (Piece piece : order) {
+                layout.pieces.put(BlockPos.asLong(piece.x, piece.y, piece.z), piece);
+                layout.byChunk.computeIfAbsent(ChunkPos.asLong(piece.x >> 4, piece.z >> 4), k -> new ArrayList<>()).add(piece);
+            }
+            layout.tracks.add(order);
+            layout.anchors.add(nodes);
+        }
+        if (!line.loop)
+            for (int h = 0; h < line.halls.size(); h++) {
+                MetroLine.Hall hall = line.halls.get(h);
+                for (int t = 0; t < layout.tracks.size(); t++) {
+                    List<MetroLine.Cell> in = new ArrayList<>();
+                    for (MetroLine.Cell c : line.tracks.get(t))
+                        if (c.hall() == h)
+                            in.add(c);
+                    if (in.isEmpty())
+                        continue;
+                    // the mark: a train arriving stops with its front there, its cars standing back toward the line
+                    // (as one is built: Stop.positive); a through hall's two lines each in their own half of it, the mark
+                    // two in from the hall's middle (so two lines' trains never stand on the same blocks), an end hall's three in
+                    // from its outer end (the buffers, or the loop)
+                    int sign = hall.onwardPositive() ? 1 : -1;
+                    boolean ax = hall.alongX();
+                    int markAlong;
+                    if (h < line.through.size() && line.through.get(h)) {
+                        // (both lines of a through hall run its whole length: its middle divides it between them)
+                        int mid = ((ax ? hall.x0() : hall.z0()) + (ax ? hall.x1() : hall.z1()) + 1) / 2;
+                        markAlong = sign > 0 ? mid + 2 : mid - 3;
+                    } else {
+                        int outer = sign > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+                        for (MetroLine.Cell k : in)
+                            outer = sign > 0 ? Math.min(outer, ax ? k.x() : k.z()) : Math.max(outer, ax ? k.x() : k.z());
+                        markAlong = outer + 2 * sign;
+                    }
+                    MetroLine.Cell c = null;
+                    int room = 0;
+                    for (MetroLine.Cell k : in) {
+                        int along = ax ? k.x() : k.z();
+                        if (along == markAlong)
+                            c = k;
+                        else if ((along - markAlong) * sign > 0)
+                            room++;
+                    }
+                    if (c == null) // (as before: a third of the way along, or two thirds)
+                        c = in.get(Math.min(in.size() - 1, in.size() * (hall.end() == 0 ? 1 : 2) / 3));
+                    int across = hall.alongX() ? c.z() & 15 : c.x() & 15;
+                    int out = across < 8 ? -2 : 2;
+                    int sx = c.x() + (hall.alongX() ? 0 : out), sz = c.z() + (hall.alongX() ? out : 0);
+                    layout.stops.add(new Stop(sx, c.y() + 1, sz, c.x(), c.y(), c.z(), hall.onwardPositive(), hall.end(), t,
+                            stopName(line, h), room));
+                }
+            }
+        return layout;
+    }
+
+    /**
+     * A curve kept at both ends, from {@code a}'s end facing {@code (adx, adz)} to {@code b}'s facing {@code (bdx, bdz)},
+     * {@code a}'s end the first; and where it runs under the floor between two heights, the floor given way under it.
+     */
+    private void metroCurve(Piece a, int adx, int adz, Piece b, int bdx, int bdz) {
+        double sx = a.x + 0.5 + 0.5 * adx, sz = a.z + 0.5 + 0.5 * adz, tx = b.x + 0.5 + 0.5 * bdx, tz = b.z + 0.5 + 0.5 * bdz;
+        double al = Math.hypot(adx, adz), bl = Math.hypot(bdx, bdz);
+        double ax = adx / al, az = adz / al, bx = bdx / bl, bz = bdz / bl;
+        // its first end: the earlier, unless only the later keeps it within the chunks beside it (a long bend's curve
+        // crosses a chunk or two; Create reads every column of a curve from its first end's block)
+        boolean aFirst = MetroLine.keptBy(a.x, a.z, sx, sz, tx, tz) || !MetroLine.keptBy(b.x, b.z, sx, sz, tx, tz);
+        a.curves.add(new Curve(b.pos(), sx, a.y, sz, tx, b.y, tz, ax, az, bx, bz, aFirst));
+        b.curves.add(new Curve(a.pos(), tx, b.y, tz, sx, a.y, sz, bx, bz, ax, az, !aFirst));
+        bends++;
+        if (a.y == b.y)
+            return;
+        ramps++;
+        // the floor under it: a straight track's height eased from one end to the other, as Create draws it; the floor
+        // between was the rails' staircase, a block at a time on the curve's two arms
+        double handle = MetroLine.handle(sx, sz, ax, az, tx, tz, bx, bz, b.y - a.y);
+        double c1x = sx + ax * handle, c1z = sz + az * handle, c2x = tx + bx * handle, c2z = tz + bz * handle;
+        Map<Long, int[]> cut = new HashMap<>();
+        int samples = 64;
+        for (int i = 0; i <= samples; i++) {
+            double u = i / (double) samples, v = 1 - u;
+            double px = v * v * v * sx + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u * u * u * tx;
+            double pz = v * v * v * sz + 3 * v * v * u * c1z + 3 * v * u * u * c2z + u * u * u * tz;
+            double py = v * v * v * a.y + 3 * v * v * u * a.y + 3 * v * u * u * b.y + u * u * u * b.y;
+            int fx = (int) Math.floor(px), fz = (int) Math.floor(pz), fy = (int) Math.floor(py + 0.0625);
+            int[] was = cut.get(BlockPos.asLong(fx, 0, fz));
+            if (was == null || fy < was[2])
+                cut.put(BlockPos.asLong(fx, 0, fz), new int[] { fx, fz, fy });
+        }
+        for (int[] c : cut.values())
+            ballast.computeIfAbsent(ChunkPos.asLong(c[0] >> 4, c[1] >> 4), k -> new ArrayList<>())
+                    .add(new Ballast(c[0], c[2], c[1], AIR));
     }
 
     // --- a straight track: the railways of CityWorld's own land ---------------------------------------------------------

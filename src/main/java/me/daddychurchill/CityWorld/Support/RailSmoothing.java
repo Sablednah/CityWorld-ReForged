@@ -195,6 +195,9 @@ public final class RailSmoothing {
             boolean neighbour) {
         if (neighbour && !level.hasChunk(chunkX, chunkZ))
             return; // it will queue itself when it comes in
+        if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                && me.daddychurchill.CityWorld.integration.MetroKits.begun() != null)
+            return; // the subway is in a train mod's own track (integration/MetroKits): no rails to round
         Subway.Piece piece = Subway.at(plan, chunkX, chunkZ);
         if (!piece.any() || piece.station() || piece.ramp() != null)
             return;

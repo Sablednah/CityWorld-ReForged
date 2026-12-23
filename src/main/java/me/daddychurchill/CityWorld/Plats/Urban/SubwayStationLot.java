@@ -98,16 +98,22 @@ public class SubwayStationLot extends BuildingLot {
             // down from the ticket hall to the east-west platforms: one stair per platform, at opposite ends of the hall,
             // four steps a flight (six long, three pairs for the 24 of rise), in the hall's two free corners
             int ewCeiling = ewY + Subway.HEIGHT + 1, nsCeiling = nsY + Subway.HEIGHT + 1;
-            Subway.zigzag(chunk, 2, 2, true, true, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 4);
-            Subway.zigzag(chunk, 8, 10, true, false, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 4);
-            stairHeadRails(chunk, stand, 2, 2, 6, true, 4); // as the owner railed them by hand, 2026-09-26
-            stairHeadRails(chunk, stand, 8, 10, 6, false, -1);
-            if (piece.nsMask() != 0) { // the interchange: on down to the north-south hall
-                Subway.zigzag(chunk, 11, 1, false, true, nsY + 2, ewY + 2, nsCeiling, Subway.Door.ALONG, Subway.Door.ACROSS_LOW);
-                Subway.zigzag(chunk, 1, 11, false, false, nsY + 2, ewY + 2, nsCeiling, Subway.Door.ALONG, Subway.Door.ACROSS_HIGH);
-                interchangeRails(chunk, ewY + 1, 11, 1, true, 0);
-                interchangeRails(chunk, ewY + 1, 1, 11, false, 2);
-                signs(chunk, ewY + 3, "INTERCHANGE", "north - south", "line below");
+            if (Subway.kitWorld(generator)) {
+                kitStairs(generator, chunk, piece, stand, ewY, nsY, ewCeiling);
+                Subway.layTrack(generator, chunk);
+            } else {
+                Subway.zigzag(chunk, 2, 2, true, true, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 4);
+                Subway.zigzag(chunk, 8, 10, true, false, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 4);
+                stairHeadRails(chunk, stand, 2, 2, 6, true, 4); // as the owner railed them by hand, 2026-09-26
+                stairHeadRails(chunk, stand, 8, 10, 6, false, -1);
+                if (piece.nsMask() != 0) { // the interchange: on down to the north-south hall
+                    Subway.zigzag(chunk, 11, 1, false, true, nsY + 2, ewY + 2, nsCeiling, Subway.Door.ALONG, Subway.Door.ACROSS_LOW);
+                    Subway.zigzag(chunk, 1, 11, false, false, nsY + 2, ewY + 2, nsCeiling, Subway.Door.ALONG, Subway.Door.ACROSS_HIGH);
+                    interchangeRails(chunk, ewY + 1, 11, 1, true, 0);
+                    interchangeRails(chunk, ewY + 1, 1, 11, false, 2);
+                    signs(chunk, ewY + 3, "INTERCHANGE", "north - south", "line below");
+                }
+                Subway.layTrack(generator, chunk); // (a train mod's track, where the subway is laid in one: after the stairs)
             }
         }
         // panes and bars only join up when told to
@@ -118,6 +124,46 @@ public class SubwayStationLot extends BuildingLot {
         if (buildingsDecay(generator))
             destroyLot(generator, stand, stand + 5);
         generator.spawnProvider.spawnBeing(generator, chunk, chunkOdds, 7, stand, 7);
+    }
+
+    /**
+     * The stairs where the subway is in a train mod's track: its platforms are three wide (Subway.KIT_TRACKS), so the
+     * surface stairs take flights of six, whose first turn is at the hall's ceiling: below it only the first flight, on
+     * the platform's two cells beside its edge; and the interchange is a spiral stair round a pillar in the three by
+     * three corner where the two halls' platforms lie over each other, a step a cell, eight of rise in one turn, from
+     * the north-south platform up through the upper floor onto the east-west platform.
+     */
+    private static void kitStairs(CityWorldGenerator generator, RealBlocks chunk, Subway.Piece piece, int stand, int ewY,
+            int nsY, int ewCeiling) {
+        Subway.zigzag(chunk, 1, 2, true, true, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 6, 0);
+        Subway.zigzag(chunk, 7, 10, true, false, ewY + 2, stand, ewCeiling, Subway.Door.ALONG, Subway.Door.ALONG, 6, 2);
+        stairHeadRails(chunk, stand, 1, 2, 8, true, 4, 0);
+        stairHeadRails(chunk, stand, 7, 10, 8, false, -1, 2);
+        if (piece.nsMask() != 0) {
+            spiral(chunk, nsY, ewY, false);
+            spiral(chunk, nsY, ewY, true);
+            signs(chunk, ewY + 3, "INTERCHANGE", "north - south", "line below");
+        }
+    }
+
+    /** One spiral stair between the halls: in the corner x 12..14, z 1..3 (or turned half round: x 1..3, z 12..14). */
+    private static void spiral(RealBlocks chunk, int nsY, int ewY, boolean turned) {
+        // from the north-south platform (in from z 4) round to the east-west one (out to x 11), clockwise
+        int[][] ring = { { 12, 3 }, { 13, 3 }, { 14, 3 }, { 14, 2 }, { 14, 1 }, { 13, 1 }, { 12, 1 }, { 12, 2 } };
+        BlockFace[] up = { BlockFace.EAST, BlockFace.EAST, BlockFace.NORTH, BlockFace.NORTH, BlockFace.WEST, BlockFace.WEST,
+                BlockFace.SOUTH, BlockFace.SOUTH };
+        for (int k = 1; k <= ring.length; k++) {
+            int x = turned ? 15 - ring[k - 1][0] : ring[k - 1][0], z = turned ? 15 - ring[k - 1][1] : ring[k - 1][1];
+            int y = nsY + 1 + k;
+            // three of headroom over each step, through the lower hall's ceiling and the upper floor
+            for (int h = y + 1; h <= Math.min(y + 3, ewY + 1); h++)
+                chunk.setBlock(x, h, z, Material.AIR);
+            chunk.setStair(x, y, z, Material.POLISHED_ANDESITE_STAIRS, turned ? up[k - 1].getOppositeFace() : up[k - 1]);
+        }
+        int cx = turned ? 2 : 13, cz = turned ? 13 : 2;
+        chunk.setBlocks(cx, nsY + 2, ewY + Subway.HEIGHT + 1, cz, Subway.RING);
+        // the stair's well open at the upper floor beside the platform cell past its fifth step
+        bar(chunk, turned ? 1 : 14, ewY + 2, turned ? 13 : 2);
     }
 
     /** The station's name (the road it stands beside), for the platforms' signs. */
@@ -287,11 +333,17 @@ public class SubwayStationLot extends BuildingLot {
      * ledge beside the exit. Nothing round the entry end (you walk in there) or over the hall walls.
      */
     private static void stairHeadRails(RealBlocks chunk, int y, int x0, int z0, int len, boolean entryPositive, int rimC) {
+        stairHeadRails(chunk, y, x0, z0, len, entryPositive, rimC, 0);
+    }
+
+    /** As above, with the landing lane ({@code laneA}: 0 the low, 2 the high; Subway.zigzag's). */
+    private static void stairHeadRails(RealBlocks chunk, int y, int x0, int z0, int len, boolean entryPositive, int rimC,
+            int laneA) {
         int aIn = entryPositive ? len - 1 : 0, step = entryPositive ? -1 : 1;
         for (int a = 0; a < len; a++)
             if (a != aIn)
                 bar(chunk, x0 + a, y, z0 + rimC);
-        for (int c = 0; c <= 1; c++)
+        for (int c = laneA; c <= laneA + 1; c++)
             bar(chunk, x0 + aIn + step, y, z0 + c);
     }
 

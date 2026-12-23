@@ -277,6 +277,8 @@ public class CityWorldSettings {
     public int highwayEvery = 3;
     /** Railways across CityWorld's own land (roads.kinds.railways; worldgen/CountryRail): off unless asked for. */
     public CityWorldSettingsData.CountryRailways countryRailways = CityWorldSettingsData.CountryRailways.DEFAULT;
+    /** Highways across the gaps between towns on CityWorld's own land (roads.kinds.highways, 8.0). */
+    public CityWorldSettingsData.CountryHighways countryHighways = CityWorldSettingsData.CountryHighways.DEFAULT;
     /** Train mods at the stations (subways.stops/oddsOfTrain/trainCarriages; see Support/Railway). */
     public boolean subwayStops = true;
     public double oddsOfParkedTrain = CityWorldSettingsData.Subways.TRAIN_ODDS;
@@ -286,6 +288,13 @@ public class CityWorldSettings {
     /** With Railcraft: non-ruined lines electric, a battery per station hall charged from the city (Support/Substations). */
     public boolean electricSubways = true;
     public int stationCharge = CityWorldSettingsData.Subways.STATION_CHARGE;
+    /** What the subway is laid in: "auto", "vanilla", or a train mod's track (subways.track; integration/MetroKits). */
+    public String subwayTrack = CityWorldSettingsData.Railways.TRACK_AUTO;
+    /** A train mod's track: the long bends' radius between rows (subways.bendRadius; integration/MetroLine). */
+    public int subwayBendRadius = CityWorldSettingsData.Subways.BEND_RADIUS;
+    /** A subway in a train mod's track: its interchanges' loops, and its trains ({@code subways.loops}, {@code subways.trains}). */
+    public String subwayLoops = CityWorldSettingsData.Subways.LOOPS_WIDE;
+    public CityWorldSettingsData.Subways.Trains subwayTrains = CityWorldSettingsData.Subways.Trains.DEFAULT;
 
     /** Who turns up, and how often. {@code SpawnProvider} branches on all of these. */
     public double spawnBeings = Odds.oddsLikely;
@@ -635,7 +644,7 @@ public class CityWorldSettings {
         mark.accept("Overgrowth", on.overgrowth().enabled() == off.overgrowth().enabled());
         mark.accept("Shops", on.shops().enabled() == off.shops().enabled());
         mark.accept("Malls", on.shops().malls() == off.shops().malls());
-        mark.accept("Subways", on.subways().enabled() == off.subways().enabled());
+        mark.accept("Metro", on.subways().enabled() == off.subways().enabled());
         return locked;
     }
 
@@ -724,6 +733,10 @@ public class CityWorldSettings {
         smoothBends = data.subways().smoothBends();
         electricSubways = data.subways().electric();
         stationCharge = data.subways().stationCharge();
+        subwayTrack = data.subways().track();
+        subwayBendRadius = data.subways().bendRadius();
+        subwayLoops = data.subways().loops();
+        subwayTrains = data.subways().trains();
         addons = data.addons();
         driveOnLeft = data.roads().driveOnLeft();
         roadKindsEnabled = data.roads().kinds().enabled();
@@ -733,6 +746,7 @@ public class CityWorldSettings {
         narrowRoads = data.roads().kinds().narrowRoads();
         highwayEvery = data.roads().kinds().highwayEvery();
         countryRailways = data.roads().kinds().railways();
+        countryHighways = data.roads().kinds().highways();
         speedLimitUrban = data.roads().speedLimitUrban();
         speedLimitRural = data.roads().speedLimitRural();
         oddsOfSpeedRepeat = data.roads().oddsOfSpeedRepeat();
@@ -904,7 +918,8 @@ public class CityWorldSettings {
                 buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
                 hiddenSpawners);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
-                subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge);
+                subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge, subwayTrack,
+                subwayBendRadius, subwayLoops, subwayTrains);
         CityWorldSettingsData.Roads roads = new CityWorldSettingsData.Roads(driveOnLeft, speedLimitUrban, speedLimitRural,
                 oddsOfSpeedRepeat, includeSkybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, includeWildBridges,
                 wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion,
@@ -913,7 +928,7 @@ public class CityWorldSettings {
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
                         carParkMinLevels, carParkMaxLevels),
                 new CityWorldSettingsData.Kinds(roadKindsEnabled, mainRoadSpacing, mainRoadJitter, missingStreets, narrowRoads,
-                        highwayEvery, countryRailways));
+                        highwayEvery, countryRailways, countryHighways));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
                 overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
     }

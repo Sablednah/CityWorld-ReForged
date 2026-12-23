@@ -41,6 +41,15 @@ public final class MtrLayout {
 
     /** What a block of the layout is. */
     public static final byte NODE = 0, SLAB = 1, BALLAST = 2, PLATFORM = 3, BED = 4;
+    /** A rail's {@code platform} where it is a siding: where a train is kept (integration/mtr/MtrTrains). */
+    public static final int SIDING = -2;
+    /**
+     * The least plain track between a platform's end and a siding: MTR finds no way from a siding joined straight on to
+     * a platform's own rail.
+     */
+    public static final int SIDING_GAP = 4;
+    /** How far past a platform's end a siding may begin, at most: further, and the line has no siding at that end. */
+    public static final int SIDING_REACH = 96;
 
     /** The compass, by eighths: east, south-east, south, south-west, west, north-west, north, north-east. */
     public static final int[] STEP_X = { 1, 1, 0, -1, -1, -1, 0, 1 }, STEP_Z = { 0, 1, 1, 1, 0, -1, -1, -1 };
@@ -80,13 +89,19 @@ public final class MtrLayout {
      * other's, or a straight track's platforms' in order.
      */
     public final int[][] station;
+    /** The siding's length asked for (0: none), and where it is: its rail's index in {@link #rails}, or -1. */
+    public final int sidingLength;
+    public int sidingRail = -1;
+    /** The station the siding is beside (0 the first city's, 1 the other's; a straight track's platform's index). */
+    public int sidingEnd = -1;
     /** The most a rail stands over the bed and the most it is under it, anywhere: for the check. */
     double highest, lowest;
     int puts;
 
-    private MtrLayout(Railways.Link link) {
+    private MtrLayout(Railways.Link link, int sidingLength) {
         this.link = link;
         this.straight = null;
+        this.sidingLength = sidingLength;
         this.tracks = link.twin() ? 2 : 1;
         this.twinX = link.twinX();
         this.twinZ = link.twinZ();
@@ -101,8 +116,17 @@ public final class MtrLayout {
 
     /** The layout of this line, or null where it cannot be set out (such a line is laid in rails). */
     public static MtrLayout of(Railways.Link link) {
+        return of(link, 0);
+    }
+
+    /**
+     * As {@link #of(Railways.Link)}, with a siding {@code siding} blocks long on the line's own track a little past one
+     * station's platform (where a level stretch of the line has room for it: {@link #sidingRail} is -1 where none has).
+     * The rest of the line is laid out as without it.
+     */
+    public static MtrLayout of(Railways.Link link, int siding) {
         try {
-            MtrLayout layout = new MtrLayout(link);
+            MtrLayout layout = new MtrLayout(link, siding);
             return layout.build() ? layout : null;
         } catch (RuntimeException e) {
             return null;
@@ -234,6 +258,25 @@ public final class MtrLayout {
                 if (!sound(at, want, top))
                     return false;
             }
+            // a siding: past station A's platform on the straight that leaves it, else before station B's
+            int[] window = null;
+            if (sidingLength > 0 && sidingRail < 0 && a.platform < 0 && (s == 1 || s == straights.size() - 2)) {
+                TreeSet<Integer> with = null;
+                int end = -1;
+                if (s == 1) {
+                    window = sidingWindow(want, top, false);
+                    end = 0;
+                }
+                if (window == null && s == straights.size() - 2) {
+                    window = sidingWindow(want, top, true);
+                    end = 1;
+                }
+                if (window != null) {
+                    with = withSiding(want, window[0], window[1]);
+                    at = with;
+                    sidingEnd = end;
+                }
+            }
             Integer before = null;
             for (int k : at) {
                 Node node = new Node(a.xAt(k), want[k], a.zAt(k), a.dir);
@@ -249,7 +292,10 @@ public final class MtrLayout {
                     }
                 } else {
                     nodes.add(node);
-                    rails.add(new Rail(last, node, a.platform, false));
+                    if (window != null && before == window[0] && k == window[1])
+                        sidingRail = rails.size();
+                    rails.add(new Rail(last, node, window != null && before == window[0] && k == window[1] ? SIDING : a.platform,
+                            false));
                     // what stands under the rail between the two
                     for (int j = before; j < k; j++)
                         under(a.xAt(j), a.zAt(j), top[j], eased(want[before], want[k], j - before, k - before));
@@ -282,6 +328,53 @@ public final class MtrLayout {
             both(node.x, node.y, node.z, NODE, (byte) node.dir);
         stations();
         return rails.size() == nodes.size() - 1 && !rails.isEmpty();
+    }
+
+    /**
+     * Where on a straight a siding of {@link #sidingLength} can lie: a level stretch at least {@link #SIDING_GAP} from
+     * the straight's station end (the low end, or the high end where {@code fromHigh}) and within
+     * {@link #SIDING_REACH} of it, the rails round it still sound. {from, to} along the straight, or null.
+     */
+    private int[] sidingWindow(int[] want, int[] top, boolean fromHigh) {
+        int n = want.length - 1, len = sidingLength;
+        for (int g = SIDING_GAP; g <= SIDING_REACH && g + len <= n - (fromHigh ? 0 : 1); g++) {
+            int a = fromHigh ? n - g - len : g, b = a + len;
+            if (a < (fromHigh ? 1 : 0))
+                break;
+            boolean level = true;
+            for (int k = a; k <= b && level; k++)
+                level = want[k] == want[a];
+            if (!level)
+                continue;
+            if (sound(withSiding(want, a, b), want, top))
+                return new int[] { a, b };
+        }
+        return null;
+    }
+
+    /** A straight's nodes with a siding from {@code a} to {@code b}: no node between, the rest split as ever. */
+    private static TreeSet<Integer> withSiding(int[] want, int a, int b) {
+        TreeSet<Integer> at = stops(want, false, true);
+        at.removeIf(k -> k > a && k < b);
+        at.add(a);
+        at.add(b);
+        List<Integer> more = new ArrayList<>();
+        Integer before = null;
+        for (int k : at) {
+            if (before != null && k - before > SPLIT && !(before == a && k == b)) {
+                int pieces = (k - before + SPLIT - 1) / SPLIT;
+                for (int p = 1; p < pieces; p++)
+                    more.add(before + (int) Math.round((double) (k - before) * p / pieces));
+            }
+            before = k;
+        }
+        at.addAll(more);
+        return at;
+    }
+
+    /** The siding's two nodes, of the first track, or null. */
+    public Node[] siding() {
+        return sidingRail < 0 ? null : new Node[] { rails.get(sidingRail).a, rails.get(sidingRail).b };
     }
 
     /**
@@ -403,6 +496,15 @@ public final class MtrLayout {
         }
     }
 
+    /** Every platform rail of a station (a subway hall's: one a track, the first track's first), its two nodes. */
+    public List<Node[]> platforms(int end) {
+        List<Node[]> out = new ArrayList<>();
+        for (Rail rail : rails)
+            if (rail.platform == end)
+                out.add(new Node[] { rail.a, rail.b });
+        return out;
+    }
+
     /** The first track's two nodes of a station's platform rail, in the line's order. */
     public Node[] platform(int end) {
         for (Rail rail : rails)
@@ -420,7 +522,12 @@ public final class MtrLayout {
      * or a block over it, no rail under the bed, and the same layout made twice.
      */
     public static String check(Railways.Link link) {
-        MtrLayout layout = of(link), again = of(link);
+        return check(link, 0);
+    }
+
+    /** As {@link #check(Railways.Link)}, laid out with a siding of this length (and the siding checked too). */
+    public static String check(Railways.Link link, int siding) {
+        MtrLayout layout = of(link, siding), again = of(link, siding);
         if (layout == null)
             return "no layout";
         if (again == null || !layout.rails.equals(again.rails) || layout.puts != again.puts)
@@ -447,7 +554,7 @@ public final class MtrLayout {
                 int steps = Math.max(Math.abs(dx), Math.abs(dz));
                 if (rail.a.dir != rail.b.dir || steps < 1 || dx != STEP_X[rail.a.dir] * steps || dz != STEP_Z[rail.a.dir] * steps)
                     askew++;
-                if (rail.platform < 0 && steps > SPLIT)
+                if (rail.platform < 0 && rail.platform != SIDING && steps > SPLIT)
                     longer++;
                 if (rail.platform >= 0) {
                     platforms++;
@@ -481,7 +588,33 @@ public final class MtrLayout {
             wrong.add("a rail " + (-layout.lowest) + " under the bed");
         if (layout.highest > 2.05)
             wrong.add("a rail " + layout.highest + " over the bed");
+        layout.checkSiding(wrong);
         return wrong.isEmpty() ? null : String.join("; ", wrong);
+    }
+
+    /**
+     * A siding is one straight level rail of the length asked, a plain rail at least between it and a platform's rail,
+     * and no other rail of the line is a siding.
+     */
+    private void checkSiding(List<String> wrong) {
+        int sidings = 0;
+        for (Rail rail : rails)
+            sidings += rail.platform == SIDING ? 1 : 0;
+        if (sidingLength <= 0 || sidingRail < 0) {
+            if (sidings > 0)
+                wrong.add(sidings + " sidings where none was asked or found");
+            return;
+        }
+        Rail rail = rails.get(sidingRail);
+        int steps = Math.max(Math.abs(rail.b.x - rail.a.x), Math.abs(rail.b.z - rail.a.z));
+        if (sidings != 1 || rail.platform != SIDING)
+            wrong.add(sidings + " sidings");
+        if (steps != sidingLength || rail.a.y != rail.b.y || rail.a.dir != rail.b.dir || rail.bend)
+            wrong.add("a siding of " + steps + " blocks from y " + rail.a.y + " to " + rail.b.y);
+        boolean besidePlatform = sidingRail > 0 && rails.get(sidingRail - 1).platform >= 0
+                || sidingRail + 1 < rails.size() && rails.get(sidingRail + 1).platform >= 0;
+        if (besidePlatform)
+            wrong.add("a siding joined straight on to a platform");
     }
 
     /** For the survey: the layout in a line. */
@@ -503,11 +636,174 @@ public final class MtrLayout {
                 + " over the bed";
     }
 
+    // --- a subway line (integration/MetroLine) -----------------------------------------------------------------------
+
+    /** For a subway line: both tracks' rails in {@link #rails} ({@code tracks} is 1), a station for each hall. */
+    private MtrLayout(int halls) {
+        this.link = null;
+        this.straight = null;
+        this.tracks = 1;
+        this.twinX = 0;
+        this.twinZ = 0;
+        this.station = new int[halls][];
+        this.sidingLength = 0;
+    }
+
+    /** What each hall's MTR station is: the station's chunk, for an id the hall's lines agree on. */
+    public int[][] metroStations;
+    /** What a subway line's platforms are called, track by track, from: 1 and 2 west-east, 3 and 4 north-south; 0 = a
+     *  loop's, which are the two lines' own platforms and are left as they named them. */
+    public int metroNumber;
+
+    /**
+     * A subway line's layout, or null: on each track a node at each end, at each end of each curve (a bend's quarter
+     * circle, an interchange loop's curve and its fall between the levels), at each end of each hall (a platform rail
+     * from one to the other, with no node between, as both of the hall's lines give it), and enough between for no rail
+     * to be longer than {@link #SPLIT}; a rail from each node to the next. MTR's platform blocks along both of each
+     * hall's platform edges; each hall's station the three by three chunks round the station's own (every height: a
+     * station of two levels is one station), so the lines into it agree on it.
+     */
+    public static MtrLayout ofMetro(me.daddychurchill.CityWorld.integration.MetroLine line) {
+        try {
+            MtrLayout layout = new MtrLayout(line.halls.size());
+            layout.metroStations = new int[line.halls.size()][];
+            layout.metroNumber = line.loop ? 0 : line.key.startsWith("metro:ew") ? 1 : 3;
+            for (int h = 0; h < line.halls.size(); h++) {
+                var hall = line.halls.get(h);
+                int sx = hall.stationX(), sz = hall.stationZ();
+                layout.station[h] = new int[] { (sx - 1) << 4, (sz - 1) << 4, ((sx + 2) << 4) - 1, ((sz + 2) << 4) - 1 };
+                layout.metroStations[h] = new int[] { sx, sz };
+                // the platform edges, facing away from the track
+                for (int x = hall.x0(); x <= hall.x1(); x++)
+                    for (int z = hall.z0(); z <= hall.z1(); z++) {
+                        int across = hall.alongX() ? z & 15 : x & 15;
+                        // (the yellow edges, a block out from each track's car: Subway.KIT_TRACKS)
+                        int low = me.daddychurchill.CityWorld.Support.Subway.KIT_TRACKS[0] - 2,
+                                high = me.daddychurchill.CityWorld.Support.Subway.KIT_TRACKS[1] + 2;
+                        if (across != low && across != high)
+                            continue;
+                        byte dir = (byte) (hall.alongX() ? (across == low ? 3 : 1) : (across == low ? 2 : 0));
+                        layout.put(x, hall.y(), z, PLATFORM, dir);
+                    }
+            }
+            layout.metroSidingAsked = !line.loop && line.siding > 0;
+            layout.metroSidings = new int[line.tracks.size()];
+            for (int t = 0; t < line.tracks.size(); t++) {
+                layout.metroSidings[t] = -1;
+                if (!layout.metroTrack(line.tracks.get(t), line.loop ? 0 : line.siding, t))
+                    return null;
+            }
+            return layout;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private boolean metroTrack(List<me.daddychurchill.CityWorld.integration.MetroLine.Cell> cells, int siding, int track) {
+        int n = cells.size();
+        if (n < 2)
+            return false;
+        boolean[] node = new boolean[n];
+        node[0] = node[n - 1] = true;
+        for (int i = 0; i < n; i++) {
+            var c = cells.get(i);
+            if (c.curve() != 0)
+                node[i] = true;
+            if (i > 0 && cells.get(i - 1).hall() != c.hall() || i < n - 1 && cells.get(i + 1).hall() != c.hall())
+                node[i] = true; // (a hall's two ends)
+            if (i > 0 && cells.get(i - 1).y() != c.y())
+                node[i] = node[i - 1] = true;
+        }
+        // the siding where the track's train is kept: the first level straight run of `siding` blocks past the first
+        // hall, a plain rail of SIDING_GAP at least either side of it (no platform, curve or step), so a train in it
+        // stands on its own line's track only, and leaves it for a platform either way
+        int[] window = siding > 0 ? metroSidingWindow(cells, siding) : null;
+        if (window != null) {
+            for (int i = window[0] + 1; i < window[1]; i++)
+                node[i] = false;
+            node[window[0]] = node[window[1]] = true;
+        }
+        // no rail longer than SPLIT, outside a hall (its platform is one rail) and the siding
+        int last = 0;
+        for (int i = 1; i < n; i++) {
+            if (node[i]) {
+                last = i;
+                continue;
+            }
+            if (window != null && i > window[0] && i < window[1])
+                continue;
+            var a = cells.get(last);
+            var c = cells.get(i);
+            if (Math.hypot(c.x() - a.x(), c.z() - a.z()) >= SPLIT - 1 && c.hall() < 0) {
+                node[i] = true;
+                last = i;
+            }
+        }
+        Node before = null;
+        int beforeAt = -1;
+        for (int i = 0; i < n; i++) {
+            if (!node[i])
+                continue;
+            var c = cells.get(i);
+            Node here = new Node(c.x(), c.y(), c.z(), c.dir());
+            nodes.add(here);
+            put(c.x(), c.y(), c.z(), NODE, (byte) here.dir());
+            if (before != null) {
+                var b = cells.get(beforeAt);
+                boolean bend = c.curve() == 2 && b.curve() == 1 || b.y() != c.y();
+                // a platform rail: both ends in the same hall, and every cell between
+                int hall = b.hall() == c.hall() && b.hall() >= 0 && i - beforeAt > 1 ? c.hall() : -1;
+                if (window != null && beforeAt == window[0] && i == window[1]) {
+                    hall = SIDING;
+                    metroSidings[track] = rails.size();
+                }
+                rails.add(new Rail(before, here, hall, bend));
+            }
+            before = here;
+            beforeAt = i;
+        }
+        return true;
+    }
+
+    /** Whether a subway line was laid out with sidings asked (found or not): so it is recorded as with trains. */
+    public boolean metroSidingAsked;
+    /** Each track's siding rail of a subway line ({@link #rails}), -1 for none. */
+    public int[] metroSidings = new int[0];
+
+    /** A subway track's siding: {from, to} in its cells (to = from + length), or null where no stretch has room. */
+    private static int[] metroSidingWindow(List<me.daddychurchill.CityWorld.integration.MetroLine.Cell> cells, int length) {
+        int n = cells.size(), first = -1;
+        for (int i = 0; i < n && first < 0; i++)
+            if (cells.get(i).hall() < 0)
+                first = i; // (past the first hall)
+        if (first < 0)
+            return null;
+        for (int a = first + SIDING_GAP; a + length + SIDING_GAP < n; a++) {
+            boolean plain = true;
+            var start = cells.get(a);
+            for (int k = a - SIDING_GAP; k <= a + length + SIDING_GAP && plain; k++) {
+                var c = cells.get(k);
+                plain = c.hall() < 0 && c.curve() == 0 && c.y() == start.y() && c.dir() == start.dir()
+                        && Math.abs(c.x() - start.x()) + Math.abs(c.z() - start.z()) == Math.abs(k - a);
+            }
+            if (plain)
+                return new int[] { a, a + length };
+        }
+        return null;
+    }
+
+    /** A subway track's siding nodes, or null. */
+    public Node[] metroSiding(int track) {
+        int r = track < metroSidings.length ? metroSidings[track] : -1;
+        return r < 0 ? null : new Node[] { rails.get(r).a, rails.get(r).b };
+    }
+
     // --- a straight track: the railways of CityWorld's own land ---------------------------------------------------------
 
-    private MtrLayout(me.daddychurchill.CityWorld.integration.StraightTrack straight) {
+    private MtrLayout(me.daddychurchill.CityWorld.integration.StraightTrack straight, int sidingLength) {
         this.link = null;
         this.straight = straight;
+        this.sidingLength = sidingLength;
         this.tracks = 1;
         this.twinX = 0;
         this.twinZ = 0;
@@ -516,8 +812,16 @@ public final class MtrLayout {
 
     /** A straight track's layout, or null where it cannot be set out (such a track is laid in rails). */
     public static MtrLayout ofStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
+        return ofStraight(track, 0);
+    }
+
+    /**
+     * As {@link #ofStraight(me.daddychurchill.CityWorld.integration.StraightTrack)}, with a siding {@code siding}
+     * blocks long on the track a little past one of its end platforms, where a level stretch has room for it.
+     */
+    public static MtrLayout ofStraight(me.daddychurchill.CityWorld.integration.StraightTrack track, int siding) {
         try {
-            MtrLayout layout = new MtrLayout(track);
+            MtrLayout layout = new MtrLayout(track, siding);
             return layout.buildStraight() ? layout : null;
         } catch (RuntimeException e) {
             return null;
@@ -558,10 +862,46 @@ public final class MtrLayout {
                 platformOf[k] = p;
             station[p] = platform.box();
         }
+        // a siding, where a train is kept: on a level stretch past the first platform or the last, clear of every one
+        int[] window = null;
+        if (sidingLength > 0 && s.platforms().size() >= 2) {
+            int last = s.platforms().size() - 1;
+            int[][] tries = { { 0, 1 }, { 0, -1 }, { last, -1 }, { last, 1 } };
+            for (int[] t : tries) {
+                var platform = s.platforms().get(t[0]);
+                int edge = (t[1] > 0 ? platform.to() : platform.from()) - s.from();
+                for (int g = SIDING_GAP; g <= SIDING_REACH && window == null; g++) {
+                    int a = t[1] > 0 ? edge + g : edge - g - sidingLength, b = a + sidingLength;
+                    if (a < 1 || b > n - 1)
+                        break;
+                    boolean clear = true;
+                    for (int k = a - SIDING_GAP; k <= b + SIDING_GAP && clear; k++)
+                        clear = k < 0 || k > n || platformOf[k] < 0 && (k < a || k > b || want[k] == want[a]);
+                    if (!clear)
+                        continue;
+                    TreeSet<Integer> with = new TreeSet<>(at);
+                    with.removeIf(k -> k > a && k < b);
+                    with.add(a);
+                    with.add(b);
+                    if (sound(with, want, top)) {
+                        window = new int[] { a, b };
+                        at = with;
+                        sidingEnd = t[0];
+                    }
+                }
+                if (window != null)
+                    break;
+            }
+        }
         // (a node taken out of a platform may leave a rail longer than SPLIT beside it: split it again)
         List<Integer> more = new ArrayList<>();
         Integer before = null;
+        final int[] sw = window;
         for (int k : at) {
+            if (before != null && sw != null && before == sw[0] && k == sw[1]) {
+                before = k;
+                continue;
+            }
             if (before != null && k - before > SPLIT && platformOf[before] < 0) {
                 int pieces = (k - before + SPLIT - 1) / SPLIT;
                 for (int q = 1; q < pieces; q++)
@@ -576,7 +916,10 @@ public final class MtrLayout {
             Node node = new Node(s.x(s.from() + k), want[k], s.z(s.from() + k), dir);
             nodes.add(node);
             if (before != null) {
-                rails.add(new Rail(last, node, platformOf[before], false));
+                boolean siding = window != null && before == window[0] && k == window[1];
+                if (siding)
+                    sidingRail = rails.size();
+                rails.add(new Rail(last, node, siding ? SIDING : platformOf[before], false));
                 for (int j = before; j < k; j++)
                     under(s.x(s.from() + j), s.z(s.from() + j), top[j], eased(want[before], want[k], j - before, k - before));
             }
@@ -599,7 +942,12 @@ public final class MtrLayout {
 
     /** What is wrong with a straight track's layout, or null (as {@link #check}). */
     public static String checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
-        MtrLayout layout = ofStraight(track), again = ofStraight(track);
+        return checkStraight(track, 0);
+    }
+
+    /** As {@link #checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack)}, laid out with a siding. */
+    public static String checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack track, int siding) {
+        MtrLayout layout = ofStraight(track, siding), again = ofStraight(track, siding);
         if (layout == null)
             return "no layout";
         if (again == null || !layout.rails.equals(again.rails) || layout.puts != again.puts)
@@ -614,7 +962,7 @@ public final class MtrLayout {
             if (k > 0 && layout.rails.get(k - 1).b != rail.a)
                 broken++;
             int steps = Math.abs(rail.b.x - rail.a.x) + Math.abs(rail.b.z - rail.a.z);
-            if (rail.platform < 0 && steps > SPLIT)
+            if (rail.platform < 0 && rail.platform != SIDING && steps > SPLIT)
                 longer++;
             if (rail.platform >= 0) {
                 platforms++;
@@ -640,6 +988,7 @@ public final class MtrLayout {
             wrong.add("a rail " + (-layout.lowest) + " under the bed");
         if (layout.highest > 2.05)
             wrong.add("a rail " + layout.highest + " over the bed");
+        layout.checkSiding(wrong);
         return wrong.isEmpty() ? null : String.join("; ", wrong);
     }
 }

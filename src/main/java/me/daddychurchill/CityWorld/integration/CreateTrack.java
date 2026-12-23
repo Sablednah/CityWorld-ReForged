@@ -70,7 +70,7 @@ import me.daddychurchill.CityWorld.worldgen.Railways;
  * A line is handed over once in a world's life ({@code data/cityworld_tracks.json} remembers), so track a player has
  * since taken up is not put back in the graph from the plan.
  */
-final class CreateTrack implements TrackKit {
+final class CreateTrack implements TrackKit, MetroKit {
 
     private static final ResourceLocation TRACK = ResourceLocation.parse("create:track");
     private static final ResourceLocation STATION = ResourceLocation.parse("create:track_station");
@@ -346,6 +346,11 @@ final class CreateTrack implements TrackKit {
         final Map<Long, BlockEntity> entities = new HashMap<>();
         /** A straight track's: the blocks of the tracks it meets end to end, near where they meet (they join). */
         final Map<Long, CreateTrackLayout.Piece> beside = new HashMap<>();
+        /** A straight track's: the track, and where it meets the tracks beside it (its ends that are no buffer). */
+        StraightTrack straight;
+        final List<Integer> meets = new ArrayList<>();
+        /** The same, further in: what a seam's mending is shown of the tracks beside ({@link #mendSeams}). */
+        final Map<Long, CreateTrackLayout.Piece> besideWide = new HashMap<>();
         int track, anchor, calls, limit, tried = -1;
         long nanos, worst;
         boolean checked;
@@ -387,8 +392,176 @@ final class CreateTrack implements TrackKit {
             queue.add(new Job(level, link, layout, key));
     }
 
+    /** The trains of the lines handed over ({@link CreateTrains}). */
+    private final CreateTrains trains = new CreateTrains();
+
+    private static me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways settingsOf(ServerLevel level) {
+        if (!(level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator made))
+            return null;
+        var settings = made.getContext(level).getSettings();
+        return settings.cities == null ? null : settings.cities.railways();
+    }
+
+    /**
+     * A line's trains, wanted once it is in Create's graph: one a track. Only a line handed over with them
+     * ({@link TrackKits#setTrained}); none where the world's settings want none. A line between cities builds its train
+     * at its first station; a run of CityWorld's own land (its stretches joined end to end in one graph, buffer to
+     * buffer) one train a track for the whole run, at the first of its stations whose ground loads; the subway's lines
+     * ({@link #wantMetroTrains}) one a track at the line's first hall.
+     */
+    private void wantTrains(Job job, boolean now) {
+        if (job.link == null && job.key.startsWith(MetroKits.KEY + ":")) {
+            wantMetroTrains(job, now);
+            return;
+        }
+        var settings = settingsOf(job.level);
+        if (settings == null || CreateTrains.serviceOf(settings.trains(), 1) == 0 && CreateTrains.serviceOf(settings.trains(), 2) == 0)
+            return;
+        if (now)
+            TrackKits.setTrained(job.key); // (before handed: see TrackKits.withTrains)
+        else if (!TrackKits.trained(job.key))
+            return;
+        if (!(job.level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator made))
+            return;
+        CityWorldGenerator context = made.getContext(job.level);
+        StraightTrack straight = job.link == null ? TrackKits.straight(job.key) : null;
+        if (job.link == null) {
+            if (straight != null)
+                wantRunTrain(job, straight, context, settings);
+            return;
+        }
+        int tracks = job.layout.tracks.size();
+        for (int t = 0; t < tracks; t++) {
+            List<CreateTrackLayout.Stop> stops = new ArrayList<>();
+            for (CreateTrackLayout.Stop stop : job.layout.stops)
+                if (stop.track() == t)
+                    stops.add(stop);
+            if (stops.isEmpty())
+                continue;
+            stops.sort((a, b) -> Integer.compare(a.end(), b.end()));
+            List<String> calls = new ArrayList<>();
+            for (CreateTrackLayout.Stop stop : stops) {
+                String name = stationName(context, job.link, stop);
+                if (!calls.contains(name))
+                    calls.add(name);
+            }
+            int number = t + 1;
+            CreateTrackLayout.Stop home = stops.get(0);
+            // a timetable goes by the stations' names: a track whose stations share one is driven instead
+            int service = CreateTrains.serviceOf(settings.trains(), number);
+            if (service == CreateTrains.TIMETABLE && calls.size() < 2)
+                service = CreateTrains.DRIVE;
+            trains.want(new CreateTrains.Want(job.level, job.key, number, service,
+                    new BlockPos(home.x(), home.y(), home.z()), calls, lineName(calls)));
+        }
+    }
+
+    private static String lineName(List<String> calls) {
+        return calls.size() < 2 ? calls.get(0).replace(" Station", "") // (one station on the track)
+                : calls.get(0).replace(" Station", "") + " to " + calls.get(calls.size() - 1).replace(" Station", "");
+    }
+
+    /**
+     * A stretch of a run of CityWorld's own land: the run's one train on this track (its stretches' graphs join end to
+     * end as they are handed over, so a train a stretch would run into the next one's), wanted at each of this stretch's
+     * stations; the first of the run's stations a player comes near builds it, and the world's record ("built", by the
+     * run's first stretch's key and the track, which is the key a train built at a run's start before had) keeps it the
+     * only one. Its timetable: between this stretch's two stations. A stretch whose run's train is built is settled
+     * ({@code #run}), so it is not asked again next session.
+     */
+    private void wantRunTrain(Job job, StraightTrack straight, CityWorldGenerator context,
+            me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways settings) {
+        String head = TrackKits.runHead(straight.key());
+        if (head == null && straight.bufferLow())
+            head = straight.key();
+        if (head == null)
+            return; // (its run not worked out this session: asked again in the next)
+        String built = head + "#" + straight.number();
+        if (TrackKits.built(built)) {
+            TrackKits.setBuilt(job.key + "#run");
+            return;
+        }
+        // the stretch's stations: the one at its low end is the stretch before's where they join
+        String low = null, high = null;
+        if (straight.bufferLow() && !straight.platforms().isEmpty())
+            low = straight.platforms().get(0).name();
+        else {
+            StraightTrack before = TrackKits.straight(straight.low());
+            if (before != null && !before.platforms().isEmpty())
+                low = before.platforms().get(before.platforms().size() - 1).name();
+        }
+        if (!straight.platforms().isEmpty())
+            high = straight.platforms().get(straight.platforms().size() - 1).name();
+        int service = CreateTrains.serviceOf(settings.trains(), straight.number());
+        if (service == 0)
+            return;
+        java.util.Set<String> at = new java.util.HashSet<>();
+        for (CreateTrackLayout.Stop stop : job.layout.stops) {
+            if (!at.add(stop.x() + "," + stop.y() + "," + stop.z()))
+                continue;
+            String here = stationName(context, null, stop);
+            String other = stop.name() != null && stop.name().equals(high) ? low : high;
+            List<String> calls = new ArrayList<>();
+            calls.add(here);
+            if (other != null) {
+                String there = other.endsWith("Station") ? other : other + " Station";
+                if (!calls.contains(there))
+                    calls.add(there);
+            }
+            int how = service == CreateTrains.TIMETABLE && calls.size() < 2 ? CreateTrains.DRIVE : service;
+            trains.want(new CreateTrains.Want(job.level, job.key, straight.number(), how,
+                    new BlockPos(stop.x(), stop.y(), stop.z()), calls, lineName(calls), 0, built));
+        }
+    }
+
+    /**
+     * A subway line's trains ({@code subways.trains}): on each of its two tracks one, built at the line's first hall
+     * (the first track's for a driver, the second's to a timetable between the two halls, as {@code service} has it);
+     * as many carriages as the setting asks and both halls' platforms hold past their marks (at least one). An
+     * interchange's loop has none.
+     */
+    private void wantMetroTrains(Job job, boolean now) {
+        if (job.key.startsWith(MetroKits.KEY + ":loop"))
+            return;
+        if (!(job.level.getChunkSource().getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator made))
+            return;
+        CityWorldGenerator context = made.getContext(job.level);
+        var subway = context.getSettings().subwayTrains;
+        if (subway == null || CreateTrains.serviceOf(subway.service(), 1) == 0 && CreateTrains.serviceOf(subway.service(), 2) == 0)
+            return;
+        if (now)
+            TrackKits.setTrained(job.key); // (before handed: see TrackKits.withTrains)
+        else if (!TrackKits.trained(job.key))
+            return;
+        for (int t = 0; t < job.layout.tracks.size(); t++) {
+            List<CreateTrackLayout.Stop> stops = new ArrayList<>();
+            for (CreateTrackLayout.Stop stop : job.layout.stops)
+                if (stop.track() == t)
+                    stops.add(stop);
+            if (stops.isEmpty())
+                continue;
+            stops.sort((a, b) -> Integer.compare(a.end(), b.end()));
+            List<String> calls = new ArrayList<>();
+            int carriages = subway.carriages();
+            for (CreateTrackLayout.Stop stop : stops) {
+                String name = stationName(context, null, stop);
+                if (!calls.contains(name))
+                    calls.add(name);
+                if (stop.room() >= 0)
+                    carriages = Math.min(carriages, CreateTrains.carriagesIn(stop.room()));
+            }
+            int number = t + 1, service = CreateTrains.serviceOf(subway.service(), number);
+            if (service == CreateTrains.TIMETABLE && calls.size() < 2)
+                service = CreateTrains.DRIVE;
+            CreateTrackLayout.Stop home = stops.get(0);
+            trains.want(new CreateTrains.Want(job.level, job.key, number, service, new BlockPos(home.x(), home.y(), home.z()),
+                    calls, lineName(calls), Math.max(1, carriages), job.key + "#" + number));
+        }
+    }
+
     @Override
     public void tick(MinecraftServer server) {
+        trains.tick(server, null);
         Job job = queue.peek();
         if (job == null)
             return;
@@ -408,7 +581,9 @@ final class CreateTrack implements TrackKit {
                         any |= hasNode(anchors.get(0)) || hasNode(anchors.get(anchors.size() - 1));
                 if (any) {
                     queue.poll();
+                    mendSeams(job);
                     handed.put(job.key, new Handed(0, 0, 0, 0));
+                    wantTrains(job, false);
                     return;
                 }
             }
@@ -443,6 +618,12 @@ final class CreateTrack implements TrackKit {
                 return; // one call a tick
             }
             queue.poll();
+            mendSeams(job);
+            // a line handed over before trains were given has none (TrackKits.trained)
+            if (!(job.link != null ? TrackKits.handed(job.link) : TrackKits.handed(job.key)))
+                wantTrains(job, true);
+            else
+                wantTrains(job, false);
             if (job.link != null)
                 TrackKits.setHanded(job.link);
             else
@@ -467,6 +648,9 @@ final class CreateTrack implements TrackKit {
         ticksOf.clear();
         layouts.clear();
         straights.clear();
+        metros.clear();
+        metroAsked.clear();
+        trains.clear();
         manager = null;
     }
 
@@ -641,6 +825,7 @@ final class CreateTrack implements TrackKit {
         if (layout == null)
             return;
         Job job = new Job(level, null, layout, track.key());
+        job.straight = track;
         // the tracks it meets end to end, as far as JOIN blocks from where they meet, where they are this kit's: so
         // its graph and theirs are one (Create joins a graph it finds at the end of the track it is shown)
         for (String other : new String[] { track.low(), track.high() }) {
@@ -651,15 +836,137 @@ final class CreateTrack implements TrackKit {
             if (theirs == null)
                 continue;
             int meet = other.equals(track.low()) ? track.from() : track.to();
-            for (CreateTrackLayout.Piece piece : theirs.pieces.values())
-                if (Math.abs(them.alongOf(piece.x, piece.z) - meet) <= JOIN)
+            job.meets.add(meet);
+            for (CreateTrackLayout.Piece piece : theirs.pieces.values()) {
+                int off = Math.abs(them.alongOf(piece.x, piece.z) - meet);
+                if (off <= JOIN)
                     job.beside.put(BlockPos.asLong(piece.x, piece.y, piece.z), piece);
+                if (off <= SEAM + SEAM_SHOWN)
+                    job.besideWide.put(BlockPos.asLong(piece.x, piece.y, piece.z), piece);
+            }
         }
         queue.add(job);
     }
 
     /** How far into a track it meets end to end a straight track's hand-over is shown it. */
     private static final int JOIN = 24;
+
+    /** How far either side of where two straight tracks meet a gap in Create's graph is looked for. */
+    private static final int SEAM = 40;
+
+    /**
+     * How much further than {@link #SEAM} a mending is shown of the track beside: Create's walk lays the nodes again as
+     * far as the next node it finds, and a walk that comes to the end of what it is shown leaves a dead end there (the
+     * hand-over shows {@link #JOIN} blocks of the track beside, which is how the gaps came: a node at its edge).
+     */
+    private static final int SEAM_SHOWN = 64;
+
+    private Method locateNode, connectionsFrom, nodeLocationOf, locationVec;
+
+    /**
+     * Where two straight tracks meet end to end (a station between two segments of a line on CityWorld's own land),
+     * Create's graph can be left with a gap: each track is handed over with only the first blocks of the other shown,
+     * and the second one's walk can end a little short of the first's node, so the two graphs never join and a train
+     * stops dead there (the owner's, 2026-12-22, at Oakmouth: graph to z -336, the next from -320, the blocks whole
+     * between). Once a track is in, each node near a meeting that has a way on only to one side is a dead end in the
+     * middle of the line: Create is shown the block past it, as a player placing it would, with both tracks whole,
+     * which joins it to the node beyond (Create takes up the nodes either side of the block and lays them again).
+     * A gap is mended only where one is found, so a train standing on good track is never under a re-laid edge.
+     */
+    private void mendSeams(Job job) {
+        StraightTrack t = job.straight;
+        try {
+            if (locateNode == null) {
+                Class<?> graph = Class.forName("com.simibubi.create.content.trains.graph.TrackGraph");
+                Class<?> loc = Class.forName("com.simibubi.create.content.trains.graph.TrackNodeLocation");
+                Class<?> node = Class.forName("com.simibubi.create.content.trains.graph.TrackNode");
+                locateNode = graph.getMethod("locateNode", loc);
+                connectionsFrom = graph.getMethod("getConnectionsFrom", node);
+                nodeLocationOf = node.getMethod("getLocation");
+                locationVec = loc.getMethod("getLocation");
+            }
+            Map<Long, CreateTrackLayout.Piece> all = new HashMap<>(job.besideWide);
+            all.putAll(job.layout.pieces);
+            int mended = 0;
+            job.limit = Integer.MAX_VALUE;
+            job.beside.putAll(job.besideWide);
+            LevelAccessor view = view(job);
+            // again until none is found (a join lays nodes again, which could leave one further on): a few at most
+            for (int pass = 0; pass < 4; pass++) {
+            int before = mended;
+            java.util.Set<Long> shown = new java.util.HashSet<>();
+            for (CreateTrackLayout.Piece piece : all.values()) {
+                // a straight block, level, along x or z (a dead end is looked for at the faces of such a block)
+                boolean alongX;
+                if (piece.turn() || piece.shape == null)
+                    continue;
+                if (piece.shape.equals("xo"))
+                    alongX = true;
+                else if (piece.shape.equals("zo"))
+                    alongX = false;
+                else
+                    continue;
+                if (t != null) {
+                    // a straight track (CityWorld's own land): near where it meets the tracks beside it
+                    int along = t.alongX() ? piece.x : piece.z;
+                    boolean near = false;
+                    for (int meet : job.meets)
+                        near |= Math.abs(along - meet) <= SEAM;
+                    if (!near)
+                        continue;
+                }
+                // the node places at the block's two faces along the track
+                for (int face = 0; face <= 1; face++) {
+                    double nx = alongX ? piece.x + face : piece.x + 0.5, nz = alongX ? piece.z + 0.5 : piece.z + face;
+                    Object at = nodeIn.invoke(nodeLocation.newInstance(new Vec3(nx, piece.y, nz)), Level.OVERWORLD);
+                    Object graph = getGraph.invoke(manager(), null, at);
+                    if (graph == null)
+                        continue;
+                    Object node = locateNode.invoke(graph, at);
+                    if (node == null)
+                        continue;
+                    Map<?, ?> ways = (Map<?, ?>) connectionsFrom.invoke(graph, node);
+                    if (ways.size() >= 2)
+                        continue;
+                    // a dead end: the side it has no way on to (both, with none)
+                    double here = alongX ? nx : nz;
+                    boolean low = true, high = true;
+                    for (Object other : ways.keySet()) {
+                        Vec3 v = (Vec3) locationVec.invoke(nodeLocationOf.invoke(other));
+                        if ((alongX ? v.x : v.z) < here)
+                            low = false;
+                        else
+                            high = false;
+                    }
+                    int[] blocks = { low ? (int) Math.floor(here) - 1 : Integer.MIN_VALUE, high ? (int) Math.floor(here) : Integer.MIN_VALUE };
+                    for (int b : blocks) {
+                        if (b == Integer.MIN_VALUE)
+                            continue;
+                        int bx = alongX ? b : piece.x, bz = alongX ? piece.z : b;
+                        CreateTrackLayout.Piece past = all.get(BlockPos.asLong(bx, piece.y, bz));
+                        if (past == null || !shown.add(BlockPos.asLong(bx, piece.y, bz)))
+                            continue; // (the line's own end: no track past it)
+                        BlockPos pos = past.pos();
+                        BlockState state = view.getBlockState(pos);
+                        if (!state.is(track))
+                            continue;
+                        onRailAdded.invoke(null, view, pos, state);
+                        mended++;
+                    }
+                }
+            }
+            if (mended == before)
+                break;
+            }
+            TrackKits.setMended(job.key);
+            if (mended > 0)
+                CityWorldMod.LOGGER.info("CityWorld: Create's track of the railway {}: joined to the track beside it at {} {}",
+                        job.key, mended, mended == 1 ? "place" : "places");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            CityWorldMod.LOGGER.warn("CityWorld: Create's track of the railway {} could not be joined to the track beside it: {}",
+                    job.key, e.toString());
+        }
+    }
 
     @Override
     public List<String> surveyStraight(ServerLevel level, CityWorldGenerator context, StraightTrack track,
@@ -709,12 +1016,192 @@ final class CreateTrack implements TrackKit {
         } catch (ReflectiveOperationException | RuntimeException e) {
             out.add("Create graph: could not be read: " + e);
         }
+        out.add("Create train: " + trains.said(track.key(), track.number()));
         return out;
     }
 
     /** Whether a straight track is still being handed to Create (for the survey: it waits). */
     boolean inHand(String key) {
         return asked.contains(key) && !handed.containsKey(key);
+    }
+
+    // --- the subway (MetroKit) -----------------------------------------------------------------------------------------
+
+    private final Map<String, Optional<CreateTrackLayout>> metros = new ConcurrentHashMap<>();
+    private final Set<String> metroAsked = ConcurrentHashMap.newKeySet();
+
+    private CreateTrackLayout layout(MetroLine line) {
+        return metros.computeIfAbsent(line.key, k -> Optional.ofNullable(CreateTrackLayout.ofMetro(line))).orElse(null);
+    }
+
+    @Override
+    public void drawMetro(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk, MetroLine line) {
+        CreateTrackLayout layout = layout(line);
+        if (layout == null || chunk instanceof ImposterProtoChunk)
+            return;
+        ChunkPos at = chunk.getPos();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        // where a loop's curve runs under the floor it was given: the floor, and the room over the track, given way
+        for (CreateTrackLayout.Ballast b : layout.ballast.getOrDefault(at.toLong(), List.of()))
+            for (int y = b.y(); y <= b.y() + 2; y++) {
+                BlockState there = chunk.getBlockState(cursor.set(b.x(), y, b.z()));
+                if (!there.isAir() && !keeps(there) && !there.is(Blocks.BEDROCK))
+                    chunk.setBlockState(cursor, AIR, false);
+            }
+        // (a wide loop's room is the train's: what is under its track there is the loop's own floor, or the room)
+        MetroLine.LoopTunnel room = line.loopTunnelIn(at.x, at.z);
+        for (CreateTrackLayout.Piece piece : layout.byChunk.getOrDefault(at.toLong(), List.of())) {
+            put(chunk, cursor.set(piece.x, piece.y, piece.z).immutable(), stateOf(piece), piece.turn() ? tagOf(piece) : null);
+            if (room != null && room.holds(piece.x, piece.y - 1, piece.z))
+                continue;
+            if (chunk.getBlockState(cursor.set(piece.x, piece.y - 1, piece.z)).isAir())
+                chunk.setBlockState(cursor, GRAVEL, false);
+        }
+        Block station = BuiltInRegistries.BLOCK.get(STATION);
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            if (stop.x() >> 4 == at.x && stop.z() >> 4 == at.z)
+                put(chunk, new BlockPos(stop.x(), stop.y(), stop.z()), station.defaultBlockState(), stationTag(context, null, stop));
+    }
+
+    /**
+     * Where each of a subway line's Create trains stands at its halls (as built at its mark, or arrived there): for
+     * each stop {the hall's station chunk x, z, 1 along x (else 0), the track's place across, the lowest and highest
+     * block along the hall the train covers}, with as many carriages as {@code carriages} asks and the platform holds.
+     * For the self-test: two lines' trains in one hall must not cover the same blocks of one track.
+     */
+    public static List<int[]> metroTrainSpans(MetroLine line, int carriages) {
+        List<int[]> out = new ArrayList<>();
+        CreateTrackLayout layout = line.loop ? null : CreateTrackLayout.ofMetro(line);
+        if (layout == null)
+            return out;
+        int fits = carriages;
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            if (stop.room() >= 0)
+                fits = Math.min(fits, CreateTrains.carriagesIn(stop.room()));
+        int length = CreateTrains.lengthOf(Math.max(1, fits));
+        for (CreateTrackLayout.Stop stop : layout.stops) {
+            MetroLine.Hall hall = line.halls.get(stop.end());
+            int along = hall.alongX() ? stop.tx() : stop.tz(), sign = stop.positive() ? 1 : -1;
+            // (the carriages stand from the block after the mark: CreateTrains.begin)
+            int near = along + sign, far = along + sign * length;
+            out.add(new int[] { hall.stationX(), hall.stationZ(), hall.alongX() ? 1 : 0, hall.alongX() ? stop.tz() & 15
+                    : stop.tx() & 15, Math.min(near, far), Math.max(near, far), stop.room() });
+        }
+        return out;
+    }
+
+    @Override
+    public String checkMetro(MetroLine line) {
+        CreateTrackLayout layout = CreateTrackLayout.ofMetro(line), again = CreateTrackLayout.ofMetro(line);
+        if (layout == null)
+            return "no layout";
+        if (again == null || !layout.pieces.keySet().equals(again.pieces.keySet()))
+            return "laid out twice, two layouts";
+        List<String> wrong = new ArrayList<>();
+        int lone = 0, far = 0, unmarked = 0, cells = 0;
+        for (List<MetroLine.Cell> t : line.tracks)
+            cells += t.size();
+        if (layout.pieces.size() != cells)
+            wrong.add(layout.pieces.size() + " track blocks for " + cells + " cells");
+        for (CreateTrackLayout.Piece p : layout.pieces.values())
+            for (CreateTrackLayout.Curve c : p.curves) {
+                CreateTrackLayout.Piece q = layout.pieces.get(c.other().asLong());
+                boolean back = false;
+                if (q != null)
+                    for (CreateTrackLayout.Curve r : q.curves)
+                        back |= r.other().equals(p.pos()) && r.primary() != c.primary();
+                if (!back)
+                    lone++;
+                // Create reads every column of a curve from its first end's block: none past the chunks beside it
+                if (c.primary() && !MetroLine.keptBy(p.x, p.z, c.sx(), c.sz(), c.tx(), c.tz()))
+                    far++;
+            }
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            if (!layout.pieces.containsKey(BlockPos.asLong(stop.tx(), stop.ty(), stop.tz())))
+                unmarked++;
+        if (lone > 0)
+            wrong.add(lone + " curves kept at one end only");
+        if (far > 0)
+            wrong.add(far + " curves that reach past the chunks beside their first end");
+        if (unmarked > 0)
+            wrong.add(unmarked + " station blocks that mark no track block");
+        if (!line.loop && layout.stops.size() != 2 * line.halls.size())
+            wrong.add(layout.stops.size() + " station blocks for " + line.halls.size() + " halls");
+        return wrong.isEmpty() ? null : String.join("; ", wrong);
+    }
+
+    @Override
+    public void loadedMetro(ServerLevel level, MetroLine line) {
+        if (level.dimension() != Level.OVERWORLD || !metroAsked.add(line.key))
+            return;
+        CreateTrackLayout layout = layout(line);
+        if (layout != null)
+            queue.add(new Job(level, null, layout, line.key));
+    }
+
+    @Override
+    public boolean inHandMetro(MetroLine line) {
+        return metroAsked.contains(line.key) && !handed.containsKey(line.key);
+    }
+
+    @Override
+    public List<String> surveyMetro(ServerLevel level, CityWorldGenerator context, MetroLine line, java.nio.file.Path cells) {
+        List<String> out = new ArrayList<>();
+        CreateTrackLayout layout = layout(line);
+        if (layout == null)
+            return List.of("Create track " + line.key + ": no layout");
+        StringBuilder file = new StringBuilder();
+        for (int t = 0; t < layout.tracks.size(); t++)
+            for (CreateTrackLayout.Piece piece : layout.tracks.get(t)) {
+                file.append(String.format("track %d %d %d %d %s %s", t, piece.x, piece.y, piece.z, piece.shape, piece.turn()));
+                for (CreateTrackLayout.Curve c : piece.curves)
+                    file.append(String.format(java.util.Locale.ROOT, " curve %d %d %d %s %.3f %.3f %.3f %.3f %.3f %.3f",
+                            c.other().getX(), c.other().getY(), c.other().getZ(), c.primary(), c.sx(), c.sy(), c.sz(), c.tx(),
+                            c.ty(), c.tz()));
+                file.append('\n');
+            }
+        for (List<CreateTrackLayout.Ballast> list : layout.ballast.values())
+            for (CreateTrackLayout.Ballast b : list)
+                file.append(String.format("ballast %d %d %d air%n", b.x(), b.y(), b.z()));
+        for (CreateTrackLayout.Stop stop : layout.stops)
+            file.append(String.format("station %d %d %d target %d %d %d %s end %d track %d id %s name %s%n", stop.x(), stop.y(),
+                    stop.z(), stop.tx(), stop.ty(), stop.tz(), stop.positive(), stop.end(), stop.track(), stationId(stop),
+                    stationName(context, null, stop)));
+        try {
+            if (cells != null)
+                java.nio.file.Files.writeString(cells, file, java.nio.file.StandardOpenOption.CREATE,
+                        java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            out.add("could not write " + cells + ": " + e);
+        }
+        out.add(String.format("Create track %s: %d tracks, %d track blocks, %d curves (%d between heights), the floor given "
+                + "way at %d columns, %d station blocks; check: %s", line.key, layout.tracks.size(), layout.pieces.size(),
+                layout.bends, layout.ramps, layout.ballast.values().stream().mapToInt(List::size).sum(), layout.stops.size(),
+                java.util.Objects.requireNonNullElse(checkMetro(line), "sound")));
+        Handed cost = handed.get(line.key);
+        out.add(cost == null ? "Create graph: not handed to Create (" + (metroAsked.contains(line.key) ? "still in hand"
+                : "no chunk of it has loaded") + ")"
+                : cost.ticks() == 0 ? "Create graph: handed over in an earlier session, left as it is"
+                : String.format("Create graph: handed over in %d calls over %d ticks, %.1f ms in all, the longest call %.1f ms",
+                        cost.calls(), cost.ticks(), cost.millis(), cost.worst()));
+        try {
+            if (onRailAdded == null)
+                reflect();
+            for (int t = 0; t < layout.tracks.size(); t++)
+                out.add("Create graph, track " + t + ": " + graphOf(layout.anchors.get(t)));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            out.add("Create graph: could not be read: " + e);
+        }
+        if (!line.loop) {
+            StringBuilder stops = new StringBuilder("Create stops:");
+            for (CreateTrackLayout.Stop stop : layout.stops)
+                stops.append(String.format(" track %d hall %d at %d,%d,%d %s, %d blocks of platform behind it;", stop.track(),
+                        stop.end(), stop.tx(), stop.ty(), stop.tz(), stop.positive() ? "+" : "-", stop.room()));
+            out.add(stops.toString());
+            for (int t = 0; t < layout.tracks.size(); t++)
+                out.add("Create train, track " + (t + 1) + ": " + trains.said(line.key, t + 1));
+        }
+        return out;
     }
 
     // --- the survey ---------------------------------------------------------------------------------------------------
@@ -771,6 +1258,8 @@ final class CreateTrack implements TrackKit {
         } catch (ReflectiveOperationException | RuntimeException e) {
             out.add("Create graph: could not be read: " + e);
         }
+        for (int t = 0; t < layout.tracks.size(); t++)
+            out.add("Create train, track " + (t + 1) + ": " + trains.said(key(link), t + 1));
         return out;
     }
 

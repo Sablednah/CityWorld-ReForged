@@ -1,5 +1,7 @@
 package me.daddychurchill.CityWorld.Support;
 
+import me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData;
+
 import net.minecraft.world.level.block.state.properties.RailShape;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
@@ -216,7 +218,7 @@ public final class Subway {
     public record Ramp(int in, int out, int top, int rIn, int rOut) {
 
         /** How far below the upper level's floor the floor of column {@code (x, z)} lies. */
-        int drop(int x, int z) {
+        public int drop(int x, int z) {
             int i = fromEdge(in, x, z);
             if (i < 5) // the upper arm: level at its edge, then a rail down per cell
                 return top + Math.min(i, rIn);
@@ -229,11 +231,11 @@ public final class Subway {
     }
 
     /** Cells from the chunk edge on {@code side} to {@code (x, z)}. */
-    static int fromEdge(int side, int x, int z) {
+    public static int fromEdge(int side, int x, int z) {
         return side == W ? x : side == E ? 15 - x : side == N ? z : 15 - z;
     }
 
-    static int opposite(int side) {
+    public static int opposite(int side) {
         return side == N ? S : side == S ? N : side == E ? W : E;
     }
 
@@ -378,11 +380,35 @@ public final class Subway {
         return 0;
     }
 
+    /** The last world asked and its piece memo: {@link #PIECES} is one lock for every thread, taken on every ask. */
+    private record Memo(CityWorldGenerator generator, java.util.concurrent.ConcurrentHashMap<Long, Piece> pieces) {}
+    private static volatile Memo lastPieces;
+
+    private static java.util.concurrent.ConcurrentHashMap<Long, Piece> pieces(CityWorldGenerator generator) {
+        Memo last = lastPieces;
+        if (last != null && last.generator() == generator)
+            return last.pieces();
+        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = PIECES.computeIfAbsent(generator,
+                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        lastPieces = new Memo(generator, memo);
+        return memo;
+    }
+
+    /**
+     * What a chunk carries if it has been worked out already (its own lot drew its subway, or something asked),
+     * else null: nothing is planned here. For the decoration fence ({@code worldgen/SubwayFence}): a chunk not yet
+     * worked out has not drawn its tunnel either, and draws it over whatever a neighbour's feature put there.
+     */
+    public static Piece known(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        if (!planned(generator))
+            return Piece.NONE;
+        return pieces(generator).get(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+    }
+
     public static Piece at(CityWorldGenerator generator, int chunkX, int chunkZ) {
         if (!planned(generator))
             return Piece.NONE;
-        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = PIECES.computeIfAbsent(generator,
-                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = pieces(generator);
         long key = net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ);
         Piece known = memo.get(key);
         if (known != null)
@@ -392,8 +418,43 @@ public final class Subway {
         return piece;
     }
 
+    /**
+     * Find the first station each way from {@code p} side by side, before {@link #compute} asks for them one after
+     * another: each is memoised, so the answers are the same, only sooner. Out in the country a search runs all six
+     * platmaps each way and plans every one of them in full (a wide load of 1,024 chunks, 2026-12-22: 60 of the 79
+     * platmaps it planned were first asked for here, 22 s of planning), on the thread that is decorating a chunk
+     * its neighbours wait for. Three ways go to the chunk workers' own pool and are waited for by parking only
+     * ({@link me.daddychurchill.CityWorld.worldgen.Waiting}); nothing waits on this thread meanwhile, as drawing is
+     * never asked from inside a plan.
+     */
+    private static void searchSideBySide(CityWorldGenerator generator, PlatMap p) {
+        java.util.concurrent.ConcurrentHashMap<Long, int[]> memo = FIRST.computeIfAbsent(generator,
+                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        java.util.List<Integer> unknown = new java.util.ArrayList<>(4);
+        for (int dir = 0; dir < 4; dir++)
+            if (!memo.containsKey((((long) p.originX << 34) ^ ((p.originZ & 0xFFFFFFFFL) << 2)) | dir))
+                unknown.add(dir);
+        if (unknown.size() < 2)
+            return;
+        java.util.List<java.util.concurrent.CompletableFuture<int[]>> others = new java.util.ArrayList<>(3);
+        for (int i = 1; i < unknown.size(); i++) {
+            int dir = unknown.get(i);
+            others.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> firstStation(generator, p, dir),
+                    net.minecraft.Util.backgroundExecutor()));
+        }
+        firstStation(generator, p, unknown.get(0));
+        for (var f : others) {
+            try {
+                me.daddychurchill.CityWorld.worldgen.Waiting.join(f);
+            } catch (RuntimeException e) {
+                // asked again in line by compute, which reports it there as it always did
+            }
+        }
+    }
+
     private static Piece compute(CityWorldGenerator generator, int chunkX, int chunkZ) {
         PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        searchSideBySide(generator, p);
         int[] own = stationOf(p);
         int ew = 0, ns = 0;
         boolean station = false;
@@ -478,6 +539,14 @@ public final class Subway {
         if (Integer.bitCount(ewOpen) != 1 || Integer.bitCount(nsOpen) != 1)
             return null;
         int e = opposite(ewOpen), n = opposite(nsOpen);
+        // a train mod's track (subways.loops): a wide loop where its eight chunks are clear, else (and with "none") the
+        // two halls end in buffers; "tight" as rails have it. Rails' worlds as they always were.
+        if (generator.roadKinds && kitWorld(generator)) {
+            String loops = generator.getSettings().subwayLoops;
+            if (CityWorldSettingsData.Subways.LOOPS_NONE.equals(loops)
+                    || !CityWorldSettingsData.Subways.LOOPS_TIGHT.equals(loops) && !wideLoopFits(generator, own, e, n))
+                return null;
+        }
         int dx = e == E ? 1 : -1, dz = n == S ? 1 : -1;
         int top = ewFloor(generator) + HEIGHT + 4;
         for (int[] d : new int[][] { { dx, 0 }, { dx, dz }, { 0, dz } }) {
@@ -494,6 +563,126 @@ public final class Subway {
                 return null;
         }
         return new int[] { e, n };
+    }
+
+    /** Whether a line set out for a train mod's track takes an interchange's wide loop ({@code subways.loops} "wide"). */
+    public static boolean wideLoops(CityWorldGenerator generator) {
+        return generator.roadKinds
+                && CityWorldSettingsData.Subways.LOOPS_WIDE.equals(generator.getSettings().subwayLoops);
+    }
+
+    /**
+     * Whether a wide loop ({@code integration/MetroLine}) fits round the corner of the station at {@code own} between its
+     * dead ends {@code e} (east or west) and {@code n} (north or south): the eight chunks of the three by three with the
+     * station in its corner all inside the station's own platmap (where no other line runs), none a road crossing's, a
+     * bunker's or a vault's, and the ground over each high enough to roof the upper level. Reads only the station's
+     * platmap: pure.
+     */
+    public static boolean wideLoopFits(CityWorldGenerator generator, int[] own, int e, int n) {
+        return wideLoopWhyNot(generator, own, e, n) == null;
+    }
+
+    /** Why a wide loop does not fit ({@link #wideLoopFits}), or null where it does: for the survey. */
+    public static String wideLoopWhyNot(CityWorldGenerator generator, int[] own, int e, int n) {
+        int ox = e == E ? 1 : -1, oz = n == S ? 1 : -1;
+        PlatMap p = generator.getPlatMap(own[0], own[1]);
+        int top = ewFloor(generator) + HEIGHT + 4;
+        for (int i = 0; i <= 2; i++)
+            for (int j = 0; j <= 2; j++) {
+                if (i == 0 && j == 0)
+                    continue;
+                int cx = own[0] + i * ox, cz = own[1] + j * oz;
+                int px = cx - p.originX, pz = cz - p.originZ;
+                String at = "chunk " + cx + "," + cz + ": ";
+                if (px < 0 || px >= PlatMap.Width || pz < 0 || pz >= PlatMap.Width)
+                    return at + "outside the station's platmap";
+                if (!generator.getSettings().inCityRange(cx, cz))
+                    return at + "out of the city's range";
+                PlatLot lot = p.getMapLot(cx, cz);
+                if (lot == null)
+                    return at + "no lot";
+                // (a plain crossing's sewer is far over the band; a roundabout's centre may dig a pit down through it)
+                if (lot instanceof me.daddychurchill.CityWorld.Plats.Urban.RoundaboutCenterLot)
+                    return at + "a roundabout's centre";
+                if (lot instanceof me.daddychurchill.CityWorld.Plats.Nature.BunkerLot
+                        || lot instanceof me.daddychurchill.CityWorld.Plats.Nature.RoadThroughBunkerLot
+                        || lot instanceof me.daddychurchill.CityWorld.Plats.Nature.RoadThroughVaultLot)
+                    return at + lot.getClass().getSimpleName();
+                if (lot.getCachedYs() != null && lot.getCachedYs().getMinHeight() < top)
+                    return at + "low ground (" + lot.getCachedYs().getMinHeight() + ", wants " + top + ")";
+            }
+        return null;
+    }
+
+    /**
+     * An interchange's loop as this world has it, for the survey: null where the station at {@code (chunkX, chunkZ)} is
+     * not one (exactly one line each way), else its dead ends and whether a wide loop fits there and why not.
+     */
+    public static String loopReport(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        int[] own = stationOf(p);
+        if (own == null || own[0] != chunkX || own[1] != chunkZ)
+            return null;
+        Piece piece = at(generator, chunkX, chunkZ);
+        boolean ewLoop = false;
+        for (Line l : linesAt(generator, chunkX, chunkZ))
+            ewLoop |= l.loop();
+        int ew = 0, ns = 0;
+        for (Line l : linesAt(generator, chunkX, chunkZ)) {
+            if (l.loop())
+                continue;
+            if (l.ew())
+                ew |= l.a()[0] == chunkX && l.a()[1] == chunkZ ? E : W;
+            else
+                ns |= l.a()[0] == chunkX && l.a()[1] == chunkZ ? S : N;
+        }
+        if (Integer.bitCount(ew) != 1 || Integer.bitCount(ns) != 1)
+            return null;
+        int e = opposite(ew), n = opposite(ns);
+        String why = wideLoopWhyNot(generator, own, e, n);
+        return "interchange " + chunkX + "," + chunkZ + " (dead ends " + (e == E ? "east" : "west") + " and "
+                + (n == S ? "south" : "north") + "): " + (ewLoop ? "a loop" : "no loop (the halls end in buffers)")
+                + "; a wide loop " + (why == null ? "fits" : "does not fit: " + why) + " (piece " + piece.ewMask() + "/"
+                + piece.nsMask() + ")";
+    }
+
+    /**
+     * A wide loop's tunnel in one chunk ({@code integration/MetroLine.LoopTunnel}): the room round both tracks at their
+     * own heights, a bed under it, the white tile and smooth stone round it in three dimensions (as {@link #ramp}), and
+     * the lamps over the tracks.
+     */
+    public static void loopTunnel(RealBlocks chunk, int y0, boolean[][][] in, java.util.List<int[]> lamps, boolean ruined) {
+        int ny = in[0].length;
+        for (int x = 0; x < 16; x++)
+            for (int k = 0; k < ny; k++)
+                for (int z = 0; z < 16; z++) {
+                    int y = y0 + k, i = x + 2, j = z + 2;
+                    if (in[i][k][j])
+                        chunk.setBlock(x, y, z, Material.AIR);
+                    else if (k + 1 < ny && in[i][k + 1][j])
+                        chunk.setBlock(x, y, z, BED);
+                    else if (k > 0 && in[i][k - 1][j])
+                        chunk.setBlock(x, y, z, SHELL);
+                    else if (near20(in, i, k, j, 1, 0))
+                        chunk.setBlock(x, y, z, TILE);
+                    else if (near20(in, i, k, j, 2, 1))
+                        chunk.setBlock(x, y, z, SHELL);
+                }
+        for (int[] l : lamps)
+            chunk.setBlock(l[0], l[1], l[2], ruined && Math.floorMod(l[0] * 7 + l[2] * 13 + chunk.sectionX + chunk.sectionZ, 5) < 3
+                    ? DEAD_LIGHT : LIGHT);
+    }
+
+    /** As {@link #near}, on a room twenty columns across (a chunk and two each side). */
+    private static boolean near20(boolean[][][] in, int x, int k, int z, int r, int v) {
+        for (int dx = -r; dx <= r; dx++)
+            for (int dk = -v; dk <= v; dk++)
+                for (int dz = -r; dz <= r; dz++) {
+                    int nx = x + dx, nk = k + dk, nz = z + dz;
+                    if (nx >= 0 && nx < 20 && nz >= 0 && nz < 20 && nk >= 0 && nk < in[0].length && in[nx][nk][nz])
+                        return true;
+                }
+        return false;
     }
 
     /**
@@ -517,6 +706,183 @@ public final class Subway {
         return to > from ? v > from && v <= to : v < from && v >= to;
     }
 
+    // ---- the lines, for a train mod's own track (integration/MetroKits) ----------------------------
+
+    /** The levels a chunk of a line is on: the east-west one, the north-south one, an interchange's loop between. */
+    public static final int LEVEL_EW = 0, LEVEL_NS = 1, LEVEL_LOOP = 2;
+
+    /**
+     * One line of the network, for a train mod that keeps a network of its own beside the blocks: the link from
+     * station {@code a} to station {@code b} on one level ({@code ew}: a is west of b; else north of it), or an
+     * interchange's loop at station {@code a} ({@code loop}; {@code b} is then its two dead ends, {ewEnd, nsEnd}).
+     */
+    public record Line(int[] a, int[] b, boolean ew, boolean loop) {
+
+        /** The line's name in the world's record of what has been handed to a train mod. */
+        public String key() {
+            return loop ? "metro:loop:" + a[0] + "," + a[1]
+                    : "metro:" + (ew ? "ew:" : "ns:") + a[0] + "," + a[1] + ">" + b[0] + "," + b[1];
+        }
+    }
+
+    /** One chunk of a line, in the line's order, and which level of it the line is on. */
+    public record Step(int x, int z, int level) {
+    }
+
+    /**
+     * The lines through this chunk, or out of its platmap's station: what a train mod is handed when the chunk comes
+     * in. The same lines {@link #at} draws (it asks the same stations and the same routes). Plans platmaps: never from
+     * the server thread.
+     */
+    public static java.util.List<Line> linesAt(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        java.util.List<Line> out = new java.util.ArrayList<>();
+        if (!planned(generator))
+            return out;
+        PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        int[] own = stationOf(p);
+        if (own != null) {
+            int[] east = firstStation(generator, p, 0), west = firstStation(generator, p, 2),
+                    south = firstStation(generator, p, 1), north = firstStation(generator, p, 3);
+            if (east != null && !linkOk(generator, own, east, true))
+                east = null;
+            if (west != null && !linkOk(generator, west, own, true))
+                west = null;
+            if (south != null && !linkOk(generator, own, south, false))
+                south = null;
+            if (north != null && !linkOk(generator, north, own, false))
+                north = null;
+            if (west != null)
+                out.add(new Line(west, own, true, false));
+            if (east != null)
+                out.add(new Line(own, east, true, false));
+            if (north != null)
+                out.add(new Line(north, own, false, false));
+            if (south != null)
+                out.add(new Line(own, south, false, false));
+            int[] loop = loopEnds(generator, p, own, (west != null ? W : 0) | (east != null ? E : 0),
+                    (north != null ? N : 0) | (south != null ? S : 0));
+            if (loop != null)
+                out.add(new Line(own, loop, false, true));
+        } else {
+            Piece piece = at(generator, chunkX, chunkZ);
+            int[] w = firstStation(generator, p, 2), e = firstStation(generator, p, 0);
+            if (piece.ewMask() != 0 && w != null && e != null)
+                out.add(new Line(w, e, true, false));
+            int[] n = firstStation(generator, p, 3), s2 = firstStation(generator, p, 1);
+            if (piece.nsMask() != 0 && n != null && s2 != null)
+                out.add(new Line(n, s2, false, false));
+        }
+        return out;
+    }
+
+    /**
+     * As {@link #linesAt}, and in a platmap with no station of its own the line along its row (column) between the
+     * first stations each way whether or not the plan's route runs through this chunk: a line set out for a train mod's
+     * track ({@code integration/MetroLine}) may leave its row for the next in long bends anywhere between its two halls.
+     */
+    public static java.util.List<Line> kitLinesAt(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        if (!planned(generator))
+            return new java.util.ArrayList<>();
+        PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        if (stationOf(p) != null)
+            return linesAt(generator, chunkX, chunkZ);
+        java.util.List<Line> out = new java.util.ArrayList<>();
+        int[] w = firstStation(generator, p, 2), e = firstStation(generator, p, 0);
+        if (w != null && e != null && originOf(e[0]) - originOf(w[0]) <= REACH * PlatMap.Width && linkOk(generator, w, e, true))
+            out.add(new Line(w, e, true, false));
+        int[] n = firstStation(generator, p, 3), s2 = firstStation(generator, p, 1);
+        if (n != null && s2 != null && originOf(s2[1]) - originOf(n[1]) <= REACH * PlatMap.Width
+                && linkOk(generator, n, s2, false))
+            out.add(new Line(n, s2, false, false));
+        return out;
+    }
+
+    /**
+     * Whether a chunk off a line's planned route may carry it ({@code integration/MetroLine}'s long bends): as the
+     * route's own chunks must ({@link #linkOk}: solid ground two over the tunnel's shell, no bunker or vault), inside the
+     * city's range, and never a road crossing's (a roundabout's centre digs down through the band).
+     */
+    public static boolean clearFor(CityWorldGenerator generator, int chunkX, int chunkZ, boolean ew) {
+        return whyNotClear(generator, chunkX, chunkZ, ew) == null;
+    }
+
+    /** What keeps a line's long bends out of a chunk ({@link #clearFor}), or null. */
+    public static String whyNotClear(CityWorldGenerator generator, int chunkX, int chunkZ, boolean ew) {
+        if (!generator.getSettings().inCityRange(chunkX, chunkZ))
+            return "out of the city's range";
+        PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        int px = chunkX - p.originX, pz = chunkZ - p.originZ;
+        if ((px == RoadLot.PlatMapRoadInset - 1 || px == PlatMap.Width - RoadLot.PlatMapRoadInset)
+                && (pz == RoadLot.PlatMapRoadInset - 1 || pz == PlatMap.Width - RoadLot.PlatMapRoadInset))
+            return "a road crossing";
+        int[] own = stationOf(p);
+        if (own != null && own[0] == chunkX && own[1] == chunkZ)
+            return "a station";
+        int top = (ew ? ewFloor(generator) : nsFloor(generator)) + HEIGHT + 4;
+        PlatLot lot = p.getMapLot(chunkX, chunkZ);
+        if (lot == null)
+            return "no lot";
+        if (lot instanceof me.daddychurchill.CityWorld.Plats.Nature.BunkerLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.Nature.RoadThroughBunkerLot
+                || lot instanceof me.daddychurchill.CityWorld.Plats.Nature.RoadThroughVaultLot)
+            return lot.getClass().getSimpleName();
+        if (lot.getCachedYs() != null && lot.getCachedYs().getMinHeight() < top)
+            return "low ground (" + lot.getCachedYs().getMinHeight() + ")";
+        return null;
+    }
+
+    /**
+     * The chunks of a line in order, from {@code a} to {@code b}: each end's station with its platform chunks on
+     * the line's axis (both sides: a station's platform reaches past the station chunk), and the route between; or
+     * for a loop, the station's east-west hall, the three chunks of the loop, the station's north-south hall.
+     */
+    public static java.util.List<Step> stepsOf(CityWorldGenerator generator, Line line) {
+        java.util.List<Step> out = new java.util.ArrayList<>();
+        int[] a = line.a();
+        if (line.loop()) {
+            int e = line.b()[0], n = line.b()[1];
+            int ox = e == E ? 1 : -1, oz = n == S ? 1 : -1;
+            // (each hall whole: its platform chunk on the far side from the loop as well)
+            Piece station = at(generator, a[0], a[1]);
+            if ((station.ewWide() & opposite(e)) != 0)
+                out.add(new Step(a[0] - ox, a[1], LEVEL_EW));
+            out.add(new Step(a[0], a[1], LEVEL_EW));
+            out.add(new Step(a[0] + ox, a[1], LEVEL_LOOP));
+            out.add(new Step(a[0] + ox, a[1] + oz, LEVEL_LOOP));
+            out.add(new Step(a[0], a[1] + oz, LEVEL_LOOP));
+            out.add(new Step(a[0], a[1], LEVEL_NS));
+            if ((station.nsWide() & opposite(n)) != 0)
+                out.add(new Step(a[0], a[1] - oz, LEVEL_NS));
+            return out;
+        }
+        boolean ew = line.ew();
+        int level = ew ? LEVEL_EW : LEVEL_NS;
+        int[] b = line.b();
+        int back = ew ? W : N, fwd = ew ? E : S;
+        Piece pa = at(generator, a[0], a[1]), pb = at(generator, b[0], b[1]);
+        int aWide = ew ? pa.ewWide() : pa.nsWide(), bWide = ew ? pb.ewWide() : pb.nsWide();
+        if ((aWide & back) != 0)
+            out.add(new Step(a[0] - (ew ? 1 : 0), a[1] - (ew ? 0 : 1), level));
+        out.add(new Step(a[0], a[1], level));
+        // (the route's chunks in the order a train passes them: its jog is listed by coordinate, whichever way it goes)
+        java.util.List<int[]> left = new java.util.ArrayList<>(route(generator, a, b, ew));
+        int[] at = a;
+        while (!left.isEmpty()) {
+            int next = 0;
+            for (int i = 0; i < left.size(); i++)
+                if (Math.abs(left.get(i)[0] - at[0]) + Math.abs(left.get(i)[1] - at[1]) == 1) {
+                    next = i;
+                    break;
+                }
+            at = left.remove(next);
+            out.add(new Step(at[0], at[1], level));
+        }
+        out.add(new Step(b[0], b[1], level));
+        if ((bWide & fwd) != 0)
+            out.add(new Step(b[0] + (ew ? 1 : 0), b[1] + (ew ? 0 : 1), level));
+        return out;
+    }
+
     // ---- drawing -------------------------------------------------------------------------------
 
     /**
@@ -524,13 +890,43 @@ public final class Subway {
      * (the station lot calls it itself, first, since its stairs cut through what this draws).
      */
     public static void generate(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Odds odds) {
-        // an electric line (Railcraft) lays every piece from the electric pools: see Railway
-        Railway.electrified(Railway.electricLine(generator), () -> draw(generator, lot, chunk, odds));
+        // a train mod's own track (integration/MetroKits): the tunnels and halls without rails, the mod's track after
+        boolean kit = me.daddychurchill.CityWorld.integration.MetroKits.of(generator) != null;
+        if (!kit) {
+            // an electric line (Railcraft) lays every piece from the electric pools: see Railway
+            Railway.electrified(Railway.electricLine(generator), () -> draw(generator, lot, chunk, odds));
+            return;
+        }
+        KIT.set(true);
+        try {
+            draw(generator, lot, chunk, odds);
+        } finally {
+            KIT.set(false);
+        }
+        if (!(lot instanceof SubwayStationLot)) // (the station lot lays it after its stairs: layTrack)
+            me.daddychurchill.CityWorld.integration.MetroKits.draw(generator, chunk);
     }
+
+    /** A station lot's own chunk, its stairs cut: a train mod's track, where the world's subway is laid in one. */
+    public static void layTrack(CityWorldGenerator generator, RealBlocks chunk) {
+        if (me.daddychurchill.CityWorld.integration.MetroKits.of(generator) != null)
+            me.daddychurchill.CityWorld.integration.MetroKits.draw(generator, chunk);
+    }
+
+    /**
+     * Whether the drawing in hand is for a train mod's own track ({@link #generate}): no rails, powered rails,
+     * redstone, stops, batteries or parked trains of ours; no pillars between a hall's tracks and the arch a block
+     * wider at the height of a car's roof, so a train two and a half blocks wide (a tube train's) runs clear.
+     */
+    private static final ThreadLocal<Boolean> KIT = ThreadLocal.withInitial(() -> false);
 
     private static void draw(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Odds odds) {
         Piece piece = at(generator, chunk.sectionX, chunk.sectionZ);
-        if (!piece.any())
+        // a train mod's track: the lines set out along their own long bends, which leave the plan's jog
+        java.util.List<me.daddychurchill.CityWorld.integration.MetroLine> swept = KIT.get()
+                ? me.daddychurchill.CityWorld.integration.MetroKits.sweptThrough(generator, chunk.sectionX, chunk.sectionZ)
+                : java.util.List.of();
+        if (!piece.any() && swept.isEmpty())
             return;
         boolean ruined = generator.isApocalypseStyle();
         int lineColour = Math.floorMod(chunk.sectionX / PlatMap.Width * 31 + chunk.sectionZ / PlatMap.Width * 17, LINE_COLOURS.length);
@@ -542,16 +938,38 @@ public final class Subway {
                 hall(generator, chunk, odds, nsFloor(generator), false, piece.nsMask(), piece.nsWide(), stripe, ruined, name);
             return;
         }
-        if (piece.ramp() != null)
+        // an interchange's wide loop in a train mod's track: its own tunnel round the station's corner, not the plan's
+        boolean wide = false;
+        for (var line : swept) {
+            var room = line.loopTunnelIn(chunk.sectionX, chunk.sectionZ);
+            if (room != null) {
+                loopTunnel(chunk, room.y0(), room.in(), room.lamps(), ruined);
+                wide = true;
+            }
+        }
+        if (piece.ramp() != null && !wide)
             ramp(chunk, odds, ewFloor(generator), piece.ramp(), ruined);
-        if (piece.ewMask() != 0) {
+        boolean ewSwept = false, nsSwept = false;
+        for (var line : swept) {
+            if (line.loop)
+                continue;
+            var tunnel = line.tunnelIn(chunk.sectionX, chunk.sectionZ);
+            if (tunnel != null)
+                sweptTunnel(generator, chunk, odds, line.eastWest ? ewFloor(generator) : nsFloor(generator), tunnel.inside(),
+                        tunnel.lamps(), tunnel.rods(), ruined);
+            if (line.replaces(chunk.sectionX, chunk.sectionZ)) {
+                ewSwept |= line.eastWest;
+                nsSwept |= !line.eastWest;
+            }
+        }
+        if (piece.ewMask() != 0 && !(ewSwept && !piece.ewPlatform())) {
             if (piece.ewPlatform())
                 hall(generator, chunk, odds, ewFloor(generator), true, piece.ewMask(),
                         chunk.sectionX < stationNear(generator, chunk.sectionX, chunk.sectionZ)[0] ? E : W, stripe, ruined);
             else
                 tunnel(generator, chunk, odds, ewFloor(generator), piece.ewMask(), ruined);
         }
-        if (piece.nsMask() != 0) {
+        if (piece.nsMask() != 0 && !(nsSwept && !piece.nsPlatform())) {
             if (piece.nsPlatform())
                 hall(generator, chunk, odds, nsFloor(generator), false, piece.nsMask(),
                         chunk.sectionZ < stationNear(generator, chunk.sectionX, chunk.sectionZ)[1] ? S : N, stripe, ruined);
@@ -566,7 +984,29 @@ public final class Subway {
      * above the floor (1-based; 0 and HEIGHT+1 are the floor and ceiling slabs).
      */
     static int lo(int dy) {
+        if (KIT.get())
+            return dy <= KIT_TOP ? 4 : 5;
         return dy <= 3 ? 5 : dy <= 5 ? 6 : 7;
+    }
+
+    /**
+     * A train mod's track ({@link #KIT}): the two tracks at 5 and 10 across (five apart), the bed 4..11 and the yellow
+     * edges at 3 and 12, so a train three wide on each track has a block between it and the edge's far side and two
+     * between it and the train on the other track; the tunnel is eight wide up to {@link #KIT_TOP} over the floor (a
+     * car's roof at four over its rail) and six in the crown above. Rails' worlds keep 6 and 9.
+     */
+    public static final int[] KIT_TRACKS = { 5, 10 }, RAIL_TRACKS = { 6, 9 };
+    /** The highest interior height (over the floor) at the kit tunnel's full width: a car's roof. */
+    public static final int KIT_TOP = 5;
+
+    /** The two tracks' places across a straight, for the drawing in hand. */
+    static int[] tracks() {
+        return KIT.get() ? KIT_TRACKS : RAIL_TRACKS;
+    }
+
+    /** Whether this world's subway is laid in a train mod's track ({@code integration/MetroKits}). */
+    public static boolean kitWorld(CityWorldGenerator generator) {
+        return me.daddychurchill.CityWorld.integration.MetroKits.of(generator) != null;
     }
 
     static int hi(int dy) {
@@ -616,12 +1056,56 @@ public final class Subway {
                 chunk.setBlock(x, ceilY, z, ruined && Math.floorMod(chunk.sectionX * 7 + chunk.sectionZ * 13 + i, 5) < 3
                         ? DEAD_LIGHT : LIGHT);
         }
-        // the conduit: a rod along each wall at head height, the length of a straight
+        // the conduit: a rod along each wall at head height, the length of a straight (a train mod's track: in the
+        // arch's shoulders over each track, clear of a car's side)
         if (mask == (W | E) || mask == (N | S))
-            rods(chunk, floorY + 3, mask == (W | E), 5, 10);
-        rails(chunk, odds, floorY, mask, ruined);
+            rods(chunk, KIT.get() ? floorY + KIT_TOP + 1 : floorY + 3, mask == (W | E), KIT.get() ? KIT_TRACKS : new int[] { 5, 10 });
+        if (!KIT.get())
+            rails(chunk, odds, floorY, mask, ruined);
         if (ruined)
             ruin(generator, chunk, odds, floorY, mask, inside[1]);
+    }
+
+    /**
+     * A tunnel of a line set out for a train mod's track along its own curves ({@code integration/MetroLine}, a line
+     * that leaves one row for another in two long bends): {@code inside} is the interior at each height over the floor
+     * (1..HEIGHT), {@code inside[dy][x + 2][z + 2]} for this chunk's columns and two each side (so the lining at the
+     * chunk's edge sees its neighbour's interior); lined and lit as {@link #tunnel}, the lamps and rods where the line
+     * gives them.
+     */
+    public static void sweptTunnel(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int floorY, boolean[][][] inside,
+            java.util.List<int[]> lamps, java.util.List<int[]> rods, boolean ruined) {
+        {
+            for (int dy = 0; dy <= HEIGHT + 1; dy++) {
+                boolean[][] at = dy == 0 ? inside[1] : dy == HEIGHT + 1 ? inside[HEIGHT] : inside[dy];
+                boolean slab = dy == 0 || dy == HEIGHT + 1;
+                int y = floorY + dy;
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++) {
+                        if (at[x + 2][z + 2])
+                            chunk.setBlock(x, y, z, slab ? (dy == 0 ? BED : SHELL) : Material.AIR);
+                        else if (nextToInside(at, x + 2, z + 2, 1, 20))
+                            chunk.setBlock(x, y, z, slab ? SHELL : TILE);
+                        else if (nextToInside(at, x + 2, z + 2, 2, 20))
+                            chunk.setBlock(x, y, z, SHELL);
+                    }
+            }
+            int ceilY = floorY + HEIGHT + 1;
+            for (int[] l : lamps)
+                if (inside[HEIGHT][l[0] + 2][l[1] + 2])
+                    chunk.setBlock(l[0], ceilY, l[1], ruined && Math.floorMod(l[0] * 7 + l[1] * 13 + chunk.sectionX + chunk.sectionZ, 5) < 3
+                            ? DEAD_LIGHT : LIGHT);
+            for (int[] r : rods)
+                if (chunk.isEmpty(r[0], floorY + KIT_TOP + 1, r[1]))
+                    chunk.setBlock(r[0], floorY + KIT_TOP + 1, r[1], ROD, r[2] == 0 ? BlockFace.EAST : BlockFace.SOUTH);
+            if (ruined) {
+                boolean[][] floor = new boolean[16][16];
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++)
+                        floor[x][z] = inside[1][x + 2][z + 2];
+                ruin(generator, chunk, odds, floorY, 0, floor);
+            }
+        }
     }
 
     /** The tunnel's interior at each height above the floor (1..HEIGHT): the arch, with an arm to each open side. */
@@ -656,6 +1140,16 @@ public final class Subway {
     static void ramp(RealBlocks chunk, Odds odds, int topFloor, Ramp r, boolean ruined) {
         int mask = r.in() | r.out();
         boolean[][][] prof = profile(mask);
+        if (KIT.get()) // (a train mod's track: the curve's cars clear of the corner, as a bend's)
+            for (int line : KIT_TRACKS)
+                for (int[] c : arc(mask, line))
+                    for (int dy = 1; dy <= KIT_TOP; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            for (int dz = -1; dz <= 1; dz++) {
+                                int nx = c[0] + dx, nz = c[1] + dz;
+                                if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16)
+                                    prof[dy][nx][nz] = true;
+                            }
         int y0 = topFloor - (r.top() + r.rIn() + r.rOut()) - 1, y1 = topFloor - r.top() + HEIGHT + 2;
         int ny = y1 - y0 + 1;
         boolean[][][] in = new boolean[16][ny][16];
@@ -695,7 +1189,7 @@ public final class Subway {
         int xFar = a == W ? 9 : 6, xNear = 15 - xFar;
         RailShape corner = a == W ? (b == S ? RailShape.SOUTH_WEST : RailShape.NORTH_WEST)
                 : (b == S ? RailShape.SOUTH_EAST : RailShape.NORTH_EAST);
-        for (int[] t : new int[][] { { xFar, zFar }, { xNear, zNear } }) {
+        for (int[] t : KIT.get() ? new int[0][] : new int[][] { { xFar, zFar }, { xNear, zNear } }) {
             int cx = t[0], cz = t[1];
             for (int x = a == W ? 0 : 15; x != cx; x += a == W ? 1 : -1)
                 rampRail(chunk, odds, r, topFloor, x, cz, RailShape.EAST_WEST, ruined);
@@ -748,10 +1242,14 @@ public final class Subway {
     }
 
     private static boolean nextToInside(boolean[][] inside, int x, int z, int r) {
+        return nextToInside(inside, x, z, r, 16);
+    }
+
+    private static boolean nextToInside(boolean[][] inside, int x, int z, int r, int size) {
         for (int dx = -r; dx <= r; dx++)
             for (int dz = -r; dz <= r; dz++) {
                 int nx = x + dx, nz = z + dz;
-                if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && inside[nx][nz])
+                if (nx >= 0 && nx < size && nz >= 0 && nz < size && inside[nx][nz])
                     return true;
             }
         return false;
@@ -787,7 +1285,7 @@ public final class Subway {
     }
 
     /** Exactly one east-west side and one north-south side open: a bend. */
-    static boolean isBend(int mask) {
+    public static boolean isBend(int mask) {
         return Integer.bitCount(mask) == 2 && (mask & (W | E)) != 0 && (mask & (N | S)) != 0;
     }
 
@@ -809,7 +1307,7 @@ public final class Subway {
      * circle, so the rails make a staircase every cell of which connects to the next: what vanilla carts
      * already ride, and what SlashRails smooths into one curve.
      */
-    static java.util.List<int[]> arc(int mask, int line) {
+    public static java.util.List<int[]> arc(int mask, int line) {
         double r = 15.5 - line;
         int endX = 15 - line;
         java.util.List<int[]> cells = new java.util.ArrayList<>();
@@ -874,8 +1372,8 @@ public final class Subway {
      */
     static boolean[][][] bendProfile(int mask) {
         boolean[][][] canon = new boolean[HEIGHT + 2][16][16];
-        java.util.List<int[]> rails = new java.util.ArrayList<>(arc(W | S, 6));
-        rails.addAll(arc(W | S, 9));
+        java.util.List<int[]> rails = new java.util.ArrayList<>(arc(W | S, tracks()[0]));
+        rails.addAll(arc(W | S, tracks()[1]));
         for (int dy = 1; dy <= HEIGHT; dy++) {
             int l = lo(dy);
             double rIn = l + 0.2, rOut = 15.8 - l;
@@ -884,7 +1382,7 @@ public final class Subway {
                     double d = Math.hypot(x + 0.5, 15.5 - z);
                     canon[dy][x][z] = d >= rIn && d <= rOut;
                 }
-            if (dy <= 3)
+            if (dy <= (KIT.get() ? KIT_TOP : 3))
                 for (int[] c : rails)
                     for (int dx = -1; dx <= 1; dx++)
                         for (int dz = -1; dz <= 1; dz++) {
@@ -933,7 +1431,7 @@ public final class Subway {
                 if (inside[x][z] && chunk.isEmpty(x, floorY + 1, z)) {
                     if (odds.playOdds(0.05))
                         chunk.setBlock(x, floorY, z, Material.WATER);
-                    else if (odds.playOdds(0.03))
+                    else if (odds.playOdds(0.03) && !KIT.get()) // (never in a train mod's train's way)
                         chunk.setBlock(x, floorY + 1, z, Material.COBBLESTONE);
                     else if (odds.playOdds(0.02))
                         chunk.setBlock(x, floorY + HEIGHT, z, Material.COBWEB);
@@ -980,11 +1478,12 @@ public final class Subway {
                     chunk.setBlock(x, floorY + 3, z, stripe);
                     continue;
                 }
-                boolean bed = across >= 6 && across <= 9;
+                boolean kit = KIT.get();
+                boolean bed = kit ? across >= 4 && across <= 11 : across >= 6 && across <= 9;
                 chunk.setBlock(x, floorY, z, bed ? BED : PLATFORM);
                 chunk.setBlocks(x, floorY + 1, ceilY, z, Material.AIR);
                 if (!bed)
-                    chunk.setBlock(x, floorY + 1, z, across == 5 || across == 10 ? EDGE : PLATFORM);
+                    chunk.setBlock(x, floorY + 1, z, (kit ? across == 3 || across == 12 : across == 5 || across == 10) ? EDGE : PLATFORM);
                 chunk.setBlock(x, ceilY, z, along % 4 == 0 ? RING : SHELL);
             }
         // the ends
@@ -994,16 +1493,22 @@ public final class Subway {
             boolean open = (mask & side) != 0, continues = (wide & side) != 0;
             for (int across = 1; across <= 14; across++) {
                 int x = alongX ? along : across, z = alongX ? across : along;
+                if (KIT.get()) { // (the opening the kit tunnel's own profile: lo/hi at each height)
+                    for (int dy = 1; dy <= HEIGHT; dy++)
+                        if (!open || !continues && (across < lo(dy) || across > hi(dy)))
+                            chunk.setBlock(x, floorY + dy, z, HALL_WALL);
+                    continue;
+                }
                 boolean bed = across >= 5 && across <= 10;
                 if (!open || (!bed && !continues))
                     chunk.setBlocks(x, floorY + 1, ceilY, z, HALL_WALL);
             }
         }
         // pillars between the tracks, and lights over the bed and both platforms
-        for (int along = 2; along < 16; along += 5)
+        for (int along = 2; along < 16 && !KIT.get(); along += 5)
             for (int across = 7; across <= 8; across++)
                 chunk.setBlocks(alongX ? along : across, floorY + 1, ceilY, alongX ? across : along, RING);
-        Material battery = stationName != null ? Railway.battery() : null;
+        Material battery = stationName != null && !KIT.get() ? Railway.battery() : null;
         if (battery != null) // the substation: a battery at the foot of the middle pillars, one against each track
             for (int across = 7; across <= 8; across++)
                 chunk.setBlock(alongX ? 7 : across, floorY + 1, alongX ? across : 7, battery);
@@ -1017,12 +1522,13 @@ public final class Subway {
             for (int across : new int[] { 1, 14 })
                 chunk.setBlock(alongX ? along : across, floorY + 2, alongX ? across : along, Material.SMOOTH_STONE_SLAB);
         rods(chunk, floorY + 5, alongX, 1, 14);
-        rails(chunk, odds, floorY, negSide | posSide, ruined && odds.playOdds(0.5), ruined);
-        Material buffer = Railway.bufferStop();
+        if (!KIT.get())
+            rails(chunk, odds, floorY, negSide | posSide, ruined && odds.playOdds(0.5), ruined);
+        Material buffer = KIT.get() ? null : Railway.bufferStop();
         for (int end = 0; end < 2; end++) { // no line that way: the track stops short at a pair of buffers
             if ((mask & (end == 0 ? negSide : posSide)) != 0)
                 continue;
-            for (int line : new int[] { 6, 9 }) {
+            for (int line : tracks()) {
                 int wall = end == 0 ? 0 : 15, stop = end == 0 ? 1 : 14;
                 chunk.setBlock(alongX ? wall : line, floorY + 1, alongX ? line : wall, HALL_WALL); // the rail took the wall cell
                 if (buffer == null)
@@ -1031,7 +1537,7 @@ public final class Subway {
                     bufferStop(chunk, buffer, alongX ? stop : line, floorY + 1, alongX ? line : stop, alongX, end == 1);
             }
         }
-        if (stationName != null)
+        if (stationName != null && !KIT.get())
             stops(generator, chunk, floorY, alongX, mask, negSide, posSide, stationName);
         // lost property: the odd chest at a platform's end
         if (odds.playOdds(Odds.oddsSomewhatLikely)) {
@@ -1049,7 +1555,7 @@ public final class Subway {
         }
         // a train waiting at the platform: rolled last, and only while a mod supplies one, so a world
         // without one draws exactly what it drew before
-        if (stationName != null && (mask & (negSide | posSide)) != 0 && Railway.anyTrain()
+        if (stationName != null && !KIT.get() && (mask & (negSide | posSide)) != 0 && Railway.anyTrain()
                 && odds.playOdds(generator.getSettings().oddsOfParkedTrain)) {
             boolean towardPos = (mask & posSide) != 0; // face an open end, out of the station
             int line = odds.flipCoin() ? 6 : 9;
@@ -1136,9 +1642,15 @@ public final class Subway {
      */
     public static void zigzag(RealBlocks chunk, int x0, int z0, boolean alongX, boolean entryPositive, int standBottom,
             int standTop, int wallsFrom, Door bottomDoor, Door topDoor, int flight) {
+        zigzag(chunk, x0, z0, alongX, entryPositive, standBottom, standTop, wallsFrom, bottomDoor, topDoor, flight, -1);
+    }
+
+    /** As above, with the landing lane given ({@code laneA} 0 the low lane, 2 the high; -1: by the doors). */
+    public static void zigzag(RealBlocks chunk, int x0, int z0, boolean alongX, boolean entryPositive, int standBottom,
+            int standTop, int wallsFrom, Door bottomDoor, Door topDoor, int flight, int lane) {
         int len = flight + 2;
         // the lane beside the across-side door is lane A (the one the landings are in); else the low lane
-        int laneA = topDoor == Door.ACROSS_HIGH || bottomDoor == Door.ACROSS_HIGH ? 2 : 0;
+        int laneA = lane >= 0 ? lane : topDoor == Door.ACROSS_HIGH || bottomDoor == Door.ACROSS_HIGH ? 2 : 0;
         int laneB = 2 - laneA;
         int aIn = entryPositive ? len - 1 : 0, aOut = len - 1 - aIn;
         int step = entryPositive ? -1 : 1;

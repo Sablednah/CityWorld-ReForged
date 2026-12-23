@@ -72,7 +72,7 @@ import me.daddychurchill.CityWorld.worldgen.Railways;
  * taken from bnair123's fork of CityWorld ReForged (github.com/bnair123/CityWorld-ReForged, GPL-3.0, its
  * {@code integration/mtr/MtrStations} and {@code MtrRails}). Its timetabled services, depots and signals are not.
  */
-public final class MtrTrack implements TrackKit {
+public final class MtrTrack implements TrackKit, me.daddychurchill.CityWorld.integration.MetroKit {
 
     private static final ResourceLocation NODE = ResourceLocation.parse("mtr:rail"),
             PLATFORM = ResourceLocation.parse("mtr:platform");
@@ -83,8 +83,10 @@ public final class MtrTrack implements TrackKit {
     /** MTR's sixteen compass angles by name, from east clockwise (its {@code Angle}). */
     private static final String[] ANGLES = { "E", "SEE", "SE", "SSE", "S", "SSW", "SW", "SWW", "W", "NWW", "NW", "NNW",
             "N", "NNE", "NE", "NEE" };
-    /** The speed limit of MTR's own platform rail. */
-    private static final int PLATFORM_SPEED = 80;
+    /** The speed limit of MTR's own platform rail, and of its siding rail. */
+    private static final int PLATFORM_SPEED = 80, SIDING_SPEED = 40;
+    /** How long after MTR was asked to refresh a line's depots their state is read back for the log, in ticks. */
+    private static final int CHECK_AFTER = 200;
     /** How many rails MTR is given at a time. */
     private static final int BATCH = 128;
     /** How long an answer is waited for, in ticks, before the line is left for the next session. */
@@ -152,6 +154,19 @@ public final class MtrTrack implements TrackKit {
         return layouts.computeIfAbsent(link, l -> Optional.ofNullable(MtrLayout.of(l))).orElse(null);
     }
 
+    private final Map<Railways.Link, Optional<MtrLayout>> trainLayouts = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * The line as it is laid in this world: with its trains' siding where the world's settings give it trains and the
+     * line was not handed to MTR by an earlier build without them ({@link TrackKits#withTrains}).
+     */
+    private MtrLayout layout(Railways.Link link, Railways railways) {
+        int siding = railways == null ? 0 : MtrTrains.sidingLength(railways.settings());
+        if (siding <= 0 || !TrackKits.withTrains(link))
+            return layout(link);
+        return trainLayouts.computeIfAbsent(link, l -> Optional.ofNullable(MtrLayout.of(l, siding))).orElse(null);
+    }
+
     @Override
     public boolean lays(Railways.Link link) {
         return layout(link) != null;
@@ -159,7 +174,9 @@ public final class MtrTrack implements TrackKit {
 
     @Override
     public String check(Railways.Link link) {
-        return MtrLayout.check(link);
+        String plain = MtrLayout.check(link),
+                trains = MtrLayout.check(link, CityWorldSettingsData.Railways.Trains.DEFAULT.siding());
+        return plain == null ? trains == null ? null : "with a siding: " + trains : plain;
     }
 
     @Override
@@ -186,7 +203,7 @@ public final class MtrTrack implements TrackKit {
 
     @Override
     public void draw(Railways railways, CityWorldGenerator context, ChunkAccess chunk, Railways.Link link) {
-        MtrLayout layout = layout(link);
+        MtrLayout layout = layout(link, railways);
         if (layout == null || chunk instanceof ImposterProtoChunk)
             return;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -199,7 +216,7 @@ public final class MtrTrack implements TrackKit {
 
     @Override
     public void sweep(Railways railways, CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk, Railways.Link link) {
-        MtrLayout layout = layout(link);
+        MtrLayout layout = layout(link, railways);
         if (layout == null)
             return;
         ChunkPos at = chunk.getPos();
@@ -234,8 +251,8 @@ public final class MtrTrack implements TrackKit {
 
     /** One rail as MTR's own record of it. {@code ox, oz}: the track's offset from the first. */
     private static JsonObject railJson(MtrLayout.Rail rail, int ox, int oz, CityWorldSettingsData.Railways.Mtr speeds) {
-        boolean platform = rail.platform() >= 0;
-        int speed = platform ? PLATFORM_SPEED : rail.bend() ? speeds.bendSpeed() : speeds.lineSpeed();
+        boolean platform = rail.platform() >= 0, siding = rail.platform() == MtrLayout.SIDING;
+        int speed = platform ? PLATFORM_SPEED : siding ? SIDING_SPEED : rail.bend() ? speeds.bendSpeed() : speeds.lineSpeed();
         JsonObject r = new JsonObject();
         r.add("position1", position(rail.a().x() + ox, rail.a().y(), rail.a().z() + oz));
         r.addProperty("angle1", ANGLES[2 * rail.a().dir()]);
@@ -256,8 +273,8 @@ public final class MtrTrack implements TrackKit {
         r.addProperty("speedLimit1", speed);
         r.addProperty("speedLimit2", speed);
         r.addProperty("isPlatform", platform);
-        r.addProperty("isSiding", false);
-        r.addProperty("canAccelerate", !platform); // (as MTR's own platform rail)
+        r.addProperty("isSiding", siding);
+        r.addProperty("canAccelerate", !platform && !siding); // (as MTR's own platform rail and siding rail)
         r.addProperty("canTurnBack", false);
         r.addProperty("canConnectRemotely", false);
         r.addProperty("canHaveSignal", true);
@@ -295,7 +312,8 @@ public final class MtrTrack implements TrackKit {
 
     // --- giving a line to MTR -----------------------------------------------------------------------------------------
 
-    private static final int LIST = 0, STATIONS = 1, RAILS = 2, NUMBER = 3, PLATFORMS = 4, DONE = 5;
+    private static final int LIST = 0, STATIONS = 1, RAILS = 2, NUMBER = 3, PLATFORMS = 4, TRAINS = 5, TRAINS_SEND = 6,
+            GENERATE = 7, DONE = 8;
 
     /** A line being given to MTR: where it has got to. */
     private static final class Job {
@@ -308,6 +326,10 @@ public final class MtrTrack implements TrackKit {
         /** What MTR's platforms of each track are called: 1 and 2, or a straight track's number. */
         final int number;
         final List<String> batches = new ArrayList<>();
+        /** The tracks to be given trains (none: the line has no trains), and what was asked of MTR for them. */
+        final List<MtrTrains.Track> trains = new ArrayList<>();
+        CityWorldSettingsData.Railways settings;
+        MtrTrains.Asked trained;
         int rails, stage = LIST, batch, sent, stations, platforms, requests;
         long building, nanos, worstTick, askedAt, worstAnswer, firstTick, tick;
         boolean waiting;
@@ -346,7 +368,7 @@ public final class MtrTrack implements TrackKit {
         String key = key(link);
         if (!asked.add(key))
             return;
-        MtrLayout layout = layout(link);
+        MtrLayout layout = layout(link, railways);
         if (layout == null || !(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
             return;
         long started = System.nanoTime();
@@ -354,6 +376,7 @@ public final class MtrTrack implements TrackKit {
         CityWorldGenerator context = made.getContext(level);
         for (int end = 0; end < 2; end++)
             job.names[end] = stationName(context, link, layout, end);
+        trainsOf(job, layout, railways.settings(), 0);
         // the rails of both tracks, in the line's order, a batch at a time
         CityWorldSettingsData.Railways.Mtr speeds = railways.settings().mtr();
         JsonArray batch = new JsonArray();
@@ -377,6 +400,13 @@ public final class MtrTrack implements TrackKit {
         ticks++;
         Job job = queue.peek();
         Api api = this.api;
+        if (api != null && !checks.isEmpty())
+            try {
+                if (api.ready())
+                    checkDepots(server, api);
+            } catch (Throwable e) {
+                checks.clear();
+            }
         if (job == null || api == null)
             return;
         long started = System.nanoTime();
@@ -401,14 +431,24 @@ public final class MtrTrack implements TrackKit {
             if (job.firstTick == 0)
                 job.firstTick = ticks;
             switch (job.stage) {
-                case LIST, NUMBER -> ask(api, server, job, api.listData, api.newListRequest(), true);
-                case STATIONS, PLATFORMS -> {
+                case LIST, NUMBER, TRAINS -> ask(api, server, job, api.listData, api.newListRequest(), true);
+                case STATIONS, PLATFORMS, TRAINS_SEND -> {
                     String request = job.pending;
                     job.pending = null;
                     if (request == null)
-                        job.stage++;
+                        job.stage = job.stage == PLATFORMS && !job.trains.isEmpty() ? TRAINS : job.stage == STATIONS ? RAILS : DONE;
                     else
                         ask(api, server, job, api.updateData, api.newUpdateRequest(request), false);
+                }
+                case GENERATE -> {
+                    // MTR's own "refresh path" for the depots: it sets out each train's way and puts the train in its
+                    // siding; done on its own threads, answering nothing
+                    if (job.trained != null && !job.trained.depotIds().isEmpty()) {
+                        api.send(api.generateByIds, server, job.level, api.newDepotOperation(job.trained.depotIds()), null);
+                        job.requests++;
+                        checks.add(new Check(job.level, job.key, job.trained.depotIds(), ticks + CHECK_AFTER));
+                    }
+                    job.stage = DONE;
                 }
                 case RAILS -> {
                     if (job.batch >= job.batches.size())
@@ -418,6 +458,10 @@ public final class MtrTrack implements TrackKit {
                 }
                 default -> {
                     queue.poll();
+                    // laid out as a line with trains (a siding asked of it, found or not): recorded so, before it is
+                    // recorded as handed (see TrackKits.withTrains), so a later session lays and reads it the same
+                    if (job.layout.sidingLength > 0 || job.layout.metroSidingAsked)
+                        TrackKits.setTrained(job.key);
                     if (job.link != null)
                         TrackKits.setHanded(job.link);
                     else
@@ -434,6 +478,11 @@ public final class MtrTrack implements TrackKit {
                             String.format(java.util.Locale.ROOT, "%.1f", cost.worstTick),
                             String.format(java.util.Locale.ROOT, "%.1f", cost.building),
                             String.format(java.util.Locale.ROOT, "%.0f", cost.worstAnswer));
+                    if (job.trained != null)
+                        CityWorldMod.LOGGER.info("CityWorld: the railway by {} has its trains in Minecraft Transit Railway: "
+                                + "{} sidings, {} depots, {} routes{}", String.join(", ", job.names), job.trained.sidings(),
+                                job.trained.depots(), job.trained.routes(), job.trained.missing().isEmpty() ? ""
+                                        : "; left without: " + String.join(", ", job.trained.missing()));
                     return;
                 }
             }
@@ -527,6 +576,25 @@ public final class MtrTrack implements TrackKit {
                     JsonObject p1 = p.getAsJsonObject("position1"), p2 = p.getAsJsonObject("position2");
                     if (p1 == null || p2 == null)
                         continue;
+                    if (job.layout.metroStations != null) {
+                        // a subway hall's: each track's platform rail
+                        for (int end = 0; end < job.layout.station.length; end++) {
+                            List<MtrLayout.Node[]> ends = job.layout.platforms(end);
+                            for (int t = 0; t < ends.size(); t++) {
+                                MtrLayout.Node[] e = ends.get(t);
+                                if (!(at(p1, e[0], 0, 0) && at(p2, e[1], 0, 0)) && !(at(p1, e[1], 0, 0) && at(p2, e[0], 0, 0)))
+                                    continue;
+                                job.platforms++;
+                                String name = p.has("name") ? p.get("name").getAsString() : "";
+                                String want = Integer.toString(job.layout.metroNumber + t);
+                                if (job.layout.metroNumber > 0 && (name.isEmpty() || name.equals("1")) && !name.equals(want)) {
+                                    p.addProperty("name", want);
+                                    renamed.add(p);
+                                }
+                            }
+                        }
+                        continue;
+                    }
                     for (int end = 0; end < job.layout.station.length; end++)
                         for (int t = 0; t < job.layout.tracks; t++) {
                             MtrLayout.Node[] ends = job.layout.platform(end);
@@ -548,8 +616,101 @@ public final class MtrTrack implements TrackKit {
                 job.pending = renamed.isEmpty() ? null : request("platforms", renamed);
                 job.stage = PLATFORMS;
             }
+            case PLATFORMS -> job.stage = job.trains.isEmpty() ? DONE : TRAINS;
+            case TRAINS -> {
+                JsonObject have = answer.isEmpty() ? new JsonObject() : JsonParser.parseString(answer).getAsJsonObject();
+                JsonObject request = new JsonObject();
+                job.trained = MtrTrains.request(job.trains, have, job.settings, request);
+                job.pending = job.trained.sidings() == 0 ? null : request.toString();
+                job.stage = TRAINS_SEND;
+            }
+            case TRAINS_SEND -> job.stage = GENERATE;
             default -> job.stage = DONE;
         }
+    }
+
+    /** A line's depots, to be read back once MTR has had time to refresh them: for the log. */
+    private record Check(ServerLevel level, String key, List<Long> depotIds, long due) {
+    }
+
+    private final ConcurrentLinkedQueue<Check> checks = new ConcurrentLinkedQueue<>();
+    private final Map<String, String> depotStatus = new ConcurrentHashMap<>();
+
+    private void checkDepots(MinecraftServer server, Api api) throws Exception {
+        Check check = checks.peek();
+        if (check == null || ticks < check.due)
+            return;
+        checks.poll();
+        api.send(api.listData, server, check.level, api.newListRequest(), answer -> {
+            try {
+                String json = api.json(answer);
+                String status = MtrTrains.status(JsonParser.parseString(json).getAsJsonObject(), check.depotIds);
+                depotStatus.put(check.key, status);
+                CityWorldMod.LOGGER.info("CityWorld: Minecraft Transit Railway's depots of the railway {}: {}", check.key, status);
+            } catch (Throwable e) {
+                CityWorldMod.LOGGER.warn("CityWorld: could not read Minecraft Transit Railway's depots: {}", e.toString());
+            }
+        });
+    }
+
+    /** The tracks of a line that get trains: each with its siding's nodes and its platforms in order along it. */
+    private static void trainsOf(Job job, MtrLayout layout, CityWorldSettingsData.Railways settings, int firstNumber) {
+        job.settings = settings;
+        MtrLayout.Node[] siding = layout.siding();
+        if (siding == null || settings == null)
+            return;
+        String first = job.names[0], last = job.names[job.names.length - 1];
+        String line = first.equals(last) ? first : first + " to " + last; // (one station on the track: by its name)
+        for (int t = 0; t < layout.tracks; t++) {
+            int number = firstNumber > 0 ? firstNumber : t + 1, service = MtrTrains.serviceOf(settings.trains(), number);
+            if (service == 0)
+                continue;
+            int ox = t * layout.twinX, oz = t * layout.twinZ;
+            List<MtrLayout.Node[]> platforms = new ArrayList<>();
+            for (int p = 0; p < layout.station.length; p++) {
+                MtrLayout.Node[] ends = layout.platforms(p).isEmpty() ? null : layout.platforms(p).get(0);
+                if (ends != null)
+                    platforms.add(new MtrLayout.Node[] { shift(ends[0], ox, oz), shift(ends[1], ox, oz) });
+            }
+            job.trains.add(new MtrTrains.Track(number, service, shift(siding[0], ox, oz), shift(siding[1], ox, oz), platforms,
+                    line, job.key));
+        }
+    }
+
+    /**
+     * A subway line's trains ({@code subways.trains}): on each track with a siding one, between its two halls'
+     * platforms (that track's own platform rail in each), of the cars {@code subways.trains.mtrCars}; the speeds and
+     * timetable as the main lines' ({@code cities.railways.mtr}).
+     */
+    private static void metroTrainsOf(Job job, MtrLayout layout, CityWorldSettingsData.Subways.Trains trains,
+            CityWorldSettingsData.Railways railways) {
+        if (trains == null || layout.metroSidings.length == 0)
+            return;
+        CityWorldSettingsData.Railways base = railways == null ? CityWorldSettingsData.Railways.DEFAULT : railways;
+        // (the main lines' settings, with the subway's cars and service)
+        job.settings = base.withTrains(new CityWorldSettingsData.Railways.Trains(trains.service(), base.trains().siding()))
+                .withMtr(new CityWorldSettingsData.Railways.Mtr(base.mtr().lineSpeed(), base.mtr().bendSpeed(), trains.mtrCars(),
+                        base.mtr().trainsPerHour(), base.mtr().driveSpeed(), base.mtr().takeOver()));
+        String first = job.names[0], last = job.names[job.names.length - 1];
+        String line = first.equals(last) ? first : first + " to " + last;
+        for (int t = 0; t < layout.metroSidings.length; t++) {
+            MtrLayout.Node[] siding = layout.metroSiding(t);
+            int number = t + 1, service = MtrTrains.serviceOf(job.settings.trains(), number);
+            if (siding == null || service == 0)
+                continue;
+            List<MtrLayout.Node[]> platforms = new ArrayList<>();
+            for (int h = 0; h < layout.station.length; h++) {
+                List<MtrLayout.Node[]> rails = layout.platforms(h);
+                if (t < rails.size())
+                    platforms.add(rails.get(t));
+            }
+            job.trains.add(new MtrTrains.Track(number, service, siding[0], siding[1], platforms, "Underground: " + line,
+                    job.key));
+        }
+    }
+
+    private static MtrLayout.Node shift(MtrLayout.Node node, int ox, int oz) {
+        return new MtrLayout.Node(node.x() + ox, node.y(), node.z() + oz, node.dir());
     }
 
     private static boolean at(JsonObject position, MtrLayout.Node node, int ox, int oz) {
@@ -581,7 +742,11 @@ public final class MtrTrack implements TrackKit {
         asked.clear();
         given.clear();
         layouts.clear();
+        trainLayouts.clear();
+        checks.clear();
+        depotStatus.clear();
         straights.clear();
+        metros.clear();
         ticks = 0;
     }
 
@@ -593,6 +758,18 @@ public final class MtrTrack implements TrackKit {
         return straights.computeIfAbsent(track.key(), k -> Optional.ofNullable(MtrLayout.ofStraight(track))).orElse(null);
     }
 
+    private final Map<String, Optional<MtrLayout>> trainStraights = new ConcurrentHashMap<>();
+
+    /** As {@link #layout(Railways.Link, Railways)}, for a straight track of CityWorld's own land. */
+    private MtrLayout layout(me.daddychurchill.CityWorld.integration.StraightTrack track, CityWorldGenerator context) {
+        var railways = context == null || context.getSettings().cities == null ? null : context.getSettings().cities.railways();
+        int siding = railways == null ? 0 : MtrTrains.sidingLength(railways);
+        if (siding <= 0 || !TrackKits.withTrains(track.key()))
+            return layout(track);
+        return trainStraights.computeIfAbsent(track.key(), k -> Optional.ofNullable(MtrLayout.ofStraight(track, siding)))
+                .orElse(null);
+    }
+
     @Override
     public boolean laysStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
         return layout(track) != null;
@@ -600,13 +777,15 @@ public final class MtrTrack implements TrackKit {
 
     @Override
     public String checkStraight(me.daddychurchill.CityWorld.integration.StraightTrack track) {
-        return MtrLayout.checkStraight(track);
+        String plain = MtrLayout.checkStraight(track),
+                trains = MtrLayout.checkStraight(track, CityWorldSettingsData.Railways.Trains.DEFAULT.siding());
+        return plain == null ? trains == null ? null : "with a siding: " + trains : plain;
     }
 
     @Override
     public void drawStraight(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk,
             me.daddychurchill.CityWorld.integration.StraightTrack track) {
-        MtrLayout layout = layout(track);
+        MtrLayout layout = layout(track, context);
         if (layout == null || chunk instanceof ImposterProtoChunk)
             return;
         ChunkPos at = chunk.getPos();
@@ -651,12 +830,14 @@ public final class MtrTrack implements TrackKit {
     public void loadedStraight(ServerLevel level, me.daddychurchill.CityWorld.integration.StraightTrack track) {
         if (level.dimension() != Level.OVERWORLD || TrackKits.handed(track.key()) || !asked.add(track.key()))
             return;
-        MtrLayout layout = layout(track);
-        if (layout == null || !(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
+        if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
+            return;
+        CityWorldGenerator context = made.getContext(level);
+        MtrLayout layout = layout(track, context);
+        if (layout == null)
             return;
         long started = System.nanoTime();
         Job job = new Job(level, null, layout, track.key());
-        CityWorldGenerator context = made.getContext(level);
         for (int end = 0; end < job.names.length; end++) {
             var platform = track.platforms().get(end);
             job.names[end] = platform.name();
@@ -665,6 +846,7 @@ public final class MtrTrack implements TrackKit {
         }
         var railways = context.getSettings().cities == null ? null : context.getSettings().cities.railways();
         CityWorldSettingsData.Railways.Mtr speeds = railways == null ? CityWorldSettingsData.Railways.Mtr.DEFAULT : railways.mtr();
+        trainsOf(job, layout, railways, track.number());
         JsonArray batch = new JsonArray();
         for (MtrLayout.Rail rail : layout.rails) {
             batch.add(railJson(rail, 0, 0, speeds));
@@ -724,9 +906,10 @@ public final class MtrTrack implements TrackKit {
     public List<String> surveyStraight(ServerLevel level, CityWorldGenerator context,
             me.daddychurchill.CityWorld.integration.StraightTrack track, java.nio.file.Path cells, int index) {
         List<String> said = new ArrayList<>();
-        MtrLayout layout = layout(track);
+        MtrLayout layout = layout(track, context);
         if (layout == null)
             return List.of("mtr track " + track.key() + ": no layout");
+        said.add("mtr track " + track.key() + " trains: " + trainsSaid(layout, track.key()));
         String key = track.key();
         StringBuilder names = new StringBuilder();
         for (var p : track.platforms())
@@ -765,10 +948,11 @@ public final class MtrTrack implements TrackKit {
     public List<String> survey(ServerLevel level, CityWorldGenerator context, Railways railways, Railways.Link link,
             java.nio.file.Path cells) {
         List<String> said = new ArrayList<>();
-        MtrLayout layout = layout(link);
+        MtrLayout layout = layout(link, railways);
         if (layout == null)
             return List.of("mtr track: no layout");
         String key = key(link);
+        said.add("mtr track trains: " + trainsSaid(layout, key));
         said.add("mtr track: " + layout.summary() + "; stations " + stationName(context, link, layout, 0) + " (id "
                 + stationId(key, 0) + ") and " + stationName(context, link, layout, 1) + " (id " + stationId(key, 1) + ")");
         Given cost = given.get(key);
@@ -799,6 +983,176 @@ public final class MtrTrack implements TrackKit {
         return said;
     }
 
+    /** For the survey: where a line's siding is, and what MTR said of its depots. */
+    private String trainsSaid(MtrLayout layout, String key) {
+        MtrLayout.Node[] siding = layout.siding();
+        String where = siding == null ? (layout.sidingLength > 0 ? "no siding (no level stretch of " + layout.sidingLength
+                + " blocks near a station)" : "none asked")
+                : "siding " + layout.sidingLength + " blocks from " + siding[0].x() + "," + siding[0].y() + "," + siding[0].z()
+                        + " to " + siding[1].x() + "," + siding[1].y() + "," + siding[1].z() + " beside station " + layout.sidingEnd;
+        String depots = depotStatus.get(key);
+        return where + (TrackKits.handed(key) && !TrackKits.withTrains(key) ? "; handed to MTR by an earlier build without trains"
+                : "") + (depots == null ? "" : "; depots: " + depots);
+    }
+
+    // --- the subway (MetroKit) -----------------------------------------------------------------------------------------
+
+    private final Map<String, Optional<MtrLayout>> metros = new ConcurrentHashMap<>();
+
+    private MtrLayout layout(me.daddychurchill.CityWorld.integration.MetroLine line) {
+        return metros.computeIfAbsent(line.key, k -> Optional.ofNullable(MtrLayout.ofMetro(line))).orElse(null);
+    }
+
+    @Override
+    public void drawMetro(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk,
+            me.daddychurchill.CityWorld.integration.MetroLine line) {
+        MtrLayout layout = layout(line);
+        if (layout == null || chunk instanceof ImposterProtoChunk)
+            return;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (MtrLayout.Put put : layout.byChunk.getOrDefault(chunk.getPos().toLong(), List.of())) {
+            BlockState want = wanted(put, chunk.getBlockState(cursor.set(put.x(), put.y(), put.z())));
+            if (want != null)
+                chunk.setBlockState(cursor, want, false);
+        }
+    }
+
+    @Override
+    public String checkMetro(me.daddychurchill.CityWorld.integration.MetroLine line) {
+        MtrLayout layout = MtrLayout.ofMetro(line), again = MtrLayout.ofMetro(line);
+        if (layout == null)
+            return "no layout";
+        if (again == null || layout.rails.size() != again.rails.size() || !layout.nodes.equals(again.nodes))
+            return "laid out twice, two layouts";
+        List<String> wrong = new ArrayList<>();
+        // every rail between two nodes of the layout, a node at each rail's ends, each hall a platform rail per track
+        Set<MtrLayout.Node> nodes = new HashSet<>(layout.nodes);
+        int loose = 0, platforms = 0, longest = 0;
+        for (MtrLayout.Rail rail : layout.rails) {
+            if (!nodes.contains(rail.a()) || !nodes.contains(rail.b()))
+                loose++;
+            if (rail.platform() >= 0)
+                platforms++;
+            else if (!rail.bend() && rail.platform() != MtrLayout.SIDING)
+                longest = Math.max(longest, (int) Math.round(rail.length()));
+        }
+        if (loose > 0)
+            wrong.add(loose + " rails with an end that is not a node");
+        if (platforms != 2 * line.halls.size())
+            wrong.add(platforms + " platform rails for " + line.halls.size() + " halls of two tracks");
+        int sidings = 0;
+        for (MtrLayout.Rail rail : layout.rails)
+            if (rail.platform() == MtrLayout.SIDING) {
+                sidings++;
+                if (rail.a().y() != rail.b().y() || rail.bend()
+                        || Math.abs(rail.a().x() - rail.b().x()) + Math.abs(rail.a().z() - rail.b().z()) != line.siding)
+                    wrong.add("a siding from " + rail.a() + " to " + rail.b());
+            }
+        if (sidings > (line.siding > 0 && !line.loop ? line.tracks.size() : 0))
+            wrong.add(sidings + " sidings");
+        if (longest > MtrLayout.SPLIT)
+            wrong.add("a rail " + longest + " long");
+        if (layout.rails.size() != layout.nodes.size() - 2)
+            wrong.add(layout.rails.size() + " rails for " + layout.nodes.size() + " nodes on two tracks");
+        return wrong.isEmpty() ? null : String.join("; ", wrong);
+    }
+
+    @Override
+    public void loadedMetro(ServerLevel level, me.daddychurchill.CityWorld.integration.MetroLine line) {
+        if (level.dimension() != Level.OVERWORLD || TrackKits.handed(line.key) || !asked.add(line.key))
+            return;
+        MtrLayout layout = layout(line);
+        if (layout == null || !(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator made))
+            return;
+        long started = System.nanoTime();
+        Job job = new Job(level, null, layout, line.key);
+        CityWorldGenerator context = made.getContext(level);
+        for (int h = 0; h < job.names.length; h++) {
+            job.names[h] = line.halls.get(h).name();
+            // (one station for the halls of every line into it, of both levels: the same id from each)
+            job.ids[h] = stationId("metro:" + layout.metroStations[h][0] + "," + layout.metroStations[h][1], 0);
+        }
+        var railways = context.getSettings().cities == null ? null : context.getSettings().cities.railways();
+        CityWorldSettingsData.Railways.Mtr speeds = railways == null ? CityWorldSettingsData.Railways.Mtr.DEFAULT : railways.mtr();
+        metroTrainsOf(job, layout, context.getSettings().subwayTrains, railways);
+        JsonArray batch = new JsonArray();
+        for (MtrLayout.Rail rail : layout.rails) {
+            batch.add(railJson(rail, 0, 0, speeds));
+            job.rails++;
+            if (batch.size() == BATCH) {
+                job.batches.add(request("rails", batch));
+                batch = new JsonArray();
+            }
+        }
+        if (!batch.isEmpty())
+            job.batches.add(request("rails", batch));
+        job.building = System.nanoTime() - started;
+        queue.add(job);
+    }
+
+    @Override
+    public boolean inHandMetro(me.daddychurchill.CityWorld.integration.MetroLine line) {
+        return asked.contains(line.key) && !given.containsKey(line.key);
+    }
+
+    @Override
+    public List<String> surveyMetro(ServerLevel level, CityWorldGenerator context,
+            me.daddychurchill.CityWorld.integration.MetroLine line, java.nio.file.Path cells) {
+        List<String> said = new ArrayList<>();
+        MtrLayout layout = layout(line);
+        if (layout == null)
+            return List.of("mtr track " + line.key + ": no layout");
+        StringBuilder names = new StringBuilder();
+        for (int h = 0; h < line.halls.size(); h++)
+            names.append(line.halls.get(h).name()).append(" (id ")
+                    .append(stationId("metro:" + layout.metroStations[h][0] + "," + layout.metroStations[h][1], 0)).append(") ");
+        said.add("mtr track " + line.key + ": " + layout.summary() + "; stations " + names + "; check: "
+                + java.util.Objects.requireNonNullElse(checkMetro(line), "sound"));
+        Given cost = given.get(line.key);
+        if (cost == null)
+            said.add(asked.contains(line.key) ? "mtr track: still in hand" : TrackKits.handed(line.key)
+                    ? "mtr track: given to Minecraft Transit Railway in an earlier session" : "mtr track: not given (no chunk of it has come in)");
+        else
+            said.add("mtr track: given to Minecraft Transit Railway: " + cost);
+        if (layout.metroSidingAsked) {
+            StringBuilder trains = new StringBuilder("mtr trains:");
+            for (int t = 0; t < layout.metroSidings.length; t++) {
+                MtrLayout.Node[] siding = layout.metroSiding(t);
+                trains.append(" track ").append(t + 1).append(siding == null ? " no siding (no level stretch of "
+                        + line.siding + " past the first hall)" : " siding " + siding[0].x() + "," + siding[0].y() + ","
+                        + siding[0].z() + " to " + siding[1].x() + "," + siding[1].y() + "," + siding[1].z()).append(';');
+            }
+            String depots = depotStatus.get(line.key);
+            said.add(trains + (depots == null ? "" : " depots: " + depots));
+        }
+        if (cells == null)
+            return said;
+        StringBuilder out = new StringBuilder();
+        String[] kinds = { "node", "slab", "ballast", "platform", "bed" };
+        for (List<MtrLayout.Put> list : layout.byChunk.values())
+            for (MtrLayout.Put put : list)
+                out.append(kinds[put.what()]).append(' ').append(put.x()).append(' ').append(put.y()).append(' ')
+                        .append(put.z()).append(' ').append(put.dir()).append('\n');
+        int track = 0;
+        MtrLayout.Node last = null;
+        for (MtrLayout.Rail rail : layout.rails) {
+            if (last != null && !last.equals(rail.a()))
+                track++; // (the second track's rails follow the first's)
+            last = rail.b();
+            out.append("rail ").append(track).append(' ').append(rail.a().x()).append(' ').append(rail.a().y()).append(' ').append(rail.a().z())
+                    .append(' ').append(rail.b().x()).append(' ').append(rail.b().y()).append(' ').append(rail.b().z())
+                    .append(' ').append(rail.platform()).append(' ').append(rail.bend()).append(' ').append(rail.a().dir())
+                    .append(' ').append(rail.b().dir()).append('\n');
+        }
+        try {
+            java.nio.file.Files.writeString(cells, out.toString(), java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            said.add("mtr track: could not write " + cells + ": " + e);
+        }
+        return said;
+    }
+
     // --- the way in ---------------------------------------------------------------------------------------------------
 
     /** MTR's own classes and calls, by name (its 4.x: the Transport Simulation Core inside the mod). */
@@ -807,7 +1161,9 @@ public final class MtrTrack implements TrackKit {
         final Method sendMessage, parseJson, toJson;
         final Constructor<?> clientData, jsonReader, updateRequest, listRequest;
         final Class<?> serialized;
-        final String updateData, listData;
+        final String updateData, listData, generateByIds;
+        final Constructor<?> depotOperation;
+        final Method addDepotId;
 
         Api() throws Exception {
             ClassLoader cl = MtrTrack.class.getClassLoader();
@@ -830,6 +1186,10 @@ public final class MtrTrack implements TrackKit {
             listRequest = Class.forName("org.mtr.core.operation.ListDataResponse", false, cl).getConstructor(data);
             updateData = (String) processor.getField("UPDATE_DATA").get(null);
             listData = (String) processor.getField("LIST_DATA").get(null);
+            generateByIds = (String) processor.getField("GENERATE_BY_DEPOT_IDS").get(null);
+            Class<?> byIds = Class.forName("org.mtr.core.operation.DepotOperationByIds", false, cl);
+            depotOperation = byIds.getConstructor();
+            addDepotId = byIds.getMethod("addDepotId", long.class);
         }
 
         /** Whether MTR's simulation is running (it starts with the server). */
@@ -843,6 +1203,14 @@ public final class MtrTrack implements TrackKit {
 
         Object newUpdateRequest(String json) throws Exception {
             return updateRequest.newInstance(jsonReader.newInstance(parseJson.invoke(null, json)), clientData.newInstance());
+        }
+
+        /** MTR's own "refresh these depots" request. */
+        Object newDepotOperation(List<Long> ids) throws Exception {
+            Object request = depotOperation.newInstance();
+            for (long id : ids)
+                addDepotId.invoke(request, id);
+            return request;
         }
 
         String json(Object serializedData) throws Exception {

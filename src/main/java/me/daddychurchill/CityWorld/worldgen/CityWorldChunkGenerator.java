@@ -519,6 +519,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         local.buildingKinds = buildingKinds();
                         local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
                         local.countryRail = CountryRail.of(local); // (null unless roads.kinds.railways is on)
+                        local.countryHighways = CountryHighways.of(local); // (after the railway: it keeps off its viaducts)
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.
@@ -663,8 +664,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         return filled;
                     });
         }
-        buildCity(structureManager, chunk);
-        return CompletableFuture.completedFuture(chunk);
+        // On the worker pool, as vanilla's own fill (and our vanilla-land and End fills above, which carry on from
+        // vanilla's future): worked out in line, the chunk system could start no other chunk's step until this one's
+        // city was built. A wide load of 1,024 chunks (2026-12-22): 42 s against 49 s, the same blocks.
+        return CompletableFuture.supplyAsync(() -> {
+            buildCity(structureManager, chunk);
+            return chunk;
+        }, net.minecraft.Util.backgroundExecutor());
     }
 
     /**
@@ -995,11 +1001,18 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // A ramp down to the water runs through its banks below the water's level, and a bank may be a flat
                     // a block above the sea (Terrarium's coast): with no water in this column and open air above its
                     // ground, the road is an open cut, held by a masonry wall to its ground, and only the water gets glass
+                    // (in a 7.8 world the plan says, for the whole road across: roofed where the water's top stands over
+                    // the deck. Column by column, a shore crossing the road at a slant roofed half its width, and a tide
+                    // pool under a beach's deck made a strip of glass over an open road: owner, 2026-12-21)
                     boolean wetColumn = false;
-                    for (int y = deck - 1; y <= roof + Highways.TUBE_COVER && !wetColumn; y++) {
-                        BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
-                        wetColumn = !was.getFluidState().isEmpty() || was.is(tubeGlass.getBlock());
-                    }
+                    if (madeWith() >= MADE_WITH_ROAD_KINDS) {
+                        boolean[] roofed = near.link().roofed();
+                        wetColumn = roofed[Math.max(0, Math.min(roofed.length - 1, (int) Math.round(near.along() / Highways.STEP)))];
+                    } else
+                        for (int y = deck - 1; y <= roof + Highways.TUBE_COVER && !wetColumn; y++) {
+                            BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
+                            wetColumn = !was.getFluidState().isEmpty() || was.is(tubeGlass.getBlock());
+                        }
                     if (!wetColumn && top < roof) {
                         for (int y = Math.max(sky, deck + 6); y > deck; y--)
                             chunk.setBlockState(cursor.set(bx, y, bz), wall && y <= top ? masonry : air, false);
@@ -3466,16 +3479,23 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         CountryRail countryRail = context(chunk).countryRail;
         if (countryRail != null)
             countryRail.dropStarts(chunk);
+        CountryHighways countryHighways = context(chunk).countryHighways; // (and off its highways between towns)
+        if (countryHighways != null)
+            countryHighways.dropStarts(chunk);
         // A set kept to the wild (settings structures.wildernessOnly, or #cityworld:wilderness_only) is taken back out
         // of a chunk the city would build: Arboria's ponds are structures, and every one of them cut a city in two
         // (a player's report, 2026-10-29). Done after vanilla's placement, with its own public setter, so the start
         // is INVALID where the planner's forecast (StructureForecast.compute) never offered it either, and neither
         // reserves nor builds. The plan's "would build" is judged from the terrain alone (CityWorldGenerator
         // .isWildernessAt), since the plan itself asks the forecast.
+        // The judgement is asked only for a chunk that has such a start: it is a dry plan of the whole platmap, and asked
+        // first, every platmap that generated paid for one beside its real plan (a wide load, 2026-12-22).
         if (!wildernessOnlyStructures.isEmpty()) {
-            boolean wild = isWildernessAt(chunk, chunk.getPos().x, chunk.getPos().z);
+            Boolean wild = null;
             for (var start : java.util.List.copyOf(chunk.getAllStarts().entrySet()))
                 if (start.getValue().isValid() && wildernessOnlyStructures.contains(start.getKey())) {
+                    if (wild == null)
+                        wild = isWildernessAt(chunk, chunk.getPos().x, chunk.getPos().z);
                     if (wild) { // the measurement's control: a tagged start born where it may stay
                         me.daddychurchill.CityWorld.CityWorldMod.LOGGER.debug("CityWorld: {} stays, the wild at chunk {}",
                                 start.getKey().getClass().getSimpleName(), chunk.getPos());
@@ -3808,7 +3828,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             int chunkX = pos.getMinBlockX() >> 4, chunkZ = pos.getMinBlockZ() >> 4;
             CitySites.Site site = citySites.influencing(chunkX, chunkZ);
             if (site == null || !isBuiltLot(context, chunkX, chunkZ)) {
-                super.applyBiomeDecoration(level, chunk, structureManager);
+                super.applyBiomeDecoration(SubwayFence.of(level, subwayBand(context)), chunk, structureManager);
                 // a natural bank's one plank jetty, where the bank as it now stands has water for one
                 if (site != null && citySites.isCityChunk(chunkX, chunkZ)
                         && context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ)
@@ -3869,7 +3889,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         if (wild) {
             // The full vanilla pass: biome-appropriate trees, flowers, coral, sugar cane — and the
             // structure pieces, which vanilla interleaves into the same step loop.
-            super.applyBiomeDecoration(level, chunk, structureManager);
+            super.applyBiomeDecoration(SubwayFence.of(level, subwayBand(context)), chunk, structureManager);
             // On iced peaks, vanilla's cold-biome decoration drops snow layers onto our packed/blue
             // ice — the illegal, cascading state the MODERN icecap exists to avoid. Strip any that
             // landed on ice. Only peak lots pay for the scan.
@@ -3886,7 +3906,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 placeUndergroundOres(level, chunk);
             // Cave biomes decorate themselves — moss and glow berries in lush, dripstone clusters,
             // sculk in the deep dark, sulfur on 26.2. See placeCaveDecoration.
-            placeCaveDecoration(level, chunk);
+            placeCaveDecoration(SubwayFence.of(level, subwayBand(context)), chunk);
         }
 
         // A buried structure that got a cavern (#cityworld:carve_cavern — bastions) gets a way down to it.
@@ -3895,6 +3915,43 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         // the railways of CityWorld's own land, over everything else of the chunk (worldgen/CountryRail)
         if (context.countryRail != null)
             CountryRailDrawing.draw(context.countryRail, context, level, chunk);
+    }
+
+    /**
+     * The subway's depth in a chunk, {lowest, highest} y as built (its city's lift added in a vanilla-terrain world),
+     * or null where the chunk carries none: what {@link SubwayFence} keeps vanilla's decoration out of. From two below
+     * the lower level's floor to five over the upper level's roof, the whole chunk, the loops between the levels
+     * included. Asks only what is worked out already ({@code Subway.known}): never plans. Null (no fence at all) in a
+     * world with no subway.
+     */
+    private java.util.function.LongFunction<int[]> subwayBand(CityWorldGenerator context) {
+        if (!me.daddychurchill.CityWorld.Support.Subway.planned(context)
+                || context.worldEnvironment != me.daddychurchill.CityWorld.compat.Environment.NORMAL)
+            return null;
+        return key -> {
+            int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
+            // only a chunk already worked out (never plans: one not yet drawn draws its tunnel over a neighbour's
+            // feature itself, and asking would plan platmaps six away each way for every wild chunk)
+            if (!context.getSettings().inCityRange(cx, cz))
+                return null;
+            var piece = me.daddychurchill.CityWorld.Support.Subway.known(context, cx, cz);
+            if (piece == null)
+                return null;
+            // a train mod's metro: its long bends draw tunnel in chunks the plan has no piece in (the chunk was
+            // drawn, so its lines are set out already)
+            if (!piece.any() && (me.daddychurchill.CityWorld.integration.MetroKits.of(context) == null
+                    || me.daddychurchill.CityWorld.integration.MetroKits.sweptThrough(context, cx, cz).isEmpty()))
+                return null;
+            int lift = 0;
+            if (vanillaTerrain()) {
+                CitySites.Site site = citySites.influencing(cx, cz);
+                if (site == null)
+                    return null;
+                lift = citySites.shift(site);
+            }
+            return new int[] { me.daddychurchill.CityWorld.Support.Subway.nsFloor(context) - 2 + lift,
+                    me.daddychurchill.CityWorld.Support.Subway.ewFloor(context) + me.daddychurchill.CityWorld.Support.Subway.HEIGHT + 5 + lift };
+        };
     }
 
     /**
