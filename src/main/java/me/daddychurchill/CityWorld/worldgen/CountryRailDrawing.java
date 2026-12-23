@@ -552,7 +552,7 @@ public final class CountryRailDrawing {
     }
 
     /** Whether a block is part of something growing wild: a tree's leaves (not a hedge's, which are set to stay), its trunk, roots or vines, a giant mushroom. */
-    private static boolean grows(BlockState s) {
+    static boolean grows(BlockState s) {
         if (s.isAir())
             return false;
         if (s.is(BlockTags.LEAVES))
@@ -573,12 +573,21 @@ public final class CountryRailDrawing {
      * what this chunk's making may read is left for the chunk on that side, whose own making comes here again.
      */
     private static void unhang(WorldGenLevel level, ChunkPos centre, Frame f, int lo, int hi, int lowest, int highest) {
-        int readX0 = (centre.x - 1) << 4, readX1 = ((centre.x + 2) << 4) - 1, readZ0 = (centre.z - 1) << 4, readZ1 = ((centre.z + 2) << 4) - 1;
         boolean ns = f.northSouth();
+        unhang(level, centre, f.minX() + (ns ? lo : 0), f.minX() + (ns ? hi : 15), f.minZ() + (ns ? 0 : lo),
+                f.minZ() + (ns ? 15 : hi), lowest, highest);
+    }
+
+    /**
+     * The same round any box that was cut in (a vanilla-land line's bed: {@link RailwayDrawing#sweep}): the leaves
+     * within {@link #LEAF_REACH} of the box, from {@code lowest - LEAF_REACH} to {@code highest + LEAF_REACH + 2}.
+     */
+    static void unhang(WorldGenLevel level, ChunkPos centre, int cutX0, int cutX1, int cutZ0, int cutZ1, int lowest, int highest) {
+        int readX0 = (centre.x - 1) << 4, readX1 = ((centre.x + 2) << 4) - 1, readZ0 = (centre.z - 1) << 4, readZ1 = ((centre.z + 2) << 4) - 1;
         int margin = LEAF_REACH + 1;
         // the leaves that may go: round the envelope, and far enough inside what may be read to see all their trunks
-        int x0 = Math.max(readX0 + margin, f.minX() + (ns ? lo : 0) - LEAF_REACH), x1 = Math.min(readX1 - margin, f.minX() + (ns ? hi : 15) + LEAF_REACH);
-        int z0 = Math.max(readZ0 + margin, f.minZ() + (ns ? 0 : lo) - LEAF_REACH), z1 = Math.min(readZ1 - margin, f.minZ() + (ns ? 15 : hi) + LEAF_REACH);
+        int x0 = Math.max(readX0 + margin, cutX0 - LEAF_REACH), x1 = Math.min(readX1 - margin, cutX1 + LEAF_REACH);
+        int z0 = Math.max(readZ0 + margin, cutZ0 - LEAF_REACH), z1 = Math.min(readZ1 - margin, cutZ1 + LEAF_REACH);
         int y0 = Math.max(level.getMinBuildHeight() + 1, lowest - LEAF_REACH), y1 = Math.min((level.getMaxBuildHeight() - 1) - 1, highest + LEAF_REACH + 2);
         if (x0 > x1 || z0 > z1)
             return;
@@ -611,8 +620,10 @@ public final class CountryRailDrawing {
                         caps.add(at.asLong());
                     }
                 }
-        if (leaves.isEmpty())
+        if (leaves.isEmpty()) {
+            dropLoose(level, at, x0, x1, z0, z1, y0, y1);
             return;
+        }
         while (!queue.isEmpty()) {
             long p = queue.poll();
             int d = reach.get(p);
@@ -652,6 +663,31 @@ public final class CountryRailDrawing {
             for (int below = 1; below <= 8 && level.getBlockState(at.move(Direction.DOWN)).is(Blocks.VINE); below++)
                 level.setBlock(at, AIR, 2);
         }
+        dropLoose(level, at, x0, x1, z0, z1, y0, y1);
+    }
+
+    /**
+     * What a tree carried and that nothing holds now its tree is cut: a moss carpet or snow over air (a mangrove's
+     * roots and leaves carry moss), a mangrove propagule hanging from nothing. Owner, 2026-12-22: "some mangrove
+     * remnants above track" (a carpet and a propagule in the air over a line in a swamp, its tree gone).
+     */
+    private static void dropLoose(WorldGenLevel level, BlockPos.MutableBlockPos at, int x0, int x1, int z0, int z1, int y0, int y1) {
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+                for (int y = y1; y >= y0; y--) {
+                    BlockState s = level.getBlockState(at.set(x, y, z));
+                    if (s.isAir())
+                        continue;
+                    boolean loose;
+                    if (s.is(Blocks.MOSS_CARPET) || s.is(Blocks.SNOW))
+                        loose = level.getBlockState(at.set(x, y - 1, z)).isAir();
+                    else if (s.is(Blocks.MANGROVE_PROPAGULE) && s.getValue(net.minecraft.world.level.block.MangrovePropaguleBlock.HANGING))
+                        loose = !level.getBlockState(at.set(x, y + 1, z)).is(BlockTags.LEAVES);
+                    else
+                        continue;
+                    if (loose)
+                        level.setBlock(at.set(x, y, z), AIR, 2);
+                }
     }
 
     /** The lot of a chunk, as planned (reads the plan: for drawing only). */
