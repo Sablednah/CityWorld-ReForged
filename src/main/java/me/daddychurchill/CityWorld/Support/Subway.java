@@ -378,11 +378,35 @@ public final class Subway {
         return 0;
     }
 
+    /** The last world asked and its piece memo: {@link #PIECES} is one lock for every thread, taken on every ask. */
+    private record Memo(CityWorldGenerator generator, java.util.concurrent.ConcurrentHashMap<Long, Piece> pieces) {}
+    private static volatile Memo lastPieces;
+
+    private static java.util.concurrent.ConcurrentHashMap<Long, Piece> pieces(CityWorldGenerator generator) {
+        Memo last = lastPieces;
+        if (last != null && last.generator() == generator)
+            return last.pieces();
+        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = PIECES.computeIfAbsent(generator,
+                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        lastPieces = new Memo(generator, memo);
+        return memo;
+    }
+
+    /**
+     * What a chunk carries if it has been worked out already (its own lot drew its subway, or something asked),
+     * else null: nothing is planned here. For the decoration fence ({@code worldgen/SubwayFence}): a chunk not yet
+     * worked out has not drawn its tunnel either, and draws it over whatever a neighbour's feature put there.
+     */
+    public static Piece known(CityWorldGenerator generator, int chunkX, int chunkZ) {
+        if (!planned(generator))
+            return Piece.NONE;
+        return pieces(generator).get(net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ));
+    }
+
     public static Piece at(CityWorldGenerator generator, int chunkX, int chunkZ) {
         if (!planned(generator))
             return Piece.NONE;
-        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = PIECES.computeIfAbsent(generator,
-                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        java.util.concurrent.ConcurrentHashMap<Long, Piece> memo = pieces(generator);
         long key = net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ);
         Piece known = memo.get(key);
         if (known != null)
@@ -392,8 +416,43 @@ public final class Subway {
         return piece;
     }
 
+    /**
+     * Find the first station each way from {@code p} side by side, before {@link #compute} asks for them one after
+     * another: each is memoised, so the answers are the same, only sooner. Out in the country a search runs all six
+     * platmaps each way and plans every one of them in full (a wide load of 1,024 chunks, 2026-12-22: 60 of the 79
+     * platmaps it planned were first asked for here, 22 s of planning), on the thread that is decorating a chunk
+     * its neighbours wait for. Three ways go to the chunk workers' own pool and are waited for by parking only
+     * ({@link me.daddychurchill.CityWorld.worldgen.Waiting}); nothing waits on this thread meanwhile, as drawing is
+     * never asked from inside a plan.
+     */
+    private static void searchSideBySide(CityWorldGenerator generator, PlatMap p) {
+        java.util.concurrent.ConcurrentHashMap<Long, int[]> memo = FIRST.computeIfAbsent(generator,
+                g -> new java.util.concurrent.ConcurrentHashMap<>());
+        java.util.List<Integer> unknown = new java.util.ArrayList<>(4);
+        for (int dir = 0; dir < 4; dir++)
+            if (!memo.containsKey((((long) p.originX << 34) ^ ((p.originZ & 0xFFFFFFFFL) << 2)) | dir))
+                unknown.add(dir);
+        if (unknown.size() < 2)
+            return;
+        java.util.List<java.util.concurrent.CompletableFuture<int[]>> others = new java.util.ArrayList<>(3);
+        for (int i = 1; i < unknown.size(); i++) {
+            int dir = unknown.get(i);
+            others.add(java.util.concurrent.CompletableFuture.supplyAsync(() -> firstStation(generator, p, dir),
+                    net.minecraft.util.Util.backgroundExecutor()));
+        }
+        firstStation(generator, p, unknown.get(0));
+        for (var f : others) {
+            try {
+                me.daddychurchill.CityWorld.worldgen.Waiting.join(f);
+            } catch (RuntimeException e) {
+                // asked again in line by compute, which reports it there as it always did
+            }
+        }
+    }
+
     private static Piece compute(CityWorldGenerator generator, int chunkX, int chunkZ) {
         PlatMap p = generator.getPlatMap(chunkX, chunkZ);
+        searchSideBySide(generator, p);
         int[] own = stationOf(p);
         int ew = 0, ns = 0;
         boolean station = false;
