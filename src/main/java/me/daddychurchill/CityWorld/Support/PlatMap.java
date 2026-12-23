@@ -372,6 +372,10 @@ public class PlatMap {
 				PlatLot lot = platLots[a][b];
 				if (lot != null && lot.style != LotStyle.NATURE && lot.style != LotStyle.ROAD)
 					return false;
+				// (never a highway between towns, nor the street that joins it to the town: worldgen/CountryHighways)
+				if (lot != null && lot.style == LotStyle.ROAD && generator.countryHighways != null
+						&& generator.countryHighways.roadOn(originX + a, originZ + b))
+					return false;
 			}
 		return true;
 	}
@@ -456,8 +460,18 @@ public class PlatMap {
 	// structure check — gating setLot alone would leave roads driving straight through a reservation
 	// while the buildings politely stepped around it.
 	public void paveLot(int x, int z, boolean roundaboutPart) {
+		paveLot(x, z, roundaboutPart, false);
+	}
+
+	/**
+	 * {@link #paveLot(int, int, boolean)}, where {@code overStructures} paves a chunk a structure's forecast has
+	 * reserved all the same (8.0: a highway between towns, worldgen/CountryHighways, which leaves the structure out
+	 * instead). Ground another mod reserved is never paved.
+	 */
+	public void paveLot(int x, int z, boolean roundaboutPart, boolean overStructures) {
 		if (generator.getSettings().inRoadRange(originX + x, originZ + z)
-				&& !generator.isReservedFromRoads(originX + x, originZ + z)
+				&& !(overStructures ? generator.reservedSites != null && generator.reservedSites.isReservedFromRoads(originX + x, originZ + z)
+						: generator.isReservedFromRoads(originX + x, originZ + z))
 				&& (platLots[x][z] == null || roundaboutPart || platLots[x][z].style != LotStyle.ROAD)) {
 
 			// remember the old one
