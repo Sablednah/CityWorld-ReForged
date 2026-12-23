@@ -874,6 +874,9 @@ public final class RailwayDrawing {
         final int w = 48, r = (int) Math.ceil(REACH);
         double[] dist = new double[w * w];
         int[] cell = new int[w * w], bedTop = new int[w * w], railBed = new int[w * w];
+        // what of a tree was cut off the line, for the leaves it held (owner, 2026-12-21: "tree remnants", a
+        // trunk's foot left on the bed and its top over the track)
+        int[] cut = { Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE };
         for (Railways.Link link : links) {
             for (int end = 0; end < 2; end++)
                 layPath(context, railways, level, cursor, link, end, x0, z0);
@@ -955,10 +958,14 @@ public final class RailwayDrawing {
                     // the bed, shoulder to shoulder: nothing stands on it but the rails (a forest's mossy boulders did)
                     if (bedTop[k] != Integer.MIN_VALUE) {
                         int from = railBed[k] != Integer.MIN_VALUE ? Math.max(railBed[k] + 2, bedTop[k] + 1) : bedTop[k] + 1;
+                        // (a tree in the bed itself: where a train mod's track runs below the line's height its bed
+                        // gives way, and a spruce grew in the hole)
+                        if (railBed[k] == Integer.MIN_VALUE && CountryRailDrawing.grows(level.getBlockState(cursor.set(bx, bedTop[k], bz))))
+                            from = bedTop[k];
                         for (int yy = from; yy <= bedTop[k] + 4; yy++) {
                             BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
                             if (!there.isAir() && !there.is(BlockTags.RAILS))
-                                level.setBlock(cursor, AIR, 2);
+                                cutOff(level, cursor, there, cut);
                         }
                     }
                     // a cutting, kept dry
@@ -972,7 +979,7 @@ public final class RailwayDrawing {
                         for (int yy = link.bed()[near] + 1; yy <= link.bed()[near] + 4; yy++) {
                             BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
                             if (!there.isAir() && !there.is(BlockTags.RAILS) && !there.is(GRAVEL.getBlock()))
-                                level.setBlock(cursor, AIR, 2);
+                                cutOff(level, cursor, there, cut);
                         }
                     int surface = link.bed()[cell[k]] + (dist[k] <= 2.5 ? 0 : (int) Math.ceil(dist[k] - 2.5));
                     for (int yy = surface + 1; yy <= surface + 14; yy++) {
@@ -989,6 +996,35 @@ public final class RailwayDrawing {
                     }
                 }
         }
+        if (cut[0] <= cut[1])
+            CountryRailDrawing.unhang(level, pos, cut[0], cut[1], cut[2], cut[3], cut[4], cut[5]);
         StationDrawing.sweep(context, railways, level, chunk, links);
+    }
+
+    /**
+     * Takes a block off the line. A tree's trunk goes all the way up (a spruce stands taller than the line's
+     * headroom, and its top was left over the track), and what was cut is kept in {@code cut} (x, z and y, low and
+     * high) for the leaves it held.
+     */
+    private static void cutOff(WorldGenLevel level, BlockPos.MutableBlockPos cursor, BlockState there, int[] cut) {
+        boolean tree = CountryRailDrawing.grows(there);
+        level.setBlock(cursor, AIR, 2);
+        if (!tree)
+            return;
+        int x = cursor.getX(), y = cursor.getY(), z = cursor.getZ(), top = y;
+        for (int yy = y + 1; yy <= y + 32 && yy < level.getMaxY(); yy++) {
+            BlockState up = level.getBlockState(cursor.set(x, yy, z));
+            if (!up.is(BlockTags.LOGS) || !CountryRailDrawing.grows(up))
+                break;
+            level.setBlock(cursor, AIR, 2);
+            top = yy;
+        }
+        cursor.set(x, y, z);
+        cut[0] = Math.min(cut[0], x);
+        cut[1] = Math.max(cut[1], x);
+        cut[2] = Math.min(cut[2], z);
+        cut[3] = Math.max(cut[3], z);
+        cut[4] = Math.min(cut[4], y);
+        cut[5] = Math.max(cut[5], top);
     }
 }

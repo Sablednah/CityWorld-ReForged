@@ -869,6 +869,48 @@ public class RoadLot extends ConnectedLot {
 		chunk.setBlocks(15, baseY - 2, baseY + 4, z, shellMaterial);
 	}
 
+	/**
+	 * A junction, a bend or an end of streets in a hill (8.0, worlds stamped 78): a vaulted chamber the width of the
+	 * chunk, the tunnel's own arch at the mouth of each arm, a wall along each side no street leaves by, the roof
+	 * over all of it.
+	 */
+	private void drawTunnelChamber(CityWorldGenerator generator, AbstractBlocks chunk, Surroundings roads, int baseY) {
+		int top = baseY + 7;
+		// the walls where no street goes
+		for (int i = 0; i < chunk.width; i++) {
+			if (!roads.toNorth()) {
+				chunk.setBlocks(i, baseY - 2, top + 1, 0, tunnelWallMaterial);
+				chunk.setBlocks(i, baseY, baseY + 3, 1, tunnelTileMaterial);
+			}
+			if (!roads.toSouth()) {
+				chunk.setBlocks(i, baseY - 2, top + 1, 15, tunnelWallMaterial);
+				chunk.setBlocks(i, baseY, baseY + 3, 14, tunnelTileMaterial);
+			}
+			if (!roads.toWest()) {
+				chunk.setBlocks(0, baseY - 2, top + 1, i, tunnelWallMaterial);
+				chunk.setBlocks(1, baseY, baseY + 3, i, tunnelTileMaterial);
+			}
+			if (!roads.toEast()) {
+				chunk.setBlocks(15, baseY - 2, top + 1, i, tunnelWallMaterial);
+				chunk.setBlocks(14, baseY, baseY + 3, i, tunnelTileMaterial);
+			}
+		}
+		// the roof, with the tunnel's lights in it
+		chunk.setBlocks(0, 16, top, top + 2, 0, 16, tunnelWallMaterial);
+		for (int x = 3; x < 13; x += 4)
+			for (int z = 3; z < 13; z += 4)
+				chunk.setBlock(x + 1, top, z + 1, tunnelCeilingMaterial);
+		// and the mouth of each arm in the tunnel's own shape, so it meets the next chunk's
+		if (roads.toWest())
+			placeEWTunnelArch(generator, chunk, 0, baseY, tunnelWallMaterial, tunnelTileMaterial, tunnelCeilingMaterial);
+		if (roads.toEast())
+			placeEWTunnelArch(generator, chunk, 15, baseY, tunnelWallMaterial, tunnelTileMaterial, tunnelCeilingMaterial);
+		if (roads.toNorth())
+			placeNSTunnelArch(generator, chunk, 0, baseY, tunnelWallMaterial, tunnelTileMaterial, tunnelCeilingMaterial);
+		if (roads.toSouth())
+			placeNSTunnelArch(generator, chunk, 15, baseY, tunnelWallMaterial, tunnelTileMaterial, tunnelCeilingMaterial);
+	}
+
 	private void placeRetainingWall(AbstractBlocks chunk, int x, int z, int baseY, int topY, BlockFace... facing) {
 		chunk.setBlocks(x, baseY, topY + 1, z, retainingWallMaterial, facing);
 		if (topY > baseY + fenceHeight)
@@ -1170,9 +1212,18 @@ public class RoadLot extends ConnectedLot {
 
 			int sidewalkLevel = getSidewalkLevel(generator);
 			boolean doingTunnel = blockYs.getMaxHeight() > pavementLevel + tunnelHeight + 1;
+			// a junction, a bend or an end in the hill (8.0, stamp 78): a chamber with every arm open. Before, the
+			// tunnel ran east to west wherever a street went both ways and north to south only where it did not, so a
+			// street crossing in the hill met a wall (worldgen/CountryHighways lays highways through hills the grid's
+			// own tunnels cross)
+			boolean chamber = generator.roadKinds && inACity && !(roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth())
+					&& !(roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast());
 
 			// clear out a bit and draw pavement
-			if (!doingTunnel) {
+			if (doingTunnel && chamber) {
+				chunk.airoutBlocks(generator, roads.toWest() ? 0 : 1, roads.toEast() ? 16 : 15, pavementLevel + 1, pavementLevel + 8,
+						roads.toNorth() ? 0 : 1, roads.toSouth() ? 16 : 15);
+			} else if (!doingTunnel) {
 				// (a pavement level with the road, a kind's `flush`, is still a street cleared to walk along)
 				if (inACity) {
 					flattenLot(generator, chunk, 4);
@@ -1260,7 +1311,10 @@ public class RoadLot extends ConnectedLot {
 			}
 
 			// tunnel walls please
-			if (doingTunnel) {
+			if (doingTunnel && chamber) {
+				doSewer = false;
+				drawTunnelChamber(generator, chunk, roads, pavementLevel + 1);
+			} else if (doingTunnel) {
 				doSewer = false;
 
 				// tunnel to the east/west
@@ -1295,7 +1349,25 @@ public class RoadLot extends ConnectedLot {
 
 				// retaining walls please
 			} else if (blockYs.getMaxHeight() > pavementLevel + 1) {
-				if (inACity) {
+				if (inACity && chamber) {
+
+					// a junction or a bend cut into the hill (8.0): a wall along each side no street leaves by
+					chunk.airoutBlocks(generator, 0, 16, pavementLevel + 2, pavementLevel + tunnelHeight + 2, 0, 16);
+					for (int i = 0; i < chunk.width; i++) {
+						if (!roads.toNorth())
+							placeRetainingWall(chunk, i, 0, pavementLevel + 1, generator.getFarBlockY(originX + i, originZ - 1),
+									BlockFace.EAST, BlockFace.WEST);
+						if (!roads.toSouth())
+							placeRetainingWall(chunk, i, 15, pavementLevel + 1, generator.getFarBlockY(originX + i, originZ + 16),
+									BlockFace.EAST, BlockFace.WEST);
+						if (!roads.toWest())
+							placeRetainingWall(chunk, 0, i, pavementLevel + 1, generator.getFarBlockY(originX - 1, originZ + i),
+									BlockFace.NORTH, BlockFace.SOUTH);
+						if (!roads.toEast())
+							placeRetainingWall(chunk, 15, i, pavementLevel + 1, generator.getFarBlockY(originX + 16, originZ + i),
+									BlockFace.NORTH, BlockFace.SOUTH);
+					}
+				} else if (inACity) {
 
 					// wall to the east/west
 					if (roads.toWest() && roads.toEast()) {

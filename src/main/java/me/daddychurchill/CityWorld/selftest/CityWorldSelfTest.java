@@ -4462,7 +4462,7 @@ public final class CityWorldSelfTest {
         for (int join = 0; join < 4; join++) {
             boolean joinA = (join & 1) != 0, joinB = (join & 2) != 0;
             var link = new me.daddychurchill.CityWorld.worldgen.Highways.Link(null, null, xs, zs, ys, h, kinds, -40, -40, 240, 40, 0,
-                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 });
+                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 }, new boolean[xs.length]);
             var links = java.util.List.of(link);
             boolean pastA = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, -3, 0.5, 20) != null;
             boolean pastB = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 203, 0.5, 20) != null;

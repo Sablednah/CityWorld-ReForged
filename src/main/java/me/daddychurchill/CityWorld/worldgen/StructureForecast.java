@@ -232,10 +232,6 @@ public final class StructureForecast {
                 continue;
             if (!placement.isStructureChunk(state, chunkX, chunkZ))
                 continue;
-            // a set kept to the wild never starts where the city would build, so it reserves nothing there either
-            // (CityWorldChunkGenerator.createStructures takes the real start back out the same way)
-            if (generator.keepsOutOfCities(set) && !generator.isWildernessAt(b.height(), chunkX, chunkZ))
-                continue;
             // vanilla: a set is skipped when one of its structures already started here (from an earlier set)
             boolean already = false;
             for (StructureSet.StructureSelectionEntry e : set.value().structures())
@@ -244,40 +240,61 @@ public final class StructureForecast {
                         already = true;
             if (already)
                 continue;
-            List<StructureSet.StructureSelectionEntry> entries = set.value().structures();
-            if (entries.size() == 1) {
-                StructureStart start = tryGenerate(entries.get(0), b, pos);
-                if (start != null)
-                    out.add(start);
+            // A set kept to the wild never starts where the city would build, so it reserves nothing there either
+            // (CityWorldChunkGenerator.createStructures takes the real start back out the same way). Asked AFTER the
+            // start is drawn, not before: the judgement is a dry plan of the whole platmap, and most candidates draw
+            // nothing (the wrong biome), so asked first it planned the platmaps round every plan for no start at all
+            // (a wide load of 1,024 chunks, 2026-12-22). The answer is the same: a start drawn where the city would
+            // build is dropped as the set was skipped, and the draw reads only the terrain, the biomes and the
+            // templates, never the plan.
+            boolean keptToWild = generator.keepsOutOfCities(set);
+            StructureStart start;
+            try {
+                start = draw(set, b, pos, chunkX, chunkZ);
+            } catch (RuntimeException | Error e) {
+                // the draw never ran on the city's land before: there it fails as it skipped, quietly
+                if (keptToWild && !generator.isWildernessAt(b.height(), chunkX, chunkZ))
+                    continue;
+                throw e;
+            }
+            if (start == null)
                 continue;
-            }
-            // Exactly vanilla's weighted draw order, including the RNG it seeds for it.
-            List<StructureSet.StructureSelectionEntry> list = new ArrayList<>(entries);
-            WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
-            random.setLargeFeatureSeed(state.getLevelSeed(), chunkX, chunkZ);
-            int total = 0;
-            for (StructureSet.StructureSelectionEntry e : list)
-                total += e.weight();
-            while (!list.isEmpty()) {
-                int roll = random.nextInt(total);
-                int k = 0;
-                for (StructureSet.StructureSelectionEntry e : list) {
-                    roll -= e.weight();
-                    if (roll < 0)
-                        break;
-                    k++;
-                }
-                StructureSet.StructureSelectionEntry chosen = list.get(k);
-                StructureStart start = tryGenerate(chosen, b, pos);
-                if (start != null) {
-                    out.add(start);
-                    break;
-                }
-                list.remove(k);
-                total -= chosen.weight();
-            }
+            if (keptToWild && !generator.isWildernessAt(b.height(), chunkX, chunkZ))
+                continue;
+            out.add(start);
         }
         return out.isEmpty() ? List.of() : List.copyOf(out);
+    }
+
+    /** The start a set draws at this chunk (vanilla's weighted order and its RNG for a set of several), or null. */
+    private StructureStart draw(Holder<StructureSet> set, Bound b, ChunkPos pos, int chunkX, int chunkZ) {
+        List<StructureSet.StructureSelectionEntry> entries = set.value().structures();
+        if (entries.size() == 1)
+            return tryGenerate(entries.get(0), b, pos);
+        // Exactly vanilla's weighted draw order, including the RNG it seeds for it.
+        List<StructureSet.StructureSelectionEntry> list = new ArrayList<>(entries);
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureSeed(state.getLevelSeed(), chunkX, chunkZ);
+        int total = 0;
+        for (StructureSet.StructureSelectionEntry e : list)
+            total += e.weight();
+        while (!list.isEmpty()) {
+            int roll = random.nextInt(total);
+            int k = 0;
+            for (StructureSet.StructureSelectionEntry e : list) {
+                roll -= e.weight();
+                if (roll < 0)
+                    break;
+                k++;
+            }
+            StructureSet.StructureSelectionEntry chosen = list.get(k);
+            StructureStart start = tryGenerate(chosen, b, pos);
+            if (start != null)
+                return start;
+            list.remove(k);
+            total -= chosen.weight();
+        }
+        return null;
     }
 
     // ⚠ Per-version: Structure.generate has three shapes across the six lines. 1.20.1 and 1.21.1 take
