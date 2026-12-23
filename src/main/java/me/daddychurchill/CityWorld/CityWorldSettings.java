@@ -278,6 +278,8 @@ public class CityWorldSettings {
     public int highwayEvery = 3;
     /** Railways across CityWorld's own land (roads.kinds.railways; worldgen/CountryRail): off unless asked for. */
     public CityWorldSettingsData.CountryRailways countryRailways = CityWorldSettingsData.CountryRailways.DEFAULT;
+    /** Highways across the gaps between towns on CityWorld's own land (roads.kinds.highways, 8.0). */
+    public CityWorldSettingsData.CountryHighways countryHighways = CityWorldSettingsData.CountryHighways.DEFAULT;
     /** Train mods at the stations (subways.stops/oddsOfTrain/trainCarriages; see Support/Railway). */
     public boolean subwayStops = true;
     public double oddsOfParkedTrain = CityWorldSettingsData.Subways.TRAIN_ODDS;
@@ -636,7 +638,7 @@ public class CityWorldSettings {
         mark.accept("Overgrowth", on.overgrowth().enabled() == off.overgrowth().enabled());
         mark.accept("Shops", on.shops().enabled() == off.shops().enabled());
         mark.accept("Malls", on.shops().malls() == off.shops().malls());
-        mark.accept("Subways", on.subways().enabled() == off.subways().enabled());
+        mark.accept("Metro", on.subways().enabled() == off.subways().enabled());
         return locked;
     }
 
@@ -736,6 +738,7 @@ public class CityWorldSettings {
         narrowRoads = data.roads().kinds().narrowRoads();
         highwayEvery = data.roads().kinds().highwayEvery();
         countryRailways = data.roads().kinds().railways();
+        countryHighways = data.roads().kinds().highways();
         speedLimitUrban = data.roads().speedLimitUrban();
         speedLimitRural = data.roads().speedLimitRural();
         oddsOfSpeedRepeat = data.roads().oddsOfSpeedRepeat();
@@ -916,7 +919,7 @@ public class CityWorldSettings {
                 new CityWorldSettingsData.CarParks(includeCarParks, oddsOfSurfaceCarPark, oddsOfMultiStoreyCarPark,
                         carParkMinLevels, carParkMaxLevels),
                 new CityWorldSettingsData.Kinds(roadKindsEnabled, mainRoadSpacing, mainRoadJitter, missingStreets, narrowRoads,
-                        highwayEvery, countryRailways));
+                        highwayEvery, countryRailways, countryHighways));
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
                 overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
     }

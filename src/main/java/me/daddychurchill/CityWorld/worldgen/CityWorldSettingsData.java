@@ -482,9 +482,10 @@ public record CityWorldSettingsData(
      * {@code highwayEvery} (7.10): one main road in every this many is a highway (0: none).
      */
     public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
-            boolean narrowRoads, int highwayEvery, CountryRailways railways) {
+            boolean narrowRoads, int highwayEvery, CountryRailways railways, CountryHighways highways) {
 
-        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3, CountryRailways.DEFAULT);
+        public static final Kinds DEFAULT = new Kinds(java.util.Optional.empty(), 3, 1, 1.0, true, 3, CountryRailways.DEFAULT,
+                CountryHighways.DEFAULT);
 
         public static final Codec<Kinds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled").forGetter(Kinds::enabled),
@@ -496,27 +497,67 @@ public record CityWorldSettingsData(
                 // 7.10: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
                 Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery),
                 // 8.0: railways across CityWorld's own land (worldgen/CountryRail); off unless asked for
-                CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways)
+                CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways),
+                // 8.0: highways across the gaps between towns on CityWorld's own land (worldgen/CountryHighways)
+                CountryHighways.CODEC.optionalFieldOf("highways", CountryHighways.DEFAULT).forGetter(Kinds::highways)
         ).apply(i, Kinds::new));
 
         public Kinds withEnabled(java.util.Optional<Boolean> v) {
-            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways);
+            return new Kinds(v, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways, highways);
         }
 
         public Kinds withMissingStreets(double v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, v, narrowRoads, highwayEvery, railways, highways);
         }
 
         public Kinds withNarrowRoads(boolean v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, v, highwayEvery, railways, highways);
         }
 
         public Kinds withHighwayEvery(int v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v, railways);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, v, railways, highways);
         }
 
         public Kinds withRailways(CountryRailways v) {
-            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, v);
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, v, highways);
+        }
+
+        public Kinds withHighways(CountryHighways v) {
+            return new Kinds(enabled, mainSpacing, mainJitter, missingStreets, narrowRoads, highwayEvery, railways, v);
+        }
+    }
+
+    /**
+     * Highways across the gaps between towns on CityWorld's own land (8.0, {@code worldgen/CountryHighways};
+     * {@code roads.kinds.highways}): where a highway line of the street grid meets hills or water between two towns that
+     * the grid does not cross, the road is carried on through a tunnel, over a bridge or across the open land to the
+     * first street on the far side. Off in any world made before 7.8 whatever this says.
+     *
+     * @param enabled       on by default (a world made with 7.8 or later)
+     * @param mainRoads     every main road, not only the highways, is carried across a gap
+     * @param longestGap    the longest gap crossed, flat junction to flat junction, in blocks
+     * @param longestBridge the widest open water crossed, in blocks (a bridge over more than 768 would be a flat deck)
+     * @param townReach     a town must lie within this many districts of each end, along the flat land beyond it
+     * @param giveWay       a highway is not built where a structure (a ruined portal, a shipwreck, a village) would
+     *                      stand on it; off: the highway is built and the structure is left out (one that lies wholly
+     *                      underground stays)
+     */
+    public record CountryHighways(boolean enabled, boolean mainRoads, int longestGap, int longestBridge, int townReach,
+            boolean giveWay) {
+
+        public static final CountryHighways DEFAULT = new CountryHighways(true, false, 1280, 640, 3, false);
+
+        public static final Codec<CountryHighways> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", true).forGetter(CountryHighways::enabled),
+                Codec.BOOL.optionalFieldOf("mainRoads", false).forGetter(CountryHighways::mainRoads),
+                Codec.intRange(160, 4096).optionalFieldOf("longestGap", 1280).forGetter(CountryHighways::longestGap),
+                Codec.intRange(0, 768).optionalFieldOf("longestBridge", 640).forGetter(CountryHighways::longestBridge),
+                Codec.intRange(1, 8).optionalFieldOf("townReach", 3).forGetter(CountryHighways::townReach),
+                Codec.BOOL.optionalFieldOf("giveWay", false).forGetter(CountryHighways::giveWay)
+        ).apply(i, CountryHighways::new));
+
+        public CountryHighways withEnabled(boolean v) {
+            return new CountryHighways(v, mainRoads, longestGap, longestBridge, townReach, giveWay);
         }
     }
 
