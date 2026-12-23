@@ -72,7 +72,7 @@ public final class Highways {
      */
     public record Link(CitySites.Site a, CitySites.Site b, double[] x, double[] z, int[] y, double[] h, Kind[] kind,
             int minX, int minZ, int maxX, int maxZ, long planMs, int base, int half, boolean joinA, boolean joinB,
-            double[] gates) {
+            double[] gates, boolean[] roofed) {
         public int length() {
             return (x.length - 1) * STEP;
         }
@@ -1586,6 +1586,7 @@ public final class Highways {
         }
         // a tube runs on from its water for as long as its deck stays under the water's surface: those ramps are below
         // the lake beside them, and enclosed they cannot flood
+        boolean[] roofed = new boolean[n];
         for (int i = 0; i < n;) {
             if (!tube[i]) {
                 i++;
@@ -1602,6 +1603,11 @@ public final class Highways {
                 kind[t] = Kind.TUBE;
             for (int t = j; t < n && ys[t] <= surface; t++)
                 kind[t] = Kind.TUBE;
+            // (and where its roof is: wherever the water's top block stands over the deck, across the whole road)
+            for (int t = Math.max(0, i - 1); t >= 0 && kind[t] == Kind.TUBE && t < i; t--)
+                roofed[t] = ys[t] < surface - 1;
+            for (int t = i; t < n && (t < j || kind[t] == Kind.TUBE); t++)
+                roofed[t] = kind[t] == Kind.TUBE && ys[t] < surface - 1;
             i = j;
         }
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -1613,7 +1619,7 @@ public final class Highways {
             maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]) + reach);
         }
         return new Link(a, b, xs, zs, ys, deck, kind, minX, minZ, maxX, maxZ, (System.nanoTime() - started) / 1_000_000,
-                halfWidth, halfBetween(a, b), joinA != null, joinB != null, gates);
+                halfWidth, halfBetween(a, b), joinA != null, joinB != null, gates, roofed);
     }
 
     /** Whether the crossing that starts at sample {@code start} of the link from a to b goes under the water: [0, 1). */
