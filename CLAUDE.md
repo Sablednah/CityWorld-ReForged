@@ -374,6 +374,141 @@ tracks 151 (302 station stops), sound"). Patches saved (`rail-port2/<line>.patch
 The car on a level crossing (his 23.11.37) is `RoadLot.parkStreetVehicle`, left alone on his word. ⚠ An existing
 world takes the new defaults in new chunks: lines move; he needs a new world to judge.
 
+**2026-12-21 midday, UNCOMMITTED on master (lines not ported):** (1) **Customize short view** (owner: "yes build it
+that way"): opens on 23 rows under World / Cities / Land / Transport / Feel (`SHORT` in the screen; every row is still
+made, `addRow` keeps the short ones by label, `layOutShort`), "More options..." / "Fewer options" reopen the screen
+(`showAll`, static: kept until the game closes); rows **Mainline railways** (both lands' switch; Off / Vanilla track,
+plus Automatic and each installed track mod once `trackMods()` names some: none on master) and **Metro** (was
+Subways; style lock key "Metro" in `CityWorldSettings.styleLocks`). Seen on Vivo in both views (it found Mainline
+railways greyed on CityWorld land: it had been among the vanilla-only `cityDials`). (2) **Highways between towns on
+CityWorld land** (agent `gaps`, `~/.cache/cityworld-overnight/gaps.patch`, applied `-p5` over master; the screen's
+row by hand; master src before it: `~/.cache/cityworld-roads710/master-src-before-gaps.tgz`): `worldgen/CountryHighways`
+(pure judge, `lay` from `populateLots`, `dropStarts`), `GapSurvey` (`survey:gaps[:plan|:gen:<we|ns>:<line>:<a>:<b>]`),
+tunnel junctions drawn as chambers, setting `roads.kinds.highways {enabled true, mainRoads, longestGap 1280,
+longestBridge 640, townReach 3, giveWay false}`, row "Highways between towns" (More options). Read back by me (side
+copy, seed 8675309 now there, pack `gaps-work/gapspack`, `FAILED` 0): sea gap we -12 -31..-26: deck 14 wide, fences
+both sides, ramps 65 -> 69, asphalt at 64 both ends (deck is the street bridge's birch slabs); hill gap we -2 1..4:
+roadway open 6 high (5 over pavements) x 144..271, 0 open to sky. **Master's self-test PASS** (13:09; plans unchanged,
+`countryhighways.check` "12 lines, 38 gaps, 34 built ... the same judged twice", `populateLots FAILED` 0). Docs in.
+Deployed `DEPLOYED-roads710-rail-wip28`. ⚠ The plan hashes plan without road kinds: they cannot see this feature.
+(3) **Metro in a track mod's track, mc1.21.1 WORKTREE ONLY, uncommitted** (agent `metro`,
+`~/.cache/cityworld-overnight/metro.patch` applied `-p1` clean over `ae8bc372`): `subways.track` (auto = MTR, Create,
+vanilla; chosen once a network, key `metro` in `data/cityworld_tracks.json`; stamp 78 overworld only),
+`integration/MetroLine|MetroKit|MetroKits|MetroSurvey` (`survey:metro[:cx:cz:r][:gen:n]`, writes `metro-*.txt`),
+kit worlds' subway without pillars/batteries/rods/stops; the line's screen has "Mainline railways" + "Metro" with the
+installed kits (NOT master's short view). Read back by me (worktree, empty pack, `survey:metro:gen:19`, Railcraft and
+Slash Rails moved aside and back, `FAILED` 0): Create 360 of 360 track, 0 in the 3 above, no vanilla rail at subway
+depth (the 431 rails in those chunks are the MINES at y 23..-41), graphs 56 nodes each; MTR 22 of 22 nodes, 192 of 192
+`mtr:platform`, 0 above, given to MTR. **Line self-test PASS** (15:59; plans f29cd995 / 5be00684 / fa29df71,
+`subway.metro` "384 lines (25 loops) ... sound"). Deployed `DEPLOYED-rail-create-mtr-wip7` to `1.21.1`. Agent's own,
+not repeated: a Create train between two halls (305 / 301 ticks), MTR's Simulator running 1995 tube stock. ⚠ Tube cars
+(20 long) cut the corners of the radius 9 / 6 bends, and a 41-long train overhangs a 30-long platform: a geometry
+change, not made. Docs in master's CHANGELOG / CURSEFORGE-CONFIGURATION.
+(4) **Port round 8 (r13 -> r14 = master's source with the short screen and the highways) on all eleven, uncommitted**:
+`port-rail2.py <wt> --base ~/.cache/cityworld-base-r13/src --src ~/.cache/cityworld-base-r14/src --keep
+client/CityWorldCustomizeScreen.java` (mc1.21.1 `--ours worktree`, its metro kept), then
+`~/.cache/cityworld-roads710/tools/screen8.py <wt>` (the screen in each line's dialect: rawRow/rawHeader on the
+1.20.1/1.21.1 lines, the 1.20.1 footer placed by hand, `gui.setScreen` on 26.2+, mc1.21.1's own track rows kept); a
+dialect rule for `GapSurvey` on the old lines (`registryOrThrow`). All compile; **all eleven self-tests PASS, each read by
+me** (19:47; plans as before, `countryhighways.check` master's word for word, mc1.21.1 `subway.metro` 387 lines: the
+highways change its plan). Patches `rail-port2/<line>.patch`. Deployed `DEPLOYED-rail-create-mtr-wip8` to `1.21.1`. The
+lines' short view NOT seen in a client. Next round's base: r14.
+**2026-12-21 night (his look at wip8 on `1.21.1`), UNCOMMITTED, master + all eleven (port round 9, r14 -> r15 =
+`~/.cache/cityworld-base-r15/src`):** (1) **undersea tube roofed in patches** (his 21.38 shots, New World (37), Springbrook
+790,553 / 821,585): a tube column chose arch or open cut by its OWN column's water, so a slanting shore roofed half the
+road and a tide pool under a beach deck left glass strips over the open road. Stamp 78: `Highways.Link.roofed()` (a
+new last component; planned in the ramp loop: `ys < surface - 1`), the drawing reads it by sample
+(`round(along / STEP)`); old worlds the column test. Reproduced from his `level.dat` in the side copy
+(`scratchpad/probe-his.sh`, a probe-pack.sh that copies `HIS_LEVEL` into `run/world`): glass strips gone, roof starts
+square across. (2) **tree remnants** (his 20.56..21.33 shots, New World (36), Create line at Pinemoor):
+`RailwayDrawing.cutOff` (trunk up to 32 more, box kept) + `CountryRailDrawing.unhang(level, centre, box...)` (the
+Frame one now a wrapper; `grows` package-visible), and a tree AT the bed's level is cut (a kit's AIR ballast left a
+hole a spruce grew in). Measured with `scratchpad/remnants.py`: master's vanilla track (his seed, chunks 61..69,-24..-16)
+floating trunk blocks 7 -> 0, unheld leaves 6 -> 0; mc1.21.1 + Create from his level.dat against his save: stumps 2 ->
+0, floating 10 -> 0, unheld 3 -> 0. mc1.21.1's `RailwayDrawing` conflict (its kit `keeper`) resolved by hand (kept both).
+**Master's self-test PASS** (23:42, plans unchanged, `populateLots FAILED` 0). All eleven compile; their self-tests in ONE
+lane from 23:44 (`rail-port2/lane.log`; round 8's is `lane-round8.log`). CHANGELOG 8.0.0 Fixed has both.
+**His subway ride (Create train) and MTR try, same night:** "the yellow line blocks are in the train ... the track area
+needs to be 1 block wider each side ... and rework the curves" -> agent `metro2` (opus, copy
+`~/.cache/cityworld-agent-metro`, base `~/.cache/cityworld-base-metro2/src`, ports 25652/25653; progress
+`~/.cache/cityworld-overnight/metro2-progress.md`, hands back `metro2.patch`); "can we add trains in the subway and
+mainline to match the track type ... give me mtr and create trains i can drive in the morning" -> agent `trains`
+(opus, copy `~/.cache/cityworld-agent-trains`, base `~/.cache/cityworld-base-trains/src` = the 1.21.1 worktree WITH
+round 9, ports 25654/25655; `trains-progress.md`, `trains.patch`). Two agents at once on his word ("work overnight";
+his 7-day allowance on track at 75%). Neither's report is true until checked.
+**01:40: `metro2` HANDED BACK, MERGED INTO THE mc1.21.1 WORKTREE** (over round 9; clean `patch -p1`; src before it
+`rail-port2/mc1.21.1-src-before-metro2.tgz`; compiles). Kit worlds only: tracks at 5 and 10 across (were 6/9), yellow edges
+3/12, platforms 3 wide, tunnel 8 wide, rods in the crown; S bends of two 45-degree arcs, setting `subways.bendRadius` 32
+(12..40, stepping down 2; 67 of 387 self-test lines keep the old in-chunk jog: too little room); stairs in flights of 6,
+spiral interchange stairs. **Read back by me** (worktree, Create 6.0.10, `survey:metro:gen:10`, `FAILED` 0): 420 of 420
+`create:track` on the plan's cells; my own check of a 3-wide train's cells (track +-1 across, rail level to +3) on all
+394 straight cells: 0 blocked; the same check on the OLD layout's world (`scratchpad/metro-create19`): 198 blocked, 190
+yellow concrete (so it fires); the agent's `metro2-work/envcheck.py` (curves too): 9650 cells 0 blocked, curves laid at
+radius 29.6 / 35.4. Docs in master's CHANGELOG / CURSEFORGE-CONFIGURATION (`bendRadius`). Not checked: an MTR train on it,
+a Create train through a radius 12..14 curve, a client; terminus platforms still 30 long for a 41-long two-car train.
+Its self-test is first in the lane again.
+**04:50: `trains` HANDED BACK, MERGED INTO THE mc1.21.1 WORKTREE over metro2** (`patch -p1`, offsets only; src before it
+`rail-port2/mc1.21.1-src-before-trains.tgz`; compiles). Settings `cities.railways.trains {service both|timetable|drive|none,
+siding 40}`, `mtr {cars, trainsPerHour 8, driveSpeed 120, takeOver 10}`, `create {carriages 2, dwell 20}`; the `Railways`
+record is 10 fields (8-argument constructor kept). `integration/mtr/MtrTrains` (siding on the line's own track past a
+platform, depot, a route each way, one train), `integration/CreateTrains` (carriages stood on the platform once the station's
+chunk is loaded, put together by Create's own `StationBlockEntity.assemble`, controls each end facing in, seat = to drive,
+lit blaze burner = conductor of a timetable train), `TrackKits.trainsLeft` (an unbuilt Create train asked for again at
+start-up); on CityWorld land only a run's first segment gets Create trains; subway lines none. **Checked by me on the merged
+worktree, seed 8675309, line 6, the agent's test watchers through `trains-work/build.gradle.with-test-hook` for those runs
+only (build.gradle and run/mods put back, checked):** MTR 4.1.0-beta.2: "2 sidings, 2 depots, 4 routes", both depots
+SUCCESSFUL, MTR's saved data 2 stations / 4 platforms / 198 rails, all four platform-to-platform paths FOUND (1876 blocks),
+siding nodes at -712/-708,99,1768 and 1808 with nothing over; restarted with the watcher: the timetable train ran Westcrest
+North <-> The Flats South round after round for 9000 ticks; the driver's train sat in its siding until a test driver held
+power at t 1200, stopped at The Flats platform 1, full power to Westcrest platform 1 (stopped by t 2700), let go at t 2600
+it ran back into its siding by itself (t 4700). Create 6.0.10 (fresh world, one session): both trains built ("to drive, at
+its platform", "on a timetable"), 2 carriages, two-ended; the timetable train round trips by itself, never derailed; the
+driver's train sent by Create's navigation at t 4363 reached Westcrest Station by t 6000 (1856 blocks). NOT checked: a real
+player driving either (no client), CityWorld-land trains (the agent's kc5: 6 trains 0 derailed), the restart doubling
+check for Create (the agent's k5). Docs in master's CHANGELOG (the "runs no trains" bullet replaced) and
+CURSEFORGE-CONFIGURATION (eight rows, "Driving a train" for both mods). Its self-test first in the lane (04:50).
+**05:40: ROUND 9 SELF-TESTS: ALL ELEVEN PASS, each verdict read by me** (failures 0, plans as before, `populateLots FAILED` 0;
+patches `rail-port2/<line>.patch` saved). mc1.21.1 with metro2 + trains: PASS (268 keys, `railways.trains` 8 of 8,
+`countryrail.trains` 15 of 151, `subway.metro.bends` as the agent's). **Deployed `DEPLOYED-rail-create-mtr-wip11`** to his
+`1.21.1` (05:20; MTR on there, Create `.disabled`). metro2 and trains live ONLY in the mc1.21.1 worktree (master has no kits):
+a later `port-rail2.py` round must keep them (`--ours worktree`, or commit first). UNCOMMITTED: master since `ac676d85`
+(highways between towns, short screen, round 9, docs), all eleven worktrees since their morning commits.
+**2026-12-22 (his New World (40)/(41) reports on wip11, then "speed ... lookups we can cache ... savings in the planners"),
+ALL UNCOMMITTED, master + eleven worktrees (port rounds 10 to 14; bases r16..r20 = `~/.cache/cityworld-base-rN/src`, r20 =
+master's source now):** fixes: `CountryRailDrawing.dropLoose` (mangrove propagules / moss / snow left over air above the
+track), `worldgen/SubwayFence` (a region wrapper refusing vanilla features' writes in the subway band: fossils, lush caves;
+`subwayBand` asks `Subway.known`, memo only, never plans). **Speed, measured on a 1,024-chunk wide load (WideLoad listener in
+`~/.cache/cityworld-perf/` copies ONLY, never in the repo):** (1) `fillFromNoise` on CityWorld land runs `buildCity` on
+`Util.backgroundExecutor()` (`net.minecraft.Util` on 1.20.1/1.21.1); (2) `ShapeProvider.perciseYs` shares each chunk's
+`findPerciseY` array (cap 12288 chunks); (3) `Subway.searchSideBySide`: three of the four station searches on the pool;
+(4) `StructureForecast.compute` draws a start BEFORE asking `isWildernessAt`, and `createStructures` asks wild lazily: dry
+plans 842 -> 258 over a 301x301 forecast sweep with the SAME 140 starts (hash 1594744763 both). 1.21.11 66.9/72.3 s ->
+33.1/37.6 s before (4); 1.21.1 with Create (wip11 -> rounds 10..13) 61.3/60.0 -> 32.4/30.0 s. Built-block comparisons
+within the same-code control's noise. CHANGELOG 8.0.0 "### Changed" (its numbers predate (4): time again on a quiet
+machine); quiet-machine timing at 19:30, all four changes: 1.21.11 44/46 -> 28/24 s, 1.21.1 + Create 43/46 -> 29/24 s (with
+metro3), now in the CHANGELOG). Master self-test PASS on r20 (plans unchanged, wild.dry = wild.plan 435). Rounds 13 and 14 PASS on all eleven, each
+verdict read (patches saved); mc1.21.1 again with metro3: PASS (270 keys). **Deployed `DEPLOYED-rail-create-mtr-wip12`** to
+his `1.21.1` (Create on; MTR, Railcraft, Slash Rails disabled). **metro3 (agent) MERGED INTO THE mc1.21.1 WORKTREE over round 14** (clean
+`patch -p1`; src before it `rail-port2/mc1.21.1-src-before-metro3.tgz`): wide interchange loops in kit worlds
+(`subways.loops` wide|tight|none), metro trains (`subways.trains.{service, mtrCars, carriages, siding}`), Create trains on
+CityWorld land built at the first station of a run to load, the start-up resume. Checked by me (copy
+`~/.cache/cityworld-perf/m3`): World 40 loop 133,4 with Create and with MTR, envcheck3 and metro2's envcheck 0 blocked,
+floor at most 1.82 under; Create two lines through North 12nd Street: 6 trains, 0 derailed, timetable round trips to t 8000;
+the West/East-renamed line (far hall forced, `-Dcw.alsoforce`): round trips, driver arrived. Not checked: the overlap
+detector on a positive, `tight`/`none` in a world, the agent's one unexplained derailment (World 41, 1455,42,1194). Docs in.
+**2026-12-22/23, mc1.21.1 WORKTREE ONLY, uncommitted:** Customize rows **Mainline trains** / **Metro trains** (On/Off,
+short view, shown only with a train mod; `trainService`). **Create graph gaps (his stuck trains, both now run: "ok -
+trains worked"):** each line or stretch was handed to Create with little of its neighbour shown, and Create's walk left a
+dead end where two meet (country: Oakmouth station seam z -336..-320; metro: a shared through hall, East Middlevania Bend
+z -544..-528, a train stopped either side). `CreateTrack.mendSeams` (after each hand-over and on the handed path): a node
+with under 2 ways on a straight level piece, with the line's own track past it, gets `onRailAdded` on the block past it
+over a full view (`besideWide`, `SEAM` 40 + `SEAM_SHOWN` 64 for straights; every straight piece for metro), up to 4 passes;
+`TrackKits.MENDED` ("mended" in `cityworld_tracks.json`): every handed Create metro line not yet mended is resumed once at
+start-up; `MetroKits.loaded` no longer skips handed lines. Checked on copies of his New World (42) and (44) and fresh
+worlds from his level.dat (graph read with scratchpad `graph3.py`): joined, 0 derailed, `FAILED` 0. Self-test PASS.
+Deployed `DEPLOYED-rail-create-mtr-wip14`. CHANGELOG Fixed. Not checked: "Create's station could not put the train
+together" (two country tracks in his 42 log). The self-test runs without Create: it cannot see a graph gap.
+
 **▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
 brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**
 

@@ -12,9 +12,8 @@ public abstract class AbstractCachedYs extends AbstractYs {
 
 	AbstractCachedYs(CityWorldGenerator generator, int chunkX, int chunkZ) {
 
-		// compute offset to start of chunk
-		int originX = chunkX * width;
-		int originZ = chunkZ * width;
+		// the chunk's heights, worked out once however many lots are made for it (a copy: the pad changes ours)
+		double[] perciseYs = generator.shapeProvider.perciseYs(generator, chunkX, chunkZ);
 		double sumHeight = 0.0;
 
 		// calculate the Ys for this chunk
@@ -22,7 +21,7 @@ public abstract class AbstractCachedYs extends AbstractYs {
 			for (int z = 0; z < width; z++) {
 
 				// how high are we?
-				blockYs[x][z] = generator.shapeProvider.findPerciseY(generator, originX + x, originZ + z);
+				blockYs[x][z] = perciseYs[x * 16 + z];
 				sumHeight = sumHeight + blockYs[x][z];
 
 				// keep the tally going

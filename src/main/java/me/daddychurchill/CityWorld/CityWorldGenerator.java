@@ -249,6 +249,12 @@ public class CityWorldGenerator {
     public volatile me.daddychurchill.CityWorld.worldgen.CountryRail countryRail;
 
     /**
+     * The highways across the gaps between towns of CityWorld's own land ({@code worldgen/CountryHighways},
+     * {@code roads.kinds.highways}), or null: off, vanilla land, or a world made before road kinds.
+     */
+    public volatile me.daddychurchill.CityWorld.worldgen.CountryHighways countryHighways;
+
+    /**
      * What has become of a place, in a world of zones ({@code zones}): {@code WORLD} is "whatever the world's own
      * settings say", which is every place of a world without zones, and a zone that names no state.
      */

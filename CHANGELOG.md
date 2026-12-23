@@ -16,10 +16,14 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   a junction at the bigger road's height, and the bigger road carries it the rest of the way; its station still
   stands by the city. On the owner's world the two roads that crossed at grade now meet at a junction (crossings
   1 to 0). Setting `cities.highways.merge` (true), in worlds made with 7.10 or later.
-- **One Railways switch in Customize.** The row "Railways" under Land (vanilla land, "Cities apart") and the row
-  "Railways between towns" under Roads (CityWorld's own land) turn each other, and each is greyed on the land it
-  does not apply to. They were two separate switches, and a world on one land with the other land's switch on had
-  no railway.
+- **A shorter Customize screen.** It opens on the options most worlds change, under five headings (World, Cities,
+  Land, Transport, Feel); **More options...** shows every option as before, and the screen remembers which you
+  last used until the game is closed. Nothing is lost by the short view: every option keeps its value.
+- **One row a rail system in Customize: Mainline railways and Metro.** Each is Off or the track it is laid in:
+  Vanilla track, and, where a track mod is installed, Automatic and that mod's track (only the mods that are
+  installed are offered). Mainline railways is the one switch for both lands: the railways beside the highways
+  between cities apart and the railways between towns on CityWorld's own land were two rows, and a world on one
+  land with the other land's row on had no railway. Metro is the subway (the row was "Subways").
 - **Cities apart: railways (a first version, off unless you turn it on).** A railway beside each highway that is
   built, from a station outside one city to a station outside the next: vanilla rails on a gravel bed, a powered
   rail on every climb and every 24 rails of level track, cuttings and embankments, stone viaducts over water and
@@ -127,12 +131,11 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   ("Westcrest South"), with a platform for each track ("1", and "2" on a main line), and the edge of each platform
   is MTR's own platform block, so a train's doors open there. Open MTR's dashboard and the stations, platforms and
   rails are there already.
-- **CityWorld runs no trains.** It lays the track and tells MTR where the stations and platforms are; the depot,
-  the route and the train are yours to set up, as on any MTR line (see the configuration page for the steps).
+- It lays the track and tells MTR where the stations and platforms are; the trains are in the bullet on trains below.
 - The whole line is given to MTR the first time any chunk of it is seen, so a route can be set up to a city nobody
   has visited yet. MTR does that work on its own thread; the server's part is a few hundredths of a second a line,
   once.
-- `cities.railways.track` (Customize row "Railway track") takes `"mtr"` as well: Automatic lays MTR's rails where
+- `cities.railways.track` (Customize row "Mainline railways") takes `"mtr"` as well: Automatic lays MTR's rails where
   MTR is installed and Create is not (with both installed, Automatic lays Create's track; choose "Transit Railway"
   to have MTR's). "Rails" keeps minecart rails whatever is installed.
 - New settings `cities.railways.mtr.lineSpeed` (120) and `cities.railways.mtr.bendSpeed` (80): the speed limits, in
@@ -150,6 +153,90 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   "Railway track" is no longer greyed out on CityWorld's own land. A world remembers which track each stretch was
   begun in (`data/cityworld_tracks.json`), so adding or removing a mod later never leaves a stretch half one and
   half the other.
+- **Trains on a railway laid in a train mod's track (Minecraft 1.21.1 only for now).** A line laid in Minecraft Transit Railway's or Create's track
+  now comes with its trains. Each track of a line is a line of its own, used both ways, so it has one train:
+  - on a main line (two tracks) the first track keeps a train **for a player to drive** and the second runs one **to
+    a timetable**, to and fro between its stations by itself; a single-track line keeps one to drive
+    (`cities.railways.trains.service`: `both`, `timetable`, `drive` or `none`).
+  - **Minecraft Transit Railway:** CityWorld lays a siding on the line's own track, a level stretch of
+    `cities.railways.trains.siding` (40) blocks a little past one station's platform, and hands MTR, as a player's
+    dashboard would, a depot round it, a route each way through the track's platforms and the siding's train (by
+    default a two-car Class 802 from MTR's own list, 38 blocks: `cities.railways.mtr.cars`). MTR sets out the train's
+    way itself ("refresh"); a timetable track has `cities.railways.mtr.trainsPerHour` (8) departures an MTR hour, the
+    driver's track none (its train waits in the siding for a driver). Both on the lines between cities ("Cities
+    apart") and on the railways of CityWorld's own land.
+  - **Create:** once a track's first station is loaded (a player near it), CityWorld stands a train on its platform
+    (carriages of train casing on two bogeys, seats, a controls block at each end so it can be driven either way;
+    `cities.railways.create.carriages` 2) and has Create's own station put it together, as a player's would be. A
+    timetable train has a lit blaze burner behind each controls block as its conductor and is given a schedule: each
+    station of its track in turn and back, waiting `cities.railways.create.dwell` (20) seconds at each. A driver's
+    train has a seat behind each controls block and stands at the platform with no schedule. If Create will not put a
+    train together, nothing is left on the platform and the log says why.
+  - On CityWorld's own land a track's segments join end to end into one Create graph, buffer to buffer, so a run has
+    one train a track (one parked on every segment's platform would be run into), built at the first of the run's
+    stations whose ground loads: wherever a player first comes near, not only at the run's first station (a world made
+    with an earlier 8.0 build gets its runs' trains when next played). A track whose
+    stations all have one name (most segments there have one station) gets a train to drive, named by its station.
+    MTR's trains keep a depot and siding to every segment (they run by MTR's own simulation, route by route).
+  - Each line is given its trains once in a world's life (`data/cityworld_tracks.json`: `trains`, `built`), and only a
+    line handed to its mod with them: a line an earlier build handed over keeps its track as it was and has no trains.
+    A Create train is built only once a player is near its station; one not built when the game stops is asked for
+    again when it starts. Create learns of a station only when its block has once been loaded near a player, so a
+    timetable train sets off once its other stations have been visited (until then Create shows it as finding no
+    way); a driven train can go anywhere its track goes. The metro's lines have trains too (below). With no train mod,
+    or vanilla track, nothing changes.
+- **The metro in a train mod's track (Minecraft 1.21.1 only for now).** With Minecraft Transit Railway or Create
+  installed, the subway under CityWorld's cities can be laid in that mod's track instead of minecart rails: the
+  tunnels, the station halls and the interchange loops between the two levels. The network is the same network
+  (the same stations, tunnels, bends and loops); only the track changes. In MTR's track each station is one MTR
+  station, both levels of an interchange included, named after its station, with MTR's platform block along every
+  platform edge and a platform rail along each platform (numbered 1 and 2 on the west-east level, 3 and 4 on the
+  north-south level); in Create's track each hall has a Create station block on each track, named "<station>
+  Station". **Automatic** picks MTR first for the metro (its London Underground trains are 2 wide and pass each
+  other in the tunnels) and Create first for the mainline. The whole network keeps the track it was begun in.
+- Where the metro is in a mod's track the tunnels are made for its trains: no pillars down the middle of a hall,
+  no station batteries, no hanging rods over the tracks (the hangers are up in the arch), no Improvement Minecarts
+  stops and no parked Choo Choo train; Slash Rails leaves it alone.
+- **A metro in a train mod's track has room for the trains** (the owner, riding a Create train through a station:
+  "the yellow line blocks are in the train ... the clipping on the cornering is too obvious"). Only where the subway
+  is laid in Create's or Minecraft Transit Railway's track (`subways.track`); a subway in rails is drawn as before.
+  - The tracks are five apart (5 and 10 across a chunk, were 6 and 9), the bed eight wide and the yellow platform
+    edges at 3 and 12: a train three wide on each track has two blocks between it and the other, and its side is
+    flush with the edge's face (a tube car 2.72 wide is 0.14 from it). The tunnels are eight wide to a car's roof
+    and six in the crown; the rods along them are up in the crown over each track.
+  - The platforms are three wide, so the stairs down from the ticket hall take flights of six whose first turn is at
+    the hall's ceiling (only the first flight stands on the platform, on the two cells beside the edge), and the
+    interchange is a spiral stair round a pillar in each corner where the two halls' platforms lie over each other.
+  - A line from one row of the city to the next no longer jogs round two quarter circles in one chunk: it leaves
+    its row in a long curve of an eighth of a turn, runs on the diagonal and curves back, radius
+    `subways.bendRadius` (32 by default) along its middle, anywhere between its two halls where every chunk it
+    passes under is clear (never a road crossing's, a bunker's or under low ground), nearest the plan's own jog,
+    with half a car of straight (10 blocks, 4 where nothing else fits) between a platform's end and a curve. Where
+    there is no room for one of radius 12 or more (stations two or three chunks apart, or a road crossing in the
+    way) the line keeps the tight bends in one chunk, as before. The tunnel follows the curve and is
+    wider round it (a car twenty long swings its ends out).
+  - **An interchange's loop is fit for a train.** The loop that joins an interchange's two levels runs round the eight
+    chunks beside the station's corner in two wide curves (15.5 and 10.5 blocks), falling the 8 blocks between the
+    levels as it goes, in a tunnel of its own: the floor follows the track down (stepped under the track's smooth
+    climb, so at most a block shows under it in places), the walls stand clear of a car's swing on the curves, lit and
+    lined as the rest. Where those chunks are not free (a roundabout's pit, a bunker, a vault, ground too low, the edge
+    of the city), the halls end in buffers instead of a loop a train cannot take. `subways.loops`: `wide` (the
+    default), `tight` (the old loop of quarter circles round the station's corner), `none` (buffers at every
+    interchange). A subway in rails is not changed.
+- **Trains on the metro.** Each metro line in Create's or MTR's track has its trains: on the first track one to drive,
+  on the second one that runs to and fro to a timetable (`subways.trains.service`, as the main lines' `trains`).
+  - Create: carriages stood on the line's first platform and put together by Create's own station once its ground is
+    loaded, as many as `subways.trains.carriages` asks and the platform holds. At a station two lines run through,
+    each line's train stands in its own half of the platform, so the two never meet (that half holds one carriage, so
+    such a line's trains are one carriage long). Where a line's two stations share a name (a street long enough for
+    both), Create's stops are told apart as "... West" / "... East" (or North / South), so the timetable train knows
+    where it is going. A train driven into another line's track can meet that line's train, and Create's trains derail
+    when they collide.
+  - MTR: a siding for each track's train on the line's own track past its first station, with a depot and a route
+    each way; the cars are London Underground 1995 tube stock by default (`subways.trains.mtrCars`).
+  - An interchange's loop has no trains.
+  - Customize: **Mainline trains** and **Metro trains** (On / Off, shown when a train mod's track is installed) turn
+    each set of trains on or off; off, a line has its track and stations only.
 - **Create's track on the railways between cities no longer has the bed's gravel beside it at the track's own
   height.** Where the track runs below the old rail's height (on a bend that climbs, and over the lower half of a
   ramp), the gravel between and beside the two tracks, and the ground of the shoulders, now give way to the track's
@@ -177,6 +264,22 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   worlds made with 7.8 or later (road styles by district), on the ordinary land of the Modern, Classic,
   Apocalypse, Destroyed and Sparse styles in the overworld; a line appears only in chunks made after the setting
   is turned on. A cart does not stop at a station it passes: it rolls on to the end of the line.
+- **Highways between towns on CityWorld's own land** (`roads.kinds.highways`, on by default; Customize: "Highways
+  between towns", under More options). On CityWorld's own land the street grid joins two junctions only where both
+  stand on level town ground, so a highway's line stopped at the edge of one town and began again at the next, with
+  hills, farmland or sea between. Now, where a highway's line leaves one town and meets another within 1,280 blocks,
+  the highway goes on across the gap: through the hills in a **tunnel**, over the water on a **bridge**, and as a
+  dual carriageway across open ground, ending at the junction where the town's streets begin. On a wide survey
+  (seed 8675309, 41 by 41 districts) 63 of 81 gaps on highway lines are joined this way, 34.8 km of road; of each
+  town's two nearest neighbours, 25 pairs of 43 are joined by road, against 13 before. A gap is left as it was
+  where the streets already cross it, where it is longer than `longestGap`, where there is no town at one end, where
+  it would cross open water wider than `longestBridge`, or where a street's bridge, another highway's bridge or a
+  railway crosses it over water (on the same survey 14 gaps, and 12 more with the railways between towns on). A
+  structure (a ruined portal, a shipwreck, a village) that would stand on the highway is left out, as it is on a
+  railway's strip; `giveWay` turns that round. Where a railway between towns meets a highway on land it crosses as
+  it crosses any street: on its viaduct in a built-up town, on the level in the open, and through the tunnel with
+  it in a hill. Only for worlds made with 7.8 or later (road styles by district), on the ordinary land of the
+  Modern, Classic, Apocalypse, Destroyed and Sparse styles in the overworld.
 - **Through about half the towns the railway runs on a brick viaduct.** Where a line passes through built-up
   districts it is either raised eight blocks on brick arches along its own strip, every street passing under
   it through a girder span (no level crossing, the road, kerbs and pavements whole underneath), or it stays on
@@ -247,8 +350,47 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   biomes). A pack's own station kinds are dealt the same way, by `where.min_districts` / `max_districts`: the
   railway counts a district for every three of the nine districts round the station that are town, from 2 to 4.
 
+### Changed
+
+- **Worlds generate much faster** (1,024 chunks loaded at once on CityWorld land with the railways on, timed twice
+  each on a quiet machine: 44 and 46 s before, 28 and 24 s after on 1.21.11; 43 and 46 s before, 29 and 24 s after on
+  1.21.1 with Create). Nothing generated changes; the same
+  work is done once, or side by side, or not at all where it was never used:
+  - a chunk's city is built on the world's worker pool, as vanilla builds its own terrain, instead of in line, where
+    the chunk system could start nothing else meanwhile;
+  - the subway's search for the next station each way, which out in the country plans six platmaps each way, looks
+    in its four directions side by side;
+  - a chunk's ground heights are worked out once, however many lots the planner makes for it;
+  - a structure set kept to the wild draws its start before the planner is asked whether the land is wild (that
+    judgement plans the whole platmap, and most candidates draw nothing), and a generated chunk asks it only if it
+    has such a start: 842 such plans fell to 258 over a 301-chunk square, with the same 140 starts.
+
 ### Fixed
 
+- **A Create train on CityWorld's own land stopped dead, with sparks, at a station where two stretches of a line
+  meet** (the owner's, at Oakmouth). The track blocks ran on through the station, but Create's graph of the track
+  did not: each stretch was handed to Create with only the first blocks of the next one shown, and Create's builder,
+  coming to the end of what it was shown, left a dead end there, so the two never joined. Once a stretch is in, a
+  dead end found near where it meets the next one is now joined to it, as Create does when a player lays the missing
+  block; in a world made with an earlier 8.0 build this happens the next time that stretch's ground loads. **The metro
+  had the same fault** where two lines share a station hall (the owner's two trains at East Middlevania Bend, each
+  stopped at its own end of a 16-block gap): a gap in the middle of a line is joined there too, and a world made with
+  an earlier build has every metro line in Create's track looked over once, at the start of its next session.
+- **A metro line handed to Create in one session whose train was not yet built was never asked again in the next**
+  (its chunks were not drawn again, and the start-up check skipped the metro when no main line was planned): such
+  lines are now set out again at start-up, whether or not the world has main lines.
+- **A highway's undersea tube was roofed in patches where it came ashore.** Each column of a tube chose glass roof
+  or open road by the water it held itself, so where a shore crossed the road at a slant half the road was roofed,
+  and a tide pool under a beach's deck left a strip of glass standing over the open road. In a new world the plan
+  now says, for the whole road across, where the roof is: wherever the water's top stands over the deck.
+- **Tree remnants on a railway.** A tree cut off the line lost only the blocks within the line's headroom: its
+  trunk's top and its leaves were left in the air over the track, and where a train mod's track runs below the
+  line's height (its bed gives way there) a stump was left standing in the bed. The whole trunk goes now, the bed's
+  own block too, and the leaves no trunk holds any more go with it.
+- **A street crossing a tunnel in a hill met a wall.** Where two streets of CityWorld's own grid crossed inside a
+  hill, the tunnel was drawn as one straight tube and the other street ran into its side. A tunnel junction is now
+  a chamber, open to each street that meets it, with an arch at each mouth and a lit roof. Only in worlds made with
+  7.8 or later (road styles by district).
 - **Cities apart: no more "Tried to access a block entity before it was created" in the log.** A city on vanilla
   land is drawn at CityWorld's street level and lifted to its own. Where furniture of a kind that can hold a block
   entity has none (most of Decocraft's and Cluttered's), CityWorld removes the placeholder the game keeps for it,

@@ -292,6 +292,7 @@ public final class CityWorldSelfTest {
             checkRailways();
             checkStations();
             checkCountryRail();
+            checkCountryHighways();
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4466,7 +4467,7 @@ public final class CityWorldSelfTest {
         for (int join = 0; join < 4; join++) {
             boolean joinA = (join & 1) != 0, joinB = (join & 2) != 0;
             var link = new me.daddychurchill.CityWorld.worldgen.Highways.Link(null, null, xs, zs, ys, h, kinds, -40, -40, 240, 40, 0,
-                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 });
+                    4, 10, joinA, joinB, new double[] { 0, 0, 200, 0 }, new boolean[xs.length]);
             var links = java.util.List.of(link);
             boolean pastA = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, -3, 0.5, 20) != null;
             boolean pastB = me.daddychurchill.CityWorld.worldgen.Highways.nearestDeck(links, 203, 0.5, 20) != null;
@@ -4593,6 +4594,136 @@ public final class CityWorldSelfTest {
      * over another line climbs a block at a time with a powered rail on every climb, and a cart is never more than
      * {@code poweredEvery} rails (a street's width more at a level crossing) from a powered one.
      */
+    /**
+     * 8.0: highways across the gaps between towns on CityWorld's own land (worldgen/CountryHighways). The setting
+     * through its codec; none with it off or in a world made before road kinds; two planners of one seed agree; every
+     * built gap is short enough and bridges no more water than it may; and in the plan, a few built gaps are road from
+     * the junction beyond one end to the junction beyond the other. Proved on a planted fault: one chunk of a gap's
+     * plan turned back to nature must be found.
+     */
+    private void checkCountryHighways() {
+        var data = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
+        var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryHighways.DEFAULT;
+        if (!data.roads().kinds().highways().equals(def))
+            fail("country highways: the settings' default " + data.roads().kinds().highways() + " is not the group's " + def);
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryHighways.CODEC;
+        var absent = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result();
+        var asked = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
+                "{\"enabled\":false,\"longestGap\":640,\"longestBridge\":160,\"giveWay\":true}")).result();
+        if (absent.isEmpty() || !absent.get().equals(def) || asked.isEmpty() || asked.get().enabled()
+                || asked.get().longestGap() != 640 || asked.get().longestBridge() != 160 || !asked.get().giveWay()
+                || asked.get().townReach() != def.townReach())
+            fail("country highways: the setting through its codec reads " + absent + " when absent and " + asked + " when asked for");
+        var off = data.withRoads(data.roads().withKinds(data.roads().kinds().withHighways(def.withEnabled(false))));
+        java.util.function.BiFunction<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, Boolean, CityWorldGenerator> world = (
+                settings, kinds) -> {
+            CityWorldGenerator g = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320, java.util.Optional.empty(),
+                    settings);
+            g.roadKinds = kinds;
+            g.countryHighways = me.daddychurchill.CityWorld.worldgen.CountryHighways.of(g);
+            return g;
+        };
+        if (world.apply(off, true).countryHighways != null)
+            fail("country highways: planned with the setting off");
+        if (world.apply(data, false).countryHighways != null)
+            fail("country highways: planned in a world made before road kinds");
+        CityWorldGenerator one = world.apply(data, true), two = world.apply(data, true);
+        var hw = one.countryHighways;
+        var again = two.countryHighways;
+        if (hw == null) {
+            fail("country highways: none with the setting on");
+            return;
+        }
+        final int reach = 120; // chunks either side of the origin
+        java.util.Map<String, me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap> seen = new java.util.LinkedHashMap<>();
+        int lines = 0;
+        for (int axis = 0; axis < 2; axis++) {
+            boolean ns = axis == 1;
+            for (int index = -reach / 5; index <= reach / 5; index++) {
+                if (!hw.carries(ns, index))
+                    continue;
+                lines++;
+                for (int along = -reach; along <= reach; along++) {
+                    var g = hw.gapAt(ns, index, along);
+                    if (g != null)
+                        seen.putIfAbsent((ns ? "ns " : "we ") + index + " " + g.a(), g);
+                }
+            }
+        }
+        int differ = 0, built = 0, tooLong = 0, tooWide = 0;
+        java.util.List<String> keys = new java.util.ArrayList<>(seen.keySet());
+        java.util.Collections.reverse(keys);
+        for (String k : keys) {
+            var g = seen.get(k);
+            var other = again.gapAt(g.northSouth(), g.index(), me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(g.a()) + 1);
+            if (!g.equals(other))
+                differ++;
+            if (!g.built())
+                continue;
+            built++;
+            if (g.blocks() > hw.settings().longestGap())
+                tooLong++;
+            if (g.widestWater() * 16 > hw.settings().longestBridge())
+                tooWide++;
+        }
+        if (differ > 0)
+            fail("country highways: " + differ + " gaps judged differently by two planners of the same seed");
+        if (tooLong > 0 || tooWide > 0)
+            fail("country highways: built " + tooLong + " gaps longer than " + hw.settings().longestGap() + " blocks and "
+                    + tooWide + " over water wider than " + hw.settings().longestBridge());
+        if (lines == 0 || built == 0) {
+            fail("country highways: " + lines + " highway lines and " + built + " gaps built within " + reach + " chunks of the origin");
+            return;
+        }
+        // the plan: a few built gaps (planning is the costly part), road from beyond one end to beyond the other
+        int checked = 0, broken = 0, roadChunks = 0;
+        me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap planted = null;
+        for (String k : seen.keySet()) {
+            var g = seen.get(k);
+            if (!g.built() || !hw.clear(g) || checked >= 4)
+                continue;
+            checked++;
+            int[] r = highwayRoad(one, g);
+            roadChunks += r[0];
+            broken += r[1];
+            if (planted == null)
+                planted = g;
+        }
+        if (broken > 0)
+            fail("country highways: " + broken + " chunks of " + (roadChunks + broken) + " on " + checked
+                    + " built gaps are not road in the plan");
+        // the planted fault: the middle of the first gap's plan back to nature, in a third planner
+        int caught = -1;
+        if (planted != null) {
+            CityWorldGenerator three = world.apply(data, true);
+            int mid = (planted.first() + planted.last()) / 2;
+            int[] c = me.daddychurchill.CityWorld.worldgen.CountryHighways.chunkOf(planted.northSouth(), planted.index(), mid);
+            PlatMap map = three.getPlatMap(c[0], c[1]);
+            map.recycleLot(c[0] - map.originX, c[1] - map.originZ);
+            caught = highwayRoad(three, planted)[1];
+            if (caught != 1)
+                fail("country highways: a planted break in the plan at chunk " + c[0] + "," + c[1] + " was found " + caught + " times, not once");
+        }
+        report.put("countryhighways.check", lines + " lines, " + seen.size() + " gaps, " + built + " built; " + checked
+                + " built gaps read in the plan, " + roadChunks + " chunks all road; a planted break found " + caught
+                + " time(s); the same judged twice");
+    }
+
+    /** A gap's chunks from the junction beyond one end to the junction beyond the other in a planner's plan: {road, not road}. */
+    private static int[] highwayRoad(CityWorldGenerator g, me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap gap) {
+        int road = 0, not = 0;
+        for (int along = me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(gap.a() - 1);
+                along <= me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(gap.b() + 1); along++) {
+            int[] c = me.daddychurchill.CityWorld.worldgen.CountryHighways.chunkOf(gap.northSouth(), gap.index(), along);
+            PlatLot lot = g.getPlatMap(c[0], c[1]).getMapLot(c[0], c[1]);
+            if (lot != null && (lot.style == PlatLot.LotStyle.ROAD || lot.style == PlatLot.LotStyle.ROUNDABOUT))
+                road++;
+            else
+                not++;
+        }
+        return new int[] { road, not };
+    }
+
     private void checkCountryRail() {
         var data = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
         var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryRailways.DEFAULT;
