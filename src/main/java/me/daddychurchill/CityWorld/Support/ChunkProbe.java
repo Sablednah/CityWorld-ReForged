@@ -1942,6 +1942,10 @@ public final class ChunkProbe {
                         rigs, rigsInOcean);
                 return;
             }
+            if (spec.startsWith("survey:gaps")) { // the highways across the gaps between towns (worldgen/GapSurvey)
+                me.daddychurchill.CityWorld.worldgen.GapSurvey.run(level, spec);
+                return;
+            }
             if (spec.startsWith("survey:country")) { // the railways of CityWorld's own land (worldgen/CountrySurvey)
                 me.daddychurchill.CityWorld.worldgen.CountrySurvey.run(level, spec);
                 return;
