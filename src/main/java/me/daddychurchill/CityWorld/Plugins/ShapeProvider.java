@@ -62,6 +62,39 @@ public abstract class ShapeProvider extends Provider {
 		return new TraditionalCachedYs(generator, chunkX, chunkZ);
 	}
 
+	/** Chunks whose ground heights are kept ({@link #perciseYs}): 2 KB each. */
+	private static final int PERCISE_YS_KEPT = 12288;
+	private final java.util.concurrent.ConcurrentHashMap<Long, double[]> perciseYs = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/**
+	 * A chunk's {@link #findPerciseY} for its 256 columns ({@code [x * 16 + z]}), worked out once and shared: every
+	 * lot made for a chunk took its heights from the noise afresh, and planning makes a chunk's lot and then
+	 * replaces it (measured on a wide load of 1,024 chunks, 2026-12-22: 34,123 sets of heights for 21,700 chunks).
+	 * {@code findPerciseY} is a pure function of the world's seed and plan in every shape provider, so the answer
+	 * cannot go stale. Never write into the array: {@code AbstractCachedYs} copies it (the structure pad changes
+	 * its own copy).
+	 */
+	public final double[] perciseYs(CityWorldGenerator generator, int chunkX, int chunkZ) {
+		long key = net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ);
+		double[] known = perciseYs.get(key);
+		if (known != null)
+			return known;
+		int originX = chunkX * 16, originZ = chunkZ * 16;
+		double[] ys = new double[256];
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				ys[x * 16 + z] = findPerciseY(generator, originX + x, originZ + z);
+		// over the cap, drop the far chunks first (planning reaches six platmaps out), all of them if that is not enough
+		if (perciseYs.size() > PERCISE_YS_KEPT) {
+			perciseYs.keySet().removeIf(k -> Math.max(Math.abs(net.minecraft.world.level.ChunkPos.getX(k) - chunkX),
+					Math.abs(net.minecraft.world.level.ChunkPos.getZ(k) - chunkZ)) > 96);
+			if (perciseYs.size() > PERCISE_YS_KEPT)
+				perciseYs.clear();
+		}
+		double[] raced = perciseYs.putIfAbsent(key, ys);
+		return raced != null ? raced : ys;
+	}
+
 	public void populateLots(CityWorldGenerator generator, PlatMap platmap) {
 		// lots pick from pools as they are made: the world's look rides on the planning thread too
 		String look = me.daddychurchill.CityWorld.Support.MaterialTags.enterLook(generator);
@@ -79,7 +112,10 @@ public abstract class ShapeProvider extends Provider {
 				platmap.populateRoads(); // this will see the platmap's context as natural since it hasn't been re-set
 				// yet, see below
 				platmap.validateRoads();
-				// the railways of CityWorld's own land take their strip before the buildings (worldgen/CountryRail)
+				// the highways across the gaps between towns (worldgen/CountryHighways), then the railways of CityWorld's
+				// own land take their strip, before the buildings (worldgen/CountryRail)
+				if (generator.countryHighways != null)
+					generator.countryHighways.lay(platmap);
 				if (generator.countryRail != null)
 					generator.countryRail.claim(platmap);
 

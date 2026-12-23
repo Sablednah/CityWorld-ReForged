@@ -55,7 +55,7 @@ public final class ShiftedRegion extends WorldGenRegion {
      * second region over the same chunks rebuilds that cache from the server's own holders — the same ones vanilla
      * read, for the same square (the region drops anything past its step's dependencies itself).
      */
-    private static net.minecraft.util.StaticCache2D<net.minecraft.server.level.GenerationChunkHolder> holders(
+    static net.minecraft.util.StaticCache2D<net.minecraft.server.level.GenerationChunkHolder> holders(
             WorldGenRegion real) {
         var chunks = real.getLevel().getChunkSource().chunkMap;
         var centre = real.center.getPos();
