@@ -320,6 +320,10 @@ public final class Mall {
         var rail = generator.countryRail;
         if (rail != null && (rail.pieceOn(false, chunkX, chunkZ) != null || rail.pieceOn(true, chunkX, chunkZ) != null))
             return false;
+        // (nor one a highway across a gap between towns is laid through: worldgen/CountryHighways)
+        var gaps = generator.countryHighways;
+        if (gaps != null && gaps.roadOn(chunkX, chunkZ))
+            return false;
         var sites = generator.citySites;
         if (sites == null || sites.isCityChunk(chunkX, chunkZ))
             return true;
