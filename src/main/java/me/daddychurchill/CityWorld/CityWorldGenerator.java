@@ -236,7 +236,7 @@ public class CityWorldGenerator {
     public volatile boolean buildingKinds;
 
     /**
-     * Whether this world lays road kinds ({@code worldgen/RoadKinds}): one made with 7.8 or later, unless its
+     * Whether this world lays road kinds ({@code worldgen/RoadKinds}): one made with 8.0 or later, unless its
      * settings say otherwise ({@code roads.kinds.enabled}). An older world's roads are half laid in the one road it
      * always had.
      */

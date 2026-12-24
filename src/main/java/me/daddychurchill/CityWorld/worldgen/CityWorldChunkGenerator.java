@@ -178,13 +178,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private final Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> twinOf;
 
     /**
-     * The stamp a world made now carries ({@link #madeWith}): 78, for 7.8. The first stamp was a bare 7 (7.0 to
+     * The stamp a world made now carries ({@link #madeWith}): 78, for 8.0. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
     public static final int MADE_WITH = 78;
 
     /**
-     * The first stamp whose roads are laid by kind (7.8, {@link RoadKinds}): by district, tier, look and zone. Also
+     * The first stamp whose roads are laid by kind (8.0, {@link RoadKinds}): by district, tier, look and zone. Also
      * the first whose city streets cross water flat unless the run is a clean straight one.
      */
     public static final int MADE_WITH_ROAD_KINDS = 78;
@@ -255,7 +255,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         return madeWith() >= MADE_WITH_WIDE_STRUCTURES && CityWorldSettingsData.Structures.wideStyle(resolvedStyle());
     }
 
-    /** Whether this world's roads are laid by kind: made with 7.8 or later. A twin answers for its source. */
+    /** Whether this world's roads are laid by kind: made with 8.0 or later. A twin answers for its source. */
     public boolean roadsByKind() {
         CityWorldChunkGenerator source = twinSource(false);
         return source != null ? source.roadsByKind() : madeWith() >= MADE_WITH_ROAD_KINDS;
@@ -835,7 +835,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                     new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z))), roads,
                                     TerrariumBridge.waterOf(land), realWater, madeWith() >= MADE_WITH_ROAD_KINDS)
                             : null;
-                    // railways beside the highways that are built (cities.railways; off in a world made before 7.8,
+                    // railways beside the highways that are built (cities.railways; off in a world made before 8.0,
                     // whose chunks already made would meet a line that stops at them)
                     var lines = citiesConfig().railways();
                     railways = highways != null && lines.enabled() && madeWith() >= MADE_WITH_ROAD_KINDS
@@ -935,7 +935,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 var near = Highways.nearestDeck(links, minX + x + 0.5, minZ + z + 0.5, widest + Highways.SIDE + 1);
                 if (near == null)
                     continue;
-                // the road's own width here (7.10: a dual carriageway or a motorway in the open, the street's at a gate)
+                // the road's own width here (8.0: a dual carriageway or a motorway in the open, the street's at a gate)
                 int half = near.link().halfAt(near.along());
                 if (near.distance() > half + Highways.SIDE + 1)
                     continue;
@@ -994,7 +994,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // A ramp down to the water runs through its banks below the water's level, and a bank may be a flat
                     // a block above the sea (Terrarium's coast): with no water in this column and open air above its
                     // ground, the road is an open cut, held by a masonry wall to its ground, and only the water gets glass
-                    // (in a 7.8 world the plan says, for the whole road across: roofed where the water's top stands over
+                    // (in an 8.0 world the plan says, for the whole road across: roofed where the water's top stands over
                     // the deck. Column by column, a shore crossing the road at a slant roofed half its width, and a tide
                     // pool under a beach's deck made a strip of glass over an open road: owner, 2026-12-21)
                     boolean wetColumn = false;
@@ -1440,7 +1440,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             // (the median's barrier stands, as a bridge's railing does)
                             int from = deck + 1 + (step ? 1 : 0)
                                     + (kerb && kind == Highways.Kind.BRIDGE || dual && d < MEDIAN_BARRIER ? 1 : 0);
-                            // 7.10: a railing and a barrier are walls that join (they were written as the chunk was
+                            // 8.0: a railing and a barrier are walls that join (they were written as the chunk was
                             // shaped, each a post on its own: a row of bollards down a motorway). This chunk's own
                             // only: every neighbour it could join is inside the region
                             if (dx == 0 && dz == 0 && from > deck + 1 + (step ? 1 : 0) && highways.joinsRails()) {
@@ -1538,7 +1538,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private static void drawDeck(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int bz, int deck,
             boolean halfStep, double d, double deckEdge, double along, BlockState pavement, BlockState pavementSlab,
             BlockState lines, BlockState edge, boolean railed, BlockState rail, boolean dual) {
-        // 7.10, two carriageways: the median down the middle is kerb, with a barrier along its centre, and each
+        // 8.0, two carriageways: the median down the middle is kerb, with a barrier along its centre, and each
         // carriageway has a dashed line between its lanes (every Highways.LANE blocks out from the median)
         double medianEdge = Highways.MEDIAN / 2.0;
         boolean median = dual && d <= medianEdge;
@@ -1696,7 +1696,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private static final java.util.concurrent.ConcurrentHashMap<net.minecraft.world.level.block.Block, Optional<BlockState>> KIND_SLABS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The deck's road kinds for one drawing (8.0), or null: the world lays no kinds (one made before 7.8), or a road
+     * The deck's road kinds for one drawing (8.0), or null: the world lays no kinds (one made before 8.0), or a road
      * mod's surface or a pack's {@code street/surface} palette decides the deck ({@link #highwayPavement}).
      */
     private DeckKinds deckKinds(CityWorldGenerator context) {
@@ -1748,7 +1748,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         me.daddychurchill.CityWorld.Plats.PlatLot lot = context.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ);
         if (lot == null || lot.style == me.daddychurchill.CityWorld.Plats.PlatLot.LotStyle.NATURE)
             return false;
-        // a shoreline lot left as the natural bank draws nothing, and in a world made with 7.8 or later it is the
+        // a shoreline lot left as the natural bank draws nothing, and in a world made with 8.0 or later it is the
         // land's own at every stage: banked to the river, surfaced and planted by vanilla. Levelled as a built lot
         // it stood in the water as a bare square of grass (owner, 2026-12-20)
         return !(madeWith() >= MADE_WITH_ROAD_KINDS
@@ -1829,7 +1829,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 tops[x << 4 | z] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
         boolean[][] riverBeside = new boolean[3][3];
         boolean bank = false;
-        // (a world made with 7.8 or later banks every unbuilt chunk near a river chunk, city or ring, further down)
+        // (a world made with 8.0 or later banks every unbuilt chunk near a river chunk, city or ring, further down)
         boolean banked = madeWith() >= MADE_WITH_ROAD_KINDS;
         boolean open = !(cityChunk && isBuiltLot(context, chunkX, chunkZ));
         if (cityChunk && open && !banked)
@@ -2058,7 +2058,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
 
     /**
      * Open ground near a river chunk comes down (or up) to the land's own height at the river chunk's edge, in a
-     * world made with 7.8 or later: the river chunk is left as vanilla made it, and ground brought to the city's level
+     * world made with 8.0 or later: the river chunk is left as vanilla made it, and ground brought to the city's level
      * beside it stood over it as a chunk-square cliff, wherever the two were not both city (owner, 2026-12-18: "flat
      * faced cliffs next to city - no city there - but they still carve a chunk out"). By column, from the distance to
      * the nearest river chunk within two chunks: the land's own height beside it, the chunk's target past
@@ -2144,7 +2144,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private void easeRiverLand(CityWorldGenerator context, ChunkAccess chunk, CitySites.Site site, int chunkX, int chunkZ) {
         boolean[][] cityBeside = new boolean[3][3];
         boolean any = false;
-        // (7.8: toward what is built only; open ground beside the river comes down to the river: bankToRivers)
+        // (8.0: toward what is built only; open ground beside the river comes down to the river: bankToRivers)
         boolean banked = madeWith() >= MADE_WITH_ROAD_KINDS;
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++)

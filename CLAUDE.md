@@ -425,7 +425,7 @@ client/CityWorldCustomizeScreen.java` (mc1.21.1 `--ours worktree`, its metro kep
 `~/.cache/cityworld-roads710/tools/screen8.py <wt>` (the screen in each line's dialect: rawRow/rawHeader on the
 1.20.1/1.21.1 lines, the 1.20.1 footer placed by hand, `gui.setScreen` on 26.2+, mc1.21.1's own track rows kept); a
 dialect rule for `GapSurvey` on the old lines (`registryOrThrow`). All compile; **all eleven self-tests PASS, each read by
-me** (19:47; plans as before, `countryhighways.check` master's word for word, mc1.21.1 `subway.metro` 387 lines: the
+me** (19:47; plans as before, `countryhighways.check` master's word for word [⚠ UNTRUE, found 2026-12-24: ten lines had neither the check nor the feature's hook], mc1.21.1 `subway.metro` 387 lines: the
 highways change its plan). Patches `rail-port2/<line>.patch`. Deployed `DEPLOYED-rail-create-mtr-wip8` to `1.21.1`. The
 lines' short view NOT seen in a client. Next round's base: r14.
 **2026-12-21 night (his look at wip8 on `1.21.1`), UNCOMMITTED, master + all eleven (port round 9, r14 -> r15 =
