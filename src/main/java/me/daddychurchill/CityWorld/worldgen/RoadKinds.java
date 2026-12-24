@@ -106,7 +106,8 @@ public final class RoadKinds {
     public record Kind(Where where, double weight, Optional<Either<String, Map<String, Integer>>> surface,
             Optional<String> sidewalk, Optional<String> lines, Optional<String> bridge, Optional<String> bridgeRail,
             boolean markings, boolean lamps, boolean signals, int width,
-            Optional<Either<String, Map<String, Integer>>> verge, boolean flush, Optional<Median> median) {
+            Optional<Either<String, Map<String, Integer>>> verge, boolean flush, Optional<Median> median,
+            Optional<Either<String, Map<String, Integer>>> parking) {
         public static final Codec<Kind> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Where.CODEC.optionalFieldOf("where", Where.ANY).forGetter(Kind::where),
                 Codec.doubleRange(0.0, 1000.0).optionalFieldOf("weight", 1.0).forGetter(Kind::weight),
@@ -123,7 +124,9 @@ public final class RoadKinds {
                 Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
                         .optionalFieldOf("verge").forGetter(Kind::verge),
                 Codec.BOOL.optionalFieldOf("flush", false).forGetter(Kind::flush),
-                Median.CODEC.optionalFieldOf("median").forGetter(Kind::median))
+                Median.CODEC.optionalFieldOf("median").forGetter(Kind::median),
+                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 1000)))
+                        .optionalFieldOf("parking").forGetter(Kind::parking))
                 .apply(i, Kind::new));
     }
 
@@ -177,6 +180,23 @@ public final class RoadKinds {
             return blocks.length > 1;
         }
 
+        /** Every block it lays, each once. */
+        public List<Material> blocks() {
+            return List.of(blocks);
+        }
+
+        /** The same without its unpaved blocks ({@link RoadKinds#UNPAVED}), by the same weights; null if none is left. */
+        Surface paved() {
+            List<Material> kept = new ArrayList<>();
+            List<Integer> weights = new ArrayList<>();
+            for (int n = 0; n < blocks.length; n++)
+                if (blocks[n].getBlock() != null && !blocks[n].getBlockState().is(UNPAVED)) {
+                    kept.add(blocks[n]);
+                    weights.add(upTo[n] - (n == 0 ? 0 : upTo[n - 1]));
+                }
+            return kept.isEmpty() ? null : kept.size() == blocks.length ? this : new Surface(kept, weights);
+        }
+
         /** The block of the cell at these world coordinates: the same every time it is asked. */
         public Material at(long worldSeed, int blockX, int blockZ) {
             if (blocks.length == 1)
@@ -201,7 +221,7 @@ public final class RoadKinds {
      */
     public record Road(String id, String tier, Surface surface, Material sidewalk, Material lines, Material bridge,
             Material bridgeRail, boolean markings, boolean lamps, boolean signals, int verge, Surface vergeMix,
-            boolean flush, Strip median) {}
+            boolean flush, Strip median, Surface parking) {}
 
     private record Bound(String id, Kind kind) {}
 
@@ -346,13 +366,46 @@ public final class RoadKinds {
             return null;
         String tier = tier(generator, platmap, chunkX, chunkZ);
         String district = Palettes.districtOf(platmap);
-        String style = generator.styleHere().name();
-        String look = Palettes.lookOf(generator);
         CityWorldGenerator.Zone zone = CityWorldGenerator.drawingZone();
         String state = zone == null || zone == CityWorldGenerator.Zone.WORLD ? null : zone.name();
-        boolean vanillaLand = generator.citySites != null;
         // the biome is the road chunk's own (as a building's palette theme is its own chunk's): asked only where a
         // kind names biomes at all
+        // (one draw a district and tier: every road of the tier in a platmap is the same kind)
+        Bound chosen = choose(now, generator, tier, district, state, () -> generator.buildingBiomeAt(chunkX, chunkZ),
+                tier.hashCode() ^ platmap.originX * 0xC2B2AE3D27D4EB4FL ^ platmap.originZ * 0x165667B19E3779F9L);
+        if (chosen == null)
+            return null;
+        return road(now, generator, chosen, tier);
+    }
+
+    /**
+     * The kind of an open highway of vanilla land between two cities (8.0: {@code worldgen/Highways}' deck), or
+     * null: the world lays no kinds, or none fits. A kind for the {@code highway} tier (or, where none is, for
+     * {@code main}) in the {@code outland} district, on vanilla land, by the land's {@code biome} where the deck runs;
+     * of several that fit alike, one by weight for the whole road ({@code salt}: the road's own).
+     */
+    public static Road forOpenHighway(CityWorldGenerator generator,
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, long salt) {
+        Loaded now = loaded;
+        if (!generator.roadKinds || now.kinds().isEmpty())
+            return null;
+        Bound chosen = choose(now, generator, HIGHWAY, OUTLAND, null, () -> biome, HIGHWAY.hashCode() ^ salt);
+        return chosen == null ? null : road(now, generator, chosen, HIGHWAY);
+    }
+
+    /** The district an open highway between two cities is in, for its kind: the land beyond the towns. */
+    public static final String OUTLAND = "outland";
+
+    /**
+     * Of the kinds that fit a road, the one it is: those that ask for most, a kind written for highways before one
+     * for main roads on a highway, and among those one by weight, drawn from {@code salt}. Null: none fits.
+     */
+    private static Bound choose(Loaded now, CityWorldGenerator generator, String tier, String district, String state,
+            java.util.function.Supplier<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomeHere,
+            long salt) {
+        String style = generator.styleHere().name();
+        String look = Palettes.lookOf(generator);
+        boolean vanillaLand = generator.citySites != null;
         net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = null;
         boolean biomeAsked = false;
 
@@ -371,7 +424,7 @@ public final class RoadKinds {
                 continue;
             if (!w.biomes().isEmpty()) {
                 if (!biomeAsked) {
-                    biome = generator.buildingBiomeAt(chunkX, chunkZ);
+                    biome = biomeHere.get();
                     biomeAsked = true;
                 }
                 if (!now.biomes().computeIfAbsent(b.id(), id -> BiomeMatch.parse(w.biomes())).matches(biome))
@@ -394,10 +447,7 @@ public final class RoadKinds {
             double total = 0;
             for (Bound b : fit)
                 total += b.kind().weight();
-            // one draw a district and tier: every road of the tier in a platmap is the same kind
-            long h = generator.getWorldSeed() ^ 0x726F61646B696E64L ^ tier.hashCode(); // "roadkind"
-            h ^= platmap.originX * 0xC2B2AE3D27D4EB4FL;
-            h ^= platmap.originZ * 0x165667B19E3779F9L;
+            long h = generator.getWorldSeed() ^ 0x726F61646B696E64L ^ salt; // "roadkind"
             h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
             h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
             h ^= h >>> 31;
@@ -408,6 +458,11 @@ public final class RoadKinds {
                     break;
             }
         }
+        return chosen;
+    }
+
+    /** A chosen kind as it is laid, its blocks found. */
+    private static Road road(Loaded now, CityWorldGenerator generator, Bound chosen, String tier) {
         Kind k = chosen.kind();
         // a look's own street palette outranks a kind that was not written for the look
         boolean named = !k.where().looks().isEmpty();
@@ -421,7 +476,8 @@ public final class RoadKinds {
                 k.markings(), k.lamps(), k.signals(),
                 // a roadway narrower than the ten blocks (7.9) leaves a verge each side, between it and the pavement
                 // (and one wider, 7.10, takes them from the pavements: a negative verge)
-                Math.floorDiv(FULL_WIDTH - k.width(), 2), (Surface) parts[5], k.flush(), (Strip) parts[6]);
+                Math.floorDiv(FULL_WIDTH - k.width(), 2), (Surface) parts[5], k.flush(), (Strip) parts[6],
+                named || !Palettes.lookFills(generator, Palettes.Part.STREET_SURFACE) ? (Surface) parts[7] : null);
     }
 
     /** Whether a list names this value itself (an empty list, "any", does not). */
@@ -457,8 +513,27 @@ public final class RoadKinds {
                     // one carriageway a cell wider than the other and the old centre line beside it)
                     return new Strip((m.width() + 1) & ~1, block != null ? block : new Surface(List.of(Material.GRASS_BLOCK), List.of(1)),
                             m.rail().map(n -> one(id, "median rail", n, worldSeed)).orElse(null), m.lamps());
-                }).orElse(null) };
+                }).orElse(null), parking(id, k, worldSeed) };
     }
+
+    /**
+     * What a car park or a drive that opens onto a road of this kind is paved in (8.0): the kind's {@code parking}
+     * where it names one; else the paved blocks of its {@code surface} (those not in {@code #cityworld:road/unpaved},
+     * the blocks dug with a shovel: dirt, a dirt path, gravel, sand), by their weights, so a car park off an
+     * industrial road is its concrete and one off a construction site's road leaves the mud out; null where that
+     * leaves nothing (a farm track's dirt path: no car park of dirt) or the kind names no surface, and the car park
+     * is the world's paving as it always was.
+     */
+    private static Surface parking(String id, Kind k, long worldSeed) {
+        if (k.parking().isPresent())
+            return mix(id, "parking", k.parking(), worldSeed);
+        Surface surface = mix(id, "surface", k.surface(), worldSeed);
+        return surface == null ? null : surface.paved();
+    }
+
+    /** The blocks a road's surface may hold that are ground, not paving ({@link #parking}). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> UNPAVED = MaterialTags
+            .key(CityWorldMod.MODID + ":road/unpaved");
 
     /** A part that is one block or several by weight: null where it is left out, or names nothing this game has. */
     private static Surface mix(String id, String part, Optional<Either<String, Map<String, Integer>>> named,

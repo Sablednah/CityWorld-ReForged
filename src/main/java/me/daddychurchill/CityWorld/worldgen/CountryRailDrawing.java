@@ -287,6 +287,11 @@ public final class CountryRailDrawing {
                     if (kits[t] != null)
                         kits[t].drawStraight(generator, level, chunk, tracks[t]);
             }
+            // the train mods at a station, over whatever station was drawn
+            if (westEast != null && westEast.station())
+                trainMods(rail, generator, level, chunk, westEast);
+            if (northSouth != null && northSouth.station())
+                trainMods(rail, generator, level, chunk, northSouth);
         } catch (RuntimeException e) {
             generator.reportException("CountryRailDrawing.draw FAILED", e);
         } finally {
@@ -1307,6 +1312,82 @@ public final class CountryRailDrawing {
             sign(f, a, c, y + 2, northSouth ? (side == 0 ? 12 : 4) : (side == 0 ? 0 : 8),
                     me.daddychurchill.CityWorld.Support.PlaceNames.fit(name == null ? "" : name, 15), "Station");
         }
+    }
+
+    /**
+     * The train mods at a station, as the subway's ({@code Support/Railway}) and the railways between cities': with
+     * Improvement Minecarts and {@code cities.railways.stops}, each track's stop, a lapis block under a vanilla rail in
+     * the middle of the platform (gold three in from the buffers where the track ends here: the train waits, then
+     * goes back), and a sign beside that rail on the side away from its platform, whose first line the mod announces;
+     * with a train mod that has a train to stand on rails (Choo Choo), at the odds {@code cities.railways.oddsOfTrain},
+     * a train waiting where a track ends here (never on a track that runs on through: it would stand in the way of
+     * every train), facing out of the station, its carriages behind it toward the buffers.
+     */
+    private static void trainMods(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk,
+            CountryRail.Piece piece) {
+        var settings = generator.getSettings().cities == null ? null : generator.getSettings().cities.railways();
+        if (settings == null)
+            return;
+        boolean stops = Railway.marksStops(settings.stops());
+        boolean trains = settings.oddsOfTrain() > 0 && Railway.anyTrain();
+        if (!stops && !trains)
+            return;
+        boolean ns = piece.northSouth();
+        ChunkPos pos = chunk.getPos();
+        Frame f = new Frame(level, chunk, pos.getMinBlockX(), pos.getMinBlockZ(), ns, new BlockPos.MutableBlockPos());
+        int[] at = CountryRail.chunkOf(ns, piece.line(), piece.platmap() * PlatMap.Width);
+        String name = me.daddychurchill.CityWorld.Support.PlaceNames.fit(
+                me.daddychurchill.CityWorld.Support.PlaceNames.at(generator, at[0], at[1]), 15);
+        int carriages = Math.max(0, Math.min(4, generator.getSettings().trainCarriages));
+        RailShape shape = ns ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST;
+        for (int t = 0; t < piece.tracks(); t++) {
+            // (on vanilla rails only: a track in a train mod's own track has that mod's stations and trains)
+            if (CountryTrack.kitFor(rail, generator, piece, t, null) != null)
+                continue;
+            int c = TRACK + t * TWIN;
+            boolean low = t == 0 ? piece.builtLow() : piece.builtLow() && piece.low().twin();
+            boolean high = t == 0 ? piece.builtHigh() : piece.builtHigh() && piece.high().twin();
+            boolean terminus = !low || !high;
+            if (stops && piece.half() == (terminus && !low ? 0 : 1)) {
+                int a = !terminus ? 0 : !low ? 3 : 12, in = !low ? 1 : -1;
+                int y = railAt(generator, f, a, c);
+                // (not on a powered rail: the next one in)
+                for (int k = 0; k < 3 && y != Integer.MIN_VALUE && f.get(a, c, y).is(Blocks.POWERED_RAIL); k++) {
+                    a += terminus ? in : 1;
+                    y = railAt(generator, f, a, c);
+                }
+                if (y != Integer.MIN_VALUE && a >= 0 && a < 16) {
+                    f.set(a, c, y - 1, (terminus ? Blocks.GOLD_BLOCK : Blocks.LAPIS_BLOCK).defaultBlockState());
+                    f.set(a, c, y, withRailShape(Railway.stopRail().getBlockState(), shape));
+                    int sc = t == 0 ? c + 1 : c - 1;
+                    if (f.get(a, sc, y).isAir() && f.solid(a, sc, y - 1))
+                        sign(f, a, sc, y, ns ? (t == 0 ? 4 : 12) : (t == 0 ? 8 : 0), name, terminus ? "terminus" : "");
+                }
+            }
+            if (trains && terminus && piece.half() == (!low ? 0 : 1)) {
+                me.daddychurchill.CityWorld.Support.Odds odds = new me.daddychurchill.CityWorld.Support.Odds(generator.getWorldSeed()
+                        ^ (0x3C6EF372FE94F82BL * piece.line() + 0x1F83D9ABL * piece.platmap() + (ns ? 0x5BE0CD19L : 0) + t));
+                if (!odds.playOdds(settings.oddsOfTrain()))
+                    continue;
+                int room = (int) Math.ceil(Railway.SPACING * carriages);
+                int a = !low ? 1 + room : 14 - room, sign = !low ? 1 : -1;
+                int y = railAt(generator, f, a, c);
+                if (y == Integer.MIN_VALUE)
+                    continue;
+                BlockPos head = f.at(a, c, y).immutable();
+                Railway.parkTrain(chunk, 0, head.getX(), y, head.getZ(), ns ? 0 : sign, ns ? sign : 0, carriages, room, odds);
+            }
+        }
+    }
+
+    /** The height of the rail at a column of the line, or {@code Integer.MIN_VALUE}: none there. */
+    private static int railAt(CityWorldGenerator generator, Frame f, int a, int c) {
+        if (a < 0 || a > 15)
+            return Integer.MIN_VALUE;
+        for (int y = generator.streetLevel - 4; y <= generator.streetLevel + 48; y++)
+            if (f.get(a, c, y).getBlock() instanceof BaseRailBlock)
+                return y;
+        return Integer.MIN_VALUE;
     }
 
     /** An oak sign standing at a block, turned to {@code rotation} (0 faces south, 4 west, 8 north, 12 east). */

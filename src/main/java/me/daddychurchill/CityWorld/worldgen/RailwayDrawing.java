@@ -270,6 +270,90 @@ public final class RailwayDrawing {
         for (int l = 0; l < kits.length; l++)
             if (kits[l] != null)
                 kits[l].draw(railways, context, chunk, links.get(l));
+        trainMods(context, railways, chunk, cursor, links, false);
+    }
+
+    /** How far from a station's buffer its stop is looked for first (the rail a train waits on), in cells. */
+    private static final int STOP_FROM = 3;
+
+    /**
+     * The train mods at a station (both its ends are termini), after its platforms are drawn, as the subway's
+     * ({@code Support/Railway}): with Improvement Minecarts and {@code cities.railways.stops}, each track's stop near
+     * the buffers, a gold block under a vanilla rail (a terminus: the train waits there, then goes back), and a sign
+     * beside that rail, on the side away from its platform, whose first line the mod announces; with a train mod that
+     * has a train to stand on rails (Choo Choo), at the odds {@code cities.railways.oddsOfTrain}, a train waiting on
+     * one track, facing out of the station, its carriages behind it toward the buffers.
+     */
+    private static void trainMods(CityWorldGenerator context, Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor,
+            List<Railways.Link> links, boolean signs) {
+        var settings = context.getSettings().cities == null ? null : context.getSettings().cities.railways();
+        if (settings == null)
+            return;
+        boolean stops = Railway.marksStops(settings.stops());
+        boolean trains = settings.oddsOfTrain() > 0 && Railway.anyTrain();
+        if (!stops && !trains)
+            return;
+        ChunkPos pos = chunk.getPos();
+        int carriages = context.getSettings().trainCarriages;
+        for (Railways.Link link : links)
+            for (int end = 0; end < 2; end++) {
+                int n = link.cells();
+                // (on vanilla rails only: a line in a train mod's own track has that mod's stations and trains)
+                if (n < 2 * Railways.STATION_LEN
+                        || me.daddychurchill.CityWorld.integration.TrackKits.of(context, railways, link) != null)
+                    continue;
+                boolean atA = end == 0;
+                java.util.function.IntUnaryOperator cell = f -> atA ? f : n - 1 - f;
+                CitySites.Site here = end == 0 ? link.a() : link.b();
+                if (stops) {
+                    int f = STOP_FROM;
+                    while (f < Railways.STATION_LEN / 2 && link.powered()[cell.applyAsInt(f)])
+                        f++;
+                    int i = cell.applyAsInt(f);
+                    String name = me.daddychurchill.CityWorld.Support.PlaceNames.cityAt(context, here.centreX() >> 4,
+                            here.centreZ() >> 4);
+                    for (int t = 0; t < (link.twin() ? 2 : 1); t++) {
+                        int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ(), y = link.bed()[i];
+                        if (!signs && x >> 4 == pos.x && z >> 4 == pos.z) {
+                            chunk.setBlockState(cursor.set(x, y, z), Blocks.GOLD_BLOCK.defaultBlockState(), false);
+                            chunk.setBlockState(cursor.set(x, y + 1, z), withRailShape(Railway.stopRail().getBlockState(),
+                                    link.shape()[i]), false);
+                        }
+                        // the sign once the station is cleared and swept (at the fill stage the cell is still ground)
+                        if (!signs)
+                            continue;
+                        // the sign: toward the other track on a main line, else on the side away from the platform
+                        int p = end == 0 ? link.platformA() : link.platformB();
+                        int sx = link.twin() ? Integer.signum(link.twinX()) * (t == 0 ? 1 : -1) : -Railways.DX[p];
+                        int sz = link.twin() ? Integer.signum(link.twinZ()) * (t == 0 ? 1 : -1) : -Railways.DZ[p];
+                        int bx = x + sx, bz = z + sz;
+                        if (bx >> 4 != pos.x || bz >> 4 != pos.z || !chunk.getBlockState(cursor.set(bx, y + 1, bz)).isAir()
+                                || !chunk.getBlockState(cursor.set(bx, y, bz)).isSolid())
+                            continue;
+                        int facing = 0;
+                        for (int k = 0; k < 4; k++)
+                            if (Railways.DX[k] == -sx && Railways.DZ[k] == -sz)
+                                facing = k;
+                        sign(chunk, new BlockPos(bx, y + 1, bz), facing, name, "terminus");
+                    }
+                }
+                if (trains && !signs) {
+                    int i0 = cell.applyAsInt(0);
+                    me.daddychurchill.CityWorld.Support.Odds odds = new me.daddychurchill.CityWorld.Support.Odds(
+                            context.getWorldSeed() ^ (0x7A1A5L * link.x()[i0] + 0x51EDL * link.z()[i0] + end));
+                    if (!odds.playOdds(settings.oddsOfTrain()))
+                        continue;
+                    int t = link.twin() && odds.flipCoin() ? 1 : 0;
+                    // the locomotive with room behind it for its carriages, down to the cell by the buffer
+                    int head = 1 + (int) Math.ceil(Railway.SPACING * carriages);
+                    int i = cell.applyAsInt(head), next = cell.applyAsInt(head + 1);
+                    int x = link.x()[i] + t * link.twinX(), z = link.z()[i] + t * link.twinZ();
+                    if (x >> 4 != pos.x || z >> 4 != pos.z)
+                        continue;
+                    int dx = Integer.signum(link.x()[next] - link.x()[i]), dz = Integer.signum(link.z()[next] - link.z()[i]);
+                    Railway.parkTrain(chunk, 0, x, link.bed()[i] + 1, z, dx, dz, carriages, head, odds);
+                }
+            }
     }
 
     /** How far a station's path looks along the city's edge for a street to meet, either way, in blocks. */
@@ -937,12 +1021,15 @@ public final class RailwayDrawing {
                     // the bed and the rail as planned (a highway's own sweep clears its headroom, which at a low crossing
                     // took the bed from under the rail: measured, link 9 of the test seed), and a deck under a viaduct's bed
                     BlockState bedWant = link.powered()[i] ? REDSTONE : GRAVEL;
-                    if (kit == null && link.kind()[i] != Railways.Kind.LEVEL && level.getBlockState(cursor.set(bx, y, bz)) != bedWant)
+                    // (a station's stop for Improvement Minecarts, trainMods: its block and vanilla rail kept)
+                    BlockState bedHas = level.getBlockState(cursor.set(bx, y, bz));
+                    boolean stop = link.stationCell(i) && (bedHas.is(Blocks.GOLD_BLOCK) || bedHas.is(Blocks.LAPIS_BLOCK));
+                    if (kit == null && link.kind()[i] != Railways.Kind.LEVEL && bedHas != bedWant && !stop)
                         level.setBlock(cursor, bedWant, 2); // (on a level crossing the road's own deck)
                     if (link.kind()[i] == Railways.Kind.VIADUCT && level.getBlockState(cursor.set(bx, y - 1, bz)).isAir())
                         level.setBlock(cursor, BRICKS, 2);
                     BlockState want = railState(link, i);
-                    if (kit == null && level.getBlockState(cursor.set(bx, y + 1, bz)) != want)
+                    if (kit == null && !stop && level.getBlockState(cursor.set(bx, y + 1, bz)) != want)
                         level.setBlock(cursor, want, 2);
                     // a viaduct's parapets are walls, written a post at a time as the chunk was shaped: joined here
                     // into a wall (this chunk's own: every neighbour one could join is inside the region). Not a
@@ -994,7 +1081,10 @@ public final class RailwayDrawing {
                             from = bedTop[k];
                         for (int yy = from; yy <= bedTop[k] + 4; yy++) {
                             BlockState there = level.getBlockState(cursor.set(bx, yy, bz));
-                            if (!there.isAir() && !there.is(BlockTags.RAILS) && (keeper == null || !keeper.keeps(there)))
+                            // (a station's stop sign stands on its bed, trainMods: a neighbour's sweep took it)
+                            if (!there.isAir() && !there.is(BlockTags.RAILS)
+                                    && !(there.is(BlockTags.STANDING_SIGNS) && link.stationCell(cell[k]))
+                                    && (keeper == null || !keeper.keeps(there)))
                                 cutOff(level, cursor, there, cut);
                         }
                     }
@@ -1034,6 +1124,7 @@ public final class RailwayDrawing {
         // with it. Read back 2026-12-20: 160 of 160 Transit Railway platform blocks were the kind's own stone)
         for (int k = 0; k < kitsHere.size(); k++)
             kitsHere.get(k).sweep(railways, context, level, chunk, kitLinks.get(k));
+        trainMods(context, railways, chunk, cursor, links, true);
     }
 
     /**

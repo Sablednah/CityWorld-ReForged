@@ -1138,9 +1138,20 @@ public record CityWorldSettingsData(
      * @param track          which track the lines are laid in: "auto" (the default: an installed train mod's own track
      *                       where CityWorld can lay it, else rails), "vanilla", or a kit by name (integration/TrackKits)
      * @param mtr            for lines laid as Minecraft Transit Railway's rails (integration/mtr): its speed limits
+     * @param stops          with Improvement Minecarts, each platform track's stop block and a sign naming the
+     *                       station (as {@code subways.stops}); on vanilla rails only
+     * @param oddsOfTrain    with a train mod that has trains to stand on rails (Choo Choo), a station's odds of a
+     *                       train waiting where a track ends (as {@code subways.oddsOfTrain}); on vanilla rails only
      */
     public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
-            RailCrossings crossings, String track, Mtr mtr, Trains trains, Create create) {
+            RailCrossings crossings, String track, Mtr mtr, Trains trains, Create create, boolean stops, double oddsOfTrain) {
+
+        /** (the record before the mainline's stops and parked trains) */
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
+                RailCrossings crossings, String track, Mtr mtr, Trains trains, Create create) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains, create, true,
+                    Subways.TRAIN_ODDS);
+        }
 
         /** (the record before trains) */
         public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
@@ -1178,7 +1189,7 @@ public record CityWorldSettingsData(
         public static final String TRACK_VANILLA = "vanilla";
 
         public static final Railways DEFAULT = new Railways(false, 24, true, 3, true, RailCrossings.DEFAULT, TRACK_AUTO,
-                Mtr.DEFAULT, Trains.DEFAULT, Create.DEFAULT);
+                Mtr.DEFAULT, Trains.DEFAULT, Create.DEFAULT, true, Subways.TRAIN_ODDS);
 
         public static final Codec<Railways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(Railways::enabled),
@@ -1198,27 +1209,42 @@ public record CityWorldSettingsData(
                 // the trains of a line laid in a train mod's track (MTR's, Create's): which tracks run to a timetable
                 // and which keep a train for a driver (integration/mtr/MtrTrains, integration/CreateTrains)
                 Trains.CODEC.optionalFieldOf("trains", Trains.DEFAULT).forGetter(Railways::trains),
-                Create.CODEC.optionalFieldOf("create", Create.DEFAULT).forGetter(Railways::create)
+                Create.CODEC.optionalFieldOf("create", Create.DEFAULT).forGetter(Railways::create),
+                // with Improvement Minecarts, each platform track's stop and its sign (as subways.stops); vanilla rails only
+                Codec.BOOL.optionalFieldOf("stops", true).forGetter(Railways::stops),
+                // with a train mod that has trains to stand on rails (Choo Choo), a station's odds of a train waiting
+                // where a track ends (as subways.oddsOfTrain); vanilla rails only
+                Codec.doubleRange(0, 1).optionalFieldOf("oddsOfTrain", Subways.TRAIN_ODDS).forGetter(Railways::oddsOfTrain)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains, create);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains, create, stops, oddsOfTrain);
         }
 
         public Railways withCrossings(RailCrossings v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v, track, mtr, trains, create);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v, track, mtr, trains, create, stops, oddsOfTrain);
         }
 
         public Railways withTrack(String v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, v, mtr, trains, create);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, v, mtr, trains, create, stops, oddsOfTrain);
         }
 
         public Railways withTrains(Trains v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, v, create);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, v, create, stops, oddsOfTrain);
         }
 
         public Railways withMtr(Mtr v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, v, trains, create);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, v, trains, create, stops, oddsOfTrain);
+        }
+
+        public Railways withStops(boolean v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains,
+                    create, v, oddsOfTrain);
+        }
+
+        public Railways withOddsOfTrain(double v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, track, mtr, trains,
+                    create, stops, Math.max(0, Math.min(1, v)));
         }
 
         /**

@@ -4615,6 +4615,78 @@ public final class CityWorldSelfTest {
             fail("road kinds: no road within six platmaps of the origin is a highway (" + laid + ")");
         if (!laid.containsKey("main") || !laid.containsKey("side"))
             fail("road kinds: no road within six platmaps of the origin keeps the world's own road (" + laid + ")");
+        checkParking(context, width);
+    }
+
+    /**
+     * 8.0: car parks and drives are paved as the road they open onto, by its kind ({@code RoadLot.parkingFor}). On
+     * the roads within six platmaps of the origin: a kind's parking is its surface less the unpaved blocks
+     * ({@code #cityworld:road/unpaved}), so a farm track (dirt path) gives none and a construction road's leaves its
+     * coarse dirt out, and an industrial road's is its concrete. And every chunk of a car park takes the same road.
+     */
+    private void checkParking(CityWorldGenerator context, int width) {
+        java.util.Map<String, String> byKind = new java.util.TreeMap<>();
+        int unpaved = 0, paved = 0;
+        for (int cx = -6 * width; cx < 6 * width; cx++)
+            for (int cz = -6 * width; cz < 6 * width; cz++)
+                if (context.getPlatMap(cx, cz).getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road) {
+                    String kind = road.roadKindName(context);
+                    var parking = road.parkingSurface();
+                    String blocks = parking == null ? "none" : parking.blocks().stream().map(m -> m.name())
+                            .sorted().collect(java.util.stream.Collectors.joining("+"));
+                    String was = byKind.putIfAbsent(kind, blocks);
+                    if (was != null && !was.equals(blocks))
+                        fail("parking: two roads of " + kind + " give " + was + " and " + blocks);
+                    if (parking == null)
+                        continue;
+                    for (var m : parking.blocks())
+                        if (m.getBlockState().is(me.daddychurchill.CityWorld.worldgen.RoadKinds.UNPAVED) && unpaved++ < 3)
+                            fail("parking: a car park off " + kind + " is laid in " + m.name() + ", which is unpaved");
+                    paved++;
+                }
+        String farm = byKind.get("cityworld:farm_track (side)"), building = byKind.get("cityworld:construction_road (side)"),
+                works = byKind.get("cityworld:industrial_road (main)");
+        if (farm != null && !farm.equals("none"))
+            fail("parking: a car park off a farm track is laid in " + farm + " (dirt path is not paving)");
+        if (building != null && (building.contains("COARSE_DIRT") || !building.contains("LIGHT_GRAY_CONCRETE")))
+            fail("parking: a car park off a construction road is laid in " + building + " (its concrete, not its dirt)");
+        if (works != null && !works.contains("LIGHT_GRAY_CONCRETE"))
+            fail("parking: a car park off an industrial road is laid in " + works);
+        if (farm == null && building == null && works == null)
+            fail("parking: no farm track, construction road or industrial road within six platmaps of the origin to check");
+        // every chunk of a car park goes by one road
+        int parks = 0, split = 0;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int px = -6; px < 6; px++)
+            for (int pz = -6; pz < 6; pz++) {
+                var platmap = context.getPlatMap(px * width, pz * width);
+                for (int x = 0; x < width; x++)
+                    for (int z = 0; z < width; z++) {
+                        var lot = platmap.getLot(x, z);
+                        if (!(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.ParkingLot
+                                || lot instanceof me.daddychurchill.CityWorld.Plats.Urban.MultiStoreyCarParkLot)
+                                || !seen.add(((long) (platmap.originX + x) << 32) ^ ((platmap.originZ + z) & 0xFFFFFFFFL)))
+                            continue;
+                        parks++;
+                        var road = me.daddychurchill.CityWorld.Plats.RoadLot.parkingRoad(context, platmap, x, z);
+                        // its neighbours of the same kind of lot must go by the same road
+                        int[][] sides = { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } };
+                        for (int[] s : sides) {
+                            int nx = x + s[0], nz = z + s[1];
+                            if (platmap.inBounds(nx, nz) && platmap.getLot(nx, nz) != null
+                                    && platmap.getLot(nx, nz).getClass() == lot.getClass()
+                                    && me.daddychurchill.CityWorld.Plats.RoadLot.parkingRoad(context, platmap, nx, nz) != road
+                                    && split++ < 3)
+                                fail("parking: the car park at chunk " + (platmap.originX + x) + "," + (platmap.originZ + z)
+                                        + " goes by another road than the chunk of it beside it");
+                        }
+                        if (road == null && platmap.frontsRoad(x, z))
+                            fail("parking: the car park at chunk " + (platmap.originX + x) + "," + (platmap.originZ + z)
+                                    + " fronts a road and goes by none");
+                    }
+            }
+        report.put("roads.parking", paved + " road chunks pave a car park their own way; " + parks + " car park chunks, "
+                + split + " split; " + byKind);
     }
 
     /**
