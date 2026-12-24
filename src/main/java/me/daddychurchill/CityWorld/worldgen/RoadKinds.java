@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 
 /**
- * The kinds of road a world lays (7.8): {@code data/<namespace>/cityworld/road/<name>.json}.
+ * The kinds of road a world lays (8.0): {@code data/<namespace>/cityworld/road/<name>.json}.
  *
  * <pre>
  * {
@@ -40,7 +40,7 @@ import net.minecraft.resources.ResourceKey;
  * }
  * </pre>
  *
- * Until 7.8 every road of a world was the same road: one surface, one line, one pavement, picked once
+ * Until 8.0 every road of a world was the same road: one surface, one line, one pavement, picked once
  * ({@code #cityworld:palette/street/*}). A road kind says what a road is made of <em>somewhere</em>: in a district
  * ({@code districts}, the names palettes use: {@code highrise}, {@code farm}, {@code neighborhood}…), on a tier of
  * the road grid ({@code tiers}: {@code main} or {@code side}, see {@link #tier}), in a world style or look
@@ -57,7 +57,7 @@ import net.minecraft.resources.ResourceKey;
  * slab) and {@code bridge_rail} are a block or a tag. {@code markings} (the centre line, crossings, manholes, a road
  * mod's kerb lip), {@code lamps} and {@code signals} (traffic lights) switch that dressing off for a track.
  *
- * <p>{@code width} (7.9) is the roadway in blocks, 4 to 10; the ten every road had is the default. A narrower road
+ * <p>{@code width} (8.0) is the roadway in blocks, 4 to 10; the ten every road had is the default. A narrower road
  * lies in the middle of its chunk and leaves a {@code verge} each side between it and the pavement (a block, a tag or
  * a mix like {@code surface}; grass where the kind names none), level with the roadway. An odd width is the next
  * even one. {@code flush} lays the pavement itself level with the road instead of a step above it: the grass edge
@@ -80,7 +80,7 @@ public final class RoadKinds {
 
     /** A street's roadway as every world had it: ten blocks, between two pavements of three. */
     public static final int FULL_WIDTH = 10;
-    /** The narrowest roadway a kind may ask for (7.9): a single track. */
+    /** The narrowest roadway a kind may ask for (8.0): a single track. */
     public static final int MIN_WIDTH = 4;
 
     public record Where(List<String> tiers, List<String> districts, List<String> styles, List<String> looks,
@@ -131,7 +131,7 @@ public final class RoadKinds {
     }
 
     /**
-     * The strip down the middle of a dual carriageway (7.10): {@code width} cells of {@code block} (a block, a tag
+     * The strip down the middle of a dual carriageway (8.0): {@code width} cells of {@code block} (a block, a tag
      * or a mix; grass where it names none) level with the road, a {@code rail} standing on it (a wall, a fence, a
      * barrier), and a lamp post in it in every chunk unless {@code lamps} is false.
      */
@@ -314,7 +314,7 @@ public final class RoadKinds {
     }
 
     /**
-     * Whether a MAIN line of the grid is a highway (7.10): one main road in every {@code every}, evenly, begun where
+     * Whether a MAIN line of the grid is a highway (8.0): one main road in every {@code every}, evenly, begun where
      * the seed says (0: none). On CityWorld's own land that is a dual carriageway across the country about every
      * {@code 5 * mainSpacing * every} chunks; a kind for the {@code highway} tier says what it is made of and where.
      */
@@ -356,7 +356,7 @@ public final class RoadKinds {
     // ---------------------------------------------------------------------------------------------- the choice
 
     /**
-     * The kind of the road chunk here, or null: the world lays no kinds (one made before 7.8, or
+     * The kind of the road chunk here, or null: the world lays no kinds (one made before 8.0, or
      * {@code roads.kinds.enabled: false}), or none fits. Asked while the chunk's platmap is planned or drawn, so
      * the zone on the thread is the chunk's.
      */
@@ -474,8 +474,8 @@ public final class RoadKinds {
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE) ? (Material) parts[3] : null,
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_BRIDGE_RAIL) ? (Material) parts[4] : null,
                 k.markings(), k.lamps(), k.signals(),
-                // a roadway narrower than the ten blocks (7.9) leaves a verge each side, between it and the pavement
-                // (and one wider, 7.10, takes them from the pavements: a negative verge)
+                // a roadway narrower than the ten blocks (8.0) leaves a verge each side, between it and the pavement
+                // (and one wider, 8.0, takes them from the pavements: a negative verge)
                 Math.floorDiv(FULL_WIDTH - k.width(), 2), (Surface) parts[5], k.flush(), (Strip) parts[6],
                 named || !Palettes.lookFills(generator, Palettes.Part.STREET_SURFACE) ? (Surface) parts[7] : null);
     }
