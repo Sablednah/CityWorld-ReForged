@@ -82,7 +82,7 @@ public class CityWorldDebugEntry {
                     lastTheme = context.paletteThemeAt(pos.getX() >> 4, pos.getZ() >> 4);
                     lastRoad = me.daddychurchill.CityWorld.worldgen.RoadKinds.describe(context, pos.getX() >> 4, pos.getZ() >> 4);
                 }
-                // the kind of road underfoot and its tier (7.8, worldgen/RoadKinds)
+                // the kind of road underfoot and its tier (8.0, worldgen/RoadKinds)
                 if (lastRoad != null)
                     displayer.accept("[CityWorld] road kind " + lastRoad);
                 // the world's own look (settings world.look) is read before a biome theme: say which is in charge

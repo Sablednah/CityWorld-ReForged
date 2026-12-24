@@ -1204,7 +1204,7 @@ public final class Spawns {
                 }
             from = Math.max(3, Math.min(12, from));
             to = Math.max(from, Math.min(12, to));
-            // a narrow road (7.9, a road kind's width): its roadway begins further in, and a band at the old kerb
+            // a narrow road (8.0, a road kind's width): its roadway begins further in, and a band at the old kerb
             // is the cell at the kerb there is
             int verge = lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot narrow ? narrow.laidVerge() : 0;
             if (verge > 0) {
@@ -1231,7 +1231,7 @@ public final class Spawns {
             if (lot.style == PlatLot.LotStyle.ROAD && !bridge(generator, lot, chunk, scan))
                 for (int[] p : spots(generator, chunk, "outdoors"))
                     if (p[1] == street + 2 // the pavement stands one above the road
-                            // (and a narrow road's verge, 7.9, is not pavement: no stall on the grass)
+                            // (and a narrow road's verge, 8.0, is not pavement: no stall on the grass)
                             && !(lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot narrow && narrow.isVerge(p[0], p[2]))) {
                         // facing the road (7.4): a bin's front, a kiosk's hatch and a row of anything along the kerb
                         int yaw = kerbYaw(chunk, p[0], p[2], street);
