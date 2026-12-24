@@ -61,6 +61,9 @@ public final class CityWorldServerEvents {
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> me.daddychurchill.CityWorld.Support.Substations.unloaded(level, chunk));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MapMarkers.forgetCityPlan(handler.player.getUUID()));
         ServerLifecycleEvents.SERVER_STARTED.register(CityWorldServerEvents::onServerStarted);
+        // after every other mod's listener: Terrarium Expanded's own moves the spawn to block 0, 0
+        ServerLifecycleEvents.SERVER_STARTED.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, AFTER_OTHERS);
+        ServerLifecycleEvents.SERVER_STARTED.register(AFTER_OTHERS, CityWorldServerEvents::onServerStartedSpawn);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             MapMarkers.forgetCityPlan(null);
             me.daddychurchill.CityWorld.Support.TrainCouplings.clear();
@@ -89,9 +92,39 @@ public final class CityWorldServerEvents {
         me.daddychurchill.CityWorld.worldgen.RoomFiles.bind(level.registryAccess());
     }
 
+    /** A phase of the server-started event after the default one, where the other mods' listeners are. */
+    private static final net.minecraft.resources.Identifier AFTER_OTHERS = net.minecraft.resources.Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "after_others");
+
+    /**
+     * Terrarium Expanded's Earth under vanilla land: put the spawn where its own preset would (TerrariumBridge).
+     * After Terrarium's own listener, which moves it to block 0, 0 (open sea, in the Gulf of Guinea) on every start
+     * of a world it does not know; only from there, so a spawn someone has set since is left alone. NeoForge also
+     * chooses the point before the spawn area is prepared (its CreateSpawnPosition event); Fabric has no such event,
+     * so a new world prepares its first area at 0, 0 and the spawn moves when the server has started.
+     */
+    private static void onServerStartedSpawn(MinecraftServer server) {
+        try {
+            ServerLevel level = server.overworld();
+            if (level == null || !(level.getChunkSource()
+                    .getGenerator() instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw))
+                return;
+            net.minecraft.core.BlockPos earth = me.daddychurchill.CityWorld.worldgen.TerrariumBridge
+                    .spawnOf(cw.vanillaLandSource());
+            if (earth == null)
+                return;
+            var now = level.getRespawnData();
+            if (now.pos().getX() != 0 || now.pos().getZ() != 0)
+                return;
+            level.setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData.of(now.dimension(), earth,
+                    now.yaw(), now.pitch()));
+            CityWorldMod.LOGGER.info("CityWorld: spawn moved to Terrarium Expanded's own point, {} {} {} (it was at 0, 0)",
+                    earth.getX(), earth.getY(), earth.getZ());
+        } catch (RuntimeException e) {
+            CityWorldMod.LOGGER.warn("CityWorld: could not place the spawn for Terrarium Expanded: {}", e.toString());
+        }
+    }
+
     private static void onServerStarted(MinecraftServer server) {
-        // The Terrarium spawn (NeoForge: CreateSpawnPosition, then this as the fallback) would go here; Terrarium
-        // Expanded is not on Fabric, so the spike leaves it out.
         if (me.daddychurchill.CityWorld.Support.ChunkProbe.enabled())
             new me.daddychurchill.CityWorld.Support.ChunkProbe().onStarted(server);
         if (me.daddychurchill.CityWorld.Support.Diagnostics.enabled())
