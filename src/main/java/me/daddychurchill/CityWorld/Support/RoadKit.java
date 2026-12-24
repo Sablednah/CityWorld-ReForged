@@ -176,7 +176,7 @@ public final class RoadKit {
             Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
-     * The kit for a road kind's own surface (7.8, worldgen/RoadKinds), or null where no mod marks that block: its
+     * The kit for a road kind's own surface (8.0, worldgen/RoadKinds), or null where no mod marks that block: its
      * line, crossing, manhole and kerb found from the surface as {@link #forWorld}'s are from the world's. A plain
      * block (a dirt path, a concrete) has none and its road is marked with the kind's {@code lines} block.
      */

@@ -458,7 +458,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "own streets, winding round the hills, cut through them, bridged over rivers and tunnelled "
                         + "under the ridges.")));
         addRow(highwaysButton, reach);
-        // cities.railways: a railway beside each highway that is built (worlds made with 7.8 or later)
+        // cities.railways: a railway beside each highway that is built (worlds made with 8.0 or later)
         // (one switch for both lands: this row and "Railways between towns" under Roads turn each other. The owner,
         // 2026-12-20, turned that one on, chose "Cities apart" and found no railway: "i set them to be on")
         // (8.0, owner 2026-12-21: one row a rail system, its switch and its track together: Off, Automatic, Vanilla
@@ -779,13 +779,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "With a bridge mod (Macaw's Bridges): walkways between neighbouring towers"));
         pair(row, tip(onOff("Wild rope bridges", roads.wildBridges(), v -> roads = roads.withWildBridges(v)),
                 "With a bridge mod (Macaw's Bridges): a rope bridge across the odd valley in the wild"));
-        // 7.8: road kinds (worldgen/RoadKinds). Unset is by the world's age, which for a world made here is on
+        // 8.0: road kinds (worldgen/RoadKinds). Unset is by the world's age, which for a world made here is on
         pair(row, tip(cycle("Road styles", BY_STYLE, roads.kinds().enabled(),
                 v -> Component.literal(v.isEmpty() ? "By district" : v.get() ? "By district (always)" : "One road"),
                 v -> roads = roads.withKinds(roads.kinds().withEnabled(v))),
                 "By district: dirt tracks through farmland and the wild, concrete in industry, quiet lanes among the"
                         + " houses, with main roads every few streets. A datapack can add road kinds of its own."
-                        + " One road: every street the same, as before 7.8."));
+                        + " One road: every street the same, as before 8.0."));
         pair(row, tip(cycle("Missing streets", MISSING_STREET_CHOICES, nearestMissing(roads.kinds().missingStreets()),
                 v -> Component.literal(v <= 0.0 ? "None" : v < 1.0 ? "Fewer" : v > 1.0 ? "More" : "Default"),
                 v -> roads = roads.withKinds(roads.kinds().withMissingStreets(v))),
@@ -795,7 +795,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withNarrowRoads(v))),
                 "With road styles by district: lanes, tracks and country roads narrower than the town's streets,"
                         + " with a grass verge each side. Off: every road is the full width."));
-        // 7.10: one main road in every so many is a highway (a dual carriageway where a road kind makes it one)
+        // 8.0: one main road in every so many is a highway (a dual carriageway where a road kind makes it one)
         pair(row, tip(cycle("Dual carriageways", withValue(HIGHWAY_CHOICES, roads.kinds().highwayEvery()),
                 roads.kinds().highwayEvery(),
                 v -> Component.literal(v <= 0 ? "None" : v == 1 ? "Every main road" : v == 2 ? "Every 2nd main road"

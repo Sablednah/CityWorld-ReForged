@@ -829,7 +829,7 @@ public final class ChunkProbe {
                             two.b().centreX(), two.b().centreZ());
                 }
             }
-        // how wide each road is (7.10: by the smaller of its two cities) and how big the cities are
+        // how wide each road is (8.0: by the smaller of its two cities) and how big the cities are
         java.util.Map<String, Integer> widths = new java.util.TreeMap<>();
         java.util.Map<Integer, Integer> sizes = new java.util.TreeMap<>();
         java.util.Set<java.util.List<Integer>> counted = new java.util.HashSet<>();
@@ -938,7 +938,7 @@ public final class ChunkProbe {
     }
 
     /**
-     * {@code -Dcityworld.probe=survey:roads}: the road kinds (7.8, worldgen/RoadKinds) as a map of chunks,
+     * {@code -Dcityworld.probe=survey:roads}: the road kinds (8.0, worldgen/RoadKinds) as a map of chunks,
      * {@code -Dcityworld.probe.cells} platmaps (default 3) each way from the origin ({@code -Dcityworld.probe.at=x,z}
      * in blocks to look elsewhere). A road chunk is its kind's letter ({@code a}, {@code b}... in id order), a
      * capital on a main road; {@code =} a main road and {@code -} a side street of no kind (the world's one road);
@@ -978,7 +978,7 @@ public final class ChunkProbe {
                     continue;
                 }
                 String name = road.roadKindName(ctx);
-                // streets over water (7.8): how each is drawn, and by its shape
+                // streets over water (8.0): how each is drawn, and by its shape
                 if (me.daddychurchill.CityWorld.Plats.RoadLot.overWater(ctx, cx, cz)) {
                     var around = new me.daddychurchill.CityWorld.Support.SurroundingRoads(platmap, cx - platmap.originX,
                             cz - platmap.originZ, true);

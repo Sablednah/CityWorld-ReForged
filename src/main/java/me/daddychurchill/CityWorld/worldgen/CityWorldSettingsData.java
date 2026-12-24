@@ -473,13 +473,13 @@ public record CityWorldSettingsData(
     }
 
     /**
-     * Road kinds (7.8, {@code worldgen/RoadKinds}): what a road is made of by district, tier, look and zone, from
-     * {@code data/<namespace>/cityworld/road/*.json}. {@code enabled}: unset, a world made with 7.8 or later lays
+     * Road kinds (8.0, {@code worldgen/RoadKinds}): what a road is made of by district, tier, look and zone, from
+     * {@code data/<namespace>/cityworld/road/*.json}. {@code enabled}: unset, a world made with 8.0 or later lays
      * them and an older one keeps its single road; {@code false} keeps the single road in a new world too, and
      * {@code true} lays them in the chunks an older world has yet to make. {@code mainSpacing}: a main road every
      * this many lines of the road grid on average (1: every road is one); {@code mainJitter}: how many lines the
      * seed may move each one, so they do not come as a ruled pattern (0: exactly every {@code mainSpacing}).
-     * {@code highwayEvery} (7.10): one main road in every this many is a highway (0: none).
+     * {@code highwayEvery} (8.0): one main road in every this many is a highway (0: none).
      */
     public record Kinds(java.util.Optional<Boolean> enabled, int mainSpacing, int mainJitter, double missingStreets,
             boolean narrowRoads, int highwayEvery, CountryRailways railways, CountryHighways highways) {
@@ -492,9 +492,9 @@ public record CityWorldSettingsData(
                 Codec.intRange(1, 16).optionalFieldOf("mainSpacing", 3).forGetter(Kinds::mainSpacing),
                 Codec.intRange(0, 15).optionalFieldOf("mainJitter", 1).forGetter(Kinds::mainJitter),
                 Codec.doubleRange(0.0, 4.0).optionalFieldOf("missingStreets", 1.0).forGetter(Kinds::missingStreets),
-                // 7.9: a kind's `width` is kept (lanes and tracks narrower than the ten blocks, with verges)
+                // 8.0: a kind's `width` is kept (lanes and tracks narrower than the ten blocks, with verges)
                 Codec.BOOL.optionalFieldOf("narrowRoads", true).forGetter(Kinds::narrowRoads),
-                // 7.10: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
+                // 8.0: one main road in every this many is a highway (a dual carriageway in the wild); 0 for none
                 Codec.intRange(0, 16).optionalFieldOf("highwayEvery", 3).forGetter(Kinds::highwayEvery),
                 // 8.0: railways across CityWorld's own land (worldgen/CountryRail); off unless asked for
                 CountryRailways.CODEC.optionalFieldOf("railways", CountryRailways.DEFAULT).forGetter(Kinds::railways),
@@ -531,9 +531,9 @@ public record CityWorldSettingsData(
      * Highways across the gaps between towns on CityWorld's own land (8.0, {@code worldgen/CountryHighways};
      * {@code roads.kinds.highways}): where a highway line of the street grid meets hills or water between two towns that
      * the grid does not cross, the road is carried on through a tunnel, over a bridge or across the open land to the
-     * first street on the far side. Off in any world made before 7.8 whatever this says.
+     * first street on the far side. Off in any world made before 8.0 whatever this says.
      *
-     * @param enabled       on by default (a world made with 7.8 or later)
+     * @param enabled       on by default (a world made with 8.0 or later)
      * @param mainRoads     every main road, not only the highways, is carried across a gap
      * @param longestGap    the longest gap crossed, flat junction to flat junction, in blocks
      * @param longestBridge the widest open water crossed, in blocks (a bridge over more than 768 would be a flat deck)
@@ -565,7 +565,7 @@ public record CityWorldSettingsData(
      * Railways across CityWorld's own land (8.0, {@code worldgen/CountryRail}; {@code roads.kinds.railways}): lines
      * along the grid, in a strip of their own, from a station in one town to a station in the next, over the streets
      * on level crossings, over water on a viaduct and through a hill in a bore. Vanilla land has its own
-     * ({@code cities.railways}). Off in any world made before 7.8 whatever this says.
+     * ({@code cities.railways}). Off in any world made before 8.0 whatever this says.
      *
      * @param enabled        off by default
      * @param every          a line in every this many districts, each way, on average (1: one through every district)
@@ -845,10 +845,10 @@ public record CityWorldSettingsData(
                 // kinds of lot within a district, each a share (7.4): fields under glass, parks as zen gardens
                 Lots.CODEC.optionalFieldOf("lots", Lots.DEFAULT).forGetter(Tail::lots),
                 Codec.intRange(1, 64).optionalFieldOf("settledLargest", SETTLED_LARGEST).forGetter(Tail::settledLargest),
-                // railways beside the highways (vanilla land, worlds made with 7.8 or later; off by default)
+                // railways beside the highways (vanilla land, worlds made with 8.0 or later; off by default)
                 Railways.CODEC.optionalFieldOf("railways", Railways.DEFAULT).forGetter(Tail::railways),
                 // a city standing this far or more above its river is given a retaining wall along the water
-                // (vanilla land, worlds made with 7.8 or later; owner, 2026-12-17); 0: none
+                // (vanilla land, worlds made with 8.0 or later; owner, 2026-12-17); 0: none
                 Codec.intRange(0, 64).optionalFieldOf("riverWalls", RIVER_WALLS).forGetter(Tail::riverWalls),
                 // ...and a lower drop from a built lot to the water beside it is faced with a plain quay edge
                 // (owner, 2026-12-20: "when there IS something in the chunk can we pretty up the exposed edge?"); 0: none
@@ -999,16 +999,16 @@ public record CityWorldSettingsData(
                 Codec.intRange(1, 6).optionalFieldOf("reach", 3).forGetter(Highways::reach),
                 Codec.STRING.optionalFieldOf("surface", DEFAULT_SURFACE).forGetter(Highways::surface),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("underwater", 0.5).forGetter(Highways::underwater),
-                // 7.10: how far (blocks) the deck may leave the ground to run straight: it is the tightest line that
+                // 8.0: how far (blocks) the deck may leave the ground to run straight: it is the tightest line that
                 // stays that near (worldgen/Highways.taut). 0: a rolling average of the ground, as worlds made
-                // before 7.10 keep whatever this says
+                // before 8.0 keep whatever this says
                 Codec.intRange(0, 16).optionalFieldOf("smoothing", 6).forGetter(Highways::smoothing),
-                // 7.10: a highway between two cities both at least this many districts across is a dual carriageway
+                // 8.0: a highway between two cities both at least this many districts across is a dual carriageway
                 // (two roads of two lanes and a median), or a motorway (three lanes each way). 0: never. It narrows
                 // to `width` where it meets each city's street
                 Codec.intRange(0, 64).optionalFieldOf("dual", 3).forGetter(Highways::dual),
                 Codec.intRange(0, 64).optionalFieldOf("motorway", 4).forGetter(Highways::motorway),
-                // 7.10: where three cities are each linked to the other two, the longest of the three roads is not
+                // 8.0: where three cities are each linked to the other two, the longest of the three roads is not
                 // built (the other two already join its ends)
                 Codec.BOOL.optionalFieldOf("prune", true).forGetter(Highways::prune),
                 // 8.0: a road that meets a bigger road of the same city on its way in ends there, at a junction, and
@@ -1041,7 +1041,7 @@ public record CityWorldSettingsData(
     /**
      * Railways between the cities of a vanilla-land world (worldgen/Railways): a line beside each highway that is
      * built, from a station by one city to a station by the other, on vanilla rails (a rail mod that fills the subway's
-     * rail pools upgrades them). Off in any world made before 7.8 whatever this says, as the highways' newer options.
+     * rail pools upgrades them). Off in any world made before 8.0 whatever this says, as the highways' newer options.
      *
      * @param enabled        off by default
      * @param poweredEvery   the most rails from one powered rail to the next (one is on every climb too)
