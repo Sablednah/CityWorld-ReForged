@@ -93,7 +93,7 @@ public class RoadLot extends ConnectedLot {
 		if (blockYs.getMaxHeight() > topOfRoad + tunnelHeight)
 			topOfRoad += tunnelHeight;
 
-		// the kind of road this is (7.8, worldgen/RoadKinds): by district, tier, look and zone. Each part it names is
+		// the kind of road this is (8.0, worldgen/RoadKinds): by district, tier, look and zone. Each part it names is
 		// laid in place of the world's own; null, or a part left out, is the one road every world had before
 		// (a roundabout's ring is one road: every chunk of it answers for the junction in its middle, where one by
 		// one they were a main road at the corners and a side street between)
@@ -154,7 +154,7 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	/**
-	 * This road's kind (7.8, worldgen/RoadKinds), or null: the world's one road. {@link #surfaceMix} is its roadway
+	 * This road's kind (8.0, worldgen/RoadKinds), or null: the world's one road. {@link #surfaceMix} is its roadway
 	 * where that is several blocks laid cell by cell; {@link #sidewalkMat} its pavement (the world's unless the kind
 	 * names one); the three switches are its dressing.
 	 */
@@ -387,7 +387,7 @@ public class RoadLot extends ConnectedLot {
 	public static final int BRIDGE_RUN_LIMIT = 48;
 
 	/**
-	 * Whether a street chunk over water is drawn as a raised bridge (7.8; a world made before draws every one so,
+	 * Whether a street chunk over water is drawn as a raised bridge (8.0; a world made before draws every one so,
 	 * upstream's rule). Only where the street runs straight across (east-west or north-south, nothing joining) and
 	 * the whole run of street over water that way is the same, with street on land at both ends: one bridge, ramped
 	 * up at either shore and level between. Upstream drew a crossroads over water as the east-west street's bridge
@@ -425,7 +425,7 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	/**
-	 * A street drawn flat over water (7.8, {@link #bridgedOverWater}): what a street on land has under it. A solid
+	 * A street drawn flat over water (8.0, {@link #bridgedOverWater}): what a street on land has under it. A solid
 	 * edge under each pavement and the corners, four piles to the bed, and a rail along each side no street leaves
 	 * by, wherever that side stands over water.
 	 */
@@ -465,7 +465,7 @@ public class RoadLot extends ConnectedLot {
 
 	private void placeEWBridgeCap(CityWorldGenerator generator, AbstractBlocks chunk, int x, int baseY, int topY) {
 		chunk.setBlocks(x, x + 2, baseY, topY, 0, 16, retainingWallMaterial);
-		// stone brick under the road's own surface, as the wall it stands in (7.8: masonryPiers)
+		// stone brick under the road's own surface, as the wall it stands in (8.0: masonryPiers)
 		if (masonryPiers(generator) && topY - 1 > baseY)
 			chunk.setBlocks(x, x + 2, baseY, topY - 1, 0, 16, Material.STONE_BRICKS);
 	}
@@ -620,7 +620,7 @@ public class RoadLot extends ConnectedLot {
 						water = y;
 					if (!chunk.isEmpty(x, y, z) && !chunk.isWaterAt(x, y, z)) {
 						if (masonryPiers(generator)) {
-							// the riverside wall's stone brick (7.8; owner, 2026-12-18: "can we carry it through to
+							// the riverside wall's stone brick (8.0; owner, 2026-12-18: "can we carry it through to
 							// the bridge support parts as well?"): mossy by the water, now and then cracked
 							int mossTo = (water == Integer.MIN_VALUE ? y : water) + 3;
 							for (int yy = y; yy < baseY; yy++)
@@ -634,7 +634,7 @@ public class RoadLot extends ConnectedLot {
 				}
 	}
 
-	/** Whether a bridge stands on stone-brick piers: a city on vanilla's land, in a world made with 7.8 or later. */
+	/** Whether a bridge stands on stone-brick piers: a city on vanilla's land, in a world made with 8.0 or later. */
 	private static boolean masonryPiers(CityWorldGenerator generator) {
 		return generator.vanillaTerrain && generator.roadKinds
 				&& generator.worldEnvironment == me.daddychurchill.CityWorld.compat.Environment.NORMAL;
@@ -1025,7 +1025,7 @@ public class RoadLot extends ConnectedLot {
 		if (culvert)
 			doSewer = false;
 
-		// what are we making? Over water a bridge; from 7.8 only on a clean straight run (bridgedOverWater), and any
+		// what are we making? Over water a bridge; from 8.0 only on a clean straight run (bridgedOverWater), and any
 		// other street over water (a crossing, a bend, a junction, a run that ends in water) flat on a low deck
 		boolean overSea = !culvert && HeightInfo.getHeightsFast(generator, originX, originZ).isSea();
 		if (overSea)
@@ -1255,7 +1255,7 @@ public class RoadLot extends ConnectedLot {
 				}
 			}
 
-			// a street over water (7.8): the banks and their trees off it first, as a bridge's are
+			// a street over water (8.0): the banks and their trees off it first, as a bridge's are
 			if (overSea && !doingTunnel)
 				chunk.airoutLayer(generator, pavementLevel, 4);
 
@@ -1264,7 +1264,7 @@ public class RoadLot extends ConnectedLot {
 			if (overSea && !doingTunnel)
 				deckOverWater(generator, chunk, roads, pavementLevel, sidewalkLevel);
 
-			// a narrow road (7.9): where its roadway, its verges and its pavements lie; null for the street as it was
+			// a narrow road (8.0): where its roadway, its verges and its pavements lie; null for the street as it was
 			byte[] lay = doingTunnel || overSea ? null : layStreet(generator, platmap, platX, platZ, roads);
 			laid = lay;
 
@@ -2187,7 +2187,7 @@ public class RoadLot extends ConnectedLot {
 	/**
 	 * What a car park or a drive that opens onto this road is paved in (8.0), from its road kind
 	 * ({@code worldgen/RoadKinds}: the kind's {@code parking}, else the paved blocks of its surface); null where the
-	 * kind gives none, or the world lays no kinds (a world made before 7.8), and the car park is
+	 * kind gives none, or the world lays no kinds (a world made before 8.0), and the car park is
 	 * {@link #cityPavement} as it always was.
 	 */
 	public me.daddychurchill.CityWorld.worldgen.RoadKinds.Surface parkingSurface() {
@@ -2326,7 +2326,7 @@ public class RoadLot extends ConnectedLot {
 				int last = sidewalkWidth - 1;
 				byte[] lay = laid;
 				if (lay != null) {
-					// a narrow road (7.9): the drive runs on over the verge to the roadway; a corner square's column
+					// a narrow road (8.0): the drive runs on over the verge to the roadway; a corner square's column
 					// no further than the street's own edge
 					int deep = 0;
 					while (deep < 8 && lay[(s == 2 || s == 3 ? along : s == 1 ? 15 - deep : deep) * 16
@@ -2675,7 +2675,7 @@ public class RoadLot extends ConnectedLot {
 	 * squares' two inner edges and the strips along a side with no road; the convex corner cell is left bare.
 	 */
 	/**
-	 * How this chunk's street was laid where a road of it is narrower than the ten blocks (7.9): for each cell
+	 * How this chunk's street was laid where a road of it is narrower than the ten blocks (8.0): for each cell
 	 * ({@code z * 16 + x}) 0 the roadway, 1 pavement, 2 verge (level with the roadway). Null for the street every world had. Set as the
 	 * street is drawn, for what is drawn after it (a drive across the pavement, what stands on the pavement).
 	 */
@@ -2818,7 +2818,7 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	/**
-	 * Whether this road's kind is wider than the ten blocks or has a median (7.10: a dual carriageway), here where
+	 * Whether this road's kind is wider than the ten blocks or has a median (8.0: a dual carriageway), here where
 	 * the street is plain. It is drawn so only where it runs straight ({@link #layDual}); a junction, a bend, a
 	 * tunnel and a bridge on it are the street of ten.
 	 */
@@ -3142,7 +3142,7 @@ public class RoadLot extends ConnectedLot {
 		BlockFace travel = ns ? (low == left ? BlockFace.NORTH : BlockFace.SOUTH)
 				: (low == left ? BlockFace.EAST : BlockFace.WEST);
 		double heading = travel == BlockFace.SOUTH ? 0 : travel == BlockFace.EAST ? 90 : travel == BlockFace.NORTH ? 180 : 270;
-		int verge = laidVerge(); // a narrow road (7.9): its kerb stands further in, and a lane has no room to park in
+		int verge = laidVerge(); // a narrow road (8.0): its kerb stands further in, and a lane has no room to park in
 		if (verge > 1)
 			return;
 		double kerb = low ? sidewalkWidth + verge + 1.5 : chunk.width - sidewalkWidth - verge - 1.5, along = chunk.width / 2.0;
