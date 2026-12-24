@@ -67,6 +67,18 @@ roads the long 8.0 account is its first entry.
   Minecarts, Slash Rails, Railcraft): move them aside for a vanilla number and put them back.
 - **`selftest-one.sh` takes over 45 minutes with two running at once**: never wrap it in a short `timeout`.
 
+### Not released yet (2026-12-24, after 8.0.0): local commits, NOT pushed
+
+- **CityWorld, two Fabric lines:** `mc1.21.1-fabric` 2d7f1842 and `mc1.21.11-fabric` 1048bd90 move a new world's spawn
+  on Terrarium Expanded's Earth to its own point (the NeoForge lines' server-started fallback; the spike had left it
+  out while Terrarium Expanded had no Fabric build). Self-tests PASS, plans unchanged. It needs a patch release of
+  those two jars (the owner's call); until then a Fabric Earth world spawns at 0, 0 in the Gulf of Guinea. The
+  released 8.0.0 jars of the two lines are kept in `~/.cache/cityworld-released/8.0.0/`.
+- **The add-ons on Fabric** (owner, 2026-12-24: "zoo - compass - Terrarium Compatibility - can we make fabric versions
+  of these"): thirteen local branches `mc<v>-fabric` in the three add-on repos, self-tested on production Fabric
+  servers and looked at in production clients on Vivo. Not pushed, no version bumped, nothing released. The account,
+  the traps and what a release still needs are in memory `cityworld-addons-fabric-port`.
+
 ### Open items carried forward
 
 Each was open when last written: check its entry in `HISTORY.md` before acting.
