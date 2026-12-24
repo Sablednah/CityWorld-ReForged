@@ -129,7 +129,15 @@ public class MultiStoreyCarParkLot extends ConnectedLot {
     protected void generateActualChunk(CityWorldGenerator generator, PlatMap platmap, InitialBlocks chunk,
             BiomeGrid biomes, DataContext context, int platX, int platZ) {
         chunk.airoutLayer(generator, generator.streetLevel + 1, (levels - 1) * pitch(generator) + 3, 0, true);
-        chunk.setLayer(generator.streetLevel, RoadLot.cityPavement(generator));
+        // (8.0: of the road it opens onto, by its kind; the world's paving where that gives none, as it always was)
+        var paving = RoadLot.parkingFor(generator, platmap, platX, platZ);
+        if (paving == null)
+            chunk.setLayer(generator.streetLevel, RoadLot.cityPavement(generator));
+        else
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++)
+                    chunk.setBlock(x, generator.streetLevel, z, RoadLot.parkingAt(generator, paving,
+                            RoadLot.cityPavement(generator), chunk.getBlockX(x), chunk.getBlockZ(z)));
         chunk.setLayer(generator.streetLevel - 3, 3, Material.DIRT);
     }
 
@@ -193,6 +201,7 @@ public class MultiStoreyCarParkLot extends ConnectedLot {
         Odds odds = chunkOdds;
         Material deckMat = RoadLot.cityPavement(generator), line = Material.WHITE_CONCRETE,
                 frame = Material.LIGHT_GRAY_CONCRETE, ramp = Material.SMOOTH_STONE, rampSlab = Material.SMOOTH_STONE_SLAB;
+        var paving = RoadLot.parkingFor(generator, platmap, platX, platZ); // (8.0: the decks as the ground, by the road's kind)
         SurroundingLots joined = new SurroundingLots(platmap, platX, platZ);
         boolean openN = !joined.toNorth(), openS = !joined.toSouth(), openE = !joined.toEast(), openW = !joined.toWest();
         boolean roadN = platmap.isExistingRoad(platX, platZ - 1), roadS = platmap.isExistingRoad(platX, platZ + 1),
@@ -217,7 +226,7 @@ public class MultiStoreyCarParkLot extends ConnectedLot {
                             continue;
                         if (inLane(well, z) && inWell(well, x))
                             continue;
-                        Material m = deckMat;
+                        Material m = RoadLot.parkingAt(generator, paving, deckMat, chunk.getBlockX(x), chunk.getBlockZ(z));
                         if (ruined && odds.playOdds(0.06))
                             m = odds.flipCoin() ? Material.GRAVEL : Material.MOSS_BLOCK;
                         chunk.setBlock(x, deck, z, m);
