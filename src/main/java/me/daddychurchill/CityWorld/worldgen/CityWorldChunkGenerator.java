@@ -520,6 +520,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         local.buildingKinds = buildingKinds();
                         local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
                         local.countryRail = CountryRail.of(local); // (null unless roads.kinds.railways is on)
+                        local.countryHighways = CountryHighways.of(local); // (after the railway: it keeps off its viaducts)
                     }
                     // The End plans against vanilla's islands, so its planner needs vanilla's noise before the
                     // first platmap is asked for — and the biome source reads the same field for its biomes.
@@ -935,11 +936,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         var links = highways.linksTouching(minX - reach, minZ - reach, minX + 15 + reach, minZ + 15 + reach);
         if (links.isEmpty())
             return;
-        BlockState pavement = highwayPavement(context);
-        BlockState lines = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
+        BlockState basePavement = highwayPavement(context);
+        BlockState baseLines = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
                 me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
                 context.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK)).getBlockState();
-        BlockState pavementSlab = highwaySlab(pavement);
+        BlockState baseSlab = highwaySlab(basePavement);
+        DeckKinds deckKinds = deckKinds(context);
         BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         BlockState edge = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
@@ -969,6 +971,11 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 boolean dual = near.link().dualAt(near.along());
                 double deckEdge = half + 0.5;
                 int bx = minX + x, bz = minZ + z;
+                // (8.0: the deck's blocks by the highway's road kind where the land it crosses gives one)
+                DeckBlocks here = deckKinds == null ? null : deckKinds.at(context, near, bx, bz);
+                BlockState pavement = here == null ? basePavement : here.pavement();
+                BlockState pavementSlab = here == null ? baseSlab : here.slab();
+                BlockState lines = here == null ? baseLines : here.lines();
                 int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 int sky = Math.max(top, chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
                 // the deck: a whole block at its floor, and a slab on it where the climb is half a block or more past
@@ -1417,6 +1424,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         BlockState lines = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
                 me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
                 context.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK)).getBlockState();
+        DeckKinds deckKinds = deckKinds(context);
         BlockState edge = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
         BlockState rail = net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL.defaultBlockState();
         me.daddychurchill.CityWorld.Support.RoadKit kit = me.daddychurchill.CityWorld.Support.RoadKit.forWorld(context); // its signs stay
@@ -1451,9 +1459,13 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             // undone: the deck is laid again
                             BlockState on = level.getBlockState(cursor.set(bx, deck, bz));
                             if (kind != Highways.Kind.TUNNEL && (on.isAir() || !on.getFluidState().isEmpty()
-                                    || on.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)))
+                                    || on.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD))) {
+                                // (8.0: the column's own blocks, as it was drawn)
+                                DeckBlocks here = deckKinds == null ? null : deckKinds.at(context, near, bx, bz);
                                 drawDeck(level.getChunk(chunkX, chunkZ), cursor, bx, bz, deck, step, d, deckEdge, near.along(),
-                                        pavement, pavementSlab, lines, edge, kind == Highways.Kind.BRIDGE, rail, dual);
+                                        here == null ? pavement : here.pavement(), here == null ? pavementSlab : here.slab(),
+                                        here == null ? lines : here.lines(), edge, kind == Highways.Kind.BRIDGE, rail, dual);
+                            }
                             // (the median's barrier stands, as a bridge's railing does)
                             int from = deck + 1 + (step ? 1 : 0)
                                     + (kerb && kind == Highways.Kind.BRIDGE || dual && d < MEDIAN_BARRIER ? 1 : 0);
@@ -1589,6 +1601,141 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private static BlockState highwaySlab(BlockState pavement) {
         BlockState own = slabOf(pavement);
         return own != null ? own : net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState();
+    }
+
+    /** A column of a highway's deck: its surface, the slab of its half steps and its dashes. */
+    private record DeckBlocks(BlockState pavement, BlockState slab, BlockState lines) {}
+
+    /**
+     * How far along a highway one sample of the land's biome answers for its road kind ({@link DeckKinds}): the deck
+     * changes kind only at a multiple of this along the road, square across the whole of it.
+     */
+    private static final int DECK_KIND_RUN = 16;
+
+    /**
+     * The deck by the highway's road kind (8.0, a world that lays road kinds, {@code worldgen/RoadKinds}): the kind
+     * of the {@code highway} tier, {@code outland} district, of the land's biome under the middle of the road at
+     * each {@link #DECK_KIND_RUN} blocks along it ({@link RoadKinds#forOpenHighway}). Where that kind names a
+     * {@code surface} whose every block has a slab of its own (the half steps are its slab: a block with none would
+     * climb on cobbled deepslate, the look the owner turned down), the deck is laid in it, cell by cell for a mix;
+     * its {@code lines}, where it names them, are the dashes. A road mod's surface (Macaw's) and a pack's
+     * {@code street/surface} palette still come first ({@link #highwayPavement}), and a pack's {@code street/lines}
+     * palette before a kind's lines. A pure function of the seed and the plan: the fill and the sweep after the
+     * decoration lay a column alike.
+     */
+    private final class DeckKinds {
+        private final boolean lines; // whether a kind's lines may stand in for the world's
+        private final java.util.Map<Object, Optional<RoadKinds.Road>> roads = new java.util.HashMap<>();
+
+        DeckKinds(boolean lines) {
+            this.lines = lines;
+        }
+
+        /** The column's blocks, or null: the world's deck there. */
+        DeckBlocks at(CityWorldGenerator context, Highways.Near near, int bx, int bz) {
+            Highways.Link link = near.link();
+            long run = (long) Math.floor(near.along() / DECK_KIND_RUN);
+            RoadKinds.Road road = roads.computeIfAbsent(java.util.List.of(link, run),
+                    key -> Optional.ofNullable(deckRoad(context, link, run))).orElse(null);
+            if (road == null || road.surface() == null || !slabbedSurface(road.surface()))
+                return null;
+            Material block = road.surface().at(context.getWorldSeed(), bx, bz);
+            BlockState pavement = block.getBlockState();
+            return new DeckBlocks(pavement, kindSlab(pavement),
+                    lines && road.lines() != null ? road.lines().getBlockState()
+                            : me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
+                                    me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
+                                    context.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK))
+                                    .getBlockState());
+        }
+    }
+
+    /**
+     * The road kind of a highway's deck over run {@code run} ({@link #DECK_KIND_RUN} blocks) of its length: by the
+     * land's biome under the middle of the road halfway along the run. Null: none fits.
+     */
+    private static RoadKinds.Road deckRoad(CityWorldGenerator context, Highways.Link link, long run) {
+        // a biome's edge wanders: by one sample a run the deck changed kind in patches of 16 blocks where the road
+        // ran along it (seed 8675309, a desert's edge). The kind that most of five runs round it (this one, two each
+        // side) sample is this run's, and where none is most, this run's own: a stretch shorter than three runs
+        // takes its neighbours'
+        RoadKinds.Road[] seen = new RoadKinds.Road[2 * DECK_KIND_SPAN + 1];
+        for (int k = 0; k < seen.length; k++)
+            seen[k] = deckSample(context, link, run + k - DECK_KIND_SPAN);
+        RoadKinds.Road own = seen[DECK_KIND_SPAN], best = own;
+        int bestCount = 0;
+        for (RoadKinds.Road candidate : seen) {
+            int count = 0;
+            for (RoadKinds.Road other : seen)
+                count += java.util.Objects.equals(id(candidate), id(other)) ? 1 : 0;
+            if (count > bestCount || count == bestCount && java.util.Objects.equals(id(candidate), id(own))) {
+                best = candidate;
+                bestCount = count;
+            }
+        }
+        return best;
+    }
+
+    /** Runs each side of a run that vote on its deck's kind ({@link #deckRoad}). */
+    private static final int DECK_KIND_SPAN = 2;
+
+    private static String id(RoadKinds.Road road) {
+        return road == null ? null : road.id();
+    }
+
+    /** The road kind of the land's biome under the middle of the road halfway along run {@code run}. */
+    private static RoadKinds.Road deckSample(CityWorldGenerator context, Highways.Link link, long run) {
+        int last = link.x().length - 1;
+        int i = (int) Math.max(0, Math.min(last, Math.round((run * DECK_KIND_RUN + DECK_KIND_RUN / 2.0) / Highways.STEP)));
+        var biome = context.landBiomeAt((int) Math.floor(link.x()[i]), (int) Math.floor(link.z()[i]));
+        // (of kinds that fit alike, one for the whole road: drawn by its two ends)
+        long salt = Double.doubleToLongBits(link.x()[0]) * 31 ^ Double.doubleToLongBits(link.z()[0]) * 17
+                ^ Double.doubleToLongBits(link.x()[last]) * 7 ^ Double.doubleToLongBits(link.z()[last]);
+        return RoadKinds.forOpenHighway(context, biome, salt);
+    }
+
+    /**
+     * For the probe ({@code survey:parking}): the road kind a highway's deck takes this far along it and whether it is
+     * laid in that kind's surface ("cityworld:highway", "... laid", "... (no slab)"), or null for the world's deck.
+     */
+    public String deckKindName(CityWorldGenerator context, Highways.Link link, double along) {
+        DeckKinds kinds = deckKinds(context);
+        if (kinds == null)
+            return null;
+        RoadKinds.Road road = deckRoad(context, link, (long) Math.floor(along / DECK_KIND_RUN));
+        if (road == null)
+            return null;
+        return road.id() + (road.surface() == null ? "" : slabbedSurface(road.surface()) ? " laid" : " (no slab)");
+    }
+
+    /** Whether every block of a surface has a slab of its own (a highway's half steps). */
+    private static boolean slabbedSurface(RoadKinds.Surface surface) {
+        for (Material m : surface.blocks())
+            if (m.getBlock() == null || kindSlab(m.getBlockState()) == null)
+                return false;
+        return true;
+    }
+
+    /** {@link #slabOf} a road kind's block, found once a block (it is asked for every column of a deck). */
+    private static BlockState kindSlab(BlockState block) {
+        return KIND_SLABS.computeIfAbsent(block.getBlock(), b -> Optional.ofNullable(slabOf(b.defaultBlockState()))).orElse(null);
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<net.minecraft.world.level.block.Block, Optional<BlockState>> KIND_SLABS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The deck's road kinds for one drawing (8.0), or null: the world lays no kinds (one made before 7.8), or a road
+     * mod's surface or a pack's {@code street/surface} palette decides the deck ({@link #highwayPavement}).
+     */
+    private DeckKinds deckKinds(CityWorldGenerator context) {
+        if (!context.roadKinds)
+            return null;
+        var streetPool = me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_SURFACE;
+        if (!me.daddychurchill.CityWorld.Support.Palettes.poolFor(context, streetPool).isEmpty()
+                || me.daddychurchill.CityWorld.Support.RoadKit.forWorld(context) != null)
+            return null;
+        return new DeckKinds(me.daddychurchill.CityWorld.Support.Palettes
+                .poolFor(context, me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES).isEmpty());
     }
 
     /**
@@ -3436,6 +3583,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         CountryRail countryRail = context(chunk).countryRail;
         if (countryRail != null)
             countryRail.dropStarts(chunk);
+        CountryHighways countryHighways = context(chunk).countryHighways; // (and off its highways between towns)
+        if (countryHighways != null)
+            countryHighways.dropStarts(chunk);
         // A set kept to the wild (settings structures.wildernessOnly, or #cityworld:wilderness_only) is taken back out
         // of a chunk the city would build: Arboria's ponds are structures, and every one of them cut a city in two
         // (a player's report, 2026-10-29). Done after vanilla's placement, with its own public setter, so the start
