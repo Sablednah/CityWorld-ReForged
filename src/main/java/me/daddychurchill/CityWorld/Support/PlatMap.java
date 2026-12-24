@@ -93,7 +93,7 @@ public class PlatMap {
 	}
 
 	/**
-	 * The tier of each road of this plan where it is not the grid's own answer (7.8, {@code worldgen/RoadKinds}),
+	 * The tier of each road of this plan where it is not the grid's own answer (8.0, {@code worldgen/RoadKinds}),
 	 * by {@code x * Width + z}; null where none differs. See {@link #retierRoads}.
 	 */
 	private String[] roadTiers;
@@ -599,7 +599,7 @@ public class PlatMap {
 					(originZ + z0) * SupportBlocks.sectionBlockWidth)
 					&& HeightInfo.isBuildableAt(generator, (originX + x1) * SupportBlocks.sectionBlockWidth,
 							(originZ + z1) * SupportBlocks.sectionBlockWidth);
-			// a main road runs on through (7.8, worldgen/RoadKinds): only side streets go missing
+			// a main road runs on through (8.0, worldgen/RoadKinds): only side streets go missing
 			if (clear && generator.roadKinds && !me.daddychurchill.CityWorld.worldgen.RoadKinds.SIDE.equals(
 					me.daddychurchill.CityWorld.worldgen.RoadKinds.tier(generator, originX + (x0 + x1) / 2, originZ + (z0 + z1) / 2)))
 				clear = false;
@@ -879,7 +879,7 @@ public class PlatMap {
 	 * @return false when no turn at any position faces a road
 	 */
 	/**
-	 * A road a build's driveway may be turned to face: any road, and in a world made with 7.8 or later not a
+	 * A road a build's driveway may be turned to face: any road, and in a world made with 8.0 or later not a
 	 * street in a tunnel or over water (a bridge, its ramp, a deck on piles), which has a wall or a parapet where
 	 * the drive would join. By the land alone, since this is asked while the platmap is planned.
 	 */
@@ -991,8 +991,8 @@ public class PlatMap {
 	public boolean placeSpecificClip(CityWorldGenerator generator, Odds odds, Clipboard clip) {
 		// A build with a driveway (a forecourt, a car park, a drive) is turned and sited so that the driveway
 		// meets one of this platmap's roads. Where no site and turn of the platmap manages that, a world made
-		// before 7.8 lets it take its chances like any other build (and its driveway then meets whatever is
-		// there); from 7.8 it is not built in this district at all (owner, 2026-12-19, of a gas station whose
+		// before 8.0 lets it take its chances like any other build (and its driveway then meets whatever is
+		// there); from 8.0 it is not built in this district at all (owner, 2026-12-19, of a gas station whose
 		// only road was a bridge: "if they have no non-bridge roads dont place that building").
 		if (!clip.driveways.isEmpty() && !clip.ocean) {
 			if (placeClipByDriveway(generator, odds, clip))
