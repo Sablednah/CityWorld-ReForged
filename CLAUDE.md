@@ -22,6 +22,21 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
+## ▶ Resume here (2026-12-24): v8.0.0 IS RELEASED (railways, road kinds, highways; twelve jars)
+
+Owner: "ok - all good - lets get this realeased". Tag `v8.0.0` at master `2ec87996`; GitHub release (twelve jars,
+latest); CurseForge 10579543–10579557 (run 51610104661); CI 51605775100 green; scan 0/0/0 on all twelve; wiki pushed
+(+507); announcer 51610274125; WEBSITE.md noted; fleet `DEPLOYED-v8.0.0` on 19 instances. Every line is committed
+and pushed (bump commits in memory `cityworld-release-and-curseforge`). **Found at the gate and fixed in 8.0.0:**
+the highways between towns on CityWorld land were never built on ten lines (a port round dropped
+`CountryHighways.of` / `dropStarts` from their generator AND the self-test check, so every self-test passed:
+memory `port-merges-drop-hunks-silently`); 1.20.1's new block tags were in `tags/block/` (1.20.1 reads
+`tags/blocks/`: the viaduct/arch tags and `road/unpaved` had been empty there); a parked Choo Choo train came apart
+(spacing 3.35, heading inside `ChooChooEngine`). The long account below is how 8.0 was built; the "uncommitted"
+in it describes the day. The port tools (`port-rail2.py`, now mapping 1.20.1's tag folders; `lost-hunks.py`;
+`vsmaster.py`) are in `~/.cache/cityworld-roads710/tools/`. Not done: nothing queued; his standing to-dos are under
+"Open items carried forward".
+
 ## ▶ Where this is, and what's next (2026-12-12)
 
 **▶ 2026-12-18 night: ROUNDS 3 TO 5 ARE COMMITTED LOCALLY on all twelve lines (owner: "ok all those worked, great!",
