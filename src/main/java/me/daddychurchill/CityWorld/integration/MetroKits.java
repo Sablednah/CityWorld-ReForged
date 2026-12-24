@@ -27,7 +27,7 @@ import me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData;
  * <p>The whole network is one track, decided when the first chunk with the subway in it is drawn and kept in the
  * world's record ({@code data/cityworld_tracks.json}, as {@link #KEY}); a world begun in rails stays in rails when a
  * train mod is added, and a world begun in a mod's track whose mod has gone carries on in rails (its tunnels then have
- * none: they are drawn for the mod's track). Only in a world made with road styles (7.8 on): older worlds' subways are
+ * none: they are drawn for the mod's track). Only in a world made with road styles (8.0 on): older worlds' subways are
  * rails as they always were, the chunks still to be made included.
  * <p>A mod that keeps a network of its own beside the blocks is handed each line ({@link Subway.Line}) when a chunk of it
  * comes in at full: the line is set out off the server thread ({@link MetroLine}), and the kit told on it.

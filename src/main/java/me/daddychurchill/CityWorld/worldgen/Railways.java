@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
  * that is BUILT ({@link Highways#builtFrom}: a road left out of a triangle has no line either), a pure function of the
  * seed and the {@link CitySites} (and of the highways, which are one too), planned once per link and drawn chunk by
  * chunk ({@link RailwayDrawing}). Vanilla rails, taken through the subway's rail kit ({@code Support/Railway}) so a rail
- * mod that fills those pools upgrades them. On with {@code cities.railways.enabled}, in a world made with 7.8 or later.
+ * mod that fills those pools upgrades them. On with {@code cities.railways.enabled}, in a world made with 8.0 or later.
  *
  * <p><b>A link.</b> At each end a station: a straight, level run of {@link #STATION_LEN} cells on a compass axis
  * (the axis the two cities lie further apart along), starting {@link #STATION_GAP} blocks past the city's edge, on a

@@ -87,7 +87,7 @@ public final class Highways {
         }
 
         /**
-         * Half the deck's width this far along (7.10): the road's own ({@code half}: a dual carriageway's or a
+         * Half the deck's width this far along (8.0): the road's own ({@code half}: a dual carriageway's or a
          * motorway's) in the open, narrowing a block every {@link #WIDEN_EVERY} to the street's ({@code base}) by
          * {@link #WIDEN_FROM} blocks from each gate.
          */
@@ -143,7 +143,7 @@ public final class Highways {
     }
 
     /**
-     * @param taut a world made with 7.10 or later: the deck is the tightest line within {@code highways.smoothing}
+     * @param taut a world made with 8.0 or later: the deck is the tightest line within {@code highways.smoothing}
      *             blocks of the ground ({@link #taut}), not a rolling average of it. Off, a world plans its highways
      *             as it did, so a road half built when the game was updated goes on at the height it had.
      */
@@ -176,13 +176,13 @@ public final class Highways {
 
     /** How many cells a highway may reach past empty ones to the next city ({@code highways.reach}). */
     private final int reach;
-    /** How far the deck may leave the ground to run straight ({@code highways.smoothing}, 7.10 worlds), or 0. */
+    /** How far the deck may leave the ground to run straight ({@code highways.smoothing}, 8.0 worlds), or 0. */
     private final int band;
-    /** The least districts across both a road's cities are for it to be a dual carriageway, a motorway (7.10); 0 never. */
+    /** The least districts across both a road's cities are for it to be a dual carriageway, a motorway (8.0); 0 never. */
     private final int dualFrom, motorwayFrom;
     /** Whether a road ends at a bigger road of the same city that it meets on its way in ({@code highways.merge}). */
     private final boolean merges;
-    /** Whether the longest road of a triangle of roads is left out ({@code highways.prune}, 7.10 worlds). */
+    /** Whether the longest road of a triangle of roads is left out ({@code highways.prune}, 8.0 worlds). */
     private final boolean prune;
     /** Half the widest deck any road of this world has: what everything that asks "is a highway near" allows for. */
     private final int maxHalf;
@@ -201,12 +201,12 @@ public final class Highways {
 
     private final boolean joinsRails;
 
-    /** Whether a bridge's railing and a median's barrier are joined into a wall (worlds made with 7.10 or later). */
+    /** Whether a bridge's railing and a median's barrier are joined into a wall (worlds made with 8.0 or later). */
     public boolean joinsRails() {
         return joinsRails;
     }
 
-    /** Half the deck's width for a road between these two cities (7.10): by the smaller of them. */
+    /** Half the deck's width for a road between these two cities (8.0): by the smaller of them. */
     private int halfBetween(CitySites.Site a, CitySites.Site b) {
         int size = Math.min(a.districts(), b.districts());
         int dual = Math.max(DUAL_HALF, halfWidth + DUAL_MORE);
@@ -307,7 +307,7 @@ public final class Highways {
 
     /**
      * The cell the city in cell {@code (cx, cz)} BUILDS its highway to eastward or southward: its {@link #partner},
-     * unless that road is the longest side of a triangle of roads (7.10, {@code highways.prune}). Three cities each
+     * unless that road is the longest side of a triangle of roads (8.0, {@code highways.prune}). Three cities each
      * linked to the other two need only two of the roads, and the third was the long way round drawn straight.
      * Every city stays joined to every city it was joined to: a road left out is the longest of a ring of three,
      * and the other two still join its ends (the longest road of any ring is never needed to hold a network
@@ -589,7 +589,7 @@ public final class Highways {
                     wanted.add(new Object[] { cx, cz, dir, here, there });
                 }
             }
-        // of the roads that could reach here, the ones that are built (7.10: not a triangle's longest side); asked only
+        // of the roads that could reach here, the ones that are built (8.0: not a triangle's longest side); asked only
         // of these, so only their cities' triangles are worked out
         if (prune && !wanted.isEmpty()) {
             List<int[]> ask = new ArrayList<>();
@@ -756,7 +756,7 @@ public final class Highways {
     }
 
     /**
-     * A world made with 7.10 or later: a gate is found from outside the city inwards, and its street is paved on past
+     * A world made with 8.0 or later: a gate is found from outside the city inwards, and its street is paved on past
      * the city's centre line to the next line of streets. A city's edge wanders, and on a row near its rim the walk
      * out from the centre line met open ground at once: the gate stood short of the city, the highway then ran through
      * the city's last chunks, whose own street was drawn across it (owner, 2026-12-17: "highway road cut by farm
@@ -766,7 +766,7 @@ public final class Highways {
     private final boolean gatesFromOutside;
 
     /**
-     * Where a gate's street begins: the city's centre line, or (7.10) the line of streets next past it, away from the
+     * Where a gate's street begins: the city's centre line, or (8.0) the line of streets next past it, away from the
      * gate, so the street always reaches a crossing.
      */
     private int streetStart(int centre, int outward) {
@@ -971,7 +971,7 @@ public final class Highways {
         Gate ga = gateOf(a, b), gb = gateOf(b, a);
         List<double[]> dense = straightRuns ? straightRoute(a, b, ga, gb) : route(a, b, ga, gb);
         double[][] line = resample(dense, STEP);
-        // A straight run's points are the same number to the last bit (7.8). A run along the compass lies on a
+        // A straight run's points are the same number to the last bit (8.0). A run along the compass lies on a
         // chunk's middle line, where a column at the deck's edge is exactly as far out as the deck is wide: with
         // the points a rounding error apart, that column was in the deck at one sample and out of it at the next,
         // and the kerb stepped a block in and out all along the road (owner, 2026-12-18: "still a bit jiggly").
@@ -1162,11 +1162,11 @@ public final class Highways {
         return found;
     }
 
-    /** Whether a road is laid on straight runs and 45-degree runs (7.8): {@link #straightRoute}. */
+    /** Whether a road is laid on straight runs and 45-degree runs (8.0): {@link #straightRoute}. */
     private final boolean straightRuns;
 
     /**
-     * The line between two gates in a world made with 7.8 or later. {@link #route} sets its waypoints out along the
+     * The line between two gates in a world made with 8.0 or later. {@link #route} sets its waypoints out along the
      * straight line from one city to the other, which lies at whatever angle the two cities happen to: a road a few
      * degrees off east ran for a kilometre with its kerbs stepping a block sideways every twenty (owner, 2026-12-18:
      * "ALMOST straight - but has these tiny 1 block wiggles"). Here the waypoints are set out along a line of runs
@@ -1497,7 +1497,7 @@ public final class Highways {
         double perStep = grade * STEP;
         double[] deck = new double[n];
         if (band > 0) {
-            // 7.10: the tightest line that stays within the band of the ground. What must hold comes first (the ends
+            // 8.0: the tightest line that stays within the band of the ground. What must hold comes first (the ends
             // at their gates, a bridge clear of its water, a tube under it), each made a slope the grade can follow;
             // the band is held inside that, and where the ground is steeper than the grade both ways (no line near
             // it can be driven) the line runs halfway between: part cut, part bank
@@ -1779,7 +1779,7 @@ public final class Highways {
     }
 
     /**
-     * The road a column belongs to (7.10, where roads differ in width): the one whose deck's EDGE is nearest, and
+     * The road a column belongs to (8.0, where roads differ in width): the one whose deck's EDGE is nearest, and
      * of two decks it lies on, the one whose centreline is. By centrelines alone a column six blocks from a single
      * road and seven from a motorway's middle went to the single road, as its bank, in the motorway's carriageway.
      * Where every road is one width this is {@link #nearest(List, double, double, double)}.

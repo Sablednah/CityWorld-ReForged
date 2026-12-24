@@ -271,9 +271,9 @@ public class CityWorldSettings {
     public double missingStreets = 1.0;
     public java.util.Optional<Boolean> roadKindsEnabled = java.util.Optional.empty();
     public int mainRoadSpacing = 3, mainRoadJitter = 1;
-    /** Whether a road kind's width is kept (roads.kinds.narrowRoads, 7.9); off, every road is the full ten blocks. */
+    /** Whether a road kind's width is kept (roads.kinds.narrowRoads, 8.0); off, every road is the full ten blocks. */
     public boolean narrowRoads = true;
-    /** One main road in every this many is a highway (roads.kinds.highwayEvery, 7.10); 0 for none. */
+    /** One main road in every this many is a highway (roads.kinds.highwayEvery, 8.0); 0 for none. */
     public int highwayEvery = 3;
     /** Railways across CityWorld's own land (roads.kinds.railways; worldgen/CountryRail): off unless asked for. */
     public CityWorldSettingsData.CountryRailways countryRailways = CityWorldSettingsData.CountryRailways.DEFAULT;
