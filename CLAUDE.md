@@ -508,6 +508,29 @@ start-up; `MetroKits.loaded` no longer skips handed lines. Checked on copies of 
 worlds from his level.dat (graph read with scratchpad `graph3.py`): joined, 0 derailed, `FAILED` 0. Self-test PASS.
 Deployed `DEPLOYED-rail-create-mtr-wip14`. CHANGELOG Fixed. Not checked: "Create's station could not put the train
 together" (two country tracks in his 42 log). The self-test runs without Create: it cannot see a graph gap.
+**2026-12-23, COMMITTED LOCALLY on all twelve at his "commit away"** (master `9a085775`; 1.21.1 `6e591d97`; the others
+one commit each), NOT pushed. **Since then, UNCOMMITTED:** (1) **Mainline stops and parked trains** (owner: "train stops
+and parked trains - can we make those work with this new lot ... a global on/off for both - and then separate track
+type/stops/train amounts selectors"): settings `cities.railways.stops` (true) and `cities.railways.oddsOfTrain` (0.5),
+`RailwayDrawing.trainMods` (fill: gold under a vanilla rail 3 in from the buffers on every track, a Choo Choo train facing
+out; sweep: the sign beside it, toward the other track; the sweep keeps a station's gold/lapis and its standing signs),
+`CountryRailDrawing.trainMods` (lapis mid-platform where a track runs on, gold where it ends, train only where it ends),
+`Railway.marksStops(boolean)` / `parkTrain(ChunkAccess, shift, ...)`. Master's screen: Mainline railways and Metro
+On/Off; Mod support "Mainline stops"/"Metro stops", "Mainline parked trains"/"Metro parked trains". mc1.21.1's screen also
+"Mainline track"/"Metro track" (no Off), "Mainline trains"/"Metro trains" as Both/To drive/On a timetable/None, Metro loops
+there; the short view's Transport is Roads, Road styles, Mainline railways, Metro; on mc1.21.1 the train mods only on
+vanilla track (`TrackKits.of`, `CountryTrack.kitFor`). Read back (seed 8675309, IM, Choo Choo 1.2.0 on NeoForge 21.1.268 in
+a swapped `run/mods`, put back): line 7 four gold stops with signs, a train at each end at odds 1; country Frostfield
+(through, lapis both tracks) and Everhill (terminus, gold, a train). ⚠ A probe's `full` chunks keep their entities in
+`run/world/entities`, which `probe2.sh` does not copy. ⚠ West-east country line -3 no longer exists (every 4): use
+`survey:country:gen:ns:-3:-4:-2` / `we:-18:-9:-7`. Master's self-test PASS (plans unchanged). r21 =
+`~/.cache/cityworld-base-r21/src` = master with the stops, before surfaces. Port to mc1.21.1 done (r20 -> r21, `--keep`
+screen, settings, both drawings: merged by hand); **deployed `DEPLOYED-rail-create-mtr-wip16`** to `1.21.1`. The other ten
+lines NOT ported. (2) **Surfaces (part 4, agent)**: `surfaces.patch` applied to master (src before it
+`~/.cache/cityworld-roads710/master-src-before-surfaces.tgz`): car parks, multi-storey decks and drives paved by the road
+they open onto (`parking` kind field, `#cityworld:road/unpaved`), vanilla highway deck by the kind; probe
+`survey:parking`, self-test `roads.parking`. Read back by me: its car park 3,-16 with `surfpack` 142 red concrete + 46 red
+terracotta, lines 40 + 12 as before, `FAILED` 0. Docs in.
 
 **▶ 2026-12-18 evening: FEEDBACK ROUND 5 (station paths graded, ending at a highway's kerb and crossing a verge;
 brick bridge piers; highway kerbs straight to the block) follows round 4's bullet below, uncommitted.**

@@ -5,7 +5,11 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
-## 8.0.0 (unreleased)
+## 8.0.0 (2026-12-24)
+
+The railways, and the road work built on the way as 7.8, 7.9 and 7.10 (never released on their own: their notes
+follow this section). On every line: 1.20.1 (Forge and Fabric), 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (NeoForge and
+Fabric). Create and Minecraft Transit Railway track and trains are on 1.21.1 only (NeoForge).
 
 ### Added
 
@@ -237,6 +241,18 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   - An interchange's loop has no trains.
   - Customize: **Mainline trains** and **Metro trains** (On / Off, shown when a train mod's track is installed) turn
     each set of trains on or off; off, a line has its track and stations only.
+  - Customize: **Mainline railways** and **Metro** are On / Off under Transport; what a mod brings to them is under Mod
+    support, each rail system its own: **Mainline track** / **Metro track** (shown when a train mod's track is
+    installed), **Mainline stops** / **Metro stops** (Improvement Minecarts), **Mainline parked trains** / **Metro parked
+    trains** (Choo Choo), and where a train mod's track is installed **Mainline trains** / **Metro trains** and **Metro
+    loops**.
+  - **The mainline's stations work with the metro's train mods** (owner: "train stops and parked trains - can we make
+    those work with this new lot"), on both lands, on vanilla track: with Improvement Minecarts each platform track
+    has its stop (gold near the buffers where a track ends, lapis mid-platform where it runs on) and a sign naming the
+    station; with Choo Choo a station may have a train waiting where a track ends, facing out
+    (`cities.railways.stops`, `cities.railways.oddsOfTrain`).
+  - Customize: **Metro loops** (Wide / Tight / None, shown when a train mod's track is installed) is
+    `subways.loops`; a metro in vanilla track keeps its tight loop whatever it says.
 - **Create's track on the railways between cities no longer has the bed's gravel beside it at the track's own
   height.** Where the track runs below the old rail's height (on a bend that climbs, and over the lower half of a
   ramp), the gravel between and beside the two tracks, and the ground of the shoulders, now give way to the track's
@@ -350,6 +366,23 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   biomes). A pack's own station kinds are dealt the same way, by `where.min_districts` / `max_districts`: the
   railway counts a district for every three of the nine districts round the station that are town, from 2 to 4.
 
+- **Car parks, drives and highways follow the road kinds.** Since 7.8 a street is made of its road kind, but a car
+  park, a building's drive out to the street and the highways between cities apart still used the world's one
+  road. Now a surface car park and a multi-storey one (its ground and every deck) are paved as the road they open
+  onto: the most important road beside any chunk of it (a highway before a main road before a side street, the
+  wider first), so a car park of many chunks is one surface throughout. A drive is paved as the road it leads to.
+  A kind made of dirt, gravel or sand (a farm track, a country track) does not make a car park of dirt: only the
+  paved blocks of its surface are used (a construction site's road gives its concrete and leaves its mud out), and
+  where none is left the car park is the world's paving as before; a kind may also name a `parking` surface of its
+  own. CityWorld's own kinds name a paved surface only for industrial roads (concrete), park drives (stone),
+  construction roads (concrete and packed mud) and the sandstone tracks, and the town districts where car parks
+  stand keep the world's road, so out of the box a world looks as before (seed 8675309: 93 car park chunks within
+  ten districts of spawn, all paved as before); a pack's road kinds now reach its car parks. On vanilla land a highway's deck takes the
+  `surface` and `lines` of the road kind for the `highway` tier where it runs (the `outland` district, by the
+  land's biome under the road), where that surface has a slab for the half-block climbs; a road mod's surface and
+  a pack's `street/surface` palette still come first, and CityWorld's own highway kinds name no surface, so the
+  deck is `cities.highways.surface` as before unless a pack says otherwise. In worlds made with 7.8 or later.
+
 ### Changed
 
 - **Worlds generate much faster** (1,024 chunks loaded at once on CityWorld land with the railways on, timed twice
@@ -367,6 +400,14 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ### Fixed
 
+- **A parked Choo Choo train came apart, its coupling chain dropped by the engine** (the owner's, in subway
+  stations; in 7.x as well). Two faults. The engine's heading was written where Choo Choo never reads it (it keeps
+  it in the engine's own `ChooChooEngine` compound), so every parked engine took the rail's direction instead,
+  which turned each one parked facing east or south round; one coupled before it turned held its chain by the far
+  end and broke it at once. And the cars stood 3 blocks apart where Choo Choo's resting gap is about 3.3, so
+  before they were coupled it shoved the carriages apart and they rolled off. Engines now face the way they are
+  parked and the cars stand 3.35 apart (measured: no shove, nothing moves, the heading kept through a save).
+  Trains already parked keep their old state.
 - **A Create train on CityWorld's own land stopped dead, with sparks, at a station where two stretches of a line
   meet** (the owner's, at Oakmouth). The track blocks ran on through the station, but Create's graph of the track
   did not: each stretch was handed to Create with only the first blocks of the next one shown, and Create's builder,
@@ -407,7 +448,7 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   made with 7.8 or later such a build is only ever turned to face an ordinary street, and where a district has none
   for it the build is not placed there.
 
-## 7.10.0 (unreleased)
+## 8.0.0, part 2: highways (built as 7.10.0)
 
 ### Added
 
@@ -468,7 +509,7 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   there). And a street that reaches the city's real edge ends as a street does, with its pavement round the end:
   it was cut off at the chunk's edge as if it went on. Worlds made before 7.8 keep their cities as they were.
 
-## 7.9.0 (unreleased)
+## 8.0.0, part 3: road widths and verges (built as 7.9.0)
 
 ### Added
 
@@ -504,7 +545,7 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 - **Customize: a setting's tooltip went away once the setting was changed**, until the screen was opened again.
   The same on the Structures page. (In every release with a Customize screen.)
 
-## 7.8.0 (unreleased)
+## 8.0.0, part 4: road kinds (built as 7.8.0)
 
 ### Added
 

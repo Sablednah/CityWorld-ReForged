@@ -568,6 +568,8 @@ public class ClipboardLot extends IsolatedLot {
 			boolean[] open = roadOpening(generator, sides[s]);
 			if (open == null)
 				continue;
+			// (8.0: paved as the road it joins, by that road's kind; the world's paving where it gives none)
+			var kindPaving = road.parkingSurface();
 			// the columns between the build's edge and the chunk's edge on that side
 			int from, to;
 			switch (sides[s]) {
@@ -582,7 +584,7 @@ public class ClipboardLot extends IsolatedLot {
 					continue;
 				for (int d = from; d <= to; d++) {
 					int x = alongX ? along : d, z = alongX ? d : along;
-					chunk.setBlock(x, y, z, paving);
+					chunk.setBlock(x, y, z, RoadLot.parkingAt(generator, kindPaving, paving, chunk.getBlockX(x), chunk.getBlockZ(z)));
 					for (int fy = y - 1; fy > floor && chunk.isEmpty(x, fy, z); fy--)
 						chunk.setBlock(x, fy, z, stratum);
 					chunk.setBlocks(x, y + 1, y + 5, z, Material.AIR);

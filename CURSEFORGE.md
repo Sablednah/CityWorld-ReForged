@@ -32,6 +32,21 @@ out for the server.
 
 ## Latest Changes and New Features
 
+**New in 8.0.0: railways, and roads that fit the place.** Cities can now be joined by **railways**: two tracks
+between big cities and one to a small town, on embankments, through cuttings and tunnels and over stone viaducts,
+across roads on the level behind barriers or over and under them on bridges, with a station at each end in one of
+seven kinds (halts, town stations, a city terminus, desert and badlands ones) that a datapack can add to. On
+CityWorld's own land a network runs between the towns, raised on a brick viaduct through the built-up districts
+with shops, offices and workshops in its arches, and its stations sometimes join the subway. **Roads** now suit
+their district and biome: farm tracks and lanes with grass verges, desert and badlands roads, main roads through
+every few streets, dual carriageways and motorways with a median, and highways between the towns over the hills
+and across the sea, with car parks paved like the road they open onto; a datapack can add road kinds of its own.
+On 1.21.1, **Create** or **Minecraft Transit Railway** lays the railways and the subway in its own track, with
+trains to ride or drive; **Improvement Minecarts** gives the stations stops and **Choo Choo** a parked train.
+Customize opens on a short page of the main settings (More options shows the rest), and new chunks generate in
+about 40% less time. Railways start off: turn on **Mainline railways** in Customize. Worlds made before keep their
+roads as they were.
+
 **New in 7.7.1: CityWorld on Fabric, Terralith on 1.20.1, and a statue of Technoblade.** CityWorld now runs on
 **Fabric** as well, on all six Minecraft versions (1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3): the same
 generator, the same cities from the same seed, Customize, F3, JourneyMap, commands and permissions. Download the
@@ -60,14 +75,6 @@ world, much more: wrecked cars and road blocks across the streets, boarded windo
 trails of blood, a research laboratory after the outbreak, and its beds and instruments in the hospitals. A ruin's
 drawers now hold **notes from before**, a dozen written books. New chunks also generate faster in a busy pack, and
 a city on vanilla land no longer has its billboards and kiosks a block in the air.
-
-**New in 7.5.0: the real world's cities, and highways under the sea.** On **Terrarium Expanded**'s Earth the new
-**CityWorld: Terrarium** add-on (below) puts each city where a real one is, sized to it and named after it: London is
-London, its districts Watford, Brent and Sutton, and a market town keeps its own name. Highways now cross the water
-that is really there, a terrain mod's lakes and rivers included, and a long, deep crossing goes **under** the sea in
-a lit **glass tube** that follows the sea bed under the land tunnel's arch. F3 and JourneyMap's info line say which
-city and district you are in. For modders: settlement maps, add-on settings with their own Customize rows, and
-adjusting a borrowed world preset.
 
 ## What you get
 
