@@ -158,7 +158,7 @@ public final class CitySites {
     }
 
     /**
-     * @param closeNotches a city's ground has no notch one or two chunks wide (7.8): see {@link #isCityChunk}
+     * @param closeNotches a city's ground has no notch one or two chunks wide (8.0): see {@link #isCityChunk}
      */
     public CitySites(long seed, int streetLevel, int seaLevel, Heights heights, Rivers rivers,
             CityWorldSettingsData.Cities config, boolean fitToCell,
@@ -647,7 +647,7 @@ public final class CitySites {
      * Whether a whole chunk is city ground: its centre and four corners inside the disc. The same five columns
      * {@code HeightInfo} samples, so "buildable" and "levelled" can never disagree about a chunk.
      *
-     * <p>In a world made with 7.8 or later a notch in that ground is closed too: a chunk outside the wandering edge
+     * <p>In a world made with 8.0 or later a notch in that ground is closed too: a chunk outside the wandering edge
      * with city ground one or two chunks away on both sides of it, along its row or its column, three chunks apart
      * at most. The edge's noise left such notches, and holes, all round a city, and a street planned across one was
      * drawn up to it and on from its far side with nothing between (owner, 2026-12-18: "missing road ... even if
