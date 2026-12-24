@@ -35,7 +35,8 @@ memory `port-merges-drop-hunks-silently`); 1.20.1's new block tags were in `tags
 (spacing 3.35, heading inside `ChooChooEngine`). The long account below is how 8.0 was built; the "uncommitted"
 in it describes the day. The port tools (`port-rail2.py`, now mapping 1.20.1's tag folders; `lost-hunks.py`;
 `vsmaster.py`) are in `~/.cache/cityworld-roads710/tools/`. Not done: nothing queued; his standing to-dos are under
-"Open items carried forward".
+"Open items carried forward". The owner pasted CURSEFORGE.md into the CurseForge page (2026-12-24): nothing of
+8.0.0 is left.
 
 ## ▶ Where this is, and what's next (2026-12-12)
 
