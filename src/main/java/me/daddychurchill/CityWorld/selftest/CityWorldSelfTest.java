@@ -292,6 +292,7 @@ public final class CityWorldSelfTest {
             checkRailways();
             checkStations();
             checkCountryRail();
+            checkCountryHighways();
             checkSpill();
             checkZooCatalog();
             checkFitOuts(server);
@@ -4577,6 +4578,78 @@ public final class CityWorldSelfTest {
             fail("road kinds: no road within six platmaps of the origin is a highway (" + laid + ")");
         if (!laid.containsKey("main") || !laid.containsKey("side"))
             fail("road kinds: no road within six platmaps of the origin keeps the world's own road (" + laid + ")");
+        checkParking(context, width);
+    }
+
+    /**
+     * 8.0: car parks and drives are paved as the road they open onto, by its kind ({@code RoadLot.parkingFor}). On
+     * the roads within six platmaps of the origin: a kind's parking is its surface less the unpaved blocks
+     * ({@code #cityworld:road/unpaved}), so a farm track (dirt path) gives none and a construction road's leaves its
+     * coarse dirt out, and an industrial road's is its concrete. And every chunk of a car park takes the same road.
+     */
+    private void checkParking(CityWorldGenerator context, int width) {
+        java.util.Map<String, String> byKind = new java.util.TreeMap<>();
+        int unpaved = 0, paved = 0;
+        for (int cx = -6 * width; cx < 6 * width; cx++)
+            for (int cz = -6 * width; cz < 6 * width; cz++)
+                if (context.getPlatMap(cx, cz).getMapLot(cx, cz) instanceof me.daddychurchill.CityWorld.Plats.RoadLot road) {
+                    String kind = road.roadKindName(context);
+                    var parking = road.parkingSurface();
+                    String blocks = parking == null ? "none" : parking.blocks().stream().map(m -> m.name())
+                            .sorted().collect(java.util.stream.Collectors.joining("+"));
+                    String was = byKind.putIfAbsent(kind, blocks);
+                    if (was != null && !was.equals(blocks))
+                        fail("parking: two roads of " + kind + " give " + was + " and " + blocks);
+                    if (parking == null)
+                        continue;
+                    for (var m : parking.blocks())
+                        if (m.getBlockState().is(me.daddychurchill.CityWorld.worldgen.RoadKinds.UNPAVED) && unpaved++ < 3)
+                            fail("parking: a car park off " + kind + " is laid in " + m.name() + ", which is unpaved");
+                    paved++;
+                }
+        String farm = byKind.get("cityworld:farm_track (side)"), building = byKind.get("cityworld:construction_road (side)"),
+                works = byKind.get("cityworld:industrial_road (main)");
+        if (farm != null && !farm.equals("none"))
+            fail("parking: a car park off a farm track is laid in " + farm + " (dirt path is not paving)");
+        if (building != null && (building.contains("COARSE_DIRT") || !building.contains("LIGHT_GRAY_CONCRETE")))
+            fail("parking: a car park off a construction road is laid in " + building + " (its concrete, not its dirt)");
+        if (works != null && !works.contains("LIGHT_GRAY_CONCRETE"))
+            fail("parking: a car park off an industrial road is laid in " + works);
+        if (farm == null && building == null && works == null)
+            fail("parking: no farm track, construction road or industrial road within six platmaps of the origin to check");
+        // every chunk of a car park goes by one road
+        int parks = 0, split = 0;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int px = -6; px < 6; px++)
+            for (int pz = -6; pz < 6; pz++) {
+                var platmap = context.getPlatMap(px * width, pz * width);
+                for (int x = 0; x < width; x++)
+                    for (int z = 0; z < width; z++) {
+                        var lot = platmap.getLot(x, z);
+                        if (!(lot instanceof me.daddychurchill.CityWorld.Plats.Urban.ParkingLot
+                                || lot instanceof me.daddychurchill.CityWorld.Plats.Urban.MultiStoreyCarParkLot)
+                                || !seen.add(((long) (platmap.originX + x) << 32) ^ ((platmap.originZ + z) & 0xFFFFFFFFL)))
+                            continue;
+                        parks++;
+                        var road = me.daddychurchill.CityWorld.Plats.RoadLot.parkingRoad(context, platmap, x, z);
+                        // its neighbours of the same kind of lot must go by the same road
+                        int[][] sides = { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } };
+                        for (int[] s : sides) {
+                            int nx = x + s[0], nz = z + s[1];
+                            if (platmap.inBounds(nx, nz) && platmap.getLot(nx, nz) != null
+                                    && platmap.getLot(nx, nz).getClass() == lot.getClass()
+                                    && me.daddychurchill.CityWorld.Plats.RoadLot.parkingRoad(context, platmap, nx, nz) != road
+                                    && split++ < 3)
+                                fail("parking: the car park at chunk " + (platmap.originX + x) + "," + (platmap.originZ + z)
+                                        + " goes by another road than the chunk of it beside it");
+                        }
+                        if (road == null && platmap.frontsRoad(x, z))
+                            fail("parking: the car park at chunk " + (platmap.originX + x) + "," + (platmap.originZ + z)
+                                    + " fronts a road and goes by none");
+                    }
+            }
+        report.put("roads.parking", paved + " road chunks pave a car park their own way; " + parks + " car park chunks, "
+                + split + " split; " + byKind);
     }
 
     /**
@@ -5976,5 +6049,135 @@ public final class CityWorldSelfTest {
         var block = piece.getBlock();
         return block == null ? String.valueOf(piece)
                 : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+
+    /**
+     * 8.0: highways across the gaps between towns on CityWorld's own land (worldgen/CountryHighways). The setting
+     * through its codec; none with it off or in a world made before road kinds; two planners of one seed agree; every
+     * built gap is short enough and bridges no more water than it may; and in the plan, a few built gaps are road from
+     * the junction beyond one end to the junction beyond the other. Proved on a planted fault: one chunk of a gap's
+     * plan turned back to nature must be found.
+     */
+    private void checkCountryHighways() {
+        var data = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
+        var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryHighways.DEFAULT;
+        if (!data.roads().kinds().highways().equals(def))
+            fail("country highways: the settings' default " + data.roads().kinds().highways() + " is not the group's " + def);
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryHighways.CODEC;
+        var absent = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result();
+        var asked = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
+                "{\"enabled\":false,\"longestGap\":640,\"longestBridge\":160,\"giveWay\":true}")).result();
+        if (absent.isEmpty() || !absent.get().equals(def) || asked.isEmpty() || asked.get().enabled()
+                || asked.get().longestGap() != 640 || asked.get().longestBridge() != 160 || !asked.get().giveWay()
+                || asked.get().townReach() != def.townReach())
+            fail("country highways: the setting through its codec reads " + absent + " when absent and " + asked + " when asked for");
+        var off = data.withRoads(data.roads().withKinds(data.roads().kinds().withHighways(def.withEnabled(false))));
+        java.util.function.BiFunction<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, Boolean, CityWorldGenerator> world = (
+                settings, kinds) -> {
+            CityWorldGenerator g = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320, java.util.Optional.empty(),
+                    settings);
+            g.roadKinds = kinds;
+            g.countryHighways = me.daddychurchill.CityWorld.worldgen.CountryHighways.of(g);
+            return g;
+        };
+        if (world.apply(off, true).countryHighways != null)
+            fail("country highways: planned with the setting off");
+        if (world.apply(data, false).countryHighways != null)
+            fail("country highways: planned in a world made before road kinds");
+        CityWorldGenerator one = world.apply(data, true), two = world.apply(data, true);
+        var hw = one.countryHighways;
+        var again = two.countryHighways;
+        if (hw == null) {
+            fail("country highways: none with the setting on");
+            return;
+        }
+        final int reach = 120; // chunks either side of the origin
+        java.util.Map<String, me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap> seen = new java.util.LinkedHashMap<>();
+        int lines = 0;
+        for (int axis = 0; axis < 2; axis++) {
+            boolean ns = axis == 1;
+            for (int index = -reach / 5; index <= reach / 5; index++) {
+                if (!hw.carries(ns, index))
+                    continue;
+                lines++;
+                for (int along = -reach; along <= reach; along++) {
+                    var g = hw.gapAt(ns, index, along);
+                    if (g != null)
+                        seen.putIfAbsent((ns ? "ns " : "we ") + index + " " + g.a(), g);
+                }
+            }
+        }
+        int differ = 0, built = 0, tooLong = 0, tooWide = 0;
+        java.util.List<String> keys = new java.util.ArrayList<>(seen.keySet());
+        java.util.Collections.reverse(keys);
+        for (String k : keys) {
+            var g = seen.get(k);
+            var other = again.gapAt(g.northSouth(), g.index(), me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(g.a()) + 1);
+            if (!g.equals(other))
+                differ++;
+            if (!g.built())
+                continue;
+            built++;
+            if (g.blocks() > hw.settings().longestGap())
+                tooLong++;
+            if (g.widestWater() * 16 > hw.settings().longestBridge())
+                tooWide++;
+        }
+        if (differ > 0)
+            fail("country highways: " + differ + " gaps judged differently by two planners of the same seed");
+        if (tooLong > 0 || tooWide > 0)
+            fail("country highways: built " + tooLong + " gaps longer than " + hw.settings().longestGap() + " blocks and "
+                    + tooWide + " over water wider than " + hw.settings().longestBridge());
+        if (lines == 0 || built == 0) {
+            fail("country highways: " + lines + " highway lines and " + built + " gaps built within " + reach + " chunks of the origin");
+            return;
+        }
+        // the plan: a few built gaps (planning is the costly part), road from beyond one end to beyond the other
+        int checked = 0, broken = 0, roadChunks = 0;
+        me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap planted = null;
+        for (String k : seen.keySet()) {
+            var g = seen.get(k);
+            if (!g.built() || !hw.clear(g) || checked >= 4)
+                continue;
+            checked++;
+            int[] r = highwayRoad(one, g);
+            roadChunks += r[0];
+            broken += r[1];
+            if (planted == null)
+                planted = g;
+        }
+        if (broken > 0)
+            fail("country highways: " + broken + " chunks of " + (roadChunks + broken) + " on " + checked
+                    + " built gaps are not road in the plan");
+        // the planted fault: the middle of the first gap's plan back to nature, in a third planner
+        int caught = -1;
+        if (planted != null) {
+            CityWorldGenerator three = world.apply(data, true);
+            int mid = (planted.first() + planted.last()) / 2;
+            int[] c = me.daddychurchill.CityWorld.worldgen.CountryHighways.chunkOf(planted.northSouth(), planted.index(), mid);
+            PlatMap map = three.getPlatMap(c[0], c[1]);
+            map.recycleLot(c[0] - map.originX, c[1] - map.originZ);
+            caught = highwayRoad(three, planted)[1];
+            if (caught != 1)
+                fail("country highways: a planted break in the plan at chunk " + c[0] + "," + c[1] + " was found " + caught + " times, not once");
+        }
+        report.put("countryhighways.check", lines + " lines, " + seen.size() + " gaps, " + built + " built; " + checked
+                + " built gaps read in the plan, " + roadChunks + " chunks all road; a planted break found " + caught
+                + " time(s); the same judged twice");
+    }
+
+    /** A gap's chunks from the junction beyond one end to the junction beyond the other in a planner's plan: {road, not road}. */
+    private static int[] highwayRoad(CityWorldGenerator g, me.daddychurchill.CityWorld.worldgen.CountryHighways.Gap gap) {
+        int road = 0, not = 0;
+        for (int along = me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(gap.a() - 1);
+                along <= me.daddychurchill.CityWorld.worldgen.CountryHighways.alongOf(gap.b() + 1); along++) {
+            int[] c = me.daddychurchill.CityWorld.worldgen.CountryHighways.chunkOf(gap.northSouth(), gap.index(), along);
+            PlatLot lot = g.getPlatMap(c[0], c[1]).getMapLot(c[0], c[1]);
+            if (lot != null && (lot.style == PlatLot.LotStyle.ROAD || lot.style == PlatLot.LotStyle.ROUNDABOUT))
+                road++;
+            else
+                not++;
+        }
+        return new int[] { road, not };
     }
 }
