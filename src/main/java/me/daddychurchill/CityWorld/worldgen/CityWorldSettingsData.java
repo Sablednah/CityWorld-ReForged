@@ -1051,9 +1051,20 @@ public record CityWorldSettingsData(
      * @param stations       whether a station is built by kind (worldgen/StationKinds: a building, a canopy, a
      *                       forecourt, a footbridge, from datapack files); off, every station is the plain platform
      * @param crossings      how a line crosses roads and other lines ({@link RailCrossings})
+     * @param stops          with Improvement Minecarts: each platform track's stop (a lapis block under its rail, gold
+     *                       at a terminus) and a sign beside it naming the station, on both lands' lines, as the
+     *                       subway's ({@code subways.stops})
+     * @param oddsOfTrain    with a train mod that has trains to stand on rails (Choo Choo): a station's odds of one
+     *                       waiting at a platform, as the subway's ({@code subways.oddsOfTrain}; its carriages are
+     *                       {@code subways.trainCarriages})
      */
     public record Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
-            RailCrossings crossings) {
+            RailCrossings crossings, boolean stops, double oddsOfTrain) {
+
+        public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack, boolean stations,
+                RailCrossings crossings) {
+            this(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, true, Subways.TRAIN_ODDS);
+        }
 
         public Railways(boolean enabled, int poweredEvery, boolean levelCrossings, int doubleTrack) {
             this(enabled, poweredEvery, levelCrossings, doubleTrack, true, RailCrossings.DEFAULT);
@@ -1075,15 +1086,27 @@ public record CityWorldSettingsData(
                 // stations by kind (worldgen/StationKinds: a building, a canopy, a forecourt, by the city's size and
                 // the biome, from data/<namespace>/cityworld/station); false: the plain platform, roof and sign
                 Codec.BOOL.optionalFieldOf("stations", true).forGetter(Railways::stations),
-                RailCrossings.CODEC.optionalFieldOf("crossings", RailCrossings.DEFAULT).forGetter(Railways::crossings)
+                RailCrossings.CODEC.optionalFieldOf("crossings", RailCrossings.DEFAULT).forGetter(Railways::crossings),
+                // train mods at the stations, as the subway's (Support/Railway): Improvement Minecarts' stop under a
+                // platform's rail and a sign naming the station; a mod's train (Choo Choo's) waiting at a platform
+                Codec.BOOL.optionalFieldOf("stops", true).forGetter(Railways::stops),
+                Codec.doubleRange(0, 1).optionalFieldOf("oddsOfTrain", Subways.TRAIN_ODDS).forGetter(Railways::oddsOfTrain)
         ).apply(i, Railways::new));
 
         public Railways withEnabled(boolean v) {
-            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings);
+            return new Railways(v, poweredEvery, levelCrossings, doubleTrack, stations, crossings, stops, oddsOfTrain);
         }
 
         public Railways withCrossings(RailCrossings v) {
-            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v);
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, v, stops, oddsOfTrain);
+        }
+
+        public Railways withStops(boolean v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, v, oddsOfTrain);
+        }
+
+        public Railways withOddsOfTrain(double v) {
+            return new Railways(enabled, poweredEvery, levelCrossings, doubleTrack, stations, crossings, stops, v);
         }
     }
 

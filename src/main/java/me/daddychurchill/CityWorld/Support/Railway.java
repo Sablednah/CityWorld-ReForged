@@ -162,7 +162,15 @@ public final class Railway {
      * answered once per server.
      */
     public static boolean marksStops(CityWorldGenerator generator) {
-        if (!generator.getSettings().subwayStops)
+        return marksStops(generator.getSettings().subwayStops);
+    }
+
+    /**
+     * As {@link #marksStops(CityWorldGenerator)} for a rail system's own setting (the mainline's
+     * {@code cities.railways.stops}).
+     */
+    public static boolean marksStops(boolean setting) {
+        if (!setting)
             return false;
         if (net.minecraftforge.fml.ModList.get() != null && net.minecraftforge.fml.ModList.get().isLoaded("improvement_minecarts"))
             return true;
@@ -201,8 +209,13 @@ public final class Railway {
     /** The scoreboard tag a parked vehicle carries naming the vehicle it couples to, ahead of it in the train. */
     public static final String COUPLE_TAG = "cityworld.couple:";
 
-    /** Centre-to-centre spacing of parked vehicles, in blocks (Choo Choo's, measured: see TRAINS-PLAN.md). */
-    static final double SPACING = Double.parseDouble(System.getProperty("cityworld.train.spacing", "3.0"));
+    /**
+     * Centre-to-centre spacing of parked vehicles, in blocks: Choo Choo's resting gap (a coupled locomotive and
+     * carriage settle 3.33 apart, two carriages 3.29). At 3.0 their buffers start too close and Choo Choo shoves the
+     * carriages apart before they are coupled: free, they rolled off, and one that went over 3 blocks from its
+     * neighbour's hook broke the chain (measured on a subway station: 0.08 and 0.18 a tick at 3.0, none at 3.35).
+     */
+    public static final double SPACING = Double.parseDouble(System.getProperty("cityworld.train.spacing", "3.35"));
 
     /**
      * Stands a train on one track: a locomotive at {@code (x, z)} (world block coordinates of its rail) facing
@@ -213,6 +226,16 @@ public final class Railway {
      */
     public static boolean parkTrain(LevelAccessor level, int x, int railY, int z, int dx, int dz, int carriages,
             int room, Odds odds) {
+        var access = level.getChunk(x >> 4, z >> 4);
+        return parkTrain(access, ShiftedRegion.shiftOf(level), x, railY, z, dx, dz, carriages, room, odds);
+    }
+
+    /**
+     * As above, into the chunk being made (its blocks laid at {@code shift} over the coordinates given: a lifted city's,
+     * else 0). A carriage standing past the chunk's edge is saved with it and goes to its own chunk when loaded.
+     */
+    public static boolean parkTrain(net.minecraft.world.level.chunk.ChunkAccess access, int shift, int x, int railY, int z,
+            int dx, int dz, int carriages, int room, Odds odds) {
         List<net.minecraft.world.entity.EntityType<?>> locos = types(LOCOMOTIVE), cars = types(CARRIAGE);
         // an electric line parks an electric locomotive, alone (it couples nothing of Choo Choo's); with both kinds
         // in the pools a coin picks, so a world with only one kind takes no new draw
@@ -223,10 +246,9 @@ public final class Railway {
         }
         if (locos.isEmpty())
             return false;
-        var access = level.getChunk(x >> 4, z >> 4);
         if (!(access instanceof ProtoChunk chunk) || access instanceof net.minecraft.world.level.chunk.ImposterProtoChunk)
             return false;
-        double y = railY + 0.0625 + ShiftedRegion.shiftOf(level);
+        double y = railY + 0.0625 + shift;
         // a Railcraft locomotive pushes along (cos yaw, sin yaw), a minecart's own yaw (0 east, 90 south): one saved
         // with a mob's yaw stood across its track and never moved (measured); Choo Choo heads by ForwardX/Z below
         float yaw = electricLoco ? (float) Math.toDegrees(Math.atan2(dz, dx))
@@ -258,6 +280,14 @@ public final class Railway {
             // track, so on a north-south line its ends stood beside its neighbours' and it never coupled.
             tag.putDouble("ForwardX", dx);
             tag.putDouble("ForwardZ", dz);
+            // a locomotive reads its heading from its engine's own compound, not the top level: with none there it
+            // took the rail's (west on an east-west track, north on a north-south one), so a train parked facing
+            // east or south stood backwards, and one coupled before it turned broke its chain (seen in a player's
+            // world: every chain dropped lay at an east-facing engine)
+            CompoundTag engine = new CompoundTag();
+            engine.putDouble("ForwardX", dx);
+            engine.putDouble("ForwardZ", dz);
+            tag.put("ChooChooEngine", engine);
             tag.putFloat("PassengerNose", (float) Math.toDegrees(Math.atan2(dz, dx)));
             tag.putInt("TwoSeatVersion", 1); // with a nose and no version, Choo Choo takes it for an old one-seat save
                                              // and swaps the carriage for its single cart

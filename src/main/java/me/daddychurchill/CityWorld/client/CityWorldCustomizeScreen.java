@@ -463,9 +463,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // 2026-12-20, turned that one on, chose "Cities apart" and found no railway: "i set them to be on")
         // (8.0, owner 2026-12-21: one row a rail system, its switch and its track together: Off, Automatic, Vanilla
         // track, then each track mod that is installed and only those)
-        String[] mainline = trackChoices(cities.railways().enabled() || roads.kinds().railways().enabled());
-        CycleButton<String> railwaysButton = cycle("Mainline railways", mainline, mainline[0], this::trackLabel,
-                v -> setRailways(!OFF.equals(v), null));
+        // (8.0, owner 2026-12-23: "metro on/off and mainline on/off are features - but track type - stations/stops on/off
+        // and parked train chances - are "mods" features": the switch here, the rest under Mod support)
+        CycleButton<Boolean> railwaysButton = onOff("Mainline railways",
+                cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v, null));
         stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Railways between the cities. On vanilla land (Cities apart, with highways): a line beside each highway, "
                         + "from a station outside one city to a station outside the other, on cuttings, banks, viaducts "
@@ -625,8 +626,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Basements", includeBasements, v -> includeBasements = v));
         pair(row, onOff("Sewers", includeSewers, v -> includeSewers = v));
         pair(row, onOff("Cisterns", includeCisterns, v -> includeCisterns = v));
-        String[] metro = trackChoices(includeSubways);
-        pair(row, tip(cycle("Metro", metro, metro[0], this::trackLabel, v -> includeSubways = !OFF.equals(v)),
+        pair(row, tip(onOff("Metro", includeSubways, v -> includeSubways = v),
                 "Subway lines under the cities: stations under the busier districts, tunnels between them, and an "
                         + "interchange where two lines cross."));
         pair(row, onOff("Mines", includeMines, v -> includeMines = v));
@@ -753,10 +753,21 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> Component.literal(v == 0 ? "Off" : v + " chunks"), v -> bankPlazaRadius = v),
                 "With Modernlife: the paved square kept open at a new world's spawn for its bank"));
         // train mods: nothing is drawn without them (Improvement Minecarts' stops; Choo Choo's trains)
-        pair(row, tip(onOff("Train stops", subwayStops, v -> subwayStops = v),
-                "With Improvement Minecarts: every platform gets its stop block and a sign naming the station"));
-        pair(row, tip(chance("Parked trains", oddsOfTrain, v -> oddsOfTrain = v),
-                "With a train mod (Choo Choo): a station's odds of a train waiting at a platform"));
+        // (each rail system its own: cities.railways.stops/oddsOfTrain, subways.stops/oddsOfTrain)
+        pair(row, tip(onOff("Mainline stops", cities.railways().stops(), v -> cities = cities.withRailways(
+                cities.railways().withStops(v))),
+                "With Improvement Minecarts: every platform of the mainline railways gets its stop block and a sign"
+                        + " naming the station"));
+        pair(row, tip(onOff("Metro stops", subwayStops, v -> subwayStops = v),
+                "With Improvement Minecarts: every platform of the metro gets its stop block and a sign naming the"
+                        + " station"));
+        pair(row, tip(chance("Mainline parked trains", Chance.nearest(cities.railways().oddsOfTrain()),
+                v -> cities = cities.withRailways(cities.railways().withOddsOfTrain(v.value))),
+                "With a train mod that has trains to stand on rails (Choo Choo): a mainline station's odds of a"
+                        + " train waiting where its line ends"));
+        pair(row, tip(chance("Metro parked trains", oddsOfTrain, v -> oddsOfTrain = v),
+                "With a train mod that has trains to stand on rails (Choo Choo): a metro station's odds of a train"
+                        + " waiting at a platform"));
         pair(row, tip(onOff("Smooth bends", smoothBends, v -> smoothBends = v),
                 "With Slash Rails: every subway bend is smoothed the first time it loads, as its Track Smoother would"));
         pair(row, tip(onOff("Electric line", electricSubways, v -> electricSubways = v),
@@ -1428,7 +1439,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             "Chests in bunkers", "Spawners in bunkers", "Spawners in subways", "Chest odds: mines",
             "Chest odds: bunkers", "Mine alcove odds", "Tree style", "Tree density", "Under-floating fill",
             "Ruralness", "Wild plants", "Climate warmth", "Biome scale", "Modded biomes", "Modded biome share",
-            "Rivers", "Oceans", "Ocean share", "Metro", "Highways between towns");
+            "Rivers", "Oceans", "Ocean share", "Metro", "Metro stops", "Metro parked trains",
+            "Highways between towns");
 
     /** Every option widget by its label, for {@link #applyLand}. */
     private final java.util.Map<String, AbstractWidget> byLabel = new java.util.HashMap<>();

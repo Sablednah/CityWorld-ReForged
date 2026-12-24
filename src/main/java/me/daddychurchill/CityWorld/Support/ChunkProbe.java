@@ -1883,6 +1883,10 @@ public final class ChunkProbe {
                 surveyZones(level);
                 return;
             }
+            if (spec.startsWith("survey:parking")) { // 8.0: car parks, drives and highway decks by road kind
+                me.daddychurchill.CityWorld.worldgen.ParkingSurvey.run(level);
+                return;
+            }
             if (spec.startsWith("survey:roads")) {
                 surveyRoads(level);
                 return;
