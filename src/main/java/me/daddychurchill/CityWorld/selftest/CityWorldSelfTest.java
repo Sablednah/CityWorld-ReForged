@@ -4185,7 +4185,7 @@ public final class CityWorldSelfTest {
     }
 
     /**
-     * Road kinds (7.8, worldgen/RoadKinds): CityWorld's own files are read, the main roads of the grid come 2 to 4
+     * Road kinds (8.0, worldgen/RoadKinds): CityWorld's own files are read, the main roads of the grid come 2 to 4
      * lines apart on both axes and answer the same asked again, and the self-test's world (made now, so stamped for
      * them) lays a kind on some of its roads and leaves the world's one road on the rest.
      */
@@ -4390,7 +4390,7 @@ public final class CityWorldSelfTest {
     }
 
     /**
-     * 7.10: a highway's deck is the tightest line in a band round the ground ({@code Highways.taut}). On bands made at
+     * 8.0: a highway's deck is the tightest line in a band round the ground ({@code Highways.taut}). On bands made at
      * random: it stays in its band, keeps to the grade the band was made for, is straight where a straight line
      * fits, and is no longer than the middle of the band (which any smoothing may fall back on).
      */
@@ -4513,7 +4513,7 @@ public final class CityWorldSelfTest {
                 fail("road kinds: main " + (northSouth ? "north-south" : "east-west") + " roads come " + least + " to "
                         + most + " lines apart (2 to 4)");
             report.put("roads.mains." + (northSouth ? "ns" : "we"), mains + " of 6001, " + least + " to " + most + " apart");
-            // 7.10: one main road in every three is a highway, and only a main road is one
+            // 8.0: one main road in every three is a highway, and only a main road is one
             int highways = 0;
             for (int line = -3000; line <= 3000; line++)
                 if (me.daddychurchill.CityWorld.worldgen.RoadKinds.mainLine(PLAN_SEED, northSouth, line, 3, 1)
@@ -4566,7 +4566,7 @@ public final class CityWorldSelfTest {
                 }
         report.put("roads.crossings", oneLine + " with one line built, " + crossed + " of another tier");
         report.put("roads.laid", laid.toString());
-        // widths (7.9): CityWorld's own lanes and tracks are narrower than the ten blocks, the town's roads are not
+        // widths (8.0): CityWorld's own lanes and tracks are narrower than the ten blocks, the town's roads are not
         report.put("roads.verges", verges.toString());
         if (verges.getOrDefault(0, 0) == 0 || verges.size() < 2)
             fail("road widths: of the roads within six platmaps of the origin, by verge: " + verges
