@@ -2185,6 +2185,86 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	/**
+	 * What a car park or a drive that opens onto this road is paved in (8.0), from its road kind
+	 * ({@code worldgen/RoadKinds}: the kind's {@code parking}, else the paved blocks of its surface); null where the
+	 * kind gives none, or the world lays no kinds (a world made before 7.8), and the car park is
+	 * {@link #cityPavement} as it always was.
+	 */
+	public me.daddychurchill.CityWorld.worldgen.RoadKinds.Surface parkingSurface() {
+		return road == null ? null : road.parking();
+	}
+
+	/**
+	 * How much this road counts for when a car park meets several (8.0): a highway before a main road before a side
+	 * street, then the wider roadway first.
+	 */
+	private int importance() {
+		int level = me.daddychurchill.CityWorld.worldgen.RoadKinds.HIGHWAY.equals(tierName) ? 2
+				: me.daddychurchill.CityWorld.worldgen.RoadKinds.MAIN.equals(tierName) ? 1 : 0;
+		int width = road == null ? me.daddychurchill.CityWorld.worldgen.RoadKinds.FULL_WIDTH
+				: me.daddychurchill.CityWorld.worldgen.RoadKinds.FULL_WIDTH - 2 * road.verge();
+		return level * 64 + width;
+	}
+
+	/**
+	 * What the lot at {@code platX, platZ} — a car park, one chunk of a bigger one — is paved in (8.0, a world that
+	 * lays road kinds): the {@link #parkingSurface} of the road it opens onto. Every chunk of the lot answers alike:
+	 * the lot is the chunks of its own kind joined to it side by side in the platmap, and of every road beside any of
+	 * them the one that counts most ({@link #importance}), then the one furthest north, then west, is the one. Null:
+	 * that road's kind gives none, there is no such road, or the world lays no kinds; {@link #cityPavement} then.
+	 * Reads this platmap's own plan only.
+	 */
+	public static me.daddychurchill.CityWorld.worldgen.RoadKinds.Surface parkingFor(CityWorldGenerator generator,
+			PlatMap platmap, int platX, int platZ) {
+		RoadLot road = parkingRoad(generator, platmap, platX, platZ);
+		return road == null ? null : road.parkingSurface();
+	}
+
+	/** The road a car park's paving goes by ({@link #parkingFor}), or null. */
+	public static RoadLot parkingRoad(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+		if (!generator.roadKinds || !platmap.inBounds(platX, platZ))
+			return null;
+		PlatLot self = platmap.getLot(platX, platZ);
+		if (self == null)
+			return null;
+		Class<?> kind = self.getClass();
+		boolean[] seen = new boolean[PlatMap.Width * PlatMap.Width];
+		java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+		todo.add(new int[] { platX, platZ });
+		seen[platX * PlatMap.Width + platZ] = true;
+		RoadLot best = null;
+		int[][] sides = { { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 } };
+		while (!todo.isEmpty()) {
+			int[] at = todo.poll();
+			for (int[] s : sides) {
+				int nx = at[0] + s[0], nz = at[1] + s[1];
+				if (!platmap.inBounds(nx, nz) || seen[nx * PlatMap.Width + nz])
+					continue;
+				PlatLot lot = platmap.getLot(nx, nz);
+				if (lot instanceof RoadLot road) {
+					if (best == null || road.importance() > best.importance()
+							|| road.importance() == best.importance() && (road.chunkZ < best.chunkZ
+									|| road.chunkZ == best.chunkZ && road.chunkX < best.chunkX))
+						best = road;
+				} else if (lot != null && lot.getClass() == kind) {
+					seen[nx * PlatMap.Width + nz] = true;
+					todo.add(new int[] { nx, nz });
+				}
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * The block of a cell of a car park or a drive (8.0): {@code surface}'s there (a mix laid cell by cell, as a road
+	 * of it is), or {@code fallback} where it is null.
+	 */
+	public static Material parkingAt(CityWorldGenerator generator,
+			me.daddychurchill.CityWorld.worldgen.RoadKinds.Surface surface, Material fallback, int blockX, int blockZ) {
+		return surface == null ? fallback : surface.at(generator.getWorldSeed(), blockX, blockZ);
+	}
+
+	/**
 	 * Whether a drive may join this road here: not where it is a bridge (its deck or a ramp, with a parapet along
 	 * its side and the deck above the street's level) and not in a tunnel. A gas station's forecourt was paved up
 	 * to the side of a bridge and the bridge's parapet cut open for it (owner, 2026-12-19). For drawing: a bridge
