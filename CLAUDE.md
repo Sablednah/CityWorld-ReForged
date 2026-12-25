@@ -74,10 +74,20 @@ roads the long 8.0 account is its first entry.
   out while Terrarium Expanded had no Fabric build). Self-tests PASS, plans unchanged. It needs a patch release of
   those two jars (the owner's call); until then a Fabric Earth world spawns at 0, 0 in the Gulf of Guinea. The
   released 8.0.0 jars of the two lines are kept in `~/.cache/cityworld-released/8.0.0/`.
-- **The add-ons on Fabric** (owner, 2026-12-24: "zoo - compass - Terrarium Compatibility - can we make fabric versions
-  of these"): thirteen local branches `mc<v>-fabric` in the three add-on repos, self-tested on production Fabric
-  servers and looked at in production clients on Vivo. Not pushed, no version bumped, nothing released. The account,
-  the traps and what a release still needs are in memory `cityworld-addons-fabric-port`.
+  Both fixed jars are DEPLOYED to the test instances `1.21.1Fabric` and `1.21.11 fabric` (2026-12-24, over the same
+  version, stamps `DEPLOYED-2d7f1842` / `DEPLOYED-1048bd90`): that is all the owner asked for ("deploy the two
+  cityworld fixes"). The Terrarium add-on's 1.1.0 changelog tells Fabric players about the spawn at 0, 0.
+
+### Released 2026-12-25: the add-ons on Fabric (1.1.0 of all three)
+
+Owner, 2026-12-24: "zoo - compass - Terrarium Compatibility - can we make fabric versions of these", then "bump the
+versions as appropriate and release add ons". Each add-on has a Fabric branch per line (`mc<v>-fabric`) beside its
+NeoForge ones, and one release carries both loaders' jars:
+- **CityWorld Compass 1.1.0**: twelve jars, CurseForge 10590001–10590018; also "Seeking the nearest city".
+- **CityWorld: Zoo 1.1.0**: ten jars, CurseForge 10590096–10590106; also `sounds/credits.md` in lower case.
+- **CityWorld: Terrarium Compatibility 1.1.0**: four jars, CurseForge 10589948–10589952.
+All announced. Each repo's upload script now reads a jar's `-fabric` suffix (CityWorld's rule). The account, the
+traps and the client rig on Vivo are in memory `cityworld-addons-fabric-port` and each add-on's `CLAUDE.md`.
 
 ### Open items carried forward
 
