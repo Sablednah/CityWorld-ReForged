@@ -22,7 +22,12 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Resume here (2026-12-24): v8.0.0 is released; nothing is queued
+## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
+
+**Next (owner, 2026-12-26, asked whether to release 8.0.1 for the two Fabric lines): "ok we'll do another change
+before that".** So no 8.0.1 yet: he names the next change, it goes in first, and the Terrarium spawn fix below ships
+with it. Master is a few docs commits ahead of origin, not pushed (docs only: they fire no CI).
+
 
 Tag `v8.0.0` at master `2ec87996`: railways, road kinds, widths and verges, highways between towns, twelve jars. Every
 line is committed and pushed, and the owner has pasted the CurseForge page. The ids, gates and the release recipe are
@@ -67,12 +72,13 @@ roads the long 8.0 account is its first entry.
   Minecarts, Slash Rails, Railcraft): move them aside for a vanilla number and put them back.
 - **`selftest-one.sh` takes over 45 minutes with two running at once**: never wrap it in a short `timeout`.
 
-### Not released yet (2026-12-24, after 8.0.0): local commits, NOT pushed
+### Not released yet (after 8.0.0): local commits, NOT pushed; they wait for 8.0.1
 
 - **CityWorld, two Fabric lines:** `mc1.21.1-fabric` 2d7f1842 and `mc1.21.11-fabric` 1048bd90 move a new world's spawn
   on Terrarium Expanded's Earth to its own point (the NeoForge lines' server-started fallback; the spike had left it
-  out while Terrarium Expanded had no Fabric build). Self-tests PASS, plans unchanged. It needs a patch release of
-  those two jars (the owner's call); until then a Fabric Earth world spawns at 0, 0 in the Gulf of Guinea. The
+  out while Terrarium Expanded had no Fabric build). Self-tests PASS, plans unchanged. It ships in 8.0.1
+  (see "Resume here"); until then a Fabric Earth world spawns at 0, 0 in the Gulf of Guinea. Only those two lines
+  have Terrarium Expanded, so no other line needs it. The
   released 8.0.0 jars of the two lines are kept in `~/.cache/cityworld-released/8.0.0/`.
   Both fixed jars are DEPLOYED to the test instances `1.21.1Fabric` and `1.21.11 fabric` (2026-12-24, over the same
   version, stamps `DEPLOYED-2d7f1842` / `DEPLOYED-1048bd90`): that is all the owner asked for ("deploy the two
@@ -87,7 +93,9 @@ NeoForge ones, and one release carries both loaders' jars:
 - **CityWorld: Zoo 1.1.0**: ten jars, CurseForge 10590096–10590106; also `sounds/credits.md` in lower case.
 - **CityWorld: Terrarium Compatibility 1.1.0**: four jars, CurseForge 10589948–10589952.
 All announced. Each repo's upload script now reads a jar's `-fabric` suffix (CityWorld's rule). The account, the
-traps and the client rig on Vivo are in memory `cityworld-addons-fabric-port` and each add-on's `CLAUDE.md`.
+traps and the client rig on Vivo are in memory `cityworld-addons-fabric-port` and each add-on's `CLAUDE.md`; the
+tools are in `~/.cache/cityworld-addons-fabric/` (its README lists them). Left for the owner: paste each add-on's
+`CURSEFORGE.md` into its page (they now say Fabric); the 1.1.0 add-on jars are in none of his instances.
 
 ### Open items carried forward
 
