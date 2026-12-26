@@ -72,6 +72,8 @@ emit BIOMES.md                   "Biome-Mods" \
     "> Biome mods and biome datapacks with CityWorld: what works where, and the datapack recipes. Source: \`BIOMES.md\`."
 emit NODES.md                    "Permission-Nodes" \
     "> Permission nodes for servers. Source: \`NODES.md\`."
+emit TRANSLATING.md              "Translating" \
+    "> CityWorld in your language: the two files a language is, how to try yours in game, and where to send it. Source: \`TRANSLATING.md\`."
 
 cat > "$WORK/Home.md" <<'HOME'
 # CityWorld ReForged
@@ -121,6 +123,8 @@ MinecraftForge on 1.20.1.
 - **[Commands](Commands)** — including `/cwlocate structure`, the quickest way to tell whether a structure
   datapack took effect, and `/cwlocate` for biomes.
 - **[Permission Nodes](Permission-Nodes)** — for servers.
+- **[Translating](Translating)** — CityWorld in your language (from 8.1): the screens follow your game's language,
+  and a world's signs and names are written in the language it was made in. How to add a language or correct one.
 
 ## Elsewhere
 
@@ -135,7 +139,7 @@ printf '  %-34s -> %s\n' "(written here)" "Home.md"
 
 # The footer GitHub shows under every wiki page (a page named _Footer). Links only: keep it to three short lines.
 cat > "$WORK/_Footer.md" <<'FOOTER'
-**[Home](Home)** · [Examples](Examples) · [Configuring CityWorld](Configuring-CityWorld) · [Building Palettes](Building-Palettes) · [Custom Schematics](Custom-Schematics) · [Building Kinds](Building-Kinds) · [Make a city of your own](Make-a-City-of-Your-Own) · [Commands](Commands) · [Changelog](https://github.com/Sablednah/CityWorld-ReForged/blob/master/CHANGELOG.md)
+**[Home](Home)** · [Examples](Examples) · [Configuring CityWorld](Configuring-CityWorld) · [Building Palettes](Building-Palettes) · [Custom Schematics](Custom-Schematics) · [Building Kinds](Building-Kinds) · [Make a city of your own](Make-a-City-of-Your-Own) · [Commands](Commands) · [Translating](Translating) · [Changelog](https://github.com/Sablednah/CityWorld-ReForged/blob/master/CHANGELOG.md)
 
 **Get CityWorld:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cityworld-reforged) · [GitHub releases](https://github.com/Sablednah/CityWorld-ReForged/releases) · **Contact:** [report a bug or ask a question](https://github.com/Sablednah/CityWorld-ReForged/issues) · [sablecraft.co.uk](https://sablecraft.co.uk/cityworld-reforged/) · [Discord](https://discord.gg/hfgjYSgE7m)
 

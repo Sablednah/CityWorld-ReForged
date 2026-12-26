@@ -397,6 +397,28 @@ mod's wildflowers grow in CityWorld's fields — and its rice gets flooded paddi
 a plant that can't survive where it was sown is quietly swapped for one that can, so a field is never
 left bare.
 
+## In your language
+
+From 8.1 CityWorld speaks **简体中文, Español, Français, Deutsch and Português** as well as English.
+
+- **The screens and the chat follow your game's language**: the Customize screens, their tooltips and what the
+  commands answer.
+- **A world is written in a language of its own**: its street signs, station boards and shop fronts, and the names
+  of its streets, districts, towns, people and shops. A Chinese world's streets are 中山东路 and 和平大街, a German
+  one's Lindenstraße and Am Markt, with names that belong there. A new world takes the language your game is in
+  when you make it, the **Signs and names** row on the Customize screen chooses another, and a server sets
+  `naming.language`. It is part of the world, so everyone who plays there reads the same signs.
+
+**These translations were written by a machine, and no native speaker has read them through yet.** Expect stiff
+phrasing and the odd wrong word. If you speak one of these languages, corrections are very welcome, and so are new
+languages: a language is two plain text files, you can try yours in your own game without building anything, and
+one wrong word is worth reporting.
+
+- **Send a correction or a new language:** [open a translation issue](https://github.com/Sablednah/CityWorld-ReForged/issues/new?template=translation.yml)
+  (write in your own language if that is easier).
+- **How it works, and how to try your file in game:** [Translating CityWorld](https://github.com/Sablednah/CityWorld-ReForged/wiki/Translating).
+- **Questions, or to say which language you are working on:** `#translations` on [Discord](https://discord.gg/hfgjYSgE7m).
+
 ## Commands
 
 `/cityinfo` tells you what's under your feet, street and place name included; `/cityfind`/`/cityfind lot`/

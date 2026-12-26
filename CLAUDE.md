@@ -25,9 +25,73 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
 **Next (owner, 2026-12-26, asked whether to release 8.0.1 for the two Fabric lines): "ok we'll do another change
-before that".** So no 8.0.1 yet: he names the next change, it goes in first, and the Terrarium spawn fix below ships
-with it. Master is a few docs commits ahead of origin, not pushed (docs only: they fire no CI).
+before that".** So no 8.0.1 yet: the change he then named is **language support** (below), it goes in first, and the
+Terrarium spawn fix ships with it. Master is ahead of origin, NOT pushed: a few docs commits and the language-support commit (a push of that one
+runs CI, and makes the issue form and the guide live).
 
+### In hand (2026-12-26): language support for 8.1.0, committed on master (not pushed), not on the other lines
+
+Owner: "someone asked for translations. Apparently CityWorld is big in China. Can we add language support". Then, to
+my three questions: **"yes go ahead with all three as recommended"** (a new world takes its maker's game language by
+itself; machine translations ship, marked as unread by a speaker; this is **8.1.0**, and the Terrarium spawn fix
+below rides with it), **"spanish/french/german ... and brazil - so portugese"** as well as Chinese, and **"a place
+to ask people to add and correct translations"**: that is `TRANSLATING.md` (also the wiki page Translating) and the
+issue form `.github/ISSUE_TEMPLATE/translation.yml`. **Three kinds of text, each its own way:**
+- **The screens and the command replies:** the reader's own game language. `Support/Say.tr("English %s", args)` makes
+  the key from the English and sends the English as the fallback, so nothing ever shows a raw key.
+  `scripts/gen_lang.py` collects every text into `assets/cityworld/lang/en_us.json`, says what each language lacks,
+  and writes the regional copies (`es_mx` from `es_es`, marked `cityworld.copy_of`). **A Customize row's label is
+  its identity** (the short list, the style locks): `Say.english(component)` gives the English back.
+- **What is written into the world** (signs, street, place, people's, shop, mall, mine and hospital names, the
+  landmark announcements, a book): the WORLD's language. One file a language, `data/<ns>/cityworld/language/<lang>.json`
+  (datapack registry `cityworld:language`, `worldgen/WorldLanguages`): `words`, `lists`, `also` (the other game
+  languages it serves). `Support/WorldText` is what the code asks. **Every sign passes one lookup by its English**
+  (`SupportBlocks.setSignText`, and the four railway classes through `WorldText.written()`, a thread-local set where
+  their drawing is entered): `"SUBWAY"` is `sign.subway`, a number is `{n}`. So a new fixed sign needs no key in the
+  Java, only a line in `scripts/gen_world_lang.py`'s `SIGNS`. `language/en_us.json` is the REFERENCE that script
+  writes (every key with its English), never a language. Names that English joins from adjective and noun are whole
+  lists in a language (`WorldText.named`, picked by the English name's hash: **no extra draw, so the same seed
+  builds the same world in every language**).
+- **Which language a world is in:** `naming.language` where set (the Customize row "Signs and names"; `en_us` is
+  English on purpose), else the generator's `language` stamp, written by `client/WorldTypeLock.stampLanguage` on the
+  Create World screen from the player's game language, else English. A dedicated server has no stamp: its settings.
+- Why the world's language and not the reader's: a sign is a string in the save, cut to fit and decayed letter by
+  letter, and the API, JourneyMap and the commands hand the same name on.
+
+**Gates for this work:** `scripts/gen_lang.py --check`, `scripts/gen_world_lang.py` (exit 1 on a key the code never
+asks for), the self-test's `language.*` keys (a street, place, person, shop and three signs in every language, each
+part different from the English; the reference's keys are the ones the code makes), English names unchanged
+(`~/.cache/cityworld-lang/Names.java`, 19,476 names, sha256 e6dc725f...), and `scripts/sign_scan.py <region dir>
+--latin` on a language world (what is still English in the save).
+
+**Measured 2026-12-26 (master, the working tree):** the self-test PASSES twice running (275 keys: 8.0.0's plus
+seven `language.*`; plan hashes and `roads.laid` are 8.0.0's; the dozen values that differ between the two runs,
+flowers and frames among them, differ by themselves); English names hash the same; a probed world in each of the
+five languages read back from its save has no English fixed word on a sign (117 signs each; the Chinese one has no
+Latin letter at all); a real client on Vivo in `zh_cn` logged the stamp on the Create World screen and drew the row
+"告示牌与名称: 自动（简体中文）" (picture `~/.cache/cityworld-lang/customize_auto_zh.png`). **Not seen on a client:**
+a world CREATED from that screen (the stamp's save and reload is the self-test's `language.stamp`), any language
+but Chinese on the screens, the in-world signs of the four new languages. The jar is DEPLOYED to the owner's
+`CityWork-ReForged` (his word, 2026-12-26; over 8.0.0, stamp `DEPLOYED-lang-8.1-test-c55d05df-dirty`): his to try.
+The four new languages were written by agents to `~/.cache/cityworld-lang/translate-brief.md` and checked with
+`lang_check.py <lang>` beside it; `probe-langs.sh` there makes the per-language worlds in the side build.
+
+**At the 8.1.0 release, besides the usual recipe:** post and pin the `#translations` message (its text is approved
+and kept word for word in memory `cityworld-language-support`), and tell the owner the CurseForge page has a new
+section to paste ("In your language").
+
+**Found by the owner in game (2026-12-26, Chinese):** the Structures screen named vanilla's sets in English (fixed:
+the twenty names and the three realms are texts in `gen_lang.py`'s `EXTRA`; another mod's sets keep their id's
+name; built and deployed to his instance, not seen on a client by me); the Terrarium add-on's rows are English
+because an add-on's rows are its own text (`api.CustomizeRows` takes Components: the add-on must ship its own lang
+files, as must Compass, Zoo and Cyberpunk). **He said yes to translating the add-ons, AFTER the main mod is done**
+("lets get main done first"); he has more CityWorld changes and another add-on coming first; the world type reads "CityWorld" on purpose (a name).
+
+**Not done:** master is not pushed (his word: "commit it on master", no more); nothing is on the eleven other lines (the port must carry `WorldTypeLock`'s hook
+in each Fabric dialect, and the 1.20.1/1.21.1 sign-text formats); the map tooltips (`CityWorldNetwork.describe`,
+`CityPlanOverlay.tooltip`) and schematics' own signs stay English; the Discord channel `#translations` exists (the owner made it, 2026-12-26; to read or post
+there see memory `sablecraft-discord-bot`, and show him a post's text first); no speaker has read any language. The measured state of this round is in memory
+`cityworld-language-support`.
 
 Tag `v8.0.0` at master `2ec87996`: railways, road kinds, widths and verges, highways between towns, twelve jars. Every
 line is committed and pushed, and the owner has pasted the CurseForge page. The ids, gates and the release recipe are

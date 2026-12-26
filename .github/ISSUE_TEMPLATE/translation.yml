@@ -1,0 +1,69 @@
+name: Translation
+description: Add a language, or correct a word or a name in one CityWorld already has.
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A single wrong word is worth reporting. How the two language files work is in
+        [TRANSLATING.md](https://github.com/Sablednah/CityWorld-ReForged/blob/master/TRANSLATING.md).
+        Write in English or in your own language, whichever is easier.
+        Questions first? Ask in #translations on [the Discord](https://discord.gg/hfgjYSgE7m).
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language and, if you know it, Minecraft's code for it.
+      placeholder: "Japanese (ja_jp)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this?
+      options:
+        - A correction to a language CityWorld has
+        - A new language
+        - More names for a language (streets, people, places, shops)
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the text?
+      multiple: true
+      options:
+        - The Customize screens and their tooltips
+        - What a command answers in chat
+        - Signs in the world
+        - Names in the world (streets, places, people, shops)
+        - I am not sure
+  - type: textarea
+    id: lines
+    attributes:
+      label: The lines
+      description: >
+        For a correction: what it says now, and what it should say (a screenshot helps). For a new language or more
+        names: paste the lines, or drag your .json files into this box.
+      placeholder: |
+        Now:    告示牌与名称
+        Better: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: speaker
+    attributes:
+      label: Do you speak this language?
+      options:
+        - It is my first language
+        - I speak it well
+        - I am learning it
+        - No, I used a translator
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Credit
+      description: The name to thank in TRANSLATING.md and the changelog. Leave empty to stay unnamed.

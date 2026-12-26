@@ -209,7 +209,9 @@ public final class Mall {
         this.generator = generator;
         this.seed = odds.getRandomLong();
         this.floors = 2 + odds.getRandomInt(2);
-        this.name = PLACES[odds.getRandomInt(PLACES.length)] + " " + MALL_WORDS[odds.getRandomInt(MALL_WORDS.length)];
+        // a language's own list of whole names (mallNames, "Centro Comercial {place}"); the English one is drawn all the same
+        this.name = generator.text().named("mallNames",
+                PLACES[odds.getRandomInt(PLACES.length)] + " " + MALL_WORDS[odds.getRandomInt(MALL_WORDS.length)]);
         Material[][] palettes = {
                 { Material.WHITE_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.LIGHT_GRAY_CONCRETE },
                 { Material.of(Blocks.SMOOTH_SANDSTONE), Material.ORANGE_TERRACOTTA, Material.of(Blocks.CUT_SANDSTONE) },
@@ -229,6 +231,11 @@ public final class Mall {
         z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
         z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
         return z ^ (z >>> 31);
+    }
+
+    /** A unit's name in the world's language: the list {@code mallShops.<kind>} of whole names, else the English. */
+    String shopNameOf(Kind kind, Odds odds) {
+        return generator.text().named("mallShops." + kind.table, shopName(kind, odds));
     }
 
     static String shopName(Kind kind, Odds odds) {
@@ -600,11 +607,14 @@ public final class Mall {
     }
 
     static String[] splitName(String name) {
-        if (name.length() <= 15)
+        // by drawn width, not by count: a Chinese character is half as wide again as a Latin letter. For Latin text
+        // fit is the fifteen characters it always was.
+        int fit = me.daddychurchill.CityWorld.Support.WorldText.fitting(name, 15);
+        if (fit >= name.length())
             return new String[] { "", name };
-        int cut = name.lastIndexOf(' ', 15);
+        int cut = name.lastIndexOf(' ', fit);
         if (cut < 0)
-            cut = 15;
+            cut = fit;
         return new String[] { name.substring(0, cut).trim(), name.substring(cut).trim() };
     }
 
@@ -680,9 +690,9 @@ public final class Mall {
                 if (e == 0 ? open0 : open1)
                     continue;
                 anchors[e] = odds.getRandomInt(3) == 0 ? Kind.GROCER : odds.getRandomInt(4) == 0 ? Kind.FURNITURE : Kind.DEPARTMENT;
-                anchorNames[e] = anchors[e] == Kind.DEPARTMENT
+                anchorNames[e] = generator.text().named("mallShops." + anchors[e].table, anchors[e] == Kind.DEPARTMENT
                         ? SURNAMES[odds.getRandomInt(SURNAMES.length)] + " " + anchors[e].nouns[odds.getRandomInt(anchors[e].nouns.length)]
-                        : shopName(anchors[e], odds);
+                        : shopName(anchors[e], odds));
             }
             for (int f = 0; f < floors; f++)
                 for (int side = 0; side < 2; side++) {
@@ -739,7 +749,7 @@ public final class Mall {
                     int a = end == 0 ? aA0 + 2 + i : aA1 - 2 - i;
                     for (int c = cA0 + 3; c <= cA1 - 2; c++)
                         if (free(a - 2, a + 2, c - 3, c + 2)) {
-                            kiosks.add(new Kiosk(a, c, shopName(Kind.KIOSK, odds), awnings[odds.getRandomInt(awnings.length)]));
+                            kiosks.add(new Kiosk(a, c, shopNameOf(Kind.KIOSK, odds), awnings[odds.getRandomInt(awnings.length)]));
                             reserve(a - 2, a + 2, c - 3, c + 2);
                             break search;
                         }
@@ -799,7 +809,7 @@ public final class Mall {
                 if (a1 - (pos + w - 1) < 6)
                     w = a1 - pos + 1;
                 Kind kind = kinds[odds.getRandomInt(kinds.length)];
-                units.add(new Unit(floor, side, pos, pos + w - 1, kind, shopName(kind, odds), odds.getRandomLong()));
+                units.add(new Unit(floor, side, pos, pos + w - 1, kind, shopNameOf(kind, odds), odds.getRandomLong()));
                 pos += w + 1;
             }
         }

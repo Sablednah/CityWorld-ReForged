@@ -5,6 +5,35 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 8.1.0 (not released yet)
+
+CityWorld in other languages: Simplified Chinese, Spanish, French, German and Brazilian Portuguese.
+
+### Added
+
+- **The screens and the chat follow your game's language.** The three Customize screens, their tooltips and what the
+  commands answer are translated; a text with no translation shows in English, never as a key.
+- **A world is written in a language.** Street signs, station boards, shop fronts and the names of streets,
+  districts, towns, people, shops, malls, mines and hospitals are part of the world, the same for everyone in it, so
+  they follow the WORLD's language and not each reader's. A new single-player world takes the game language of the
+  player who makes it, where CityWorld has that language; the row **Signs and names** on the Customize screen
+  chooses another, or English; a server sets `naming.language` in its world settings. Each language has names of its
+  own (a Chinese world's streets are 中山东路 and 和平大街, its people 王伟 and 李娜) and lays its signs out its own way.
+- **A language is two plain files**, and a datapack can add one or correct one word of one CityWorld has:
+  [TRANSLATING.md](TRANSLATING.md) says how, how to try it in your own game, and where to send it.
+- The setting `naming.language`.
+
+### Changed
+
+- Nothing for a world made before 8.1: it stays English, and so does every chunk already made. The same seed builds
+  the same world in every language; only what is written differs.
+
+### Known
+
+- **Every translation was written by a machine and none has been read by a native speaker yet.** Corrections are
+  very welcome: [open a translation issue](https://github.com/Sablednah/CityWorld-ReForged/issues/new?template=translation.yml).
+- Still English everywhere: the map tooltips (JourneyMap and the F3 line), signs inside hand-built schematics.
+
 ## 8.0.0 (2026-12-24)
 
 The railways, and the road work built on the way as 7.8, 7.9 and 7.10 (never released on their own: their notes
