@@ -16,6 +16,20 @@ public abstract class OdonymProvider extends Provider {
 
 	public abstract String generateVillagerName(CityWorldGenerator generator, Odds odds);
 
+	/** A person's whole name, in the order the world's language writes one ({@code format.person}). */
+	public String fullName(CityWorldGenerator generator, String given, String surname) {
+		return written(generator).fill("format.person", "{given} {surname}", "given", given, "surname", surname);
+	}
+
+	/** A doctor's name ({@code format.doctor}). */
+	public String doctorName(CityWorldGenerator generator, String surname) {
+		return written(generator).fill("format.doctor", "Dr. {surname}", "surname", surname);
+	}
+
+	private static me.daddychurchill.CityWorld.Support.WorldText written(CityWorldGenerator generator) {
+		return generator == null ? me.daddychurchill.CityWorld.Support.WorldText.ENGLISH : generator.text();
+	}
+
 	/** Just a given (first) name — for composing a household where members share a surname. */
 	public abstract String generateGivenName(CityWorldGenerator generator, Odds odds);
 

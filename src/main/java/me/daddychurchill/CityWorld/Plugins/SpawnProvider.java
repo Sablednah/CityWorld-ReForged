@@ -368,8 +368,8 @@ public class SpawnProvider extends Provider {
                 RESIDENT, null);
         villager.setBaby(child);
         if (surname != null) {
-            villager.setCustomName(Component.literal(
-                    generator.odonymProvider.generateGivenName(generator, odds) + " " + surname));
+            villager.setCustomName(Component.literal(generator.odonymProvider.fullName(generator,
+                    generator.odonymProvider.generateGivenName(generator, odds), surname)));
             if (generator.getSettings().showVillagersNames)
                 villager.setCustomNameVisible(true);
         }
@@ -407,8 +407,8 @@ public class SpawnProvider extends Provider {
                 RESIDENT, null);
         employ(server.getLevel(), villager, Identifier.withDefaultNamespace("cleric"));
         if (generator.getSettings().nameVillagers) {
-            villager.setCustomName(Component.literal(
-                    "Dr. " + generator.odonymProvider.generateSurname(generator, odds)));
+            villager.setCustomName(Component.literal(generator.odonymProvider.doctorName(generator,
+                    generator.odonymProvider.generateSurname(generator, odds))));
             if (generator.getSettings().showVillagersNames)
                 villager.setCustomNameVisible(true);
         }

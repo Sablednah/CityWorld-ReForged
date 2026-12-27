@@ -441,7 +441,8 @@ public class DataBuildingLot extends FinishedBuildingLot {
 
     /** This building's name: the kind's {@code name} with {@code {place}} filled in, or its title. */
     public String name(CityWorldGenerator generator) {
-        String pattern = kind().name().orElse(kind().title());
+        // the kind's name in the world's language: building.<the English name as a key> ("{place} Temple" is building.place_temple)
+        String pattern = generator.text().label("building", kind().name().orElse(kind().title()));
         return pattern.contains("{place}") ? pattern.replace("{place}", PlaceNames.at(generator, chunkX, chunkZ)) : pattern;
     }
 
