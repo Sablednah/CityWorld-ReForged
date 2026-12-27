@@ -53,5 +53,7 @@ public final class CityWorldRegistries {
         DynamicRegistries.register(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
         // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
         DynamicRegistries.register(StationKinds.STATIONS, StationKinds.Kind.CODEC);
+        // what a world is written in (WorldLanguages): the words on its signs and the lists its names come from
+        DynamicRegistries.register(WorldLanguages.LANGUAGES, WorldLanguages.Language.CODEC);
     }
 }

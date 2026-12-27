@@ -1,6 +1,7 @@
 package me.daddychurchill.CityWorld.client;
 
 import java.util.ArrayList;
+import me.daddychurchill.CityWorld.Support.Say;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
 
     public CityWorldStructuresScreen(Screen parent, List<StructureChoices.Entry> entries,
             CityWorldSettingsData.Structures initial, Function<CityWorldSettingsData.Structures, Screen> back) {
-        super(parent, Minecraft.getInstance().options, Component.literal("CityWorld Structures"));
+        super(parent, Minecraft.getInstance().options, Say.tr("CityWorld Structures"));
         this.entries = entries;
         this.initial = initial;
         this.back = back;
@@ -56,8 +57,8 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
     protected void addOptions() {
         buttons.clear();
         List<AbstractWidget> row = new ArrayList<>();
-        row.add(Button.builder(Component.literal("All on"), b -> setAll(true)).width(WIDTH).build());
-        row.add(Button.builder(Component.literal("All off"), b -> setAll(false)).width(WIDTH).build());
+        row.add(Button.builder(Say.tr("All on"), b -> setAll(true)).width(WIDTH).build());
+        row.add(Button.builder(Say.tr("All off"), b -> setAll(false)).width(WIDTH).build());
         flush(row);
         String group = null;
         for (StructureChoices.Entry entry : entries) {
@@ -66,12 +67,12 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
                 group = entry.group();
                 // 1.21.1's OptionsList has no addHeader, so a centred label takes a row
                 this.list.addSmall(new net.minecraft.client.gui.components.StringWidget(WIDTH * 2 + 10, HEIGHT,
-                        Component.literal(group), this.font).alignCenter(), null);
+                        Say.tr(group), this.font).alignCenter(), null);
             }
             // the tooltip through the builder: one given to the button afterwards is gone at its first press
-            Tooltip about = Tooltip.create(Component.literal(describe(entry)));
+            Tooltip about = Tooltip.create(describe(entry));
             CycleButton<Boolean> button = CycleButton.onOffBuilder(placed.get(entry.id())).withTooltip(on -> about)
-                    .create(0, 0, WIDTH, HEIGHT, Component.literal(entry.label()),
+                    .create(0, 0, WIDTH, HEIGHT, Say.tr(entry.label()),
                             (b, on) -> placed.put(entry.id(), on));
             buttons.put(entry.id(), button);
             row.add(button);
@@ -98,18 +99,24 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
         row.clear();
     }
 
-    private static String describe(StructureChoices.Entry entry) {
-        StringBuilder text = new StringBuilder(entry.id());
+    private static Component describe(StructureChoices.Entry entry) {
+        net.minecraft.network.chat.MutableComponent text = Component.literal(entry.id());
         if (!entry.structures().isEmpty()) {
             int shown = Math.min(entry.structures().size(), 8);
-            text.append("\n").append(String.join(", ", entry.structures().subList(0, shown)));
-            if (shown < entry.structures().size())
-                text.append(" and ").append(entry.structures().size() - shown).append(" more");
+            String names = String.join(", ", entry.structures().subList(0, shown));
+            text.append("\n").append(shown < entry.structures().size()
+                    ? Say.tr("%s and %s more", names, entry.structures().size() - shown) : Component.literal(names));
         }
-        text.append("\n").append(entry.realms().isEmpty() ? "Its biomes are in no vanilla realm"
-                : "Found in: " + String.join(", ", entry.realms()));
-        text.append("\n").append(entry.byDefault() ? "On by default" : "Off by default");
-        return text.toString();
+        net.minecraft.network.chat.MutableComponent realms = Component.empty();
+        for (String realm : entry.realms()) {
+            if (!realms.getSiblings().isEmpty())
+                realms.append(", ");
+            realms.append(Say.tr(realm));
+        }
+        text.append("\n").append(entry.realms().isEmpty() ? Say.tr("Its biomes are in no vanilla realm")
+                : Say.tr("Found in: %s", realms));
+        text.append("\n").append(entry.byDefault() ? Say.tr("On by default") : Say.tr("Off by default"));
+        return text;
     }
 
     @Override
@@ -117,7 +124,7 @@ public class CityWorldStructuresScreen extends OptionsSubScreen {
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         footer.addChild(Button.builder(CommonComponents.GUI_DONE, b -> leave(chosen())).width(100).build());
         // back to what CityWorld ships: a fresh page around the empty choice, which is the tag exactly
-        footer.addChild(Button.builder(Component.literal("Defaults"), b -> this.minecraft.setScreen(
+        footer.addChild(Button.builder(Say.tr("Defaults"), b -> this.minecraft.setScreen(
                 new CityWorldStructuresScreen(this.lastScreen, entries, CityWorldSettingsData.Structures.DEFAULT,
                         back))).width(100).build());
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, b -> leave(initial)).width(100).build());

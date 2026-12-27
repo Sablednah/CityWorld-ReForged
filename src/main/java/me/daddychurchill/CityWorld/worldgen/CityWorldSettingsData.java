@@ -107,6 +107,12 @@ public record CityWorldSettingsData(
                 overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, chosen);
     }
 
+    /** These settings with another {@code naming} group (the Customize screen's language; the self-test's). */
+    public CityWorldSettingsData withNaming(Naming chosen) {
+        return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, chosen, mobs,
+                overgrowth, shops, decay, caves, subways, structures, cities, roads, addons, zones);
+    }
+
     /** These settings with another {@code decay} group. */
     public CityWorldSettingsData withDecay(Decay chosen) {
         return new CityWorldSettingsData(features, terrain, spawns, treasures, world, radius, naming, mobs,
@@ -1713,12 +1719,46 @@ public record CityWorldSettingsData(
             List<String> placeStarts,
             List<String> placeEnds,
             String placeFormat,
-            int districtSize) {
+            int districtSize,
+            String language) {
+
+        /** Before {@code language} (8.1): the world writes in English. */
+        public Naming(List<String> villagerGivenNames, List<String> villagerSurnames, List<String> streetTerms,
+                List<String> streetPrefixes, List<String> streetStarts, List<String> streetEnds,
+                List<String> streetSuffixes, List<String> fossilPrefixes, List<String> fossilSuffixes,
+                List<String> professionNames, boolean append, List<String> placeNames, List<String> placeStarts,
+                List<String> placeEnds, String placeFormat, int districtSize) {
+            this(villagerGivenNames, villagerSurnames, streetTerms, streetPrefixes, streetStarts, streetEnds,
+                    streetSuffixes, fossilPrefixes, fossilSuffixes, professionNames, append, placeNames, placeStarts,
+                    placeEnds, placeFormat, districtSize, "");
+        }
+
+        /** These lists, written in another language ({@code ""}: English). */
+        public Naming withLanguage(String chosen) {
+            return new Naming(villagerGivenNames, villagerSurnames, streetTerms, streetPrefixes, streetStarts,
+                    streetEnds, streetSuffixes, fossilPrefixes, fossilSuffixes, professionNames, append, placeNames,
+                    placeStarts, placeEnds, placeFormat, districtSize, chosen == null ? "" : chosen);
+        }
 
         public static final Naming DEFAULT = new Naming(List.of(), List.of(), List.of(), List.of(), List.of(),
                 List.of(), List.of(), List.of(), List.of(), List.of(), false, List.of(), List.of(), List.of(), "{name}", 4);
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
+
+        /**
+         * {@code language} (8.1): what the world is written in: its street, place and people's names and the words on
+         * its signs, from the {@code cityworld:language} files of that name ({@code worldgen.WorldLanguages};
+         * {@code "zh_cn"}). Empty (the default) is English, as every world before it. The lists above still replace
+         * (or with {@code append} add to) the language's own.
+         */
+        private record Tail(String placeFormat, int districtSize, String language) {
+        }
+
+        private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.optionalFieldOf("placeFormat", "{name}").forGetter(Tail::placeFormat),
+                Codec.intRange(1, 64).optionalFieldOf("districtSize", 4).forGetter(Tail::districtSize),
+                Codec.STRING.optionalFieldOf("language", "").forGetter(Tail::language)
+        ).apply(i, Tail::new));
 
         public static final Codec<Naming> CODEC = RecordCodecBuilder.create(i -> i.group(
                 LIST.optionalFieldOf("villagerGivenNames", List.of()).forGetter(Naming::villagerGivenNames),
@@ -1735,9 +1775,12 @@ public record CityWorldSettingsData(
                 LIST.optionalFieldOf("placeNames", List.of()).forGetter(Naming::placeNames),
                 LIST.optionalFieldOf("placeStarts", List.of()).forGetter(Naming::placeStarts),
                 LIST.optionalFieldOf("placeEnds", List.of()).forGetter(Naming::placeEnds),
-                Codec.STRING.optionalFieldOf("placeFormat", "{name}").forGetter(Naming::placeFormat),
-                Codec.intRange(1, 64).optionalFieldOf("districtSize", 4).forGetter(Naming::districtSize)
-        ).apply(i, Naming::new));
+                // ⚠ sixteen fields is RecordCodecBuilder's cap, so the last three are a group of their own (still
+                // flat in the JSON: "placeFormat", "districtSize" and "language" sit beside the lists)
+                TAIL.forGetter(n -> new Tail(n.placeFormat(), n.districtSize(), n.language()))
+        ).apply(i, (given, sur, terms, pre, starts, ends, suf, fosPre, fosSuf, prof, append, places, placeStarts,
+                placeEnds, tail) -> new Naming(given, sur, terms, pre, starts, ends, suf, fosPre, fosSuf, prof, append,
+                        places, placeStarts, placeEnds, tail.placeFormat(), tail.districtSize(), tail.language())));
     }
 
     // --- weighted mob bags (upstream's Entities_For_* tags) ------------------------------------
