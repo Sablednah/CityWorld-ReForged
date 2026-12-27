@@ -183,7 +183,7 @@ public class HospitalLot extends IsolatedLot {
         } else {
             interiorFeatures(generator, chunk, street, floorH, oX, oZ); // grid wards in the solid ancillary box
         }
-        entrance(chunk, street, oX, oZ);
+        entrance(generator, chunk, street, oX, oZ);
         roofCross(chunk, roofY, oX, oZ);
         wallCrosses(chunk, street, oX, oZ);
     }
@@ -535,7 +535,7 @@ public class HospitalLot extends IsolatedLot {
             chest.setItem(s + 2, potion);
         }
         ItemStack bandage = new ItemStack(Items.PAPER, 4);
-        bandage.setHoverName(Component.literal("Bandage"));
+        bandage.setHoverName(Component.literal(generator.text().phrase("item", "Bandage")));
         chest.setItem(6, bandage);
         if (!(chunk.getServerLevel() instanceof WorldGenLevel level))
             return;
@@ -556,7 +556,7 @@ public class HospitalLot extends IsolatedLot {
     }
 
     /** A grand double door on the south face at ground level, with a green cross and the name over it. */
-    private void entrance(RealBlocks chunk, int street, int oX, int oZ) {
+    private void entrance(CityWorldGenerator generator, RealBlocks chunk, int street, int oX, int oZ) {
         int ex = nwX() + sizeX * 8 - 1; // south-centre (leaves room for the second door leaf)
         int ez = nwZ() + sizeZ * 16 - 2; // the EXTERIOR south wall (inset 1 from the footprint edge)
         if (!owns(chunk, ex, ez) || !isWall(ex, ez))
@@ -573,7 +573,7 @@ public class HospitalLot extends IsolatedLot {
             chunk.setDoor(lx, street + 1, lz, Material.OAK_DOOR, BlockFace.SOUTH);
         }
         if (lz + 1 < 16)
-            chunk.setWallSign(lx, street + 3, lz + 1, Material.OAK_WALL_SIGN, BlockFace.SOUTH, signLines());
+            chunk.setWallSign(lx, street + 3, lz + 1, Material.OAK_WALL_SIGN, BlockFace.SOUTH, signLines(generator));
     }
 
     private void roofCross(RealBlocks chunk, int roofY, int oX, int oZ) {
@@ -628,9 +628,15 @@ public class HospitalLot extends IsolatedLot {
                 : DEPT[hash() % DEPT.length];
     }
 
-    private String[] signLines() {
-        if (main)
-            return new String[] { PREFIX[hash() % PREFIX.length], SUFFIX[(hash() / 7) % SUFFIX.length] };
+    private String[] signLines(CityWorldGenerator generator) {
+        if (main) {
+            String prefix = PREFIX[hash() % PREFIX.length], suffix = SUFFIX[(hash() / 7) % SUFFIX.length];
+            // a language lists its hospitals' names whole (hospitalNames, a "|" where the two lines part)
+            String whole = generator.text().named("hospitalNames", prefix + " " + suffix);
+            if (!whole.equals(prefix + " " + suffix))
+                return me.daddychurchill.CityWorld.Support.WorldText.lines(whole, 2);
+            return new String[] { prefix, suffix };
+        }
         return new String[] { "Dept.", DEPT[hash() % DEPT.length] };
     }
 }

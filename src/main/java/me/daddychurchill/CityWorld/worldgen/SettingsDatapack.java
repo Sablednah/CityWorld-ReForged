@@ -229,6 +229,8 @@ public final class SettingsDatapack {
         naming.add("placeEnds", arr(n.placeEnds()));
         naming.addProperty("placeFormat", n.placeFormat());
         naming.addProperty("districtSize", n.districtSize());
+        if (!n.language().isBlank())
+            naming.addProperty("language", n.language());
         root.add("naming", naming);
 
         CityWorldSettingsData.Mobs m = d.mobs();

@@ -56,6 +56,7 @@ public final class WorldTypeLock {
         // FABRIC: AFTER_INIT is NeoForge's ScreenEvent.Init.Post; a screen's render hook is added as it initialises
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             onRestamp(screen);
+            onLanguage(screen); // for everyone, lock or no lock
             if (!locked)
                 return;
             onInit(screen);
@@ -85,6 +86,42 @@ public final class WorldTypeLock {
             state.updateDimensions((registries, dimensions) ->
                     dimensions.replaceOverworldGenerator(registries, cw.restamped()));
         }
+    }
+
+    /** Ui states already carrying the language listener. */
+    private static final Set<WorldCreationUiState> WRITTEN = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /**
+     * A new CityWorld world is written in its maker's game language where CityWorld has it ({@code
+     * worldgen.WorldLanguages}): its overworld is stamped with the language, which its signs and names then follow
+     * for good, whoever opens the world later. Not where the world's settings name a language already (the
+     * Customize row "Signs and names", a pack's own settings): that is a choice, and "English" is one. A listener
+     * on the ui state and not only this init: picking another world type rebuilds the dimensions unstamped.
+     */
+    private static void onLanguage(Screen opened) {
+        if (!(opened instanceof CreateWorldScreen screen))
+            return;
+        WorldCreationUiState state = screen.getUiState();
+        stampLanguage(state);
+        if (WRITTEN.add(state))
+            state.addListener(WorldTypeLock::stampLanguage);
+    }
+
+    private static void stampLanguage(WorldCreationUiState state) {
+        if (!(state.getSettings().selectedDimensions().overworld()
+                instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator cw))
+            return;
+        if (cw.stampedLanguage().isPresent() || !cw.resolvedSettings().naming().language().isBlank())
+            return;
+        String language = me.daddychurchill.CityWorld.worldgen.WorldLanguages.forGameLanguage(
+                state.getSettings().worldgenLoadContext(),
+                net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected());
+        if (language == null)
+            return;
+        CityWorldMod.LOGGER.info("CityWorld: a new world's signs and names will be written in {}", language);
+        state.updateDimensions((registries, dimensions) -> dimensions.overworld()
+                instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator now && now.stampedLanguage().isEmpty()
+                        ? dimensions.replaceOverworldGenerator(registries, now.withLanguage(language)) : dimensions);
     }
 
     private static void onInit(Screen opened) {

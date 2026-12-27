@@ -126,9 +126,9 @@ public final class CityWorldCommands {
 
         dispatcher.register(Commands.literal("cityworld")
                 .requires(CityWorldPermissions.check(CityWorldPermissions.TELEPORT))
-                .executes(ctx -> teleport(ctx, CITY, "Entering the city..."))
+                .executes(ctx -> teleport(ctx, CITY, say("Entering the city...")))
                 .then(Commands.literal("leave")
-                        .executes(ctx -> teleport(ctx, Level.OVERWORLD, "Leaving CityWorld... come back soon!"))));
+                        .executes(ctx -> teleport(ctx, Level.OVERWORLD, say("Leaving CityWorld... come back soon!")))));
 
         dispatcher.register(Commands.literal("cityschem")
                 .requires(CityWorldPermissions.check(CityWorldPermissions.SCHEMATIC))
@@ -297,8 +297,7 @@ public final class CityWorldCommands {
                 })
                 .findFirst();
         if (match.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("No structure called '" + query
-                    + "'. Tab-completion lists every structure this world has registered."));
+            ctx.getSource().sendFailure(say("No structure called '%s'. Tab-completion lists every structure this world has registered.", query));
             return 0;
         }
 
@@ -306,7 +305,7 @@ public final class CityWorldCommands {
         String name = structureId(holder);
         ChunkGenerator generator = level.getChunkSource().getGenerator();
 
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for " + name + "..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for %s...", name), false);
 
         com.mojang.datafixers.util.Pair<BlockPos,
                 net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> found;
@@ -315,26 +314,23 @@ public final class CityWorldCommands {
                     net.minecraft.core.HolderSet.direct(holder), player.blockPosition(),
                     LOCATE_STRUCTURE_CHUNKS, false);
         } catch (Exception e) {
-            ctx.getSource().sendFailure(Component.literal("The search failed: " + e));
+            ctx.getSource().sendFailure(say("The search failed: %s", String.valueOf(e)));
             return 0;
         }
 
         if (found == null) {
-            player.sendSystemMessage(Component.literal("Found no " + name + " within "
-                    + (LOCATE_STRUCTURE_CHUNKS * 16) + " blocks."
-                    + (generator instanceof CityWorldChunkGenerator
-                            ? "  (A CityWorld world places only the structures switched on for it: the Structures"
-                                    + " page of the Customize screen, or \"structures\" in its world settings.)"
-                            : "")));
+            player.sendSystemMessage(say("Found no %s within %s blocks.", name, LOCATE_STRUCTURE_CHUNKS * 16).append(
+                    generator instanceof CityWorldChunkGenerator ? say("  (A CityWorld world places only the structures"
+                            + " switched on for it: the Structures page of the Customize screen, or \"structures\" in its"
+                            + " world settings.)") : Component.empty()));
             return 0;
         }
 
         BlockPos at = found.getFirst();
         double dist = Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ());
-        player.sendSystemMessage(found("Nearest " + name + " at ", at.getX(), at.getZ(),
-                "  (" + Math.round(dist) + " blocks "
-                + compass(at.getX() - player.getX(), at.getZ() - player.getZ()) + ")"
-                + mark(player, name, at.getX(), at.getZ()), "/cwlocate structure tp " + name));
+        player.sendSystemMessage(say("Nearest %s at %s  (%s blocks %s)", name, coords(at.getX(), at.getZ(), "/cwlocate structure tp " + name),
+                Math.round(dist), compass(at.getX() - player.getX(), at.getZ() - player.getZ()))
+                .append(mark(player, name, at.getX(), at.getZ())));
 
         if (teleport) {
             // Force the target chunk so the heightmap is real before reading it — the position comes back
@@ -343,7 +339,7 @@ public final class CityWorldCommands {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
             player.teleportTo(level, at.getX() + 0.5, y, at.getZ() + 0.5, Set.<RelativeMovement>of(),
                     player.getYRot(), player.getXRot());
-            player.sendSystemMessage(Component.literal("Teleported to the nearest " + name + "."));
+            player.sendSystemMessage(say("Teleported to the nearest %s.", name));
         }
         return 1;
     }
@@ -357,7 +353,7 @@ public final class CityWorldCommands {
         // command and CityWorldAPI can never drift apart.
         java.util.Optional<LotInfo> maybe = CityWorldAPI.lotAt(player.serverLevel(), player.blockPosition());
         if (maybe.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
         LotInfo info = maybe.get();
@@ -389,16 +385,14 @@ public final class CityWorldCommands {
 
         Clipboard clip = SchematicLibrary.get(name);
         if (clip == null) {
-            ctx.getSource().sendFailure(Component.literal(
-                    "No classic schematic named '" + name + "'. Try /cityschem list."));
+            ctx.getSource().sendFailure(say("No classic schematic named '%s'. Try /cityschem list.", name));
             return 0;
         }
 
         BlockPos at = player.blockPosition();
         clip.paste(level, at.getX(), at.getY(), at.getZ(), level.getRandom());
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Pasted '" + clip.name + "' [" + clip.family + "] (" + clip.sizeX + "x" + clip.sizeY + "x"
-                        + clip.sizeZ + ") at " + at.getX() + ", " + at.getY() + ", " + at.getZ()), true);
+        ctx.getSource().sendSuccess(() -> say("Pasted '%s' [%s] (%sx%sx%s) at %s, %s, %s", clip.name, String.valueOf(clip.family), clip.sizeX, clip.sizeY,
+                clip.sizeZ, at.getX(), at.getY(), at.getZ()), true);
         return 1;
     }
 
@@ -407,20 +401,26 @@ public final class CityWorldCommands {
      * click puts the command that goes there in the chat box (the find's own {@code tp} form, which lands on the
      * ground; a bare {@code /tp} to x and z would put the player inside whatever stands there).
      */
-    private static Component found(String before, int x, int z, String after, String command) {
-        Component coordinates = net.minecraft.network.chat.ComponentUtils.wrapInSquareBrackets(
+    private static Component coords(int x, int z, String command) {
+        return net.minecraft.network.chat.ComponentUtils.wrapInSquareBrackets(
                 Component.literal("x=" + x + " z=" + z)).withStyle(style -> style
                         .withColor(net.minecraft.ChatFormatting.GREEN)
                         .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, command))
                         .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
                                 Component.translatable("chat.coordinates.tooltip"))));
-        return Component.literal(before).append(coordinates).append(Component.literal(after));
+    }
+
+    /**
+     * What a command answers, in the player's own game language ({@code Support.Say}): the English is the key and
+     * the fallback, {@code %s} places are filled in order.
+     */
+    private static net.minecraft.network.chat.MutableComponent say(String english, Object... args) {
+        return me.daddychurchill.CityWorld.Support.Say.tr(english, args);
     }
 
     private static int listSchematics(CommandContext<CommandSourceStack> ctx) {
         java.util.List<String> names = SchematicLibrary.names();
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                names.size() + " classic schematics: " + String.join(", ", names)), false);
+        ctx.getSource().sendSuccess(() -> say("%s classic schematics: %s", names.size(), String.join(", ", names)), false);
         return 1;
     }
 
@@ -434,15 +434,14 @@ public final class CityWorldCommands {
     private static int cityMap(CommandContext<CommandSourceStack> ctx, Boolean want) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         if (!MapMarkers.cityPlanAvailable()) {
-            ctx.getSource().sendFailure(Component.literal(
-                    "No map mod is installed that CityWorld can draw on (JourneyMap is supported)."));
+            ctx.getSource().sendFailure(say("No map mod is installed that CityWorld can draw on (JourneyMap is supported)."));
             return 0;
         }
         if (want != null)
             MapMarkers.setCityPlan(player.getUUID(), want);
         boolean on = MapMarkers.wantsCityPlan(player.getUUID());
-        ctx.getSource().sendSuccess(() -> Component.literal("City plan overlay is " + (on ? "on" : "off")
-                + " — districts and streets" + (on ? " are drawn on your map." : " are hidden.")), false);
+        ctx.getSource().sendSuccess(() -> (on ? say("City plan overlay is on — districts and streets are drawn on your map.")
+                : say("City plan overlay is off — districts and streets are hidden.")), false);
         return 1;
     }
 
@@ -451,9 +450,8 @@ public final class CityWorldCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         int overlays = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "overlays");
         MapMarkers.setCityPlanBudget(player.getUUID(), overlays);
-        ctx.getSource().sendSuccess(() -> Component.literal("City plan will keep up to " + overlays
-                + " overlays on your map (about " + (overlays / 2) + " platmaps of ground). Lower it if "
-                + "your map feels heavy."), false);
+        ctx.getSource().sendSuccess(() -> say("City plan will keep up to %s overlays on your map (about %s platmaps of ground). Lower it if your map"
+                + " feels heavy.", overlays, overlays / 2), false);
         return 1;
     }
 
@@ -470,15 +468,15 @@ public final class CityWorldCommands {
      * is cheap only for chunks already generated; an ungenerated one falls back to sea level rather
      * than generating a chunk just to place a pin.
      */
-    private static String mark(ServerPlayer player, String label, int x, int z) {
+    private static Component mark(ServerPlayer player, String label, int x, int z) {
         if (!MapMarkers.hasListeners())
-            return "";
+            return Component.empty();
         ServerLevel level = player.serverLevel();
         int y = level.hasChunk(x >> 4, z >> 4)
                 ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)
                 : level.getSeaLevel();
         MapMarkers.playerMark(new MapMarkers.PlayerMark(player.getUUID(), level.dimension(), label, x, y, z));
-        return "  — marked on your map";
+        return say("  — marked on your map");
     }
 
     // ------------------------------------------------------------------ /cityfind <name>
@@ -506,7 +504,7 @@ public final class CityWorldCommands {
 
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         if (!(generator instanceof CityWorldChunkGenerator cityGenerator)) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
         CityWorldGenerator context = cityGenerator.getContext(level);
@@ -514,7 +512,7 @@ public final class CityWorldCommands {
         double playerX = player.getX();
         double playerZ = player.getZ();
 
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for '" + query + "'..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for '%s'...", query), false);
 
         // Planning is off-thread (a wide sweep can plan hundreds of platmaps — too slow for the server
         // thread's tick watchdog). getPlatMap is deterministic and thread-safe, so this is safe; the
@@ -524,21 +522,20 @@ public final class CityWorldCommands {
             Found best = search(context, query, pos.x, pos.z, playerX, playerZ, reachedRing);
             server.execute(() -> {
                 if (best == null) {
-                    player.sendSystemMessage(Component.literal("Found no '" + query + "' within "
-                            + (reachedRing[0] * PlatMap.Width * 16) + " blocks (searched as far as it could "
-                            + "in the time budget — try again from closer, or it may be rarer/further out)."));
+                    player.sendSystemMessage(say("Found no '%s' within %s blocks (searched as far as it could in the time budget — try"
+                            + " again from closer, or it may be rarer/further out).", query, reachedRing[0] * PlatMap.Width * 16));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest '" + best.name() + "' [" + best.family() + "] at ", best.x(),
-                        best.z(), "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                                + mark(player, best.name(), best.x(), best.z()), "/cityfind tp " + query));
+                player.sendSystemMessage(say("Nearest '%s' [%s] at %s  (%s blocks %s)", best.name(), best.family(),
+                        coords(best.x(), best.z(), "/cityfind tp " + query), Math.round(best.dist()), best.compass())
+                        .append(mark(player, best.name(), best.x(), best.z())));
                 if (teleport) {
                     // force the target chunk to generate so the heightmap is real, then drop onto it
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
                     player.teleportTo(level, best.x() + 0.5, y, best.z() + 0.5, Set.<RelativeMovement>of(), player.getYRot(),
                             player.getXRot());
-                    player.sendSystemMessage(Component.literal("Teleported to the nearest '" + best.name() + "'."));
+                    player.sendSystemMessage(say("Teleported to the nearest '%s'.", best.name()));
                 }
             });
         });
@@ -603,9 +600,7 @@ public final class CityWorldCommands {
     // ------------------------------------------------------------------ /cityfind lot <kind>
 
     private static int listLotKinds(CommandContext<CommandSourceStack> ctx) {
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Findable lot kinds (any lot's type also works as a substring): "
-                        + String.join(", ", lotKinds())), false);
+        ctx.getSource().sendSuccess(() -> say("Findable lot kinds (any lot's type also works as a substring): %s", String.join(", ", lotKinds())), false);
         return 1;
     }
 
@@ -621,7 +616,7 @@ public final class CityWorldCommands {
 
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         if (!(generator instanceof CityWorldChunkGenerator cityGenerator)) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
         CityWorldGenerator context = cityGenerator.getContext(level);
@@ -629,28 +624,27 @@ public final class CityWorldCommands {
         double playerX = player.getX();
         double playerZ = player.getZ();
 
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for a '" + kind + "' lot..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for a '%s' lot...", kind), false);
 
         me.daddychurchill.CityWorld.Support.Planners.run(() -> {
             int[] reachedRing = { 0 };
             Found best = searchLot(context, kind, pos.x, pos.z, playerX, playerZ, reachedRing);
             server.execute(() -> {
                 if (best == null) {
-                    player.sendSystemMessage(Component.literal("Found no '" + kind + "' lot within "
-                            + (reachedRing[0] * PlatMap.Width * 16) + " blocks (searched as far as it could in "
-                            + "the time budget — it may be rare, style-specific, or further out; try again "
-                            + "from closer). /cityfind lots lists the well-known kinds."));
+                    player.sendSystemMessage(say("Found no '%s' lot within %s blocks (searched as far as it could in the time budget — it may"
+                            + " be rare, style-specific, or further out; try again from closer). /cityfind lots lists the"
+                            + " well-known kinds.", kind, reachedRing[0] * PlatMap.Width * 16));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest " + best.name() + " [" + best.family() + "] at ", best.x(),
-                        best.z(), "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                                + mark(player, best.name(), best.x(), best.z()), "/cityfind lot tp " + kind));
+                player.sendSystemMessage(say("Nearest %s [%s] at %s  (%s blocks %s)", best.name(), best.family(),
+                        coords(best.x(), best.z(), "/cityfind lot tp " + kind), Math.round(best.dist()), best.compass())
+                        .append(mark(player, best.name(), best.x(), best.z())));
                 if (teleport) {
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
                     player.teleportTo(level, best.x() + 0.5, y, best.z() + 0.5, Set.<RelativeMovement>of(), player.getYRot(),
                             player.getXRot());
-                    player.sendSystemMessage(Component.literal("Teleported to the nearest " + best.name() + "."));
+                    player.sendSystemMessage(say("Teleported to the nearest %s.", best.name()));
                 }
             });
         });
@@ -664,31 +658,29 @@ public final class CityWorldCommands {
         MinecraftServer server = ctx.getSource().getServer();
         if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator cityGenerator)
                 || cityGenerator.citySites() == null) {
-            ctx.getSource().sendFailure(Component.literal("This world's cities are everywhere: /cityfind city is "
-                    + "for a CityWorld: Vanilla world, where they are far apart."));
+            ctx.getSource().sendFailure(say("This world's cities are everywhere: /cityfind city is for a CityWorld: Vanilla world, where they"
+                    + " are far apart."));
             return 0;
         }
         var sites = cityGenerator.citySites();
         int playerX = player.getBlockX(), playerZ = player.getBlockZ();
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for the nearest city..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for the nearest city..."), false);
         me.daddychurchill.CityWorld.Support.Planners.run(() -> {
             var site = sites.nearest(playerX, playerZ, 6);
             server.execute(() -> {
                 if (site == null) {
-                    player.sendSystemMessage(Component.literal("Found no city within "
-                            + 6 * sites.cell() + " blocks."));
+                    player.sendSystemMessage(say("Found no city within %s blocks.", 6 * sites.cell()));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest city at ", site.centreX(), site.centreZ(),
-                        ", streets at y=" + (site.level() + 1) + "  (" + Math.round(Math.hypot(site.centreX() - playerX,
-                                site.centreZ() - playerZ)) + " blocks away, " + site.districts() + " districts across)",
-                        "/cityfind city tp"));
+                player.sendSystemMessage(say("Nearest city at %s, streets at y=%s  (%s blocks away, %s districts across)",
+                        coords(site.centreX(), site.centreZ(), "/cityfind city tp"), site.level() + 1,
+                        Math.round(Math.hypot(site.centreX() - playerX, site.centreZ() - playerZ)), site.districts()));
                 if (teleport) {
                     level.getChunk(site.centreX() >> 4, site.centreZ() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, site.centreX(), site.centreZ());
                     player.teleportTo(level, site.centreX() + 0.5, y, site.centreZ() + 0.5, Set.<RelativeMovement>of(),
                             player.getYRot(), player.getXRot());
-                    player.sendSystemMessage(Component.literal("Teleported to the nearest city."));
+                    player.sendSystemMessage(say("Teleported to the nearest city."));
                 }
             });
         });
@@ -702,12 +694,12 @@ public final class CityWorldCommands {
         MinecraftServer server = ctx.getSource().getServer();
         if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator cityGenerator)
                 || cityGenerator.citySites() != null) {
-            ctx.getSource().sendFailure(Component.literal("/cityfind river is for CityWorld's own land, with Rivers on."));
+            ctx.getSource().sendFailure(say("/cityfind river is for CityWorld's own land, with Rivers on."));
             return 0;
         }
         var shape = cityGenerator.getContext(level).shapeProvider;
         int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4;
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for the nearest river..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for the nearest river..."), false);
         me.daddychurchill.CityWorld.Support.Planners.run(() -> {
             int[] found = null;
             search:
@@ -729,12 +721,11 @@ public final class CityWorldCommands {
             int[] at = found;
             server.execute(() -> {
                 if (at == null) {
-                    player.sendSystemMessage(Component.literal("Found no river within 1536 blocks (is Rivers on?)."));
+                    player.sendSystemMessage(say("Found no river within 1536 blocks (is Rivers on?)."));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest river at ", at[0], at[2], ", water at y="
-                        + at[1] + "  (" + Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ())) + " blocks away)",
-                        "/cityfind river tp"));
+                player.sendSystemMessage(say("Nearest river at %s, water at y=%s  (%s blocks away)", coords(at[0], at[2], "/cityfind river tp"),
+                        at[1], Math.round(Math.hypot(at[0] - player.getX(), at[2] - player.getZ()))));
                 if (teleport) {
                     level.getChunk(at[0] >> 4, at[2] >> 4);
                     player.teleportTo(level, at[0] + 0.5, at[1] + 1, at[2] + 0.5, Set.<RelativeMovement>of(),
@@ -816,12 +807,12 @@ public final class CityWorldCommands {
         String query = StringArgumentType.getString(ctx, "street").trim().toLowerCase(Locale.ROOT);
 
         if (!(level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator cityGenerator)) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
         CityWorldGenerator context = cityGenerator.getContext(level);
         if (!context.getSettings().includeNamedRoads) {
-            ctx.getSource().sendFailure(Component.literal("This world has named roads turned off."));
+            ctx.getSource().sendFailure(say("This world has named roads turned off."));
             return 0;
         }
         // From the block position, not ChunkPos: its fields are x/z on 1.21.11 and x()/z() from 26.1, and
@@ -831,7 +822,7 @@ public final class CityWorldCommands {
         double playerX = player.getX();
         double playerZ = player.getZ();
 
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for a street matching '" + query + "'..."),
+        ctx.getSource().sendSuccess(() -> say("Searching for a street matching '%s'...", query),
                 false);
 
         me.daddychurchill.CityWorld.Support.Planners.run(() -> {
@@ -840,19 +831,17 @@ public final class CityWorldCommands {
                     pm -> scanPlatMapForStreet(context, pm, query, playerX, playerZ));
             server.execute(() -> {
                 if (best == null) {
-                    player.sendSystemMessage(Component.literal("Found no street matching '" + query + "' within "
-                            + (reachedRing[0] * PlatMap.Width * 16) + " blocks."));
+                    player.sendSystemMessage(say("Found no street matching '%s' within %s blocks.", query, reachedRing[0] * PlatMap.Width * 16));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest " + best.name() + " at ", best.x(), best.z(),
-                        "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                                + mark(player, best.name(), best.x(), best.z()), "/cityfind street tp " + query));
+                player.sendSystemMessage(say("Nearest %s at %s  (%s blocks %s)", best.name(), coords(best.x(), best.z(), "/cityfind street tp " + query),
+                        Math.round(best.dist()), best.compass()).append(mark(player, best.name(), best.x(), best.z())));
                 if (teleport) {
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
                     player.teleportTo(level, best.x() + 0.5, y, best.z() + 0.5, Set.<RelativeMovement>of(), player.getYRot(),
                             player.getXRot());
-                    player.sendSystemMessage(Component.literal("Teleported to " + best.name() + "."));
+                    player.sendSystemMessage(say("Teleported to %s.", best.name()));
                 }
             });
         });
@@ -914,12 +903,12 @@ public final class CityWorldCommands {
 
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         if (!(generator instanceof CityWorldChunkGenerator cityGenerator)) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
         if (!(cityGenerator.getBiomeSource() instanceof CityWorldBiomes classifier)) {
             ctx.getSource().sendFailure(
-                    Component.literal("This world doesn't use CityWorld's climate biome map (CLASSIC style?)."));
+                    say("This world doesn't use CityWorld's climate biome map (CLASSIC style?)."));
             return 0;
         }
         CityWorldGenerator context = cityGenerator.getContext(level);
@@ -928,7 +917,7 @@ public final class CityWorldCommands {
         double playerX = player.getX();
         double playerZ = player.getZ();
 
-        ctx.getSource().sendSuccess(() -> Component.literal("Searching for biome '" + query + "'..."), false);
+        ctx.getSource().sendSuccess(() -> say("Searching for biome '%s'...", query), false);
 
         // The classify is pure and deterministic (terrain height + climate noise), so scan off the server
         // thread like /cityfind; deliver the result back on the server thread.
@@ -936,20 +925,18 @@ public final class CityWorldCommands {
             Found best = searchBiome(context, classifier, query, decayed, pos.x, pos.z, playerX, playerZ);
             server.execute(() -> {
                 if (best == null) {
-                    player.sendSystemMessage(Component.literal("Found no biome matching '" + query + "' within "
-                            + (LOCATE_MAX_CHUNK_RINGS * 16) + " blocks."));
+                    player.sendSystemMessage(say("Found no biome matching '%s' within %s blocks.", query, LOCATE_MAX_CHUNK_RINGS * 16));
                     return;
                 }
-                player.sendSystemMessage(found("Nearest '" + best.name() + "' at ", best.x(), best.z(),
-                        "  (" + Math.round(best.dist()) + " blocks " + best.compass() + ")"
-                                + mark(player, best.name(), best.x(), best.z()), "/cwlocate " + query + " tp"));
+                player.sendSystemMessage(say("Nearest '%s' at %s  (%s blocks %s)", best.name(), coords(best.x(), best.z(), "/cwlocate " + query + " tp"),
+                        Math.round(best.dist()), best.compass()).append(mark(player, best.name(), best.x(), best.z())));
                 if (teleport) {
                     // force the target chunk to generate so the heightmap is real, then drop onto it
                     level.getChunk(best.x() >> 4, best.z() >> 4);
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, best.x(), best.z());
                     player.teleportTo(level, best.x() + 0.5, y, best.z() + 0.5, Set.<RelativeMovement>of(), player.getYRot(),
                             player.getXRot());
-                    player.sendSystemMessage(Component.literal("Teleported to the nearest '" + best.name() + "'."));
+                    player.sendSystemMessage(say("Teleported to the nearest '%s'.", best.name()));
                 }
             });
         });
@@ -1032,7 +1019,7 @@ public final class CityWorldCommands {
 
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         if (!(generator instanceof CityWorldChunkGenerator cityGenerator)) {
-            ctx.getSource().sendFailure(Component.literal("This world is not generated by CityWorld."));
+            ctx.getSource().sendFailure(say("This world is not generated by CityWorld."));
             return 0;
         }
 
@@ -1055,7 +1042,7 @@ public final class CityWorldCommands {
             me.daddychurchill.CityWorld.worldgen.SettingsDatapack.writePack(root, target.namespace(), target.entry(),
                     data, "CityWorld settings exported from " + level.dimension().location());
         } catch (java.io.IOException | RuntimeException e) {
-            ctx.getSource().sendFailure(Component.literal("Export failed: " + e.getMessage()));
+            ctx.getSource().sendFailure(say("Export failed: %s", String.valueOf(e.getMessage())));
             return 0;
         }
 
@@ -1063,10 +1050,9 @@ public final class CityWorldCommands {
         final String forWorld = target.worldType() != null
                 ? "a world of type " + target.worldType() + " (server: level-type=" + target.worldType() + ")"
                 : "a world whose generator names \"settings\": \"" + target.id() + "\"";
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Exported this world's settings to config/cityworld/exports/" + shown + " as " + target.id()
-                        + ". Copy that folder into <world>/datapacks/ of " + forWorld
-                        + ", before the world is created or then restart it."), true);
+        ctx.getSource().sendSuccess(() -> say("Exported this world's settings to config/cityworld/exports/%s as %s. Copy that folder into"
+                        + " <world>/datapacks/ of %s, before the world is created or then restart it.", shown,
+                        String.valueOf(target.id()), forWorld), true);
         return 1;
     }
 
@@ -1078,18 +1064,17 @@ public final class CityWorldCommands {
     // ------------------------------------------------------------------ /cityworld [leave]
 
     private static int teleport(CommandContext<CommandSourceStack> ctx, ResourceKey<Level> destination,
-            String message) throws CommandSyntaxException {
+            Component message) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         MinecraftServer server = ctx.getSource().getServer();
 
         ServerLevel target = server.getLevel(destination);
         if (target == null) {
-            ctx.getSource().sendFailure(Component.literal(
-                    "Destination dimension " + destination.location() + " is not loaded."));
+            ctx.getSource().sendFailure(say("Destination dimension %s is not loaded.", String.valueOf(destination.location())));
             return 0;
         }
         if (player.serverLevel() == target) {
-            ctx.getSource().sendFailure(Component.literal("You are already there."));
+            ctx.getSource().sendFailure(say("You are already there."));
             return 0;
         }
 
@@ -1100,7 +1085,7 @@ public final class CityWorldCommands {
         target.getChunk(x >> 4, z >> 4);
         int y = target.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 
-        ctx.getSource().sendSuccess(() -> Component.literal(message), false);
+        ctx.getSource().sendSuccess(() -> message, false);
         player.teleportTo(target, x + 0.5, y, z + 0.5, Set.<RelativeMovement>of(), player.getYRot(), player.getXRot());
         return 1;
     }
