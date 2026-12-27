@@ -1,0 +1,340 @@
+{
+  "name": "Shakespearean English",
+  "also": [],
+  "words": {
+    "format.person": "{given} {surname}",
+    "format.doctor": "Doctor {surname}",
+    "format.ordinal": "The {n}{th}",
+    "format.ordinal.1": "The First",
+    "format.ordinal.2": "The Second",
+    "format.ordinal.3": "The Third",
+    "format.street.numbered": "{name}|{suffix}|{direction}",
+    "format.street.named": "{prefix} {name}|{suffix}|{direction}",
+    "street.numbered": "Streete",
+    "sign.welcome_to": "Well met in",
+    "sign.thanks_for": "Fare thee well,",
+    "sign.visiting": "good traveller",
+    "sign.stop": "STAND, HO!",
+    "sign.dead_end": "NO WAY HENCE",
+    "sign.speed_limit": "LIMIT OF HASTE",
+    "sign.highway": "KING'S HIGHWAY",
+    "sign.end": "HERE ENDETH THE",
+    "sign.end_of": "HERE ENDETH THE",
+    "sign.subway": "UNDER-WAY",
+    "sign.station": "Way-station",
+    "sign.platforms": "↓ ye platforms",
+    "sign.platform_n": "Ye Platform {n}",
+    "sign.interchange": "CROSS-WAYS",
+    "sign.terminus": "journey's end",
+    "sign.to": "unto",
+    "sign.north_south": "north to south",
+    "sign.east_west": "east to west",
+    "sign.line_below": "line beneath",
+    "sign.level_crossing": "Iron road ahead",
+    "sign.look_out": "Have a care:",
+    "sign.for_trains": "trains do pass",
+    "sign.for_sale": "TO BE SOLD",
+    "sign.to_let": "TO BE LET",
+    "sign.enquire_within": "ask thou within",
+    "sign.entrance": "Enter ye here",
+    "sign.shopping": "Marketplace",
+    "sign.car_park": "Carriage Yard",
+    "sign.public": "Publick",
+    "sign.pay_display": "Pay & Shew",
+    "sign.customer": "Patrons'",
+    "sign.parking": "Carriage Yard",
+    "sign.the_zoo": "The Menagerie",
+    "sign.biodome": "Dome of Life",
+    "sign.jungle": "Exotic Woods",
+    "sign.swamp": "Marsh",
+    "sign.flower_forest": "Fairy Lands",
+    "sign.pale_garden": "Pallid Garden",
+    "sign.cave": "Cavern",
+    "sign.the_end": "The End",
+    "sign.nether": "The Nether",
+    "sign.dept": "Ward of",
+    "sign.a_e": "Sudden Hurts",
+    "sign.radiology": "Bone-Gazing",
+    "sign.maternity": "Childbed",
+    "sign.outpatients": "Comers & Goers",
+    "sign.pharmacy": "Apothecary",
+    "sign.cardiology": "Heart-Physic",
+    "sign.pathology": "Study of Ills",
+    "sign.physiotherapy": "Limb-Mending",
+    "sign.oncology": "Canker-Physic",
+    "sign.paediatrics": "Babes' Physic",
+    "sign.tyrant_lizard": "Tyrant Dragon",
+    "sign.thunder_lizard": "Thunder Dragon",
+    "sign.horned_face": "Horned Visage",
+    "sign.mammoth": "Shaggy Elephant",
+    "sign.turtles": "Sea-Tortoises",
+    "sign.polar_bears": "White Bears",
+    "sign.parrots": "Popinjays",
+    "sign.pandas": "Pied Bears",
+    "sign.goats": "Nimble Goats",
+    "sign.frogs": "Marsh Frogs",
+    "sign.foxes": "Sly Foxes",
+    "sign.camels": "Humped Camels",
+    "sign.bees": "Honey-Bees",
+    "sign.axolotls": "Axolotls",
+    "sign.vault": "YE VAULT",
+    "sign.lift": "HOIST",
+    "sign.sub_level": "UNDER-LEVEL",
+    "sign.est_n": "Anno {n}",
+    "sign.pok_mon_gym": "Gym of Pokémon",
+    "sign.pok_mon": "Ye Pokémon",
+    "sign.center": "Centre",
+    "sign.fire": "Flame",
+    "sign.water": "Waters",
+    "sign.grass": "Greensward",
+    "sign.electric": "Lightning",
+    "sign.rock": "Stone",
+    "sign.ice": "Frost",
+    "sign.psychic": "Second Sight",
+    "sign.fighting": "Fisticuffs",
+    "trade.newsagent": "Newsmonger",
+    "trade.greengrocer": "Costermonger",
+    "trade.fishmonger": "Fish & Eels",
+    "trade.butcher": "Flesh & Fowl",
+    "trade.apothecary": "Herbs & Physic",
+    "trade.bookshop": "Bookseller",
+    "trade.map_seller": "Mapmonger",
+    "trade.fletcher": "Arrowsmith",
+    "trade.builder_s_merchant": "Timber & Stone",
+    "trade.armourer": "Plate & Mail",
+    "trade.ironmonger": "Ironware",
+    "trade.weaponsmith": "Swordsmith",
+    "trade.cobbler": "Shoe-mender",
+    "trade.draper": "Mercer",
+    "trade.pok_mart": "Poké Mart",
+    "landmark.bunker": "Stout Bunker",
+    "landmark.campground": "Encampment",
+    "landmark.flying_saucer": "Flying Platter from the Heavens",
+    "landmark.mine_entrance": "Mouth of the Mine",
+    "landmark.hot_air_balloon": "Balloon of Hot Air",
+    "landmark.hot_air_balloon_landed": "Balloon of Hot Air, Alighted",
+    "landmark.shack": "Humble Hovel",
+    "landmark.vault_n": "Great Vault {n}",
+    "landmark.vault_road_n": "Road to Great Vault {n}",
+    "landmark.oil_platform": "Oil-Works upon the Sea",
+    "landmark.castle": "Castle Keep",
+    "landmark.radio_tower": "Far-Speaking Tower",
+    "landmark.farmyard_well": "Well of the Farmyard",
+    "landmark.fish_pond": "Pond of Fishes",
+    "item.bandage": "Linen Bandage",
+    "building.place_temple": "Temple of {place}",
+    "building.place_synagogue": "Synagogue of {place}",
+    "building.place_police_station": "{place} Watch-House",
+    "building.place_mosque": "Mosque of {place}",
+    "building.place_fire_station": "{place} Bucket Brigade",
+    "building.place_church": "Parish Church of {place}",
+    "book.behind_the_water.title": "Behind the Falling Water",
+    "book.behind_the_water.author": "the Riverbank Younglings",
+    "book.behind_the_water.page_1": "If thou readest this, thou hast look'd where no soul e'er looketh: behind the falls. That maketh thee one of us.",
+    "book.behind_the_water.page_2": "We hid what we found down here, where the river singeth. Take it. Thou hast earn'd it. Only never, never tell the grown folk where the water is hollow.",
+    "book.behind_the_water.page_3": "Cross our hearts: we never yield, and we never leave a friend behind.\n\n- the Riverbank Younglings"
+  },
+  "lists": {
+    "villagerGivenNames": [
+      "Agnes", "Alice", "Avis", "Amice", "Annis", "Audrey", "Barbary", "Beatrix", "Bridget", "Blanche",
+      "Cecily", "Christian", "Clemence", "Constance", "Dorothy", "Dowsabel", "Edith", "Eleanor", "Ellyn", "Emmot",
+      "Faith", "Frances", "Frideswide", "Gillian", "Grace", "Honor", "Isabel", "Jane", "Joan", "Jocosa",
+      "Joyce", "Judith", "Katherine", "Lettice", "Lucy", "Mabel", "Margery", "Marian", "Martha", "Maud",
+      "Mildred", "Millicent", "Parnell", "Patience", "Philippa", "Prudence", "Rosamund", "Sabine", "Susanna", "Sybil",
+      "Tabitha", "Temperance", "Thomasin", "Ursula", "Winifred", "Charity", "Mercy", "Marjory", "Elspeth", "Petronel",
+      "Adam", "Ambrose", "Anthony", "Barnaby", "Bartholomew", "Bennet", "Christopher", "Clement", "Cuthbert", "Davy",
+      "Edmund", "Ezekiel", "Fulke", "Gabriel", "Geoffrey", "Gervase", "Gilbert", "Giles", "Godfrey", "Gregory",
+      "Hugh", "Humphrey", "Jasper", "Jerome", "Josias", "Lancelot", "Laurence", "Leonard", "Luke", "Marmaduke",
+      "Matthew", "Miles", "Nathaniel", "Nicholas", "Ninian", "Oliver", "Osmund", "Peregrine", "Piers", "Ralph",
+      "Reynold", "Roger", "Rowland", "Silas", "Simon", "Stephen", "Tobias", "Tristram", "Valentine", "Walter",
+      "Wat", "Hob", "Kit", "Ned", "Will", "Robin", "Nell", "Moll", "Bess", "Meg",
+      "Zachary", "Abel", "Eustace", "Hamon", "Lambert", "Odo", "Randal", "Thurstan"
+    ],
+    "villagerSurnames": [
+      "Fletcher", "Chandler", "Mercer", "Thatcher", "Bowyer", "Sawyer", "Glover", "Skinner", "Tanner", "Fuller",
+      "Webster", "Dyer", "Draper", "Chapman", "Collier", "Fowler", "Falconer", "Forester", "Hayward", "Reeve",
+      "Steward", "Spicer", "Salter", "Slater", "Brewer", "Shepherd", "Hooper", "Barker", "Lorimer", "Cutler",
+      "Sadler", "Girdler", "Horner", "Potter", "Roper", "Ostler", "Vintner", "Lister", "Farrier", "Pilgrim",
+      "Yeoman", "Squire", "Ashdown", "Atwood", "Attwater", "Hawthorn", "Thorne", "Whitlock", "Holloway", "Coldwell",
+      "Hartwell", "Lockwood", "Oakshott", "Sherwood", "Yardley", "Langley", "Rowley", "Selby", "Upton", "Digby",
+      "Hollis", "Ingram", "Jessop", "Kettle", "Norris", "Osgood", "Quarles", "Tolliver", "Vaughan", "Crabtree",
+      "Finch", "Gosling", "Heron", "Larkin", "Sparrow", "Starling", "Wren", "Peacock", "Swann", "Bullock",
+      "Lamb", "Buck", "Merryman", "Goodbody", "Lovejoy", "Truelove", "Sweeting", "Gladwin", "Godwin", "Baldwin",
+      "Aldous", "Bartram", "Bellamy", "Blount", "Carew", "Dering", "Garrard", "Hales", "Hobart", "Lacy",
+      "Paston", "Pym", "Rudd", "Stubbs", "Tilney", "Unwin", "Verney", "Waller", "Ashby", "Barlow",
+      "Cobb", "Dobbs", "Hobson", "Kirby", "Lovell", "Mudge", "Oakley", "Rudge", "Sedley", "Thwaite",
+      "Woolley", "Tubb", "Trott", "Tibbs", "Sprigg", "Rigby", "Pipkin", "Mumford", "Gubbins", "Bodkin",
+      "Wainwright", "Arrowsmith", "Goldsmith", "Underhill", "Makepeace", "Partridge"
+    ],
+    "streetTerms": [
+      "a note: Northward, High (the numbered streets' central one is 'High Streete'), Southward, Westward, King's (the named streets' central one is 'King's Highway'), Eastward",
+      "Northward", "High", "Southward", "Westward", "King's", "Eastward"
+    ],
+    "streetPrefixes": [],
+    "streetStarts": [
+      "Tanners'", "Mercers'", "Coopers'", "Chandlers'", "Fletchers'", "Bowyers'", "Glovers'", "Skinners'", "Weavers'", "Fullers'",
+      "Dyers'", "Bakers'", "Brewers'", "Butchers'", "Fishmongers'", "Ironmongers'", "Goldsmiths'", "Cutlers'", "Saddlers'", "Cordwainers'",
+      "Carters'", "Masons'", "Thatchers'", "Potters'", "Hatters'", "Drapers'", "Salters'", "Spicers'", "Vintners'", "Millers'",
+      "Drovers'", "Falconers'", "Minstrels'", "Scriveners'", "Players'", "Jesters'", "Pilgrims'", "Friars'", "Monks'", "Pedlars'",
+      "Tinkers'", "Abbot's", "Bishop's", "Queen's", "Prince's", "Duke's", "Earl's", "Knight's", "Squire's", "Yeoman's",
+      "Shepherd's", "St Giles", "St Swithin", "St Bride", "St Agnes", "St Olave", "St Dunstan", "St Clement", "St Botolph", "St Audrey",
+      "St Crispin", "St Alban", "St Hilda", "St Anselm", "St Edmund", "St Mildred", "St Cuthbert", "St Wilfrid", "White Hart", "Red Lion",
+      "Blue Boar", "Three Tuns", "Half Moon", "Rose & Crown", "Swan", "Old Bell", "Falcon", "Mermaid", "Green Man", "Seven Stars",
+      "Black Bull", "Cross Keys", "Wheatsheaf", "Unicorn", "Greyhound", "Maypole", "Pied Bull", "Dolphin", "Angel", "Cornmarket",
+      "Haymarket", "Butter Cross", "Poultry", "Bread", "Milk", "Honey", "Fish", "Silver", "Leather", "Candlewick",
+      "Pudding", "Thimble", "Pepper", "Mustard", "Garlick", "Saffron", "Lavender", "Rosemary", "Mulberry", "Orchard",
+      "Pippin", "Quince", "Damson", "Barley", "Goose", "Tallow", "Lantern", "Quill", "Parchment", "Anvil",
+      "Forge", "Conduit", "Tollbooth", "Guildhall", "Castle", "Abbey", "Priory", "Chapel", "Cloister", "Minster",
+      "Tiltyard", "Bear Garden", "Playhouse", "Harvest", "Michaelmas", "Candlemas", "Lammas", "Whitsun", "Midsummer", "Yuletide",
+      "Shrovetide", "Martinmas", "Lady Day", "Hawthorn", "Elder", "Postern", "Portcullis", "Drawbridge", "Watchtower", "Beacon",
+      "Belfry", "Dovecote", "Pinfold", "Tithe Barn", "Mill Race"
+    ],
+    "streetEnds": [],
+    "streetNamesAdded": [],
+    "streetSuffixes": [
+      "Highway", "Lane", "Streete", "Row", "Gate", "Cheap", "Wynd", "Lane", "Alley", "Walk", "Streete", "Close"
+    ],
+    "placeNames": [
+      "Olde Towne", "Market Cross", "Abbey Green", "Friarsgate", "Bishop's Wood", "King's Mead", "Queen's Hythe", "Tanners' Yard",
+      "Weavers' Row", "The Shambles", "Mill Bank", "Maypole Green", "Minstrels' Rest", "Jester's Field", "The Liberties", "Bankside",
+      "Fishers' Wharf", "The Tiltyard", "Castle Ward", "Chapel Fields", "Priory Close", "St Agnes' Well", "Cornmarket", "Haymarket",
+      "Butter Cross", "Goose Green", "Hart's Leap", "Merry Meadows", "Players' End", "Poets' Corner", "Quill Court", "Scriveners' Row",
+      "Beggars' Bush", "Candlewick", "Hawkers' Hill", "Falcon Heath", "Swan Reach", "Greyfriars", "Tumbledown", "World's End",
+      "Harvest Home", "Lammas Fields", "Pilgrims' Way", "Yeoman's Acre", "Ploughman's Lea", "Miller's Dale", "Shepherd's Fold", "Fairmead",
+      "Archers' Green", "Watchgate", "Cloister Garth", "Almshouse Row", "Dovecote Hill", "Mummers' Mead"
+    ],
+    "placeStarts": [
+      "Briar", "Rook", "Lark", "Heron", "Otter", "Badger", "Stag", "Hind", "Hawk", "Swan",
+      "Goose", "Bram", "Cran", "Dun", "Ing", "Kel", "Pen", "Quill", "Wen", "Abbots",
+      "Bishops", "Friars", "Monks", "Maiden", "Sax", "Rye", "Peas", "Cob", "Bower", "Merri",
+      "Jester", "Tabor", "Bard", "Wyn", "Alder", "Yew", "Bracken", "Fern", "Heather", "Furze",
+      "Gorse", "Tarn", "Ald", "Ock", "Tolli", "Finch", "Wren", "Plover", "Hob", "Mummer",
+      "Larch", "Sedge", "Whin"
+    ],
+    "placeEnds": [
+      "ford", "ton", "ham", "wick", "bury", "thorpe", "stead", "ley", "field", "worth",
+      "combe", "dale", "hurst", "mere", "stow", "well", "gate", "bridge", "church", "holt",
+      "shaw", "garth", "hythe", "croft", "moor", "bourne", "minster", "wold", "by", "leigh",
+      "thwaite", "cote", "wood"
+    ],
+    "fossilPrefixes": [
+      "Bardo", "Quillo", "Sonneto", "Thespio", "Jestero", "Ruffo", "Doubleto", "Madrigalo", "Luto", "Globo",
+      "Tudoro", "Avono", "Verso", "Stanzo", "Iambo", "Pentametro", "Soliloquo", "Masquo", "Minstrelo", "Pageanto",
+      "Galliardo", "Pavano", "Dragono", "Wyverno", "Griffino", "Basilisco", "Cockatrico", "Leviatho", "Titano", "Gargantuo",
+      "Colosso", "Serpento", "Wyrmo", "Prologo", "Epilogo", "Tragedo"
+    ],
+    "fossilSuffixes": [
+      "saurus", "saurus", "saurus", "don", "raptor", "mimus", "ceratops"
+    ],
+    "shopPatterns": [
+      "{surname}'s|{trade}",
+      "Master {surname}|{trade}",
+      "Widow {surname}|{trade}",
+      "Dame {surname}|{trade}",
+      "{surname} & Sons|{trade}",
+      "The {adjective}|{trade}",
+      "Ye Olde|{trade}"
+    ],
+    "shopAdjectives": [
+      "Rose", "Crown", "White Hart", "Red Lion", "Blue Boar", "Three Tuns", "Golden Sun", "Half Moon", "Mermaid", "Swan",
+      "Old Bell", "Anchor", "Falcon", "Greyhound", "Green Man", "King's Head", "Seven Stars", "Black Bull", "Old Oak", "Silver Key",
+      "Cross Keys", "Plough", "Wheatsheaf", "Unicorn", "Gilt Spur"
+    ],
+    "mallNames": [
+      "{place} Great Exchange", "{place} Market Hall", "The {place} Exchange", "{place} Cloth Hall", "{place} Guildhall",
+      "Olde Mart of {place}", "{place} Merchants' Row", "{place} Bazaar", "The Queen's Exchange", "The Great Bazaar",
+      "Merchants' Arcade", "The Gilded Arcade", "Three Cranes Exchange", "The Wool Staple"
+    ],
+    "mallShops.music": [
+      "The Merry Lute", "{surname}'s Lutes & Viols", "Hey Nonny Nonny", "The Minstrels' Gallery", "Madrigals & More",
+      "Ye Olde Sackbut", "The Tuneful Recorder", "Hautboys & Tabors"
+    ],
+    "mallShops.florist": [
+      "The Sweet Posy", "{surname}'s Nosegays", "Posies & Garlands", "The Damask Rose", "Eglantine & Woodbine",
+      "{surname}'s Blooms", "Cowslip & Columbine", "The May Garland"
+    ],
+    "mallShops.fashion": [
+      "Doublet & Hose", "The Gilded Ruff", "{surname}'s Finery", "Farthingales & Frills", "The Velvet Cloak",
+      "Mercer {surname}", "Kirtles & Gowns", "Slashes & Sleeves"
+    ],
+    "mallShops.hardware": [
+      "Hammer & Tongs", "{surname}'s Ironmongery", "The Stout Nail", "Nails, Hinges & Sundries", "The Honest Anvil",
+      "Tinker {surname}", "Lock, Stock & Barrel", "Pots, Pans & Pattens"
+    ],
+    "mallShops.grocer": [
+      "The Full Pantry", "{surname}'s Provisions", "Pease & Pottage", "Costermonger's Barrow", "Turnips & Sundries",
+      "The Spice Merchant", "Good Victuals", "Worts & Roots"
+    ],
+    "mallShops.bakery": [
+      "The Daily Manchet", "{surname}'s Bakehouse", "Pies & Pasties", "The Warm Oven", "Marchpane & Comfits",
+      "Baker {surname}", "The Honest Loaf", "Simnel & Crumb"
+    ],
+    "mallShops.cafe": [
+      "Ye Olde Coffee House", "The Bitter Bean", "{surname}'s Tisanes", "The Posset Pot", "The Honeyed Cup",
+      "Caudles & Cakes", "A Dish of Coffee", "The Idle Hour"
+    ],
+    "mallShops.books": [
+      "The Thumbed Folio", "{surname}'s Quartos", "Quill & Quarto", "The Stationer's Stall", "Folios & Chapbooks",
+      "The Learned Page", "Ballads & Broadsides", "The Bookworm's Rest"
+    ],
+    "mallShops.toys": [
+      "Hobby-Horses & Hoops", "The Merry Poppet", "{surname}'s Playthings", "Tops & Whirligigs", "The Jester's Box",
+      "Trifles & Toys", "The Wooden Knight", "Puppets & Poppets"
+    ],
+    "mallShops.pets": [
+      "Hawks & Hounds", "The Faithful Hound", "{surname}'s Menagerie", "Fur, Fin & Feather", "The Talking Popinjay",
+      "Cats & Coneys", "The Mews", "Creatures Great & Small"
+    ],
+    "mallShops.jeweller": [
+      "The Goldsmith's Bench", "{surname}, Goldsmith", "Rings & Baubles", "The Gilded Lily", "Pearls of Price",
+      "The Queen's Jewel", "Gems & Trinkets", "The Silver Thimble"
+    ],
+    "mallShops.electronics": [
+      "Lightning in a Box", "{surname}'s Engines", "Wondrous Engines", "The Alchemist's Sparks", "Bottled Lightning",
+      "Marvels & Mechanicks", "The Glowing Glass", "Sorcery & Circuits"
+    ],
+    "mallShops.sports": [
+      "The Tennis Court", "Bows & Bowls", "{surname}'s Sports & Games", "The Tiltyard", "Quarterstaff & Quoits",
+      "The Archer's Mark", "Foils & Footballs", "The Merry Game"
+    ],
+    "mallShops.pharmacy": [
+      "Apothecary's Jar", "{surname}, Apothecary", "Simples & Salves", "Physic & Balm", "The Mortar & Pestle",
+      "Herbs & Remedies", "Possets & Poultices", "The Healing Herb"
+    ],
+    "mallShops.furniture": [
+      "The Joiner's Bench", "{surname}'s Joinery", "Stools & Settles", "The Second-Best Bed", "Oaken Chests & Chairs",
+      "The Carved Oak", "Trestles & Tables", "Bed, Board & Bench"
+    ],
+    "mallShops.gifts": [
+      "Trifles & Trinkets", "The Fairing Stall", "{surname}'s Curiosities", "Tokens of Affection", "The Pedlar's Pack",
+      "Keepsakes & Favours", "Gewgaws & Gifts", "The Merry Token"
+    ],
+    "mallShops.art": [
+      "The Limner's Easel", "{surname}'s Portraits", "Brush & Pigment", "The Painted Cloth", "Miniatures & Frames",
+      "The Gilded Frame", "Likenesses Taken Here", "Ochre & Azure"
+    ],
+    "mallShops.department": [
+      "{surname}'s Great Emporium", "The Grand Emporium", "{surname} & Company", "All Manner of Wares", "The Merchant Venturer",
+      "As Thou Likest It", "House of {surname}", "Wares for All Degrees"
+    ],
+    "mallShops.pokemart": [
+      "Poké Mart", "Ye Olde Poké Mart", "The Poké Mart", "Poké Mart Royal", "Great Poké Mart", "Poké Mart of {place}"
+    ],
+    "mallShops.food": [
+      "Hot Pies, Ho!", "Pottage & Pasties", "The Roasted Capon", "Pippins & Pears", "Gingerbread Stall",
+      "Sweetmeats & Comfits", "The Sausage Spit", "Frumenty Bowl", "Syllabubs & Fools", "Noodles of Cathay",
+      "Twisted Bread Knots", "Honey Cakes", "Chilled Fruit Possets", "Cheese & Onion Pasties"
+    ],
+    "mineNames": [
+      "Old Hob's|Delving", "The King's|Tin Mine", "Goodman's Luck|Pit", "Fool's Gold|Diggings", "St Barbara's|Shaft",
+      "Black Jack|Coal Pit", "The Deep|Delving", "Queen's Own|Silver Mine", "Lucky Knave|Mine", "Lantern-Dark|Pit",
+      "The Bottomless|Pit", "Tinker's Folly|Mine", "Seven Sisters|Colliery", "Merry Maid|Tin Mine", "Kobold's|Hollow",
+      "Hope & Glory|Lead Mine", "Pick & Shovel|Diggings", "Wheal|Prosperity", "The Old Grey|Mare Mine", "Candle's End|Shaft"
+    ],
+    "hospitalNames": [
+      "St Agnes'|Spital", "St Luke's|Infirmary", "Good Samaritan|Infirmary", "House of|Good Physic", "St Giles'|Hospital",
+      "The Queen's|Infirmary", "Barber-Surgeons|Hall", "{place}|Spital", "{place}|Infirmary", "St Swithin's|Spital",
+      "Leech & Lancet|Infirmary", "The Healing|House", "Mercy|Hospital", "St Hilda's|Sick-House"
+    ]
+  }
+}

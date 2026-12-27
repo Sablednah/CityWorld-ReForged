@@ -93,10 +93,18 @@ public class MineEntranceLot extends ConstructLot {
 			"Seam", "Reach", "Pit", "Descent", "Cut", "Folly", "Adit", "Vein", "Gully", "Bore", "Prospect",
 			"Chasm", "End" };
 
-	private String[] mineName(Odds odds) {
+	private String[] mineName(CityWorldGenerator generator, Odds odds) {
 		String prefix = mineNamePrefix[odds.getRandomInt(mineNamePrefix.length)];
 		String noun = mineNameNoun[odds.getRandomInt(mineNameNoun.length)];
-		return new String[] { prefix, noun, "", "Est. " + (1850 + odds.getRandomInt(49)) };
+		String founded = "Est. " + (1850 + odds.getRandomInt(49)); // sign.est_n in a language file
+		// a language lists its mines' names whole (mineNames, a "|" where the two lines part)
+		var text = generator.text();
+		String whole = text.named("mineNames", prefix + " " + noun);
+		if (!text.isEnglish() && !whole.equals(prefix + " " + noun)) {
+			String[] lines = me.daddychurchill.CityWorld.Support.WorldText.lines(whole, 2);
+			return new String[] { lines[0], lines[1], "", founded };
+		}
+		return new String[] { prefix, noun, "", founded };
 	}
 
 	// A gallows headframe: two dark-oak posts either side of the mouth, a beam across the top, and a
@@ -115,7 +123,7 @@ public class MineEntranceLot extends ConstructLot {
 			chunk.setBlock(xx, beamY, z, Material.DARK_OAK_LOG, BlockFace.EAST);
 
 		// the named sign hanging beneath the beam
-		chunk.setSignPost(mouthX + 1, beamY - 1, z, Material.OAK_HANGING_SIGN, BlockFace.NORTH, mineName(chunkOdds));
+		chunk.setSignPost(mouthX + 1, beamY - 1, z, Material.OAK_HANGING_SIGN, BlockFace.NORTH, mineName(generator, chunkOdds));
 	}
 
 	private void raiseHeadframePost(SupportBlocks chunk, int x, int beamY, int z) {

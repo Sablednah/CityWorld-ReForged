@@ -1,6 +1,7 @@
 package me.daddychurchill.CityWorld.client;
 
 import java.io.IOException;
+import me.daddychurchill.CityWorld.Support.Say;
 import java.util.List;
 import java.util.function.Function;
 
@@ -39,7 +40,7 @@ public class CityWorldPresetsScreen extends OptionsSubScreen {
 
     private CityWorldPresetsScreen(Screen parent, CityWorldCustomizeScreen.Result current,
             Function<CityWorldCustomizeScreen.Result, Screen> open, String typed) {
-        super(parent, Minecraft.getInstance().options, Component.literal("CityWorld Presets"));
+        super(parent, Minecraft.getInstance().options, Say.tr("CityWorld Presets"));
         this.current = current;
         this.open = open;
         this.typed = typed;
@@ -47,14 +48,14 @@ public class CityWorldPresetsScreen extends OptionsSubScreen {
 
     @Override
     protected void addOptions() {
-        this.list.addHeader(Component.literal("Save these settings"));
-        EditBox name = new EditBox(this.font, 0, 0, WIDTH, HEIGHT, Component.literal("Preset name"));
+        this.list.addHeader(Say.tr("Save these settings"));
+        EditBox name = new EditBox(this.font, 0, 0, WIDTH, HEIGHT, Say.tr("Preset name"));
         name.setMaxLength(64);
-        name.setHint(Component.literal("Preset name"));
+        name.setHint(Say.tr("Preset name"));
         name.setValue(typed);
-        Button save = Button.builder(Component.literal("Save"), b -> save(name.getValue().trim())).width(WIDTH).build();
+        Button save = Button.builder(Say.tr("Save"), b -> save(name.getValue().trim())).width(WIDTH).build();
         save.active = !typed.isBlank();
-        save.setTooltip(Tooltip.create(Component.literal(
+        save.setTooltip(Tooltip.create(Say.tr(
                 "Saved in config/cityworld/presets: the style, the realms and every setting, structures included.")));
         name.setResponder(text -> {
             typed = text;
@@ -62,20 +63,20 @@ public class CityWorldPresetsScreen extends OptionsSubScreen {
         });
         this.list.addSmall(name, save);
 
-        this.list.addHeader(Component.literal("Saved presets"));
+        this.list.addHeader(Say.tr("Saved presets"));
         List<CityWorldPresets.Preset> presets = CityWorldPresets.list();
         if (presets.isEmpty())
-            this.list.addSmall(new StringWidget(WIDTH * 2 + 10, HEIGHT, Component.literal("None saved yet"), this.font),
+            this.list.addSmall(new StringWidget(WIDTH * 2 + 10, HEIGHT, Say.tr("None saved yet"), this.font),
                     null);
         for (CityWorldPresets.Preset preset : presets) {
             Button load = Button.builder(Component.literal(preset.name()), b -> this.minecraft.gui.setScreen(
                     open.apply(preset.result()))).width(WIDTH).build();
-            load.setTooltip(Tooltip.create(Component.literal("Load: style "
-                    + Component.translatable("cityworld.style." + preset.result().style().name()
-                            .toLowerCase(java.util.Locale.ROOT)).getString()
-                    + "\n" + preset.file().getFileName())));
-            Button delete = Button.builder(Component.literal("Delete"), b -> confirm(
-                    Component.literal("Delete the preset \"" + preset.name() + "\"?"), () -> {
+            load.setTooltip(Tooltip.create(Say.tr("Load: style %s",
+                    Component.translatable("cityworld.style." + preset.result().style().name()
+                            .toLowerCase(java.util.Locale.ROOT)))
+                    .append("\n" + preset.file().getFileName())));
+            Button delete = Button.builder(Say.tr("Delete"), b -> confirm(
+                    Say.tr("Delete the preset \"%s\"?", preset.name()), () -> {
                         try {
                             CityWorldPresets.delete(preset);
                         } catch (IOException e) {
@@ -99,7 +100,7 @@ public class CityWorldPresetsScreen extends OptionsSubScreen {
             }
         };
         if (CityWorldPresets.exists(name))
-            confirm(Component.literal("Replace the preset saved as \"" + name + "\"?"), write);
+            confirm(Say.tr("Replace the preset saved as \"%s\"?", name), write);
         else {
             write.run();
             this.minecraft.gui.setScreen(fresh());
@@ -112,7 +113,7 @@ public class CityWorldPresetsScreen extends OptionsSubScreen {
             if (sure)
                 yes.run();
             this.minecraft.gui.setScreen(fresh());
-        }, Component.literal("CityWorld Presets"), question));
+        }, Say.tr("CityWorld Presets"), question));
     }
 
     private Screen fresh() {
