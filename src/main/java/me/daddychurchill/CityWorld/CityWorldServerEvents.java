@@ -58,6 +58,7 @@ public final class CityWorldServerEvents {
     @SubscribeEvent
     public static void onServerAboutToStartSchematics(net.minecraftforge.event.server.ServerAboutToStartEvent event) {
         me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.bindDatapack(event.getServer().getResourceManager());
+        me.daddychurchill.CityWorld.worldgen.WorldLanguages.bind(event.getServer().registryAccess());
     }
 
     /** A new world's spawn: with Modernlife, an open plaza there for its bank (Support/ModernlifeBank). */

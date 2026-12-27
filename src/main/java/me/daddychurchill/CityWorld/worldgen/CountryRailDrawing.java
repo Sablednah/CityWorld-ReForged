@@ -228,6 +228,7 @@ public final class CountryRailDrawing {
      * chunks beside this one: a tree this chunk has just grown may hang over a neighbour's track.
      */
     public static void draw(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk) {
+        me.daddychurchill.CityWorld.Support.WorldText.writing(generator.text()); // the signs below are written in this world's language
         ChunkPos pos = chunk.getPos();
         CountryRail.Piece westEast = rail.pieceOn(false, pos.x, pos.z), northSouth = rail.pieceOn(true, pos.x, pos.z);
         try {
@@ -497,6 +498,7 @@ public final class CountryRailDrawing {
     public static void drawLot(CountryRail rail, CityWorldGenerator generator, me.daddychurchill.CityWorld.Support.RealBlocks real) {
         if (!(real.getServerLevel() instanceof WorldGenLevel level))
             return;
+        me.daddychurchill.CityWorld.Support.WorldText.writing(generator.text());
         ChunkAccess chunk = level.getChunk(real.sectionX, real.sectionZ);
         CountryRail.Piece westEast = rail.pieceOn(false, real.sectionX, real.sectionZ),
                 northSouth = rail.pieceOn(true, real.sectionX, real.sectionZ);
@@ -1363,7 +1365,7 @@ public final class CountryRailDrawing {
         SignBlockEntity sign = new SignBlockEntity(pos, state);
         SignText front = sign.getFrontText(), back = sign.getText(false);
         for (int k = 0; k < lines.length && k < SignText.LINES; k++) {
-            Component line = Component.literal(lines[k] == null ? "" : lines[k]);
+            Component line = Component.literal(lines[k] == null ? "" : me.daddychurchill.CityWorld.Support.WorldText.written().sign(lines[k]));
             front = front.setMessage(k, line);
             back = back.setMessage(k, line);
         }

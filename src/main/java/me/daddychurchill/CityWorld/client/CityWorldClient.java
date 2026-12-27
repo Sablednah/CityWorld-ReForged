@@ -88,7 +88,9 @@ public final class CityWorldClient {
                 false,
                 me.daddychurchill.CityWorld.worldgen.StructureChoices.list(context.worldgenLoadContext()),
                 styleBases(context),
-                result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context)));
+                result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context))
+                        .withLanguages(me.daddychurchill.CityWorld.worldgen.WorldLanguages.names(context.worldgenLoadContext()),
+                                gameLanguage(context)));
         // A modpack lock onto another CityWorld preset (apocalypse, say) still gets a Customize button — only
         // cityworld:city has one otherwise — but with the style picker held on the preset's own style, so
         // "settings open, type locked" cannot be undone from inside the editor.
@@ -104,7 +106,9 @@ public final class CityWorldClient {
                         true,
                         me.daddychurchill.CityWorld.worldgen.StructureChoices.list(context.worldgenLoadContext()),
                         styleBases(context),
-                        result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context))));
+                        result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context))
+                        .withLanguages(me.daddychurchill.CityWorld.worldgen.WorldLanguages.names(context.worldgenLoadContext()),
+                                gameLanguage(context))));
         // ...and another mod's world type, where it asks (declaredPresets): its own settings, the style held
         java.util.Optional<ResourceKey<WorldPreset>> locked = CityWorldPackConfig.lockedWorldPreset();
         for (ResourceKey<WorldPreset> key : declaredPresets()) {
@@ -119,7 +123,9 @@ public final class CityWorldClient {
                     true,
                     me.daddychurchill.CityWorld.worldgen.StructureChoices.list(context.worldgenLoadContext()),
                     styleBases(context),
-                    result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context)));
+                    result -> parent.getUiState().updateDimensions(configurator(result))).withTerrains(terrains(context))
+                        .withLanguages(me.daddychurchill.CityWorld.worldgen.WorldLanguages.names(context.worldgenLoadContext()),
+                                gameLanguage(context)));
             CityWorldMod.LOGGER.info("CityWorld: Customize is offered for the world type {}", key.location());
         }
     }
@@ -225,6 +231,12 @@ public final class CityWorldClient {
         // vanilla's own first
         found.sort(java.util.Comparator.comparing(t -> !t.id().equals("minecraft:normal")));
         return found;
+    }
+
+    /** The language file a new world takes for this player's game language by itself; null for none (English). */
+    private static String gameLanguage(WorldCreationContext context) {
+        return me.daddychurchill.CityWorld.worldgen.WorldLanguages.forGameLanguage(context.worldgenLoadContext(),
+                net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected());
     }
 
     /** Reads the settings off the selected generator so the screen opens on the current values. */

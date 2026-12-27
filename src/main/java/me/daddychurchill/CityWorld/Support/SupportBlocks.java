@@ -77,8 +77,12 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	private boolean doPhysics;
 	private boolean doClearData;
 
+	/** The world's generator: its language is what a sign's fixed words are written in. */
+	private final CityWorldGenerator writtenBy;
+
 	SupportBlocks(CityWorldGenerator generator, LevelAccessor world) {
 		super(generator);
+		this.writtenBy = generator;
 
 		this.world = world;
 
@@ -1496,12 +1500,13 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		// back is invisible on a wall sign, so mirroring it there costs nothing).
 		SignText front = sign.getFrontText();
 		SignText back = sign.getText(false);
+		WorldText written = writtenBy == null ? WorldText.ENGLISH : writtenBy.text();
 		for (int i = 0; i < lines.length && i < SignText.LINES; i++) {
 			// A null line means a blank one. Bukkit's setLine tolerated null; modern
 			// Component.literal(null) throws, and it throws inside chunk generation, which fails
 			// the whole chunk. Callers legitimately leave gaps — OdonymProvider's fossil names
 			// fill only line 1 of a String[4] and leave the rest null.
-			Component line = Component.literal(lines[i] == null ? "" : lines[i]);
+			Component line = Component.literal(lines[i] == null ? "" : written.sign(lines[i]));
 			front = front.setMessage(i, line);
 			back = back.setMessage(i, line);
 		}

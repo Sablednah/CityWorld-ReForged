@@ -12,11 +12,55 @@ import java.util.Random;
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 import me.daddychurchill.CityWorld.CityWorldSettings;
 import me.daddychurchill.CityWorld.Support.Odds;
+import me.daddychurchill.CityWorld.Support.WorldText;
 
 public class OdonymProvider_Normal extends OdonymProvider {
 
 	public OdonymProvider_Normal(int seed) {
 		super(seed);
+		this.settings = null;
+	}
+
+	/** The world's settings: its lists are laid over a language's as they are over the compiled ones. */
+	private final CityWorldSettings settings;
+
+	/** The language the lists below were last put together for (8.1); the compiled ones are English. */
+	private volatile WorldText text = WorldText.ENGLISH;
+
+	/**
+	 * Puts the lists together for the world's language, the first time a name is asked for in it: a language's own
+	 * lists stand in for the compiled ones, and the settings' lists replace (or add to) those as before. English is
+	 * the lists as compiled, so a world with no language names everything as it always did.
+	 */
+	private WorldText ready(CityWorldGenerator generator) {
+		if (settings == null)
+			return text; // the compiled lists alone
+		WorldText wanted = generator.text();
+		if (wanted == text)
+			return text;
+		synchronized (this) {
+			if (wanted == text)
+				return text;
+			OdonymProvider_Normal own = new OdonymProvider_Normal(0); // the compiled lists
+			boolean append = settings.namesAppend;
+			villagerPrefixes = override(append, settings.villagerGivenNames, wanted.list("villagerGivenNames", own.villagerPrefixes));
+			villagerSuffixes = override(append, settings.villagerSurnames, wanted.list("villagerSurnames", own.villagerSuffixes));
+			streetTerms = override(append, settings.streetTerms, wanted.list("streetTerms", own.streetTerms));
+			streetPrefixes = override(append, settings.streetPrefixes, wanted.list("streetPrefixes", own.streetPrefixes));
+			streetStarts = override(append, settings.streetStarts, wanted.list("streetStarts", own.streetStarts));
+			streetNamesAdded = !append && !settings.streetStarts.isEmpty() ? List.of()
+					: wanted.list("streetNamesAdded", wanted.isEnglish() ? own.streetNamesAdded : List.of());
+			streetEnds = override(append, settings.streetEnds, wanted.list("streetEnds", own.streetEnds));
+			streetSuffixes = override(append, settings.streetSuffixes, wanted.list("streetSuffixes", own.streetSuffixes));
+			fossilPrefixes = override(append, settings.fossilPrefixes, wanted.list("fossilPrefixes", own.fossilPrefixes));
+			fossilSuffixes = override(append, settings.fossilSuffixes, wanted.list("fossilSuffixes", own.fossilSuffixes));
+			// trades' own surnames are an English habit (Fletcher, Mason): a language has them only if its file does
+			Map<String, List<String>> trades = wanted.isEnglish() ? defaultProfessionSurnames()
+					: overrideProfessions(false, wanted.list("professionNames", List.of()), new HashMap<>());
+			professionSurnames = overrideProfessions(append, settings.professionNames, trades);
+			text = wanted;
+			return wanted;
+		}
 	}
 
 	/**
@@ -26,6 +70,7 @@ public class OdonymProvider_Normal extends OdonymProvider {
 	 */
 	public OdonymProvider_Normal(int seed, CityWorldSettings settings) {
 		super(seed);
+		this.settings = settings;
 		boolean append = settings.namesAppend;
 		villagerPrefixes = override(append, settings.villagerGivenNames, villagerPrefixes);
 		villagerSuffixes = override(append, settings.villagerSurnames, villagerSuffixes);
@@ -71,7 +116,11 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	/** Fold the datapack's {@code "profession:Surname"} entries onto the compiled pools (replace, or add if append). */
 	private static Map<String, List<String>> overrideProfessions(boolean append, List<String> configured) {
-		Map<String, List<String>> result = defaultProfessionSurnames();
+		return overrideProfessions(append, configured, defaultProfessionSurnames());
+	}
+
+	private static Map<String, List<String>> overrideProfessions(boolean append, List<String> configured,
+			Map<String, List<String>> result) {
 		if (configured == null || configured.isEmpty())
 			return result;
 		Map<String, List<String>> parsed = new HashMap<>();
@@ -108,12 +157,17 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	@Override
 	public String[] generateNorthSouthStreetOdonym(CityWorldGenerator generator, int x, int z) {
+		WorldText text = ready(generator);
 		int streetN = generateStreetNumber(z);
 		String[] result = new String[4];
 		result[0] = generateNumericPrefix(streetN, getNorth(), getSouth());
 		result[1] = generateNumericName(streetN, getMain());
-		result[2] = "Street";
+		result[2] = text.say("street.numbered", "Street");
 		result[3] = generateStreetBlockNumbers(x);
+		// a language lays the parts out its own way ("|{direction}{name}{suffix}|": one line, 北12街)
+		if (text.has("format.street.numbered"))
+			return WorldText.lines(text.fill("format.street.numbered", "", "direction", result[0], "name", result[1],
+					"suffix", result[2]), 4);
 		return result;
 	}
 
@@ -131,9 +185,32 @@ public class OdonymProvider_Normal extends OdonymProvider {
 		return (Math.max(0, Math.abs(chunkN - 2) + 2) / 5) * (chunkN < 0 ? -1 : 1); // normalize it and then re-sign it
 	}
 
+	/** The English ordinal ending of a number: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 112th. */
+	static String englishEnding(int n) {
+		if (n % 100 >= 11 && n % 100 <= 13)
+			return "th";
+		switch (n % 10) {
+		case 1:
+			return "st";
+		case 2:
+			return "nd";
+		case 3:
+			return "rd";
+		default:
+			return "th";
+		}
+	}
+
 	private String generateNumericName(int streetN, String central) {
 		if (streetN == 0)
 			return central;
+		else if (text.has("format.ordinal")) {
+			// a number that is written its own way has a word of its own (French: format.ordinal.1 is "1re")
+			String n = Integer.toString(Math.abs(streetN));
+			// {th} is the English ending of that number (st, nd, rd, th), for a language that counts as English does
+			return text.has("format.ordinal." + n) ? text.say("format.ordinal." + n, n)
+					: text.fill("format.ordinal", "", "n", n, "th", englishEnding(Math.abs(streetN)));
+		}
 		else {
 			streetN = Math.abs(streetN);
 			switch (streetN % 10) {
@@ -172,10 +249,13 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	@Override
 	public String[] generateWestEastStreetOdonym(CityWorldGenerator generator, int x, int z) {
+		WorldText text = ready(generator);
 		int streetN = generateStreetNumber(x);
 		Random random = getRandomFor(streetN);
 		String[] result = new String[4];
-		result[0] = generateStreetNamedPrefix(random, streetN, getWest(), getEast());
+		String direction = streetN == 0 ? "" : streetN < 0 ? getWest() : getEast();
+		String before = streetN == 0 ? "" : getPrefixPart(random); // " Mount", " Fort" or nothing
+		result[0] = direction + before;
 		result[1] = generateStreetNamedName(random, streetN, getCentral());
 		result[2] = getSuffixPart(random, streetN);
 		result[3] = generateStreetBlockNumbers(z);
@@ -189,17 +269,16 @@ public class OdonymProvider_Normal extends OdonymProvider {
 			if (roll >= streetStarts.size())
 				result[1] = streetNamesAdded.get(roll - streetStarts.size()); // whole, with no "-ville" ending
 		}
+		// a language lays the parts out its own way ("|{name}{direction}{suffix}|": one line, 中山东路)
+		if (text.has("format.street.named"))
+			return WorldText.lines(text.fill("format.street.named", "", "direction", direction, "prefix", before.trim(),
+					"name", result[1], "suffix", result[2]), 4);
 		return result;
 	}
 
-	private String generateStreetNamedPrefix(Random random, int streetN, String negative, String positive) {
-		if (streetN == 0)
-			return "";
-		else
-			return (streetN < 0 ? negative : positive) + getPrefixPart(random);
-	}
-
 	private String getPrefixPart(Random random) {
+		if (streetPrefixes.isEmpty())
+			return ""; // a language with none of these
 		int pick = random.nextInt(streetPrefixes.size() * 2);
 		if (pick < streetPrefixes.size())
 			return " " + getName(streetPrefixes, pick, "");
@@ -220,6 +299,8 @@ public class OdonymProvider_Normal extends OdonymProvider {
 	}
 
 	private String getEndingPart(Random random) {
+		if (streetEnds.isEmpty())
+			return ""; // a language whose street names are whole
 		int pick = random.nextInt(streetEnds.size() * 3 / 2);
 		if (pick < streetEnds.size())
 			return getName(streetEnds, pick, "Brocklin");
@@ -236,6 +317,7 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	@Override
 	public String[] generateFossilOdonym(CityWorldGenerator generator, Odds odds) {
+		ready(generator);
 		String[] result = new String[4];
 
 		String prefix = getName(fossilPrefixes, odds, "Dino");
@@ -248,8 +330,8 @@ public class OdonymProvider_Normal extends OdonymProvider {
 	}
 
 	private String smartConcat(Odds odds, String first, String second) {
-		if (second.isEmpty())
-			return first;
+		if (second.isEmpty() || !text.isEnglish())
+			return first + second; // the overlap rule below is for Latin endings ("Bronto" + "osaurus")
 		else if (first.endsWith(second.substring(1)))// && odds.flipCoin())
 			return first + second.substring(2, second.length() - 1);
 		else
@@ -258,27 +340,31 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	@Override
 	public String generateVillagerName(CityWorldGenerator generator, Odds odds) {
-		return generateGivenName(generator, odds) + " " + generateSurname(generator, odds);
+		return fullName(generator, generateGivenName(generator, odds), generateSurname(generator, odds));
 	}
 
 	@Override
 	public String generateGivenName(CityWorldGenerator generator, Odds odds) {
+		ready(generator);
 		return villagerPrefixes.get(odds.getRandomInt(villagerPrefixes.size()));
 	}
 
 	@Override
 	public String generateSurname(CityWorldGenerator generator, Odds odds) {
+		ready(generator);
 		return villagerSuffixes.get(odds.getRandomInt(villagerSuffixes.size()));
 	}
 
 	@Override
 	public String generateWorkerName(CityWorldGenerator generator, Odds odds, String professionPath) {
+		WorldText text = ready(generator);
 		String given = villagerPrefixes.get(odds.getRandomInt(villagerPrefixes.size()));
 		List<String> pool = professionSurnames.get(professionPath.toLowerCase(Locale.ROOT));
 		String surname = (pool != null && !pool.isEmpty())
 				? pool.get(odds.getRandomInt(pool.size()))
-				: capitalize(professionPath);
-		return given + " " + surname;
+				: text.isEnglish() ? capitalize(professionPath) // a trade with no pool: its own name (Nitwit)
+						: villagerSuffixes.get(odds.getRandomInt(villagerSuffixes.size()));
+		return fullName(generator, given, surname);
 	}
 
 	private static String capitalize(String s) {
@@ -290,7 +376,17 @@ public class OdonymProvider_Normal extends OdonymProvider {
 
 	@Override
 	public String[] generateShopName(CityWorldGenerator generator, Odds odds, String tradeLabel) {
+		WorldText text = ready(generator);
 		String surname = villagerSuffixes.get(odds.getRandomInt(villagerSuffixes.size()));
+		tradeLabel = text.label("trade", tradeLabel);
+		List<String> patterns = text.list("shopPatterns");
+		if (patterns != null && !patterns.isEmpty()) { // a language's own shop names ("{surname}记|{trade}")
+			String pattern = patterns.get(odds.getRandomInt(patterns.size()));
+			List<String> adjectives = text.list("shopAdjectives", Arrays.asList(SHOP_ADJ));
+			String adjective = adjectives.isEmpty() ? "" : adjectives.get(odds.getRandomInt(adjectives.size()));
+			return WorldText.lines(pattern.replace("{surname}", surname).replace("{adjective}", adjective)
+					.replace("{trade}", tradeLabel == null ? "" : tradeLabel), 1);
+		}
 		switch (odds.getRandomInt(4)) {
 		case 0:
 			return new String[] { surname + " &", "Sons", tradeLabel };
