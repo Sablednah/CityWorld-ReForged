@@ -287,6 +287,7 @@ public final class CityWorldSelfTest {
             checkZooCatalog();
             checkFitOuts(server);
             checkFindables(server);
+            checkLanguage(server);
             checkVaultLootTiers(server);
             checkLinkedLoot(server);
             checkStyleLootTables(server);
@@ -3824,6 +3825,122 @@ public final class CityWorldSelfTest {
 
     /** A named sword in this line's {@code /give} syntax. */
     private static final String SAMPLE_FRAME_ITEM = "minecraft:diamond_sword[minecraft:custom_name='Ed wins the bet']";
+
+    /**
+     * A world written in another language ({@code naming.language}): its streets, places, people, shops and the fixed
+     * words on its signs come from the language's file, and a world with none is English as before.
+     */
+    private void checkLanguage(net.minecraft.server.MinecraftServer server) {
+        var names = me.daddychurchill.CityWorld.worldgen.WorldLanguages.names();
+        report.put("language.files", String.join(", ", names.keySet()));
+        if (!names.containsKey("zh_cn")) {
+            fail("languages: CityWorld's zh_cn file is not loaded (" + names.keySet() + ")");
+            return;
+        }
+        var base = server.registryAccess().lookupOrThrow(me.daddychurchill.CityWorld.worldgen.CityWorldRegistries.WORLD_SETTINGS)
+                .getValueOrThrow(me.daddychurchill.CityWorld.worldgen.CityWorldRegistries.DEFAULT_SETTINGS);
+        java.util.function.Function<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, String> sample = data -> {
+            CityWorldGenerator world = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320,
+                    java.util.Optional.empty(), data);
+            var odds = new me.daddychurchill.CityWorld.Support.Odds(PLAN_SEED);
+            var text = world.text();
+            return String.join(" ", world.odonymProvider.generateWestEastStreetOdonym(world, 40, 12)).trim()
+                    + " / " + String.join(" ", world.odonymProvider.generateNorthSouthStreetOdonym(world, 40, 12)).trim()
+                    + " / " + me.daddychurchill.CityWorld.Support.PlaceNames.named(world, 77L, true)
+                    + " / " + world.odonymProvider.generateVillagerName(world, odds)
+                    + " / " + String.join(" ", world.odonymProvider.generateShopName(world, odds, "Map seller"))
+                    + " / " + text.sign("SUBWAY") + " " + text.sign("Platform 3") + " " + text.sign("Ashford");
+        };
+        String english = sample.apply(base), chinese = sample.apply(base.withNaming(base.naming().withLanguage("zh_cn")));
+        String unknown = sample.apply(base.withNaming(base.naming().withLanguage("xx_nowhere")));
+        report.put("language.english", english);
+        report.put("language.zh_cn", chinese);
+        java.util.function.Predicate<String> han = t -> t.chars().anyMatch(c -> c >= 0x4E00 && c <= 0x9FFF);
+        if (han.test(english) || !english.endsWith("SUBWAY Platform 3 Ashford"))
+            fail("languages: a world with no language is not English: " + english);
+        if (!unknown.equals(english))
+            fail("languages: a language with no file should write English, got " + unknown);
+        String[] parts = chinese.split(" / ");
+        for (int i = 0; i < parts.length; i++)
+            if (!han.test(parts[i]))
+                fail("languages: part " + i + " of a zh_cn world is not Chinese: " + chinese);
+        if (!chinese.endsWith("Ashford"))
+            fail("languages: a name on a sign was taken for a word: " + chinese);
+
+        // every other language CityWorld ships: its world reads in it, part by part
+        String[] englishParts = english.split(" / ");
+        for (String id : names.keySet()) {
+            if (id.equals("zh_cn"))
+                continue;
+            String theirs = sample.apply(base.withNaming(base.naming().withLanguage(id)));
+            report.put("language." + id, theirs);
+            String[] got = theirs.split(" / ");
+            for (int i = 0; i < got.length && i < englishParts.length; i++)
+                if (got[i].equals(englishParts[i]))
+                    fail("languages: part " + i + " of a " + id + " world is the English: " + theirs);
+            if (!theirs.endsWith("Ashford"))
+                fail("languages: a name on a sign was taken for a word in " + id + ": " + theirs);
+        }
+
+        // the reference (language/en_us.json, scripts/gen_world_lang.py): each of its keys is the one the code makes
+        // from the English beside it, and no language file has a word the code never asks for
+        var reference = me.daddychurchill.CityWorld.worldgen.WorldLanguages.reference();
+        report.put("language.words", String.valueOf(reference.size()));
+        if (reference.size() < 100)
+            fail("languages: the reference language/en_us.json is not loaded (" + reference.size() + " words)");
+        if (names.containsKey("en_us"))
+            fail("languages: the reference en_us is offered as a language");
+        for (var word : reference.entrySet()) {
+            String key = word.getKey(), group = key.substring(0, key.indexOf('.'));
+            var probe = new me.daddychurchill.CityWorld.Support.WorldText("probe", Map.of(key, "#"), Map.of());
+            String given = word.getValue().replace("{n}", "7");
+            String got = switch (group) {
+                case "sign", "landmark", "item" -> probe.phrase(group, given);
+                case "trade", "building" -> probe.label(group, given);
+                default -> "#"; // patterns and the book: asked for by their own keys
+            };
+            if (!got.equals("#"))
+                fail("languages: the reference's " + key + " is not the key made from \"" + word.getValue() + "\"");
+        }
+        StringBuilder coverage = new StringBuilder();
+        for (String id : names.keySet()) {
+            var words = me.daddychurchill.CityWorld.worldgen.WorldLanguages.wordsOf(id);
+            int have = 0;
+            for (String key : words.keySet()) {
+                if (reference.containsKey(key))
+                    have++;
+                else if (!key.matches("format\\.ordinal\\.\\d+")) // any street number may be written its own way
+                    fail("languages: " + id + " has the word " + key + ", which the code never asks for");
+            }
+            coverage.append(coverage.length() == 0 ? "" : ", ").append(id).append(' ').append(have).append('/')
+                    .append(reference.size());
+        }
+        report.put("language.coverage", coverage.toString());
+
+        // the stamp a new world takes from its maker's game language is saved with the generator and read back,
+        // and a world with none saves none (an old world's level.dat is not touched)
+        if (server.overworld().getChunkSource().getGenerator()
+                instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator own) {
+            var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,
+                    server.registryAccess());
+            var codec = net.minecraft.world.level.chunk.ChunkGenerator.CODEC;
+            var plain = codec.encodeStart(ops, own.withLanguage(null));
+            var stamped = codec.encodeStart(ops, own.withLanguage("zh_cn"));
+            if (plain.error().isPresent() || stamped.error().isPresent()) {
+                fail("languages: the generator does not encode with a language stamp");
+            } else {
+                String without = plain.result().get().toString(), with = stamped.result().get().toString();
+                var back = codec.parse(ops, stamped.result().get()).result().orElse(null);
+                boolean kept = back instanceof me.daddychurchill.CityWorld.worldgen.CityWorldChunkGenerator read
+                        && read.stampedLanguage().equals(java.util.Optional.of("zh_cn"));
+                report.put("language.stamp", (kept ? "kept" : "LOST") + (without.contains("\"language\"") ? ", written when absent" : ""));
+                if (!kept || !with.contains("\"language\":\"zh_cn\""))
+                    fail("languages: a generator stamped zh_cn does not read back stamped: " + with);
+                if (without.contains("\"language\""))
+                    fail("languages: a generator with no language stamp saves one: " + without);
+            }
+        }
+    }
 
     /**
      * The compass API: the menu lists every group with unique ids, and a search by id answers with the kind it asked

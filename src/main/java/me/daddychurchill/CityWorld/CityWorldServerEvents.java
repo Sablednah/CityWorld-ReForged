@@ -44,6 +44,7 @@ public final class CityWorldServerEvents {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             Platform.server(server);
             me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.bindDatapack(server.getResourceManager());
+            me.daddychurchill.CityWorld.worldgen.WorldLanguages.bind(server.registryAccess());
             me.daddychurchill.CityWorld.worldgen.CobblemonBridge.install();
         });
         ServerLevelEvents.LOAD.register((server, level) -> onLevelLoad(level));
