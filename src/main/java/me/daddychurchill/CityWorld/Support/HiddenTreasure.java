@@ -45,7 +45,13 @@ public final class HiddenTreasure {
         // rolled now, not left as a table for the first opening: a chest still holding an unrolled table saves no
         // items, so the note put in beside it was lost on the first save
         int middle = container.getContainerSize() / 2;
-        container.setItem(middle, WrittenNote.book("Behind the Water", "the Riverbank Kids", NOTE));
+        // the note is written in the world's language, a page a word (book.behind_the_water.page_1, ...)
+        var text = generator.text();
+        List<String> pages = new java.util.ArrayList<>();
+        for (int i = 0; i < NOTE.size(); i++)
+            pages.add(text.say("book.behind_the_water.page_" + (i + 1), NOTE.get(i)));
+        container.setItem(middle, WrittenNote.book(text.say("book.behind_the_water.title", "Behind the Water"),
+                text.say("book.behind_the_water.author", "the Riverbank Kids"), pages));
         LootTable table = Loot.table(level, Loot.parse(TABLE));
         if (table == null)
             return;

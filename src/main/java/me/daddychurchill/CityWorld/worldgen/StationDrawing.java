@@ -1275,7 +1275,7 @@ public final class StationDrawing {
     private static void write(SignBlockEntity sign, String[] lines) {
         SignText.Mutable front = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).asMutable(), back = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.BACK).asMutable();
         for (int n = 0; n < lines.length && n < SignText.LINES; n++) {
-            Component line = Component.literal(lines[n] == null ? "" : lines[n]);
+            Component line = Component.literal(lines[n] == null ? "" : me.daddychurchill.CityWorld.Support.WorldText.written().sign(lines[n]));
             front.setLine(n, line);
             back.setLine(n, line);
         }

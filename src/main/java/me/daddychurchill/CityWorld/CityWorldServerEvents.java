@@ -58,6 +58,7 @@ public final class CityWorldServerEvents {
     @SubscribeEvent
     public static void onServerAboutToStartSchematics(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
         me.daddychurchill.CityWorld.Clipboard.SchematicLibrary.bindDatapack(event.getServer().getResourceManager());
+        me.daddychurchill.CityWorld.worldgen.WorldLanguages.bind(event.getServer().registryAccess());
     }
 
     @SubscribeEvent
