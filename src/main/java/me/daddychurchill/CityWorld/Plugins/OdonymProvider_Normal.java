@@ -185,13 +185,31 @@ public class OdonymProvider_Normal extends OdonymProvider {
 		return (Math.max(0, Math.abs(chunkN - 2) + 2) / 5) * (chunkN < 0 ? -1 : 1); // normalize it and then re-sign it
 	}
 
+	/** The English ordinal ending of a number: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 112th. */
+	static String englishEnding(int n) {
+		if (n % 100 >= 11 && n % 100 <= 13)
+			return "th";
+		switch (n % 10) {
+		case 1:
+			return "st";
+		case 2:
+			return "nd";
+		case 3:
+			return "rd";
+		default:
+			return "th";
+		}
+	}
+
 	private String generateNumericName(int streetN, String central) {
 		if (streetN == 0)
 			return central;
 		else if (text.has("format.ordinal")) {
 			// a number that is written its own way has a word of its own (French: format.ordinal.1 is "1re")
 			String n = Integer.toString(Math.abs(streetN));
-			return text.has("format.ordinal." + n) ? text.say("format.ordinal." + n, n) : text.fill("format.ordinal", "", "n", n);
+			// {th} is the English ending of that number (st, nd, rd, th), for a language that counts as English does
+			return text.has("format.ordinal." + n) ? text.say("format.ordinal." + n, n)
+					: text.fill("format.ordinal", "", "n", n, "th", englishEnding(Math.abs(streetN)));
 		}
 		else {
 			streetN = Math.abs(streetN);

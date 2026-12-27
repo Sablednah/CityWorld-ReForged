@@ -23,6 +23,7 @@ are not lost in the chat (and GitHub can be reached from places Discord cannot).
 | Français | `fr_fr` (also `fr_ca`) | machine | **not yet** |
 | Deutsch | `de_de` (also `de_at`, `de_ch`) | machine | **not yet** |
 | Português | `pt_br` (also `pt_pt`) | machine | **not yet** |
+| Pirate Speak, Shakespearean English, LOLCAT | `en_pt`, `enws`, `lol_us` | machine, for fun | a joke needs no checking, but a better one is welcome |
 
 Every one of them was written by an AI model and has not been read through by somebody who speaks the language. They
 will have mistakes: stiff phrasing, a wrong game term, a name no street would carry. If you speak one of them, reading
@@ -92,7 +93,8 @@ A language's other countries (Mexico for Spanish, Austria for German) get a copy
   - `format.street.numbered`, `format.street.named`: how a street sign is laid out, a `|` between its lines, from
     `{direction}`, `{prefix}`, `{name}`, `{suffix}`. English reads `South | 2nd | Street`; Chinese is one line,
     `北2街`. `format.ordinal` is how the street's number is written (`{n}e`), and a number that is written its own
-    way gets a word of its own: `"format.ordinal.1": "1re"`.
+    way gets a word of its own: `"format.ordinal.1": "1re"`. `{th}` in `format.ordinal` is the English ending of the
+    number (st, nd, rd, th), for a language that counts as English does.
 - **`lists`** are what names are put together from. A list you leave out stays English; a list that is there and
   empty means "none of these".
 

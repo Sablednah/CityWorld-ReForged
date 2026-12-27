@@ -32,7 +32,14 @@ out for the server.
 
 ## Latest Changes and New Features
 
-**New in 8.0.0: railways, and roads that fit the place.** Cities can now be joined by **railways**: two tracks
+**New in 8.1.0: CityWorld in your language.** The Customize screens and the commands now speak **简体中文, Español,
+Français, Deutsch and Português**, and a world is written in a language of its own: street signs, station boards,
+shop fronts, and the names of its streets, towns, people and shops. A new world takes your game's language by
+itself. The translations are a machine's and want a native speaker's eye: see **In your language** below for where
+to send a correction or a new language. And because the game has them: **Pirate Speak, Shakespearean English and
+LOLCAT** worlds.
+
+**In 8.0.0: railways, and roads that fit the place.** Cities can now be joined by **railways**: two tracks
 between big cities and one to a small town, on embankments, through cuttings and tunnels and over stone viaducts,
 across roads on the level behind barriers or over and under them on bridges, with a station at each end in one of
 seven kinds (halts, town stations, a city terminus, desert and badlands ones) that a datapack can add to. On
@@ -399,7 +406,8 @@ left bare.
 
 ## In your language
 
-From 8.1 CityWorld speaks **简体中文, Español, Français, Deutsch and Português** as well as English.
+From 8.1 CityWorld speaks **简体中文, Español, Français, Deutsch and Português** as well as English (and, for fun,
+the game's Pirate Speak, Shakespearean English and LOLCAT).
 
 - **The screens and the chat follow your game's language**: the Customize screens, their tooltips and what the
   commands answer.

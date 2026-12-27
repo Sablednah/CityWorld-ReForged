@@ -29,6 +29,46 @@ before that".** So no 8.0.1 yet: the change he then named is **language support*
 Terrarium spawn fix ships with it. Master is ahead of origin, NOT pushed: a few docs commits and the language-support commit (a push of that one
 runs CI, and makes the issue form and the guide live).
 
+### The owner's orders of 2026-12-26 (late), in his words: do them in this order
+
+"ok structures works. So this is good to go. so bunch of stuff: can we do pirate, Shakespearian, and lolcat
+translations. port it over and lets get it released. then two new jobs: CyberPunk - make it work on latest
+cityworld - with roads and railways - and make maglift trains to run in the railways. - a new rail that is just
+regular rail with new model/texture to look like maglift track. And maglift trains to run overground and then same
+but a monorail track and cyberpunk metro trains for the subway. Then a new add on mod for cityworld. A one stop set
+of "stuff" - So cityworld is server only. But this pack will be the client addon. All the stuff thats extra blocks
+that needs client side. A lot of this can be stolen from cyberpunk world. so to include to start with:" The list
+came in his next message and is kept word for word in memory `cityworld-client-addon-city-stuff`.
+1. Pirate (`en_pt`), Shakespearean (`enws`) and LOLCAT (`lol_us`) as languages, both kinds of file.
+2. Port language support to the eleven other lines, then RELEASE 8.1.0 (his word: this is the go-ahead to push and
+   release; the two Fabric Terrarium spawn fixes ride along; the `#translations` pin goes up with it).
+3. Cyberpunk on current CityWorld (roads, railways), maglev track and trains, monorail and metro trains.
+4. The new add-on of city blocks, furniture, vehicles and an ATM, **"CityWorld: City Kit"** (his name), then the add-ons' translations (agreed earlier, after the main mod).
+
+**Update 2026-12-26 23:35:** the three joke languages are written and pass `lang_check.py` (mine); master has
+them UNCOMMITTED with a `{th}` place for `format.ordinal` (English ending), compiled, its self-test running.
+Snapshot of that is `~/.cache/cityworld-base-r25/src`, carried to the seven ported lines with `port-rail2.py ...
+--base r24 --src r25 --ours worktree` (**`--ours worktree`, or an uncommitted round is lost**). Ported, compiled
+and checked by me (registry, bind, `checkLanguage`, hook): mc26.1, mc26.2, mc26.3 and their Fabric lines,
+mc1.21.11-fabric. **The tool's resolvers for `CityWorldRegistries` and (Fabric) `CityWorldServerEvents` DROP the
+new registry and its bind silently: the agents added both by hand; never rerun the tool over those two files.**
+The 1.21.1 pair is ported and checked the same way (its 24 Create/MTR Customize texts have no key: English in
+every language, a known gap). An agent is still on mc1.20.1 + mc1.20.1-fabric. Self-tests run in two lanes
+(`selftest-lane2.sh`, queue `~/.cache/cityworld-roads710/rail-port2/queue.txt`, verdicts
+`~/.cache/cityworld-roads710/verdicts-rail2/<line>.txt`): append `<line>:<jdk>` to the queue. Nothing on any line
+is committed yet.
+
+**State of those orders (2026-12-26, 23:10), for a session that picks this up:** master's language support is
+commit 04fc3be4. Agents are writing `en_pt`, `enws`, `lol_us` (two files each, to
+`~/.cache/cityworld-lang/translate-brief.md` + a joke-language note; check each with `lang_check.py <lang>`, then
+`gen_lang.py`, `gen_world_lang.py`, a master self-test). The PORT: base `~/.cache/cityworld-base-r23/src` (master
+c55d05df, what the lines carry), target `~/.cache/cityworld-base-r24/src` (04fc3be4); agents work to
+`~/.cache/cityworld-lang/port-brief.md`, one Minecraft version each (NeoForge line then Fabric), compile only, no
+commits. Mine afterwards on every line: read the diff of `WorldTypeLock`, the registry and the self-test; the three
+joke languages by a second tool round (base r24, a new snapshot); `selftest-one.sh` three at a time; each report's
+KEYS against master's (`vsmaster.py`); `mixin_targets_check.py` BAD 0 on Fabric; a production client on Vivo for one
+Fabric line at least. Then the release recipe (memory `cityworld-release-and-curseforge`).
+
 ### In hand (2026-12-26): language support for 8.1.0, committed on master (not pushed), not on the other lines
 
 Owner: "someone asked for translations. Apparently CityWorld is big in China. Can we add language support". Then, to

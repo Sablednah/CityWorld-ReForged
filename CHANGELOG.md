@@ -7,7 +7,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
 
 ## 8.1.0 (not released yet)
 
-CityWorld in other languages: Simplified Chinese, Spanish, French, German and Brazilian Portuguese.
+CityWorld in other languages: Simplified Chinese, Spanish, French, German and Brazilian Portuguese, and for fun
+the game's three joke languages, Pirate Speak, Shakespearean English and LOLCAT. On all twelve lines.
 
 ### Added
 
@@ -22,17 +23,26 @@ CityWorld in other languages: Simplified Chinese, Spanish, French, German and Br
 - **A language is two plain files**, and a datapack can add one or correct one word of one CityWorld has:
   [TRANSLATING.md](TRANSLATING.md) says how, how to try it in your own game, and where to send it.
 - The setting `naming.language`.
+- **Pirate Speak, Shakespearean English and LOLCAT**, the game's own joke languages: set your game to one and a new
+  world is a pirate port, an Elizabethan town or a city of cats, signs and names and all.
+- The Structures screen names vanilla's structure sets in your language.
 
 ### Changed
 
 - Nothing for a world made before 8.1: it stays English, and so does every chunk already made. The same seed builds
   the same world in every language; only what is written differs.
 
+### Fixed
+
+- **Fabric, 1.21.1 and 1.21.11, with Terrarium Expanded:** a new Earth world started you at 0, 0 in the Gulf of
+  Guinea. It now starts at Terrarium's own spawn point, as on NeoForge.
+
 ### Known
 
 - **Every translation was written by a machine and none has been read by a native speaker yet.** Corrections are
   very welcome: [open a translation issue](https://github.com/Sablednah/CityWorld-ReForged/issues/new?template=translation.yml).
-- Still English everywhere: the map tooltips (JourneyMap and the F3 line), signs inside hand-built schematics.
+- Still English everywhere: the map tooltips (JourneyMap and the F3 line), signs inside hand-built schematics, and
+  the add-ons' own rows and texts (Terrarium, Compass, Zoo, Cyberpunk): those are to come.
 
 ## 8.0.0 (2026-12-24)
 
