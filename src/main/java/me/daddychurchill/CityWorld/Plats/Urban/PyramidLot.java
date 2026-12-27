@@ -147,7 +147,7 @@ public class PyramidLot extends ConcreteLot {
     }
 
     public String name(CityWorldGenerator generator) {
-        String pattern = entry.kind().name().orElse(entry.kind().title());
+        String pattern = generator.text().label("building", entry.kind().name().orElse(entry.kind().title()));
         return pattern.contains("{place}")
                 ? pattern.replace("{place}", PlaceNames.at(generator, chunkX - partX + side / 2, chunkZ - partZ + side / 2))
                 : pattern;

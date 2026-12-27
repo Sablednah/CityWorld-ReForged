@@ -1,6 +1,7 @@
 package me.daddychurchill.CityWorld.client;
 
 import java.util.ArrayList;
+import me.daddychurchill.CityWorld.Support.Say;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -52,7 +53,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
 
     // What the incoming world carried for the parts this screen does not edit — carried through as-is.
     private final CityWorldSettingsData.Radius radius;
-    private final CityWorldSettingsData.Naming naming;
+    private CityWorldSettingsData.Naming naming;
     private final CityWorldSettingsData.Mobs mobs;
     /** The underground dials (carve halo, cave patch shaping) — datapack-only, no widget here. */
     private final CityWorldSettingsData.Caves caves;
@@ -142,6 +143,18 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private List<Terrain> terrains = List.of();
 
     /** The world presets the "Terrain from" row offers (read from the game by {@code CityWorldClient}). */
+    /** The languages a world can be written in ({@code worldgen.WorldLanguages}): each one's id and its own name. */
+    private java.util.Map<String, String> languages = java.util.Map.of();
+
+    /** The language file a new world takes for this player's game language by itself; null for none (English). */
+    private String gameLanguage;
+
+    public CityWorldCustomizeScreen withLanguages(java.util.Map<String, String> languages, String gameLanguage) {
+        this.languages = languages;
+        this.gameLanguage = gameLanguage;
+        return this;
+    }
+
     public CityWorldCustomizeScreen withTerrains(List<Terrain> terrains) {
         this.terrains = terrains;
         return this;
@@ -322,7 +335,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     protected void addOptions() {
         List<AbstractWidget> row = new ArrayList<>();
 
-        header(Component.literal("World style"));
+        header(Say.tr("World style"));
         CycleButton<WorldStyle> stylePicker = cycle("Style", WorldStyle.values(), style,
                 CityWorldCustomizeScreen::styleLabel, this::onStyleChanged);
         if (styleLocked) {
@@ -332,8 +345,34 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         }
         addRow(stylePicker, null);
 
+        // 8.1: what the world is written in. English and every language a file is there for; one the world already
+        // names with no file here stays in the list, so opening the screen and pressing Done changes nothing.
+        // Left alone ("") the world is written in the player's own game language where there is a file for it
+        // (client.WorldTypeLock stamps it as the world is made), so English is then a choice of its own, "en_us".
+        java.util.List<String> written = new ArrayList<>(List.of(""));
+        if (gameLanguage != null)
+            written.add("en_us");
+        written.addAll(languages.keySet());
+        if (!written.contains(naming.language()))
+            written.add(naming.language());
+        if (written.size() > 1) {
+            CycleButton<String> language = cycle("Signs and names", written.toArray(new String[0]), naming.language(),
+                    v -> v.isEmpty() && gameLanguage != null
+                            ? Say.tr("Auto (%s)", languages.getOrDefault(gameLanguage, gameLanguage))
+                            : v.isEmpty() || v.equals("en_us") ? Component.literal("English")
+                                    : Component.literal(languages.getOrDefault(v, v)),
+                    v -> naming = naming.withLanguage(v));
+            stick(language, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
+                    "The language the world itself is written in: its street, place and people's names, its shop"
+                            + " fronts and the words on its signs. They are part of the world, the same for everyone"
+                            + " who plays in it, and are not changed by the game's own language setting afterwards. A"
+                            + " new world takes your game's language where CityWorld has it, and English otherwise."
+                            + " Only for a new world: chunks made already keep what was written.")));
+            addRow(language, null);
+        }
+
         // Cities in a vanilla world: the land is vanilla's, cities are far apart, each on its own level.
-        header(Component.literal("Land"));
+        header(Say.tr("Land"));
         // The four dials below only mean something on vanilla land; greyed out on CityWorld's own.
         List<AbstractWidget> cityDials = new ArrayList<>();
         Consumer<Boolean> setLand = v -> {
@@ -343,8 +382,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             applyLand();
         };
         CycleButton<Boolean> land = cycle("Land", new Boolean[] { false, true }, cities.vanillaTerrain(),
-                v -> Component.literal(v ? "Vanilla, cities apart" : "CityWorld"), setLand);
-        stick(land, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                v -> Say.tr(v ? "Vanilla, cities apart" : "CityWorld"), setLand);
+        stick(land, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla, cities apart: a normal vanilla world — its terrain, caves, villages and animals — with a "
                         + "city every so often, like a village, each on its own level. CityWorld: CityWorld's own "
                         + "terrain, a world of cities. Only for the Modern, Apocalypse, Classic, Destroyed and Sparse styles.")));
@@ -354,11 +393,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         Runnable[] refit = { () -> {
         } };
         CycleButton<Integer> spacing = cycle("City spacing", withValue(SPACING_CHOICES, cities.spacing()), cities.spacing(),
-                v -> Component.literal(v + " blocks"), v -> {
+                v -> Say.tr("%s blocks", v), v -> {
                     cities = cities.withSpacing(v);
                     refit[0].run();
                 });
-        stick(spacing, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(spacing, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: one city at most per this many blocks each way. Fewer where the sea or the "
                         + "mountains refuse a site.")));
         addRow(land, spacing);
@@ -366,15 +405,15 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // Large Biomes, a terrain mod's (Terrarium Expanded's Earth). The setting was a pack's alone until 7.3, and a
         // player had to write a file to reach it.
         CycleButton<Integer> reach = cycle("Highway reach", withValue(REACH_CHOICES, cities.highways().reach()),
-                cities.highways().reach(), v -> Component.literal(v == 1 ? "next city only" : "up to " + v + " cells"),
+                cities.highways().reach(), v -> (v == 1 ? Say.tr("next city only") : Say.tr("up to %s cells", v)),
                 v -> cities = cities.withHighways(cities.highways().withReach(v)));
-        stick(reach, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(reach, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: how many city spacings a highway may run past empty ground to the next city. A "
                         + "lower reach reads less of the land when a place is first visited, which matters on terrain "
                         + "that loads its map from the internet (Terrarium Expanded).")));
         List<Terrain> choices = new ArrayList<>(terrains);
         if (choices.stream().noneMatch(t -> t.id().equals(packPreset)))
-            choices.add(0, new Terrain(packPreset, Component.literal(packPreset.isBlank() ? "None" : packPreset), true, false));
+            choices.add(0, new Terrain(packPreset, (packPreset.isBlank() ? Say.tr("None") : Component.literal(packPreset)), true, false));
         if (choices.size() > 1) {
             Terrain current = choices.stream().filter(t -> t.id().equals(packPreset)).findFirst().orElse(choices.get(0));
             CycleButton<Terrain> terrain = cycle("Terrain from", choices.toArray(new Terrain[0]), current, Terrain::name, v -> {
@@ -394,7 +433,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     keepTip(reach);
                 }
             });
-            stick(terrain, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(terrain, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                     "The world type whose terrain and biomes the land follows. On vanilla land the terrain is this "
                             + "one's, with CityWorld's cities on it; on CityWorld's own land its biomes are offered in "
                             + "the wild. A terrain mod's world type appears here when the mod is installed. Choosing "
@@ -407,7 +446,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     refit[0].run();
                 });
         CycleButton<Integer> vary = cycle("Size varies by", withValue(VARIANCE_CHOICES, cities.districtsVariance()),
-                cities.districtsVariance(), v -> Component.literal(v == 0 ? "nothing" : "up to " + v),
+                cities.districtsVariance(), v -> (v == 0 ? Say.tr("nothing") : Say.tr("up to %s", v)),
                 v -> {
                     cities = cities.withDistrictsVariance(v);
                     refit[0].run();
@@ -415,48 +454,48 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         refit[0] = () -> {
             size.setValue(size.getValue()); // re-render the label for the new spacing or variance
             keepTip(size);
-            stick(size, net.minecraft.client.gui.components.Tooltip.create(Component.literal(citySizeTip())));
+            stick(size, net.minecraft.client.gui.components.Tooltip.create(citySizeTip()));
         };
         refit[0].run();
-        stick(vary, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(vary, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: a city may be this many districts bigger or smaller than the size.")));
         addRow(size, vary);
         CycleButton<Integer> rise = cycle("Street level range", withValue(RISE_CHOICES, cities.levelRange()), cities.levelRange(),
-                v -> Component.literal(v == 0 ? "sea level only" : "up to " + v + " above sea"),
+                v -> (v == 0 ? Say.tr("sea level only") : Say.tr("up to %s above sea", v)),
                 v -> cities = cities.withLevelRange(v));
-        stick(rise, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(rise, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: a city stands on the land's own level, up to this far above the sea; higher "
                         + "ground gets no city. Every city keeps to one level.")));
         CycleButton<Boolean> rivers = cycle("Rivers", new Boolean[] { false, true }, cities.rivers(),
-                v -> Component.literal(v ? "On" : "Off"), v -> cities = cities.withRivers(v));
-        stick(rivers, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                v -> Say.tr(v ? "On" : "Off"), v -> cities = cities.withRivers(v));
+        stick(rivers, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "CityWorld land only: streams from the mountains, down falls and through lakes, across the "
                         + "plain and its cities to the sea, widening as they go. Roads bridge them. Vanilla land "
                         + "keeps vanilla's own rivers.")));
         addRow(rise, rivers);
         byLabel.put("Rivers", rivers); // greyed on vanilla land by applyLand, like the other options it ignores
         CycleButton<Boolean> oceans = cycle("Oceans", new Boolean[] { false, true }, cities.oceans().enabled(),
-                v -> Component.literal(v ? "On" : "Off"),
+                v -> Say.tr(v ? "On" : "Off"),
                 v -> cities = cities.withOceans(cities.oceans().withEnabled(v)));
-        stick(oceans, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(oceans, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "CityWorld land only: now and then the land runs down to a wide, deep ocean, with vanilla's ocean "
                         + "biomes, monuments, ruins and shipwrecks, and any mod's sea biomes. Vanilla land has its "
                         + "own oceans.")));
         int share = (int) Math.round(cities.oceans().rarity() * 100);
         CycleButton<Integer> oceanShare = cycle("Ocean share", withValue(OCEAN_SHARE_CHOICES, share), share,
-                v -> Component.literal(oceanShareLabel(v)),
+                v -> oceanShareLabel(v),
                 v -> cities = cities.withOceans(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Oceans(
                         cities.oceans().enabled(), cities.oceans().size(), v / 100.0, cities.oceans().depth(),
                         cities.oceans().shelf(), cities.oceans().rigs(), cities.oceans().seas())));
-        stick(oceanShare, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(oceanShare, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "CityWorld land only: how much of the land is deep ocean, roughly (it varies by seed).")));
         addRow(oceans, oceanShare);
         byLabel.put("Oceans", oceans);
         byLabel.put("Ocean share", oceanShare);
         CycleButton<Boolean> highwaysButton = cycle("Highways", new Boolean[] { false, true }, cities.highways().enabled(),
-                v -> Component.literal(v ? "On" : "Off"),
+                v -> Say.tr(v ? "On" : "Off"),
                 v -> cities = cities.withHighways(cities.highways().withEnabled(v)));
-        stick(highwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(highwaysButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: a road from each city to the nearest city east and south (up to three cells past "
                         + "empty ones), leaving along the city's "
                         + "own streets, winding round the hills, cut through them, bridged over rivers and tunnelled "
@@ -471,7 +510,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // under Mod support)
         CycleButton<Boolean> railwaysButton = onOff("Mainline railways",
                 cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v));
-        stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Railways between the cities. On vanilla land (Cities apart, with highways): a line beside each highway, "
                         + "from a station outside one city to a station outside the other, on cuttings, banks, viaducts "
                         + "and through bores. On CityWorld's own land (with road styles): lines from a station in one "
@@ -484,18 +523,18 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
         int sea = (int) Math.round(cities.maxWater() * 100);
         CycleButton<Integer> coast = cycle("Sea under a city", withValue(SEA_CHOICES, sea), sea,
-                v -> Component.literal(v == 0 ? "none" : "up to " + v + "%"),
+                v -> (v == 0 ? Say.tr("none") : Say.tr("up to %s%%", v)),
                 v -> cities = cities.withMaxWater(v / 100.0));
-        stick(coast, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(coast, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land only: how much of a city's ground may be sea. A city fills that part in to its "
                         + "own level, so a coastal city takes a bite out of the ocean; \"none\" keeps cities off "
                         + "the water (an inlet narrower than the points it is judged by can still be filled).")));
         // a city from a settlement map (real-world towns: the Terrarium add-on) is as big as the map has it, up to
         // this (7.7: cities.settledLargest)
         CycleButton<Integer> settled = cycle("Biggest real city", withValue(SETTLED_CHOICES, cities.settledLargest()),
-                cities.settledLargest(), v -> Component.literal(v + " x " + v + " districts"),
+                cities.settledLargest(), v -> Say.tr("%s x %s districts", v, v),
                 v -> cities = cities.withSettledLargest(v));
-        stick(settled, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(settled, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Vanilla land with real-world towns (CityWorld: Terrarium Compatibility), in a world made with 7.7 or "
                         + "later: the most districts (160 blocks each) across a city is built. A city is as big as "
                         + "the map has it up to this, and reaches past its spacing into the land beside it. London at "
@@ -507,42 +546,42 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         for (AbstractWidget dial : cityDials)
             dial.active = cities.vanillaTerrain();
 
-        header(Component.literal("Realms"));
+        header(Say.tr("Realms"));
         CycleButton<Boolean> nether = cycle("Nether", new Boolean[] { false, true }, ruinedNether,
-                v -> Component.literal(v ? "Ruined city (1:1)" : "Vanilla"), v -> ruinedNether = v);
+                v -> Say.tr(v ? "Ruined city (1:1)" : "Vanilla"), v -> ruinedNether = v);
         if (CityWorldPackConfig.lockedRuinedNether().isPresent()) {
             nether.active = false;
             stick(nether, net.minecraft.client.gui.components.Tooltip
                     .create(Component.translatable("cityworld.lock.world_type")));
         } else {
-            stick(nether, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(nether, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                     "Ruined city: the overworld's city in ruins, Nether biomes, fortresses and bastions, portals at 1:1")));
         }
         addRow(nether, null);
 
         CycleButton<Boolean> end = cycle("End", new Boolean[] { false, true }, cityWorldEnd,
-                v -> Component.literal(v ? "Cities on the islands" : "Vanilla"), v -> cityWorldEnd = v);
+                v -> Say.tr(v ? "Cities on the islands" : "Vanilla"), v -> cityWorldEnd = v);
         if (CityWorldPackConfig.lockedCityWorldEnd().isPresent()) {
             end.active = false;
             stick(end, net.minecraft.client.gui.components.Tooltip
                     .create(Component.translatable("cityworld.lock.world_type")));
         } else {
-            stick(end, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(end, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                     "Cities on the islands: vanilla's End throughout — dragon fight, outer islands, chorus, end cities — with CityWorld cities on the flat of the outer islands")));
         }
         addRow(end, null);
 
         // One button, not a section: an install with a few structure mods has a hundred sets.
         if (!structureEntries.isEmpty()) {
-            header(Component.literal("Structures"));
+            header(Say.tr("Structures"));
             Button pick = Button.builder(
-                    Component.literal("Vanilla & mod structures: "
-                            + me.daddychurchill.CityWorld.worldgen.StructureChoices.count(structureEntriesNow(), structures)
-                            + " of " + structureEntries.size()),
+                    Say.tr("Vanilla & mod structures: %s of %s",
+                            me.daddychurchill.CityWorld.worldgen.StructureChoices.count(structureEntriesNow(), structures),
+                            structureEntries.size()),
                     b -> this.minecraft.setScreen(new CityWorldStructuresScreen(this, structureEntriesNow(), structures,
                             this::reopened)))
                     .size(WIDTH * 2 + 10, HEIGHT).build();
-            stick(pick, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+            stick(pick, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                     "Which vanilla and mod structures this world places: villages, mansions, a mod's dungeons. "
                             + "CityWorld keeps its cities clear of them.")));
             addRow(pick, null);
@@ -558,20 +597,20 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // world, its terrain, what is built on it, the state it is in, who lives there, what is hidden, and last
         // everything that only does something with another mod installed. Labels are unchanged: the style locks
         // and the vanilla-land greying go by label.
-        header(Component.literal("World"));
+        header(Say.tr("World"));
         pair(row, cycle("Climate warmth", WARMTH_CHOICES, nearestWarmth(climateWarmth),
                 CityWorldCustomizeScreen::warmthLabel, v -> climateWarmth = v));
         pair(row, cycle("Biome scale", BIOME_SCALE_CHOICES, nearestScale(biomeScale),
                 CityWorldCustomizeScreen::scaleLabel, v -> biomeScale = v));
-        pair(row, cycle("Tree style", TreeStyle.values(), treeStyle, e -> Component.literal(nice(e.name())),
+        pair(row, cycle("Tree style", TreeStyle.values(), treeStyle, e -> Say.tr(nice(e.name())),
                 v -> treeStyle = v));
         pair(row, chance("Tree density", spawnTrees, v -> spawnTrees = v));
         pair(row, cycle("Wild plants", CityWorldSettingsData.WildDecoration.values(), wildDecoration,
-                e -> Component.literal(nice(e.name())), v -> wildDecoration = v));
+                e -> Say.tr(nice(e.name())), v -> wildDecoration = v));
         pair(row, onOff("Announce landmarks", broadcastSpecialPlaces, v -> broadcastSpecialPlaces = v));
         flush(row);
 
-        header(Component.literal("Terrain"));
+        header(Say.tr("Terrain"));
         pair(row, onOff("Seas", includeSeas, v -> includeSeas = v));
         pair(row, onOff("Mountains", includeMountains, v -> includeMountains = v));
         pair(row, onOff("Lava fields", includeLavaFields, v -> includeLavaFields = v));
@@ -583,16 +622,16 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Aboveground fluids", includeAbovegroundFluids, v -> includeAbovegroundFluids = v));
         pair(row, onOff("Underground fluids", includeUndergroundFluids, v -> includeUndergroundFluids = v));
         pair(row, cycle("Under-floating fill", SubSurfaceStyle.values(), subSurfaceStyle,
-                e -> Component.literal(nice(e.name())), v -> subSurfaceStyle = v));
+                e -> Say.tr(nice(e.name())), v -> subSurfaceStyle = v));
         flush(row);
 
-        header(Component.literal("Features"));
+        header(Say.tr("Features"));
         // the streets
         pair(row, onOff("Roads", includeRoads, v -> includeRoads = v));
         pair(row, onOff("Roundabouts", includeRoundabouts, v -> includeRoundabouts = v));
         pair(row, onOff("Named roads", includeNamedRoads, v -> includeNamedRoads = v));
         pair(row, cycle("Drive on", new Boolean[] { false, true }, roads.driveOnLeft(),
-                v -> Component.literal(v ? "the left (UK)" : "the right (US)"), v -> roads = roads.withDriveOnLeft(v)));
+                v -> Say.tr(v ? "the left (UK)" : "the right (US)"), v -> roads = roads.withDriveOnLeft(v)));
         // the buildings
         pair(row, onOff("Buildings", includeBuildings, v -> includeBuildings = v));
         pair(row, onOff("Building interiors", includeBuildingInteriors, v -> includeBuildingInteriors = v));
@@ -604,7 +643,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         String schematicChoice = !includeSchematics ? "off"
                 : java.util.Arrays.asList(schematicChoices).contains(schematics) ? schematics : "all";
         CycleButton<String> schematicButton = cycle("Schematics", schematicChoices, schematicChoice,
-                v -> Component.literal(switch (v) {
+                v -> Say.tr(switch (v) {
                     case "off" -> "Off";
                     case "own" -> "Mine only";
                     case "only" -> "Mine, nothing else";
@@ -614,7 +653,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     if (includeSchematics)
                         schematics = v;
                 });
-        stick(schematicButton, net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+        stick(schematicButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "All: CityWorld's bundled buildings and yours (config/cityworld/schematics). Mine only: yours, among "
                         + "CityWorld's own buildings. Mine, nothing else: a city of roads and your schematics alone.")));
         pair(row, schematicButton);
@@ -639,7 +678,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Bunkers", includeBunkers, v -> includeBunkers = v));
         flush(row);
 
-        header(Component.literal("Decay and light"));
+        header(Say.tr("Decay and light"));
         pair(row, onOff("Working lights", includeWorkingLights, v -> includeWorkingLights = v));
         pair(row, onOff("Fires", includeFires, v -> includeFires = v));
         pair(row, onOff("Decayed roads", includeDecayedRoads, v -> includeDecayedRoads = v));
@@ -650,13 +689,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // 7.6: how much of overgrowth's moss carpet is laid (overgrowth.moss): the value a preset holds is kept as
         // a choice of its own when it is none of these
         pair(row, tip(cycle("Moss", withShare(MOSS_CHOICES, overgrowthMoss), overgrowthMoss,
-                v -> Component.literal(v >= 1.0 ? "All" : v <= 0.0 ? "None" : Math.round(v * 100) + "%"),
+                v -> (v >= 1.0 ? Say.tr("All") : v <= 0.0 ? Say.tr("None") : Component.literal(Math.round(v * 100) + "%")),
                 v -> overgrowthMoss = v),
                 "How much of the moss carpet that overgrowth lays on roads, roofs and ground is laid. The vines,"
                         + " plants and mossy stone are not changed."));
         // 7.7: zones. "Default" is the setting left alone: no zones, unless an installed pack's zones ask for a
         // share. A mix a preset holds that is none of these is kept as "Custom".
-        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Component::literal,
+        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Say::tr,
                 v -> zones = v.equals("Custom") ? zones
                         : new CityWorldSettingsData.Zones(ZONE_MIXES.get(v), zones.size(), zones.by())),
                 "Deals the world into areas: standing (as built), abandoned (as built, overgrown, nobody home) and"
@@ -664,11 +703,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + " datapack's own zones (themed cities, say) ask to be dealt. Off: none at all. Areas are"
                         + " whole districts, so no building is half in one."));
         pair(row, tip(cycle("Zone size", withValue(ZONE_SIZES, zones.size()), zones.size(),
-                v -> Component.literal("about " + v * 160 + " blocks"),
+                v -> Say.tr("about %s blocks", v * 160),
                 v -> zones = new CityWorldSettingsData.Zones(zones.mix(), v, zones.by())),
                 "How far across an area of Zones is, where zones go by area."));
         pair(row, tip(cycle("Zones follow", withName(ZONES_BY, zones.by()), zones.by(),
-                v -> Component.literal(v.equals("auto") ? "Auto" : v.equals("area") ? "Areas" : v.equals("city") ? "Cities" : v),
+                v -> Say.tr(v.equals("auto") ? "Auto" : v.equals("area") ? "Areas" : v.equals("city") ? "Cities" : v),
                 v -> zones = new CityWorldSettingsData.Zones(zones.mix(), zones.size(), v)),
                 "Cities: on vanilla land each city is one zone, whole, and the wild between them is none. Areas:"
                         + " patches of districts, whatever stands on them. Auto: cities on vanilla land, areas on"
@@ -684,7 +723,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + " Apocalypse, and in the ruined areas of Zones."));
         flush(row);
 
-        header(Component.literal("Spawns"));
+        header(Say.tr("Spawns"));
         pair(row, chance("Beings", spawnBeings, v -> spawnBeings = v));
         pair(row, chance("Baddies", spawnBaddies, v -> spawnBaddies = v));
         // Busy and Crowded (and indoors, Many) are shown in a warning colour with a warning under the tip: a world
@@ -707,7 +746,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         flush(row);
 
         // each place's switch beside its odds; the spawners after
-        header(Component.literal("Treasures"));
+        header(Say.tr("Treasures"));
         pair(row, onOff("Chests in buildings", treasuresInBuildings, v -> treasuresInBuildings = v));
         pair(row, chance("Chest odds: buildings", oddsOfTreasureInBuildings, v -> oddsOfTreasureInBuildings = v));
         pair(row, onOff("Chests in mines", treasuresInMines, v -> treasuresInMines = v));
@@ -732,7 +771,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
 
         // Everything here does nothing unless its mod is installed (the pools it draws from are empty), so it costs
         // nothing left on. Each tooltip names the mod.
-        header(Component.literal("Mod support"));
+        header(Say.tr("Mod support"));
         // biome mods: only shown when a TerraBlender biome mod is actually installed — otherwise it is a
         // switch that visibly does nothing, which reads as a bug rather than as "you have no such mod".
         if (me.daddychurchill.CityWorld.worldgen.TerraBlenderBridge.present()) {
@@ -746,7 +785,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, tip(chance("Pokémon gyms", oddsOfGym, v -> oddsOfGym = v),
                 "With Cobblemon: how often a civic building is a gym with a leader to battle"));
         pair(row, tip(cycle("Gym leader level", withValue(GYM_LEVEL_CHOICES, gymLeaderLevel), gymLeaderLevel,
-                v -> Component.literal("Lv " + v), v -> gymLeaderLevel = v), "With Cobblemon: the level of a gym leader's team"));
+                v -> Say.tr("Lv %s", v), v -> gymLeaderLevel = v), "With Cobblemon: the level of a gym leader's team"));
         // cash machines, when a mod supplies #cityworld:fittings/atm (Modernlife)
         pair(row, tip(chance("ATMs: civic", oddsOfAtmInCivic, v -> oddsOfAtmInCivic = v),
                 "With a mod that has a cash machine (Modernlife): one in a civic building"));
@@ -789,7 +828,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                             + " the trains it was given."));
             String[] loops = { CityWorldSettingsData.Subways.LOOPS_WIDE, CityWorldSettingsData.Subways.LOOPS_TIGHT,
                     CityWorldSettingsData.Subways.LOOPS_NONE };
-            pair(row, tip(cycle("Metro loops", loops, subwayLoops, v -> Component.literal(
+            pair(row, tip(cycle("Metro loops", loops, subwayLoops, v -> Say.tr(
                     v.equals(CityWorldSettingsData.Subways.LOOPS_WIDE) ? "Wide"
                             : v.equals(CityWorldSettingsData.Subways.LOOPS_TIGHT) ? "Tight" : "None"),
                     v -> subwayLoops = v),
@@ -826,13 +865,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "With a bridge mod (Macaw's Bridges): a rope bridge across the odd valley in the wild"));
         // 8.0: road kinds (worldgen/RoadKinds). Unset is by the world's age, which for a world made here is on
         pair(row, tip(cycle("Road styles", BY_STYLE, roads.kinds().enabled(),
-                v -> Component.literal(v.isEmpty() ? "By district" : v.get() ? "By district (always)" : "One road"),
+                v -> Say.tr(v.isEmpty() ? "By district" : v.get() ? "By district (always)" : "One road"),
                 v -> roads = roads.withKinds(roads.kinds().withEnabled(v))),
                 "By district: dirt tracks through farmland and the wild, concrete in industry, quiet lanes among the"
                         + " houses, with main roads every few streets. A datapack can add road kinds of its own."
                         + " One road: every street the same, as before 8.0."));
         pair(row, tip(cycle("Missing streets", MISSING_STREET_CHOICES, nearestMissing(roads.kinds().missingStreets()),
-                v -> Component.literal(v <= 0.0 ? "None" : v < 1.0 ? "Fewer" : v > 1.0 ? "More" : "Default"),
+                v -> Say.tr(v <= 0.0 ? "None" : v < 1.0 ? "Fewer" : v > 1.0 ? "More" : "Default"),
                 v -> roads = roads.withKinds(roads.kinds().withMissingStreets(v))),
                 "How often a quiet district (houses, low and mid rise, shops) leaves one of its inner streets out,"
                         + " for bigger blocks. Main roads always run through."));
@@ -843,8 +882,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // 8.0: one main road in every so many is a highway (a dual carriageway where a road kind makes it one)
         pair(row, tip(cycle("Dual carriageways", withValue(HIGHWAY_CHOICES, roads.kinds().highwayEvery()),
                 roads.kinds().highwayEvery(),
-                v -> Component.literal(v <= 0 ? "None" : v == 1 ? "Every main road" : v == 2 ? "Every 2nd main road"
-                        : v == 3 ? "Every 3rd main road" : "Every " + v + "th main road"),
+                v -> v > 3 ? Say.tr("Every %sth main road", v) : Say.tr(v <= 0 ? "None" : v == 1 ? "Every main road"
+                        : v == 2 ? "Every 2nd main road" : "Every 3rd main road"),
                 v -> roads = roads.withKinds(roads.kinds().withHighwayEvery(v))),
                 "With road styles by district: some main roads are highways, a dual carriageway with a median where"
                         + " they cross farmland and the wild, a main road in town. Needs Narrow roads on."));
@@ -868,11 +907,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             this.onDone.accept(buildResult());
             this.onClose();
         }).width(100).build());
-        footer.addChild(Button.builder(Component.literal(showAll ? "Fewer options" : "More options..."), b -> {
+        footer.addChild(Button.builder(Say.tr(showAll ? "Fewer options" : "More options..."), b -> {
             showAll = !showAll;
             this.minecraft.setScreen(reopened(structures));
         }).width(100).build());
-        footer.addChild(Button.builder(Component.literal("Presets"), b -> this.minecraft.setScreen(
+        footer.addChild(Button.builder(Say.tr("Presets"), b -> this.minecraft.setScreen(
                 new CityWorldPresetsScreen(this.lastScreen, buildResult(), this::fromPreset))).width(100).build());
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, b -> this.onClose()).width(100).build());
     }
@@ -885,7 +924,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private Screen fromPreset(Result preset) {
         return new CityWorldCustomizeScreen(this.lastScreen, styleLocked ? style : preset.style(), preset.settings(),
                 preset.ruinedNether(), preset.cityWorldEnd(), this.styleLocked, this.structureEntries, this.styleBases, this.onDone)
-                .withTerrains(this.terrains);
+                .withTerrains(this.terrains).withLanguages(this.languages, this.gameLanguage);
     }
 
     private Result buildResult() {
@@ -974,7 +1013,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         }
         carried = carried.withAddons(copyAddons());
         this.minecraft.setScreen(new CityWorldCustomizeScreen(this.lastScreen, newStyle, carried, this.ruinedNether, this.cityWorldEnd, this.styleLocked, this.structureEntries, this.styleBases, this.onDone)
-                .withTerrains(this.terrains));
+                .withTerrains(this.terrains).withLanguages(this.languages, this.gameLanguage));
     }
 
     /**
@@ -984,14 +1023,14 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private Screen reopened(CityWorldSettingsData.Structures chosen) {
         return new CityWorldCustomizeScreen(this.lastScreen, style, buildResult().settings().withStructures(chosen),
                 this.ruinedNether, this.cityWorldEnd, this.styleLocked, this.structureEntries, this.styleBases, this.onDone)
-                .withTerrains(this.terrains);
+                .withTerrains(this.terrains).withLanguages(this.languages, this.gameLanguage);
     }
 
     // ---- widget helpers ----------------------------------------------------------------------
 
     private CycleButton<Boolean> onOff(String label, boolean init, Consumer<Boolean> setter) {
         CycleButton<Boolean> button = CycleButton.onOffBuilder(init)
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                .create(0, 0, WIDTH, HEIGHT, Say.tr(label), (b, v) -> {
                     setter.accept(v);
                     keepTip(b);
                 });
@@ -1010,12 +1049,12 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      */
     private CycleButton<Crowd> crowd(String label, Crowd init, Consumer<Crowd> setter, Crowd heavy, String tip) {
         CycleButton<Crowd> button = CycleButton.<Crowd>builder(c -> c.ordinal() >= heavy.ordinal()
-                        ? Component.literal(c.label).withStyle(c == Crowd.CROWDED ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD)
-                        : Component.literal(c.label))
+                        ? Say.tr(c.label).withStyle(c == Crowd.CROWDED ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD)
+                        : Say.tr(c.label))
                 .withValues(Crowd.values()).withInitialValue(init)
                 .withTooltip(c -> net.minecraft.client.gui.components.Tooltip.create(
-                        Component.literal(c.ordinal() >= heavy.ordinal() ? tip + CROWD_WARNING : tip)))
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                        c.ordinal() >= heavy.ordinal() ? Say.tr(tip).append(Say.tr(CROWD_WARNING)) : Say.tr(tip)))
+                .create(0, 0, WIDTH, HEIGHT, Say.tr(label), (b, v) -> {
                     setter.accept(v);
                     keepTip(b);
                 });
@@ -1059,9 +1098,9 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private CycleButton<Chance> chance(String label, Chance init, Consumer<Chance> setter) {
-        CycleButton<Chance> button = CycleButton.<Chance>builder(c -> Component.literal(c.label)).withInitialValue(init)
+        CycleButton<Chance> button = CycleButton.<Chance>builder(c -> Say.tr(c.label)).withInitialValue(init)
                 .withValues(Chance.values())
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                .create(0, 0, WIDTH, HEIGHT, Say.tr(label), (b, v) -> {
                     setter.accept(v);
                     keepTip(b);
                 });
@@ -1096,7 +1135,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     /** A tooltip on a widget the style does not lock (a locked one keeps its "Locked by" tooltip). */
     private static AbstractWidget tip(AbstractWidget w, String text) {
         if (w.active)
-            stick(w, net.minecraft.client.gui.components.Tooltip.create(Component.literal(text)));
+            stick(w, net.minecraft.client.gui.components.Tooltip.create(Say.tr(text)));
         return w;
     }
 
@@ -1106,7 +1145,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         if (lockedKeys.contains(label)) {
             w.active = false;
             stick(w, net.minecraft.client.gui.components.Tooltip
-                    .create(Component.literal("Locked by the " + styleLabel(style).getString() + " style")));
+                    .create(Say.tr("Locked by the %s style", styleLabel(style))));
         }
     }
 
@@ -1150,14 +1189,14 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private static final Integer[] OCEAN_SHARE_CHOICES = { 62, 56, 50, 44, 38 };
 
     /** The share each step gives, measured over 80 km squares on three seeds (it varies by seed). */
-    private static String oceanShareLabel(int threshold) {
+    private static Component oceanShareLabel(int threshold) {
         return switch (threshold) {
-            case 62 -> "about 2%";
-            case 56 -> "about 4%";
-            case 50 -> "about 6%";
-            case 44 -> "about 9%";
-            case 38 -> "about 13%";
-            default -> "threshold 0." + threshold;
+            case 62 -> Say.tr("about 2%");
+            case 56 -> Say.tr("about 4%");
+            case 50 -> Say.tr("about 6%");
+            case 44 -> Say.tr("about 9%");
+            case 38 -> Say.tr("about 13%");
+            default -> Say.tr("threshold 0.%s", threshold);
         };
     }
 
@@ -1171,7 +1210,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             java.util.Optional.empty(), java.util.Optional.of(true), java.util.Optional.of(false) };
 
     private static Component byStyle(java.util.Optional<Boolean> v) {
-        return Component.literal(v.isEmpty() ? "By style" : v.get() ? "On" : "Off");
+        return Say.tr(v.isEmpty() ? "By style" : v.get() ? "On" : "Off");
     }
 
     private static final String[] ZONES_BY = { "auto", "area", "city" };
@@ -1279,7 +1318,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 : v < 0.45 ? "Some (default)"
                 : v < 0.6 ? "Half"
                 : v < 0.9 ? "Mostly" : "All contested ground";
-        return Component.literal(name);
+        return Say.tr(name);
     }
 
     private static Double nearestShare(double value) {
@@ -1297,7 +1336,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 : v < 1.8 ? "Default"
                 : v < 2.5 ? "Larger"
                 : v < 3.5 ? "Huge" : "Continental";
-        return Component.literal(name);
+        return Say.tr(name);
     }
 
     private static Double nearestScale(double value) {
@@ -1314,7 +1353,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 : v < 0.23 ? "Warmer"
                 : v < 0.30 ? "Warmer (default)"
                 : v < 0.45 ? "Much warmer" : "Tropical";
-        return Component.literal(name);
+        return Say.tr(name);
     }
 
     private static Double nearestWarmth(double value) {
@@ -1349,19 +1388,19 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private Component citySizeLabel(int districts) {
         int fits = me.daddychurchill.CityWorld.worldgen.CitySites.largestThatFits(cities.spacing());
         if (districts + cities.districtsVariance() <= fits)
-            return Component.literal(districts + " x " + districts + " districts");
+            return Say.tr("%s x %s districts", districts, districts);
         return Component.literal(districts + " x " + districts + " ")
-                .append(Component.literal("(" + fits + " fit)").withStyle(net.minecraft.ChatFormatting.GOLD));
+                .append(Say.tr("(%s fit)", fits).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
-    private String citySizeTip() {
-        String tip = "Vanilla land only: how many districts (160 blocks each) a city is across.";
+    private Component citySizeTip() {
+        var tip = Say.tr("Vanilla land only: how many districts (160 blocks each) a city is across.");
         int fits = me.daddychurchill.CityWorld.worldgen.CitySites.largestThatFits(cities.spacing());
         int biggest = cities.districts() + cities.districtsVariance();
         if (biggest > fits)
-            tip += " At " + cities.spacing() + " blocks' spacing a city fits at most " + fits + " across, so bigger ones"
-                    + " are built " + fits + " across. A city " + biggest + " across needs a spacing of "
-                    + me.daddychurchill.CityWorld.worldgen.CitySites.spacingFor(biggest) + " or more.";
+            tip.append(Say.tr(" At %s blocks' spacing a city fits at most %s across, so bigger ones are built %s across."
+                    + " A city %s across needs a spacing of %s or more.", cities.spacing(), fits, fits, biggest,
+                    me.daddychurchill.CityWorld.worldgen.CitySites.spacingFor(biggest)));
         return tip;
     }
 
@@ -1371,7 +1410,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // the moment it is given, so the old order left every reopened Customize screen's Style button on index 0
         // whatever it showed — one swallowed click, then Apocalypse/Classic ping-pong (owner, 2026-10-30)
         return CycleButton.<T>builder(render).withValues(values).withInitialValue(init)
-                .create(0, 0, WIDTH, HEIGHT, Component.literal(label), (b, v) -> {
+                .create(0, 0, WIDTH, HEIGHT, Say.tr(label), (b, v) -> {
                     setter.accept(v);
                     keepTip(b);
                 });
@@ -1426,7 +1465,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private Component serviceLabel(String v) {
-        return Component.literal(switch (v) {
+        return Say.tr(switch (v) {
             case CityWorldSettingsData.Railways.Trains.SERVICE_DRIVE -> "To drive";
             case CityWorldSettingsData.Railways.Trains.SERVICE_TIMETABLE -> "On a timetable";
             case CityWorldSettingsData.Railways.Trains.SERVICE_NONE -> "None";
@@ -1451,7 +1490,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private static final String NO_TRAINS = CityWorldSettingsData.Railways.Trains.SERVICE_NONE;
 
     private Component trackLabel(String v) {
-        return Component.literal(switch (v) {
+        return Say.tr(switch (v) {
             case OFF -> "Off";
             case AUTO -> "Automatic";
             case VANILLA -> "Vanilla track";
@@ -1541,9 +1580,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     /** Buffers widgets two-to-a-row, flushing a full pair to the list. */
     private void pair(List<AbstractWidget> row, AbstractWidget w) {
         // the label is the button text before ": value"
-        String text = w.getMessage().getString();
-        int colon = text.indexOf(": ");
-        byLabel.put(colon < 0 ? text : text.substring(0, colon), w);
+        byLabel.put(labelOf(w), w);
         row.add(w);
         if (row.size() == 2)
             flush(row);
@@ -1586,9 +1623,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     }
 
     private static String labelOf(AbstractWidget w) {
-        String text = w.getMessage().getString();
-        int colon = text.indexOf(": ");
-        return colon < 0 ? text : text.substring(0, colon);
+        return Say.english(w.getMessage()); // the English, whatever language the button reads in
     }
 
     /**
@@ -1602,7 +1637,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      *  from, with no terrain mod) is left out. */
     private static final java.util.LinkedHashMap<String, List<String>> SHORT = new java.util.LinkedHashMap<>();
     static {
-        SHORT.put("World", List.of("Style", "Land", "Terrain from", "Nether", "End"));
+        SHORT.put("World", List.of("Style", "Signs and names", "Land", "Terrain from", "Nether", "End"));
         SHORT.put("Cities", List.of("City spacing", "City size", "Highways", "Buildings", "Building interiors",
                 "Max building floors"));
         SHORT.put("Land", List.of("Rivers", "Oceans", "Seas", "Caves"));
@@ -1621,7 +1656,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                     here.add(shortRows.get(label));
             if (here.isEmpty())
                 continue;
-            rawHeader(Component.literal(group.getKey()));
+            rawHeader(Say.tr(group.getKey()));
             for (int i = 0; i < here.size(); i += 2)
                 rawRow(here.get(i), i + 1 < here.size() ? here.get(i + 1) : null);
         }
