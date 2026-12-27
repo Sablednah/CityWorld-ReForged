@@ -360,7 +360,7 @@ public final class RailCrossingDrawing {
         SignBlockEntity sign = new SignBlockEntity(pos, state);
         SignText.Mutable front = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).asMutable(), back = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.BACK).asMutable();
         for (int k = 0; k < lines.length && k < SignText.LINES; k++) {
-            Component line = Component.literal(lines[k]);
+            Component line = Component.literal(me.daddychurchill.CityWorld.Support.WorldText.written().sign(lines[k]));
             front.setLine(k, line);
             back.setLine(k, line);
         }

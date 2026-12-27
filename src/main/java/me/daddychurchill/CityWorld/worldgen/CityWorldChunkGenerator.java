@@ -84,7 +84,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     net.minecraft.world.level.Level.RESOURCE_KEY_CODEC.optionalFieldOf("twin_of").forGetter(g -> g.twinOf),
                     Codec.STRING.optionalFieldOf("environment").forGetter(g -> g.environment),
                     Codec.STRING.optionalFieldOf("terrain").forGetter(g -> g.terrain),
-                    Codec.INT.optionalFieldOf("made_with").forGetter(g -> g.madeWith)
+                    Codec.INT.optionalFieldOf("made_with").forGetter(g -> g.madeWith),
+                    Codec.STRING.optionalFieldOf("language").forGetter(g -> g.language)
             ).apply(instance, CityWorldChunkGenerator::new));
 
     /**
@@ -236,7 +237,27 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      */
     public CityWorldChunkGenerator restamped() {
         return new CityWorldChunkGenerator(this.biomeSource, decayed, style, settings, twinOf, environment, terrain,
-                Optional.of(MADE_WITH));
+                Optional.of(MADE_WITH), language);
+    }
+
+    /**
+     * The language of the player who made the world ({@code "zh_cn"}), stamped by the create-world screen where
+     * CityWorld has that language: what the world's signs and names are written in while its settings name none
+     * ({@code naming.language}, which wins). Saved with the generator, so the world stays in it whoever opens it
+     * later. A world from before 8.1, a dedicated server's and a world of a language CityWorld has no file for
+     * carry none, and are written in English.
+     */
+    private final Optional<String> language;
+
+    /** The language this world was stamped with at creation, if any. */
+    public Optional<String> stampedLanguage() {
+        return language;
+    }
+
+    /** This generator stamped as made by a player of this language: for the create-world screen. */
+    public CityWorldChunkGenerator withLanguage(String language) {
+        return new CityWorldChunkGenerator(this.biomeSource, decayed, style, settings, twinOf, environment, terrain,
+                madeWith, language == null || language.isBlank() ? Optional.empty() : Optional.of(language));
     }
 
     /** Whether this world was made with 7.0 or later, so may have deep oceans and highways. */
@@ -420,8 +441,17 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             Optional<Holder<CityWorldSettingsData>> settings,
             Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> twinOf,
             Optional<String> environment, Optional<String> terrain, Optional<Integer> madeWith) {
+        this(biomeSource, decayed, style, settings, twinOf, environment, terrain, madeWith, Optional.empty());
+    }
+
+    public CityWorldChunkGenerator(BiomeSource biomeSource, Optional<Boolean> decayed, Optional<String> style,
+            Optional<Holder<CityWorldSettingsData>> settings,
+            Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> twinOf,
+            Optional<String> environment, Optional<String> terrain, Optional<Integer> madeWith,
+            Optional<String> language) {
         super(biomeSource);
         this.madeWith = madeWith;
+        this.language = language;
         this.terrain = terrain;
         this.vanillaByField = terrain.map(t -> t.trim().equalsIgnoreCase("vanilla")).orElse(false);
         this.overworld = parseEnvironment(environment) == me.daddychurchill.CityWorld.compat.Environment.NORMAL;
@@ -488,6 +518,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         twinResolved = true;
                     }
                     settingsData = stampOceans(settingsData);
+                    // the language the world was made in, where its settings name none (a twin's is its source's)
+                    Optional<String> madeIn = twin != null ? twin.language : language;
+                    if (madeIn.isPresent() && settingsData.naming().language().isBlank())
+                        settingsData = settingsData.withNaming(settingsData.naming().withLanguage(madeIn.get()));
                     // The End is never ruined, whatever it mirrors: the dragon kept everyone away until it was
                     // killed, so its city stands as built while the overworld's fell (owner, 2026-09-17 — and why
                     // ZARP's voidlings only turn up afterwards). Applied here as well as in the presets, so an End
