@@ -1276,7 +1276,7 @@ public final class StationDrawing {
     private static void write(SignBlockEntity sign, String[] lines) {
         SignText front = sign.getFrontText(), back = sign.getText(false);
         for (int n = 0; n < lines.length && n < SignText.LINES; n++) {
-            Component line = Component.literal(lines[n] == null ? "" : lines[n]);
+            Component line = Component.literal(lines[n] == null ? "" : me.daddychurchill.CityWorld.Support.WorldText.written().sign(lines[n]));
             front = front.setMessage(n, line);
             back = back.setMessage(n, line);
         }

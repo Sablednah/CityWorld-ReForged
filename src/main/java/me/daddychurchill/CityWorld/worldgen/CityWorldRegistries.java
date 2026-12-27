@@ -99,6 +99,8 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(LookSwaps.SWAPS, LookSwaps.File.CODEC);
         // kinds of zone (ZoneKinds): a state and a look for a stretch of the world
         event.dataPackRegistry(ZoneKinds.ZONES, ZoneKinds.Kind.CODEC);
+        // what a world is written in (WorldLanguages): the words on its signs and the lists its names come from
+        event.dataPackRegistry(WorldLanguages.LANGUAGES, WorldLanguages.Language.CODEC);
         // kinds of road (RoadKinds): what a road is made of by district, tier, look and zone
         event.dataPackRegistry(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
         // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
