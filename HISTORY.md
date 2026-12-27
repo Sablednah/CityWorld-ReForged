@@ -10,6 +10,153 @@ stood in `CLAUDE.md` (newest first; the 8.0.0 "Resume here" block, then the long
 them: the trap notes taken out of `CLAUDE.md`'s "Build & run" the same day (their general rules went to the global
 `~/.claude/CLAUDE.md`), and then everything before 7.4.0 as moved on 2026-12-08.
 
+**Third move, 2026-12-27, after 8.1.0 shipped:** the next entry is `CLAUDE.md`'s "Resume here" of 2026-12-26/27
+(the language-support work, written while it was in hand: "uncommitted", "not pushed" and "not on the other lines"
+there all shipped in v8.1.0), and after it the "Not released yet (after 8.0.0)" note, which shipped in 8.1.0 too.
+
+## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
+
+**Next (owner, 2026-12-26, asked whether to release 8.0.1 for the two Fabric lines): "ok we'll do another change
+before that".** So no 8.0.1 yet: the change he then named is **language support** (below), it goes in first, and the
+Terrarium spawn fix ships with it. Master is ahead of origin, NOT pushed: a few docs commits and the language-support commit (a push of that one
+runs CI, and makes the issue form and the guide live).
+
+### The owner's orders of 2026-12-26 (late), in his words: do them in this order
+
+"ok structures works. So this is good to go. so bunch of stuff: can we do pirate, Shakespearian, and lolcat
+translations. port it over and lets get it released. then two new jobs: CyberPunk - make it work on latest
+cityworld - with roads and railways - and make maglift trains to run in the railways. - a new rail that is just
+regular rail with new model/texture to look like maglift track. And maglift trains to run overground and then same
+but a monorail track and cyberpunk metro trains for the subway. Then a new add on mod for cityworld. A one stop set
+of "stuff" - So cityworld is server only. But this pack will be the client addon. All the stuff thats extra blocks
+that needs client side. A lot of this can be stolen from cyberpunk world. so to include to start with:" The list
+came in his next message and is kept word for word in memory `cityworld-client-addon-city-stuff`.
+1. Pirate (`en_pt`), Shakespearean (`enws`) and LOLCAT (`lol_us`) as languages, both kinds of file.
+2. Port language support to the eleven other lines, then RELEASE 8.1.0 (his word: this is the go-ahead to push and
+   release; the two Fabric Terrarium spawn fixes ride along; the `#translations` pin goes up with it).
+3. Cyberpunk on current CityWorld (roads, railways), maglev track and trains, monorail and metro trains.
+4. The new add-on of city blocks, furniture, vehicles and an ATM, **"CityWorld: City Kit"** (his name), then the add-ons' translations (agreed earlier, after the main mod).
+
+**Update 2026-12-27 03:30: PUSHED, waiting on CI before the tag.** Bump commits "Bump to 8.1.0": master ae502077,
+1.20.1 8d578e22, 1.20.1-fabric 798b9c0a, 1.21.1 ad6c08c6, 1.21.1-fabric 37d3ccb0, 1.21.11-fabric 39db124d, 26.1
+52c3eb63, 26.1-fabric 8115e8a0, 26.2 2b27723a, 26.2-fabric 1bf62390, 26.3 369c92a4, 26.3-fabric 24cc71a7. The
+twelve jars built from those commits are in `~/.cache/cityworld-lang/release/jars/` (scan 0/0/0 after a 1/1 positive
+on a Java 21 and a Java 25 jar; the 1.20.1 Forge jar is the reobfuscated one). All six Fabric lines seen on a
+production client on Vivo in zh_cn (stamp logged, Customize in Chinese, a world created from the screen whose save
+holds `language: zh_cn`: level.dat on 1.20.1/1.21.x, `data/minecraft/world_gen_settings.dat` on 26.x). NOT seen on a
+client: the NeoForge/Forge lines other than 1.21.11. CI run 52050518477 on ae502077. THEN: `git tag v8.1.0
+ae502077`, push the tag, `gh release create` with the twelve jars and `~/.cache/cityworld-lang/release/notes.md`
+(that publishes to CurseForge: read each jar's loader line in the workflow log), `scripts/gen-wiki.sh --push`, the
+announcer, WEBSITE.md, `deploy-fleet.sh --version 8.1.0`, the `#translations` pin, memory and HISTORY.
+
+**Update 2026-12-27 02:55:** master c4e4a357 (joke languages, `{th}`), self-test PASS, 278 keys. ALL ELEVEN lines
+ported, self-tested PASS (each report's `language.*` values equal master's; the keys only master has are the dev
+mods' and 1.20.1's missing structures; road counts differ a little on some lines, as a 12-22 report of mc1.21.1
+already did) and COMMITTED locally, one commit a line, "Language support, from master 04fc3be4 and c4e4a357".
+Nothing pushed. Left before the release: a production Fabric client on Vivo (`~/dev/CityWorld-addons-fabric/go.sh
+<line> <shots>`; first line `customize city 2 4 create` makes a world from the screen), then bump, build, scan,
+push lines then master, CI, tag, release, wiki, announcer, fleet, the `#translations` pin. The text below is older.
+
+**Update 2026-12-26 23:35:** the three joke languages are written and pass `lang_check.py` (mine); master has
+them UNCOMMITTED with a `{th}` place for `format.ordinal` (English ending), compiled, its self-test running.
+Snapshot of that is `~/.cache/cityworld-base-r25/src`, carried to the seven ported lines with `port-rail2.py ...
+--base r24 --src r25 --ours worktree` (**`--ours worktree`, or an uncommitted round is lost**). Ported, compiled
+and checked by me (registry, bind, `checkLanguage`, hook): mc26.1, mc26.2, mc26.3 and their Fabric lines,
+mc1.21.11-fabric. **The tool's resolvers for `CityWorldRegistries` and (Fabric) `CityWorldServerEvents` DROP the
+new registry and its bind silently: the agents added both by hand; never rerun the tool over those two files.**
+The 1.21.1 pair is ported and checked the same way (its 24 Create/MTR Customize texts have no key: English in
+every language, a known gap). An agent is still on mc1.20.1 + mc1.20.1-fabric. Self-tests run in two lanes
+(`selftest-lane2.sh`, queue `~/.cache/cityworld-roads710/rail-port2/queue.txt`, verdicts
+`~/.cache/cityworld-roads710/verdicts-rail2/<line>.txt`): append `<line>:<jdk>` to the queue. Nothing on any line
+is committed yet.
+
+**State of those orders (2026-12-26, 23:10), for a session that picks this up:** master's language support is
+commit 04fc3be4. Agents are writing `en_pt`, `enws`, `lol_us` (two files each, to
+`~/.cache/cityworld-lang/translate-brief.md` + a joke-language note; check each with `lang_check.py <lang>`, then
+`gen_lang.py`, `gen_world_lang.py`, a master self-test). The PORT: base `~/.cache/cityworld-base-r23/src` (master
+c55d05df, what the lines carry), target `~/.cache/cityworld-base-r24/src` (04fc3be4); agents work to
+`~/.cache/cityworld-lang/port-brief.md`, one Minecraft version each (NeoForge line then Fabric), compile only, no
+commits. Mine afterwards on every line: read the diff of `WorldTypeLock`, the registry and the self-test; the three
+joke languages by a second tool round (base r24, a new snapshot); `selftest-one.sh` three at a time; each report's
+KEYS against master's (`vsmaster.py`); `mixin_targets_check.py` BAD 0 on Fabric; a production client on Vivo for one
+Fabric line at least. Then the release recipe (memory `cityworld-release-and-curseforge`).
+
+### In hand (2026-12-26): language support for 8.1.0, committed on master (not pushed), not on the other lines
+
+Owner: "someone asked for translations. Apparently CityWorld is big in China. Can we add language support". Then, to
+my three questions: **"yes go ahead with all three as recommended"** (a new world takes its maker's game language by
+itself; machine translations ship, marked as unread by a speaker; this is **8.1.0**, and the Terrarium spawn fix
+below rides with it), **"spanish/french/german ... and brazil - so portugese"** as well as Chinese, and **"a place
+to ask people to add and correct translations"**: that is `TRANSLATING.md` (also the wiki page Translating) and the
+issue form `.github/ISSUE_TEMPLATE/translation.yml`. **Three kinds of text, each its own way:**
+- **The screens and the command replies:** the reader's own game language. `Support/Say.tr("English %s", args)` makes
+  the key from the English and sends the English as the fallback, so nothing ever shows a raw key.
+  `scripts/gen_lang.py` collects every text into `assets/cityworld/lang/en_us.json`, says what each language lacks,
+  and writes the regional copies (`es_mx` from `es_es`, marked `cityworld.copy_of`). **A Customize row's label is
+  its identity** (the short list, the style locks): `Say.english(component)` gives the English back.
+- **What is written into the world** (signs, street, place, people's, shop, mall, mine and hospital names, the
+  landmark announcements, a book): the WORLD's language. One file a language, `data/<ns>/cityworld/language/<lang>.json`
+  (datapack registry `cityworld:language`, `worldgen/WorldLanguages`): `words`, `lists`, `also` (the other game
+  languages it serves). `Support/WorldText` is what the code asks. **Every sign passes one lookup by its English**
+  (`SupportBlocks.setSignText`, and the four railway classes through `WorldText.written()`, a thread-local set where
+  their drawing is entered): `"SUBWAY"` is `sign.subway`, a number is `{n}`. So a new fixed sign needs no key in the
+  Java, only a line in `scripts/gen_world_lang.py`'s `SIGNS`. `language/en_us.json` is the REFERENCE that script
+  writes (every key with its English), never a language. Names that English joins from adjective and noun are whole
+  lists in a language (`WorldText.named`, picked by the English name's hash: **no extra draw, so the same seed
+  builds the same world in every language**).
+- **Which language a world is in:** `naming.language` where set (the Customize row "Signs and names"; `en_us` is
+  English on purpose), else the generator's `language` stamp, written by `client/WorldTypeLock.stampLanguage` on the
+  Create World screen from the player's game language, else English. A dedicated server has no stamp: its settings.
+- Why the world's language and not the reader's: a sign is a string in the save, cut to fit and decayed letter by
+  letter, and the API, JourneyMap and the commands hand the same name on.
+
+**Gates for this work:** `scripts/gen_lang.py --check`, `scripts/gen_world_lang.py` (exit 1 on a key the code never
+asks for), the self-test's `language.*` keys (a street, place, person, shop and three signs in every language, each
+part different from the English; the reference's keys are the ones the code makes), English names unchanged
+(`~/.cache/cityworld-lang/Names.java`, 19,476 names, sha256 e6dc725f...), and `scripts/sign_scan.py <region dir>
+--latin` on a language world (what is still English in the save).
+
+**Measured 2026-12-26 (master, the working tree):** the self-test PASSES twice running (275 keys: 8.0.0's plus
+seven `language.*`; plan hashes and `roads.laid` are 8.0.0's; the dozen values that differ between the two runs,
+flowers and frames among them, differ by themselves); English names hash the same; a probed world in each of the
+five languages read back from its save has no English fixed word on a sign (117 signs each; the Chinese one has no
+Latin letter at all); a real client on Vivo in `zh_cn` logged the stamp on the Create World screen and drew the row
+"告示牌与名称: 自动（简体中文）" (picture `~/.cache/cityworld-lang/customize_auto_zh.png`). **Not seen on a client:**
+a world CREATED from that screen (the stamp's save and reload is the self-test's `language.stamp`), any language
+but Chinese on the screens, the in-world signs of the four new languages. The jar is DEPLOYED to the owner's
+`CityWork-ReForged` (his word, 2026-12-26; over 8.0.0, stamp `DEPLOYED-lang-8.1-test-c55d05df-dirty`): his to try.
+The four new languages were written by agents to `~/.cache/cityworld-lang/translate-brief.md` and checked with
+`lang_check.py <lang>` beside it; `probe-langs.sh` there makes the per-language worlds in the side build.
+
+**At the 8.1.0 release, besides the usual recipe:** post and pin the `#translations` message (its text is approved
+and kept word for word in memory `cityworld-language-support`), and tell the owner the CurseForge page has a new
+section to paste ("In your language").
+
+**Found by the owner in game (2026-12-26, Chinese):** the Structures screen named vanilla's sets in English (fixed:
+the twenty names and the three realms are texts in `gen_lang.py`'s `EXTRA`; another mod's sets keep their id's
+name; built and deployed to his instance, not seen on a client by me); the Terrarium add-on's rows are English
+because an add-on's rows are its own text (`api.CustomizeRows` takes Components: the add-on must ship its own lang
+files, as must Compass, Zoo and Cyberpunk). **He said yes to translating the add-ons, AFTER the main mod is done**
+("lets get main done first"); he has more CityWorld changes and another add-on coming first; the world type reads "CityWorld" on purpose (a name).
+
+**Not done:** master is not pushed (his word: "commit it on master", no more); nothing is on the eleven other lines (the port must carry `WorldTypeLock`'s hook
+in each Fabric dialect, and the 1.20.1/1.21.1 sign-text formats); the map tooltips (`CityWorldNetwork.describe`,
+`CityPlanOverlay.tooltip`) and schematics' own signs stay English; the Discord channel `#translations` exists (the owner made it, 2026-12-26; to read or post
+there see memory `sablecraft-discord-bot`, and show him a post's text first); no speaker has read any language. The measured state of this round is in memory
+`cityworld-language-support`.
+
+### Not released yet (after 8.0.0): local commits, NOT pushed; they wait for 8.0.1
+
+- **CityWorld, two Fabric lines:** `mc1.21.1-fabric` 2d7f1842 and `mc1.21.11-fabric` 1048bd90 move a new world's spawn
+  on Terrarium Expanded's Earth to its own point (the NeoForge lines' server-started fallback; the spike had left it
+  out while Terrarium Expanded had no Fabric build). Self-tests PASS, plans unchanged. It ships in 8.0.1
+  (see "Resume here"); until then a Fabric Earth world spawns at 0, 0 in the Gulf of Guinea. Only those two lines
+  have Terrarium Expanded, so no other line needs it. The
+  released 8.0.0 jars of the two lines are kept in `~/.cache/cityworld-released/8.0.0/`.
+  Both fixed jars are DEPLOYED to the test instances `1.21.1Fabric` and `1.21.11 fabric` (2026-12-24, over the same
+  version, stamps `DEPLOYED-2d7f1842` / `DEPLOYED-1048bd90`): that is all the owner asked for ("deploy the two
+  cityworld fixes"). The Terrarium add-on's 1.1.0 changelog tells Fabric players about the spawn at 0, 0.
+
 ## ▶ Resume here (2026-12-24): v8.0.0 IS RELEASED (railways, road kinds, highways; twelve jars)
 
 Owner: "ok - all good - lets get this realeased". Tag `v8.0.0` at master `2ec87996`; GitHub release (twelve jars,
