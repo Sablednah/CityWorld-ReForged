@@ -45,6 +45,14 @@ came in his next message and is kept word for word in memory `cityworld-client-a
 3. Cyberpunk on current CityWorld (roads, railways), maglev track and trains, monorail and metro trains.
 4. The new add-on of city blocks, furniture, vehicles and an ATM, **"CityWorld: City Kit"** (his name), then the add-ons' translations (agreed earlier, after the main mod).
 
+**Update 2026-12-27 02:55:** master c4e4a357 (joke languages, `{th}`), self-test PASS, 278 keys. ALL ELEVEN lines
+ported, self-tested PASS (each report's `language.*` values equal master's; the keys only master has are the dev
+mods' and 1.20.1's missing structures; road counts differ a little on some lines, as a 12-22 report of mc1.21.1
+already did) and COMMITTED locally, one commit a line, "Language support, from master 04fc3be4 and c4e4a357".
+Nothing pushed. Left before the release: a production Fabric client on Vivo (`~/dev/CityWorld-addons-fabric/go.sh
+<line> <shots>`; first line `customize city 2 4 create` makes a world from the screen), then bump, build, scan,
+push lines then master, CI, tag, release, wiki, announcer, fleet, the `#translations` pin. The text below is older.
+
 **Update 2026-12-26 23:35:** the three joke languages are written and pass `lang_check.py` (mine); master has
 them UNCOMMITTED with a `{th}` place for `format.ordinal` (English ending), compiled, its self-test running.
 Snapshot of that is `~/.cache/cityworld-base-r25/src`, carried to the seven ported lines with `port-rail2.py ...

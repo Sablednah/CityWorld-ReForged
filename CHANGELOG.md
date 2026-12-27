@@ -5,7 +5,7 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
-## 8.1.0 (not released yet)
+## 8.1.0 (2026-12-27)
 
 CityWorld in other languages: Simplified Chinese, Spanish, French, German and Brazilian Portuguese, and for fun
 the game's three joke languages, Pirate Speak, Shakespearean English and LOLCAT. On all twelve lines.
@@ -42,7 +42,8 @@ the game's three joke languages, Pirate Speak, Shakespearean English and LOLCAT.
 - **Every translation was written by a machine and none has been read by a native speaker yet.** Corrections are
   very welcome: [open a translation issue](https://github.com/Sablednah/CityWorld-ReForged/issues/new?template=translation.yml).
 - Still English everywhere: the map tooltips (JourneyMap and the F3 line), signs inside hand-built schematics, and
-  the add-ons' own rows and texts (Terrarium, Compass, Zoo, Cyberpunk): those are to come.
+  the add-ons' own rows and texts (Terrarium, Compass, Zoo, Cyberpunk): those are to come. On 1.21.1 the Create and
+  Transit Railway track and train rows of the Customize screen are English too.
 
 ## 8.0.0 (2026-12-24)
 
