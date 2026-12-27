@@ -458,6 +458,8 @@ public class CityWorldSettings {
     public int districtSize = 4;
     /** When true, the name lists above are appended to the compiled defaults instead of replacing them. */
     public boolean namesAppend = false;
+    /** {@code naming.language}: what the world is written in ({@code ""}: English). */
+    public String language = "";
 
     public java.util.List<me.daddychurchill.CityWorld.compat.EntityType> mobGoodies = java.util.List.of();
     public java.util.List<me.daddychurchill.CityWorld.compat.EntityType> mobBaddies = java.util.List.of();
@@ -844,6 +846,7 @@ public class CityWorldSettings {
         placeFormat = n.placeFormat();
         districtSize = n.districtSize();
         namesAppend = n.append();
+        language = n.language() == null ? "" : n.language().trim();
 
         CityWorldSettingsData.Mobs m = data.mobs();
         mobsAppend = m.append();
@@ -895,7 +898,7 @@ public class CityWorldSettings {
         CityWorldSettingsData.Naming naming = new CityWorldSettingsData.Naming(
                 villagerGivenNames, villagerSurnames, streetTerms, streetPrefixes, streetStarts, streetEnds,
                 streetSuffixes, fossilPrefixes, fossilSuffixes, professionNames, namesAppend, placeNames, placeStarts,
-                placeEnds, placeFormat, districtSize);
+                placeEnds, placeFormat, districtSize, language);
         CityWorldSettingsData.Mobs mobs = new CityWorldSettingsData.Mobs(
                 ids(mobGoodies), ids(mobBaddies), ids(mobAnimals), ids(mobSeaAnimals), ids(mobVagrants),
                 ids(mobSewers), ids(mobMine), ids(mobBunker), ids(mobWaterPit), ids(mobLavaPit), mobsAppend);

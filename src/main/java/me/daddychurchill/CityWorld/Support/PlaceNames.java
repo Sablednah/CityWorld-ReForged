@@ -73,14 +73,14 @@ public final class PlaceNames {
         Odds odds = new Odds(generator.getWorldSeed() ^ key * 0x9E3779B97F4A7C15L);
         String format = s.placeFormat == null || s.placeFormat.isBlank() ? "{name}" : s.placeFormat;
         int n = 1 + odds.getRandomInt(99);
-        String name = format.contains("{name}") ? word(s, odds, town) : "";
+        String name = format.contains("{name}") ? word(s, generator.text(), odds, town) : "";
         return format.replace("{name}", name).replace("{n}", Integer.toString(n)).trim();
     }
 
-    private static String word(CityWorldSettings s, Odds odds, boolean town) {
-        List<String> whole = s.placeNames.isEmpty() ? PLACE_NAMES : s.placeNames;
-        List<String> starts = s.placeStarts.isEmpty() ? PLACE_STARTS : s.placeStarts;
-        List<String> ends = s.placeEnds.isEmpty() ? PLACE_ENDS : s.placeEnds;
+    private static String word(CityWorldSettings s, WorldText text, Odds odds, boolean town) {
+        List<String> whole = s.placeNames.isEmpty() ? text.list("placeNames", PLACE_NAMES) : s.placeNames;
+        List<String> starts = s.placeStarts.isEmpty() ? text.list("placeStarts", PLACE_STARTS) : s.placeStarts;
+        List<String> ends = s.placeEnds.isEmpty() ? text.list("placeEnds", PLACE_ENDS) : s.placeEnds;
         // a district of the great city is as often a named quarter (Midtown, Soho) as a put-together name; a town
         // of its own mostly a put-together one (Ashford)
         if (!whole.isEmpty() && (starts.isEmpty() || ends.isEmpty() || odds.playOdds(town ? 0.15 : 0.5)))
@@ -88,16 +88,18 @@ public final class PlaceNames {
         String start = starts.get(odds.getRandomInt(starts.size()));
         String end = ends.get(odds.getRandomInt(ends.size()));
         if (!start.isEmpty() && !end.isEmpty() && Character.toLowerCase(start.charAt(start.length() - 1)) == end.charAt(0))
-            end = end.substring(1); // Ash + hill: Ashill, not Ashhill
+            end = text.isEnglish() ? end.substring(1) // Ash + hill: Ashill, not Ashhill
+                    : ends.get((ends.indexOf(end) + 1) % ends.size()); // 安 + 安: the next ending instead (安宁)
         return start + end;
     }
 
     /** Fits a name to a sign of {@code max} characters: whole words while they fit, else cut. */
     public static String fit(String name, int max) {
-        if (name.length() <= max)
+        int fits = WorldText.fitting(name, max); // by width: a Chinese character is half as wide again as a letter
+        if (fits >= name.length())
             return name;
-        int cut = name.lastIndexOf(' ', max);
-        return cut > 0 ? name.substring(0, cut) : name.substring(0, max);
+        int cut = name.lastIndexOf(' ', fits);
+        return cut > 0 ? name.substring(0, cut) : name.substring(0, fits);
     }
 
     private static final List<String> PLACE_NAMES = List.of("Midtown", "Downtown", "Uptown", "Old Town", "Soho",

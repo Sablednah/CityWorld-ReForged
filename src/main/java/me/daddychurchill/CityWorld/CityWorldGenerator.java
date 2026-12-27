@@ -1070,6 +1070,14 @@ public class CityWorldGenerator {
         return worldSeaLevel;
     }
 
+    /**
+     * What this world is written in ({@code naming.language}): the words on its signs and the lists its names come
+     * from. Asked each time, not kept: the files are read when the server starts, which a generator may come before.
+     */
+    public me.daddychurchill.CityWorld.Support.WorldText text() {
+        return me.daddychurchill.CityWorld.worldgen.WorldLanguages.text(settings.language);
+    }
+
     public CityWorldSettings getSettings() {
         return settings;
     }
@@ -1411,11 +1419,13 @@ public class CityWorldGenerator {
     public void reportLocation(String kind, String title, ServerLevelAccessor level, int x, int z) {
         LOGGER.debug("{} placed near {}, {}", title, x, z);
         if (getSettings().announcedLandmarks.contains(kind)) {
+            // the landmark's name is the world's, like a sign's: the chat line and the map marker say the same
+            String named = text().phrase("landmark", title);
             if (getSettings().broadcastSpecialPlaces)
-                broadcastLocation(level, title, x, z);
+                broadcastLocation(level, named, x, z);
             // Map mods get the same curated list, but independently of the chat switch: a marker on
             // the map is not the interruption a chat line is, so it is worth having with announces off.
-            markLocation(kind, title, level, x, z);
+            markLocation(kind, named, level, x, z);
         }
     }
 
@@ -1440,7 +1450,7 @@ public class CityWorldGenerator {
         if (level == null)
             return;
         ServerLevel world = level.getLevel();
-        Component message = Component.literal(String.format("%s generated near %d, %d", title, x, z))
+        Component message = me.daddychurchill.CityWorld.Support.Say.tr("%s generated near %s, %s", title, x, z)
                 .withStyle(ChatFormatting.GRAY);
         world.getServer().execute(() -> {
             for (ServerPlayer player : world.players())

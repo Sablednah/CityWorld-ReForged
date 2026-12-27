@@ -52,6 +52,7 @@ public final class RailwayDrawing {
 
     /** Draws every line through this chunk. */
     public static void draw(Railways railways, CityWorldGenerator context, ChunkAccess chunk) {
+        me.daddychurchill.CityWorld.Support.WorldText.writing(context.text()); // the signs below are written in this world's language
         ChunkPos pos = chunk.getPos();
         int minX = pos.getMinBlockX(), minZ = pos.getMinBlockZ();
         int r = (int) Math.ceil(REACH);
@@ -738,6 +739,7 @@ public final class RailwayDrawing {
      * street's verge to its roadway. Only on soft ground (grass, earth, sand): a pavement is the path's end already.
      */
     public static void stepIn(Railways railways, CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
+        me.daddychurchill.CityWorld.Support.WorldText.writing(context.text());
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX(), z0 = pos.getMinBlockZ(), floor = level.getMinY();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -912,7 +914,7 @@ public final class RailwayDrawing {
         SignBlockEntity sign = new SignBlockEntity(pos, state);
         SignText front = sign.getFrontText(), back = sign.getText(false);
         for (int k = 0; k < lines.length && k < SignText.LINES; k++) {
-            Component line = Component.literal(lines[k] == null ? "" : lines[k]);
+            Component line = Component.literal(lines[k] == null ? "" : me.daddychurchill.CityWorld.Support.WorldText.written().sign(lines[k]));
             front = front.setMessage(k, line);
             back = back.setMessage(k, line);
         }
@@ -949,6 +951,7 @@ public final class RailwayDrawing {
      * highways are.
      */
     public static void sweep(Railways railways, CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
+        me.daddychurchill.CityWorld.Support.WorldText.writing(context.text());
         ChunkPos pos = chunk.getPos();
         int x0 = pos.getMinBlockX() - 16, z0 = pos.getMinBlockZ() - 16;
         List<Railways.Link> links = railways.linksTouching(x0, z0, x0 + 47, z0 + 47);
