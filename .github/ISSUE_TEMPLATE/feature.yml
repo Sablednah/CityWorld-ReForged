@@ -1,0 +1,37 @@
+name: Feature or idea
+description: Something new for the cities, a setting that is missing, or a change to how something looks.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like to see, and what it would add. Pictures, real places or builds of your own help.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of thing is it?
+      multiple: true
+      options:
+        - A building or a district
+        - Streets, railways or the subway
+        - Interiors and furniture
+        - Nature and the land between cities
+        - A world style
+        - A setting that is missing
+        - Commands, maps or the API for other mods
+        - Something else
+  - type: input
+    id: style
+    attributes:
+      label: World type
+      description: If it is about one of them (Modern, Apocalypse, Classic and so on).
+  - type: input
+    id: version
+    attributes:
+      label: Your CityWorld and Minecraft versions
+      description: So we can say if a newer version has it already.
+      placeholder: "8.1.0 on 1.21.1"

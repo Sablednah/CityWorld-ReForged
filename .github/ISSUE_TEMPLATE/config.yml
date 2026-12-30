@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or help with settings
+    url: https://discord.gg/hfgjYSgE7m
+    about: Ask on the SableCraft Discord. Quicker than an issue for "how do I".
+  - name: The wiki
+    url: https://github.com/Sablednah/CityWorld-ReForged/wiki
+    about: Every setting, every command, datapacks and examples.

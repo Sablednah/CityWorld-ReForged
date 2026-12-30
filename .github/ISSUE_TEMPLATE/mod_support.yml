@@ -1,0 +1,64 @@
+name: Mod support
+description: Ask for CityWorld to use another mod's blocks, vehicles, mobs, biomes or structures.
+title: "[Mod support] "
+labels: ["Compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a mod's blocks only need to turn up in the cities, a small datapack can often do it today, with no wait:
+        [Beginner's Guide to Datapacks](https://github.com/Sablednah/CityWorld-ReForged/wiki/Beginners-Guide-to-Datapacks).
+        If a mod CityWorld already supports is not working, that is a **Bug report**.
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      placeholder: "DragN's Valiant Vehicles"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Its CurseForge, Modrinth or GitHub page.
+      placeholder: "https://www.curseforge.com/minecraft/mc-mods/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft versions you play it on
+      multiple: true
+      options:
+        - 1.20.1
+        - 1.21.1
+        - 1.21.11
+        - 26.1.2
+        - "26.2"
+        - "26.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod loader
+      multiple: true
+      options:
+        - NeoForge
+        - Forge (1.20.1)
+        - Fabric
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What should CityWorld do with it?
+      description: Which of its blocks or vehicles, and where they belong (streets, car parks, kitchens, ruins). Pictures help.
+      placeholder: "Park its cars along the streets and in the car parks, and its wrecks in an Apocalypse."
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens today with both installed?
+      description: Nothing, something odd, or not tried.

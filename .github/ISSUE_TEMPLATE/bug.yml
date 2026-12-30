@@ -1,0 +1,128 @@
+name: Bug report
+description: Something is broken, looks wrong, crashes, or does not work with another mod it should work with.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. The boxes marked with a star are the ones a fault cannot be found without: most
+        reports take two or three messages back and forth to get them.
+        One fault to a report, please. Any language is fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What you see, and what you expected instead. For a crash or a hang, what you were doing.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CityWorld version
+      description: From the jar's file name, or the in-game Mods list. "Latest" is not a version.
+      placeholder: "8.1.0+mc1.21.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - 1.20.1
+        - 1.21.1
+        - 1.21.11
+        - 26.1.2
+        - "26.2"
+        - "26.3"
+        - Another (say which above)
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod loader
+      options:
+        - NeoForge
+        - Forge (1.20.1)
+        - Fabric
+    validations:
+      required: true
+  - type: input
+    id: loader-version
+    attributes:
+      label: Mod loader version
+      description: On the title screen, in the launcher, or on the first line of F3.
+      placeholder: "21.1.251"
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where are you playing?
+      options:
+        - Single-player
+        - A server (dedicated or hosted)
+        - Both, it happens in each
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots, with F3 open
+      description: >
+        For anything wrong in the world: stand by it, press F3, press F2, and drag the picture from your `screenshots`
+        folder into this box. F3 has the coordinates and CityWorld's own lines on it. A second picture without F3
+        is welcome too.
+  - type: input
+    id: seed
+    attributes:
+      label: World seed
+      description: Type `/seed` in the world. The same seed and settings build the same world, so with these we can go and look at it. "None" if no world opens.
+      placeholder: "-3773886231372079409"
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Coordinates
+      description: Where to look, if the pictures do not show it. "Everywhere" is an answer.
+      placeholder: "24622 96 -806"
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: >
+        The world type, and what you changed. Best of all, the world's own settings: in the world, type
+        `/cityexport report` (needs cheats or op), then drag in the `.json` it wrote, under
+        `config/cityworld/exports/report/data/cityworld/cityworld/world_settings/`. If you changed nothing, say
+        "Modern, defaults" or whichever world type it was.
+      placeholder: "Apocalypse, Cities apart on, Mainline railways on, everything else default"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: The mods that could matter, with their versions (biomes, terrain, furniture, trains, performance), or the modpack's name. A log below lists them all for you.
+      placeholder: |
+        Create 6.0.10
+        Terrarium Expanded 1.1.2
+  - type: dropdown
+    id: alone
+    attributes:
+      label: Does it happen with only CityWorld installed?
+      options:
+        - I have not tried
+        - Yes, with CityWorld alone (and Fabric API)
+        - No, only with other mods
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        Drag in the file `logs/latest.log` from the game's folder, from the time it happened (copy it before you
+        start the game again: the next start replaces it). For a crash, the newest file in `crash-reports` as well.
+        Drag the file in rather than pasting it.
