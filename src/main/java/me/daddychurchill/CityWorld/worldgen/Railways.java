@@ -284,36 +284,11 @@ public final class Railways {
     public List<Link> linksTouching(int x0, int z0, int x1, int z1) {
         // the highways of the same square: judges the cells (and their partners) side by side first
         highways.linksTouching(x0, z0, x1, z1);
-        int cell = sites.cell();
-        int cx0 = Math.floorDiv(x0, cell) - reach - 1, cx1 = Math.floorDiv(x1, cell) + reach + 1;
-        int cz0 = Math.floorDiv(z0, cell) - reach - 1, cz1 = Math.floorDiv(z1, cell) + reach;
-        // the cities whose line could reach here (by the two sites' box), and then which of their roads are built
-        List<int[]> cities = new ArrayList<>();
-        for (int cx = cx0; cx <= cx1; cx++)
-            for (int cz = cz0; cz <= cz1; cz++)
-                if (sites.cellSite(cx, cz) != null)
-                    cities.add(new int[] { cx, cz });
         List<Link> found = new ArrayList<>();
-        List<int[][]> built = highways.builtFrom(cities);
-        for (int c = 0; c < cities.size(); c++) {
-            int cx = cities.get(c)[0], cz = cities.get(c)[1];
-            CitySites.Site here = sites.cellSite(cx, cz);
-            for (int dir = 0; dir < 2; dir++) {
-                int[] p = built.get(c)[dir];
-                if (p == null)
-                    continue;
-                CitySites.Site there = sites.cellSite(p[0], p[1]);
-                if (there == null)
-                    continue;
-                int pad = 2 * OFFSET + STATION_GAP + 64 + SIDE + Math.max(here.radius(), there.radius()) * 2;
-                int bx0 = Math.min(here.centreX(), there.centreX()) - pad, bx1 = Math.max(here.centreX(), there.centreX()) + pad;
-                int bz0 = Math.min(here.centreZ(), there.centreZ()) - pad, bz1 = Math.max(here.centreZ(), there.centreZ()) + pad;
-                if (x1 < bx0 || x0 > bx1 || z1 < bz0 || z0 > bz1)
-                    continue;
-                Link link = link(cx, cz, dir, here, there);
-                if (link != null && link.touches(x0, z0, x1, z1))
-                    found.add(link);
-            }
+        for (Line line : linesNear(x0, z0, x1, z1)) {
+            Link link = link(line.cx(), line.cz(), line.dir(), line.a(), line.b());
+            if (link != null && link.touches(x0, z0, x1, z1))
+                found.add(link);
         }
         return found;
     }
@@ -553,35 +528,42 @@ public final class Railways {
                 Math.min(distanceToSegment(cx, cz, a, b), distanceToSegment(dx, dz, a, b))) <= reach;
     }
 
-    /** Every line whose two cities' box, padded as {@link #linksTouching} pads it, reaches into this square: not planned. */
+    /**
+     * Every line whose two cities' box, padded ({@link #boxPad}), reaches into this square: not planned. The pair a
+     * city WOULD be joined to first ({@link Highways#partner}: the built road is that one or none), and which of the
+     * roads are built asked only of the pairs that reach here: that judges the cells round the partners' partners, and
+     * asked of every city in sight it made the first start of a world of cities apart about half as long again.
+     */
     private List<Line> linesNear(int x0, int z0, int x1, int z1) {
         int cell = sites.cell();
         int cx0 = Math.floorDiv(x0, cell) - reach - 1, cx1 = Math.floorDiv(x1, cell) + reach + 1;
         int cz0 = Math.floorDiv(z0, cell) - reach - 1, cz1 = Math.floorDiv(z1, cell) + reach;
-        List<int[]> cities = new ArrayList<>();
+        List<Line> near = new ArrayList<>();
+        java.util.Map<Long, int[]> cities = new java.util.LinkedHashMap<>();
         for (int cx = cx0; cx <= cx1; cx++)
-            for (int cz = cz0; cz <= cz1; cz++)
-                if (sites.cellSite(cx, cz) != null)
-                    cities.add(new int[] { cx, cz });
-        List<Line> found = new ArrayList<>();
-        List<int[][]> built = highways.builtFrom(cities);
-        for (int c = 0; c < cities.size(); c++) {
-            int cx = cities.get(c)[0], cz = cities.get(c)[1];
-            CitySites.Site here = sites.cellSite(cx, cz);
-            for (int dir = 0; dir < 2; dir++) {
-                int[] p = built.get(c)[dir];
-                CitySites.Site there = p == null ? null : sites.cellSite(p[0], p[1]);
-                if (there == null)
+            for (int cz = cz0; cz <= cz1; cz++) {
+                CitySites.Site here = sites.cellSite(cx, cz);
+                if (here == null)
                     continue;
-                int pad = boxPad(here, there);
-                if (x1 < Math.min(here.centreX(), there.centreX()) - pad || x0 > Math.max(here.centreX(), there.centreX()) + pad
-                        || z1 < Math.min(here.centreZ(), there.centreZ()) - pad
-                        || z0 > Math.max(here.centreZ(), there.centreZ()) + pad)
-                    continue;
-                found.add(new Line(key(cx, cz, dir), cx, cz, dir, here, there));
+                for (int dir = 0; dir < 2; dir++) {
+                    int[] p = highways.partner(cx, cz, dir);
+                    CitySites.Site there = p == null ? null : sites.cellSite(p[0], p[1]);
+                    if (there == null)
+                        continue;
+                    int pad = boxPad(here, there);
+                    if (x1 < Math.min(here.centreX(), there.centreX()) - pad || x0 > Math.max(here.centreX(), there.centreX()) + pad
+                            || z1 < Math.min(here.centreZ(), there.centreZ()) - pad
+                            || z0 > Math.max(here.centreZ(), there.centreZ()) + pad)
+                        continue;
+                    near.add(new Line(key(cx, cz, dir), cx, cz, dir, here, there));
+                    cities.putIfAbsent(key(cx, cz, 0), new int[] { cx, cz });
+                }
             }
-        }
-        return found;
+        if (near.isEmpty())
+            return near;
+        highways.builtFrom(new ArrayList<>(cities.values())); // their cells side by side; then each answer is known
+        near.removeIf(line -> highways.built(line.cx(), line.cz(), line.dir()) == null);
+        return near;
     }
 
     private static int boxPad(CitySites.Site here, CitySites.Site there) {
