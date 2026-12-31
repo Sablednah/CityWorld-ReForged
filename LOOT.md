@@ -151,7 +151,9 @@ hook. The vault's mess-hall store is the Modern `food` table in every world: the
 |---|---|---|
 | `building` (+ `modern/building`, `apocalypse/building`) | The default for a building's containers: closets, storerooms, and furniture-mod storage in houses, offices and apartments | yes |
 | `nightstand` (+ `modern/`, `apocalypse/`) | Bedside drawers, and the chests and barrels furnished rooms keep against a wall | yes |
-| `food` (+ `modern/`, `apocalypse/`) | Kitchenettes, and the vault's food barrels | yes (shared) |
+| `food` (+ `modern/`, `apocalypse/`) | Kitchenettes, and the vault's food barrels; from 8.2 also a home's or an office's fridges, kitchen units and wall units | yes (shared) |
+| `bathroom` | From 8.2: bathroom cabinets (towels, bottles, paper, now and then a potion) | yes |
+| `laundry` | From 8.2: washing machines, dryers and the cupboard under a sink (wool, leather clothes, a bucket) | yes |
 | `shop` | A shop's stock when the shop has no trade of its own | yes |
 | `shop_apothecary` · `shop_armourer` · `shop_bookshop` · `shop_builders_merchant` · `shop_butcher` · `shop_cartographer` · `shop_cobbler` · `shop_draper` · `shop_fishmonger` · `shop_fletcher` · `shop_greengrocer` · `shop_newsagent` · `shop_toolsmith` · `shop_weaponsmith` | Street shops, by trade: their counters, shelves and storerooms | yes |
 | `mall_art` · `mall_bakery` · `mall_books` · `mall_cafe` · `mall_department` · `mall_electronics` · `mall_fashion` · `mall_florist` · `mall_food` · `mall_furniture` · `mall_gifts` · `mall_grocer` · `mall_hardware` · `mall_jeweller` · `mall_music` · `mall_pets` · `mall_pharmacy` · `mall_sports` · `mall_toys` · `mall_pokemart` (*with Cobblemon*: a Poké Mart unit, drawn only while the mod supplies `#cityworld:fittings/pc`) | Shopping-mall stores, by kind | yes |

@@ -5,6 +5,321 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## Unreleased (8.2.0)
+
+### Added
+- **Houses have gardens.** A house beside a road now mostly has a garden round it: a plain wooden fence, a hedge
+  of leaves that never decay, or a picket fence when a pack has one (`#cityworld:fittings/garden_fence`, empty as
+  shipped; its gate is the block named as the fence with `_gate`). There is a gate on the road side nearest a front
+  door, a path from that door to the gate, and beside the gate a mailbox when a pack has one
+  (`#cityworld:fittings/house_mailbox`: Decocraft's two are in it, and in a world with gardens Decocraft's
+  mailboxes no longer stand at random along the pavements). Neighbours share one fence, never two. Where a door
+  opens straight onto the edge of the lot the fence stops for it.
+- **Back yards.** The lots in the middle of a block of houses, which were wild ground, are now mostly the back yard
+  of one of the houses they touch: fenced as that house is, open to it, and laid out as a lawn with a flower
+  border, as beds between paths, or with a patio and a table, sometimes with a tree and a garden piece
+  (`#cityworld:fittings/garden_decor`, `garden_flower`, `garden_path`, `hedge`). Sometimes a yard is halved
+  between two houses, a fence across its middle. Streets are five chunks apart, so the two houses are round the
+  corner from each other, not back to back. Settings `cities.lots.gardens` (`fenced`, the shares `picket`, `fence`
+  and `hedge`, `backYards`, `shared`, `mailboxes`, `trees`, or `enabled: false`). Worlds made with 8.2 or later.
+- **Sand gardens and stepping stones.** One back yard's part in five is a sand garden: raked sand inside a rim of
+  lawn, the rake's lines running the long way and ringing a rock, stepping stones in from the house's side
+  (`cities.lots.gardens.sandGardens`). It is laid from the zen garden's palette parts (`park/zen_ground`,
+  `park/zen_rock`, `park/zen_step`), so a pack's raked sand and stones that fill those for parks are in gardens too.
+  And where a pack's stepping stone is a thin piece, three gardens in ten have their way to the front door laid in
+  stones on the grass in place of a paved path (`cities.lots.gardens.steppingStones`).
+- **Strip lights, for a pack that has them.** Two new pools, empty as shipped: `#cityworld:light/strip` and
+  `#cityworld:light/strip_broken` (one that flickers). With a strip light in the pool, the lines of end rods along a
+  subway's tunnels and stations are strips mounted on the wall, one in twenty-five the broken one (in a ruined
+  subway two in five are gone and two in five broken); and in worlds made with 8.2 most floors of offices, shops,
+  works and government buildings are lit by pairs of strips on the ceiling in place of hanging lights
+  (`treasures.interiors.lights.strips`, `.flickering`, `.subwayFlickering`). A block with `face` and a horizontal
+  `facing`, as a lever has, is mounted on the wall or ceiling it is beside.
+- **Floors of flats are planned.** In an apartment block, each floor above the lobby now has a hall from the
+  stairs, flats with one front door each onto that hall, and rooms that open only into their own flat: a living
+  room behind the front door, bedrooms and a bathroom at the ends, a kitchen or dining room between. Each room is
+  furnished as what it is (a pack's `house/kitchen`, `house/bedroom` ... room files are used here too). Players
+  had found "residential rooms that just led into each other". In worlds made with 8.2 or later; settings
+  `treasures.interiors.flats` (`planned`, `flatSize`, `roomSize`). A block with rounded corners or an atrium
+  keeps the old grid of rooms; what is left too narrow to live in beside a stairwell is a store room off the hall.
+- **Studio floors.** Where a floor is too small for flats off a hall (a block one chunk across, the narrow upper
+  storeys of a stepped tower) it is one studio: a small lobby at the head of the stairs with the front door in
+  its side, the bathroom walled off beside it where there is room, and the rest one open room with a place to
+  sleep, to cook, to eat and to sit. The chunks of one building on a narrow storey are open to each other, one
+  loft. For this an apartment block's stairs are the kind that turns back on a landing, entered and left at the
+  same end. Setting `treasures.interiors.flats.studios`. A lone chunk set in by three blocks or more has only a
+  ring two blocks wide round its stairs: that is storage, below.
+- **Fitted kitchens and bathrooms, and storage floors.** A kitchen is a run of units with a sink, a cooker and a
+  fridge, wall units, shelves and a hood over it, round a corner in a big room and on both sides of a narrow one.
+  Nearly every flat has one, a studio a shorter run. A flat of one or two rooms has a small bathroom of its own beside
+  the front door or along one side, from twenty blocks of floor (`flats.bathroomFrom`). A small bathroom has a shower, a middling one a bath, a large
+  one both, with a cabinet over the basin and a towel rack. Houses have them too. A storey of an apartment block too
+  small to live on is storage: crates and racks, a caretaker's corner, a boiler on the top floor. Twelve new pools for
+  furniture packs, empty as shipped (`shower`, `basin`, `towel_rack`, `bathroom_cabinet`, `oven_hood`, `wall_unit`,
+  `spice_rack`, `knife_rack`, `dryer`, `kettle`, `blender`, `jar`). Settings `treasures.interiors.kitchens`,
+  `.bathrooms` and `.flats.storage`. Worlds made with 8.2 or later.
+- **Offices and shops are planned.** An office floor is now cubicles or free desks with private offices along the
+  walls, meeting rooms with a long table, a copier and a tea corner; there are more private offices the higher you go,
+  and the top of a tall building is an executive floor with a boardroom. A shop has a checkout with its tills near the
+  door and rows of goods behind it, laid out by trade: rails and a fitting corner in a clothes shop, a chiller along the
+  wall of a food shop, bookcases, pegs of tools. Signs, shopkeepers and stock are as they were. Ten new furniture pools,
+  empty as shipped, let a pack supply the pieces (PALETTES.md). Room files are offered a planned floor's meeting rooms
+  and private offices, and no longer its open floor. In worlds made with 8.2 or later; settings
+  `treasures.interiors.offices` and `treasures.interiors.shops`.
+- **A corner shop is a shop downstairs and a home upstairs.** The house's ground floor is planned as a store's is: a
+  checkout by the street door, rows and walls of goods by trade, a shop window to the road, most of its dividing walls
+  gone and a wide way through any that stay. Upstairs is a home: a living room round the stairs, a kitchen, a bedroom
+  and a bathroom, with a home's things in its cupboards, and the family lives there. Before, the shop's racks stood
+  among the house's sofas and beds. In worlds made with 8.2 or later; settings `treasures.interiors.shops.cornerShops`
+  and `.cornerOpen`.
+- **Goods stand two high in the shops under the arches** and wherever else a trade's racks are stood, where the rack
+  fills its block. In worlds made with 8.2 or later.
+- **An office floor has a washroom.** A row of cubicles for everyone, each with its own door, and basins with a mirror
+  over them, in the same place on every floor where it fits. Office floors also have filing cabinets, one high or two,
+  telephones on the desks and in the middle of a meeting table (where a pack has them), and a coffee machine where a
+  pack has one in place of the brewing stand. Partitions run through the row of desks, so none stands alone among the
+  chairs; candles no longer stand on office desks; a cabinet behind a desk opens to the chair. Seven new pools, empty
+  as shipped (`filing_cabinet`, `desk_phone`, `conference_phone`, `coffee_machine`, `stall_panel`, `stall_door`,
+  `hand_dryer`) and `decor/not_at_work`. Settings `treasures.interiors.offices.stalls`, `.filingCabinets`,
+  `.stackedCabinets`, `.phones`.
+- **What a cupboard holds goes by what it is.** In homes and offices, fridges and kitchen units hold food, bathroom
+  cabinets and washing machines things of their own (loot tables `bathroom` and `laundry`). In worlds made with 8.2 or
+  later. In every world, a pack's oven or anything else that cooks or brews is left empty: it was given paper and string.
+- **A street door is kept clear.** Bins, fans, pipes and whatever else a spawn file or a pack stands about the streets
+  no longer goes in the cell before a door. A file whose spot is a door's (`at` starting `door`) still does. In worlds
+  made with 8.2 or later.
+- **Buildings have names.** Apartments, offices, shops, works and public buildings carry their name on the wall above
+  the street, in styles from carved stone to neon, some with a plaque by the door. They come in three sizes: large only
+  as plain letters on a long wall, normal on most towers and offices, and small, the commonest, on flats and wherever a
+  front is short; no sign takes more than its share of its front. Many of the boards have stepped, rounded corners. A shop's hanging sign says the same name.
+  In a ruined world letters are missing or hang loose, boards are broken, the colours have faded and nothing is lit.
+  Worlds made with 8.2 or later; settings `cities.lots.signs` (a switch on the Customize screen, "Names on buildings"),
+  and the styles and the names are data (PALETTES.md).
+- **The big signs can be taken down, put up and written by hand.** Hit the wall and the sign drops; break the wall and
+  it drops too. Three signs and an ink sac make a blank one: use it on a wall and write the name in the game's own sign
+  screen. Dyes colour the letters or the board, a glow ink sac lights it, and sneaking with an empty hand changes its
+  size. A vanilla client does all of it. Setting `cities.lots.signs.byHand`.
+- **Subway stations have signs.** SUBWAY and the station's name in big letters over the way in on the street, on a
+  board in the colour of its line, and the station's name along both walls of its platforms. A station is named after
+  the street it is under. They are building signs like the others (`cities.lots.signs`, kinds `subway` and `platform`).
+- **Railway stations have their names in big letters.** "Ashford Station" on a board over the station's door (a pitched
+  roof has a gable for it there, a halt has it along the back of its shelter), and the place's name on every platform,
+  lettered on both sides: on boards on posts at its ends, or under its canopy where stairs take the ends, with where the
+  line goes to under the name where that is known. One colour for a whole station. The small signs stay at a platform's
+  end without a board. Worlds made with 8.2 or later (`cities.lots.signs`, kinds `railway` and `railway_platform`).
+- **For furniture mods and packs:** a piece of several cells (`layout`) with `reconnect` joins its neighbours too, each of
+  its cells; and a shop's tall rack from `#cityworld:furniture/clothes_rail` may stand before a window, as no other does.
+- **Name plates on desks.** A small plate stands on the reception desks of offices and apartment lobbies ("Reception"),
+  on most desks of a bosses' floor ("CEO", "The Boss") and on some in other private offices: a name, a job, a joke. Four
+  styles, texts in every shipped language, the shares in `cities.lots.signs.desks`. A building sign used on **top** of a
+  block makes one by hand: write what you like on it, colour it with a dye, hit it to take it.
+- **The building sign is in the creative inventory**, in Functional Blocks beside the signs, for a player whose game has
+  CityWorld (a search for "building sign" finds it too). It is the paper that three signs and an ink sac make.
+- **Bathrooms have frosted windows.** The glass in the walls of a flat's or a house's bathroom and of an office's washroom
+  is exchanged for a pack's (`#cityworld:fittings/frosted_glass` and `frosted_glass_pane`, empty as shipped), else for
+  white stained glass. In worlds made with this version; off with `treasures.interiors.bathrooms.frosted`.
+- **An apartment block of one storey has flats on it**, not a lobby and nothing else: each is entered from the street or
+  from a short hall. One a single chunk across with stairs in its middle is one open home behind its own street doors, a
+  small bathroom in a corner. On any floor of flats, a strip too narrow for a room is part of the hall now, its windows
+  showing, where it was built solid behind them. An office of one storey is offices.
+- **An apartment block's ground floor is a lobby.** One open floor with the stairs standing in it and a clear way
+  from each street door to the stairs. It is fitted out as a lobby: a mat inside each street door, one reception
+  desk a block facing a door (a chair behind it, a screen or a plant on it, a bin), letter boxes along a wall near
+  a door, and places to sit and wait (sofas facing each other over a low table, a rug, plants, a lamp). No
+  television and no dining table: nobody lives there. Setting `treasures.interiors.flats.lobbies`.
+- **`#cityworld:furniture/mailbox`** for a furniture pack: the letter boxes of a lobby, stood in a bank against a
+  wall (two high where the wall goes on up, one under a window). Empty as shipped: chiseled bookshelves stand in.
+  And three places for a [room file](https://github.com/Sablednah/CityWorld-ReForged/wiki/Palettes): `lobby/reception`,
+  `lobby/mail`, `lobby/lounge` (or `lobby` for any of them).
+- **Glazed terracotta is laid so its picture joins.** A floor of it was the same quarter over and over, every tile
+  facing north; the tiles are now turned in fours so the pattern runs on across the room and the building. Walls and
+  ceilings of it are turned too, where a pack's palette has them. Five colours (pink, gray, light gray, cyan, blue) join one
+  turn on from the others: `#cityworld:build/glazed_turned` names them, and takes a mod's tiles. Schematics keep
+  their builder's tiles. Worlds made with 8.2 or later.
+- **American speed limits on American signs.** In a world that drives on the right, City Kit's speed signs show
+  American limits: 25 in neighbourhoods, 35 in town, 65 where a highway begins. The settings `roads.speedLimitUrban`,
+  `roads.speedLimitRural` and `cities.highways.speedLimit` are now `0` as shipped, which means the usual limit for the
+  signs a world has (50, 30 and 70 on every other sign, as before); a number you set is the number shown.
+- **Road kits: corner kerbs, a stop-line block, signs by driving side.** A road mod's kerb that has a stair's
+  `shape` is laid with inner and outer corners. No kerb stone is laid over a sewer's manhole lid (it could not be
+  opened), the kerbs are laid after the street's arms are paved (over water there was nothing under the kerb
+  stones at a chunk's ends yet, so a street by the shore had gaps in its kerb), and a bend's rounded pavement
+  corner has its kerb along the curve. A
+  level crossing's stop line is painted in the road kit's `<surface>_stop_line` block where it has one. A world
+  that drives on the right is shown a kit's `<name>_us` signs where it has them; one that drives on the left
+  stands the kit's `give_way` at a T's stem. Corner kerbs, the kerbs' order and give way: worlds made with 8.2.
+- **`#cityworld:fittings/stairwell`**: a building's stairwell from its own pool, where a pack fills it; empty, as
+  shipped, `fittings/stairs` serves houses and stairwells as before.
+- **`#cityworld:fittings/rail_stop_marker` and `rail_terminus_marker`**: the block under a station's stop rail and
+  under a terminus's. A pack whose trains stop by the block under the rail names its own here, and its stops are
+  then marked (the Metro stops and Mainline stops settings still decide) without Improvement Minecarts. Empty, as
+  before: lapis and gold, and only with Improvement Minecarts.
+- **A sofa that turns a corner is sometimes an L.** A pooled sofa that joins as stairs do (City Kit's, Cyberpunk's)
+  is half the time laid with one more down the side wall, and the corner piece between them. Worlds made with 8.2.
+- **The subway can have a track of its own.** Four new pools, `#cityworld:fittings/subway_rail`,
+  `subway_rail_booster`, `subway_rail_buffer_stop` and `subway_rail_stop`, are read by the subway before the plain
+  rail pools and never by the railways above ground: a pack can lay one track on its lines and another in its
+  tunnels. Empty (as shipped), nothing changes.
+- **A railway can have trains of its own, and so can a look.** New entity type tags `#cityworld:railway/locomotive`
+  and `railway/carriage` are what a railway above ground parks, where a pack fills them; left empty, a railway
+  parks what the subway does, as before. Each train tag also has a copy for a look
+  (`#cityworld:look/<look>/subway/locomotive` and so on), used in that look's worlds in place of the tag itself, so
+  a pack's trains stand in its own worlds only. (Building Palettes, *Parked trains*.)
+- **Which shapes a tower may take is a setting**: `cities.lots.towerShapes`, all four as shipped. Leave out
+  `small_to_big` and `undulate_out` and no tower is wider at its top than at its foot.
+- **Two packs that dress a city no longer double up**: a spawn file may name a `group` (`"dressing/cable"`). In a
+  world with a look, where a file of the group names that look, the group's other files stand aside.
+- **The bed under the rails is a pool**: `#cityworld:rail/bed` (empty as shipped: gravel), for a pack whose track
+  does not lie on ballast.
+- **Trains wait at stations along a mainline too**, not only where a line ends (with a mod that has trains to stand on
+  rails): `roads.kinds.railways.throughTrains`, 1 in 2 for each track, and **Mainline parked trains** in Customize sets
+  both. Worlds made with 8.2 or later.
+- **Buildings to let are empty, with somebody's move going on.** A floor of one is open from wall to wall, and half of
+  them have nothing on them. The rest have a few heaps: boxes and crates, desks or cabinets pushed together against a
+  wall with a dust sheet over them, now and then the decorators' scaffold on its sheets. Until now they had the chairs,
+  lamps and plants of any floor scattered about. New pool `#cityworld:furniture/moving_box`; settings
+  `treasures.interiors.vacant`. Worlds made with 8.2 or later.
+- **How hard an Apocalypse is hit can be set.** The Apocalypse world type overruled the `decay` settings; in a world made
+  with 8.2 or later its own file's `buildingIntensity`, `roadIntensity`, `oddsOfPristineRoad` and `oddsOfDecayFire` count.
+  Left alone it is as it was, overgrown and mostly standing. A value left at the general default (`1.0`, `0.0`, `0.20`)
+  still means "as the Apocalypse has it", so a settings file made from an older example changes nothing. The settings
+  example now shows an Apocalypse's real numbers. (Examples, 26.)
+- **Public buildings are planned.** A city hall has counters to queue at, sofas and tables to wait on, offices and a
+  council chamber; a courthouse has courtrooms with a bench, a dock and rows of seats; a school has classrooms facing a
+  blackboard and a dining hall; a library has rows of shelves with a walk between them, a desk by the door and tables to
+  read at. They were a grid of small cells before. In worlds made with 8.2 or later; settings
+  `treasures.interiors.civic`.
+- **Police and fire stations too.** A police station's floors have cells with a bed and a toilet behind bars, an interview
+  room, offices and a washroom; a fire station has a dormitory with lockers, a mess and offices. In worlds made with 8.2
+  or later.
+- **A warehouse has racks.** Rows of racking with goods on every level and a walk between them, a loading bay inside the
+  street doors with pallets in it, and an office. It was boxes and chests dotted about a grid. In worlds made with 8.2 or
+  later; settings `treasures.interiors.warehouses`.
+- **An abandoned railway looks abandoned.** In an Apocalypse, or wherever roads or buildings decay, a track has lengths of
+  rail missing and earth, grass and moss on its bed; viaducts have lost pieces of their edge, stations some of their roof
+  and glass, crossings a post or two. Each goes up and down with `roadIntensity` or `buildingIntensity`. In worlds made
+  with 8.2 or later; settings `decay.railways`.
+- **Trains in a ruined place stand still.** They wait at their stations as before, and go when somebody drives them.
+  `decay.railways.trains` has them run by themselves, as they do in a living city.
+- **Customize has a Decay amount.** On *More options*, beside the decay switches: None (greyed) while nothing decays,
+  else from 25% to 200% of full damage, an Apocalypse starting at its own 50% / 40%. One row for buildings and roads; a
+  settings file can still set them apart.
+- **For building kinds from a datapack:** floors named `cityworld:flats`, `offices`, `cubicles`, `shop`, `library`,
+  `civic_offices`, `courtrooms`, `classrooms`, `bunks` and `cells` are planned as CityWorld's own buildings are, and two
+  names are new: `cityworld:lobby` for a ground floor and `cityworld:grand_flats` for large, expensive homes. A kind
+  keeps the old rooms with `"planned": false` in its `interior`. Storeys of a height that a straight flight does not fit
+  have stairs that wind round their well.
+- **A fit-out for the worlds of one look** (for packs): a schematic fit-out file's `looks` keeps its block swaps, item
+  frames and `wrap` to worlds of those looks, where they go over what other files put in the same cells.
+- **An abandoned highway looks abandoned.** With cities apart on vanilla land, a highway in an Apocalypse, or wherever roads
+  decay, has broken surface, potholes and faded lines, grass and moss coming up through it, pieces gone from its bridges
+  and barriers, dark stretches in its tunnels and signs down. With overgrowth on the woods have come back, over
+  an abandoned railway too: trees of the kinds that grow there stand on its edges, down its middle and now and then in a
+  lane, and those beside it keep the branches a living road has cut back. In worlds made with 8.2 or later; settings
+  `decay.highways`.
+- **Cables hang broken in a ruined city**, where a pack strings any: about two in five have parted and hang from each end.
+  Setting `decay.cables`. (The pack draws the break: `cityworld_broken` in PALETTES.md.)
+- **Silos, tanks and monuments are ruined with the rest.** A silo, a storage tank or a gasometer had holes knocked in
+  its foot only, and a government monument, a statue on a hill and a glass biodome had none at all, so in a badly
+  ruined city they stood as new. They are now hit all the way up, as hard as `decay.buildingIntensity` says, and what
+  no longer stands on anything comes down and lies about in part. A silo or a storage tank is filled after it has been
+  ruined, up to its lowest break: one that is holed near the bottom is empty; and a factory's vat with a hole in it has run
+  out down to the hole. New setting `decay.freestanding`, the
+  share of a building's holes they get (`0.5`; the same number as a building would leave nothing of them; `0` leaves
+  them whole). Worlds made with 8.2 or later.
+- **Tall shops are run by somebody.** A building of shops has ten storeys at most. Its first three floors sell, and over them
+  are the offices the store is run from and its storage. A store of four chunks or more has a loading bay at the back. In
+  worlds made with 8.2 or later; settings `treasures.interiors.shops.maxFloors`, `salesFloors`, `upperStorage`, `loadingBay`.
+- **A vehicle file can say how often its vehicle is parked** beside the others of its kind: `weight`, `1` when left out.
+- **Chillers and freezers**, where a pack has them: rows of them in a greengrocer's, a fishmonger's and a butcher's, in place
+  of blocks of ice, and a row of drinks at a newsagent's. Setting `shops.chilled`.
+- **Factories are planned.** A factory has offices and a control room, halls of belts and machines, vats, chimneys, and a
+  store with racks. Its yard's tanks and silos have strips of glass to see what is in them, and hold a pack's coloured
+  chemicals where there are any. In worlds made with 8.2 or later; settings `treasures.interiors.factories`.
+- **A pack's cars stand on the decks of a multi-storey car park** (`#cityworld:fittings/block_car`), and its wrecks on
+  those of a ruined one (`block_car_wreck`), as they already did in the open car parks. In worlds made with 8.2 or later.
+- **A spawn file's own state is kept on a piece of several cells** (`"mymod:wreck[askew=true]"`): only its facing was before.
+  In worlds made with 8.2 or later.
+- **Police cells open from outside.** An iron cell door has a lever on the free side of its bars (`civic.cellLevers`), and a
+  pack's own cell bars stand in line with the door's leaf.
+- **A schematic that is an empty shell can be furnished.** A sidecar's new `Interior:` line says what its floors are
+  (`Interior: lounges, offices`). The pagoda is a temple inside now, the tower has offices and the hotel's rooms are
+  furnished round their beds. Floors of half slabs, as the tower's are, are made whole, so nothing stands in the air.
+  In worlds made with 8.2 or later; setting `treasures.interiors.schematics`.
+- **A schematic fit-out can add a block** at a cell the schematic leaves empty, not only exchange one.
+
+### Fixed
+- **A silo's filling standing out through its roof.** Silos side by side share their height, but each kept the filling
+  rolled for a height of its own: one in a lower battery could be filled to over its top, with hay, sand, gravel or a
+  pack's chemicals in the air round the cone. New land is right, in any world.
+- **Railways on Terrarium's Earth no longer hang in the air** ([#17](https://github.com/Sablednah/CityWorld-ReForged/issues/17)).
+  Terrarium Expanded clears everything above the real ground after CityWorld has drawn a line, and took its embankments
+  and viaducts with it: the track, vanilla rails or Create's, was left floating over a strip of fallen gravel. The
+  line is drawn again afterwards, as the highways are. Land already made stays as it is; new land is right, in any world.
+- **A wall missing beside an office door.** Where a room's corner fell on a column or against the stairs, the piece of
+  wall between that corner and the door was sometimes left out. In worlds made with this version.
+- **No more cubes of glow lichen in the air.** Lichen that a room hangs on its wall, and that in a park's cave dome, was
+  placed with no side to hold on to, and the game draws such a block as a cube: about one a chunk of a city. It lies on
+  the wall, or the floor, it belongs to now. In every world, from here on; one that stands already goes when a block
+  beside it changes.
+- **One public building is one institution.** A building of several chunks named "Law Court" could be a courthouse in one of
+  them and a city hall in the rest. In worlds made with this version.
+- **JourneyMap forgets the last world's city plan.** Going from one world to another without closing the game left the first
+  world's streets and districts drawn over the second's map.
+- **No cash machine stands in the middle of an office.** One set against a public building's wall could land inside a room
+  of the new plans. In worlds made with this version.
+- **A building half to let is no longer half a library.** Where an empty building's floors ran on into a library's, the sign
+  outside said "To Let". The two are one library now, with the library's name. In worlds made with this version.
+- **A railway passes under a road bridge instead of cutting a piece out of it.** Where a line crossed a street that is a
+  raised bridge over water it was drawn as a level crossing, whose headroom took the roadway away. The line runs on
+  beneath the deck now. Where it would meet the bridge's slope, or runs on a viaduct itself, the street is a low deck
+  over the water and is crossed as any street is. In worlds made with this version.
+- **Nothing hangs on the sides of a road bridge.** A pack's wall fittings (air conditioners, ducts, vents) took its edge
+  over the water for a building's wall. In worlds made with this version.
+- **Three in four fenced factory yards have a metal fence.** It was one in two, and industrial districts were full of
+  wooden fences. In worlds made with this version; `cities.lots.metalFences` sets the share.
+- **A hipped roof over an L-shaped house is no longer a sawtooth where its wings meet.** Each course kept a block more in
+  that corner than the one below it should allow; the two slopes meet in one clean valley now. In worlds made with this
+  version (roofs of the Classic style are as they were).
+- **No hole under the gable where a low roof runs into a tall one.** The loft was hollowed out right through the taller
+  wing's end wall, just behind the end of the lower roof's ridge. In worlds made with this version.
+- **A road kit's kerb runs round a roundabout too**, both edges of the ring and its corners. It stopped at the last
+  street before one. For kerb blocks that have corner pieces, in worlds made with this version.
+- **JourneyMap: CityWorld's line in the minimap's info slots shows as soon as a world is joined.** It stayed away until
+  JourneyMap's settings had been opened and closed: JourneyMap gives a slot its place when it lays the minimap out, and
+  passes over one whose text is empty, as ours was until the server's first answer. The line no longer blinks from one
+  chunk to the next either.
+- **Thinner pillars in subway halls.** In a new world a hall's pillars are a plinth and a column of stone brick wall
+  (`#cityworld:fittings/subway_pillar`), so a train wider than a minecart passes between them.
+- **A pack's own track runs through its stops.** Where a pack names a stop marker (`#cityworld:fittings/rail_stop_marker`),
+  the rail over it is the line's own track; it was always a vanilla rail, a break in a pack's guideway at every station.
+- **The same seed builds the same building.** Where a building stands over several chunks, windows of the random kind,
+  and a ruined world's broken panes, were thrown from one set of dice the chunks shared, so they came out in the order
+  the chunks happened to be drawn in: two worlds of one seed could have other windows, and other things behind them. In
+  a new world each is chosen by its place, and so is each block of rubble round a blasted building, which was thrown
+  the same way. (An older world draws as it did.)
+- **Every room of a house can be walked to.** A bed, a wardrobe and a table, each with room before it, could between
+  them shut off the way to the next room, or box in a corner. In a new world nothing is stood in a house, a flat or an
+  office where it would do that.
+- **A bathroom has a light.** A room's lamp hung over its middle or nowhere, and in a bathroom or a washroom the middle
+  often has a basin, a shower or a cubicle in it; a house's bathroom had none at all. In a new world the lamp hangs as
+  near the middle as it can.
+- **Sofas of two colours meet in the corner.** A seat that joins its neighbours asked only the seats of its own
+  block to join it back, so where a pack's red sofa met its black one in a corner, the one set first stayed a
+  straight end. Seats of the same kind are now asked whatever their colour.
+- **A level crossing's sign stood in a hole in the pavement.** On a street with a pavement the sign replaced the
+  pavement block. It now stands on the pavement, on a whole stone where the pavement is a slab.
+- **A station on a viaduct could be left without the base under its platforms.** The same seed built it in one
+  game and left the platforms hanging in another, by the order the chunks happened to be made in: a chunk drawn
+  after its neighbour took the neighbour's share of the platform for the ground. In every world.
+- **"Failed to create block entity" in the log** where a railway, a station or a level crossing was drawn over a
+  block with contents that a pack had stood there (a bin behind a building). The block went and its contents
+  stayed behind; they go with it now. Nothing in the world changes, the log line is gone.
+- **Apartment floors always have walls and rooms.** About a third of the apartment blocks were furnished as flats
+  on open floors of columns: beds, kitchens and sofas of several households in one hall. The rule that gives flats
+  their walls never ran (it was read before the building knew it was apartments). In worlds made with 8.2 or
+  later; an older world's blocks go on as they began. New worlds are stamped `made_with` 82.
+
 ## 8.1.0 (2026-12-27)
 
 CityWorld in other languages: Simplified Chinese, Spanish, French, German and Brazilian Portuguese, and for fun

@@ -17,18 +17,50 @@ import me.daddychurchill.CityWorld.Support.Surroundings;
 
 public class GovernmentBuildingLot extends FinishedBuildingLot {
 
+	@Override
+	protected boolean stripLit() {
+		return true;
+	}
+
+
 	public GovernmentBuildingLot(PlatMap platmap, int chunkX, int chunkZ) {
 		super(platmap, chunkX, chunkZ);
 
 		depth = 0;
 		height = chunkOdds.calcRandomRange(2, 4);
 
-		// which civic institution is this? one flavour per building, so every floor agrees
+		// which civic institution is this? one flavour a chunk, so every floor agrees (and a building: makeConnected)
 		switch (chunkOdds.getRandomInt(3)) {
 		case 0 -> { civicRooms = contentsCityHall; civicName = "City hall"; }
 		case 1 -> { civicRooms = contentsCourthouse; civicName = "Courthouse"; }
 		default -> { civicRooms = contentsSchool; civicName = "School"; }
 		}
+		oneUse = platmap.generator.flatWalls;
+		planned = platmap.generator.flatWalls && platmap.generator.getSettings().interiors.civic().planned();
+		if (planned)
+			oneSidedStairs();
+	}
+
+	// ---- 8.2: their floors, planned (Support/CivicPlan) ---------------------------------------------------------
+
+	/** Whether a building is one institution all through: in a world made with 8.2. */
+	private final boolean oneUse;
+
+	/** Whether they are: a world made with 8.2, and {@code treasures.interiors.civic.planned}. */
+	private final boolean planned;
+
+	@Override
+	protected boolean plansWork() {
+		return planned;
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Plats.WorkFloors.Site site) {
+		return me.daddychurchill.CityWorld.Plats.WorkFloors.civic(generator, this, chunk, site,
+				civicRooms == contentsSchool ? me.daddychurchill.CityWorld.Support.CivicPlan.Use.SCHOOL
+						: civicRooms == contentsCourthouse ? me.daddychurchill.CityWorld.Support.CivicPlan.Use.COURT
+								: me.daddychurchill.CityWorld.Support.CivicPlan.Use.CITY_HALL);
 	}
 
 	// Government buildings stood entirely EMPTY before the civic-interiors round — the default
@@ -113,6 +145,12 @@ public class GovernmentBuildingLot extends FinishedBuildingLot {
 
 			foundationMaterial = relativebuilding.foundationMaterial;
 			foundationSteps = relativebuilding.foundationSteps;
+			// and what it is: every chunk kept its own roll, so one building was a courthouse, a city hall and a school,
+			// under one name (owner, 2026-12-30: "name says law court - but its 1 chunk court ... and the rest city hall")
+			if (oneUse) {
+				civicRooms = relativebuilding.civicRooms;
+				civicName = relativebuilding.civicName;
+			}
 		}
 		return result;
 	}
@@ -175,10 +213,6 @@ public class GovernmentBuildingLot extends FinishedBuildingLot {
 			Material materialStairWall, Material materialPlatform, boolean drawStairWall, boolean drawStairs,
 			boolean topFloor, boolean singleFloor, Surroundings heights) {
 
-		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
-			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
-					"TRACE gov drawInteriorParts floor={} doBuilding={} floorAt={} higher={}",
-					floor, doBuilding(heights), floorAt, higher);
 		if (doBuilding(heights)) {
 			// Foundation FIRST — probe-measured (seed 2720459862006157221, chunk 5,-7): the raised
 			// lobby slab was drawn AFTER furnishing, so at sweep time y67 was air, every
@@ -197,7 +231,7 @@ public class GovernmentBuildingLot extends FinishedBuildingLot {
 			// a cash machine in a city hall's or courthouse's ground floor, when a mod supplies one (Support/Atms)
 			if (floor == 0 && civicRooms != contentsSchool)
 				me.daddychurchill.CityWorld.Support.Atms.place(generator, blocks, chunkOdds,
-						generator.getSettings().oddsOfAtmInCivic, floorAt + higher, (x, z) -> isStairClaimed(x, z));
+						generator.getSettings().oddsOfAtmInCivic, floorAt + higher, (x, z) -> isStairClaimed(x, z) || inTheWay(blocks, x, floorAt + higher, z));
 		}
 	}
 

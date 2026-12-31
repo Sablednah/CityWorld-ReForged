@@ -70,6 +70,15 @@ public final class ShopFitter {
 
         // Face the counter inward (toward the room's middle), so it presents to a customer.
         BlockFace facing = inward(x, z);
+        // 8.2: a planned shop has its counter already, a cell of it kept for the trade's block (Support/ShopPlan);
+        // its tills, racks and stock stand where the plan has them. (A ruin may have lost it: then as ever.)
+        int[] planned = plannedCounter(lot, chunk);
+        if (planned != null) {
+            x = planned[0];
+            y = planned[1];
+            z = planned[2];
+            facing = COUNTER_SIDES[planned[3]];
+        }
         chunk.setBlock(x, y, z, jobBlock, facing);
 
         // A trade-coloured mat in front of the counter, where a shopper would stand.
@@ -85,13 +94,18 @@ public final class ShopFitter {
 
         // and the shopkeeper — an employed villager of the trade, tending the counter
         int wx = inChunk(fx, fz) ? fx : x, wz = inChunk(fx, fz) ? fz : z;
+        if (planned != null && inChunk(x - facing.getModX(), z - facing.getModZ())
+                && chunk.isEmpty(x - facing.getModX(), y, z - facing.getModZ())) {
+            wx = x - facing.getModX(); // behind it
+            wz = z - facing.getModZ();
+        }
         generator.spawnProvider.spawnWorker(generator, chunk, odds, wx, y, wz,
                 kind != null ? kind.professionId(shop.trade()) : shop.trade().profession());
 
         // storage/wares flanking the counter (both perpendicular sides): a barrel one side, and a
         // decorated pot or a second barrel the other, so it reads as a stocked counter
         int sx = x - facing.getModZ(), sz = z + facing.getModX();
-        if (inChunk(sx, sz) && chunk.isEmpty(sx, y, sz) && solid(chunk, sx, y - 1, sz)) {
+        if (planned == null && inChunk(sx, sz) && chunk.isEmpty(sx, y, sz) && solid(chunk, sx, y - 1, sz)) {
             chunk.setChest(generator, sx, y, sz, facing, odds, generator.lootProvider,
                     LootProvider.LootLocation.SHOP, Material.BARREL);
             // the trade's own stock (chests/shop_<trade>); the generic shop table stays if a pack removed it
@@ -99,7 +113,7 @@ public final class ShopFitter {
                     : shop.stockTable(), odds);
         }
         int sx2 = x + facing.getModZ(), sz2 = z - facing.getModX();
-        if (inChunk(sx2, sz2) && chunk.isEmpty(sx2, y, sz2) && solid(chunk, sx2, y - 1, sz2)) {
+        if (planned == null && inChunk(sx2, sz2) && chunk.isEmpty(sx2, y, sz2) && solid(chunk, sx2, y - 1, sz2)) {
             Material ware = odds.flipCoin() ? Material.DECORATED_POT : Material.BARREL;
             // a greengrocer shows a crate of produce when a mod supplies them (#cityworld:farm/produce)
             java.util.List<Material> produce = shop.trade() == me.daddychurchill.CityWorld.api.ShopTrade.GREENGROCER
@@ -128,7 +142,7 @@ public final class ShopFitter {
         // then nothing here is drawn and no roll is made). A rack stands with its back to a wall, never by a door
         // or in front of the counter; which rack is by its place, so the lot's dice are not touched.
         List<Material> racks = tradeWares(shop.trade());
-        if (!racks.isEmpty()) {
+        if (!racks.isEmpty() && planned == null) {
             int stood = 0;
             for (int[] spot : againstWall) {
                 if (stood >= RACKS)
@@ -144,8 +158,11 @@ public final class ShopFitter {
                         || isDoor(chunk, rx, ry, rz + 1) || isDoor(chunk, rx, ry, rz - 1))
                     continue;
                 Material rack = racks.get(Math.floorMod(rx * 31 + rz * 17 + chunk.sectionX * 5 + chunk.sectionZ * 3, racks.size()));
-                if (chunk.setFurniture(rx, ry, rz, rack, FurnitureTags.facingFor(rack, back.getOppositeFace())))
+                if (chunk.setFurniture(rx, ry, rz, rack, FurnitureTags.facingFor(rack, back.getOppositeFace()))) {
                     stood++;
+                    if (generator.flatWalls && ShopFloor.stacks(rack) && chunk.isEmpty(rx, ry + 1, rz)) // (8.2)
+                        chunk.setFurniture(rx, ry + 1, rz, rack, FurnitureTags.facingFor(rack, back.getOppositeFace()));
+                }
             }
         }
         // 7.4: what a trade hangs on its walls at head height (#cityworld:shop/<trade>/wall: clothes on hooks in a
@@ -168,7 +185,7 @@ public final class ShopFitter {
             }
         }
         List<Material> tills = MaterialTags.resolve(SHOP_TILL);
-        if (!tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z)) {
+        if (planned == null && !tills.isEmpty() && solid(chunk, x, y, z) && chunk.isEmpty(x, y + 1, z)) {
             Material till = tills.get(Math.floorMod(chunk.sectionX * 3 + chunk.sectionZ * 7, tills.size()));
             chunk.setFurniture(x, y + 1, z, till, FurnitureTags.facingFor(till, facing));
         }
@@ -176,6 +193,11 @@ public final class ShopFitter {
         // the shop's name (one name, used on both signs)
         String[] name = generator.odonymProvider.generateShopName(generator, odds,
                 kind != null ? kind.name() : shop.trade().displayName());
+        if (BuildingSigns.enabled(generator)) { // the name on its big sign (8.2); the one above is drawn all the same
+            String[] own = BuildingNames.hanging(generator, chunk.sectionX, chunk.sectionZ);
+            if (own != null)
+                name = own;
+        }
 
         // The sign board: oak, or — for half the shops, when a mod supplies them — a painted one from
         // #cityworld:fittings/shop_sign (Farmer's Delight's canvas signs), the same colour inside and out.
@@ -199,7 +221,21 @@ public final class ShopFitter {
 
         // now and then a cash machine, when a mod supplies one (Support/Atms)
         Atms.place(generator, chunk, odds, generator.getSettings().oddsOfAtmInShops,
-                (ax, az) -> floorY(chunk, ax, az, generator.streetLevel), (ax, az) -> false);
+                (ax, az) -> floorY(chunk, ax, az, generator.streetLevel),
+                (ax, az) -> planned != null && !((PlannedShop) lot).shopFloor().spare(ax, az));
+    }
+
+    private static final BlockFace[] COUNTER_SIDES = { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST };
+
+    /** The cell a planned shop keeps for its trade's block, {x, y, z, side}; null without a plan or the counter. */
+    private static int[] plannedCounter(PlatLot lot, RealBlocks chunk) {
+        if (!(lot instanceof PlannedShop building) || building.shopFloor() == null)
+            return null;
+        for (FloorGrid.Item it : building.shopFloor().items)
+            if (it.what() == FloorGrid.What.JOB && solid(chunk, it.x(), building.shopFloorAt(), it.z())
+                    && solid(chunk, it.x(), building.shopFloorAt() - 1, it.z()))
+                return new int[] { it.x(), building.shopFloorAt(), it.z(), it.side() };
+        return null;
     }
 
     /**

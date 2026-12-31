@@ -269,6 +269,7 @@ public final class CityWorldSelfTest {
             checkPristineTwin();
             checkTwinDimension(server);
             checkNetherTwin();
+            checkApocalypseDamage();
             checkRuinedNetherStem(server);
             checkEnd(server);
             checkFarmCrops();
@@ -298,6 +299,8 @@ public final class CityWorldSelfTest {
             checkFitOuts(server);
             checkFindables(server);
             checkLanguage(server);
+            checkTiles();
+            checkWreck(server);
             checkVaultLootTiers(server);
             checkLinkedLoot(server);
             checkStyleLootTables(server);
@@ -1991,6 +1994,49 @@ public final class CityWorldSelfTest {
     }
 
     /**
+     * An Apocalypse's damage is its settings' to say (8.2), and the style's own while they do not: whether a world made
+     * before 8.2 keeps the style's, the ruined Nether stays the harder, and the Customize screen's style switch and an
+     * export from either realm carry the number on.
+     */
+    private void checkApocalypseDamage() {
+        var base = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
+        var asked = base.withDecay(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay(1.1, 0.6, 0.07, 0.1));
+        StringBuilder seen = new StringBuilder();
+        String[][] expected = {
+                // what was asked for, the style, whether the world is from 8.2: building / road / whole roads / burning
+                { "unset", "APOCALYPSE", "old", "0.5/0.4/0.3/false" }, { "unset", "APOCALYPSE", "new", "0.5/0.4/0.3/false" },
+                { "asked", "APOCALYPSE", "old", "0.5/0.4/0.3/false" }, { "asked", "APOCALYPSE", "new", "1.1/0.6/0.1/true" },
+                { "asked", "DESTROYED", "new", "1.1/1.1/0.1/true" }, { "asked", "MODERN", "new", "1.1/0.6/0.1/true" } };
+        for (String[] row : expected) {
+            var settings = new me.daddychurchill.CityWorld.CityWorldSettings(WorldStyle.valueOf(row[1]),
+                    java.util.Optional.empty(), row[0].equals("asked") ? asked : base);
+            if (row[2].equals("new"))
+                settings.takeOwnDecay();
+            String got = settings.buildingDecayIntensity + "/" + settings.roadDecayIntensity + "/"
+                    + settings.oddsOfPristineRoad + "/" + settings.includeDecayedFires;
+            seen.append(row[0]).append(' ').append(row[1]).append(' ').append(row[2]).append(' ').append(got).append("; ");
+            if (!got.equals(row[3]))
+                fail("the damage of a " + row[1] + " world, " + row[0] + ", made " + (row[2].equals("new") ? "with" : "before")
+                        + " 8.2: " + got + " (expected " + row[3] + ")");
+        }
+        report.put("decay.damage", seen.toString().trim());
+
+        CityWorldGenerator nether = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.APOCALYPSE, -64, 320,
+                java.util.Optional.of(true), asked, me.daddychurchill.CityWorld.compat.Environment.NETHER);
+        nether.getSettings().takeOwnDecay();
+        if (nether.getSettings().buildingDecayIntensity != 2.2 || nether.getSettings().roadDecayIntensity != 1.2
+                || nether.getSettings().oddsOfPristineRoad != 0.0)
+            fail("the ruined Nether of an Apocalypse at 1.1 / 0.6 is at " + nether.getSettings().buildingDecayIntensity
+                    + " / " + nether.getSettings().roadDecayIntensity + " (expected 2.2 / 1.2, no road whole)");
+        if (!nether.getSettings().toData().decay().equals(asked.decay()))
+            fail("settings exported from the ruined Nether have its damage, not their world's: "
+                    + nether.getSettings().toData().decay());
+        var switched = me.daddychurchill.CityWorld.CityWorldSettings.styleSettings(WorldStyle.APOCALYPSE, asked).decay();
+        if (!switched.equals(asked.decay()))
+            fail("the Customize screen's switch to Apocalypse loses a pack's damage: " + switched);
+    }
+
+    /**
      * The ruined-city Nether plans the overworld's city (lot for lot) but draws it as the Nether: Nether ore
      * and cover providers, and ruined harder than the world it mirrors. The mirrored world is checked to be
      * ruined at all first, so "harder" cannot pass by comparing zero with zero.
@@ -3434,22 +3480,42 @@ public final class CityWorldSelfTest {
                 }
             }
 
-        // Block inventory from a smaller core, purely for the report: a full-height scan of the
+        // Block inventory from a smaller core, mostly for the report: a full-height scan of the
         // whole survey would take far longer than it is worth.
+        int clinging = 0, sideless = 0; // (glow lichen and its kind, and those of them with no side: drawn as a cube)
+        // The chunks of that core, fetched once: the level answers this thread through the server thread, block by
+        // block, and the three sweeps below read seven million blocks (most of the run's half hour, 2026-12-30).
+        LevelChunk[][] core = new LevelChunk[5][5];
+        for (int cx = -2; cx <= 2; cx++)
+            for (int cz = -2; cz <= 2; cz++) {
+                final int fx = cx, fz = cz;
+                core[cx + 2][cz + 2] = server.submit(() -> level.getChunk(fx, fz)).join();
+            }
         for (int cx = -2; cx <= 2; cx++)
             for (int cz = -2; cz <= 2; cz++)
                 for (int x = 0; x < 16; x++)
                     for (int z = 0; z < 16; z++)
                         for (int y = level.getMinY(); y < level.getMaxY(); y++) {
-                            BlockState state = level.getBlockState(new BlockPos(cx * 16 + x, y, cz * 16 + z));
+                            BlockState state = core[cx + 2][cz + 2].getBlockState(new BlockPos(cx * 16 + x, y, cz * 16 + z));
                             if (!state.isAir())
                                 blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),
                                         1, Integer::sum);
+                            if (state.getBlock() instanceof net.minecraft.world.level.block.MultifaceBlock) {
+                                clinging++;
+                                boolean held = false;
+                                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values())
+                                    held |= net.minecraft.world.level.block.MultifaceBlock.hasFace(state, side);
+                                if (!held)
+                                    sideless++;
+                            }
                         }
 
         int built = blocks.values().stream().mapToInt(Integer::intValue).sum();
         report.put("readback.chunksSurveyed", Integer.toString(chunks));
         report.put("readback.nonAirBlocks", Integer.toString(built));
+        report.put("readback.clinging", clinging + " (" + sideless + " with no side)");
+        if (sideless > 0)
+            fail(sideless + " of " + clinging + " blocks that cling to a side (glow lichen) have none: SupportBlocks.clinging");
         report.put("readback.distinctBlocks", Integer.toString(blocks.size()));
         report.put("readback.blocks", blocks.toString());
         report.put("readback.blockEntities", blockEntities.toString());
@@ -3484,7 +3550,7 @@ public final class CityWorldSelfTest {
                     for (int z = 0; z < 16; z++)
                         for (int y = level.getMinY(); y < level.getMaxY(); y++) {
                             BlockPos pos = new BlockPos(cx * 16 + x, y, cz * 16 + z);
-                            BlockState state = level.getBlockState(pos);
+                            BlockState state = core[cx + 2][cz + 2].getBlockState(pos);
                             if (state.isAir())
                                 continue;
                             var spec = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps
@@ -3552,7 +3618,7 @@ public final class CityWorldSelfTest {
                 for (int x = 0; x < 16; x++)
                     for (int z = 0; z < 16; z++)
                         for (int y = level.getMinY(); y < level.getMaxY(); y++) {
-                            BlockState state = level.getBlockState(new BlockPos(cx * 16 + x, y, cz * 16 + z));
+                            BlockState state = core[cx + 2][cz + 2].getBlockState(new BlockPos(cx * 16 + x, y, cz * 16 + z));
                             if (state.isAir())
                                 continue;
                             for (var property : state.getProperties())
@@ -3827,6 +3893,82 @@ public final class CityWorldSelfTest {
 
     /** A named sword in this line's {@code /give} syntax. */
     private static final String SAMPLE_FRAME_ITEM = "minecraft:diamond_sword[minecraft:custom_name='Ed wins the bet']";
+
+    /**
+     * Glazed terracotta's four-tile picture (Support/TilePattern): the floor is the corner the owner laid by hand, the
+     * same on both sides of zero, the odd colours one turn on, and the tag that names those is there.
+     */
+    private void checkTiles() {
+        var laid = new StringBuilder();
+        for (int z : new int[] { -2, -1 })
+            for (int x : new int[] { 4, 5 })
+                laid.append(me.daddychurchill.CityWorld.Support.TilePattern.floor(x, z, false).getName().charAt(0))
+                        .append(me.daddychurchill.CityWorld.Support.TilePattern.floor(x, z, true).getName().charAt(0));
+        boolean tag = net.minecraft.world.level.block.Blocks.PINK_GLAZED_TERRACOTTA.defaultBlockState()
+                .is(me.daddychurchill.CityWorld.Support.MaterialTags.BUILD_GLAZED_TURNED);
+        report.put("tiles.floor", laid + (tag ? "" : ", no tag"));
+        if (!laid.toString().equals("neeswnsw") || !tag)
+            fail("glazed tiles: a floor's four are laid " + laid + " (n e / w s, each with its turned colour's after it)"
+                    + (tag ? "" : ", and #cityworld:build/glazed_turned does not name pink"));
+    }
+
+    /**
+     * Ruined tanks and monuments (Support/Wreck), built in the air over chunk 0, 0 and taken away again: a tank with a hole
+     * four levels up its wall is filled to under the hole, one with a hole in its floor stays empty, a whole one is filled
+     * to the top; and of a column with a gap in it what is over the gap comes down.
+     */
+    private void checkWreck(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        level.getChunk(0, 0);
+        var world = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320);
+        var chunk = new me.daddychurchill.CityWorld.Support.RealBlocks(world, level, new net.minecraft.world.level.ChunkPos(0, 0));
+        final int y = 240;
+        var air = me.daddychurchill.CityWorld.compat.Material.AIR;
+        var stone = me.daddychurchill.CityWorld.compat.Material.STONE;
+        var water = me.daddychurchill.CityWorld.compat.Material.WATER;
+        var found = new StringBuilder();
+        for (int hole = 0; hole < 3; hole++) {
+            chunk.setBlocks(4, 12, y, 4, 12, stone);
+            chunk.setBlocks(4, 12, y + 1, y + 9, 4, 12, stone);
+            chunk.setBlocks(5, 11, y + 1, y + 9, 5, 11, air);
+            if (hole == 1)
+                chunk.setBlock(4, y + 5, 8, air);
+            if (hole == 2)
+                chunk.setBlock(6, y, 6, air);
+            int to = me.daddychurchill.CityWorld.Support.Wreck.fill(chunk, 7.5, 7.5, 2, y + 1, y + 9, water), wet = 0;
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++)
+                    for (int up = 0; up < 12; up++)
+                        if (chunk.isWater(x, y + up, z))
+                            wet++;
+            found.append(to - y).append(':').append(wet).append(' ');
+            chunk.setBlocks(0, 16, y, y + 12, 0, 16, air);
+        }
+        chunk.setBlocks(0, 16, y, 0, 16, stone);
+        chunk.setBlocks(7, 9, y + 1, y + 11, 7, 9, stone);
+        chunk.setBlocks(7, 9, y + 5, y + 6, 7, 9, air);
+        me.daddychurchill.CityWorld.Support.Wreck.bringDown(world, chunk, y + 1, y + 12, false);
+        int foot = 0, over = 0, rubble = 0;
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++)
+                for (int up = 1; up < 12; up++)
+                    if (!chunk.isEmpty(x, y + up, z)) {
+                        boolean column = x >= 7 && x < 9 && z >= 7 && z < 9;
+                        if (column && up < 5)
+                            foot++;
+                        else if (chunk.isEmpty(x, y + up - 1, z))
+                            over++;
+                        else
+                            rubble++;
+                    }
+        chunk.setBlocks(0, 16, y, y + 12, 0, 16, air);
+        report.put("wreck", found + "| foot " + foot + " hanging " + over + " rubble " + rubble);
+        if (!found.toString().equals("9:288 5:144 1:0 "))
+            fail("wreck: tanks (whole, holed four up, holed below) were filled to:cells " + found + "and not to 9:288 5:144 1:0");
+        if (foot != 16 || over != 0 || rubble == 0 || rubble > 20)
+            fail("wreck: of a column with a gap " + foot + " of 16 stand under it, " + over + " hang, " + rubble
+                    + " of 20 lie about");
+    }
 
     /**
      * A world written in another language ({@code naming.language}): its streets, places, people, shops and the fixed
@@ -6179,7 +6321,7 @@ public final class CityWorldSelfTest {
             fail("stations: " + ids.size() + " station kinds were read, of the built-in seven (data/cityworld/cityworld/station)");
             return;
         }
-        int laid = 0, buildings = 0;
+        int laid = 0, buildings = 0, fronts = 0, platformBoards = 0;
         long blocks = 0;
         for (String id : ids) {
             var kind = me.daddychurchill.CityWorld.worldgen.StationKinds.named(id, PLAN_SEED);
@@ -6210,6 +6352,28 @@ public final class CityWorldSelfTest {
                             fail(where + " is not the same laid out twice");
                         if (kind.house() != plan.hasBuilding())
                             fail(where + ": a kind with a station building, on open level ground, was laid out without it");
+                        if (!plan.boards().isEmpty())
+                            fail(where + ": a station with the small signs has " + plan.boards().size() + " walls for big ones");
+                        // 8.2: with its name in big letters: over the door or along the shelter's back, and at both ends of
+                        // each platform, on whole wall with nothing before it, wherever the way out is
+                        for (int door = 6; door < me.daddychurchill.CityWorld.worldgen.Railways.STATION_LEN - 6; door += 7) {
+                            var named = me.daddychurchill.CityWorld.worldgen.StationDrawing.plan(PLAN_SEED, kind, place, door, 99,
+                                    true, 0, false, true);
+                            int front = 0, on = 0;
+                            for (var board : named.boards())
+                                if (board.front())
+                                    front++;
+                                else
+                                    on++;
+                            fronts += front;
+                            platformBoards += on;
+                            if (named.fault() != null)
+                                fail(where + ", named, its door at " + door + ": " + named.fault());
+                            if (kind.house() && front != 1)
+                                fail(where + ", named, its door at " + door + ": " + front + " names over the door");
+                            if (on < (twin == 0 ? 1 : 3))
+                                fail(where + ", named, its door at " + door + ": " + on + " name boards on its platforms");
+                        }
                     }
         }
         // every station of the railway check's lines is dealt a kind, and the same one when asked again
@@ -6255,6 +6419,7 @@ public final class CityWorldSelfTest {
         report.put("stations.check", ids.size() + " kinds " + ids + "; " + laid + " layouts (" + buildings + " with a building, "
                 + blocks + " blocks), " + (failures.size() == failedBefore ? "none in a train's way, the same twice" : (failures.size() - failedBefore) + " FAULTS")
                 + "; " + stations + " stations dealt " + dealt);
+        report.put("stations.named", fronts + " names over a door, " + platformBoards + " on platforms");
     }
 
     private void fail(String why) {

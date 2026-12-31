@@ -100,12 +100,26 @@ public class CityWorldSettings {
     public double oddsOfPristineRoad = 0.0;
 
     /**
-     * How an APOCALYPSE decays (the style sets these, below): gently, with a fair few roads still whole. A ruined
-     * zone of another style's world ({@code zones}) decays the same way wherever that world has left the
+     * How an APOCALYPSE decays unless its own settings say otherwise ({@link #takeOwnDecay}; a world made before 8.2
+     * always decays so): gently, with a fair few roads still whole. A ruined zone of another style's world ({@code zones}) decays the same way wherever that world has left the
      * setting alone ({@code CityWorldGenerator.buildingDecayIntensity()} and its neighbours).
      */
     public static final double APOCALYPSE_BUILDING_DECAY = 0.5, APOCALYPSE_ROAD_DECAY = 0.4,
             APOCALYPSE_PRISTINE_ROADS = 0.3;
+    /** The {@code decay} group as the world's settings have it, before the style has bent it. */
+    private final CityWorldSettingsData.Decay ownDecay;
+    /** Whether the style is APOCALYPSE: the one style whose decay is a default, not a rule (8.2). */
+    private final boolean apocalypse;
+    /** The {@code decay} group before {@link #applyNetherRuin} raised it, or null: what an export writes. */
+    private CityWorldSettingsData.Decay beforeNether = null;
+    /** {@code decay.railways} (8.2): what becomes of a railway where roads and buildings decay ({@code worldgen/RailRuin}). */
+    public CityWorldSettingsData.RailDecay railDecay = CityWorldSettingsData.RailDecay.DEFAULT;
+    /** What is left of a highway on vanilla land where roads decay: {@code worldgen/HighwayRuin} (8.2). */
+    public CityWorldSettingsData.HighwayDecay highwayDecay = CityWorldSettingsData.HighwayDecay.DEFAULT;
+    /** The share of a pack's cables that hang broken where the world decays. */
+    public double brokenCables = CityWorldSettingsData.Decay.DEFAULT_CABLES;
+    /** How hard a silo, a tank or a monument is hit, as a share of a building's holes ({@code Support/Wreck}). */
+    public double freestandingDecay = CityWorldSettingsData.Decay.DEFAULT_FREESTANDING;
     /** The world's zones ({@code zones}); {@code CityWorldGenerator.kindAt} reads it. */
     public CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
     /** {@code decay.vaults} and {@code decay.hiddenSpawners}: empty = as the style has it (see the generator). */
@@ -243,7 +257,7 @@ public class CityWorldSettings {
     public boolean includeSubways = true;
     /** Road furniture and bridges — see {@code CityWorldSettingsData.Roads}; the pools are empty without the mods. */
     public boolean driveOnLeft = false;
-    public int speedLimitUrban = 50, speedLimitRural = 30, wildBridgeRegion = 32;
+    public int speedLimitUrban = 0, speedLimitRural = 0, wildBridgeRegion = 32;
     public double oddsOfSpeedRepeat = Odds.oddsUnlikely, oddsOfStreetRope = Odds.oddsSomewhatLikely;
     public boolean includeSkybridges = false, includeWildBridges = true; // skybridges: Apocalypse soft default (styleDefaults)
     public double oddsOfSkybridge = Odds.oddsSomewhatLikely;
@@ -338,20 +352,62 @@ public class CityWorldSettings {
      */
     public void applyNetherRuin() {
         pristine = false;
+        beforeNether = decayData();
         includeDecayedBuildings = true;
         includeDecayedRoads = true;
         includeOvergrowth = false;
         styleForcedOvergrowth = false;
         includeFires = true;
         includeDecayedFires = true;
-        buildingDecayIntensity = Math.max(1.2, buildingDecayIntensity * 2.0);
-        roadDecayIntensity = Math.max(1.2, roadDecayIntensity * 2.0);
+        buildingDecayIntensity = burnt(buildingDecayIntensity);
+        roadDecayIntensity = burnt(roadDecayIntensity);
         // Burning wreckage, not a carpet of flame: in-game the data default (0.20) set most rubble alight on
         // every roof (Vivo, 2026-09-15). DESTROYED's 0.07 reads as "the odd burning wreck"; the Nether sits just above.
         oddsOfDecayFire = 0.08;
         oddsOfPristineBuilding = 0.0;
         oddsOfPristineRoad = 0.0;
     }
+
+    private CityWorldSettingsData.Decay decayData() {
+        return new CityWorldSettingsData.Decay(buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire,
+                oddsOfPristineRoad, vaults, hiddenSpawners, railDecay, highwayDecay, brokenCables, freestandingDecay);
+    }
+
+    /** How much harder the ruined Nether is hit than the world it mirrors. */
+    private static double burnt(double intensity) {
+        return Math.max(1.2, intensity * 2.0);
+    }
+
+    /**
+     * An Apocalypse's damage as its own settings ask for it: a world made with 8.2 or later (the generator says when;
+     * an older world's ruins are half drawn the style's way). Until then the style overruled the {@code decay} group,
+     * and packs copied from the example folder spell out its defaults without meaning them, so a value left at its
+     * default is not an answer and stays the style's: the rule a ruined zone goes by
+     * ({@code CityWorldGenerator.buildingDecayIntensity}). DESTROYED still sets its own.
+     */
+    public void takeOwnDecay() {
+        if (!apocalypse)
+            return;
+        double building = ownDecay.buildingIntensity() == CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                ? APOCALYPSE_BUILDING_DECAY : ownDecay.buildingIntensity();
+        double road = ownDecay.roadIntensity() == CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                ? APOCALYPSE_ROAD_DECAY : ownDecay.roadIntensity();
+        double pristineRoad = ownDecay.oddsOfPristineRoad() == 0.0 ? APOCALYPSE_PRISTINE_ROADS
+                : ownDecay.oddsOfPristineRoad();
+        if (beforeNether != null) { // the ruined Nether: harder than whatever its overworld is; its roads and fires its own
+            beforeNether = new CityWorldSettingsData.Decay(building, road, ownDecay.oddsOfDecayFire(), pristineRoad,
+                    vaults, hiddenSpawners, railDecay, highwayDecay, brokenCables, freestandingDecay);
+            buildingDecayIntensity = burnt(building);
+            roadDecayIntensity = burnt(road);
+            return;
+        }
+        buildingDecayIntensity = building;
+        roadDecayIntensity = road;
+        oddsOfPristineRoad = pristineRoad;
+        includeDecayedFires = ownDecay.oddsOfDecayFire() > 0.0
+                && ownDecay.oddsOfDecayFire() != CityWorldSettingsData.Decay.DEFAULT_ODDS_OF_DECAY_FIRE;
+    }
+
     /**
      * The End: a city on vanilla's islands, which are a few dozen blocks thick with the void beneath. Everything
      * CityWorld digs down is therefore off — the first End was the overworld's plain twin, and its mines and
@@ -514,6 +570,8 @@ public class CityWorldSettings {
      */
     public CityWorldSettings(WorldStyle worldStyle, java.util.Optional<Boolean> decayOverride,
             CityWorldSettingsData data) {
+        ownDecay = data.decay();
+        apocalypse = worldStyle == WorldStyle.APOCALYPSE;
         // The datapack settings are the source of truth (P7): copy them onto the fields, replacing
         // the compiled defaults above. The field initializers remain as the compiled fallback that
         // CityWorldSettingsData.DEFAULT mirrors, and cover the handful of runtime-only fields (e.g.
@@ -586,7 +644,9 @@ public class CityWorldSettings {
      * gives the same options as picking the Apocalypse world type.
      */
     public static CityWorldSettingsData styleSettings(WorldStyle style, CityWorldSettingsData data) {
-        return new CityWorldSettings(style, java.util.Optional.empty(), data).toData();
+        CityWorldSettings s = new CityWorldSettings(style, java.util.Optional.empty(), data);
+        s.takeOwnDecay(); // for a world about to be made: a pack's own Apocalypse keeps its damage
+        return s.toData();
     }
 
     /**
@@ -770,6 +830,10 @@ public class CityWorldSettings {
         zones = data.zones();
         vaults = dk.vaults();
         hiddenSpawners = dk.hiddenSpawners();
+        railDecay = dk.railways();
+        highwayDecay = dk.highways();
+        brokenCables = dk.cables();
+        freestandingDecay = dk.freestanding();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = s.spawnBeings();
@@ -906,9 +970,8 @@ public class CityWorldSettings {
                 includeOvergrowth, overgrowthIntensity, capVines, overgrowthMoss);
         CityWorldSettingsData.Shops shops = new CityWorldSettingsData.Shops(includeShops, includeMalls, oddsOfAtmInCivic,
                 oddsOfAtmInShops, oddsOfAtmInMalls, oddsOfPokecenter, oddsOfGym, gymLeaderLevel);
-        CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
-                buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
-                hiddenSpawners);
+        // from the ruined Nether, its overworld's: a pack exported there would else ruin the next world as hard
+        CityWorldSettingsData.Decay decay = beforeNether != null ? beforeNether : decayData();
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge);
         CityWorldSettingsData.Roads roads = new CityWorldSettingsData.Roads(driveOnLeft, speedLimitUrban, speedLimitRural,
@@ -1075,7 +1138,8 @@ public class CityWorldSettings {
             styleForcedOvergrowth = true;
 
             // A slow, gentle decay the greenery is reclaiming (I Am Legend, not Mad Max): light collapse,
-            // no burning ruins (fires already off above), and a fair few roads still usable.
+            // no burning ruins (fires already off above), and a fair few roads still usable. From 8.2 these are the
+            // style's defaults: takeOwnDecay puts back what the world's own settings ask for.
             buildingDecayIntensity = APOCALYPSE_BUILDING_DECAY; // DIFFERENT — gentle, weathered, not obliterated
             roadDecayIntensity = APOCALYPSE_ROAD_DECAY; // DIFFERENT
             oddsOfPristineRoad = APOCALYPSE_PRISTINE_ROADS; // DIFFERENT — ~30% of roads still pass

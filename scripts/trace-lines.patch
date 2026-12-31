@@ -1,0 +1,188 @@
+The room and floor records that scripts/room_map.py, floor_plan.py and office_shop_map.py read, and the client's frame-rate log.
+They are not in a shipped jar (CLAUDE.md, "no dormant diagnostic code"). For a measuring session: git apply scripts/trace-lines.patch;
+to take them out again: git apply -R scripts/trace-lines.patch
+
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/Plats/FinishedBuildingLot.java b/src/main/java/me/daddychurchill/CityWorld/Plats/FinishedBuildingLot.java
+--- a/src/main/java/me/daddychurchill/CityWorld/Plats/FinishedBuildingLot.java	2026-12-31 00:04:55.415658796 +0000
++++ b/src/main/java/me/daddychurchill/CityWorld/Plats/FinishedBuildingLot.java	2026-12-31 00:04:58.136287048 +0000
+@@ -1337,6 +1337,9 @@
+ 			storageOnTop = topFloor;
+ 		}
+ 		// (the probe's record of what each floor of flats was planned as: scripts/room_map.py reads it)
++		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing() && plansFlats()
++				&& style == InteriorStyle.WALLS_OFFICES || me.daddychurchill.CityWorld.Support.ChunkProbe.tracing() && flatPlan != null)
++			traceFlats(chunk, floor, floorAt, floorHeight, insetNS, insetWE);
+ 		// and so does an atrium's void, with the railing round it
+ 		List<int[]> atria = atriumCorners(heights);
+ 		for (int[] at : atria) // the corner room it replaces, walls and all
+@@ -1476,6 +1479,10 @@
+ 		if (!atria.isEmpty())
+ 			clearHalfDoors(chunk, floorAt);
+ 
++		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
++					"TRACE drawInteriorParts {} floor={} style={} floorAt={} drawStairs={} stairLoc={}",
++					getClass().getSimpleName(), floor, style, floorAt, drawStairs, stairLocation);
+ 		// the coverage sweep runs AFTER the stairs so bare-floor detection sees them
+ 		// _ONLY styles too: per-floor style resolution hands some floors of furnished buildings a
+ 		// roomless style, which playtested as broken-empty stair strips, not intentional bareness
+@@ -1758,6 +1765,27 @@
+ 		return plan;
+ 	}
+ 
++	/** Under the chunk probe only: one line a planned floor and one a room, in world cells, for the measures. */
++	private void traceFlats(RealBlocks chunk, int floor, int y, int floorHeight, int insetNS, int insetWE) {
++		me.daddychurchill.CityWorld.Support.FlatPlan plan = flatPlan;
++		me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("TRACE flatFloor {} {} {} floor={} height={} inset={},{} kind={}",
++				chunk.getBlockX(0), y, chunk.getBlockZ(0), floor, floorHeight, insetNS, insetWE,
++				plan == null ? "grid" : floorUse == FloorUse.GRAND_FLATS && !plan.studio && plan.isGrand() ? "grand" : plan.storage ? "storage" : plan.lobbyFloor ? "lobby" : plan.landing ? "landing" : plan.home ? "home" : plan.studio ? "studio" : "flats");
++		if (plan == null)
++			return;
++		for (int r = 0; r < plan.rooms.size(); r++) {
++			me.daddychurchill.CityWorld.Support.FlatPlan.Room room = plan.rooms.get(r);
++			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room part : room.zones == null ? List.of(room) : room.zones)
++				me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("TRACE flatRoom {} {} {} {} {} role={} unit={} room={} zone={}",
++						chunk.getBlockX(part.x1), y, chunk.getBlockZ(part.z1), chunk.getBlockX(part.x2),
++						chunk.getBlockZ(part.z2), part.role, room.unit, r, room.zones != null);
++		}
++		for (me.daddychurchill.CityWorld.Support.FlatPlan.Door door : plan.doors)
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("TRACE flatDoor {} {} {} alongZ={} front={} into={}",
++					chunk.getBlockX(door.x()), y, chunk.getBlockZ(door.z()), door.alongZ(), door.front(),
++					plan.rooms.get(door.room()).role);
++	}
++
+ 	/** The plan's walls and doorways, then each room furnished as what it is. */
+ 	private void drawFlats(CityWorldGenerator generator, RealBlocks chunk,
+ 			me.daddychurchill.CityWorld.Support.FlatPlan plan, int floor, int y1, int floorHeight,
+@@ -2940,6 +2968,11 @@
+ 							heights.toNorth() ? -1 : insetNS, heights.toSouth() ? 16 : 15 - insetNS));
+ 			return;
+ 		}
++		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
++					"TRACE sweep {} floor={} y1={} yf={} x[{}..{}] z[{}..{}] rooms={}",
++					getClass().getSimpleName(), floor, y1, yf, ix1, ix2, iz1, iz2,
++					rooms.getClass().getSimpleName());
+ 		// two passes, the second offset by 2: the CROSSED stair footprint can clip every cell of
+ 		// one alignment while a whole bare strip sits between them (playtested)
+ 		// (not on a planned floor of flats: each of its rooms was furnished as what it is, and a bed nook rolled
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/Plats/RoadLot.java b/src/main/java/me/daddychurchill/CityWorld/Plats/RoadLot.java
+--- a/src/main/java/me/daddychurchill/CityWorld/Plats/RoadLot.java	2026-12-31 00:04:55.422923491 +0000
++++ b/src/main/java/me/daddychurchill/CityWorld/Plats/RoadLot.java	2026-12-31 00:04:58.136287048 +0000
+@@ -2582,6 +2582,9 @@
+ 				amount--;
+ 			}
+ 		}
++		if (amount > 0 && me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("PROBE decaySidewalk gave up with {} left at chunk {}, {} (this sidewalk used to hang)",
++					amount, chunk.sectionX, chunk.sectionZ);
+ 	}
+ 
+ 	protected void decaySidewalk(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1,
+@@ -2603,6 +2606,9 @@
+ 				amount--;
+ 			}
+ 		}
++		if (amount > 0 && me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("PROBE decaySidewalk gave up with {} left at chunk {}, {} (this sidewalk used to hang)",
++					amount, chunk.sectionX, chunk.sectionZ);
+ 	}
+ 
+ 	private void generateEntryVines(RealBlocks chunk, int y, BlockFace direction, int x1, int z1, int x2, int z2,
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/Plats/Urban/GovernmentBuildingLot.java b/src/main/java/me/daddychurchill/CityWorld/Plats/Urban/GovernmentBuildingLot.java
+--- a/src/main/java/me/daddychurchill/CityWorld/Plats/Urban/GovernmentBuildingLot.java	2026-12-31 00:04:55.110541609 +0000
++++ b/src/main/java/me/daddychurchill/CityWorld/Plats/Urban/GovernmentBuildingLot.java	2026-12-31 00:04:58.136287048 +0000
+@@ -213,6 +213,10 @@
+ 			Material materialStairWall, Material materialPlatform, boolean drawStairWall, boolean drawStairs,
+ 			boolean topFloor, boolean singleFloor, Surroundings heights) {
+ 
++		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
++					"TRACE gov drawInteriorParts floor={} doBuilding={} floorAt={} higher={}",
++					floor, doBuilding(heights), floorAt, higher);
+ 		if (doBuilding(heights)) {
+ 			// Foundation FIRST — probe-measured (seed 2720459862006157221, chunk 5,-7): the raised
+ 			// lobby slab was drawn AFTER furnishing, so at sweep time y67 was air, every
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/Plugins/StructureOnGroundProvider.java b/src/main/java/me/daddychurchill/CityWorld/Plugins/StructureOnGroundProvider.java
+--- a/src/main/java/me/daddychurchill/CityWorld/Plugins/StructureOnGroundProvider.java	2026-12-31 00:04:57.740361174 +0000
++++ b/src/main/java/me/daddychurchill/CityWorld/Plugins/StructureOnGroundProvider.java	2026-12-31 00:04:58.150816439 +0000
+@@ -1891,6 +1891,11 @@
+ 			};
+ 			if (shop != null && floor == 0)
+ 				return; // fitted out when the walls are open (CornerShop.fit)
++			// (the probe's record of a house's rooms: scripts/room_map.py reads it)
++			if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
++				me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("TRACE houseRoom {} {} {} {} {} role={}",
++						chunk.getBlockX(x1 + 1), y1, chunk.getBlockZ(z1 + 1), chunk.getBlockX(x2 - 1),
++						chunk.getBlockZ(z2 - 1), style);
+ 			if (style == Style.BATHROOM)
+ 				me.daddychurchill.CityWorld.Support.FrostedGlass.frost(generator, chunk, x1, x2, y1, z1, z2, y2 - y1 + 1,
+ 						chunk.getBlockX(0) * 31L + chunk.getBlockZ(0));
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/client/CityPlanStress.java b/src/main/java/me/daddychurchill/CityWorld/client/CityPlanStress.java
+--- a/src/main/java/me/daddychurchill/CityWorld/client/CityPlanStress.java	1970-01-01 01:00:00.000000000 +0100
++++ b/src/main/java/me/daddychurchill/CityWorld/client/CityPlanStress.java	2026-12-31 00:04:58.147184092 +0000
+@@ -0,0 +1,52 @@
++package me.daddychurchill.CityWorld.client;
++
++import me.daddychurchill.CityWorld.CityWorldMod;
++
++import net.minecraft.client.Minecraft;
++import net.neoforged.neoforge.client.event.ClientTickEvent;
++import net.neoforged.neoforge.common.NeoForge;
++
++/**
++ * Frame-rate readout for measuring what map overlays cost the client:
++ * {@code -Dcityworld.mapstress=true}.
++ *
++ * <p>The city plan's only real cost is client-side — the server never re-plans or re-sends a
++ * retained overlay, while the client walks its list of them every frame. That is exactly the sort of
++ * claim this project has been wrong about before, so rather than reasoning about it, this logs the
++ * frame rate every five seconds while the plan streams in. Paired with the server's own count of
++ * overlays pushed, it gives a before-and-after in a single run.
++ */
++public final class CityPlanStress {
++
++    private CityPlanStress() {}
++
++    private static final String ENABLE_PROPERTY = "cityworld.mapstress";
++
++    /** Five seconds at 20 ticks. */
++    private static final int INTERVAL = 100;
++
++    private static int ticks;
++
++    public static boolean enabled() {
++        return Boolean.getBoolean(ENABLE_PROPERTY);
++    }
++
++    public static void register() {
++        if (!enabled())
++            return;
++        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, CityPlanStress::onTick);
++        CityWorldMod.LOGGER.info("CityWorld: -D{} on — logging the frame rate every {} ticks",
++                ENABLE_PROPERTY, INTERVAL);
++    }
++
++    private static void onTick(ClientTickEvent.Post event) {
++        if (++ticks < INTERVAL)
++            return;
++        ticks = 0;
++        // Frame rate and frame time only: 26.2 made Minecraft.screen non-public, and naming the open
++        // screen was never worth a per-branch difference in a diagnostic.
++        Minecraft minecraft = Minecraft.getInstance();
++        CityWorldMod.LOGGER.info("CityWorld stress: {} fps, frame {} ms", minecraft.getFps(),
++                minecraft.getFrameTimeNs() / 1_000_000.0);
++    }
++}
+diff -ruN a/src/main/java/me/daddychurchill/CityWorld/client/CityWorldClient.java b/src/main/java/me/daddychurchill/CityWorld/client/CityWorldClient.java
+--- a/src/main/java/me/daddychurchill/CityWorld/client/CityWorldClient.java	2026-12-31 00:04:56.999362291 +0000
++++ b/src/main/java/me/daddychurchill/CityWorld/client/CityWorldClient.java	2026-12-31 00:04:58.143551743 +0000
+@@ -54,6 +54,8 @@
+         // Hover text over a map mod's fullscreen map. Inert unless a map mod tells it where the
+         // mouse is, so this costs nothing when none is installed.
+         CityPlanHud.register();
++        // Frame-rate readout for measuring overlay cost (-Dcityworld.mapstress=true). Dormant otherwise.
++        CityPlanStress.register();
+     }
+ 
+     /** Adds CityWorld's plan/technical readout to the F3 debug screen (see {@link CityWorldDebugEntry}). */

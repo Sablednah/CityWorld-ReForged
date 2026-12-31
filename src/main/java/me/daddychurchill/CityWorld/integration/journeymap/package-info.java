@@ -105,6 +105,9 @@
  *       {@code GuiGraphicsExtractor} that exists only as a runtime mixin, so it cannot be compiled
  *       against. Drawing on NeoForge's own {@code ScreenEvent.Render.Post} needs none of them and
  *       works for any map mod that reports the hovered chunk.
+ *   <li><b>An info slot must never answer with an empty text.</b> The minimap asks a slot whether it is shown
+ *       only when it is laid out, and "" is a no: a slot that waits for the server's first answer got no
+ *       place, and came up only once the settings had been opened and closed. Answer with a space.</li>
  *   <li><b>Re-showing an overlay id is not free.</b> A platmap's plan never changes, so overlays are
  *       sent once per player and never re-sent; that also avoids a client accumulating two overlays
  *       for one square.

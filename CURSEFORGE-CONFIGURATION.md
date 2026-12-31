@@ -64,10 +64,15 @@ properly.
 ### Your style forces some values
 
 A few styles hold settings fixed whatever a datapack says. **Apocalypse** always decays roads and
-buildings (building intensity `0.5`, road `0.4`, a pristine road in three), never decays nature, has no
-burning debris, runs overgrowth at `3.0`, raises surface hostiles to 1 in 3 and puts spawners in mines,
-sewers and bunkers. **Destroyed** decays at `1.1` with fire odds `0.07`. **Sparse** sets the city radii
+buildings, never decays nature, raises surface hostiles to 1 in 3 and puts spawners in mines, sewers and
+bunkers. **Destroyed** decays at `1.1` with fire odds `0.07`. **Sparse** sets the city radii
 and the city grid itself. Customize greys these out; in a datapack they are simply overridden.
+
+**How hard an Apocalypse is hit is yours to set** in a world made with 8.2 or later: the [`decay`](#decay--fine-control-of-demolition-pairs-with-the-includedecayed-toggles-above)
+group in `apocalypse.json`. Left alone it is what it always was (building intensity `0.5`, road `0.4`, a pristine road
+in three, no burning debris), and so is a value left at the default the table gives: write `1.01` for `1.0`, and `0.01`
+for no pristine roads. A world made before 8.2 keeps the style's own numbers whatever its pack says. What each number
+looks like: [example 26](Examples#26-a-harder-hit-apocalypse-turning-the-damage-up-or-down).
 
 ### Naming several profiles
 
@@ -392,12 +397,26 @@ in `server.properties` instead):
 
 ### `decay` — fine control of demolition (pairs with the `includeDecayed*` toggles above)
 
+From 8.2, Customize → More options → **Decay amount** sets the first two together. It says None and is greyed while
+nothing in the world decays.
+
 | Setting | Default | What it does |
 |---|---|---|
-| `buildingIntensity` | `1.0` | How ruined a decayed **building** is — scales both the number and size of collapse holes. Below 1 = light weathering, above 1 = heavy rubble (much above ~1.3 shreds buildings past recognition). APOCALYPSE forces `0.5`, DESTROYED `1.1`. |
-| `roadIntensity` | `1.0` | The same, for decayed **roads**. APOCALYPSE forces `0.4`, DESTROYED `1.1`. |
-| `oddsOfDecayFire` | `0.20` | Fraction of collapse rubble that catches fire. Only bites when `includeFires` is on and the style keeps burning debris (APOCALYPSE never does). DESTROYED forces `0.07` — even 0.2+ reads as a carpet of flame. |
-| `oddsOfPristineRoad` | `0.0` | Chance a road chunk is spared and stays intact, so a ruined grid keeps walkable stretches. APOCALYPSE forces `0.3`. |
+| `buildingIntensity` | `1.0` | How ruined a decayed **building** is — scales both the number and size of collapse holes. Below 1 = light weathering, above 1 = heavy rubble (much above ~1.3 shreds buildings past recognition). An Apocalypse has `0.5` unless you set it (from 8.2; before that it was fixed), its ruined Nether twice that. DESTROYED forces `1.1`. |
+| `roadIntensity` | `1.0` | The same, for decayed **roads**. An Apocalypse has `0.4` unless you set it (from 8.2). DESTROYED forces `1.1`. |
+| `oddsOfDecayFire` | `0.20` | Fraction of collapse rubble that catches fire. Only bites when `includeFires` is on. An Apocalypse has no burning debris unless you set this (from 8.2). DESTROYED forces `0.07` — even 0.2+ reads as a carpet of flame. |
+| `oddsOfPristineRoad` | `0.0` | Chance a road chunk is spared and stays intact, so a ruined grid keeps walkable stretches. An Apocalypse has `0.3` unless you set it (from 8.2). |
+| `railways.gaps` | `0.6` | **Ruined railways** (8.2, in worlds made with it), wherever roads or buildings decay: the share of a track's lengths of eight rails with a piece missing (0 to 4). Goes up and down with `roadIntensity`, so an Apocalypse has less than this. |
+| `railways.holes` | `0.5` | How much of what is built has gone: pieces of a viaduct's edge, a station's roof and glass, parapets, fences, a crossing's posts (0 to 4; `0`: all of it stands). Goes with `buildingIntensity`. |
+| `railways.growth` | `0.4` | The share of the track's bed that has turned to earth, grass and moss, where `overgrowth` is on (0 to 1). Above `0` the trees beside the line are left over it as well. |
+| `railways.trains` | `false` | Whether a train standing in a ruined place runs by itself, as one in a living city does. Off, it stands where it was left until somebody drives it. |
+| `railways.trees` | `1.0` | How thickly trees have come up on the line's bed, where `overgrowth` is on (0 to 4; `0`: none). |
+| `highways.wear` | `0.5` | **Ruined highways** (8.2, in worlds made with it), with cities apart on vanilla land and wherever roads decay: the share of the surface that is broken up, and how far the lines have faded (0 to 4). Goes up and down with `roadIntensity`. A highway on CityWorld's own land is a street, and decays as one. |
+| `highways.holes` | `0.6` | How much of what is built has gone: a bridge's sides, railings, the barrier down the middle, a tunnel's lining and lamps, signs (0 to 4; `0`: all of it stands). |
+| `highways.growth` | `0.25` | The share of the surface that has come up in earth, grass and moss, where `overgrowth` is on (0 to 1). Above `0` the branches of the trees beside the road are left over it as well; `0` has them cut back, as over a road in use, and no trees on it. |
+| `highways.trees` | `1.0` | How thickly trees have come up at the road's edges, down its middle and now and then in a lane, where `overgrowth` is on (0 to 4; `0`: none). `1` is about seven to each 16 blocks of a wide road through a wood, and few on open land. They are the kinds that grow there by themselves, a biome mod's too. |
+| `cables` | `0.4` | The share of a pack's strung cables that hang broken where roads or buildings decay (8.2, in worlds made with it). Only for packs that draw it (CityWorld: City Kit, CityWorld: Cyberpunk). |
+| `freestanding` | `0.5` | How hard what stands by itself is hit (8.2, in worlds made with it): silos, storage tanks, gasometers, biodomes, monuments and statues, as a share of the holes a building of that height gets (0 to 4). They are thin, so `1` leaves little of them; `0` leaves them whole. Goes with `buildingIntensity`. |
 | `vaults` | by style | From 7.7. The great vaults under the wild hills, which only an Apocalypse had. `true` puts them in any world that has bunkers, `false` takes them out of an Apocalypse (it has plain bunkers there instead). Left out: in an Apocalypse, and in a Modern world with ruined [zones](#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77). Customize: **Vaults**. |
 | `hiddenSpawners` | by style | From 7.7. The zombie spawners hidden in buildings' cellars, some sealed under the floor, which only an Apocalypse had. `true` or `false` says so for the whole world. Left out: in an Apocalypse, and in the ruined areas of `zones`. Customize: **Cellar spawners**. |
 
@@ -528,7 +547,7 @@ lists. Cities keep clear of whatever is placed.
 |---|---|---|
 | `enabled` | `true` | **Metro** in Customize (On / Off). A station in every urban district — a ticket hall beside a road, switchback stairs down to twin-track platforms 24 blocks under the street — and tunnels to the first station along its row or column up to six districts away, so lines cross the countryside between city clusters. East-west lines run on the upper level, north-south lines eight blocks lower, so lines never junction; a station on both is an interchange with stairs between its halls, and one with a single line each way joins them in a sloped loop instead of two dead ends. Lit, ringed in brick, powered rails so a cart runs the line. Stations announce as the landmark kind `subway` (off by default). |
 | `spawners` | `true` | In a ruined (APOCALYPSE) world, sewer-mob spawners in niches in the tunnel walls. |
-| `stops` | `true` | **Metro stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track gets a stop: a lapis block under the rail mid-platform (gold at the end of a line, where a train reverses) and a sign with the station's name beside it, which the mod announces. Without the mod nothing is drawn. |
+| `stops` | `true` | **Metro stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track gets a stop: a lapis block under the rail mid-platform (gold at the end of a line, where a train reverses) and a sign with the station's name beside it, which the mod announces. Without the mod nothing is drawn. From 8.2 a pack can name its own marker blocks (`#cityworld:fittings/rail_stop_marker`, `rail_terminus_marker`), and the stops are then marked without Improvement Minecarts. |
 | `oddsOfTrain` | `0.5` (1 in 2) | **Metro parked trains** in Customize (Mod support). With a train mod that supplies one (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train standing at one platform, coupled and facing out. Without one, nothing is rolled. |
 | `smoothBends` | `true` | **Smooth bends** in Customize. With Slash Rails installed, every subway bend is smoothed the first time it is generated, as its Track Smoother would do it: carts ride round the curve instead of zig-zagging. The mod keeps the smoothing in the world's save; breaking or reshaping a rail undoes that run, and the Track Smoother redoes it. Without Slash Rails nothing happens, and **nothing happens while Choo Choo is installed** either: a Choo Choo locomotive cannot drive on smoothed track, so the bends stay as staircases (the log says so once). A railway between cities (`cities.railways`) has its bends and diagonals smoothed the same way. |
 | `trainCarriages` | `2` | How many carriages a parked train has behind its locomotive (0 to 8; fewer when the platform runs out). |
@@ -549,8 +568,8 @@ Every pool here is empty unless the road and bridge mods fill it (`#cityworld:fi
 | Setting | Default | What it does |
 |---|---|---|
 | `driveOnLeft` | `false` | **Drive on** in Customize. The side of the road traffic keeps to: `false` the right (the US, most of the world), `true` the left (the UK). Every road sign stands on the driver's side of the traffic it is for and faces it. |
-| `speedLimitUrban` | `50` | A town's speed limit, on the mod's signs (10 to 120 in tens; another number rounds to the nearest). |
-| `speedLimitRural` | `30` | The limit in a district that is mostly nature: neighbourhoods, farms, the outskirts. Where a road crosses from one limit to another the signs come in a pair, back to back across the road: the new limit for the traffic going in, the old one for the traffic coming out. Where a road leaves a town for the wild, the town's name board and its "leaving" face, then a chunk in, the limit and its end. |
+| `speedLimitUrban` | `0` | A town's speed limit, on the mod's signs (10 to 120 in tens; another number rounds to the nearest). `0` is the usual one: 50, or 35 where City Kit's American signs stand (a world that drives on the right, made with 8.2 or later; those signs go up in fives, 10 to 75). |
+| `speedLimitRural` | `0` | The limit in a district that is mostly nature: neighbourhoods, farms, the outskirts. `0` is 30, or 25 on City Kit's American signs. Where a road crosses from one limit to another the signs come in a pair, back to back across the road: the new limit for the traffic going in, the old one for the traffic coming out. Where a road leaves a town for the wild, the town's name board and its "leaving" face, then a chunk in, the limit and its end. |
 | `oddsOfSpeedRepeat` | `0.125` (1 in 8) | The chance a straight stretch in the slower zone repeats its limit, as a pair. |
 | `skybridges` | `false` (Apocalypse `true`) | **Skybridges** in Customize. A deck between an upper floor of two neighbouring towers of different buildings, with a doorway cut into each wall: survivors' ways about a ruined city, so Apocalypse has them by default and a working city does not. As often a one-wide rope bridge as a two-wide solid deck, each from its own pool (`#cityworld:fittings/skybridge`, `#cityworld:fittings/rope_bridge`). Each half runs from its chunk edge until it meets the building. |
 | `oddsOfSkybridge` | `0.333` (1 in 3) | The chance each qualifying pair of towers gets a deck. |
@@ -619,6 +638,7 @@ Palettes); these settings say whether a world lays them and how its grid is deal
 | `railways.arches.rampChunks` | `2` | How many chunks a ramp between the ground and the viaduct takes: `2` is a block up in every four, `1` a block in every two. |
 | `railways.joinSubway` | `0.5` | The share of the stations in a district with a subway that have the subway station built beside them, a door from one to the other (0 to 1). `0`: never; every such station has a board giving the way instead. |
 | `railways.oneBuilding` | `0.5` | Of the stations that have the subway built beside them (`joinSubway`), the share that are one building with it (0 to 1): the subway's hall in the station kind's materials, wall to wall with the station's building and a doorway between where it has one. `0`: every joined pair is two buildings with a door from the square. |
+| `railways.throughTrains` | `0.5` | From 8.2, in worlds made with it: the chance a train stands at a station the line runs on through, on each of its tracks, at the middle of the platform (the first track's facing up the line, the second's down it). `0`: never. Where a track ends the chance is `cities.railways.oddsOfTrain`. **Mainline parked trains** in Customize sets both. Needs a mod that has trains to stand on rails; one that is never driven off stands in the way of a minecart coming through. |
 | `highways.enabled` | `true` | **Highways between towns** in Customize (from 8.0). On CityWorld's own land, a highway's line goes on across the gap between two towns that the streets do not join: a tunnel through the hills, a bridge over the water, a dual carriageway across open ground. Needs road styles by district (a world made with 8.0 or later). `false`: a highway stops at the edge of each town, as before. |
 | `highways.mainRoads` | `false` | `true`: every main road's line crosses the gaps too, not only the highways'. Many more roads across the wild. |
 | `highways.longestGap` | `1280` | The longest gap, in blocks from the town's last junction to the next town's first, a highway will cross (160 to 4096). A district is 160 blocks across. |
@@ -680,6 +700,35 @@ lowrise districts (the mall keeps its own whatever these say).
 | `lots.utilityPoles` | `0.7` | From 7.4. The share of streets in the lower-built districts (neighbourhoods, farms, lowrise, industry, construction, outland) that carry overhead lines on poles, when a mod's pole is installed (`#cityworld:fittings/utility_pole`, such as Yuushya Townscape's). Worlds made with 7.4 or later only. 0 to 1. |
 | `lots.trafficLights` | `0.6` | From 7.4. The share of junctions in the built-up districts (highrise, midrise, lowrise, industry, municipal, construction, shopping) that have traffic lights, when a mod's signal is installed (`#cityworld:fittings/traffic_light`, such as Yuushya Townscape's): a post on each of the two corners without a street lamp, a head toward each street. Worlds made with 7.4 or later only. 0 to 1. |
 | `lots.utilityPoleDistricts` | `["neighborhood", "farm", "lowrise", "industrial", "construction", "outland"]` | From 7.4. The districts whose streets may carry overhead lines (`lots.utilityPoles`), by the names `cities.districtMix` uses. Add `midrise` or `highrise` for a city that never buried its cables. |
+| `lots.towerShapes` | `["big_to_small", "small_to_big", "undulate_in", "undulate_out"]` | From 8.2. The ways an ordinary tall building may step as it rises: narrower toward the top, wider toward the top, pinched in at the middle, bulging at the middle. A tower that rolls a shape you leave out takes the first one listed here that you kept (in the order `big_to_small`, `undulate_in`, `small_to_big`, `undulate_out`), and an empty list makes every tower straight. `["big_to_small", "undulate_in"]`: no tower wider at its top than at its foot. A [building kind](Building-Kinds)'s own `walls.taper` is not affected. |
+| `lots.metalFences` | `0.75` | From 8.2 (worlds made with 8.2 or later). Of the factory yards with a fence round them: the share whose fence is metal (`#cityworld:fittings/site_fence`, iron bars without a pack); the rest are wooden (`fittings/farm_fence`). `1.0`: no wooden ones. |
+| `lots.signs.enabled` | `true` | **Names on buildings** (8.2, in worlds made with it): apartments, offices, shops, works and public buildings carry their name in big letters on the wall above the street. They are vanilla text displays: a vanilla client sees them, and `/kill @e` removes them. |
+| `lots.signs.share` | `0.9` | The share of buildings with a name on them. |
+| `lots.signs.shares` | `{"vacant":0.6,"arcade":0.8,"subway":1.0,"platform":1.0,"railway":1.0}` | That share for one kind of building, over the one above. `subway` is the sign over a subway station's way in, `platform` the boards along its platforms; `railway` is all of a railway station's, over its door and on its platforms (a station without them has the small signs instead). |
+| `lots.signs.desks.reception` / `executive` / `office` | `1.0` / `0.9` / `0.5` | **Name plates on desks** (8.2): the share of reception desks, of the desks on a bosses' floor and of those in other private offices that have one. Desks in the open floor have none. |
+| `lots.signs.desks.boss` | `0.15` | Of the plates in those other private offices: the share that are a boss's as well ("CEO", "The Boss"). |
+| `lots.signs.sizes` | see below | How big the names are: three sizes, dealt to a building by its own number. `small` `0.75`, `normal` `1.0`, `large` `1.5`: a capital letter in blocks (0.1 to 8). `kinds`: the shares of the three, `{"small": …, "normal": …, "large": …}`, for a kind of building (`apartments`, `tower`, `offices`, `shop`, `arcade`, `factory`, `warehouse`, `library`, …), for a group (`homes`, `business`, `trade`, `works`, `civic`) or for `any` other; as shipped `any` 2/6/2, `homes` 6/3/1, `civic` and `tower` 1/4/5, `offices` 1/5/4 (your own map replaces the whole of it). A sign that does not fit is made a size smaller. |
+| `lots.signs.sizes.widest` / `covers` | `0.65` / `0.65` | The most of its front a sign may take: its length as a share of the front, and its area in square blocks for each block of front. Lower both for quieter streets. |
+| `lots.signs.sizes.longest` / `tallest` / `least` | `24` / `1.8` / `0.45` | The longest and the tallest a whole sign may be, its board with it, and the smallest a capital letter is made to fit, all in blocks. |
+| `lots.signs.sizes.boldest` | `"small"` | The largest size that may be bold: `none`, `small`, `normal` or `large`. |
+| `lots.signs.rounded` | `0.65` | The share of the boards with stepped, rounded corners, where the board's style leaves it open. |
+| `lots.signs.taglines` | `0.4` | The share with a small second line ("Est. 1982"). |
+| `lots.signs.lit` | `0.35` | The share that shine at night, where the sign's style leaves it open. |
+| `lots.signs.perBuilding` | `2` | The most sides of a building with its name (1 to 4). |
+| `lots.signs.viewRange` | `2.0` | How far off the letters are drawn (1 is about 64 blocks). |
+| `lots.signs.ruin` | see right | The names in a ruined world, none of them lit: `share` `0.6` of the signs are left; `letters` `0.2`, the chance of each letter to be gone (its gap stays); `hanging` `0.5`, the signs with a letter slipped or hanging by a corner; `askew` `0.3`, those hanging by one end; `boards` `0.7`, the boards with a corner or an end gone; `faded` `0.45`, how far the colours have gone. |
+| `lots.signs.byHand` | `true` | Whether players take these signs down, put them up and change them (below). `false`: they are only scenery, and only a command removes them. |
+| `lots.signs.plaques` | `0.5` | The share with a small plate by the door, where the style has one. |
+| `lots.signs.towerStoreys` | `9` | The floors from which an office building counts as a tower, with a tower's names. |
+| `lots.gardens.enabled` | `true` | From 8.2 (worlds made with 8.2 or later). **Gardens**: a house beside a road has a fence or a hedge round its lot, a gate on the road, a path to its front door, and the lots behind the houses are back yards. `false`: houses stand on open ground as before. |
+| `lots.gardens.fenced` | `0.85` | Of the houses beside a road: the share with a fence or hedge round the lot. The rest keep the path (and the mailbox). |
+| `lots.gardens.picket` / `fence` / `hedge` | `1.0` each | The shares of the three kinds of garden: a picket fence (`#cityworld:fittings/garden_fence`, a pack's; with none installed its share goes to the plain fence), a plain wooden fence (the fences of `#cityworld:fittings/fence`), a hedge (`#cityworld:fittings/hedge`). `0` rules a kind out. |
+| `lots.gardens.backYards` | `0.6` | Of the lots that touch a house and no road (the middle of a block): the share that are a back yard. The rest stay wild ground. |
+| `lots.gardens.shared` | `0.3` | Of the back yards that touch two houses or more: the share halved between two of them, a fence across the middle. |
+| `lots.gardens.mailboxes` | `0.7` | Of the houses beside a road: the share with a mailbox beside the gate, when a pack has one (`#cityworld:fittings/house_mailbox`). |
+| `lots.gardens.trees` | `0.5` | Of the parts of a back yard: the share with a tree. |
+| `lots.gardens.sandGardens` | `0.2` | Of the parts of a back yard: the share laid as a sand garden (raked sand, a rock, stepping stones), from the zen garden's palette parts `park/zen_ground`, `zen_rock` and `zen_step`: the game's sand, mossy cobblestone and smooth stone until a pack fills them. |
+| `lots.gardens.steppingStones` | `0.3` | The share of gardens whose way from the gate to the front door is stepping stones laid on the grass, not a paved path. Only where a pack's stepping stone (palette part `park/zen_step`) is a thin piece. |
 | `lots.trafficLightDistricts` | `["highrise", "midrise", "lowrise", "industrial", "municipal", "construction", "shopping"]` | From 7.4. The districts whose junctions may have traffic lights (`lots.trafficLights`). |
 | `lots.streetAirships` | `0` (Modern: `0.04`) | From 7.4, in worlds made with it. The share of the city's districts with an airship flying along one of their streets, between the buildings: over two road chunks end to end on a level stretch with no junction, its keel 46 to 85 blocks above the street. It is the wild's airship (and wears a pack's dress for one: the `fittings/airship_screen` and `light/airship` pools), but needs no wild land, so a built-up world has them. Never in a ruin; off with airborne structures off. The Modern entry asks for one district in twenty-five; every other entry for none. Datapack only. |
 | `lots.marketRoundabouts` | `0` | From 7.4. The share of roundabouts whose middle is a market: a paved island (the `street/pedestrian` palette's paving, else the pavement's) with no fountain or statue, for a pack's [spawn files](Building-Palettes#putting-anything-in-the-city-spawns-from-70) with `"at": "market"` to stand their stalls round, facing in. Off as shipped (CityWorld has no stalls of its own); never in a world of ruined roads. Datapack only. |
@@ -688,10 +737,17 @@ lowrise districts (the mall keeps its own whatever these say).
 | `highways` | see below | Roads between the cities of a vanilla world (7.0). **Highways** in Customize. |
 | `oceans` | see below | Deep oceans on CityWorld's own land (7.0). **Oceans** and **Ocean share** in Customize. |
 
+**Building signs by hand** (8.2, `lots.signs.byHand`). No mod is needed on the player's side.
+- **Make one:** three signs of any wood in a row, and an ink sac under the middle one. In the creative inventory it is in Functional Blocks, beside the signs, when your own game has CityWorld.
+- **Put it up:** use it on a wall, and write the name in the game's own sign screen. A line that ends in ` +` goes on in the next one; a last line in brackets is a small line under the name.
+- **Take it down:** hit the wall it hangs on. The sign drops, with its text, colours and size, and the block stays. A sign whose wall is broken, blown up or pushed away drops too.
+- **On a desk:** use the sign on the **top** of a block and it stands there as a small name plate, its face to you. An empty hand writes it, a dye colours it, a hit takes it.
+- **Change it:** an empty hand writes it again; a dye colours the letters; sneaking with a dye puts a board of that colour behind them (the same dye again takes it off); a glow ink sac lights it, an ink sac puts it out; sneaking with an empty hand steps it through small, normal and large.
+
 `highways` is a group of its own:
 
 ```json
-"cities": { "highways": { "enabled": true, "width": 9, "grade": 0.1, "fillMax": 8, "clearance": 5, "tunnel": 12, "speedLimit": 70, "reach": 3, "surface": "minecraft:cobbled_deepslate", "underwater": 0.5 } }
+"cities": { "highways": { "enabled": true, "width": 9, "grade": 0.1, "fillMax": 8, "clearance": 5, "tunnel": 12, "speedLimit": 0, "reach": 3, "surface": "minecraft:cobbled_deepslate", "underwater": 0.5 } }
 ```
 
 | Setting | Default | What it does |
@@ -708,7 +764,7 @@ lowrise districts (the mall keeps its own whatever these say).
 | `prune` | `true` | From 8.0, in worlds made with it. Where three cities are each linked to the other two, the longest of the three roads is not built: the other two already join its ends, and the third was the long way round drawn straight. No city loses its way to another. `false` builds every road. |
 | `merge` | `true` | From 8.0, in worlds made with 8.0 or later. A highway that comes within 24 blocks of a wider road going to the same city turns in and ends at a junction with it, and the wider road carries it into the city; `false`: every road runs to a gate of its own. |
 | `tunnel` | `12` | How far the ground must stand above the road for a tunnel; less is a cut with sloped sides. `8`–`128`. |
-| `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
+| `speedLimit` | `0` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads, City Kit), beside the town's board. `10`–`120`, in tens. `0` is 70, or 65 on City Kit's American signs. |
 | `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. **Highway reach** in Customize (from 7.3), beside Highways; picking Terrarium Expanded's Earth as the terrain sets it to 1. |
 | `surface` | `minecraft:cobbled_deepslate` | The deck's block where no road mod gives the street one: a block that has a slab, so the half-block climbs match it (`minecraft:polished_deepslate`, `minecraft:smooth_stone`, `minecraft:deepslate_tiles` all do). The city's street keeps its own surface, so the deck changes where the highway begins. With Macaw's Roads the deck is its asphalt whatever this says; a pack's `street/surface` palette also wins. From 8.0, in a world that lays road kinds, a road kind for the `highway` tier that names a `surface` (every block of it with a slab) wins over this where it fits the land the road crosses (see *Kinds of road* in Building Palettes); CityWorld's own kinds name none. A name that is not a block falls back to the street's surface. |
 
@@ -732,8 +788,8 @@ only where highways are on):
 | `crossings.apart` | `24` | The least distance in blocks between the tracks of two lines that do not cross (16 to 96). |
 | `crossings.detour` | `200` | How much awkward ground a line will take to be spared one crossing. Low, lines cross roads freely; high (1500 was the old behaviour), they keep to their own side of every road. 0 to 5000. |
 | `crossings.gates` | `true` | Whether a level crossing has its barriers, warning signs and stop lines. Off, only a lamp at each corner. |
-| `stops` | `true` | **Mainline stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track of the railways (both lands') gets its stop: a gold block under a vanilla rail three in from the buffers where a track ends at the station (a train waits there, then goes back), a lapis block mid-platform where it runs on through, and a sign beside that rail, on the side away from its platform, whose first line is the station's name (the mod announces it). As `subways.stops` is for the metro. Only on vanilla track. |
-| `oddsOfTrain` | `0.5` (1 in 2) | **Mainline parked trains** in Customize (Mod support). With a train mod that has trains to stand on rails (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train waiting on a track that ends there, facing out, its carriages (`subways.trainCarriages`) behind it toward the buffers. Never on a track that runs on through the station. Only on vanilla track. |
+| `stops` | `true` | **Mainline stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track of the railways (both lands') gets its stop: a gold block under a vanilla rail three in from the buffers where a track ends at the station (a train waits there, then goes back), a lapis block mid-platform where it runs on through, and a sign beside that rail, on the side away from its platform, whose first line is the station's name (the mod announces it). As `subways.stops` is for the metro. Only on vanilla track. From 8.2 a pack can name its own marker blocks (`#cityworld:fittings/rail_stop_marker`, `rail_terminus_marker`), and the stops are then marked without Improvement Minecarts. |
+| `oddsOfTrain` | `0.5` (1 in 2) | **Mainline parked trains** in Customize (Mod support). With a train mod that has trains to stand on rails (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train waiting on a track that ends there, facing out, its carriages (`subways.trainCarriages`) behind it toward the buffers. For the stations a line runs on through: `roads.kinds.railways.throughTrains`, which the Customize row sets too. Only on vanilla track. |
 | `track` | `"auto"` | **Mainline track** in Customize (Mod support, shown when a train mod's track is installed). **Minecraft 1.21.1 only for now.** What the railways are laid in: the railways between cities apart, and the railways between towns on CityWorld's own land (`roads.kinds.railways`). `"auto"`: the track of an installed train mod that CityWorld can lay (Create first, then Minecraft Transit Railway), otherwise vanilla rails. `"vanilla"`: rails with powered rails, whatever is installed. `"create"`: Create's track (rails if Create is not installed). `"mtr"`: Minecraft Transit Railway's rails, with its stations and platforms (rails if it is not installed). A line keeps the track it was begun in, so changing mods later never leaves a line half one and half the other. |
 | `mtr.lineSpeed` | `120` | On a line laid as Minecraft Transit Railway's rails: the speed limit of its straights, in km/h (20 to 300). |
 | `mtr.bendSpeed` | `80` | The same for the rail of a 45-degree bend (20 to 300). A platform's rail is MTR's own platform rail, 80. |
@@ -869,6 +925,89 @@ only where highways are on):
 | `interiors.clutter` | `1` | **Clutter** (7.4): the share of the places the second furnishing pass would dress (a room on bare floor, a seat with its side table, a lamp, a plant) that it does dress. `1` as ever, `0` none: the rooms of the building's own plan, the stairs and the doors are untouched. Decided by place, so lowering it takes things away and moves nothing. |
 | `interiors.pets` | `0.125` (1 in 8) | **Pets** (7.4): the chance a home (a house, a floor of flats) has a pet from `#cityworld:decor/pet`, which is empty unless a mod fills it (Yuushya Townscape's cats and fish tanks). |
 | `interiors.roomFiles` | `true` | **Room files** (7.4): whether rooms laid out by `cityworld:room` files are offered beside CityWorld's own. See [Rooms as data](Building-Palettes#rooms-as-data-rooms-from-74). |
+| `interiors.flats.planned` | `true` | **Planned flats** (8.2, in worlds made with it): each floor of an apartment block above its lobby is planned: a hall from the stairs, flats with one front door each, rooms that open only into their own flat. `false`: such a floor is laid on the grid of rooms every other building has. |
+| `interiors.flats.flatSize` | `90` | The floor area, in blocks, above which a flat is cut into two flats (30 to 250). Smaller: more, smaller flats. |
+| `interiors.flats.roomSize` | `26` | About the floor one room of a flat has (9 to 80): a flat has its floor over this many rooms, five at most, and a flat of one room is a studio. |
+| `interiors.flats.studios` | `true` | **Studio floors**: a floor too small for flats off a hall (a block one chunk across, a stepped tower's narrow upper storeys, a block of one storey with stairs in its middle) is one open studio with a lobby at the stairs and a bathroom, and the block's stairs turn back on a landing so that they are entered and left at one end. `false`: such floors keep the grid of rooms. |
+| `interiors.flats.lobbies` | `true` | **Lobby floor**: an apartment block's ground floor is one open lobby (a block of one storey has flats there instead), the stairs standing in it, with a clear way from each street door to the stairs: a mat inside each door, one reception desk a block, letter boxes on a wall near a door (`#cityworld:furniture/mailbox`, see [Palettes](Palettes)), and sofas to wait on. `false`: it keeps the grid of lounges. |
+| `interiors.flats.bathroomFrom` | `20` | The floor, in blocks, from which a flat has a bathroom (0 to 256): a flat of three rooms or more has one of its rooms for it, a smaller one a small bathroom set in it, with a toilet and a shower at least. Raise it to 256 and only flats of three rooms or more have one. |
+| `interiors.flats.storage.floors` | `1` | **Storage floors** (8.2, in worlds made with it): the share of an apartment block's storeys too small to live on that are storage. The rest keep what they had. |
+| `interiors.flats.storage.studioSize` | `30` | A storey standing alone whose one room would have less floor than this, in blocks, counts as too small (0 to 256). |
+| `interiors.flats.storage.fill` | `0.8` | How much of the wall is filled with boxes and racks, there and in the store rooms off a hall. |
+| `interiors.flats.storage.loot` | `0.2` | The share of those boxes and shelves that hold the storage shed's loot. |
+| `interiors.flats.storage.caretaker` | `1` | The chance that a building's lowest storage floor has a caretaker's corner. |
+| `interiors.flats.storage.boiler` | `1` | The chance that its top floor, when that is storage, has the boiler. |
+| `interiors.bathrooms.fitted` | `true` | **Bathrooms by size** (8.2, in worlds made with it), in flats and houses. `false`: as before 8.2. |
+| `interiors.bathrooms.bath` | `12` | The floor, in blocks, from which a bathroom has a bath in place of a shower. |
+| `interiors.bathrooms.both` | `20` | The floor from which it has both. |
+| `interiors.bathrooms.cabinet` | `0.85` | The chance of a cabinet on the wall over the basin. |
+| `interiors.bathrooms.towelRack` | `0.85` | The chance of a towel rack. |
+| `interiors.bathrooms.frosted` | `true` | The windows of a bathroom, and of an office's washroom, are of frosted glass: a pack's (`#cityworld:fittings/frosted_glass`, `frosted_glass_pane`), else white stained glass. |
+| `interiors.bathrooms.laundry` | `0.5` | The chance of a washing machine in a flat's bathroom that has a bath, where the kitchen is too small for one and a pack has one. |
+| `interiors.kitchens.fitted` | `true` | **Fitted kitchens** (8.2, in worlds made with it), in flats and houses. `false`: as before 8.2. |
+| `interiors.kitchens.hood` | `0.6` | The chance of a hood over the cooker. |
+| `interiors.kitchens.wallUnits` | `0.6` | The share of the run with a wall unit over it. |
+| `interiors.kitchens.shelves` | `0.5` | The share of the rest with a shelf. |
+| `interiors.kitchens.racks` | `0.25` | The chance, for each block of worktop, of a spice or knife rack behind it. |
+| `interiors.kitchens.clutter` | `0.35` | The chance, for each bare block of worktop, of a small appliance or a jar. Never on the sink or the cooker. |
+| `interiors.kitchens.laundry` | `20` | The floor from which a kitchen has a washing machine and a dryer. |
+| `interiors.kitchens.corner` | `24` | The floor from which the run turns onto a second wall. |
+| `interiors.kitchens.shared` | `5` | The longest run in a room that is lived in too (2 to 14). |
+| `interiors.vacant.bare` | `true` | **Buildings to let** (8.2, in worlds made with it): their floors are open and all but bare, with the heaps of somebody's move here and there. `false`: columns, walls and the odds and ends of any floor, as before 8.2. |
+| `interiors.vacant.busy` | `0.5` | The share of floors with anything on them, for each chunk of the building (half as many again on the ground floor). |
+| `interiors.vacant.heaps` | `3` | The most heaps of boxes or furniture on one floor of a chunk (0 to 8). |
+| `interiors.vacant.decorators` | `0.2` | The chance that one of them is the decorators': a scaffold on dust sheets by a wall. |
+| `interiors.vacant.loot` | `0.1` | The share of the boxes that hold the storage shed's loot; the other containers hold what the building's do. |
+| `interiors.offices.planned` | `true` | **Planned offices** (8.2, in worlds made with it): each floor of an office building is planned: cubicles or free desks, private offices along the walls, meeting rooms, an executive floor at the top. `false`: the grid of rooms every other building has. |
+| `interiors.offices.cubicles` | `0.5` | The share of floors with partitions between the desks; the rest have free desks. A building of cubicles has them on every floor, except at `0`. |
+| `interiors.offices.privateShare` | `0.15` | The share of a floor in private offices at the bottom of a building. |
+| `interiors.offices.topPrivateShare` | `0.4` | The same at the top; it rises evenly between the two. |
+| `interiors.offices.executiveFrom` | `5` | How many floors a building needs before its top one is the executive floor (`0`: never). |
+| `interiors.offices.meetingRooms` | `0.6` | About how many meeting rooms each chunk of a floor has (0 to 3). |
+| `interiors.offices.teaCorners` | `0.35` | The share of a floor's chunks with a tea corner. |
+| `interiors.offices.aisle` | `1` | The floor left behind a row of chairs, in blocks (1 to 3). |
+| `interiors.offices.lobbies` | `true` | The ground floor is a lobby where it has a street door. |
+| `interiors.offices.cabinetLoot` | `0.12` | Where no pack has a cabinet: the share of cabinets that are barrels with something in them; the rest are bookshelves. |
+| `interiors.offices.stalls` | `3` | The most toilet cubicles in a floor's washroom (0 to 5; `0`: no washroom). Each floor of an office building has one, for everyone, as big as the floor has room for. |
+| `interiors.offices.filingCabinets` | `1.0` | About how many runs of filing cabinets each chunk of a floor has, two or three side by side against a wall (0 to 5). |
+| `interiors.offices.stackedCabinets` | `0.5` | The share of those that stand two high, where a pack has filing cabinets. |
+| `interiors.offices.phones` | `0.5` | The share of desk tops beside a worker's own with a telephone, where a pack has one; above `0`, a meeting table has a conference phone too. |
+| `interiors.civic.planned` | `true` | **Planned public buildings** (8.2, in worlds made with it): city halls, courthouses, schools and libraries, and the floors of police and fire stations. `false`: the grid of small rooms they had before. |
+| `interiors.civic.largeRooms` | `2` | The most classrooms or courtrooms each chunk of a floor has (0 to 4). |
+| `interiors.civic.stackAisle` | `2` | The walk between two rows of a library's shelves, in blocks (1 to 4). |
+| `interiors.civic.reading` | `0.4` | The share of a library's floor with tables to read at; the rest is shelves. |
+| `interiors.civic.stalls` | `3` | The most toilet cubicles in a floor's washroom (0 to 5; `0`: no washroom). |
+| `interiors.civic.cellLevers` | `true` | A lever outside each police cell that has an iron door. `false`: none, and the door opens only to redstone of your own. |
+| `interiors.warehouses.planned` | `true` | **Planned warehouses** (8.2, in worlds made with it): rows of racks, a loading bay inside the street doors, an office. `false`: the boxes and chests of before. |
+| `interiors.warehouses.aisle` | `2` | The walk between two rows of racks, in blocks (1 to 4). |
+| `interiors.warehouses.rackHeight` | `5` | The most blocks a rack is high (1 to 12); a floor's own height limits it. |
+| `interiors.warehouses.filled` | `0.75` | The share of the places on the racks with goods on them. |
+| `interiors.warehouses.containers` | `14` | The most chests and barrels with something in them in each chunk of a floor (0 to 256). The other goods are only to look at. |
+| `interiors.factories.planned` | `true` | **Planned factories** (8.2, in worlds made with it): offices and a control room at one end, a store at the other, halls between them. `false`: the piles and shapes of before. |
+| `interiors.factories.lines` | `0.45` | The share of the halls with belts and machines (0 to 1). |
+| `interiors.factories.vats` | `0.25` | The share with vats, tanks and pits. |
+| `interiors.factories.smokestacks` | `0.15` | The share with chimneys. What these three leave are stores. |
+| `interiors.factories.chemicals` | `0.6` | How often a vat, a yard's tank or a silo holds one of a pack's coloured chemicals (`#cityworld:build/chemical_fluids`), where there are any. |
+| `interiors.factories.sightGlass` | `true` | Strips of glass in the walls of tanks and silos, to see what is in them. |
+| `interiors.shops.planned` | `true` | **Planned shops** (8.2, in worlds made with it): a checkout near the door, then rows of goods by trade, with a stock room in bigger shops. `false`: the scatter of racks and registers. |
+| `interiors.shops.partyWalls` | `true` | A wall with a two-block opening between one shop and the next. `false`: one open floor of several trades. |
+| `interiors.shops.tillEvery` | `90` | One till for this much floor, three at most (20 to 1000). |
+| `interiors.shops.aisle` | `2` | The walk between two rows, in blocks (1 to 3). |
+| `interiors.shops.stockRoomFrom` | `110` | The floor a shop has before it keeps a stock room (`0`: never). |
+| `interiors.shops.stock` | `2` | Barrels of the trade's stock in a shop. |
+| `interiors.shops.upperStock` | `0.25` | About how many barrels each chunk of an upper floor has. |
+| `interiors.shops.stocked` | `0.5` | How full the vanilla shelves are, in items to be seen. |
+| `interiors.shops.cornerShops` | `true` | A house that is a corner shop is all shop on its ground floor, planned as a store's is, with the home upstairs. `false`: a house with a shop's racks in it. Needs `planned`. |
+| `interiors.shops.cornerOpen` | `0.6` | The share of corner shops with every dividing wall taken out; the others are two rooms with wide openings between them. |
+| `interiors.shops.maxFloors` | `10` | The most storeys a building of shops has (`0`: as many as its district allows). |
+| `interiors.shops.salesFloors` | `3` | How many of its floors sell, from the ground up. Over them are the offices the store is run from, and its storage. |
+| `interiors.shops.upperStorage` | `0.35` | The share of those upper floors that are storage. |
+| `interiors.shops.loadingBay` | `true` | A store of four chunks or more has a loading bay and storage in the corner furthest from its front, in place of one more shop. |
+| `interiors.shops.chilled` | `0.4` | The share of a greengrocer's rows that are chillers and freezers, where a pack has them (`0`: no shop has any). A butcher's and a fishmonger's are chilled all through. |
+| `interiors.schematics` | `true` | Furnish the schematic buildings whose sidecar has an `Interior:` line (8.2, in worlds made with it). `false`: they stay empty shells. |
+| `interiors.lights.strips` | `0.8` | **Strip lights** (8.2, in worlds made with it; only where a pack has a strip light in `#cityworld:light/strip`): the share of the floors of offices, shops, works and government buildings lit by pairs of strips on the ceiling in place of hanging lights. |
+| `interiors.lights.flickering` | `0.06` | Of those strips, the share that are the broken one (`#cityworld:light/strip_broken`); at least half in a world whose buildings decay. |
+| `interiors.lights.subwayFlickering` | `0.04` | The same for the strips along a subway's walls, which stand where the end rods did (any world). In a ruined subway two in five are gone and two in five broken, whatever this says. |
 
 These control CityWorld's dedicated loot chests (closets, storerooms and kitchenettes in buildings, and the
 treasure chests underground). What any container holds, and how a modpack adds its own items, is on

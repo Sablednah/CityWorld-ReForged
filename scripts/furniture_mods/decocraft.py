@@ -157,6 +157,9 @@ MOD = Mod(
                                          "barrel_carrots", "barrel_potatoes"]),
         "shop/cobbler/wares": picks(["closet_1_oak", "closet_1_white"]),  # a rack of shoes
         # ---- stood by the spawn files below (a piece is laid out by this map whatever places it)
+        # ---- a house's mailbox, at its garden gate (8.2, Support/Gardens: in a world with gardens the two
+        # "mailbox_*" spawn files below rest, they scattered them along the pavements)
+        "fittings/house_mailbox": [Pick("mailbox_black", room=UP), Pick("mailbox_white", room=UP)],
         "decor/street": [Pick("bus_stop_sign", room=UP2), Pick("vending_machine_soda", room=UP),
                          Pick("mailbox_black", room=UP), Pick("mailbox_white", room=UP)]
                         + picks(["trash_can", "rolling_bin_green", "rolling_bin_blue", "trash_bag"]),

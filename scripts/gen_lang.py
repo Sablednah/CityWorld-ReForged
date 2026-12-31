@@ -22,7 +22,7 @@ LANG = ROOT / "src/main/resources/assets/cityworld/lang"
 FILES = ["client/CityWorldCustomizeScreen.java", "client/CityWorldPresetsScreen.java",
          "client/CityWorldStructuresScreen.java"]
 # files where only the texts given to Say.tr( are collected (the rest of their strings are not for a player)
-CALLS_ONLY = ["CityWorldCommands.java"]
+CALLS_ONLY = ["CityWorldCommands.java", "Support/SignTools.java"]
 # one lower-case word is an id ("off", "auto") unless it is one of these, which a button shows
 SHOWN_WORDS = {"none", "nothing"}
 # shown through a method the script cannot follow (an enum's name made readable)

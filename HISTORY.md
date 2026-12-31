@@ -14,6 +14,501 @@ them: the trap notes taken out of `CLAUDE.md`'s "Build & run" the same day (thei
 (the language-support work, written while it was in hand: "uncommitted", "not pushed" and "not on the other lines"
 there all shipped in v8.1.0), and after it the "Not released yet (after 8.0.0)" note, which shipped in 8.1.0 too.
 
+## 8.2.0 in hand, 2026-12-27 to 30: rounds 1 to 20, before any commit
+
+**Fourth move, 2026-12-30:** rounds 1 to 16 as they stood in `CLAUDE.md`, verbatim. "Uncommitted", "in his instances" and "open for
+him" were true when written.
+
+**Rounds 19 and 20, 2026-12-30 night (uncommitted):** his 22:00 message with six pictures (world 214, dial 1.5) and two checklist notes.
+- **"decayed silos weirdness - one had liguid above it", "bit weirdly intact silos on high decay levels", "might need to build dilo - decay - then fill upto breaks",
+  "monuments weirdly intacct as well":** a silo's and a tank's filling was laid up to two blocks over its walls and before the ruin; the ruin reached `buildingIntensity` of a few floors at the
+  foot only; monuments, hill statues and biodomes had none. Now `Support/Wreck` (`topOf`, `bringDown`: what no longer rests on the ground falls, 40% of it as rubble; `fill`: level by level, stops
+  under the lowest break) and `PlatLot.destroyFreestanding`; `isRuinedAlone()` keeps a neighbour's blasts out of a tank's chunk (it may be drawn after them, already filled). Setting
+  `decay.freestanding` 0.5 of a building's holes: a full share (1.0) leaves 9 to 16% standing and makes a quarter to a half vanish altogether (simulated, `~/.cache/cityworld-work/tanks/sim2.py`).
+  **A factory's vats** had the same fault (142 cells of chemicals, 53 with air beside them): `WorldBlocks.drain` lets what is held run out down to a hole just made; a pack's
+  chemicals anywhere, water and lava only over the street and in the chunk being drawn. NOT done: water towers (a ruined one is a crater already).
+  **Measured** in his world's seed, old code against new (`tanks.py`, `loose.py` there; worlds `before15`/`after15b`, `before05`/`after05b`). Dial 1.5: silos 10,191 -> 7,377 blocks, monuments 4,396 ->
+  2,808, hanging in the air 155 -> 17, liquid with air beside it 85 -> 0. Dial 0.5: silos 98%, monuments 99%, vats and whole silos still full. An Apocalypse stamped 78, 8.1.0 against the new code
+  (`tanks/old78.sh`): above the street only window glass and plants differ, but for one building in ONE of the two new runs, which the other new run drew as 8.1.0 does. Seen on Vivo.
+- **"floating in air instead of slumping n missing wheels"** (checklist `r-wrecks`): City Kit's `WHEEL` table had left and right the wrong way round; 6 of 10 looks stood on air, now 0
+  (`~/.cache/cityworld-citykit/wreck_stance.py`). Cyberpunk's hover wrecks were right.
+- **"can we add drivable vans as well as cars - love the van model"** (checklist `k-parked`): City Kit's `van`, its `PLAN.md` section 19. CityWorld's part: a `cityworld:vehicle` file may give a `weight`
+  (`Vehicles.pick`; no file with one = the draw it always was). In two generated Modern cities 13 vans beside 75 cars (a fifth is what 0.25 asks for).
+- **"ok ive reviewed everything and made notes"** (23:32): every check in the checklist ticked but two that were in hand, no mark on the art review, and one new fault, Cyberpunk's flat monorail track
+  (`c-metro`): Slash Rails draws a smoothed run as a flat ribbon, and CityWorld asks it to smooth every subway bend. Fixed in Cyberpunk (`client/SmoothTrack`, its `PLAN.md` section 6z), nothing changed here.
+- **Checked:** the self-test on the final code (`round20.json`): 284 keys, the new one `wreck`, `roads.laid` equal, `populateLots FAILED` 0, no failure but the side copy's build stamp. Jar scan 0/0/0.
+- **In his instances since 23:52:** `cityworld-8.2-dev-round20.jar` in both, `kit-1230-van.jar` in `CityWork-ReForged` (`~/.cache/cityworld-work/deploy-1230f.sh`).
+- **City Kit is on GitHub** (his words, 23:47: "also need a github repo for City-Kit"): https://github.com/Sablednah/CityWorld-CityKit, public, `main`. He is making its CurseForge project; its page text is `CURSEFORGE.md` there.
+
+**Round 18, 2026-12-30 evening (uncommitted but for the issue forms, `e7c303ce`):**
+- **"terracotta buildings - floors/walls. Can they rotage to match the pattern":** `Support/TilePattern`, called at the end of `PlatLot.generateBlocks`
+  for a STRUCTURE lot (`laysTiles`; not `ClipboardLot`), a function of the cell, no dice. The arrangement is the corner he turned by hand (self-test
+  `tiles.floor`). Tools `~/.cache/cityworld-work/glazed/`: `seams.py` (the colour step across every seam, from the game's model file, not our rule),
+  `ideal.py`, `cells.py <region> <chunks>`. His shop rebuilt: green 37.3 -> 0.5, light gray 61.2 -> 2.2, his 16 hand-turned tiles all agree. A
+  pack that puts tiles in walls: 27,335 floor cells right and 0 wrong, walls above the street all right; magenta (arrows) cannot join.
+  Trap: the wall code hands each block the list of sides it runs to (for panes), so a tile in a north-south wall faces EAST, not north.
+- **"i dont know US signs, but yes use whatever US uses":** `RoadLot.limit`: a limit of 0 (now the default of all three) is the usual one of the country the signs
+  are from; American where the road kit has `speedlimit_35_us`. City Kit's `_us` limits are 10 to 75 in fives.
+- **City Kit recipes** (his: "stonecutter recopies where we can"): the kit's `scripts/recipes.py`, 398 for all 389 items; its check was proved on three planted faults.
+- **City Kit's banner, wordmark and square badge**; `~/.cache/cityworld-citykit/fastgen.sh` runs the kit's generator on the Linux disk (35 s; on /mnt/d 8 min 37 s).
+- **His decisions** (checklist notes, 2026-12-30): City Kit and Cyberpunk go out on all twelve lines; Create and MTR track go into the 1.20.1 port; versions 1.0.0 and 1.1.0.
+- **Checked, 21:15:** self-test of the final source: only the side copy's build stamp fails, 283 keys (`tiles.floor` new), `populateLots FAILED` 0. City and homes stamped 78 against 8.1.0: only
+  ores, stone, moss, wool-and-glass and sugar cane differ, as two runs of the same code do, and the lichen fix. Generated: 25 and 35 in town, 65 at a cities-apart gate.
+  Seen on Vivo: floors, the 25 and 35. NOT seen on a client: the kit's icon in the mod list, the 65, crafting. A second self-test with nothing beside it: chests as in round 17
+  (1,624 with things in them; the first run's 1,593 was a busy machine).
+- **City Kit art review page** (memory `cityworld-82-launch-checklist`).
+- **The tower's floors are whole** (his "its floors are half slabs so everything floats - can you make them full blocks in the refit"; checklist `w-pagoda`). `InteriorPlan.raise`,
+  kind `LOW` (a slab in the lower half), `SchematicInterior.whole`: every half slab that is a storey's floor, under what stands on it and under low arches too, is doubled; one beside something
+  half a block lower (the head of a stair, a way in) stays, and nothing stands on it. Any shell with `Interior:`; the hotel and pagoda have no such floors. Measured offline
+  (`~/.cache/cityworld-work/tools-schem/raise/raise.py <schematic> <ground layer> [--noladder] [--all]`, real heights): 3,433 made whole, 4 left, nothing out of reach; with those 4 raised too (planted)
+  281 places by the lobby stair are lost. In a world (`tower1` before, `tower3` after; `tools-schem/on_slabs.py <world> tower 45 -12`): 1,038 things stood on half slabs, now 12, all the
+  building's own. Seen on Vivo. Jar `spike/cityworld-8.2-dev-round18b.jar` (only `InteriorPlan*` and `SchematicInterior` differ from round 18's), deploy `~/.cache/cityworld-work/deploy-1230d.sh`.
+- **Tools:** `~/.cache/cityworld-interiors/selftest/run.sh <name>` waits for the self-test and refuses an old report (`setsid` without `--wait` had returned at once and the old file was read as
+  the new run's). Vivo has a side copy for headless worlds: `~/dev/CityWorld-side/go.sh <name> "<probe options>"` (port 25634, City Kit in it; sync `src` first).
+
+**Round 17, 2026-12-30 (uncommitted; his asks of 10:45 to 13:25, word for word in memory
+`cityworld-planned-workplaces-and-name-signs`):**
+- **Highways between towns have a ruined version** (`worldgen/HighwayRuin`, drawn by `RoadLot`; settings `decay.highways`): potholes, faded
+  lines, moss and grass, gaps in decks and barriers, dark tunnels. **"without a train or truck running along roads the
+  treas would grow back over":** `RailRuin.grow` stands the biome's own trees, one candidate place in each 5 by 5 square
+  by a hash; shares 0.75 on the edges, 0.6 in the median, 0.18 in a lane, 0.4 on a railway's bed, 0.15 of those on open land; settings
+  `decay.highways.trees`, `decay.railways.trees` (0 to 4). Measured on his world 211's seed: 697 of 2,217 road columns under
+  trees (404 with the first shares, 47 with the overhang alone; Modern 0 of 2,421; overgrowth off 0 of 2,339); two runs
+  of it equal in all 2,038 columns. A line: 86 of 3,562 rails under trees, 9 of 22 where it runs in woods. Seen on Vivo.
+- **Police cells** (`Support/CellFront`): a lever on the corridor side of every iron cell door, both floors; a pack's own bars
+  (`fittings/cell_bars`, `cell_door`) in line with the leaf.
+- **"name says law court - but its 1 chunk court - 1 chunk coutgouse and the rest city hall":** a joined government building is one
+  institution (`GovernmentBuildingLot.oneUse`, stamp 82). `railruin/institutions.py`: 14 buildings with desk plates, 0
+  with plates of two institutions; with neighbours joined on purpose it finds 3. Two buildings of two kinds may stand side by side.
+- **Tall shops** (`interiors.shops.maxFloors`, `salesFloors`, `upperStorage`, `loadingBay`); **chillers** (`shops.chilled`,
+  `furniture/chiller`, `freezer_cabinet`, `freezer_chest`, `serve_over`).
+- **Factories planned** (`Support/FactoryFitter`, `interiors.factories`): control room, belts, vats, racked store, yards.
+- **Schematics.** `Interior:` in a sidecar furnishes an empty shell (`Clipboard/SchematicInterior`, `Support/InteriorPlan`; tower, Hotel, pagoda_titan);
+  only where a city stands it, not by `/cityschem`. A fit-out line at an empty cell adds its block. The City Kit refits
+  Midwich and Condo (`scripts/gen_fitouts.py` there); the pub and richards_house left alone: wood suits them.
+- **"ghost zones and districts on journy map with citties apart":** the client plugin never cleared what one world had
+  drawn when it was left. Seen both ways on Vivo: the released jar shows world A's streets on B's map, this one does not.
+  Leaving such a world still waits for the region being planned (as before, not changed).
+- **Broken cables** (`decay.cables`; the pack draws the break, `cityworld_broken` in the bracket): 21 of 63 parted, Modern 0.
+- **Cars of blocks** on multi-storey decks (`ParkingLot.deckCar`), wrecks on ruined ones; `Spawns.keepNamed` keeps a file's own state
+  (`[askew=true]`) on a piece of several cells.
+- **Issue #17, floating Create track on Terrarium's Earth** (settings and an F3 picture came, no seed; the cities are the real world's, so any seed
+  meets the same place). Cause: Terrarium's `EarthTerrainEnvelopePostProcessor.enforceChunk`, at the end of the carvers, clears every block
+  over its ground. `applyCarvers` has drawn the HIGHWAYS again since 2026-11-23; the railways of 8.0 were never added to it, and their
+  sweep then lays track and one gravel block whatever is under them. `RailwayDrawing.draw(.., again)`; parked trains are entities and
+  are stood on the first drawing only. **Measured** on 1.21.1 NeoForge at his place (24622 96 -806; Create 6.0.8, Terrarium Expanded 1.1.2, our add-on 1.1.0,
+  seed 8675309): released 8.1.0's code hangs 145 of 284 track blocks, up to 5 blocks of air under them; with the fix 0 of the same 284, on a sand and
+  grass bank. A station at 24948 98 -806: 38 of 264, then 0; drawn twice, 26 of about 6,460 built cells differ there (moss dice). Tools `~/.cache/cityworld-issues/`
+  (`probe.sh`, `floating.py`, `station_cmp.py`, `fix17.py [--flag]`, which puts the change on a line: `--flag` where `setBlockState` takes a boolean).
+- **Issue #19, "refuses to recognise Create 6.0.8":** Create track is the 1.21.1 line's own. On 1.20.1 (6.0.8 is that version's newest) a real Forge
+  server with released 8.1.0 and Create 6.0.8 starts, generates 2,025 chunks with no error, Create's ores in the ground, and vanilla rails. On 1.21.1 the same 6.0.8 is found and its track laid (the runs above).
+- **Rack posts one block high** in a storey three blocks high (the kit agent's find: 93 in a Cyberpunk city): racked to the ceiling now; `rackposts.py fact17`
+  29 posts of one block, now 29 of three with 29 more beams.
+- **GitHub issue forms**: `.github/ISSUE_TEMPLATE/{bug,mod_support,feature,config}.yml`.
+- **Closed 15:58, 2026-12-30.** Self-test of the final source: only the side copy's build stamp fails; 282 keys, none gone or new against round 16; `populateLots FAILED` 0.
+  Stocked shelves 3,838 -> 760 and chests with items 6,221 -> 1,623 against round 16 (tall shops keep fewer sales floors; not traced to a lot). Vanilla rails on Terrarium: 168 of 357
+  floating, then 0. Seen on Vivo: ruined highway, cells, chillers, factory, racks, Midwich, Condo, cables, wrecks, car parks. Deployed to `CityWork-ReForged` (CityWorld, kit `kit-1230-round17b.jar`) and
+  `CyberPunk` (CityWorld, `cyberpunk-round17.jar`); jars in `~/.cache/cityworld-cyberpunk/spike/`. NOT seen on a client: the railway fix, and Cyberpunk's new pieces.
+- **Traps paid for:** a control run without `SEED=` is another world; `office_shop_map.py` read a vine over a stair's top step as a
+  wall (99 cells "unreachable"); a probe's world has no spawn area, so a client spends minutes making it.
+
+**Uncommitted on master (all of it for an 8.2.0; CHANGELOG "Unreleased" lists each): `MADE_WITH` is 82** (the
+  thirteen presets too) for 8.2's apartment walls (`MADE_WITH_FLAT_WALLS`, `OfficeBuildingLot.getFloorsInteriorStyle`:
+  the constructor ran `calculateOptions` before `contentStyle` was set, so 5 apartment chunks in 15 had no walls).
+  **Also uncommitted, the owner's 2026-12-27 order ("yes add the tower setting and start the apartment spike"):**
+  `cities.lots.towerShapes` (which stepped shapes a tower may take; measured, the roll unchanged) and **planned
+  flats, a spike**: `Support/FlatPlan` (pure Java, proved outside the game by `~/.cache/cityworld-interiors/try.sh`)
+  plans each apartment floor as a hall from the stairs, flats with one front door, rooms with roles and a kept
+  walkway; `FinishedBuildingLot.planFlats/drawFlats`, `OfficeBuildingLot.plansFlats`, settings
+  `treasures.interiors.flats`. **Its measure is `scripts/floor_plan.py`** (a floor walked in the generated blocks,
+  unreachable floor in red) against a world with `flats.planned` false: the plan's own check passed on every floor
+  while the world had sealed rooms. What is placeholder, the A/B worlds and the traps: memory
+  `cityworld-interiors-planned-layouts`. Houses by archetype are NOT started. **Master's self-test with all of it
+  (2026-12-27 17:43): PASS**, the same 278 keys, the three plan hashes, `roads.laid`, railway and language keys equal
+  to the run before stamp 82, `populateLots FAILED` 0; fourteen readback keys differ (the world is stamped 82 now:
+  blocks, beds, barrels, also orchard logs, flowers and a mall's paintings), NOT separated from run-to-run variation
+  (reports in `~/.cache/cityworld-interiors/selftest/`).
+  **Added 2026-12-27 night and 2026-12-28 (same tree, uncommitted):** studio floors and an open lobby floor
+  (`interiors.flats.studios` / `lobbies`), L sofas; for road kits: kerbs laid AFTER a street's arms are paved
+  and along a bend's curve, corner shapes (a kerb block with `shape`), no kerb over a manhole lid, a `stop_line`
+  piece by surface, `<sign>_us` in a world that drives on the right, Give Way at a T in one that drives on the
+  left (the kerb order, curve, corners and Give Way are stamp 82; the lid and the crossing sign standing ON the
+  pavement are not gated); pools `#cityworld:fittings/stairwell`, `fittings/rail_stop_marker`,
+  `rail_terminus_marker` (a named stop marker marks stops without Improvement Minecarts). **Self-test with all of
+  it, 2026-12-28 02:12 to 02:33: PASS**, 278 keys, the three plan hashes, `roads.laid` and the railway keys equal
+  to the run before, `populateLots FAILED` 0. **A world stamped 78 generates as released 8.1.0 does: checked on
+  1.21.11** (two areas, cell by cell against the tag's source with two same-code controls; only the two ungated
+  fixes differ, and with the City Kit one office cubicle, by the spawn-file `group` change that needs a pack
+  using `group`). The tools, the traps and a pre-existing 8.1.0 fault found on the way (a viaduct station's
+  platform base missing in some runs) are in memory `cityworld-interiors-planned-layouts`. Probes with the kit
+  and client looks: `~/.cache/cityworld-citykit/` (`kitprobe.sh`, `kit_scan.py`, `kerb_scan.py`, `kitclient.sh`).
+  **Added 2026-12-28 morning (same tree, uncommitted; his asks "look into the dumpsters and viaduct platform base"
+  and "what is in a lobby floor? can we fit it out appropriately"):** `worldgen/Drawn.set` (the station, crossing
+  and railway drawings write straight into the chunk, which left a replaced block's entity data behind: "Failed to
+  create block entity" in the log; a Cyberpunk probe's 4 such lines went to 0); `StationDrawing.Plan.fill(chunk,
+  slopes, groundCap)` (a viaduct station's platform base: the late drawing took the heightmap, already raised by
+  a neighbour's share of the platform, for the ground; with the street level as the cap all 152 base cells equal
+  the one complete run, while the heightmap was still wrong; NOT gated, a fault in every world); **the lobby
+  fit-out**: `FlatPlan.Role.RECEPTION/MAIL/LOUNGE`, `Furniture.reception/mailboxes/lounge/doormat`, pool
+  `#cityworld:furniture/mailbox`, room-file places `lobby/*`, one desk a block (the chunk with none of its
+  building north or west), and the lobby's street doors are now only those `doExteriorDoor` cuts (even chunk x:
+  west and east; odd: north and south). Probed with and without the kit (`~/.cache/cityworld-citykit/lobby_map.py`,
+  `scripts/floor_plan.py`); seen on NO client. **Self-test with all of it, 10:22 to 10:41: PASS**, 278 keys, the
+  plan hashes, `roads.laid` and the railway keys equal to the night's run, `populateLots FAILED` 0. The test jar of
+  10:42 (scanned 0/0/0, `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook.jar`) is in `CityWork-ReForged`
+  and `CyberPunk` as `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-lobby-dumpster-viaduct-...-1042`).
+  **Added 2026-12-28 midday (same tree, uncommitted; his asks of 10:50 and 11:45, word for word in memory
+  `cityworld-client-addon-city-stuff`):** **house gardens** (`Support/Gardens`, `Plats/Rural/GardenLot`, settings
+  `cities.lots.gardens`, stamp 82): a fence, a hedge or a pack's picket fence round a house beside a road, a gate,
+  a path to the nearest door, a mailbox at the gate (`#cityworld:fittings/garden_fence`, `hedge`, `house_mailbox`,
+  `garden_path`, `garden_flower`, `garden_decor`), back yards in the middle of a block, some halved between two
+  houses; a pavement spawn file of a house mailbox rests in a world with gardens (Decocraft's). And a stairwell's
+  tread is picked in its district and look in an 82 world (it was picked with neither on the thread). The rules,
+  the traps and the measure (`~/.cache/cityworld-citykit/garden_map.py`, `--planted` proves its three fault
+  counts) are in memory `cityworld-house-gardens`. **The City Kit** (its repo, uncommitted) gained `mailbox_bank`,
+  `mailbox`, `white_mailbox`, `white_picket_fence` and gate, and three indoor stairwell stairs with landings
+  (`concrete_`, `terrazzo_`, `carpeted_stairs`: `fittings/stairwell`; the steel fire escape stays for
+  `district/industrial`): its `PLAN.md` section 7. **Checked:** three neighbourhood probes (no doubled fence, no
+  corner gap, no blocked door; with the kit jar 617 picket fences, 4 gates, 12 mailboxes, the three stairs in
+  stairwells); a stamp-78 world against released 8.1.0 with same-code controls of BOTH builds: nothing of the
+  gardens, only the kit's 8.2 pools and the two ungated fixes. **Not shown:** an industrial lot with a stairwell
+  (none in the sweep); the whole-block-pavement branch (seen only forced on); anything on a client. ⚠ Found on
+  the way, in RELEASED 8.1.0: a factory's window pattern differs between two runs of the same code on the same
+  seed (`~/.cache/cityworld-interiors/stamp78/G-A` against `G-A2`, chunk -6,-2): not looked into.
+  **Self-test with the gardens and the stairwell change, 12:44 to 13:09: PASS**, 278 keys, 9 differing of the
+  run-to-run kinds, plan hashes and `roads.laid` equal. **In his instances since 13:15:** `CityWork-ReForged` and
+  `CyberPunk` hold that build as `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-gardens-stairs-
+  ...-1310`; cached `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook.jar`), `CityWork-ReForged` the kit
+  jar of 12:10 (mailboxes, picket fence, indoor stairs). A NEW world is needed for gardens (stamp 82).
+  **Round 3, his asks of 13:05 (in memory, word for word; same tree, uncommitted):** pools
+  `#cityworld:light/strip` and `light/strip_broken` (a subway's rod lines become wall strips: `Subway.rods`,
+  ungated; office, shop, works and government ceilings: `FinishedBuildingLot.lightInterior(generator, ...)`,
+  `stripLit()`, stamp 82; settings `treasures.interiors.lights`), a back yard's sand garden and stepping-stone
+  paths (`Gardens.sandGarden`, `way`; `lots.gardens.sandGardens`, `steppingStones`; the zen palette parts), and
+  `SupportBlocks.joinFurniture` asks neighbours of the same CLASS, not only the same block (two colours of a
+  pack's sofa meeting in a corner; ungated; `~/.cache/cityworld-citykit/sofa_scan.py`: 10 of 814 before, 0
+  after). His sofa picture was the KIT's corner MODEL, redrawn there. The kit (its `PLAN.md` section 8): `gas_pump`
+  on the three gas stations by schematic fit-outs (they stand aside for UCM and Immersive Vehicles), `strip_light`
+  and `flickering_strip_light`, the zen palette tags, coupling by hand, a train CityWorld parks starts on
+  automatic. **Checked:** probes with the real kit jar (1,698 subway strips all on a wall, no end rod left; 586
+  ceiling strips; 32 pump halves at a gas_stop; a sand garden; 63 stones as paths; gardens' three fault counts 0;
+  no block-entity failure); the kit's trains HEADLESS over RCON (`~/.cache/cityworld-citykit/traintest.sh`: a
+  parked train waits, runs, stops over a marker, turns at a terminus, carriages 3.35 behind; a control stays;
+  two nose to nose turn back). **Self-test 13:45 to 14:15: PASS**, 278 keys, plan hashes, `roads.laid`, railway
+  and language keys equal. **Not checked:** anything on a client; coupling by hand (needs a player); a stamp-78
+  comparison of this round; strips in a ruined subway.
+  **Round 4, his asks of 14:00 (Cyberpunk's trains; memory `cityworld-cyberpunk-rails-arc`, that repo's PLAN.md
+  6q, uncommitted there):** both trains redrawn to the measured clearances (one block wide below the platform
+  top, floor a pixel over it; the metro 22 px wide and 45 high, capped by the tunnel's shoulder; the maglev 40
+  wide), the City Kit's automatic mode and markers carried over, two faults found by running it and repaired in
+  BOTH mods' train entity (a train took another train for the end of the line; a train pushing its carriages home
+  ran them into the buffers). **Here, same tree:** `Railway.stopRail()` lays the line's own track over a pack's
+  stop marker (it laid vanilla rail: a break in Cyberpunk's guideway at every stop; ungated, acts only where a
+  pack names a marker; in a generated Cyberpunk world all 46 markers now lie under monorail or maglev track, and
+  parked trains stood about 195 ticks over them). **Self-test with it, 15:50 to 16:19: PASS**, 278 keys, plan
+  hashes, `roads.laid`, railway and language keys equal to the 14:15 run, `populateLots FAILED` 0. Rigs: `~/.cache/cityworld-cyberpunk/autotrain/` (Cyberpunk, port 25640),
+  `~/.cache/cityworld-citykit/traintest.sh` (the kit, side copy). **Nothing of round 4 seen on a client.**
+  **Round 5, his asks of 16:30 (whole, in memory `cityworld-interiors-planned-layouts`: thin the subway's
+  pillars; storage on floors too small for a studio; kitchens and bathrooms fleshed out; offices and shops PLANNED
+  as the flats were; big-letter building name signs above doors):**
+  - DONE here: `#cityworld:fittings/subway_pillar` (shipped `stone_brick_wall`; stamp 82): a hall pillar is a
+    full plinth at platform height and a wall column above, the pair joined across the hall (`Subway.hall`,
+    `joined`). **Seen in his game 2026-12-28 evening: "the stone brick walls pillars in subways look amazine"**: keep
+    them. Probed: 52 columns, every one five high with its twin, FAILED 0. **Self-test 18:09 to
+    18:39: PASS**, 278 keys, plan hashes, `roads.laid`, all railway, subway and language keys equal to the 16:19 run
+    (`after-pillars-1228.json` is the baseline to compare the agents' merged work with).
+  - DONE here (evening): **the run-to-run façade difference found and fixed** (the factory at chunk -6,-2 noted
+    above was one case): a building's chunks share one `Factories/MaterialFactory`, which held the first chunk's own
+    dice, and chunks are drawn on different threads; the RANDOM window rhythm and every decayed pane threw them, and
+    moved that chunk's later throws too. In a stamp-82 world they go by the cell's place (`byPlace`). Two runs of one
+    code over 361 chunks: 1,898 built cells differed before, 88 after (wildflowers; about 25 wall fittings of the
+    kit's on one building and two road signs, a smaller order effect NOT looked into), no window or container.
+    `~/.cache/cityworld-citykit/twice.sh <name> "<probe options>"` runs the pair, `world_diff.py A B --built`
+    compares two worlds in two seconds. A world stamped 78 still differs from run to run there: expect it in an A/B.
+    **And in a ruined (APOCALYPSE) city** the blast rubble did the same (`Support/WorldBlocks.sprinkleDebris`, one dice
+    for a chunk's whole demolition): each item goes by its place now (`debrisItem`, stamp 82). 82 chunks, two runs:
+    1,869 built cells differed with the window fix alone, 54 with both (moss, mushrooms, a few kit wall fittings); the
+    share of glass is as before (12,876 against 12,891 and 12,881). `~/.cache/cityworld-citykit/decayed2.sh`.
+  - WAS in progress, four agents, all finished by 21:00 and merged (see "Round 5 MERGED" below) (started 16:40): the kit's blocks in `/mnt/d/Repos/sable/CityWorld-CityKit`
+    (bathroom, kitchen, shop, office; its PLAN.md section 9; renders `~/.cache/cityworld-citykit/renders-round5/`),
+    and three in SIDE COPIES of this tree, `~/.cache/cityworld-work/{flats,offices,signs}` (ports 25632/4/6; brief
+    `COMMON.md` there): `flats` = storage floors, bathrooms by size, kitchens; `offices` = planned offices and
+    shops; `signs` = building names on vanilla `text_display` entities. **`~/.cache/cityworld-work/base` is this
+    tree's `src` and `scripts` as copied at 16:38** (before the pillar change): each agent's work comes back by a
+    three-way merge per file (`git merge-file <master> <base> <theirs>`; new files copied), then compile, probe,
+    self-test HERE. New furniture pools agreed with all four: `furniture/shower`, `basin`, `towel_rack`,
+    `bathroom_cabinet`, `wall_unit`, `oven_hood`, `dryer`, `kettle`, `blender`, `jar`, `spice_rack`, `knife_rack`,
+    `checkout`, `goods_shelf`, `peg_shelf`, `clothes_rail`, `chiller`, `partition`, `meeting_table`, `whiteboard`,
+    `water_cooler`, `photocopier`. Nothing an agent reports is true until checked here. The merge tool:
+    `~/.cache/cityworld-work/merge-back.py <name> [--apply]` (dry run without `--apply`). All four were cut off by a
+    usage limit at 16:55; new agents (Opus: a RESUMED agent keeps its old model) took over at 18:20 from the briefs
+    and logs in `~/.cache/cityworld-work/handover/`. The kit agent also has the kit's trains to redraw, last.
+  **In his instances since 16:50 (both took every jar):** `CityWork-ReForged` and `CyberPunk`: the CityWorld jar
+  of 16:47 (`DEPLOYED-8.2-dev-thin-pillars-...-1647`, cached `~/.cache/cityworld-cyberpunk/spike/
+  cityworld-8.2-dev-hook.jar`); `CityWork-ReForged` the kit jar of 15:33 (the two train repairs); `CyberPunk`
+  Cyberpunk `cyberpunk-rails-f.jar` of 15:29. He confirmed coupling by hand works (the kit's, 16:30).
+  **Round 6, his asks of 19:12 to 20:00 (trains of BOTH mods, Cyberpunk's strip lights and monorail beam, stair rails; his
+  words in memory `cityworld-cyberpunk-rails-arc` and `cityworld-client-addon-city-stuff`): DONE, uncommitted**, the records
+  are the kit's PLAN.md sections 10 and 11 and Cyberpunk's 6r. Checked headless (`~/.cache/cityworld-cyberpunk/autotrain/
+  doors.py`, 89 claims; a generated Cyberpunk city, its stations and strips) and on a client on Vivo (doors, beam, strips,
+  a player riding, automatic by the jump key, off onto the platform, coupling and uncoupling by sneak-use, the stair rails
+  by a wall). The kit agent is finished; its blocks (section 9) were NOT yet laid by CityWorld in a generated world. In
+  `CyberPunk` since 20:31: `cyberpunk-rails-i.jar`. In `CityWork-ReForged` since 20:50: the kit jar of 20:27 (stamp
+  `DEPLOYED-citykit-0.1.0-rooms-doors-stairrails-1228-2027`). **Self-test with the pillars and the window fix, 19:06 to 20:11: PASS**
+  (`after-windows-1228.json`, 278 keys, plan hashes and `roads.laid` equal); the rubble change came after it.
+  **Round 5 MERGED here, 2026-12-28 21:05 (uncommitted; all three agents finished):** flats (`Support/RoomFit`, `FitKitchen`,
+  `FitBathroom`, `FitStore`, `FitBed`, `FlatPlan.storage`), offices and shops (`Plats/WorkFloors`, `Support/FloorGrid`,
+  `OfficePlan`, `OfficeFitter`, `ShopPlan`, `ShopFloor`, `worldgen/WorkplaceSettings`), names on buildings
+  (`Support/BuildingNames`, `BuildingSigns`, `TextSigns`, `worldgen/SignStyles`, registry `cityworld:sign_style`,
+  `cities.lots.signs`; vanilla text displays). All stamp 82. ⚠ `Lots` is at sixteen fields now. Added here on top:
+  `FurnitureTags.pickLike` (a kitchen's sink and wall units in the look of its units) and `SupportBlocks.isBeforeKeptDoor`
+  (no street piece before a street door). The measures: `scripts/room_map.py`, `scripts/office_shop_map.py` (both with
+  `--planted`), `~/.cache/cityworld-work/tools-signs/signs_scan.py`, `~/.cache/cityworld-citykit/{kitchen_looks,l_corners,
+  doorway_clutter}.py`; a probe in a side copy with the kit: `~/.cache/cityworld-citykit/sideprobe.sh <copy> "<options>"
+  <name>`. Copies of `src` before each merge: `~/.cache/cityworld-work/master-before-{flats,offices,signs}`. For the
+  port: `SignStyles.bind` and the registry by hand on the lines, two constants in `TextSigns` (1.20.1, 1.21.1).
+  **Checked, 2026-12-28 21:11 to 21:45:** self-test of the merge PASS (`after-merge-1228.json`: 278 keys, plan hashes and
+  `roads.laid` equal, FAILED 0); a downtown with the kit (289 to 441 chunks): shop faults 0, no door blocked, sign faults
+  0, offices one unreachable cell and eight cosmetic; **a world stamped 78 against released 8.1.0**, two runs of each
+  over 289 chunks without a pack: 929 cells differ, fewer than between mixed pairs (3,038 and 1,480), no name, planned
+  office, shop or flat among them (`~/.cache/cityworld-interiors/stamp78/run-in.sh <side copy> <A|B> <name> "<options>"`,
+  `~/.cache/cityworld-work/tools-offices/fourway.py`). After that merge's self-test three small changes: street doors kept
+  clear, a pack's racks on stock floors, a stock room's side racks face the room (`ShopPlan.furnish`).
+  **Self-test of that final source, 21:32 to 21:55, in the side copy** (`final-1228.json`): 278 keys, plan hashes, roads,
+  railway and language keys equal to the merge's, FAILED 0; its one failure is the build stamp, "unknown" in a copy without
+  `.git` (the jar's own is right). **In both instances since 21:57:** that build as
+  `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-rooms-offices-signs-1e070e37-dirty-1228-2150`; the
+  jar before it is kept as `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook-1647-thin-pillars.jar`). Seen on a
+  client (Vivo, with the kit): office floors, cubicles, a meeting room, shops, a stock floor, a studio kitchen, a big
+  bathroom, names by day and night. **Not shown:** a storage floor of a tapered tower on a client; what stocked vanilla
+  shelves cost in frames (self-test world 227 before, 3,860 now; at most about 380 within view in a city without a pack;
+  Vivo draws in software, its readings said nothing); street lamps stand before a letter or two of some names.
+  **Asks of CityWorld the Cyberpunk agent listed, NOT done:** the tunnel's shoulder caps the metro's height at 47
+  px, `Railway.SPACING` (3.35) is one number for every pack's car length. (The kit's own trains were redrawn to the
+  measured clearances by the kit agent, 2026-12-28 evening.)
+  **Not done:** the eleven lines, a release, the registered-sites API (memory `cityworld-registered-sites-api`:
+  a design study only, its claims unchecked).
+  **Round 7, his test evening of 2026-12-28 (22:05 to 23:58; each remark word for word in memory
+  `cityworld-planned-workplaces-and-name-signs` and `cityworld-client-addon-city-stuff`), same tree, uncommitted. In
+  master since 00:41 on 2026-12-29:** a small bathroom in one-room flats; JourneyMap's info line at once on joining
+  (`compat` client plugin); a block of ONE storey has flats, not only a lobby; **offices**: partitions run through the
+  desks, filing cabinets, a washroom (`Support/Washroom`), phones, a coffee machine, no candle (`decor/not_at_work`),
+  a cabinet faces the chair; **loot**: ovens empty, cupboards by what they are (`ContainerLoot`); **corner shops**
+  (`Support/CornerShop`, `PlannedShop`, `ShopPlan.house`, `StructureOnGroundProvider`'s `shop`): the ground floor
+  planned as a shop, a home upstairs; racks two high under the arches (`ArchUnits`, `ShopFitter`, `ShopFloor.stacks`);
+  **nothing is stood where it would shut off floor** (`Furniture.shutsOff`: houses, planned flats, the clutter pass).
+  All stamp 82 but the loot of cookers and JourneyMap. New pools: `filing_cabinet`, `desk_phone`, `conference_phone`,
+  `coffee_machine`, `stall_panel`, `stall_door`, `hand_dryer`.
+  **Merged 01:20 to 02:10:** a lamp beside whatever stands in a room's middle (`FloorGrid.lampAt`, `lightRoom`,
+  `Furniture.lampIfNone`; every bathroom of 442 lit, 128 of 428 and 12 of 14 dark before); the names' second round
+  (`Support/SignDesign`, `SignRuins`, `SignTools`; `cities.lots.signs.{sizes,rounded,ruin,byHand}`; a Customize switch): three
+  sizes by share of the front, rounded boards, ruined ones, and taken down, put up and written by a vanilla client.
+  **Checked (headless, his seed and settings: `~/.cache/cityworld-citykit/hisprobe.sh <copy> "<options>" <name>`):**
+  4 corner shops, every fault 0; 32 house floors with none shut off (11 of 31 before; `~/.cache/cityworld-work/
+  tools-offices/houses.py`); 41 office floors, faults 0, candles 0; flats' boxed-in cells 142 to 16 in 2,178 rooms with
+  the same pieces placed; 12 of 12 racks two high. **A world stamped 78 downtown** (289 chunks, two runs of each build):
+  only window and ore dice differ, as between two runs of 8.1.0. **Seen on a client** (`sideclient.sh`, this machine):
+  the corner shop outside and in, its living room, three arch shops; the kit's shower, stalls, phones, coffee machine and
+  filing cabinets as CityWorld laid them; three names in his downtown. **The dry-run merge tool:**
+  `~/.cache/cityworld-work/bring-back.py <copy> <base> [--apply]`.
+  **Of the names, checked by me on the merged tree:** the scan's 22 faults 0 downtown and in his neighbourhood
+  (`~/.cache/cityworld-work/tools-signs2/signs2_scan.py <world> --copy <tree>`, `--planted` proves each); no display at all
+  with `enabled` false; not one built block differs from the same area without the merge; 21 signs a city built itself each
+  fell with their wall as one item (`tools-offices/signfall.sh`); a world stamped 78 has none and differs from released 8.1.0 by
+  946 cells of windows and ores in 289 chunks, as two runs of 8.1.0 do. **From the agent only:** everything a player's hand does
+  to them (a vanilla client on Vivo), 13 ways of losing a wall, ruins, the Chinese world. **Self-test of the merged source,
+  01:46 to 02:15, in the side copy: PASS but for the build stamp a copy without `.git` lacks** (`final-1229.json`): the 278
+  keys, plan hashes and `roads.laid` equal, FAILED 0; after it one constant in `SignRuins` (the jar equals the tested build
+  but for that class). **In his instances since 02:20:** `CityWork-ReForged` and `CyberPunk` hold that build as
+  `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-cornershops-washrooms-namesigns-...-1229-0219`; the one
+  before is `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook-2150-rooms-offices-signs.jar`), `CityWork-ReForged` the kit jar
+  of 01:16, `CyberPunk` `cyberpunk-rails-j.jar` (trains turn back at the edge of the running area; six models mended). A NEW world
+  is needed. **Open for him:** small is the commonest size of a name; a building to let is still an open shell of odds and
+  ends; mainline trains stand only at a line's ends (`throughTrains` 0).
+  **Round 8, his answers of 2026-12-29 09:20 (whole, in memory `cityworld-planned-workplaces-and-name-signs`), same tree,
+  uncommitted:** *"yes have mainline trains wait at stations along the line too. and yes emptyer vacant lots. Maybe some storage
+  bits instead, so it looks like someone moving out or in."* `roads.kinds.railways.throughTrains` is 0.5 now (stamp 82; the
+  Customize row sets both odds); **buildings to let** (`Support/FitVacant`, settings `treasures.interiors.vacant`, pool
+  `#cityworld:furniture/moving_box`): open floors, half of them bare, the rest a few heaps. Measures:
+  `~/.cache/cityworld-work/tools-offices/vacant_map.py` (needs the TRACE line `~/.cache/cityworld-work/sync-trace.sh` adds in a
+  side copy), `~/.cache/cityworld-citykit/rail_line.sh <name> we:10:2:10` (a line through three stations: five trains, none in a
+  world stamped 78, `rail78.sh`). ⚠ A world's stamp comes from the SOURCE's presets: a settings pack cannot change it.
+  **Checked:** 163 vacant floors downtown on his seed, nothing shut off, in the air or dark, 80 with something on them; seen on a
+  client (Vivo): boxes, sheeted desks, the decorators' scaffold. A parked train stands its ten seconds (`trainStationDwell`), then
+  runs; three seen waiting at two stations with time frozen (`tick freeze` first: a client loads slower than ten seconds). A world stamped 78 against released 8.1.0 (289 chunks, two runs of each): 1,088 cells, all window, ore, cobweb and grass
+  dice. **Self-test 10:01 to 10:21 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`vacant-trains-1229.json`; keys, plan hashes, `roads.laid`, railway and language keys equal to `final-1229.json`, FAILED 0).
+  Cyberpunk's last flickering faces are gone (its PLAN.md 6u: 13,231 states, 0 pairs, measured from the files). **In his instances
+  since 10:21:** both hold that build as `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-throughtrains-vacant-
+  ...-1229-1008`; the one before is `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook-0219-cornershops-namesigns.jar`),
+  `CityWork-ReForged` the kit jar of 09:36, `CyberPunk` `cyberpunk-rails-k.jar`. A NEW world is needed.
+  **Round 9, 2026-12-29 afternoon (uncommitted; his words: "I feel like the houses look a little too well-preserved for the
+  Apocalypse style" was a Discord player's remark, *"personally i think its spot on - i wanted 'i am legend" style"*, then
+  *"yeah, unlock the dial for the Apocalypse type in 8.2 please"*):** an Apocalypse's own `decay` settings count in a
+  stamp-82 world (`CityWorldSettings.takeOwnDecay`, called where the generator sets `flatWalls`); a value left at its general
+  default (1.0 / 1.0 / 0.0 / 0.20) still means the style's 0.5 / 0.4 / 0.3 / no fire. **The default stays: do not raise it.**
+  Also: the Customize style switch keeps a pack's numbers, an export from the ruined Nether writes its overworld's, the
+  settings example shows 0.5 for an Apocalypse. No Customize row (offered to him). Measured (`~/.cache/cityworld-decaydial/`:
+  `dial82.sh` makes the worlds, `ruin.py` the share of each house gone): 5% unset, 32% at 1.1; a world stamped 78 asking for
+  1.1 stays at the style's. New self-test key `decay.damage`. **EXAMPLES.md section 26** is the 8.2 text; the wiki has the
+  8.1.0 text of it (an all-ruined Modern world, kept in `~/.cache/cityworld-decaydial/wikiroot/`): the 8.2 release's
+  `gen-wiki.sh --push` replaces it.
+  **Self-test 13:26 to 13:48 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`dial-1229.json`: the 279 keys and `decay.damage`, plan hashes and `roads.laid` equal, FAILED 0). The wiki's preset was
+  loaded through the Presets page on a client with the released 8.1.0 jar (Vivo, `preset-run.sh`); the 8.2 dial on NO client,
+  only in generated worlds. **In his instances since 13:50:** both hold that build as
+  `cityworld-8.1.0+mc1.21.11-hooks82.jar` (stamp `DEPLOYED-8.2-dev-apocalypse-dial-...-1229-1334`; the one before is
+  `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook-1008-throughtrains-vacant.jar`).
+  **Round 10, 2026-12-29 afternoon (uncommitted; his asks of 13:50 to 15:57, word for word in memory
+  `cityworld-planned-workplaces-and-name-signs` and `cityworld-client-addon-city-stuff`):** the blank building sign in the
+  creative Functional Blocks tab (`CityWorldClient.onBuildCreativeTab`: a client with CityWorld only); **station signs**
+  (`BuildingNames` kinds `subway`, `platform`; `SubwayStationLot`, `Subway`); a vacant part joined to a library is library
+  (`EmptyBuildingLot.isToLet`); **name plates on desks** (`Support/DeskPlates`, form `desk` of a `sign_style`, lists
+  `deskPlates.<kind>`, `cities.lots.signs.desks`; by hand: a building sign used on the TOP of a block); **frosted windows**
+  (`Support/FrostedGlass`, `interiors.bathrooms.frosted`, pools `fittings/frosted_glass`, `_pane`): flats' and houses'
+  bathrooms, offices' washrooms. All stamp 82. The kit (its PLAN.md section 13): desk tops run on to a partition behind
+  them, frosted glass and pane, no cushion's or desk edge's picture squeezed.
+  **Checked headless** (his seed, with and without the kit; a neighbourhood): 374, 326 and 73 plates, every fault 0
+  (`~/.cache/cityworld-work/tools-desks/desk_scan.py`); no clear glass in 524 bathrooms (`frost_scan.py`) nor within
+  sight of 1,376 toilets, stalls and basins (`washroom_scan.py <world> x0 x1 z0 z1`), each with `--planted`; the names' scan 0
+  (`signs2_scan.py`, which passes over desk plates and knows a station's boards); a world stamped 78 has no plate and no
+  frosted glass, and differs from 8.1.0 by window, ore and mangrove dice, as two runs of 8.1.0 do.
+  The plan is untouched: the area of his office picture, made by the source of before and after, is equal in every chunk; with
+  his seed, settings AND his own schematics it is his world, and the window he photographed (-294, 71, 609) is frosted
+  (`~/.cache/cityworld-citykit/hisprobe205.sh`; without his schematics that office comes out a shop).
+  **Seen on a client** (Vivo, 1.21.11 NeoForge, with the kit; pictures `~/.cache/cityworld-work/shots-r10/`): a tower's frosted
+  bathrooms beside clear kitchens, two reception plates, an executive's, the station's entrance and platform boards, the sofas
+  and chairs, the sign in the creative tab (after the last hanging sign, before the chests), a plate put on a desk by hand,
+  written and taken off again. **In his instances:** `CyberPunk` since 16:16 (stamp `DEPLOYED-8.2-dev-deskplates-stations-
+  frosted-...-1229-1613`; jar kept as `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-round10.jar`); `CityWork-ReForged`
+  was open: `~/.cache/cityworld-work/deploy-1229c.sh` puts that jar and the kit's of 16:10 there once it is closed (it skips a
+  jar in use, and says which are in). A NEW world is needed for all but the kit's models and the creative tab.
+  **Self-test of that source, 15:49 to 16:28 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`desks-1229.json`: the 280 keys, plan hashes, roads, railway, subway and language keys equal to `dial-1229.json`, FAILED 0).
+  Two signs fewer are meant (37 to 35: a station's big board stands in place of the two small ones over that door), and 56
+  clear panes are frosted. The desk backs were seen on the client too (`shots-r10/s5.png`).
+  **Round 11, 2026-12-29 evening (uncommitted; his asks of 16:55 to 17:20, word for word in memory
+  `cityworld-client-addon-city-stuff`):** "messy roof", "give way signs wrong way around?", a railway cutting a piece out of a
+  road bridge, wooden fences all over industrial lots ("about 3:1"). All stamp 82:
+  - **Hipped roofs of L-shaped houses** (`StructureOnGroundProvider`, ANGLED): a course keeps a cell only under all EIGHT of the
+    course below, and `cornerFacing` turns the corners of a ridge two blocks wide. `~/.cache/cityworld-work/tools-roofs/
+    roof_scan.py`: 28 bare slope sides on his three hipped houses before, 0 after; seen on a client from his own spot.
+  - **A line on the ground passes under a street's raised bridge** (`CountryRailDrawing.drawPiece`: `beneath`); where it would meet
+    the bridge's slope, or runs on its viaduct, the whole street is the low deck (`RoadLot.clearOfRailway`). His bridge
+    (chunk 552,624 of his seed) seen whole on a client; a viaduct over a low deck in generated blocks.
+  - **`cities.lots.metalFences`** (0.75; `Lots` has a flat `Tail` now, so there is room again): the thirds were building, metal, wood.
+  - **Nothing hangs on a road bridge's sides** (`Spawns.foreign`): 27 and 33 of the kit's ducts and air conditioners on his, 0 now.
+  - **The kit's tall give-way sign is out of generation** (its PLAN.md section 13): all 18 found were wrong by the rules of the
+    road, none of the 10 CityWorld stands itself (`road_signs.py`).
+  A world stamped 78 has the roofs of released 8.1.0 (505 stair and roof cells, 0 differ; same packs in both, or every cell does).
+  So has it his bridge, cut as before, and his industrial district (`tools-roofs/old78.sh`: 301,056 cells of the district, 0 differ;
+  round the bridge only water plants, as between two runs of 8.1.0, and 45 cells of buried ore and stone). Not shown: a line at a
+  bridge's SLOPE (none met in the plans searched). Seen, not changed (8.0's): where a single-track line leaves the arches, whose
+  deck is always two tracks wide, for a narrow span, the wide deck's end has no wall across it (8832..8847, 73, 8713..8715).
+  **Self-test 17:39 to 18:07 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`bridge-roofs-1229.json`: the 280 keys, plan hashes and `roads.laid` equal to `desks-1229.json`, FAILED 0); the deployed jar's
+  1,086 classes equal that build's. **In his instances:** `CyberPunk` since 18:08 (stamp `DEPLOYED-8.2-dev-roofs-railbridges-
+  metalfences-...-1229-1742`; jar kept as `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-round11.jar`);
+  `CityWork-ReForged` was open: `~/.cache/cityworld-work/deploy-1229d.sh` puts that jar and the kit's of 16:59
+  (`~/.cache/cityworld-citykit/jars/kit-1229-1659.jar`) there once it is closed (it replaces `deploy-1229c.sh` of round 10; its
+  output, and the `DEPLOYED-` stamps in the folder, say which are in). A NEW world is needed.
+  **Round 12, 2026-12-29 evening (uncommitted; his words of 18:52 in memory `cityworld-interiors-planned-layouts`):** "weird 1 chunk
+  building - with bricks lining inside the windows". An apartment block of one storey and one chunk with stairs in its middle had no
+  room for a hall and flats: every such block was built with NO home, its strips solid. Stamp 82: it is a **home on the ground**
+  (`FlatPlan.home`), and on every floor of flats a strip too narrow for a room, or a wall that parts nothing, is hall
+  (`FlatPlan.landings`). Outside the game (`~/.cache/cityworld-interiors/try.sh home`, `single`, and plain; `-Dquick=true` leaves the
+  planted faults out): 1,440 homes, 0 faults, 4,320 planted faults caught; upper floors keep the same 23,267 flats and their rooms, brick
+  behind windows 46,416 cells to 6,321. His building regenerated and seen on a client (Vivo, `~/.cache/cityworld-work/shots-s12/`); 289
+  chunks round it: `room_map.py` finds 3 cut-off cells in two rooms that are the same in his save. **Cyberpunk** ("yeah fix
+  cyberpunk too"): its leather sofas and office chairs at the leather's own scale (its PLAN.md 6v; seen on the same client).
+  Self-test 19:10 to 19:32 in the side copy: PASS but for the build stamp a copy without `.git` lacks (`storey-1229.json`: 280 keys, plan
+  hashes, roads, railway, subway and language keys equal to `bridge-roofs-1229.json`, FAILED 0). Jars: `~/.cache/cityworld-cyberpunk/spike/
+  cityworld-8.2-dev-round12.jar`, `cyberpunk-rails-l.jar`, put in by `~/.cache/cityworld-work/deploy-1229e.sh` (the `DEPLOYED-` stamps in
+  each instance say which are in). Not run: a stamp-78 comparison of this round (`plansFlats` needs `flatWalls`).
+  **Round 13, 2026-12-29 evening (uncommitted; his asks of 19:33 and 20:07, word for word in memory
+  `cityworld-planned-workplaces-and-name-signs` and `cityworld-client-addon-city-stuff`):** *"put the new signs on sailway stations
+  too"*, *"cloths rails ... should be two blocks tall"*. **Railway stations have their names in big letters**
+  (`StationDrawing.plan(..., named)`, `Plan.boards`, `nameBoard`, `hungBoard`; lettered by `BuildingSigns.railway`; kinds `railway` and
+  `railway_platform`, list `buildingNames.railway` in every language, share `cities.lots.signs.shares.railway`): over the door on a gable
+  or a flat front, along a halt's back, and on every platform, on posts at its ends or under its canopy. An unnamed layout is what it
+  was, so older worlds and the self-test's numbers do not move. New self-test key `stations.named`. **The kit's clothes rails are two
+  halves** (its PLAN.md section 14); `SupportBlocks.setFurniture` joins a piece of several cells, `ShopFloor.shuts` lets a rail stand
+  before a window. **Checked:** outside the game (`~/.cache/cityworld-work/tools-stations/try.sh [real|planted]`, seconds; `draw.py`):
+  21,504 layouts, 0 new faults, every planted one caught; one station of each of 51 sorts on his 204 seed (`hunt-patch.py` in a side
+  copy), all 142 on its lines named, and one name too tall, held to `sizes.tallest` since; 646 rails in his own shop whole and joined
+  (`~/.cache/cityworld-citykit/rails_two.py`, `--planted`). **Seen on a client** (Vivo, `~/.cache/cityworld-work/shots-r13/`): a gabled
+  front, a hung board from both sides, a viaduct from the street. **Self-test 20:26 to 20:56 in the side copy: PASS but for the build stamp a
+  copy without `.git` lacks** (`stations-1229.json`: the 280 keys and the new one, plan hashes, roads, railway, subway and language
+  keys equal to `storey-1229.json`, FAILED 0), on the source before the hung boards' last two rules and the height limit; run again on
+  the final source it ran out of its half hour with other jobs beside it (no failure logged, no verdict): round 14's run covers it. **In his instances since 20:57:** both hold `~/.cache/cityworld-cyberpunk/spike/
+  cityworld-8.2-dev-round13.jar` (stamp `DEPLOYED-8.2-dev-railway-names-...-round13`), `CityWork-ReForged` the kit's
+  `~/.cache/cityworld-citykit/jars/kit-1229-round13.jar`. A NEW world is needed. Not shown: a big terminus's platforms have few boards
+  (its shed leaves no room: small signs stay); a ruined city's stations; a stamp-78 comparison of this round.
+  **Round 14, 2026-12-29 evening (uncommitted; his screenshot of 21:08, "hole in a roof"):** the attic pass of
+  `StructureOnGroundProvider` hollowed the taller wing's gable cell just behind the end tile of a lower wing's ridge (`besideRidge`
+  keeps it; `slopeRoof` returns `Pitched(gable, ridge)`; stamp 82). `~/.cache/cityworld-work/tools-roofs/ridge_holes.py <world> cx0
+  cx1 cz0 cz1 [--planted]`: his cell (73,74,-216) and one more in his save, 0 of 13 pitched roofs in his street regenerated. A roof
+  KIT whose slopes are not stair-shaped may have the same gap: not looked at. Self-test 21:35 to 22:18 in the side copy: PASS but
+  for the build stamp a copy without `.git` lacks (`holes-1229.json`: 281 keys, plan hashes, roads, railway, subway and language
+  keys equal to `stations-1229.json`, FAILED 0; platform names 2,064 to 2,160 are round 13's last two rules).
+  **Round 15, 2026-12-29 night (uncommitted; his "yeah go ahead" of about 20:45): Cyberpunk has the City Kit's rooms, offices,
+  kerbs, stairs, road signs, ATM, letter boxes and gas pump in its own look.** The table, how it is made and what was checked: its
+  PLAN.md 6w. **Here, for it:** a schematic fit-out's `looks` (`SchematicFitOuts`, `Clipboard`; PALETTES.md): the mod's charging
+  posts stand at the three gas stations of a Cyberpunk world, and a Modern world with the mod installed has none of its blocks.
+  Found by looking at it: **a kerb went round no roundabout** (left out since 6.13 with the centre line, when Macaw's kerb had no
+  corners): in an 82 world a kerb with a stair's `shape` does (`RoadLot.kerbTurns`; 12 bends and 7 T-junctions of rings without
+  one before, 0 after). `FitKitchen.food` no longer asks a tall fridge's other half for its food (a WARN of the game's for each, 387 in one city).
+  **Checked:** the kerb scan (`~/.cache/cityworld-citykit/kerb_scan.py`) on one lowrise city: 24 gaps in a kerb line before, 0 after, no
+  lid covered; the City Kit's ring likewise; the same city with the ring's kerbs switched off is else the same. **A world stamped 78
+  against released 8.1.0, rounds 12 to 15** (`~/.cache/cityworld-interiors/stamp78/pair.sh`, two runs of each, a downtown and a
+  neighbourhood of 121 chunks): 0 cells of the downtown differ for good; in the neighbourhood only window, torch and ore dice, as
+  between two runs of 8.1.0. **Self-test 22:20 to 22:51 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`round15-1229.json`: 281 keys, plan hashes, roads, railway, subway and language keys equal to `holes-1229.json`, FAILED 0; the
+  jar's classes equal that build's). **In his instances since 22:51:** both hold `~/.cache/cityworld-cyberpunk/spike/
+  cityworld-8.2-dev-round15.jar` (stamp `DEPLOYED-8.2-dev-gable-hole-ring-kerbs-...-round15`), `CyberPunk` the mod's
+  `cyberpunk-rooms-f.jar` (22:54). A NEW world is needed.
+  **Round 16, the night of 2026-12-29 to 30 (uncommitted; his asks of 23:21 to bed time, word for word in memory
+  `cityworld-planned-workplaces-and-name-signs` and `cityworld-interiors-planned-layouts`).** All stamp 82 unless said:
+  - **An office partition fills its cell at a run's end** (both add-ons: the kit's PLAN.md section 15).
+  - **A wall missing beside an office door** (`FloorGrid`): 21 in his street regenerated before, 1 after.
+  - **Ruined railways** (`worldgen/RailRuin`: a hash of the place, null unless roads or buildings decay there; `decay.railways`): gaps
+    in the track, grown beds, viaduct edges, station roofs and glass, crossings. **A train parked in a ruin stands** (`Railway` writes
+    `Automatic: false`, which both add-ons' trains read; `decay.railways.trains`).
+  - **Customize, More options: Decay amount** (`CityWorldCustomizeScreen.decayAmount`): None and greyed while nothing decays.
+  - **Public buildings are planned** (`Support/CivicPlan` on `FloorGrid`, `WorkFloors.civic`; settings `treasures.interiors.civic`): city
+    hall, courthouse, school, library; police and fire stations through `DataBuildingLot.useOf` (a data kind opts out with
+    `interior.planned: false`). **Warehouses** (`Support/DepotFitter`; `treasures.interiors.warehouses`): racks, a loading bay, an office.
+  - **Large homes** (`Support/GrandPlan`, `FitGrand`; a kind's `cityworld:grand_flats`, `cityworld:lobby`), for Cyberpunk's executive
+    apartments; stairs that wind round their well where a flight is not four high (`BuildingLot.windingStairs`, data kinds only).
+  - **A landing** (`FlatPlan.landing`): a strip round the stairs too narrow for a home, the building going on beside it, fell back on the
+    old grid, whose walls cut two homes in 45 of a Cyberpunk tower off. After: every floor of the 11 chunks of that area's towers is
+    reached from the street (`~/.cache/cityworld-work/stair_walk.py <world> --wide <cx> <cz>...`).
+  - **Glow lichen without a side** (`SupportBlocks.clinging`; NOT gated, a fault of released 8.1.0, about one a chunk of a city): a
+    wall piece from a pool was written with no side to hold on to, which the game draws as a cube in the air. 70 of 1,748 in one
+    downtown and 136 of 174 in another before, 0 after, none lost. New self-test key `readback.clinging`.
+  - **The self-test reads its core chunks once** (three sweeps asked the server thread for each of seven million blocks: a run with other
+    jobs beside it was cut off at its half hour, by a thread dump at work and not stuck).
+  The survey of every other style, what was left alone and why: memory `cityworld-planned-workplaces-and-name-signs`.
+  **Checked headless:** warehouses, a library, offices, police and fire stations by `scripts/office_shop_map.py` (`--kind depot` for a
+  warehouse; `--planted` proves it), faults 0 in whole buildings; a Cyberpunk spire's floors 4 and 10, cut off before, reached now;
+  a ruined line the same in two runs (406 of 2,880 track cells bare, 128 in a whole one), nothing growing on its bed with overgrowth
+  off; ten parked trains of both add-ons with time running (six in a ruin and four told to stand: 0 blocks; four controls: 65 each);
+  **a world stamped 78 against released 8.1.0** (downtown, neighbourhood, warehouses, two runs of each): window, ore and moss dice
+  only, and an Apocalypse line stamped 78 is whole. The last was run before the lichen change, which is meant to reach old worlds.
+  **Seen on a client** (this machine; pictures `~/.cache/cityworld-work/shots-{civic,dorm2,ends,cyend,decay*}`): a hall's counters, a
+  council chamber, a library's desk, police cells, a fire station's dormitory, a warehouse, partition ends in both add-ons' looks, the
+  ruined line, the Decay amount row. A Destroyed world's line in generated blocks only
+  (843 of 2,880 track cells bare). In a Modern world dealt into standing and ruined zones the same line is
+  bare in the three districts its zone map calls ruined (7, 8, 9) and whole in the six others. **Left:** highways between towns
+  have no ruined version; an iron cell door upstairs has neither lever nor button.
+  **Self-test of the final source, 02:44 to 03:07 in the side copy: PASS but for the build stamp a copy without `.git` lacks**
+  (`round16b-1230.json`: the 281 keys and `readback.clinging`, plan hashes, `roads.laid`, stations, railway, subway and language keys
+  equal to `round15-1229.json`, FAILED 0). The run before it (02:10) was cut off by the script's half hour: no verdict, and the report
+  file then lying in `build/selftest` was round 15's. **In his instances:** `CityWork-ReForged` since 03:07 (stamp `DEPLOYED-8.2-dev-
+  civic-warehouses-ruined-rails-...-1230-round16`; jar kept as `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-round16.jar`, its
+  classes equal to the tested build's) with the kit's `kit-1229-round16.jar`; `CyberPunk` since
+  10:37 with that jar and `cyberpunk-rooms-h.jar` (`~/.cache/cityworld-work/deploy-1230.sh`). A NEW world is needed for all but the partition models and the lichen.
+
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
 **Next (owner, 2026-12-26, asked whether to release 8.0.1 for the two Fabric lines): "ok we'll do another change

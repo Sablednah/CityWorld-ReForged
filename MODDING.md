@@ -223,7 +223,9 @@ here a hologram of the tree, on a neon base — `wrap/holo_tree.json`:
 
 A schematic fit-out can wrap a whole schematic the same way: the mod's holographic statues are CityWorld's player
 statues, wrapped (`schematic_fitout/hologram_*.json`), and `leave_out` keeps a schematic out of your look's
-worlds (`schematic_fitout/no_open_fields.json` leaves out every `crops_*` field).
+worlds (`schematic_fitout/no_open_fields.json` leaves out every `crops_*` field). From 8.2 a fit-out's
+`looks` keeps its own block swaps to your look's worlds: the mod's charging posts stand at the gas stations there
+(`schematic_fitout/charging_*.json`), and pumps in every other world.
 
 ## 9. Your own schematics, and your own vehicles
 

@@ -1151,6 +1151,112 @@ blocks again. CityWorld's own `highway` kind is this, in grass, for one country 
 
 **Check:** F3 shows `road kind oldtown:cobbled_lane (side)` as you stand on one.
 
+## 26. A harder-hit Apocalypse: turning the damage up (or down)
+
+The Apocalypse is a city left to the weeds (*I Am Legend*, not *Mad Max*): most of its houses lose a corner of the roof or
+nothing at all. That is on purpose, and it is a default: the `decay` settings turn it up or down. In a world made with
+8.2 or later they count in the **Apocalypse** world type itself; for 7.7 to 8.1 see the end of this example.
+
+`decay.buildingIntensity` is the one to change. The same 20 houses, by how much of them was gone:
+
+| `buildingIntensity` | Gone, on average | What a street looks like |
+|---|---|---|
+| `0.5` (an Apocalypse) | 5% | 12 houses of the 20 hardly touched |
+| `0.8` | 12% | hardly different from the pavement, but 14 of the 20 have a hole somewhere |
+| `1.1` | 29% | every house is hit, and 7 of the 20 have lost more than a third |
+| `1.3` | 58% | shells and rubble: more than half of the houses are more than half gone |
+
+**One player: a preset for the Customize screen.** Save this as
+`config/cityworld/presets/hard_hit_apocalypse.json` in your game folder:
+
+```json
+{
+  "name": "Hard-hit Apocalypse",
+  "style": "APOCALYPSE",
+  "ruinedNether": true,
+  "cityWorldEnd": true,
+  "settings": {
+    "decay": { "buildingIntensity": 1.1, "roadIntensity": 0.6, "oddsOfDecayFire": 0.0, "oddsOfPristineRoad": 0.3 },
+    "overgrowth": { "enabled": true, "intensity": 3.0, "capVines": false },
+    "terrain": { "includeWorkingLights": false, "windingCaves": true, "largeCaverns": true },
+    "features": { "includeSchematics": true, "includeAirborneStructures": false },
+    "world": { "maxBuildingFloors": 40, "wildDecoration": "VANILLA" },
+    "cities": { "rivers": true },
+    "roads": { "skybridges": true },
+    "shops": { "enabled": true },
+    "spawns": { "spawnBaddies": 0.33 },
+    "mobs": {
+      "sewers": ["minecraft:zombie", "minecraft:zombie", "minecraft:zombie", "minecraft:drowned", "minecraft:husk"],
+      "mine": ["minecraft:zombie", "minecraft:zombie", "minecraft:husk", "minecraft:cave_spider"],
+      "bunker": ["minecraft:zombie", "minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager"],
+      "append": false
+    }
+  }
+}
+```
+
+Then *Create New World*, world type **CityWorld: Apocalypse**, **Customize**, **Presets**, and pick *Hard-hit Apocalypse*. From
+8.2 the damage has a row there too, **Decay amount** under *More options*, for trying another amount without the file.
+
+**A server or a modpack: a datapack.** Everything after `"settings":` above, from its opening brace to its closing one, is
+the file `data/cityworld/cityworld/world_settings/apocalypse.json`. The world type is `cityworld:apocalypse`, and the pack has to be
+there before the world is made.
+
+- **`buildingIntensity`**: how many holes a building has, and how big. In an Apocalypse a setting left at its general default
+  is taken as "not set" and gives you the Apocalypse's number back, so write `1.01` for `1.0` here (and in
+  `roadIntensity`), and `0.01` for `0.0` in `oddsOfPristineRoad`.
+- **`roadIntensity`** (an Apocalypse has `0.4`) and **`oddsOfPristineRoad`** (`0.3`: three stretches in ten are whole)
+  are the same for the streets.
+- **`oddsOfDecayFire`**: how much of the rubble burns. `0.0` is an Apocalypse; `0.07` leaves the odd burning wreck.
+- **`terrain.oddsOfPristineBuilding`**: the share of buildings spared altogether. `0.15` beside a high
+  `buildingIntensity` is a city hit hard in places, with whole buildings standing between.
+- **`decay.railways`**: what has become of the railways: `gaps` in the track, `holes` in the viaducts and stations, `growth`
+  on the track's bed. They follow the two intensities above, and trains there stand still unless `trains` is `true`.
+- **`decay.highways`**: the same for the highways between towns: `wear` of the surface, `holes` in the bridges, `growth` on
+  the road. **`trees`** here and in `decay.railways` is how many trees have come up on them, in a world with overgrowth on: `0`
+  for none, `2` for twice as many.
+- **`decay.cables`**: the share of a pack's overhead cables that have parted and hang from their brackets.
+- **`decay.freestanding`**: how hard silos, tanks, biodomes and monuments are hit beside a building as tall. It is `0.5`
+  because they are thin: `0` leaves them standing whole over the ruins, `1` leaves little of them.
+- **`overgrowth.intensity`**: the greenery, `3.0` in an Apocalypse. Less of it shows more of the damage.
+- **Only some of the world ruined:** add `"zones": { "mix": { "standing": 1, "abandoned": 1, "ruined": 2 } }`
+  ([zones](Configuring-CityWorld#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77)).
+
+For a war zone, with rubble burning on dried-out land, there is the **Destroyed** world type (it holds its damage at
+`1.1`).
+
+**On 7.7 to 8.1** the Apocalypse world type holds its damage at `0.5` whatever a settings file says. There, make a
+**CityWorld** (Modern) world in which every district is a ruined zone, which gets what an Apocalypse has: in the preset,
+`"style": "MODERN"` and, in its settings, `"zones": { "mix": { "ruined": 1 } }`. As a datapack that is `modern.json`, for
+the world type `cityworld:city`.
+
+**Check:** a world already made keeps the chunks it has, and one made before 8.2 keeps an Apocalypse's own damage, so try
+a number in a new world.
+
+## 27. Rooms in an empty shell: a schematic CityWorld furnishes (8.2)
+
+A schematic that is all outside (a tower somebody drew for the skyline, a pagoda) can have its inside furnished by CityWorld.
+Say what each storey is in the file beside it, `my_tower.schem.yml`:
+
+```yaml
+GroundLevelY: 1
+Interior: lounges, offices
+```
+
+The names go up from the ground, and the last one is every storey above it: this tower has a lounge at the bottom and offices
+all the way up. `empty` leaves a storey as it was built, so `Interior: empty, hotel_rooms` keeps a lobby you made yourself.
+
+CityWorld looks for the floors in the build: it furnishes where there is a floor to stand on, headroom over it and walls round
+it, puts stairs to a storey that has none, keeps the way from the doors and the stairs clear, and puts nothing where you have
+put a block.
+
+**Which names there are:** those a building kind's floors take (`offices`, `cubicles`, `flats`, `library`, `civic_offices`,
+`courtrooms`, `classrooms`, `storage` and the rest), with `temple`, `hotel_rooms` and `empty`; the table is in
+[Custom Schematics](Custom-Schematics#the-sidecar-odds-depth-and-a-title).
+
+**Check:** `/cityschem` pastes the build as it is in the file, without the rooms: they are furnished as a city is generated. Look at
+one in a new world, with `OddsOfAppearance` turned up while you try it.
+
 ## Checking that a pack is being read
 
 - **The log** at world start: `CityWorld spawns:`, `CityWorld fit-outs:`, `SchematicLibrary: indexed` and the

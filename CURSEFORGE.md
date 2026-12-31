@@ -15,6 +15,23 @@ generated city, more ground than all of Greater London and two and a half New Yo
 
 ![The highrise core at golden hour](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/cityworld-highrise-district-in-golden-hour.jpg)
 
+## Want more than vanilla blocks? Get City Kit
+
+[![CityWorld: City Kit. Recommended for cities that go beyond vanilla blocks: stocked shops, furnished homes, working offices, trains to ride](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/branding/city-kit-banner.jpg)](https://www.curseforge.com/minecraft/mc-mods/cityworld-city-kit)
+
+CityWorld builds its cities from vanilla blocks, so a server can run it and anyone can join with no mods of their own.
+If you're happy to add a mod to the game as well, we recommend **[CityWorld: City Kit](https://www.curseforge.com/minecraft/mc-mods/cityworld-city-kit)**, our own set of blocks made for these cities.
+CityWorld builds with them by itself:
+
+- **Streets:** asphalt with road markings, kerbs, street lights, road signs, fire escapes, and potholes in the industrial districts.
+- **Homes:** fitted kitchens and bathrooms, sofas, staircases with banisters, picket fences and mailboxes.
+- **Shops and work:** stocked shelves, chillers, desks and computers, photocopiers, warehouse racking.
+- **Getting about:** cars to drive, and metro and mainline trains that run by themselves and open their doors at stations.
+
+City Kit needs CityWorld 8.2 or later, and has to be installed on the server and by every player. It is for every
+Minecraft version and loader CityWorld is. Everything in it can be crafted. Start a new world to get all of it.
+**→ [Get City Kit on CurseForge](https://www.curseforge.com/minecraft/mc-mods/cityworld-city-kit)**
+
 ## Three ways in
 
 **1. In the world you already have: `/cityworld`.** It takes you to a CityWorld city at the same X/Z, a dimension of
@@ -210,6 +227,9 @@ towers (with Macaw's Bridges, rope ones too), and a hidden zombie spawner or two
 ![An Apocalypse street](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/apocalypse-street.jpg)
 
 ## Furnished and fitted out — and furniture mods make it more so
+
+**Our pick is [City Kit](https://www.curseforge.com/minecraft/mc-mods/cityworld-city-kit)**, made for CityWorld and described at the top of this page. The mods below
+add to a city as well.
 
 Every building has an interior. Offices and apartment towers, schools and courthouses inside the
 government buildings, museum exhibits, factory control rooms, stocked shops and warehouses — lit,

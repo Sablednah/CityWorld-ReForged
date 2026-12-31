@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "civic"
+  ],
+  "weight": 5,
+  "form": "letters",
+  "colors": [
+    "#2b2925",
+    "#4a4438",
+    "#efe9d8"
+  ],
+  "upper": true,
+  "spacing": 1,
+  "lit": "never"
+}

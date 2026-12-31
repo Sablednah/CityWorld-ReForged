@@ -159,26 +159,29 @@ forms are safe.
 | `basement` | The basements (crates and shelves if left out). |
 | `layout` | `walls` (rooms with doors), `columns` (open floors), `empty`, `random`. |
 | `hall` | A ground floor drawn whole, facing the road: see below. |
+| `planned` | From 8.2, `true` unless you say otherwise: floors are laid out as whole plans, as CityWorld's own buildings are (marked *planned* below). `false`: small rooms side by side, as before 8.2. |
 
 The furnishers:
 
 | Name | What it puts on a floor |
 |---|---|
-| `cityworld:offices` | Offices: desks, meeting tables, a lounge. |
-| `cityworld:cubicles` | Cubicle rows. |
-| `cityworld:lounges` | Sofas, tables, a kitchenette: a lobby, a break floor. |
-| `cityworld:flats` | Apartments: beds, kitchens, living rooms. |
-| `cityworld:civic_offices` | A town hall's desks and counters. |
-| `cityworld:courtrooms` | Courtrooms and a law library. |
-| `cityworld:classrooms` | Classrooms. |
-| `cityworld:library` | Bookshelves and reading tables. |
-| `cityworld:shop` | Shop counters and shelves. |
+| `cityworld:offices` | Offices: desks, meeting tables, a lounge. *Planned.* |
+| `cityworld:cubicles` | Cubicle rows. *Planned.* |
+| `cityworld:lobby` | From 8.2, for `ground`: an apartment block's lobby, with a reception desk, letter boxes and places to sit. *Planned.* |
+| `cityworld:lounges` | Sofas, tables, a kitchenette: a lobby, a break floor. *Planned:* a lobby on the ground, a mess above it. |
+| `cityworld:flats` | Apartments: beds, kitchens, living rooms. *Planned:* flats off a hall. |
+| `cityworld:grand_flats` | From 8.2: large, expensive homes: one to each chunk of a floor, off a landing of its own. *Planned.* |
+| `cityworld:civic_offices` | A town hall's desks and counters. *Planned.* |
+| `cityworld:courtrooms` | Courtrooms and a law library. *Planned.* |
+| `cityworld:classrooms` | Classrooms. *Planned.* |
+| `cityworld:library` | Bookshelves and reading tables. *Planned.* |
+| `cityworld:shop` | Shop counters and shelves. *Planned.* |
 | `cityworld:cafe` | Café tables. |
 | `cityworld:workshop` | Workbenches. |
 | `cityworld:storage` | Crates, shelves and stacks. |
 | `cityworld:kitchens`, `cityworld:bedrooms`, `cityworld:living_rooms`, `cityworld:dining_rooms` | A house's rooms. |
-| `cityworld:bunks` | A watch's quarters: bunks, lockers, a kitchenette, a table. |
-| `cityworld:cells` | Holding cells behind bars, a desk, lockers. |
+| `cityworld:bunks` | A watch's quarters: bunks, lockers, a kitchenette, a table. *Planned.* |
+| `cityworld:cells` | Holding cells behind bars, a desk, lockers. *Planned.* |
 | `cityworld:empty` | Nothing. |
 
 Furniture mods fill these as they fill every building ([Building Palettes](Building-Palettes#furniture)).

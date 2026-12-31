@@ -1,0 +1,19 @@
+{
+  "kinds": [
+    "business"
+  ],
+  "weight": 2,
+  "form": "board",
+  "colors": [
+    "#ffffff",
+    "#12305c"
+  ],
+  "backgrounds": [
+    "#12305c",
+    "#0f4d4d",
+    "#5a1a2b",
+    "#f3f5f7"
+  ],
+  "bold": true,
+  "lit": "some"
+}
