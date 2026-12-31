@@ -604,6 +604,9 @@ On CityWorld's land the lines' plans are about 4% of the profile (`CountryRail`)
 grid of cells and furniture on every floor, whether an atrium opened in it or not (here none did: the F3 line said Apartments like any other). A block of flats whose floors are planned has none now; the dice is thrown all
 the same, so nothing after it moves. Measured on his world's seed and settings, his building with the change and without: without, his floor cell for cell; with, a hall, flats and a front door each on all three
 chunks, one walkable whole (530 cells, 0 cut off; before, 63 of 644). Of 180 chunks round it only the building's own planned otherwise (the rest: road blocks of Ultimate Car Mod, which one of the two copies has, and leaves).
+**All three changes (railways by default, the faster start, no atrium over flats) went to the eleven lines that evening**, each line's self-test passed on exactly the source that was pushed, plan hashes right, no
+`populateLots FAILED`, and against its own earlier 8.2 report each line differs in the same kinds of key (the test world has railways now). `fabric-1.21.1` keeps the 36 error lines it had (Yuushya recipes, word for word).
+**Trap:** 1.20.1 Fabric runs its Gradle on JDK 21 (Loom 1.17 refuses 17), though the line's own code is Java 17: `mc1.20.1-fabric:jdk21` in a lane's queue.
 
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
