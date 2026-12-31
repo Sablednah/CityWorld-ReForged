@@ -247,6 +247,10 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   furnished round their beds. Floors of half slabs, as the tower's are, are made whole, so nothing stands in the air.
   In worlds made with 8.2 or later; setting `treasures.interiors.schematics`.
 - **A schematic fit-out can add a block** at a cell the schematic leaves empty, not only exchange one.
+- **Create's and Minecraft Transit Railway's track on Minecraft 1.20.1** ([#19](https://github.com/Sablednah/CityWorld-ReForged/issues/19)),
+  Forge and Fabric: the railways and the subway are laid in the installed mod's own track, with stations and trains to
+  drive or that keep a timetable, as on 1.21.1. The same settings and the same rows in Customize. Worlds made with 8.2 or
+  later: a world made before has lines begun in rails, and keeps them.
 
 ### Fixed
 - **A silo's filling standing out through its roof.** Silos side by side share their height, but each kept the filling
@@ -319,6 +323,9 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   on open floors of columns: beds, kitchens and sofas of several households in one hall. The rule that gives flats
   their walls never ran (it was read before the building knew it was apartments). In worlds made with 8.2 or
   later; an older world's blocks go on as they began. New worlds are stamped `made_with` 82.
+- **Transit Railway's platform edges on CityWorld's own land** (1.21.1). At a station between towns the edge of the platform
+  was sometimes laid over with plain stone again, by chance of which chunk was made last. New land is right.
+- **The settings for Create's and Transit Railway's track are translated** (1.21.1): those rows were English in every language.
 
 ## 8.1.0 (2026-12-27)
 

@@ -509,6 +509,63 @@ him" were true when written.
   classes equal to the tested build's) with the kit's `kit-1229-round16.jar`; `CyberPunk` since
   10:37 with that jar and `cyberpunk-rooms-h.jar` (`~/.cache/cityworld-work/deploy-1230.sh`). A NEW world is needed for all but the partition models and the lichen.
 
+### The port of 8.2 to the other eleven lines (night of 2026-12-30 to 31)
+
+**His go, 2026-12-31 about 00:03:** "work through the issues from the checklist - not many of them - almost there!! - and i guess start porting it to
+all the other verisons and commiting/pushing code up. I can check the last few issues in morning and hopefully close to this big release :)"
+And on the checklist at 00:02: "will post #17 tomorrow - #19 - can we add mtr and create railway stuff to 1.20.1 as well ?" The release itself is still his word.
+
+**How.** `port-rail2.py <worktree> --base ~/.cache/cityworld-base-r25/src --src ~/.cache/cityworld-base-r26/src`: **r26 is master's `src` at `e4bac2cc`**.
+A further round needs `--base r26` and a new copy as r27; never the same round again on a line that holds it. The tools, each with its use in
+its first line: `~/.cache/cityworld-82port/` (`port-all.sh`, `errs.sh`, `commit-line.sh`, `fast-lane.sh`, `vivo-push.sh`, `vivo-lane.sh`, `vsm.py`, `vivo-report.sh`).
+`/mnt/d` is slow (copying the resources takes minutes): the lanes test a copy of a line on the Linux disk or on Vivo.
+**New in the lines' dialect:** the registry `cityworld:sign_style` and its bind by hand on 1.20.1 and Fabric (`SignStyles`), two constants of
+`TextSigns` on 1.20.1 and 1.21.1, `ConfiguredFeature` in `RailRuin.grow` on 26.3; 26.3 has no carver stage, so it lacks the second drawing of a railway
+(issue #17) on purpose: there is no Terrarium build for it. On 1.20.1 and 1.21.1 the building sign's item looks like paper (no item model component there).
+**A self-test check for the building sign** came with it (`signs.styles`, `signs.recipe`, `signs.words`): the recipe and the sign's own words.
+
+**What was measured.** `scripts/mixin_targets_check.py` BAD 0 on all six Fabric lines; the self-test's report of every line against master's and against
+the line's own 8.1.0 report (`vsm.py`): every line passes with 0 failures and no `populateLots FAILED`.
+
+| line | checks recorded | ERROR lines | against its own 8.1.0 report |
+|---|---|---|---|
+| 1.21.11 (master) | 286 | 0 | |
+| 1.21.11 Fabric | 284 | 0 | nothing gone |
+| 26.1, 26.1 Fabric | 286, 284 | 0, 0 | nothing gone |
+| 26.2, 26.2 Fabric | 308, 284 | 1, 0 | nothing gone |
+| 26.3, 26.3 Fabric | 285, 284 | 1, 0 | nothing gone |
+| 1.21.1 | 292 | 38, all other mods' own | the same |
+| 1.21.1 Fabric | 286 | 36, Yuushya's recipes and Cobblemon's data fixers | the same |
+| 1.20.1, 1.20.1 Fabric | 281, 280 | 0, 0 | `countryrail.check` alone: it checks the lines as Create's and Transit Railway's track too now |
+
+The plan hashes are as in 8.1.0 on every line (the 1.21.1 lines' own ones come from Cobblemon being installed: without it they are master's).
+**Three faults the lines showed that master could not.** On 1.20.1 and 1.21.1 the game reads a text display's `alignment` without asking whether it is there,
+and logged "Display entity: Not a string" at ERROR for every building sign (649 lines in a self-test that passed): `TextSigns` writes it there now. The self-test
+read a sign's words by a method's NAME, which a Fabric run of 1.20.1, 1.21.1 and 1.21.11 does not have: by what it returns now, on all twelve. And the settings rows of
+Create's and Transit Railway's track (24 texts on 1.21.1) were English in every language since 8.1.0: translated (`~/.cache/cityworld-82port/track-texts/`,
+`track_texts.py <worktree>`, then `line_lang.sh <worktree>`, which runs master's `gen_lang.py` on a line).
+**A world-making difference that is no fault.** 26.3 hung a fifth more of City Kit's street dressing than 26.2: on 356 chunks with the same buildings it is
+1,104 (26.2) against 1,033 (26.3), and the rest stands in 85 chunks where 26.3 plans a dense district.
+**Create's and Transit Railway's track on 1.20.1, Forge and Fabric (issue #19; his word: "get it in 1.20.1").** The kits of the 1.21.1 line in that game's form; the
+notes with every number: `~/.cache/cityworld-82port/create-1201.md`; tools and runs: `~/.cache/cityworld-1201rail/` (`tools/readback.py <run>` reads a saved world and the mods' own files
+without CityWorld's code). Measured on production servers (seed 8675309, Create 6.0.8, Transit Railway 4.0.5), the same on both loaders: a whole railway on vanilla land 1,440 of 1,440
+track blocks, 42 curves each an edge of Create's graph, both ends of each track joined; Transit Railway 106 of 106 rails, 160 of 160 platform edges; CityWorld's own land and the
+metro whole too; a Create train under way on its timetable. Nobody has seen it on a client. **What differs from 1.21.1:** a world made before 8.2 keeps its rails (`TrackKits.mayLay`: 8.0
+and 8.1 laid lines there without a record of what each was begun in); a value a setting cannot take reads as its default, where 1.21.1 refuses the file; Create's hand-over tells
+the game's methods by what they take and give, because a shipped 1.20.1 game has other NAMES for them (by name it froze the server for 106 s in one call; a dev run hides that).
+**Found on the way, on 1.21.1 too:** a station on CityWorld's own land could lose Transit Railway's platform edges (0 of 60 in one run, 60 of 60 after): its side chunk lays the station's
+blocks again after the line's. Fixed on all three lines (`CountryRailDrawing.draw`).
+**Issue #17 seen** at the reporter's own place on the ported 1.21.1 line, in a client: Create's track on banks and in cuttings, nothing floating
+(`~/.cache/cityworld-82port/clients/terrarium/`). **All six Fabric lines opened in a production client** with City Kit (Vivo; pictures in the folders beside it): worlds made
+through Customize, no mixin failure, every version alike.
+**A self-test that times out on a busy machine is not a fault yet:** 1.21.1 ran 90 minutes on Vivo beside two game clients without ending, and 27 here; a test whose
+log is silent for an hour may also be gone (one was, taken down with its lane): `watch-lane.sh <line>` notices, `dumps.sh <line>` shows where it is.
+**Both add-ons in one instance** (four worlds of one seed, 361 chunks each): a Cyberpunk world has none of City Kit's street dressing and as many cables as with
+Cyberpunk alone (366 against 363); a Modern one has nothing of Cyberpunk's and the kit's 54,645 blocks are the same, block for block, as with the kit alone.
+**A plain vanilla client** (1.21.11, no loader) joined an 8.2 server, saw the names on the buildings, and hung and wrote a sign by hand.
+**City Kit:** public repo https://github.com/Sablednah/CityWorld-CityKit, CurseForge project 1921672, page `mc-mods/cityworld-citykit`; eight languages.
+Its and Cyberpunk's `.gitignore` had a bare `build/`, which had kept tag folders of that name out of git: fixed in both.
+
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
 **Next (owner, 2026-12-26, asked whether to release 8.0.1 for the two Fabric lines): "ok we'll do another change

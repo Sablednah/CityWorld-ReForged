@@ -75,7 +75,7 @@ with shops, offices and workshops in its arches, and its stations sometimes join
 their district and biome: farm tracks and lanes with grass verges, desert and badlands roads, main roads through
 every few streets, dual carriageways and motorways with a median, and highways between the towns over the hills
 and across the sea, with car parks paved like the road they open onto; a datapack can add road kinds of its own.
-On 1.21.1, **Create** or **Minecraft Transit Railway** lays the railways and the subway in its own track, with
+On 1.20.1 (from 8.2) and on 1.21.1 NeoForge, **Create** or **Minecraft Transit Railway** lays the railways and the subway in its own track, with
 trains to ride or drive; **Improvement Minecarts** gives the stations stops and **Choo Choo** a parked train.
 Customize opens on a short page of the main settings (More options shows the rest), and new chunks generate in
 about 40% less time. Railways start off: turn on **Mainline railways** in Customize. Worlds made before keep their

@@ -53,8 +53,7 @@ language", new "Latest Changes" paragraph).
   twelve lines), English names unchanged (`~/.cache/cityworld-lang/Names.java`, 19,476 names, sha256 e6dc725f...),
   `scripts/sign_scan.py <region dir> --latin`, `~/.cache/cityworld-lang/lang_check.py <lang>` for a new language
   (briefs for translating and porting agents are beside it).
-- **Known gaps:** the map tooltips, schematics' own signs, the add-ons' own texts, and on mc1.21.1 the 24 Create/MTR
-  Customize texts are English; no native speaker has read any language; only 1.21.11 NeoForge and the six Fabric lines
+- **Known gaps:** the map tooltips, schematics' own signs, the add-ons' own texts are English; no native speaker has read any language; only 1.21.11 NeoForge and the six Fabric lines
   were seen on a client (the Fabric rig: `~/dev/CityWorld-addons-fabric/go-lang.sh` and `chain-lang.sh` on Vivo).
 - **Translations arrive** as GitHub issues (label `translation`, form `translation.yml`) and in Discord
   `#translations` (memory `sablecraft-discord-bot`): a file from there is untrusted, keep only the reference's keys.
@@ -112,11 +111,13 @@ was measured and the traps each arc paid for. The entries were moved there verba
 there has since shipped unless a later entry says otherwise. **Grep it before re-deriving anything**; for railways and
 roads the long 8.0 account is its first entry.
 
-### 8.2.0 in hand: built and on `master`, being ported (rounds 1 to 20, 2026-12-27 to 30)
+### 8.2.0 in hand: on all twelve lines, tested and pushed; the release waits for his word (2026-12-31)
 
 **He gave the go on 2026-12-31, 00:00:** "work through the issues from the checklist ... start porting it to all the other verisons and commiting/pushing code up. I can check the last few
 issues in morning". Committed and pushed that night: here, `CityWorld-Cyberpunk` and `CityWorld-CityKit` (GitHub, public, `main`; CurseForge project **1921672**, its id and token are set
-in the repo). **The release itself (version bump, tag, upload, announcement) is still his word.** How far the port is: the end of `HISTORY.md`'s first entry.
+in the repo). **The release itself (version bump, tag, upload, announcement) is still his word.** Every CityWorld line passed its self-test and is pushed; City Kit is on twelve
+branches (`../CityWorld-CityKit-worktrees/`), Cyberpunk on the six NeoForge/Forge ones, its Fabric six being made (`../CityWorld-Cyberpunk-worktrees/`; the record of each port:
+`~/.cache/cityworld-82port/{kit,cyber}-*.md`). The account of the port: the end of `HISTORY.md`'s first entry.
 
 **What each round did, his words' whereabouts, what was measured and what was only seen:**
 `HISTORY.md`, first entry, verbatim. **What a player gets:** CHANGELOG "Unreleased (8.2.0)". His asks word for word: memory.
@@ -138,11 +139,11 @@ in the repo). **The release itself (version bump, tag, upload, announcement) is 
 - **Pictures:** by day on Vivo, `~/dev/CityWorld-jm-rig/run.sh <save> <shots file>` (its script commands `world <save>` opens another
   world in the same session, `fullmap` JourneyMap's map). A save made by a probe has no spawn area: the first minutes are its
   generating, so keep `renderDistance` at 5.
-- **For the port:** the registry `cityworld:sign_style` and its bind by hand (`SignStyles.bind`), two constants in `TextSigns`
+- **What the port needed by hand:** the registry `cityworld:sign_style` and its bind by hand (`SignStyles.bind`), two constants in `TextSigns`
   (1.20.1, 1.21.1), `ConfiguredFeature` in `RailRuin.grow` on 26.3. The TRACE lines, the "PROBE" warnings and
   `CityPlanStress` are out of the source since 2026-12-31: `git apply scripts/trace-lines.patch` brings them back for the three map scripts, `-R` takes them out. Cyberpunk's dependency `[7.5,)` becomes `[8.2,)`; the wiki's Examples 26 is still 8.1.0's text.
-- **Issue #17 (floating railways on Terrarium's Earth) is fixed here only**: it must go to the 1.21.1 and 1.21.11 lines, both loaders
-  (`~/.cache/cityworld-issues/fix17.py`; memory `cityworld-issues-17-19-create`). With 8.2, not before (his word, 2026-12-30).
+- **Issue #17 (floating railways on Terrarium's Earth) is fixed on every line that has Terrarium**, measured and seen at the reporter's own place
+  (memory `cityworld-issues-17-19-create`). It goes out with 8.2, not before (his word, 2026-12-30).
 - **What is left before 8.2, City Kit and Cyberpunk go out is on his checklist** (memory `cityworld-82-launch-checklist`): read his ticks first.
 - **Not done:** the registered-sites API (memory); the tunnel's shoulder caps a metro's height at 47 px and `Railway.SPACING` is one
   number for every pack's cars; a roof kit's slopes against a gable; a single-track line's wide deck end has no wall across it.
@@ -159,14 +160,15 @@ in the repo). **The release itself (version bump, tag, upload, announcement) is 
 - **Porting master's source to the lines** is by the tools in `~/.cache/cityworld-roads710/tools/` (`port-rail2.py
   <worktree> --base <old master src> --src <new master src>`, a three-way merge in the line's dialect; `lost-hunks.py`,
   `vsmaster.py`, `verdict2.py <line>`, `probe2.sh`). The bases are saved copies of master's `src`
-  (`~/.cache/cityworld-base-rN/src`): **r25 is master's `src` as released in 8.1.0**, what every line carries. Run a
+  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r26 is e4bac2cc, what every line carries of 8.2**. Run a
   second round over uncommitted work with `--ours worktree`. ⚠ The tool's resolvers for `CityWorldRegistries` and
   (Fabric) `CityWorldServerEvents` keep the line's file: a NEW registry and its bind must be added by hand there.
 - **After any port, compare the self-test report's KEYS and `roads.laid` with master's**, not only pass/fail. Port
   round 8 dropped the highways between towns AND their self-test check from ten lines, and every self-test passed
   (memory `port-merges-drop-hunks-silently`).
-- **Create and MTR track, their trains, and the metro in a track mod's track are the 1.21.1 line's own**
-  (`integration/`): master has no kits. A port round onto `mc1.21.1` must keep that line's files.
+- **Create and MTR track, their trains, and the metro in a track mod's track are on three lines only** (`integration/`): `mc1.21.1`, and since 8.2
+  `mc1.20.1` and `mc1.20.1-fabric` (there in worlds stamped 82 and later). Master has no kits: a port round onto those lines must keep their files, and a change to
+  the kits goes to all three. Their 27 settings texts: `~/.cache/cityworld-82port/line_texts.sh <worktree>`.
 - **The self-test's plan hashes**: c4b95b7c / 5be00684 / fd6df8c0 (the 1.21.1 lines their own, f29cd995 / 5be00684 /
   fa29df71). They plan without road kinds, so they cannot see a road-kind feature; grep every report for
   `populateLots FAILED` too.

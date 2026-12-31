@@ -150,7 +150,7 @@ dependencies {
 // history): an unknown stamp must never fail a build.
 static String gitOut(File dir, String... args) {
     try {
-        var proc = new ProcessBuilder(args).directory(dir).redirectErrorStream(true).start()
+        var proc = new ProcessBuilder(args).directory(dir).redirectError(ProcessBuilder.Redirect.DISCARD).start()
         var out = proc.inputStream.text.trim()
         return proc.waitFor() == 0 && !out.isEmpty() ? out : null
     } catch (Exception ignored) {
