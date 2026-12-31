@@ -1,0 +1,27 @@
+{
+  "kinds": [
+    "trade"
+  ],
+  "weight": 2,
+  "district_weights": {
+    "shopping": 5,
+    "highrise": 4,
+    "neighborhood": 0,
+    "farm": 0
+  },
+  "form": "board",
+  "colors": [
+    "#ff5bd8",
+    "#3be9ff",
+    "#8dff5c",
+    "#ff6a5f",
+    "#ffd84d"
+  ],
+  "backgrounds": [
+    "#101018",
+    "#16101c",
+    "#0d1518"
+  ],
+  "bold": true,
+  "lit": "always"
+}

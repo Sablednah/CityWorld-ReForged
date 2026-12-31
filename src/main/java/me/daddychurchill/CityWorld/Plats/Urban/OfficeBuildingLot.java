@@ -14,6 +14,12 @@ import me.daddychurchill.CityWorld.Support.SupportBlocks;
 
 public class OfficeBuildingLot extends FinishedBuildingLot {
 
+	@Override
+	protected boolean stripLit() {
+		return contentStyle != ContentStyle.APARTMENTS;
+	}
+
+
 	private static final RoomProvider contentsEmpty = new OfficeWithNothing();
 	private static final RoomProvider contentsRandom = new OfficeWithRandom();
 	private static final RoomProvider contentsCubes = new OfficeWithCubicles();
@@ -39,8 +45,86 @@ public class OfficeBuildingLot extends FinishedBuildingLot {
 
 		rounded = false;
 		contentStyle = residential ? ContentStyle.APARTMENTS : pickContentStyle();
+		flatWalls = platmap.generator.flatWalls;
+		flatsPlanned = platmap.generator.getSettings().interiors.flats().planned();
+		flatStudios = platmap.generator.getSettings().interiors.flats().studios();
+		flatLobbies = platmap.generator.getSettings().interiors.flats().lobbies();
+		offices = platmap.generator.getSettings().interiors.offices();
+		studioStairs();
 		// now and then an office block built round an atrium (it only opens where the building is 2x2 or bigger)
 		atrium = !residential && chunkOdds.playOdds(me.daddychurchill.CityWorld.Support.Odds.oddsSomewhatUnlikely);
+	}
+
+	/** Whether this world's flats are always walled (made with 8.2 or later): see {@link #getFloorsInteriorStyle}. */
+	private final boolean flatWalls;
+
+	/**
+	 * A floor of flats has walls and rooms whatever the building rolled (8.2). {@link #calculateOptions} below was
+	 * meant to see to that and never did: the lot's constructor runs it before {@code contentStyle} is set, so a
+	 * third of the apartment blocks were furnished as flats on open floors of columns, a bed beside a stranger's
+	 * kitchen (measured: 5 chunks of 15; players' reports, 2026-12-27). The lobby keeps the building's own style; a
+	 * block of one storey has flats there instead.
+	 * Only in a world made with 8.2 or later: a half-built block in an older world goes on as it began.
+	 */
+	@Override
+	protected InteriorStyle getFloorsInteriorStyle(int floor) {
+		if (flatWalls && contentStyle == ContentStyle.APARTMENTS && (floor >= 1 || height == 1))
+			return InteriorStyle.WALLS_OFFICES;
+		return super.getFloorsInteriorStyle(floor);
+	}
+
+	private final boolean flatsPlanned;
+	private final boolean flatStudios;
+	private final boolean flatLobbies;
+
+	@Override
+	protected boolean plansLobbies() {
+		return flatLobbies;
+	}
+
+	/** A block of flats that may have studio floors has stairs entered and left at one end (8.2). */
+	private void studioStairs() {
+		if (flatWalls && flatsPlanned && (flatStudios || flatLobbies) && contentStyle == ContentStyle.APARTMENTS
+				|| plansWork())
+			oneSidedStairs();
+	}
+
+	// ---- 8.2: the floors of an office building, planned (Support/OfficePlan) ----------------------------------
+
+	private final me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Offices offices;
+
+	/** An office building in a world made with 8.2; not a vacant one, nor a block of flats. */
+	@Override
+	protected boolean plansWork() {
+		return flatWalls && offices.planned() && !rounded && (contentStyle == ContentStyle.OFFICES
+				|| contentStyle == ContentStyle.CUBICLES || contentStyle == ContentStyle.RANDOM);
+	}
+
+	@Override
+	protected boolean worksLobby(int floor, me.daddychurchill.CityWorld.Support.Surroundings heights) {
+		return me.daddychurchill.CityWorld.Plats.WorkFloors.lobby(this, offices, floor, heights);
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator,
+			me.daddychurchill.CityWorld.Support.RealBlocks chunk, me.daddychurchill.CityWorld.Plats.WorkFloors.Site site) {
+		return me.daddychurchill.CityWorld.Plats.WorkFloors.office(generator, this, chunk, site, offices,
+				contentStyle == ContentStyle.CUBICLES, contentStyle == ContentStyle.OFFICES);
+	}
+
+	@Override
+	protected boolean plansStudios() {
+		return flatStudios;
+	}
+
+	/**
+	 * A block of flats in a world made with 8.2 has its floors planned ({@code treasures.interiors.flats.planned}):
+	 * a hall from the stairs, a front door for each flat. Not one with rounded corners or an atrium, which the plan
+	 * does not know yet: those keep the grid.
+	 */
+	@Override
+	protected boolean plansFlats() {
+		return flatWalls && flatsPlanned && contentStyle == ContentStyle.APARTMENTS && !rounded && !atrium;
 	}
 
 	@Override
@@ -89,7 +173,7 @@ public class OfficeBuildingLot extends FinishedBuildingLot {
 		switch (contentStyle) {
 		case APARTMENTS:
 			// ground floor is the lobby; everything above is flats
-			return floor == 0 ? contentsLounges : contentsFlats;
+			return floor == 0 && !(flatWalls && height == 1) ? contentsLounges : contentsFlats;
 		case OFFICES:
 			switch (chunkOdds.getRandomInt(10)) {
 			case 1:
@@ -142,6 +226,7 @@ public class OfficeBuildingLot extends FinishedBuildingLot {
 
 			// any other bits
 			contentStyle = relativebuilding.contentStyle;
+			studioStairs();
 		}
 
 		return result;

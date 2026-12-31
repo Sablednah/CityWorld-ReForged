@@ -1,0 +1,21 @@
+{
+  "kinds": [
+    "vacant"
+  ],
+  "weight": 20,
+  "form": "board",
+  "colors": [
+    "#b3121d",
+    "#1a1a1a",
+    "#ffffff"
+  ],
+  "backgrounds": [
+    "#ffffff",
+    "#ffe14d",
+    "#b3121d",
+    "#0d4f8b"
+  ],
+  "bold": true,
+  "upper": true,
+  "lit": "never"
+}

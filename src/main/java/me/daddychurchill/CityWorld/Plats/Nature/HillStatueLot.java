@@ -69,5 +69,8 @@ public class HillStatueLot extends ConstructLot {
 				chunk.setBlock(a, y, c, material);
 		}, design, top + 3, Monuments.pickStone(chunkOdds), chunkOdds);
 		generator.reportLocation("statue", design.title, chunk);
+		if (generator.flatWalls && buildingsDecay(generator)) // (until 8.2 it stood whole over any ruin)
+			destroyFreestanding(generator, chunk, top + 1,
+					me.daddychurchill.CityWorld.Support.Wreck.topOf(chunk, top + 1, top + 24), false);
 	}
 }

@@ -1080,6 +1080,472 @@
       "Hôpital|Saint-Michel",
       "Polyclinique|des Lilas",
       "Hôpital|Bon-Secours"
+    ],
+    "buildingNames.apartments": [
+      "Résidence {place}",
+      "Résidence {surname}",
+      "Résidence les {tree}",
+      "Les Jardins de {place}",
+      "Le Clos {surname}",
+      "Immeuble {surname}",
+      "Les Terrasses de {place}",
+      "Villa {surname}",
+      "Le Clos des {tree}",
+      "{n}, {street}",
+      "Résidence du Parc {surname}",
+      "Les {tree}",
+      "Le Hameau des {tree}",
+      "Les Balcons de {place}",
+      "Appartements {surname}",
+      "Résidence {adjective}"
+    ],
+    "buildingNames.offices": [
+      "{surname} & {surname2}",
+      "{surname} & Fils",
+      "Groupe {coined}",
+      "{coined} S.A.",
+      "Cabinet {surname}",
+      "Banque de {place}",
+      "{coined} Assurances",
+      "Immeuble {surname}",
+      "{coined} Conseil",
+      "Bureaux de {place}",
+      "Maison {surname}",
+      "Crédit de {place}",
+      "{surname} & Associés",
+      "{coined} Services",
+      "{n}, {street}",
+      "Comptoir {surname}",
+      "Société {coined}",
+      "Études {surname}"
+    ],
+    "buildingNames.tower": [
+      "Tour {place}",
+      "Tour {surname}",
+      "Tour {coined}",
+      "Siège {coined}",
+      "Centre d'affaires {place}",
+      "Tour {adjective}",
+      "{coined} International",
+      "Siège social {coined}",
+      "Tour de la Bourse {surname}",
+      "Centre {coined}",
+      "Tour des {tree}"
+    ],
+    "buildingNames.vacant": [
+      "À louer",
+      "À vendre",
+      "Bureaux à louer",
+      "Locaux à louer",
+      "À vendre ou à louer",
+      "{floors} étages à louer",
+      "Vendu par {surname}",
+      "Bail à céder",
+      "Acquis par {coined}"
+    ],
+    "buildingNames.shop": [
+      "{goods} {surname}",
+      "{goods} de {place}",
+      "Chez {given}",
+      "Maison {surname}",
+      "{surname} & Fils",
+      "{goods} {given}",
+      "Au Bon {surname}",
+      "{goods} des {tree}",
+      "Chez {surname}",
+      "{surname} Frères",
+      "{goods} & Cie",
+      "Ets {surname}"
+    ],
+    "buildingNames.arcade": [
+      "Galerie {place}",
+      "Passage {surname}",
+      "Grands Magasins {surname}",
+      "Galeries {surname}",
+      "Halles de {place}",
+      "Passage des {tree}",
+      "Bazar de {place}",
+      "Marché couvert de {place}",
+      "Galerie des {tree}",
+      "Bazar {surname}",
+      "Aux Nouveautés {surname}",
+      "Galerie {adjective}"
+    ],
+    "buildingNames.cityhall": [
+      "Mairie de {place}",
+      "Hôtel de Ville de {place}",
+      "Mairie annexe de {place}",
+      "Maison communale de {place}",
+      "Conseil municipal de {place}",
+      "Salle des fêtes {surname}",
+      "Salle {given} {surname}",
+      "Maison du Peuple de {place}"
+    ],
+    "buildingNames.courthouse": [
+      "Palais de Justice de {place}",
+      "Tribunal de {place}",
+      "Cour d'appel de {place}",
+      "Tribunal de commerce de {place}",
+      "Tribunal d'instance de {place}",
+      "Cité judiciaire {surname}",
+      "Cour d'assises de {place}"
+    ],
+    "buildingNames.school": [
+      "École de {place}",
+      "Collège {given} {surname}",
+      "Lycée {surname}",
+      "École primaire de {place}",
+      "École {given} {surname}",
+      "Lycée de {place}",
+      "École des {tree}",
+      "Collège de {place}",
+      "Institution {surname}",
+      "École maternelle de {place}"
+    ],
+    "buildingNames.library": [
+      "Bibliothèque de {place}",
+      "Médiathèque de {place}",
+      "Bibliothèque {surname}",
+      "Bibliothèque municipale de {place}",
+      "Bibliothèque {given} {surname}",
+      "Archives de {place}",
+      "Médiathèque {surname}"
+    ],
+    "buildingNames.museum": [
+      "Musée de {place}",
+      "Musée {surname}",
+      "Galerie {surname}",
+      "Musée des Beaux-Arts de {place}",
+      "Muséum de {place}",
+      "Collection {surname}",
+      "Musée des Sciences de {place}",
+      "Musée {given} {surname}",
+      "Fondation {surname}"
+    ],
+    "buildingNames.factory": [
+      "Usine {surname}",
+      "Forges de {place}",
+      "Manufacture {surname}",
+      "Aciéries de {place}",
+      "Brasserie {surname}",
+      "Ateliers {surname}",
+      "Fonderie de {place}",
+      "{coined} Industries",
+      "Filature {surname}",
+      "Moulin de {place}",
+      "Imprimerie {surname}",
+      "Tanneries de {place}",
+      "Chaudronnerie {surname}",
+      "Moteurs {coined}",
+      "Conserverie {surname}"
+    ],
+    "buildingNames.warehouse": [
+      "Entrepôts {surname}",
+      "Entrepôt de {place}",
+      "Transports {surname}",
+      "{coined} Logistique",
+      "Docks de {place}",
+      "Déménagements {surname}",
+      "Magasins généraux de {place}",
+      "{coined} Fret",
+      "Entrepôt {n}",
+      "Hangar {n}",
+      "Négoce {surname}",
+      "Entrepôt frigorifique de {place}"
+    ],
+    "buildingNames.subway": [
+      "MÉTRO"
+    ],
+    "buildingNames.railway": [
+      "Station {station}"
+    ],
+    "buildingTaglines.apartments": [
+      "Appartements de standing",
+      "Construit en {year}",
+      "Propriété privée",
+      "Complet",
+      "Appartements à louer",
+      "Syndic {surname}",
+      "Livraisons à l'arrière"
+    ],
+    "buildingTaglines.offices": [
+      "Avocats",
+      "Experts-comptables",
+      "Fondé en {year}",
+      "Architectes",
+      "Siège social",
+      "Notaires",
+      "Import-Export",
+      "Assurances",
+      "Ingénieurs-conseils",
+      "Accueil"
+    ],
+    "buildingTaglines.tower": [
+      "Siège social",
+      "Depuis {year}",
+      "{floors} étages de bureaux",
+      "International",
+      "Accueil"
+    ],
+    "buildingTaglines.vacant": [
+      "S'adresser à {surname}",
+      "{coined} Immobilier",
+      "Agence {surname}",
+      "Visites sur rendez-vous"
+    ],
+    "buildingTaglines.shop": [
+      "Depuis {year}",
+      "Maison de confiance",
+      "Ouvert tous les jours",
+      "Qualité et tradition"
+    ],
+    "buildingTaglines.arcade": [
+      "Ouvert tous les jours",
+      "Depuis {year}",
+      "{shops} boutiques",
+      "Boutiques & cafés"
+    ],
+    "buildingTaglines.cityhall": [
+      "Liberté, Égalité, Fraternité",
+      "Construit en {year}",
+      "État civil",
+      "Salle du conseil"
+    ],
+    "buildingTaglines.courthouse": [
+      "Construit en {year}",
+      "Salle {n}",
+      "Justice pour tous"
+    ],
+    "buildingTaglines.school": [
+      "Fondé en {year}",
+      "Visiteurs : s'adresser à l'accueil",
+      "Savoir, c'est pouvoir"
+    ],
+    "buildingTaglines.library": [
+      "Fondé en {year}",
+      "Silence, s'il vous plaît",
+      "Salle de lecture",
+      "Entrée libre"
+    ],
+    "buildingTaglines.museum": [
+      "Fondé en {year}",
+      "Entrée libre",
+      "Nouvelle exposition"
+    ],
+    "buildingTaglines.factory": [
+      "Fondé en {year}",
+      "Porte {n}",
+      "Défense d'entrer",
+      "Réception des marchandises",
+      "Vente directe"
+    ],
+    "buildingTaglines.warehouse": [
+      "Fondé en {year}",
+      "Quai de chargement",
+      "Réception",
+      "Quai {n}",
+      "Vente en gros"
+    ],
+    "buildingTaglines.subway": [
+      "Station {station}"
+    ],
+    "deskPlates.reception": [
+      "Accueil"
+    ],
+    "deskPlates.executive": [
+      "PDG",
+      "{given} {surname}\nDirection",
+      "Le Patron",
+      "{given} {surname}\nDirection générale",
+      "{given} {surname}\nDirection financière",
+      "Le chef a toujours raison",
+      "{given} {surname}\nPrésidence",
+      "Direction générale",
+      "{given} {surname}\nVice-présidence",
+      "Grosse légume",
+      "{given} {surname}\nAssocié",
+      "Le grand manitou",
+      "{given} {surname}\nSecrétariat général",
+      "Le vrai patron",
+      "{given} {surname}",
+      "{given} {surname}\nResponsable de tout"
+    ],
+    "deskPlates.office": [
+      "{given} {surname}",
+      "{given} {surname}\nGestion",
+      "Comptabilité",
+      "{given} {surname}\nVentes",
+      "Ressources humaines",
+      "{given} {surname}\nService juridique",
+      "{given} {surname}\nMarketing",
+      "Paie",
+      "{given} {surname}\nAssistance",
+      "Informatique",
+      "{surname}",
+      "{given} {surname}\nComptabilité",
+      "Employé du mois",
+      "{given} {surname}\nAchats",
+      "{given} {surname}\nEn réunion",
+      "Réclamations"
+    ],
+    "deskPlates.mayor": [
+      "Le Maire",
+      "{given} {surname}\nMaire",
+      "Cabinet du maire",
+      "Silence, s'il vous plaît"
+    ],
+    "deskPlates.judge": [
+      "Le Juge",
+      "Juge {surname}",
+      "{given} {surname}\nMagistrature",
+      "Silence dans la salle"
+    ],
+    "deskPlates.teacher": [
+      "{given} {surname}\nMathématiques",
+      "{given} {surname}\nHistoire",
+      "Sciences",
+      "{given} {surname}\nGéographie",
+      "{given} {surname}\nArts plastiques",
+      "Musique",
+      "{given} {surname}\nLangues",
+      "Défense de courir"
+    ],
+    "deskPlates.school": [
+      "Direction",
+      "{given} {surname}\nDirection",
+      "Secrétariat",
+      "{given} {surname}\nDirection adjointe",
+      "Infirmerie",
+      "Loge",
+      "Objets trouvés"
+    ],
+    "deskPlates.court": [
+      "Greffe",
+      "{given} {surname}\nBarreau",
+      "Archives du tribunal",
+      "{given} {surname}\nHuissier",
+      "Bureau du jury",
+      "{given} {surname}\nParquet",
+      "{given} {surname}\nDéfense"
+    ],
+    "deskPlates.city_hall": [
+      "Secrétariat de mairie",
+      "{given} {surname}\nSecrétariat",
+      "Urbanisme",
+      "{given} {surname}\nLogement",
+      "Autorisations",
+      "Parcs et jardins",
+      "{given} {surname}\nVoirie",
+      "Impôts locaux",
+      "État civil"
+    ],
+    "deskPlates.library": [
+      "Bibliothécaire",
+      "{given} {surname}\nBibliothécaire",
+      "Retours",
+      "Silence"
+    ],
+    "buildingGoods.newsagent": [
+      "Presse",
+      "Journaux",
+      "Tabac-Presse"
+    ],
+    "buildingGoods.greengrocer": [
+      "Primeurs",
+      "Fruits & Légumes"
+    ],
+    "buildingGoods.fishmonger": [
+      "Poissonnerie",
+      "Marée"
+    ],
+    "buildingGoods.butcher": [
+      "Boucherie",
+      "Boucherie-Charcuterie"
+    ],
+    "buildingGoods.apothecary": [
+      "Pharmacie",
+      "Herboristerie"
+    ],
+    "buildingGoods.bookshop": [
+      "Librairie",
+      "Livres"
+    ],
+    "buildingGoods.map_seller": [
+      "Cartes & Plans",
+      "Cartographie"
+    ],
+    "buildingGoods.fletcher": [
+      "Archerie",
+      "Arcs & Flèches"
+    ],
+    "buildingGoods.builder_s_merchant": [
+      "Matériaux",
+      "Maçonnerie"
+    ],
+    "buildingGoods.armourer": [
+      "Armures",
+      "Armurerie"
+    ],
+    "buildingGoods.ironmonger": [
+      "Quincaillerie",
+      "Outillage"
+    ],
+    "buildingGoods.weaponsmith": [
+      "Coutellerie",
+      "Lames"
+    ],
+    "buildingGoods.cobbler": [
+      "Chaussures",
+      "Cordonnerie"
+    ],
+    "buildingGoods.draper": [
+      "Tissus",
+      "Draperie",
+      "Mercerie"
+    ],
+    "buildingTenants": [
+      "{surname} & {surname2}",
+      "{coined} S.A.",
+      "Dr {given} {surname}",
+      "Me {surname}, notaire",
+      "Voyages {coined}",
+      "Cabinet dentaire {surname}",
+      "Comptabilité {surname}",
+      "Éditions {coined}",
+      "Détectives {surname}",
+      "École de danse {surname}",
+      "Optique {surname}",
+      "Gazette de {place}"
+    ],
+    "buildingTrees": [
+      "Tilleuls",
+      "Chênes",
+      "Lilas",
+      "Acacias",
+      "Marronniers",
+      "Peupliers",
+      "Cerisiers",
+      "Platanes",
+      "Rosiers",
+      "Érables",
+      "Glycines",
+      "Saules"
+    ],
+    "buildingAdjectives": [
+      "Royale",
+      "Impériale",
+      "Centrale",
+      "Nouvelle",
+      "Moderne",
+      "Victoria",
+      "Dorée",
+      "Bellevue"
+    ],
+    "buildingQuarters": [
+      "Haut",
+      "Bas",
+      "Vieux",
+      "Nouveau"
     ]
   }
 }

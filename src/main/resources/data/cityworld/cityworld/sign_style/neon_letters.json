@@ -1,0 +1,22 @@
+{
+  "kinds": [
+    "trade"
+  ],
+  "weight": 1,
+  "district_weights": {
+    "shopping": 4,
+    "highrise": 3,
+    "neighborhood": 0,
+    "farm": 0
+  },
+  "form": "letters",
+  "colors": [
+    "#ff3bd0",
+    "#22e6ff",
+    "#7dff4a",
+    "#ff4338",
+    "#ffd23b"
+  ],
+  "bold": true,
+  "lit": "always"
+}

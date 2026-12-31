@@ -80,6 +80,11 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	/** The world's generator: its language is what a sign's fixed words are written in. */
 	private final CityWorldGenerator writtenBy;
 
+	/** Whether the world was made with 8.2 or later ({@code CityWorldGenerator.flatWalls}). */
+	public final boolean madeFlatWalls() {
+		return writtenBy != null && writtenBy.flatWalls;
+	}
+
 	SupportBlocks(CityWorldGenerator generator, LevelAccessor world) {
 		super(generator);
 		this.writtenBy = generator;
@@ -162,7 +167,42 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			setFurniture(x, y, z, material, BlockFace.SELF);
 			return;
 		}
+		if (clings(material)) {
+			setActualBlock(x, y, z, clinging(stateOf(material), x, y, z, BlockFace.SELF));
+			return;
+		}
 		setActualBlock(getActualBlock(x, y, z), material, getDoPhysics(x, z));
+	}
+
+	/** A block that is nothing but the sides it covers: glow lichen, a sculk vein, a clump of resin. */
+	private static boolean clings(Material material) {
+		BlockState state = stateOf(material);
+		return state != null && state.getBlock() instanceof net.minecraft.world.level.block.MultifaceBlock;
+	}
+
+	/**
+	 * Such a block on a side that holds it: the one asked for, else the one across from it, else the floor, a wall or
+	 * the ceiling. One with no side at all is drawn by the game as a cube of lichen hanging in the air (CityWorld's wall
+	 * pieces had been that since they came from a pool: found 2026-12-30, about one a chunk of a city).
+	 */
+	private BlockState clinging(BlockState state, int x, int y, int z, BlockFace wanted) {
+		Direction first = wanted.toDirection();
+		java.util.List<Direction> sides = new java.util.ArrayList<>();
+		if (first != null) {
+			sides.add(first);
+			sides.add(first.getOpposite());
+		}
+		sides.addAll(java.util.List.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST,
+				Direction.UP));
+		for (Direction side : sides) {
+			int bx = x + side.getStepX(), bz = z + side.getStepZ();
+			if (bx < 0 || bx > 15 || bz < 0 || bz > 15)
+				continue;
+			Block behind = getActualBlock(bx, y + side.getStepY(), bz);
+			if (behind.getBlockData().isFaceSturdy(behind.getLevel(), behind.getPos(), side.getOpposite()))
+				return with(state, net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(side), true);
+		}
+		return Blocks.AIR.defaultBlockState();
 	}
 
 	private boolean isType(Block block, Material... types) {
@@ -917,6 +957,8 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	 * painting-on-a-chandelier screenshot. A wall is a wall.
 	 */
 	public final boolean isWallBacking(int x, int y, int z, BlockFace face) {
+		if (lettered != null && isLettered(x, y, z))
+			return false;
 		Block block = getActualBlock(x, y, z);
 		BlockState state = block.getBlockData();
 		Direction direction = face.toDirection();
@@ -928,10 +970,39 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		return !FurnitureTags.isPooled(state);
 	}
 
+	/** Stretches of wall kept bare for a building's name ({@code Support/BuildingSigns}), in cells; null: none. */
+	private java.util.List<int[]> lettered;
+
+	/** Keeps these cells of the walls, {x0, y0, z0, x1, y1, z1} each, from having anything hung on them. */
+	public final void keepLettered(java.util.List<int[]> cells) {
+		lettered = cells == null || cells.isEmpty() ? null : cells;
+	}
+
+	public final boolean isLettered(int x, int y, int z) {
+		if (lettered != null)
+			for (int[] c : lettered)
+				if (x >= c[0] && x <= c[3] && y >= c[1] && y <= c[4] && z >= c[2] && z <= c[5])
+					return true;
+		return false;
+	}
+
 	/** Whether the block at this cell is a door. */
 	public final boolean isDoor(int x, int y, int z) {
 		return getActualBlock(x, y, z).getBlockData()
 				.getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
+	}
+
+	/** The highest cell a street door is kept clear at; below everything: doors are not looked at. */
+	private int doorsUpTo = Integer.MIN_VALUE;
+
+	/** Keeps what is stood about the streets from the cell before a door, up to this height (8.2). */
+	public final void keepDoorsClear(int upTo) {
+		doorsUpTo = upTo;
+	}
+
+	/** Whether the cell is before a door that is kept clear: a dumpster stood in a building's way in (2026-12-28). */
+	public final boolean isBeforeKeptDoor(int x, int y, int z) {
+		return y <= doorsUpTo && isBesideDoor(x, y, z);
 	}
 
 	public final boolean isBesideDoor(int x, int y, int z) {
@@ -965,6 +1036,8 @@ public abstract class SupportBlocks extends AbstractBlocks {
 	public final boolean setFurniture(int x, int y, int z, Material piece, BlockFace facing) {
 		var spec = me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps.furnitureFor(piece);
 		BlockState base = withDirection(stateOf(piece), facing);
+		if (clings(piece))
+			base = clinging(base, x, y, z, facing);
 		// a furniture piece stands dry: a block whose default state never names WATERLOGGED answers the property's
 		// FIRST value for it — true — and Cobblemon's pasture is one (a pasture waterlogged inside a Pokémon Center,
 		// probed 2026-11-13); a piece that belongs in water is placed through setWaterloggedBlock, never here
@@ -1008,6 +1081,12 @@ public abstract class SupportBlocks extends AbstractBlocks {
 			if (i > 0)
 				dropPlaceholderBlockEntity(at[i][0], at[i][1], at[i][2], state);
 		}
+		// (8.2) a piece of several cells that joins its neighbours, a rail of clothes two high: each of its cells is
+		// joined once all of them stand
+		if (spec.reconnect())
+			for (int i = 0; i < cells.size(); i++)
+				if (cells.get(i).block().isEmpty())
+					joinFurniture(at[i][0], at[i][1], at[i][2], base.getBlock());
 		int topY = y;
 		for (int[] cell : at)
 			if (cell[0] == x && cell[2] == z)
@@ -1076,7 +1155,11 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		boolean beside = false;
 		for (int[] d : new int[][] { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 } }) {
 			int nx = x + d[0], ny = y + d[1], nz = z + d[2];
-			if (insideXYZ(nx, ny, nz) && getActualBlock(nx, ny, nz).getBlockData().getBlock() == block) {
+			// (8.2) or of the same class: a pack's sofas join each other whatever their colour, and where a red
+			// one met a black one in a corner only the one set last was asked (8 elbows of 639 sofas in a probe)
+			net.minecraft.world.level.block.Block other = insideXYZ(nx, ny, nz) ? getActualBlock(nx, ny, nz).getBlockData().getBlock() : null;
+			if (other != null && (other == block || other.getClass() == block.getClass()
+					&& other.getClass() != net.minecraft.world.level.block.Block.class && !getActualBlock(nx, ny, nz).getBlockData().isAir())) {
 				reconnect(nx, ny, nz);
 				joinWhenFinished(nx, ny, nz);
 				beside = true;
@@ -1188,6 +1271,14 @@ public abstract class SupportBlocks extends AbstractBlocks {
 		for (int i = 0; i + 1 < props.length; i += 2)
 			state = withNamedValue(state, props[i], props[i + 1]);
 		setActualBlock(x, y, z, state);
+	}
+
+	/** Sets a property of the block that stands here by its name, if it has it and the value. */
+	public final void setNamed(int x, int y, int z, String name, String value) {
+		Block block = getActualBlock(x, y, z);
+		BlockState was = block.getBlockData(), now = withNamedValue(was, name, value);
+		if (now != was)
+			block.setBlockData(now, false);
 	}
 
 	/** Set a property by its serialized name and value, leaving the state alone if either is unknown. */

@@ -335,6 +335,11 @@ public abstract class PlatLot {
 //		burp(generator, 5, false);
 	}
 
+	/** Whether this lot's glazed tiles are ours to turn: a building's are, a schematic's were laid by its builder. */
+	protected boolean laysTiles() {
+		return style == LotStyle.STRUCTURE;
+	}
+
 	public void generateBlocks(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk, DataContext context,
 			int platX, int platZ) {
 
@@ -356,6 +361,10 @@ public abstract class PlatLot {
 
 		// let the specialized platlot do it's thing
 		generateActualBlocks(generator, platmap, chunk, context, platX, platZ);
+
+		// Glazed terracotta turned in fours, so its picture joins up. No dice. (stamp 82)
+		if (generator.flatWalls && laysTiles())
+			me.daddychurchill.CityWorld.Support.TilePattern.apply(chunk, generator.streetLevel);
 
 		// MODERN: give the exposed natural ground of every lot its biome-signature block (sand deserts,
 		// banded badlands, mycelium isles, snowy plains) — so a house yard or farm edge in a desert reads
@@ -449,6 +458,11 @@ public abstract class PlatLot {
 	 */
 	public LootLocation defaultLoot() {
 		return LootLocation.BUILDING;
+	}
+
+	/** {@link #defaultLoot()} of a container at world height {@code y}: a home over a shop has a home's (8.2). */
+	public LootLocation defaultLootAt(int y) {
+		return defaultLoot();
 	}
 
 	/**
@@ -615,6 +629,25 @@ public abstract class PlatLot {
 		int z1 = chunkZ * SupportBlocks.sectionBlockWidth;
 		generator.destroyWithin(x1, x1 + SupportBlocks.sectionBlockWidth, y1, y2, z1,
 				z1 + SupportBlocks.sectionBlockWidth, intensity);
+	}
+
+	/**
+	 * Ruins a thing that stands by itself, from its foot at {@code y1} to its top (8.2, {@code decay.freestanding}): holes
+	 * all the way up it, and what is left hanging comes down. {@code wide}: it is more than this one chunk.
+	 */
+	protected void destroyFreestanding(CityWorldGenerator generator, SupportBlocks chunk, int y1, int y2, boolean wide) {
+		double share = generator.getSettings().freestandingDecay;
+		if (share <= 0.0 || y2 <= y1)
+			return;
+		int x1 = chunkX * SupportBlocks.sectionBlockWidth, z1 = chunkZ * SupportBlocks.sectionBlockWidth;
+		generator.destroyFreestanding(x1, x1 + SupportBlocks.sectionBlockWidth, y1, y2, z1,
+				z1 + SupportBlocks.sectionBlockWidth, share);
+		me.daddychurchill.CityWorld.Support.Wreck.bringDown(generator, chunk, y1, y2, wide);
+	}
+
+	/** Whether the holes made from the chunks beside it stop at this one (8.2): a tank, which is filled up to its own. */
+	public boolean isRuinedAlone() {
+		return false;
 	}
 
 	protected void destroyBuilding(CityWorldGenerator generator, int y, int floors) {

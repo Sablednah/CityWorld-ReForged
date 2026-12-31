@@ -4,6 +4,8 @@
   "package": "me.daddychurchill.CityWorld.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "PistonBaseBlockMixin",
+    "ServerLevelMixin",
     "TagLoaderMixin"
   ],
   "client": [

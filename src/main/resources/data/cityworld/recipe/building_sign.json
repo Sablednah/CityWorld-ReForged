@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "tag": "minecraft:signs"
+    },
+    "I": {
+      "item": "minecraft:ink_sac"
+    }
+  },
+  "pattern": [
+    "SSS",
+    " I "
+  ],
+  "result": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "cityworld_sign": ""
+      },
+      "minecraft:item_name": "{\"translate\": \"cityworld.say.building_sign.15817b89\", \"fallback\": \"Building sign\"}",
+      "minecraft:lore": [
+        "{\"translate\": \"cityworld.say.use_it_on_a_wall_and_write_the_n.a5c61518\", \"fallback\": \"Use it on a wall and write the name.\"}",
+        "{\"translate\": \"cityworld.say.on_top_of_a_desk_it_is_a_small_n.084855a9\", \"fallback\": \"On top of a desk it is a small name plate.\"}",
+        "{\"translate\": \"cityworld.say.hit_the_sign_to_take_it_down.4537da52\", \"fallback\": \"Hit the sign to take it down.\"}"
+      ]
+    }
+  }
+}

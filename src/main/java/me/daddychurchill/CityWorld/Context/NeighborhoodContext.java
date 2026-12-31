@@ -58,6 +58,9 @@ public class NeighborhoodContext extends RuralContext {
 				}
 			}
 		}
+
+		// 8.2: the lots in the middle of a block, behind the houses, are by odds their back yards
+		me.daddychurchill.CityWorld.Support.Gardens.claimBackYards(generator, platmap);
 	}
 
 	@Override

@@ -1,0 +1,18 @@
+{
+  "kinds": [
+    "business",
+    "homes"
+  ],
+  "weight": 2,
+  "form": "letters",
+  "colors": [
+    "#1f2226",
+    "#f4f4f0"
+  ],
+  "font": {
+    "id": "minecraft:uniform",
+    "advance": 5
+  },
+  "upper": true,
+  "lit": "some"
+}

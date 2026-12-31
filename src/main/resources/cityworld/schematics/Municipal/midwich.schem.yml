@@ -6,3 +6,4 @@ OddsOfAppearance: 0.1
 BroadcastLocation: true
 Decayable: false
 Title: "Midwich"
+NoLoot: cityworld_citykit:metal_locker, cityworld_citykit:grey_cabinet

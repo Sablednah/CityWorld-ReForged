@@ -48,12 +48,16 @@ public final class MaterialTags {
     public static final TagKey<Block> BUILD_WOOL = key("cityworld:build/wool");
     public static final TagKey<Block> BUILD_TERRACOTTA = key("cityworld:build/terracotta");
     public static final TagKey<Block> BUILD_GLAZED_TERRACOTTA = key("cityworld:build/glazed_terracotta");
+    /** The glazed tiles whose four-tile picture starts a quarter turn on from the others' (see TilePattern). */
+    public static final TagKey<Block> BUILD_GLAZED_TURNED = key("cityworld:build/glazed_turned");
     public static final TagKey<Block> BUILD_CONCRETE = key("cityworld:build/concrete");
     public static final TagKey<Block> BUILD_CONCRETE_POWDER = key("cityworld:build/concrete_powder");
 
     /** What industrial tanks and silos hold: concrete powders, water, lava — and whatever fluids a
      *  mod tags in (see PALETTES.md; Mekanism ids to be added once verified against its jar). */
     public static final TagKey<Block> BUILD_CHEMICALS = key("cityworld:build/chemicals");
+    /** 8.2: of those, a pack's coloured liquids and nothing else, for what is to be a liquid. Empty as shipped. */
+    public static final TagKey<Block> BUILD_CHEMICAL_FLUIDS = key("cityworld:build/chemical_fluids");
     public static final TagKey<Block> BUILD_STAINED_GLASS = key("cityworld:build/stained_glass");
     public static final TagKey<Block> BUILD_MODERN_STONES = key("cityworld:build/modern_stones");
     /** A paved square's stones (Plats/PlazaLot): two picks per site, the paving and its lines. */
@@ -63,6 +67,8 @@ public final class MaterialTags {
     public static final TagKey<Block> RAIL_VIADUCT_BRICK = key("cityworld:rail/viaduct_brick");
     public static final TagKey<Block> RAIL_VIADUCT_GIRDER = key("cityworld:rail/viaduct_girder");
     public static final TagKey<Block> RAIL_ARCH_FOOTWAY = key("cityworld:rail/arch_footway");
+    /** What the rails lie on (8.2), on a railway of CityWorld's own land and in the subway: gravel while empty. */
+    public static final TagKey<Block> RAIL_BED = key("cityworld:rail/bed");
     /** The roller shutter of a unit in a railway arch (worldgen/ArchUnits). */
     public static final TagKey<Block> RAIL_ARCH_SHUTTER = key("cityworld:rail/arch_shutter");
     /** The machines of a machine shop in a railway arch of an industrial district (worldgen/ArchUnits). */
@@ -138,6 +144,21 @@ public final class MaterialTags {
      *  oriented along the wall by {@code Material.withFaces}). Ships empty: vanilla glass is the fallback. */
     public static final TagKey<Block> FITTINGS_WINDOW = key("cityworld:fittings/window");
     /**
+     * 8.2: the bars of a police cell and the door in them ({@link CellFront}). Bars with a horizontal {@code facing} stand
+     * along that side of their block, in line with the leaf of the door. Empty as shipped: iron bars and an iron door.
+     */
+    public static final TagKey<Block> FITTINGS_CELL_BARS = key("cityworld:fittings/cell_bars");
+    public static final TagKey<Block> FITTINGS_CELL_DOOR = key("cityworld:fittings/cell_door");
+    /**
+     * 8.2: a warehouse's racking ({@link DepotFitter}): the upright, a column of them every few cells, and the beam between two,
+     * whose top is a shelf. Empty as shipped: iron bars and copper slabs.
+     */
+    public static final TagKey<Block> FITTINGS_RACK_UPRIGHT = key("cityworld:fittings/rack_upright");
+    public static final TagKey<Block> FITTINGS_RACK_BEAM = key("cityworld:fittings/rack_beam");
+    /** 8.2: what a bathroom's windows are exchanged for ({@link FrostedGlass}). Empty as shipped: white stained glass. */
+    public static final TagKey<Block> FITTINGS_FROSTED_GLASS = key("cityworld:fittings/frosted_glass");
+    public static final TagKey<Block> FITTINGS_FROSTED_GLASS_PANE = key("cityworld:fittings/frosted_glass_pane");
+    /**
      * Fences, split three ways by where they stand — the owner's call after one look at barbed wire round
      * a park and a stockade round a paddock: {@code fence} is the garden fence of a house railing or a park
      * edge (picket, hedge), {@code farm_fence} the paddock and barn-pen fence (horse, stockade),
@@ -158,6 +179,12 @@ public final class MaterialTags {
      *  the tread ({@code oak_compact_stairs} → {@code oak_railing}, {@code oak_platform}, {@code oak_balcony}).
      *  Ships empty: the vanilla stair run with its under-steps is the fallback. */
     public static final TagKey<Block> FITTINGS_STAIRS = key("cityworld:fittings/stairs");
+    /** (8.2) A building's stairwell, where a pack wants it different from a house's staircase; empty: fittings/stairs. */
+    public static final TagKey<Block> FITTINGS_STAIRWELL = key("cityworld:fittings/stairwell");
+    /** (8.2) The block under a station's stop rail, and a terminus's, for a pack whose trains stop by it
+     *  ({@code Railway.stopBlock}); a stop marker named here marks the stops without Improvement Minecarts. */
+    public static final TagKey<Block> FITTINGS_RAIL_STOP_MARKER = key("cityworld:fittings/rail_stop_marker");
+    public static final TagKey<Block> FITTINGS_RAIL_TERMINUS_MARKER = key("cityworld:fittings/rail_terminus_marker");
     /** The gate in a paddock, pen or zoo fence — vanilla fence gates + Macaw's single-block gates (its
      *  two-tall double gates are left out). Picked with the same odds as the fence, so the pair agrees. */
     public static final TagKey<Block> FITTINGS_GATE = key("cityworld:fittings/gate");
@@ -189,6 +216,21 @@ public final class MaterialTags {
      *  room, at the odds {@code shops.oddsOfAtmInCivic} (Modernlife's ATM ships in it, optional). Empty = none. */
     /** A paved walkway (parks and gardens): Macaw's Paths' pavings; empty without it, the grass path otherwise. */
     public static final TagKey<Block> FITTINGS_PATH = key("cityworld:fittings/path");
+    /** A house's garden (8.2, Support/Gardens). The picket fence: a fence block, whose gate is the block named
+     *  as it with {@code _gate} after it. Empty as shipped: its share of the gardens has a plain wooden fence
+     *  ({@link #FITTINGS_FENCE}'s fences). */
+    public static final TagKey<Block> FITTINGS_GARDEN_FENCE = key("cityworld:fittings/garden_fence");
+    /** A garden's hedge: leaves, set so that they never decay. */
+    public static final TagKey<Block> FITTINGS_HEDGE = key("cityworld:fittings/hedge");
+    /** The mailbox beside a house's gate, standing on a block of the garden's wall, its front to the street.
+     *  Empty as shipped: no mailbox. */
+    public static final TagKey<Block> FITTINGS_HOUSE_MAILBOX = key("cityworld:fittings/house_mailbox");
+    /** A garden's path, and where the block has stairs of its name its low front wall and the step at the gate. */
+    public static final TagKey<Block> FITTINGS_GARDEN_PATH = key("cityworld:fittings/garden_path");
+    /** The flowers of a back yard's beds and borders. */
+    public static final TagKey<Block> FITTINGS_GARDEN_FLOWER = key("cityworld:fittings/garden_flower");
+    /** What stands in a back yard: a potted plant, a bird bath, a compost bin. One block each, on the ground. */
+    public static final TagKey<Block> FITTINGS_GARDEN_DECOR = key("cityworld:fittings/garden_decor");
     /** A park's seats (7.4): a stairs-like block (facing, half, shape) stood where the park's wooden stairs are. */
     public static final TagKey<Block> FITTINGS_PARK_BENCH = key("cityworld:fittings/park_bench");
     /** A screen down each flank of an airship (7.4): a block with a facing, a rectangle fourteen long and four high. */
@@ -213,6 +255,15 @@ public final class MaterialTags {
     public static final TagKey<Block> FITTINGS_RAIL_RUINED = key("cityworld:fittings/rail_ruined");
     public static final TagKey<Block> FITTINGS_RAIL_BUFFER_STOP = key("cityworld:fittings/rail_buffer_stop");
     public static final TagKey<Block> FITTINGS_RAIL_STOP = key("cityworld:fittings/rail_stop");
+    /** The subway's own track (8.2): read before the four pools above by the subway only, for a pack that lays
+     *  another track in its tunnels than on its railways (a monorail under a maglev line). Each is the pool above
+     *  while it is empty. */
+    public static final TagKey<Block> FITTINGS_SUBWAY_RAIL = key("cityworld:fittings/subway_rail");
+    /** The column of a subway hall's pillars above the platform (8.2): a wall as shipped; empty is a full block. */
+    public static final TagKey<Block> FITTINGS_SUBWAY_PILLAR = key("cityworld:fittings/subway_pillar");
+    public static final TagKey<Block> FITTINGS_SUBWAY_RAIL_BOOSTER = key("cityworld:fittings/subway_rail_booster");
+    public static final TagKey<Block> FITTINGS_SUBWAY_RAIL_BUFFER_STOP = key("cityworld:fittings/subway_rail_buffer_stop");
+    public static final TagKey<Block> FITTINGS_SUBWAY_RAIL_STOP = key("cityworld:fittings/subway_rail_stop");
     // the electric line (Railcraft Reborn's electric track, and the battery each station keeps charged)
     public static final TagKey<Block> FITTINGS_RAIL_ELECTRIC = key("cityworld:fittings/rail_electric");
     public static final TagKey<Block> FITTINGS_RAIL_ELECTRIC_BOOSTER = key("cityworld:fittings/rail_electric_booster");
@@ -249,6 +300,32 @@ public final class MaterialTags {
      * roof's tallest mast (an end rod without one). Ships empty.
      */
     public static final TagKey<Block> LIGHT_WARNING = key("cityworld:light/warning");
+    /**
+     * (8.2) A fluorescent strip light, and a broken one that flickers: along a subway's walls where the end rods
+     * were, and on the ceilings of offices, shops and works (settings {@code treasures.interiors.lights}). Empty as
+     * shipped. A block with {@code face} and a horizontal {@code facing}, as a lever has them, is mounted on the
+     * wall or the ceiling it is beside, running along the line.
+     */
+    public static final TagKey<Block> LIGHT_STRIP = key("cityworld:light/strip");
+    public static final TagKey<Block> LIGHT_STRIP_BROKEN = key("cityworld:light/strip_broken");
+
+    /**
+     * A strip light's state mounted on {@code face} ({@code facing}: on a wall the way it looks out from it, on a
+     * ceiling or floor the way it runs). A block with neither property is set along {@code facing} if it has one.
+     */
+    public static net.minecraft.world.level.block.state.BlockState mounted(Material strip,
+            net.minecraft.world.level.block.state.properties.AttachFace face, net.minecraft.core.Direction facing) {
+        net.minecraft.world.level.block.state.BlockState state = strip.getBlockState();
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE))
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE, face);
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, facing);
+        else if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING))
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, facing);
+        else if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS))
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_AXIS, facing.getAxis());
+        return state;
+    }
     /**
      * What hangs from a crane (7.4): one pick for each crane. A quay's derrick hangs a lantern without one; a
      * construction crane hangs nothing. Ships empty.

@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "homes",
+    "trade"
+  ],
+  "weight": 2,
+  "form": "letters",
+  "colors": [
+    "#f6ecd0",
+    "#3a2a1a",
+    "#7a1f2b",
+    "#17324a"
+  ],
+  "italic": true,
+  "lit": "some"
+}
