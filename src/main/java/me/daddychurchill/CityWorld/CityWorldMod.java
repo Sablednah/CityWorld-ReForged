@@ -49,6 +49,9 @@ public class CityWorldMod {
         // data maps, so CityWorld reads the same JSON itself. See CityWorldDataMaps.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 me.daddychurchill.CityWorld.worldgen.CityWorldDataMaps::register);
+        // Minecraft Transit Railway's rails for the railways between cities, where that mod is installed (the kit
+        // names none of its classes: integration/mtr)
+        me.daddychurchill.CityWorld.integration.TrackKits.register(new me.daddychurchill.CityWorld.integration.mtr.MtrTrack());
 
         // Per-world settings are datapack-driven (the cityworld:world_settings registry, registered
         // above), not a per-instance config — see CityWorldSettingsData / PORTING.md top risk #4.

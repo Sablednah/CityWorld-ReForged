@@ -303,6 +303,13 @@ public class CityWorldSettings {
     /** With Railcraft: non-ruined lines electric, a battery per station hall charged from the city (Support/Substations). */
     public boolean electricSubways = true;
     public int stationCharge = CityWorldSettingsData.Subways.STATION_CHARGE;
+    /** What the subway is laid in: "auto", "vanilla", or a train mod's track (subways.track; integration/MetroKits). */
+    public String subwayTrack = CityWorldSettingsData.Railways.TRACK_AUTO;
+    /** A train mod's track: the long bends' radius between rows (subways.bendRadius; integration/MetroLine). */
+    public int subwayBendRadius = CityWorldSettingsData.Subways.BEND_RADIUS;
+    /** A subway in a train mod's track: its interchanges' loops, and its trains ({@code subways.loops}, {@code subways.trains}). */
+    public String subwayLoops = CityWorldSettingsData.Subways.LOOPS_WIDE;
+    public CityWorldSettingsData.Subways.Trains subwayTrains = CityWorldSettingsData.Subways.Trains.DEFAULT;
 
     /** Who turns up, and how often. {@code SpawnProvider} branches on all of these. */
     public double spawnBeings = Odds.oddsLikely;
@@ -791,6 +798,10 @@ public class CityWorldSettings {
         smoothBends = data.subways().smoothBends();
         electricSubways = data.subways().electric();
         stationCharge = data.subways().stationCharge();
+        subwayTrack = data.subways().track();
+        subwayBendRadius = data.subways().bendRadius();
+        subwayLoops = data.subways().loops();
+        subwayTrains = data.subways().trains();
         addons = data.addons();
         driveOnLeft = data.roads().driveOnLeft();
         roadKindsEnabled = data.roads().kinds().enabled();
@@ -976,7 +987,8 @@ public class CityWorldSettings {
         // from the ruined Nether, its overworld's: a pack exported there would else ruin the next world as hard
         CityWorldSettingsData.Decay decay = beforeNether != null ? beforeNether : decayData();
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
-                subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge);
+                subwayStops, oddsOfParkedTrain, trainCarriages, smoothBends, electricSubways, stationCharge, subwayTrack,
+                subwayBendRadius, subwayLoops, subwayTrains);
         CityWorldSettingsData.Roads roads = new CityWorldSettingsData.Roads(driveOnLeft, speedLimitUrban, speedLimitRural,
                 oddsOfSpeedRepeat, includeSkybridges, oddsOfSkybridge, skybridgeMinFloors, oddsOfStreetRope, includeWildBridges,
                 wildBridgeDepth, wildBridgeSpan, oddsOfWildBridge, wildBridgeRegion,

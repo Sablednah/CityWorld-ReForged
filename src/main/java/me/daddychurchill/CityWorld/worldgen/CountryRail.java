@@ -563,6 +563,8 @@ public final class CountryRail {
      */
     /** The stations as they are laid out, by line and district (worldgen/CountryRailDrawing): made once, then read. */
     public final java.util.concurrent.ConcurrentHashMap<Long, Object> stationPlans = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The lines' tracks as a train mod's kit lays them (worldgen/CountryTrack), by key: made once, then read. */
+    public final java.util.concurrent.ConcurrentHashMap<String, Object> kitTracks = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Where a district's subway station is planned when it is joined to the railway station of a line: a chunk of the district. */
     public static int[] joinCell(boolean northSouth) {

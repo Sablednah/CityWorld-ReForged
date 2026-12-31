@@ -424,6 +424,52 @@ public final class CountrySurvey {
                     + "first track at {} {}: {} chunks generated and saved in {} s", ns ? "north-south" : "west-east", line, a[0], a[1],
                     b[0], b[1], pieces, last - first + 1, ctx.streetLevel, ns ? "x" : "z",
                     (ns ? a[0] : a[1]) * 16 + CountryRailDrawing.TRACK, chunks.size(), (System.nanoTime() - began) / 1_000_000_000L);
+            kits(level, ctx, rail, ns, line, from, to);
+        }
+    }
+
+    /**
+     * After a line is generated: each of its tracks (one a segment's track, {@link CountryTrack}) as a train mod's kit
+     * lays it, once the server has had the ticks to hand it to its mod; and every track's blocks for a readback of the
+     * saved region ({@code country-cells.txt}: x, bed, z per block of each track; {@code country-track.txt}: what the
+     * kits planned, a track at a time by its number in the list).
+     */
+    private static void kits(ServerLevel level, CityWorldGenerator ctx, CountryRail rail, boolean ns, int line, int from, int to) {
+        java.nio.file.Path file = java.nio.file.Path.of("country-track.txt"), cellsFile = java.nio.file.Path.of("country-cells.txt");
+        try {
+            java.nio.file.Files.deleteIfExists(file);
+            StringBuilder cells = new StringBuilder();
+            List<me.daddychurchill.CityWorld.integration.StraightTrack> tracks = CountryTrack.along(rail, ctx, ns, line, from, to);
+            for (int k = 0; k < tracks.size(); k++) {
+                var track = tracks.get(k);
+                for (int w = track.from(); w <= track.to(); w++)
+                    cells.append(track.x(w)).append(' ').append(track.railAt(w) - 1).append(' ').append(track.z(w))
+                            .append(' ').append(ns ? "north_south" : "east_west").append(" 0 T").append(k).append('\n');
+                var kit = me.daddychurchill.CityWorld.integration.TrackKits.begunStraight(track);
+                String head = String.format("track %d %s: blocks %d..%d along at %s %d, %d platforms, buffers %s/%s", k, track.key(),
+                        track.from(), track.to(), ns ? "x" : "z", track.across(), track.platforms().size(), track.bufferLow(),
+                        track.bufferHigh());
+                if (kit == null) {
+                    CityWorldMod.LOGGER.warn("SURVEY country kit {}: rails", head);
+                    continue;
+                }
+                List<String> said = List.of();
+                for (int waited = 0; waited < 120; waited++) {
+                    Thread.sleep(1000);
+                    said = level.getServer().submit(() -> kit.surveyStraight(level, ctx, track, null, 0)).join();
+                    if (said.stream().noneMatch(x -> x.contains("still in hand")))
+                        break;
+                }
+                final int index = k;
+                said = level.getServer().submit(() -> kit.surveyStraight(level, ctx, track, file, index)).join();
+                CityWorldMod.LOGGER.warn("SURVEY country kit {}: {}", head, kit.id());
+                for (String x : said)
+                    CityWorldMod.LOGGER.warn("SURVEY country kit {} {}", k, x);
+            }
+            java.nio.file.Files.writeString(cellsFile, cells);
+            level.getServer().submit(() -> level.getServer().saveEverything(true, true, true)).join();
+        } catch (Exception e) {
+            CityWorldMod.LOGGER.warn("SURVEY country kit: could not survey the line's tracks: {}", e.toString());
         }
     }
 }

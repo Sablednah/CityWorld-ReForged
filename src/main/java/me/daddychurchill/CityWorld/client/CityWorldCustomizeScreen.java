@@ -86,6 +86,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private Chance oddsOfTrain; // a train mod's parked trains at the stations (Support/Railway)
     private int trainCarriages; // carried through untouched (no picker yet)
     private int stationCharge; // carried through untouched (no picker yet)
+    private String subwayTrack = CityWorldSettingsData.Railways.TRACK_AUTO; // subways.track: the Metro row
+    private int subwayBendRadius = CityWorldSettingsData.Subways.BEND_RADIUS; // carried through untouched (no picker)
+    private String subwayLoops = CityWorldSettingsData.Subways.LOOPS_WIDE; // (the same)
+    private CityWorldSettingsData.Subways.Trains subwayTrains = CityWorldSettingsData.Subways.Trains.DEFAULT; // (the same)
     private double oddsOfPristineBuilding, overgrowthIntensity; // carried through untouched (no picker yet)
     private double overgrowthMoss;
     // decay group: the two intensities have one row, Decay amount (8.2); the rest is carried through untouched
@@ -293,6 +297,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         smoothBends = data.subways().smoothBends();
         electricSubways = data.subways().electric();
         stationCharge = data.subways().stationCharge();
+        subwayTrack = data.subways().track();
+        subwayBendRadius = data.subways().bendRadius();
+        subwayLoops = data.subways().loops();
+        subwayTrains = data.subways().trains();
         this.roads = data.roads();
         CityWorldSettingsData.Decay dk = data.decay();
         buildingDecayIntensity = dk.buildingIntensity();
@@ -532,21 +540,23 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "own streets, winding round the hills, cut through them, bridged over rivers and tunnelled "
                         + "under the ridges.")));
         addRow(highwaysButton, reach);
-        // cities.railways: a railway beside each highway that is built (worlds made with 8.0 or later)
-        // (one switch for both lands: this row and "Railways between towns" under Roads turn each other. The owner,
-        // 2026-12-20, turned that one on, chose "Cities apart" and found no railway: "i set them to be on")
-        // (8.0, owner 2026-12-21: one row a rail system, its switch and its track together: Off, Automatic, Vanilla
-        // track, then each track mod that is installed and only those)
-        // (8.0, owner 2026-12-23: "metro on/off and mainline on/off are features - but track type - stations/stops on/off
-        // and parked train chances - are "mods" features": the switch here, the rest under Mod support)
+        // cities.railways and roads.kinds.railways (one switch for both lands: the owner, 2026-12-20, turned one on,
+        // chose "Cities apart" and found no railway), with cities.railways.track, in one row (the owner, 2026-12-21:
+        // "a metro/subway option - and a mainline option. that shows automatic, off, vanilla track - and then any
+        // installed track mods")
+        // (owner, 2026-12-23: "metro on/off and mainline on/off are features - but track type - stations/stops on/off
+        // and parked train chances - are "mods" features": the switch here, its track, trains, stops and parked trains
+        // under Mod support)
         CycleButton<Boolean> railwaysButton = onOff("Mainline railways",
-                cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v, null));
+                cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v));
         stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Railways between the cities. On vanilla land (Cities apart, with highways): a line beside each highway, "
                         + "from a station outside one city to a station outside the other, on cuttings, banks, viaducts "
                         + "and through bores. On CityWorld's own land (with road styles): lines from a station in one "
                         + "town to a station in the next, on a viaduct through the busier towns. Either way they cross "
-                        + "the roads on bridges or level crossings.")));
+                        + "the roads on bridges or level crossings. The track they are laid in is under Mod support.")));
+        // a preset with one of the two railway switches on: both, as the row shows
+        setRailways(cities.railways().enabled() || roads.kinds().railways().enabled());
         addRow(railwaysButton, null);
         // cities.maxWater: how much of a city's disc may be sea, which the city then fills in (a player with a
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
@@ -707,8 +717,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, onOff("Sewers", includeSewers, v -> includeSewers = v));
         pair(row, onOff("Cisterns", includeCisterns, v -> includeCisterns = v));
         pair(row, tip(onOff("Metro", includeSubways, v -> includeSubways = v),
-                "Subway lines under the cities: stations under the busier districts, tunnels between them, and an "
-                        + "interchange where two lines cross."));
+                "Subway lines under the cities: stations under the busier districts, tunnels between them, and an"
+                        + " interchange where two lines cross. The track they are laid in is under Mod support."));
         pair(row, onOff("Mines", includeMines, v -> includeMines = v));
         pair(row, onOff("Bunkers", includeBunkers, v -> includeBunkers = v));
         flush(row);
@@ -841,25 +851,68 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         pair(row, tip(cycle("Bank plaza (Modernlife)", PLAZA_CHOICES, bankPlazaRadius,
                 v -> v == 0 ? Say.tr("Off") : Say.tr("%s chunks", v), v -> bankPlazaRadius = v),
                 "With Modernlife: the paved square kept open at a new world's spawn for its bank"));
-        // train mods: nothing is drawn without them (Improvement Minecarts' stops; Choo Choo's trains)
-        // (each rail system its own: cities.railways.stops/oddsOfTrain, subways.stops/oddsOfTrain)
+        // train mods, each rail system its own: the track a train mod lays (Create, Minecraft Transit Railway) and the
+        // trains it comes with; Improvement Minecarts' stops and Choo Choo's parked trains on vanilla rails
+        if (!mainlineMods().isEmpty()) {
+            String[] mainline = trackChoices(cities.railways().track(), mainlineMods());
+            pair(row, tip(cycle("Mainline track", mainline, mainline[0], this::trackLabel,
+                    v -> cities = cities.withRailways(cities.railways().withTrack(v))),
+                    "What the mainline railways are laid in. Automatic: the track of a train mod that is installed"
+                            + " (Create's first, then Minecraft Transit Railway's), so its trains can run from city to"
+                            + " city; Vanilla track: rails with powered rails. A line keeps the track it was begun in."));
+            String[] services = services(cities.railways().trains().service());
+            pair(row, tip(cycle("Mainline trains", services, services[0], this::serviceLabel, v -> {
+                var t = cities.railways().trains();
+                cities = cities.withRailways(cities.railways().withTrains(new CityWorldSettingsData.Railways.Trains(v,
+                        t.siding())));
+            }), "Where the mainline is laid in a train mod's track, the trains each line comes with. Both: one to drive"
+                    + " and, on a main line's second track, one that runs to a timetable (Create's built when a player"
+                    + " first comes near a station); To drive; On a timetable; None: the track and stations only. A"
+                    + " line keeps the trains it was given."));
+        }
+        if (!metroMods().isEmpty()) {
+            String[] metro = trackChoices(subwayTrack, metroMods());
+            pair(row, tip(cycle("Metro track", metro, metro[0], this::trackLabel, v -> subwayTrack = v),
+                    "What the metro is laid in. Automatic: the track of a train mod that is installed (Minecraft"
+                            + " Transit Railway's first, for its tube trains, then Create's), in a world made with road"
+                            + " styles; Vanilla track: rails with powered rails. The whole network keeps the track it"
+                            + " was begun in."));
+            String[] services = services(subwayTrains.service());
+            pair(row, tip(cycle("Metro trains", services, services[0], this::serviceLabel, v -> subwayTrains =
+                    new CityWorldSettingsData.Subways.Trains(v, subwayTrains.mtrCars(), subwayTrains.carriages(),
+                            subwayTrains.siding())),
+                    "Where the metro is laid in a train mod's track, the trains each line comes with: Both (one to"
+                            + " drive, one that runs to a timetable), To drive, On a timetable, or None. A line keeps"
+                            + " the trains it was given."));
+            String[] loops = { CityWorldSettingsData.Subways.LOOPS_WIDE, CityWorldSettingsData.Subways.LOOPS_TIGHT,
+                    CityWorldSettingsData.Subways.LOOPS_NONE };
+            pair(row, tip(cycle("Metro loops", loops, subwayLoops, v -> Say.tr(
+                    v.equals(CityWorldSettingsData.Subways.LOOPS_WIDE) ? "Wide"
+                            : v.equals(CityWorldSettingsData.Subways.LOOPS_TIGHT) ? "Tight" : "None"),
+                    v -> subwayLoops = v),
+                    "Where the metro is laid in a train mod's track: how an interchange's two levels are joined. Wide:"
+                            + " a loop of two wide curves round the station, where there is room for it (else the halls"
+                            + " end in buffers). Tight: the old loop of quarter turns, a chunk across (too tight for"
+                            + " most trains). None: the halls always end in buffers. With vanilla track the metro keeps"
+                            + " its tight loop, whatever this says."));
+        }
         pair(row, tip(onOff("Mainline stops", cities.railways().stops(), v -> cities = cities.withRailways(
                 cities.railways().withStops(v))),
-                "With Improvement Minecarts: every platform of the mainline railways gets its stop block and a sign"
-                        + " naming the station"));
+                "With Improvement Minecarts, on vanilla track: every platform of the mainline railways gets its stop"
+                        + " block and a sign naming the station"));
         pair(row, tip(onOff("Metro stops", subwayStops, v -> subwayStops = v),
-                "With Improvement Minecarts: every platform of the metro gets its stop block and a sign naming the"
-                        + " station"));
+                "With Improvement Minecarts, on vanilla track: every platform of the metro gets its stop block and a"
+                        + " sign naming the station"));
         pair(row, tip(chance("Mainline parked trains", Chance.nearest(cities.railways().oddsOfTrain()),
                 v -> { // where a line ends, and along it
                     cities = cities.withRailways(cities.railways().withOddsOfTrain(v.value));
                     roads = roads.withKinds(roads.kinds().withRailways(roads.kinds().railways().withThroughTrains(v.value)));
                 }),
-                "With a train mod that has trains to stand on rails (Choo Choo): a mainline station's odds of a"
+                "With a train mod that has trains to stand on rails (Choo Choo), on vanilla track: a mainline station's odds of a"
                         + " train waiting at its platforms"));
         pair(row, tip(chance("Metro parked trains", oddsOfTrain, v -> oddsOfTrain = v),
-                "With a train mod that has trains to stand on rails (Choo Choo): a metro station's odds of a train"
-                        + " waiting at a platform"));
+                "With a train mod that has trains to stand on rails (Choo Choo), on vanilla track: a metro station's"
+                        + " odds of a train waiting at a platform"));
         pair(row, tip(onOff("Smooth bends", smoothBends, v -> smoothBends = v),
                 "With Slash Rails: every subway bend is smoothed the first time it loads, as its Track Smoother would"));
         pair(row, tip(onOff("Electric line", electricSubways, v -> electricSubways = v),
@@ -895,16 +948,14 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 v -> roads = roads.withKinds(roads.kinds().withHighwayEvery(v))),
                 "With road styles by district: some main roads are highways, a dual carriageway with a median where"
                         + " they cross farmland and the wild, a main road in town. Needs Narrow roads on."));
-        // 8.0: railways across CityWorld's own land (worldgen/CountryRail); vanilla land has the Land page's row
         // 8.0: highways across the wild between towns on CityWorld's own land (worldgen/CountryHighways)
         pair(row, tip(onOff("Highways between towns", roads.kinds().highways().enabled(),
                 v -> roads = roads.withKinds(roads.kinds().withHighways(roads.kinds().highways().withEnabled(v)))),
                 "On CityWorld's own land, with road styles by district: where a highway's line leaves one town and"
                         + " meets another across hills, farmland or water that the streets do not cross, the highway"
                         + " goes on between them, through the hills in tunnels and over the water on a bridge."));
+        // (8.0: the railways across CityWorld's own land are the Land page's Mainline railways row)
         flush(row);
-        // a preset with one of the two railway switches on: both, as the Mainline railways row shows
-        setRailways(cities.railways().enabled() || roads.kinds().railways().enabled(), null);
         if (!showAll)
             layOutShort();
         applyLand();
@@ -1060,7 +1111,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
                 hiddenSpawners, railDecay, highwayDecay, brokenCables, freestandingDecay);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
-                subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge);
+                subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge, subwayTrack,
+                subwayBendRadius, subwayLoops, subwayTrains);
         CityWorldSettingsData data = new CityWorldSettingsData(
                 features, terrain, spawns, treasures, world, radius, naming, mobs, overgrowth, shops, decay,
                 caves, subways, structures, cities, roads, copyAddons(), zones);
@@ -1610,20 +1662,95 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      * "Vanilla, cities apart": CityWorld's own underground and terrain, the treasure in places that are not built
      * there, and the dials that shape CityWorld's biomes and wild land. By label, as the style locks are.
      */
-    /** Railways on or off on both lands (cities.railways and roads.kinds.railways): one row, Mainline railways. */
-    private void setRailways(boolean on, Object unused) {
+    /** Railways on or off on both lands (cities.railways and roads.kinds.railways). */
+    private void setRailways(boolean on) {
         cities = cities.withRailways(cities.railways().withEnabled(on));
         roads = roads.withKinds(roads.kinds().withRailways(roads.kinds().railways().withEnabled(on)));
     }
 
+    /** A railway row's values: off, and the tracks ({@code cities.railways.track}, {@code subways.track}). */
+    private static final String OFF = "off", AUTO = CityWorldSettingsData.Railways.TRACK_AUTO,
+            VANILLA = CityWorldSettingsData.Railways.TRACK_VANILLA;
+
+    /**
+     * A railway row's choices, the one it shows first: Off, Automatic (only where a train mod's track is installed),
+     * Vanilla track, then each installed mod's track; and a mod's the setting holds whose mod is not installed (so the
+     * row shows what the world has, and nothing is changed by opening the screen).
+     */
+    private static String[] trackChoices(String track, List<String> mods) {
+        List<String> all = new ArrayList<>();
+        if (!mods.isEmpty())
+            all.add(AUTO);
+        all.add(VANILLA);
+        all.addAll(mods);
+        String current = track == null || AUTO.equals(track) ? (mods.isEmpty() ? VANILLA : AUTO) : track;
+        if (!all.contains(current))
+            all.add(current);
+        int at = all.indexOf(current);
+        List<String> rotated = new ArrayList<>(all.subList(at, all.size()));
+        rotated.addAll(all.subList(0, at));
+        return rotated.toArray(new String[0]);
+    }
+
+    private static final String[] SERVICES = { CityWorldSettingsData.Railways.Trains.SERVICE_BOTH,
+            CityWorldSettingsData.Railways.Trains.SERVICE_DRIVE, CityWorldSettingsData.Railways.Trains.SERVICE_TIMETABLE,
+            CityWorldSettingsData.Railways.Trains.SERVICE_NONE };
+
+    /** A trains row's choices, the one the setting holds first. */
+    private static String[] services(String current) {
+        int at = Math.max(0, java.util.Arrays.asList(SERVICES).indexOf(current));
+        String[] rotated = new String[SERVICES.length];
+        for (int k = 0; k < SERVICES.length; k++)
+            rotated[k] = SERVICES[(at + k) % SERVICES.length];
+        return rotated;
+    }
+
+    private Component serviceLabel(String v) {
+        return Say.tr(switch (v) {
+            case CityWorldSettingsData.Railways.Trains.SERVICE_DRIVE -> "To drive";
+            case CityWorldSettingsData.Railways.Trains.SERVICE_TIMETABLE -> "On a timetable";
+            case CityWorldSettingsData.Railways.Trains.SERVICE_NONE -> "None";
+            default -> "Both";
+        });
+    }
+
+    /** The installed train mods whose track the railways between cities can be laid in, in Automatic's order. */
+    private static List<String> mainlineMods() {
+        List<String> mods = new ArrayList<>();
+        for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits())
+            if (kit.available())
+                mods.add(kit.id());
+        return mods;
+    }
+
+    /** The installed train mods whose track the subway can be laid in, in Automatic's order. */
+    private static List<String> metroMods() {
+        return me.daddychurchill.CityWorld.integration.MetroKits.installed();
+    }
+
+    private static final String NO_TRAINS = CityWorldSettingsData.Railways.Trains.SERVICE_NONE;
+
+    private Component trackLabel(String v) {
+        return Say.tr(switch (v) {
+            case OFF -> "Off";
+            case AUTO -> "Automatic";
+            case VANILLA -> "Vanilla track";
+            case "create" -> me.daddychurchill.CityWorld.integration.TrackKits.kits().stream()
+                    .anyMatch(k -> k.id().equals(v) && k.available()) ? "Create" : "Create (not installed)";
+            case "mtr" -> me.daddychurchill.CityWorld.integration.TrackKits.kits().stream()
+                    .anyMatch(k -> k.id().equals(v) && k.available()) ? "Transit Railway" : "Transit Railway (not installed)";
+            default -> v;
+        });
+    }
+
     private static final java.util.Set<String> VANILLA_LAND_IGNORES = java.util.Set.of("Mines", "Bunkers",
-            "Airborne structures", "Caves", "Winding caves", "Large caverns", "Lava fields", "Seas",
+            "Airborne structures", "Metro", "Metro track", "Metro trains", "Metro loops", "Metro stops",
+            "Metro parked trains", "Caves", "Winding caves", "Large caverns", "Lava fields", "Seas",
             "Mountains", "Ores", "Underground fluids", "Decayed nature", "Chests in mines", "Spawners in mines",
             "Chests in bunkers", "Spawners in bunkers", "Spawners in subways", "Chest odds: mines",
             "Chest odds: bunkers", "Mine alcove odds", "Tree style", "Tree density", "Under-floating fill",
             "Ruralness", "Wild plants", "Climate warmth", "Biome scale", "Modded biomes", "Modded biome share",
-            "Rivers", "Oceans", "Ocean share", "Metro", "Metro stops", "Metro parked trains",
-            "Highways between towns");
+            "Rivers", "Oceans", "Ocean share", "Highways between towns");
 
     /** Every option widget by its label, for {@link #applyLand}. */
     private final java.util.Map<String, AbstractWidget> byLabel = new java.util.HashMap<>();
@@ -1774,45 +1901,6 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             for (int i = 0; i < here.size(); i += 2)
                 rawRow(here.get(i), i + 1 < here.size() ? here.get(i + 1) : null);
         }
-    }
-
-    // ---- a rail system's row: off, or the track it is laid in ----
-
-    private static final String OFF = "off", AUTO = "auto", VANILLA = "vanilla";
-
-    /**
-     * The choices of a rail system's row, the current one first: Off, Automatic (only when a track mod is
-     * installed: with none it would be Vanilla track by another name), Vanilla track, then each installed track
-     * mod's (none on this line yet: {@link #trackMods}).
-     */
-    private String[] trackChoices(boolean on) {
-        List<String> mods = trackMods();
-        String current = !on ? OFF : mods.isEmpty() ? VANILLA : AUTO;
-        // the cycle goes round from the current one in the order Off, Automatic, Vanilla track, the mods
-        List<String> ordered = new ArrayList<>();
-        List<String> canonical = new ArrayList<>(List.of(OFF));
-        if (!mods.isEmpty())
-            canonical.add(AUTO);
-        canonical.add(VANILLA);
-        canonical.addAll(mods);
-        int at = canonical.indexOf(current);
-        for (int i = 0; i < canonical.size(); i++)
-            ordered.add(canonical.get((at + i) % canonical.size()));
-        return ordered.toArray(new String[0]);
-    }
-
-    /** The installed track mods a rail system can be laid in, by id; none on this line (the kits are 1.21.1's). */
-    private static List<String> trackMods() {
-        return List.of();
-    }
-
-    private Component trackLabel(String v) {
-        return Say.tr(switch (v) {
-            case OFF -> "Off";
-            case AUTO -> "Automatic";
-            case VANILLA -> "Vanilla track";
-            default -> v;
-        });
     }
 
     private static Component styleLabel(WorldStyle s) {

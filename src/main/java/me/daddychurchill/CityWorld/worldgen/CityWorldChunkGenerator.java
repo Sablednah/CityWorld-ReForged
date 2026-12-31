@@ -4201,7 +4201,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
             if (!context.getSettings().inCityRange(cx, cz))
                 return null;
             var piece = me.daddychurchill.CityWorld.Support.Subway.known(context, cx, cz);
-            if (piece == null || !piece.any())
+            if (piece == null)
+                return null;
+            // a train mod's metro: its long bends draw tunnel in chunks the plan has no piece in (the chunk was
+            // drawn, so its lines are set out already)
+            if (!piece.any() && (me.daddychurchill.CityWorld.integration.MetroKits.of(context) == null
+                    || me.daddychurchill.CityWorld.integration.MetroKits.sweptThrough(context, cx, cz).isEmpty()))
                 return null;
             int lift = 0;
             if (vanillaTerrain()) {

@@ -73,6 +73,7 @@ public final class CityWorldServerEvents {
     public static void onLevelLoad(net.minecraftforge.event.level.LevelEvent.Load event) {
         if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             me.daddychurchill.CityWorld.worldgen.ReservedSites.bind(level);
+            me.daddychurchill.CityWorld.integration.TrackKits.bind(level);
             me.daddychurchill.CityWorld.worldgen.ZooCatalog.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.Vehicles.bind(level.registryAccess());
@@ -106,6 +107,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.TrainCouplings.tick(event.getServer());
             me.daddychurchill.CityWorld.Support.RailSmoothing.tick(event.getServer());
             me.daddychurchill.CityWorld.Support.Substations.tick(event.getServer());
+            me.daddychurchill.CityWorld.integration.TrackKits.tick(event.getServer());
             me.daddychurchill.CityWorld.Support.SignTools.tick(event.getServer());
         }
     }
@@ -116,9 +118,12 @@ public final class CityWorldServerEvents {
     public static void onChunkLoad(net.minecraftforge.event.level.ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level))
             return;
-        if (event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk)
+        if (event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk) {
             me.daddychurchill.CityWorld.Support.RailSmoothing.loaded(level, event.getChunk().getPos().x,
                     event.getChunk().getPos().z, event.isNewChunk());
+            me.daddychurchill.CityWorld.integration.TrackKits.loaded(level, event.getChunk().getPos().x,
+                    event.getChunk().getPos().z);
+        }
         me.daddychurchill.CityWorld.Support.Substations.loaded(level, event.getChunk());
     }
 
@@ -202,6 +207,14 @@ public final class CityWorldServerEvents {
         me.daddychurchill.CityWorld.Support.TrainCouplings.clear();
         me.daddychurchill.CityWorld.Support.RailSmoothing.clear();
         me.daddychurchill.CityWorld.Support.Substations.clear();
+        me.daddychurchill.CityWorld.integration.TrackKits.clear();
+    }
+
+    /** The record of which track each railway line was begun in is saved with the overworld (integration/TrackKits). */
+    @SubscribeEvent
+    public static void onLevelSave(net.minecraftforge.event.level.LevelEvent.Save event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+            me.daddychurchill.CityWorld.integration.TrackKits.save(level);
     }
 
     @SubscribeEvent

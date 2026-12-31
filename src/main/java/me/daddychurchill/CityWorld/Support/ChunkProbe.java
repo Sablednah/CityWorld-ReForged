@@ -1960,6 +1960,10 @@ public final class ChunkProbe {
                 me.daddychurchill.CityWorld.worldgen.CountrySurvey.run(level, spec);
                 return;
             }
+            if (spec.startsWith("survey:metro")) { // the subway in a train mod's track (integration/MetroSurvey)
+                me.daddychurchill.CityWorld.integration.MetroSurvey.run(level, spec);
+                return;
+            }
             if (spec.startsWith("survey:rails")) { // the railways (worldgen/RailwaySurvey)
                 me.daddychurchill.CityWorld.worldgen.RailwaySurvey.run(level, spec);
                 return;
