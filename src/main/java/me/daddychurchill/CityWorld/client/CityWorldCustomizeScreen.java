@@ -544,7 +544,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // and parked train chances - are "mods" features": the switch here, its track, trains, stops and parked trains
         // under Mod support)
         CycleButton<Boolean> railwaysButton = onOff("Mainline railways",
-                cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v));
+                railwaysOn(), v -> setRailways(v));
         stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Railways between the cities. On vanilla land (Cities apart, with highways): a line beside each highway, "
                         + "from a station outside one city to a station outside the other, on cuttings, banks, viaducts "
@@ -552,7 +552,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + "town to a station in the next, on a viaduct through the busier towns. Either way they cross "
                         + "the roads on bridges or level crossings. The track they are laid in is under Mod support.")));
         // a preset with one of the two railway switches on: both, as the row shows
-        setRailways(cities.railways().enabled() || roads.kinds().railways().enabled());
+        setRailways(railwaysOn());
         addRow(railwaysButton, null);
         // cities.maxWater: how much of a city's disc may be sea, which the city then fills in (a player with a
         // terrain pack, and the owner's west-coast city on Terrarium's Earth: "a bite of ocean into flat ground")
@@ -1565,6 +1565,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      * "Vanilla, cities apart": CityWorld's own underground and terrain, the treasure in places that are not built
      * there, and the dials that shape CityWorld's biomes and wild land. By label, as the style locks are.
      */
+    /** Whether the Mainline railways row is on: where either land's switch is, and where neither says (a new world, 8.2). */
+    private boolean railwaysOn() {
+        var apart = cities.railways().asked();
+        var grid = roads.kinds().railways().asked();
+        return apart.orElse(false) || grid.orElse(false) || apart.isEmpty() && grid.isEmpty();
+    }
+
     /** Railways on or off on both lands (cities.railways and roads.kinds.railways). */
     private void setRailways(boolean on) {
         cities = cities.withRailways(cities.railways().withEnabled(on));

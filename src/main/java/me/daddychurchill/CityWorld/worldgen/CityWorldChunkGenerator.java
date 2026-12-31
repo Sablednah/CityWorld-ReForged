@@ -893,7 +893,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     // railways beside the highways that are built (cities.railways; off in a world made before 8.0,
                     // whose chunks already made would meet a line that stops at them)
                     var lines = citiesConfig().railways();
-                    railways = highways != null && lines.enabled() && madeWith() >= MADE_WITH_ROAD_KINDS
+                    railways = highways != null && lines.enabled(flatWalls()) && madeWith() >= MADE_WITH_ROAD_KINDS
                             ? new Railways(citySites, highways, (x, z) -> {
                                 for (int y = highest; y >= lowest; y -= cell)
                                     if (surface.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, y, z)) > 0.390625)

@@ -289,7 +289,7 @@ public class CityWorldSettings {
     public boolean narrowRoads = true;
     /** One main road in every this many is a highway (roads.kinds.highwayEvery, 8.0); 0 for none. */
     public int highwayEvery = 3;
-    /** Railways across CityWorld's own land (roads.kinds.railways; worldgen/CountryRail): off unless asked for. */
+    /** Railways across CityWorld's own land (roads.kinds.railways; worldgen/CountryRail): on in a world made with 8.2 or later. */
     public CityWorldSettingsData.CountryRailways countryRailways = CityWorldSettingsData.CountryRailways.DEFAULT;
     /** Highways across the gaps between towns on CityWorld's own land (roads.kinds.highways, 8.0). */
     public CityWorldSettingsData.CountryHighways countryHighways = CityWorldSettingsData.CountryHighways.DEFAULT;
