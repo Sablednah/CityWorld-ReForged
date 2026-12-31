@@ -738,7 +738,7 @@ lowrise districts (the mall keeps its own whatever these say).
 | `oceans` | see below | Deep oceans on CityWorld's own land (7.0). **Oceans** and **Ocean share** in Customize. |
 
 **Building signs by hand** (8.2, `lots.signs.byHand`). No mod is needed on the player's side.
-- **Make one:** three signs of any wood in a row, and an ink sac under the middle one. In the creative inventory it is in Functional Blocks, beside the signs, when your own game has CityWorld.
+- **Make one:** three signs of any wood in a row, and an ink sac under the middle one. In the creative inventory it is in Functional Blocks, beside the signs, when your own game has CityWorld. It looks like an oak sign in the inventory; on Minecraft 1.20.1 and 1.21.1 it looks like a sheet of paper, named "Building sign".
 - **Put it up:** use it on a wall, and write the name in the game's own sign screen. A line that ends in ` +` goes on in the next one; a last line in brackets is a small line under the name.
 - **Take it down:** hit the wall it hangs on. The sign drops, with its text, colours and size, and the block stays. A sign whose wall is broken, blown up or pushed away drops too.
 - **On a desk:** use the sign on the **top** of a block and it stands there as a small name plate, its face to you. An empty hand writes it, a dye colours it, a hit takes it.

@@ -3332,7 +3332,8 @@ everything outside a box.
 run where it counts.** WSLg renders in software: the client idles at ~28 fps on a menu and drops to
 single digits in-world with terrain loading, and JourneyMap's own `RegionTexture.bindRegionTexture`
 throws `IllegalArgumentException` every frame against that GL stack. Any overlay cost is far below
-that noise. `-Dcityworld.mapstress=true` logs fps and frame time every five seconds on the client, so
+that noise. `-Dcityworld.mapstress=true` (taken out of the source on 2026-12-31 with the other diagnostic lines:
+`scripts/trace-lines.patch` brings it back) logs fps and frame time every five seconds on the client, so
 the measurement is one run on real hardware: note the frame time at `/citymap keep 2000`, then at
 `/citymap keep 200`, and compare. Measured growth for context: **~2 overlays and ~5.5 shapes per
 platmap**, and straight-line travel sweeps a 7-platmap-wide band, so roughly **12 overlays per 160

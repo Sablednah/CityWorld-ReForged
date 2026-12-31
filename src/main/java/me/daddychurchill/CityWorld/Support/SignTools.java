@@ -700,6 +700,12 @@ public final class SignTools {
         stand(level, fit.design, side, side.getStepX() != 0 ? plane : fit.along, fit.foot, side.getStepX() != 0 ? fit.along : plane, id);
     }
 
+    /** The entity the game makes of one of a sign's displays ({@link TextSigns#data}), in no world yet. */
+    public static net.minecraft.world.entity.Entity load(ServerLevel level, CompoundTag data) {
+        data.putString("id", "minecraft:text_display");
+        return EntityType.loadEntityRecursive(data, level, EntitySpawnReason.TRIGGERED, e -> e);
+    }
+
     /** Stands a sign's displays in the world; {@code id}: the tag of the sign it was, or null for a new one. */
     private static void stand(ServerLevel level, SignDesign design, Direction side, double x, double y, double z, String id) {
         String of = id == null ? UUID.randomUUID().toString() : id.substring(TextSigns.ID.length());

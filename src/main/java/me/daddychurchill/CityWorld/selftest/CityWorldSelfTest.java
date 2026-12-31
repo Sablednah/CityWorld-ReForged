@@ -300,6 +300,7 @@ public final class CityWorldSelfTest {
             checkFindables(server);
             checkLanguage(server);
             checkTiles();
+            checkBuildingSign(server);
             checkWreck(server);
             checkVaultLootTiers(server);
             checkLinkedLoot(server);
@@ -3910,6 +3911,51 @@ public final class CityWorldSelfTest {
         if (!laid.toString().equals("neeswnsw") || !tag)
             fail("glazed tiles: a floor's four are laid " + laid + " (n e / w s, each with its turned colour's after it)"
                     + (tag ? "" : ", and #cityworld:build/glazed_turned does not name pink"));
+    }
+
+    /**
+     * The building sign (8.2): its styles are read and bound, and three signs over an ink sac make just what
+     * {@code SignTools} takes for a new one (the recipe writes the item out in full, in each version's own form).
+     */
+    private void checkBuildingSign(net.minecraft.server.MinecraftServer server) {
+        int styles = me.daddychurchill.CityWorld.worldgen.SignStyles.count();
+        report.put("signs.styles", String.valueOf(styles));
+        if (styles < 31)
+            fail("building signs: expected CityWorld's 31 styles, got " + styles);
+        var made = craftedSign(server.overworld());
+        var blank = me.daddychurchill.CityWorld.Support.SignTools.item(null);
+        boolean same = net.minecraft.world.item.ItemStack.isSameItemSameComponents(made, blank);
+        report.put("signs.recipe", same ? "a new sign" : "another item");
+        if (!same)
+            fail("building signs: three signs over an ink sac make " + made + ", not a new building sign");
+        // its words, read off the entities the game makes of it: how a text is saved differs by version
+        var design = new me.daddychurchill.CityWorld.Support.SignDesign("Test Street", "", me.daddychurchill.CityWorld.Support.SignDesign.Size.NORMAL,
+                0.5, 0x202020, 0xF0F0F0, false, false, false, false, 0, false, false, "", 0, "");
+        List<String> said = new ArrayList<>();
+        try {
+            var read = net.minecraft.world.entity.Display.TextDisplay.class.getDeclaredMethod("getText");
+            read.setAccessible(true);
+            for (var data : me.daddychurchill.CityWorld.Support.TextSigns.data(8.5, 200, 8.5, net.minecraft.core.Direction.NORTH, design,
+                    design.parts(), 1, "selftest")) {
+                String text = ((net.minecraft.network.chat.Component) read.invoke(me.daddychurchill.CityWorld.Support.SignTools.load(server.overworld(), data))).getString();
+                if (!text.isBlank())
+                    said.add(text);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            said.add(e.toString());
+        }
+        report.put("signs.words", said.toString());
+        if (!said.equals(List.of("Test Street")))
+            fail("building signs: a sign of \"Test Street\" says " + said);
+    }
+
+    private static net.minecraft.world.item.ItemStack craftedSign(ServerLevel level) {
+        var sign = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_SIGN);
+        var ink = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.INK_SAC);
+        var none = net.minecraft.world.item.ItemStack.EMPTY;
+        var grid = net.minecraft.world.item.crafting.CraftingInput.of(3, 2, List.of(sign, sign, sign, none, ink, none));
+        return level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, level)
+                .map(r -> r.value().assemble(grid, level.registryAccess())).orElse(none);
     }
 
     /**

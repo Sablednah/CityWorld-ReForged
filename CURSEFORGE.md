@@ -49,7 +49,17 @@ out for the server.
 
 ## Latest Changes and New Features
 
-**New in 8.1.0: CityWorld in your language.** The Customize screens and the commands now speak **简体中文, Español,
+**New in 8.2.0: buildings with real rooms.** An apartment block has a hall on each floor, front doors, and homes
+behind them with fitted kitchens and bathrooms. Offices have cubicles, private offices, meeting rooms and washrooms;
+shops have tills and rows of goods laid out by trade; and city halls, courts, schools, libraries, police and fire
+stations, warehouses and factories are planned the same way. **Houses have gardens**, with fences, hedges, gates and
+back yards. **Buildings have names** on their walls, from carved stone to neon, and three signs and an ink sac make one
+to write, dye and hang yourself. **An Apocalypse is a harder place:** railways and highways have fallen into ruin with
+the woods grown back over them, silos and tanks are broken all the way up, and **Decay amount** in Customize sets how
+bad it gets. Nearly all of this is in worlds made with 8.2: an older world carries on as it was. And our own set of
+blocks for these cities, **City Kit**, is out: see the top of this page.
+
+**In 8.1.0: CityWorld in your language.** The Customize screens and the commands now speak **简体中文, Español,
 Français, Deutsch and Português**, and a world is written in a language of its own: street signs, station boards,
 shop fronts, and the names of its streets, towns, people and shops. A new world takes your game's language by
 itself. The translations are a machine's and want a native speaker's eye: see **In your language** below for where
