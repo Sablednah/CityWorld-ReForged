@@ -247,6 +247,17 @@ if [ "${PARSE_FAILS:-0}" -ge 1 ]; then
     exit 1
 fi
 
+# Saved data the game cannot read: it logs one line and goes on with a default (a block display of air). On 26.3 a
+# block is {id, properties} where it was {Name, Properties}: the bodies of 8.2's desk plates were written the old way,
+# and forty such lines stood in the log of a passing run until a client showed plates with no body (2026-12-31).
+DECODE_FAILS="$(grep -ac "Failed to decode value" "$LOG" || true)"
+echo "   saved data that failed to read back: $DECODE_FAILS"
+if [ "${DECODE_FAILS:-0}" -ge 1 ]; then
+    echo "!! FAIL — $DECODE_FAILS value(s) written in a form this version of the game does not read. Offenders:" >&2
+    grep -a "Failed to decode value" "$LOG" | sed "s/.*Failed to decode value/     /" | cut -c1-200 | sort -u | head -10 >&2
+    exit 1
+fi
+
 if grep -q "SELFTEST: PASS" "$LOG"; then
     echo ">> PASS — Minecraft $VERSION. Report: $REPORTS/$VERSION.json"
     echo ">> Run './scripts/selftest.sh --compare' once other versions have been run."

@@ -16,7 +16,7 @@ import me.daddychurchill.CityWorld.worldgen.RoomFiles;
  *
  * <p>The owner, 2026-12-28: "When the tapered buildinings get too small for even studios - put storage areas in -
  * crates etc so it has a purpose." Along the walls, in runs of two to four cells of a kind: boxes stacked one to
- * three high and racks of shelves; on a whole storage floor also the caretaker's corner (the lowest such floor of
+ * three high and racks (a box under a shelf or two); on a whole storage floor also the caretaker's corner (the lowest such floor of
  * a building) and the boiler (its top floor). Nothing is put where it would shut a part of the floor off
  * ({@link RoomFit}), and the way round the stairwell is the plan's to keep.
  *
@@ -142,14 +142,29 @@ public final class FitStore {
         }
     }
 
+    /** The one box under a rack: a crate, else a plain case or a barrel. */
+    private static void box(RoomFit fit, Odds own, int x, int z, BlockFace front, double loot) {
+        Material crate = FurnitureTags.pick(FurnitureTags.CRATE, own, 1, 1, 1);
+        if (crate != null && fit.chunk.setFurniture(x, fit.y, z, crate, FurnitureTags.facingFor(crate, front)))
+            loot(fit, own, x, fit.y, z, loot);
+        else if (own.flipCoin())
+            fit.chunk.setBlock(x, fit.y, z, CASE); // nothing in it to find
+        else {
+            fit.chunk.setBlock(x, fit.y, z, Material.BARREL, front);
+            loot(fit, own, x, fit.y, z, loot);
+        }
+    }
+
     private static void loot(RoomFit fit, Odds own, int x, int y, int z, double loot) {
         if (own.playOdds(loot))
             ContainerLoot.assignAt(fit.chunk, x, y, z, LootLocation.STORAGE_SHED, own);
     }
 
     /**
-     * Shelves on the wall one over another, from the floor up. False (and nothing done) where the wall will not hold
-     * two of them: a window.
+     * A box on the floor and a shelf on the wall over it, here and there another over that. False (and nothing done)
+     * where the wall will not hold a shelf: a window. No more shelves than that: what stands on them is drawn piece by
+     * piece, through the walls and to 64 blocks away, and a tower of flats has a store room on every floor (with three
+     * full shelves to a rack, 1,800 stocked shelves were in reach of one group of towers and took near a third of a frame).
      */
     private static boolean rack(RoomFit fit, Odds own, int x, int z, BlockFace wall, Material shelf, double loot) {
         RealBlocks chunk = fit.chunk;
@@ -165,8 +180,14 @@ public final class FitStore {
                             net.minecraft.world.level.block.state.properties.SlabType.TOP);
                 continue;
             }
-            if (!chunk.setFurniture(x, y, z, shelf, FurnitureTags.facingFor(shelf, front)))
-                return i > 0;
+            if (i == 0) {
+                box(fit, own, x, z, front, loot);
+                continue;
+            }
+            // (left out, not left bare: an empty one is filled later, with what every container of the building gets)
+            if (i > 1 && !own.playOdds(0.25)
+                    || !chunk.setFurniture(x, y, z, shelf, FurnitureTags.facingFor(shelf, front)))
+                return true;
             if (own.playOdds(loot) && ContainerLoot.assignAt(chunk, x, y, z, LootLocation.STORAGE_SHED, own))
                 continue;
             chunk.stockShelf(x, y, z, goods(own, GOODS), goods(own, GOODS), goods(own, GOODS));

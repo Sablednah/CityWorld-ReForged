@@ -87,7 +87,7 @@ public final class LitematicSchematic {
             boolean[] air = new boolean[n];
             for (int i = 0; i < n; i++) {
                 states[i] = r.palette.getCompoundOrEmpty(i);
-                air[i] = Templates.isAir(states[i].getString("Name").orElse(""));
+                air[i] = Templates.isAir(states[i].getStringOr("id", states[i].getStringOr("Name", "")));
             }
             int asx = Math.abs(r.sx), asy = Math.abs(r.sy), asz = Math.abs(r.sz);
             int bits = Math.max(2, 32 - Integer.numberOfLeadingZeros(Math.max(1, n - 1)));
