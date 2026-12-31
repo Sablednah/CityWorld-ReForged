@@ -51,8 +51,11 @@ public class OfficeBuildingLot extends FinishedBuildingLot {
 		flatLobbies = platmap.generator.getSettings().interiors.flats().lobbies();
 		offices = platmap.generator.getSettings().interiors.offices();
 		studioStairs();
-		// now and then an office block built round an atrium (it only opens where the building is 2x2 or bigger)
-		atrium = !residential && chunkOdds.playOdds(me.daddychurchill.CityWorld.Support.Odds.oddsSomewhatUnlikely);
+		// now and then an office block built round an atrium (it only opens where the building is 2x2 or bigger). Not a
+		// block of flats whose floors are planned: the plan has no hall round a void, and one in five of the blocks that
+		// rolled flats kept the old grid for this, opened or not (the owner, 2026-12-31). The dice is thrown all the same.
+		boolean open = !residential && chunkOdds.playOdds(me.daddychurchill.CityWorld.Support.Odds.oddsSomewhatUnlikely);
+		atrium = open && !(flatWalls && flatsPlanned && contentStyle == ContentStyle.APARTMENTS);
 	}
 
 	/** Whether this world's flats are always walled (made with 8.2 or later): see {@link #getFloorsInteriorStyle}. */
@@ -120,7 +123,7 @@ public class OfficeBuildingLot extends FinishedBuildingLot {
 	/**
 	 * A block of flats in a world made with 8.2 has its floors planned ({@code treasures.interiors.flats.planned}):
 	 * a hall from the stairs, a front door for each flat. Not one with rounded corners or an atrium, which the plan
-	 * does not know yet: those keep the grid.
+	 * does not know: an office building has never the first, and such a block never the second.
 	 */
 	@Override
 	protected boolean plansFlats() {
