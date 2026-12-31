@@ -151,6 +151,8 @@ public class RoadLot extends ConnectedLot {
 		// a kind's own surface is marked by its own pieces, where a mod has any for it; the mod's signs stay
 		kit = kindSurface != null ? me.daddychurchill.CityWorld.Support.RoadKit.forSurface(platmap.generator, kindSurface)
 				: signKit;
+		stamp82 = platmap.generator.flatWalls;
+		usSigns = stamp82 && !platmap.generator.getSettings().driveOnLeft;
 	}
 
 	/**
@@ -401,7 +403,7 @@ public class RoadLot extends ConnectedLot {
 		SurroundingRoads roads = new SurroundingRoads(here, chunkX - here.originX, chunkZ - here.originZ, true);
 		boolean eastWest = roads.toWest() && roads.toEast() && !roads.toNorth() && !roads.toSouth();
 		boolean northSouth = roads.toNorth() && roads.toSouth() && !roads.toWest() && !roads.toEast();
-		if (!eastWest && !northSouth)
+		if (!eastWest && !northSouth || !clearOfRailway(generator, chunkX, chunkZ, eastWest))
 			return false;
 		int run = 1;
 		for (int dir = -1; dir <= 1; dir += 2)
@@ -418,10 +420,36 @@ public class RoadLot extends ConnectedLot {
 				SurroundingRoads next = new SurroundingRoads(map, cx - map.originX, cz - map.originZ, true);
 				boolean straight = eastWest ? next.toWest() && next.toEast() && !next.toNorth() && !next.toSouth()
 						: next.toNorth() && next.toSouth() && !next.toWest() && !next.toEast();
-				if (!straight)
+				if (!straight || !clearOfRailway(generator, cx, cz, eastWest))
 					return false;
 			}
 		return true;
+	}
+
+	/**
+	 * Whether a raised bridge can stand in this chunk of a street as far as a railway of CityWorld's own land goes
+	 * (8.2, worlds stamped 82): no line here, or one on the ground across the street where the bridge is level, five
+	 * blocks over the bed, so that the line passes beneath ({@code CountryRailDrawing}). A bridge's ramp comes down
+	 * to the rails, and a line on its viaduct has its girders where the bridge's traffic would be: there the whole run
+	 * is the low deck ({@link #deckOverWater}), which the line crosses as it does any street.
+	 */
+	private static boolean clearOfRailway(CityWorldGenerator generator, int cx, int cz, boolean eastWest) {
+		var rail = generator.countryRail;
+		if (rail == null || !generator.flatWalls)
+			return true;
+		if (rail.pieceOn(!eastWest, cx, cz) != null)
+			return false; // along the street
+		var piece = rail.pieceOn(eastWest, cx, cz);
+		if (piece == null)
+			return true;
+		for (int a = 0; a < 16; a++)
+			if (me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.rise(rail, eastWest, piece.line(),
+					((eastWest ? cz : cx) << 4) + a) != 0)
+				return false;
+		// (level where the water goes on both ways: what the drawing of the bridge asks)
+		int dx = eastWest ? 16 : 0, dz = eastWest ? 0 : 16, x = cx << 4, z = cz << 4;
+		return HeightInfo.getHeightsFast(generator, x - dx, z - dz).isSea()
+				&& HeightInfo.getHeightsFast(generator, x + dx, z + dz).isSea();
 	}
 
 	/**
@@ -1202,8 +1230,14 @@ public class RoadLot extends ConnectedLot {
 				dressBridge(chunk, false, pavementLevel, pavementLevel + 6);
 
 			// not a happy place?
-			if (roadsDecay(generator))
+			if (roadsDecay(generator)) {
 				destroyLot(generator, pavementLevel + 5, pavementLevel + 7, generator.roadDecayIntensity());
+				// (8.2) which was one small hole at most, in one chunk of a bridge in two: a highway's bridge in an
+				// Apocalypse was as good as new (measured 2026-12-30: 20 cells changed in seven chunks)
+				if (roads.toWest() && roads.toEast() || roads.toNorth() && roads.toSouth())
+					me.daddychurchill.CityWorld.worldgen.HighwayRuin.street(generator, chunk, chunkX, chunkZ,
+							roads.toWest() && roads.toEast(), pavementLevel, pavementLevel + 6);
+			}
 
 			// half as likely in the middle of the road
 			generateEntities(generator, chunk, pavementLevel + 6);
@@ -1291,8 +1325,10 @@ public class RoadLot extends ConnectedLot {
 				paveSidewalk(generator, chunk, sidewalkWidth, chunk.width - sidewalkWidth, sidewalkLevel,
 						chunk.width - sidewalkWidth, chunk.width, doingTunnel);
 			// the road mod's kerb along every sidewalk edge that meets the road
-			if (kit != null && kit.kerb != null && markings && inACity && !doingTunnel && !roundaboutRoad
-					&& sidewalkLevel == pavementLevel + 1 && lay == null)
+			// (8.2) and round a roundabout's ring, where the kerb is one with corner pieces (Macaw's has none)
+			boolean kerbs = kit != null && kit.kerb != null && markings && inACity && !doingTunnel
+					&& (!roundaboutRoad || stamp82 && kerbTurns()) && sidewalkLevel == pavementLevel + 1 && lay == null;
+			if (kerbs && !stamp82)
 				drawKerbs(chunk, roads, sidewalkLevel);
 
 			// crosswalks?
@@ -1308,6 +1344,14 @@ public class RoadLot extends ConnectedLot {
 						chunk.width - sidewalkWidth, crosswalkWest, doingTunnel);
 				generateWECrosswalk(generator, chunk, chunk.width - sidewalkWidth, chunk.width, pavementLevel,
 						sidewalkWidth, chunk.width - sidewalkWidth, crosswalkEast, doingTunnel);
+			}
+			// (8.2, worlds stamped 82) the kerbs after the street's arms are paved: the corner squares' kerb
+			// stones stand on the arms, which the crosswalk pass above lays, and over water there was nothing under
+			// them yet, so a street by the shore had no kerb at its chunks' ends (owner's screenshots, 2026-12-27:
+			// "some gaps in the kerb")
+			if (kerbs && stamp82) {
+				drawKerbs(chunk, roads, sidewalkLevel);
+				shapeKerbs(chunk, sidewalkLevel);
 			}
 
 			// tunnel walls please
@@ -1443,6 +1487,12 @@ public class RoadLot extends ConnectedLot {
 				else if (roads.toWest() && !roads.toEast() && roads.toNorth() && !roads.toSouth())
 					generateRoundedOut(generator, context, chunk, chunk.width - sidewalkWidth - 4,
 							chunk.width - sidewalkWidth - 4, true, true);
+				// (8.2) the kerb along a bend's rounded corner
+				if (kerbs && stamp82 && roads.getNeighborCount() == 2
+						&& !(roads.toNorth() && roads.toSouth()) && !(roads.toWest() && roads.toEast())) {
+					kerbCurve(chunk, sidewalkLevel);
+					shapeKerbs(chunk, sidewalkLevel);
+				}
 			}
 
 			// crosswalks?
@@ -1588,7 +1638,7 @@ public class RoadLot extends ConnectedLot {
 					scatterRoofTrees(generator, chunk);
 
 				// decay tunnels please! (Ed's TODO — the road inside was decaying, its tunnel never did)
-				if (inACity && roadsDecay(generator))
+				if ((inACity || generator.flatWalls) && roadsDecay(generator))
 					decayTunnel(chunk, pavementLevel, roads.toWest() && roads.toEast(), context.lightMat);
 
 				// stuff that only can happen outside of tunnels and bridges
@@ -1832,6 +1882,9 @@ public class RoadLot extends ConnectedLot {
 
 				// place the manhole
 				chunk.setBlock(3, pavementLevel, 2, Material.ACACIA_TRAPDOOR, BlockFace.EAST, Half.TOP);
+				// (8.2) no kerb stone over the lid: it could not be opened (owner's screenshot, 2026-12-27)
+				if (kit != null && kit.kerb != null && chunk.isType(3, pavementLevel + 1, 2, kit.kerb))
+					chunk.setBlock(3, pavementLevel + 1, 2, Material.AIR);
 
 				// ladder
 				chunk.setLadder(3, sewerY, pavementLevel, 2, BlockFace.WEST); // fixed
@@ -2529,9 +2582,6 @@ public class RoadLot extends ConnectedLot {
 				amount--;
 			}
 		}
-		if (amount > 0 && me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
-			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("PROBE decaySidewalk gave up with {} left at chunk {}, {} (this sidewalk used to hang)",
-					amount, chunk.sectionX, chunk.sectionZ);
 	}
 
 	protected void decaySidewalk(CityWorldGenerator generator, RealBlocks chunk, int x1, int x2, int y, int z1,
@@ -2553,9 +2603,6 @@ public class RoadLot extends ConnectedLot {
 				amount--;
 			}
 		}
-		if (amount > 0 && me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
-			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("PROBE decaySidewalk gave up with {} left at chunk {}, {} (this sidewalk used to hang)",
-					amount, chunk.sectionX, chunk.sectionZ);
 	}
 
 	private void generateEntryVines(RealBlocks chunk, int y, BlockFace direction, int x1, int z1, int x2, int z2,
@@ -2999,6 +3046,8 @@ public class RoadLot extends ConnectedLot {
 				else if (z < 15 && lay[(z + 1) * 16 + x] != 0)
 					kerb(chunk, x, sidewalkLevel, z, BlockFace.SOUTH);
 			}
+		if (stamp82)
+			shapeKerbs(chunk, sidewalkLevel);
 	}
 
 	private void drawKerbs(RealBlocks chunk, SurroundingRoads roads, int y) {
@@ -3032,8 +3081,92 @@ public class RoadLot extends ConnectedLot {
 	/** The lip on a free road cell whose neighbour toward {@code sidewalk} stands at this level. */
 	private void kerb(RealBlocks chunk, int x, int y, int z, BlockFace sidewalk) {
 		int sx = x + sidewalk.getModX(), sz = z + sidewalk.getModZ();
-		if (chunk.isEmpty(x, y, z) && !chunk.isEmpty(x, y - 1, z) && !chunk.isEmpty(sx, y, sz))
+		if (chunk.isEmpty(x, y, z) && !chunk.isEmpty(x, y - 1, z) && !chunk.isEmpty(sx, y, sz) && !lidAt(chunk, x, y - 1, z))
 			chunk.setBlockState(x, y, z, Material.withProperty(kit.kerb.withFacing(sidewalk), "shape", "straight"));
+	}
+
+	/** The world was made with 8.2 or later: the kerb's corners, the signs by driving side. */
+	private final boolean stamp82;
+	/** A road kit's `<name>_us` sign is asked for first: the world drives on the right. */
+	private final boolean usSigns;
+
+	/** A manhole's lid: a kerb stone over it would shut the way down. */
+	private static boolean lidAt(RealBlocks chunk, int x, int y, int z) {
+		return chunk.getActualBlock(x, y, z).getBlockData()
+				.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock;
+	}
+
+	/** Whether a pavement (anything standing that is not the kerb itself) is at this cell of the chunk. */
+	private boolean pavedAt(RealBlocks chunk, int x, int y, int z) {
+		// (a pavement of slabs counts: the kit's own street has one, and a test for a sturdy top found no corner)
+		return x >= 0 && x < chunk.width && z >= 0 && z < chunk.width && !chunk.isEmpty(x, y, z)
+				&& !chunk.isType(x, y, z, kit.kerb);
+	}
+
+	/**
+	 * (8.2, worlds stamped 82) A bend's rounded pavement corner is paved over the kerb stones that stood there and
+	 * had none along its curve (owner's screenshots, 2026-12-27: "some gaps in the kerb"). After it is drawn: a
+	 * stone on every free cell of the roadway square that has pavement beside it; {@link #shapeKerbs} then turns
+	 * the ones in the curve's steps into corners.
+	 */
+	private void kerbCurve(RealBlocks chunk, int y) {
+		BlockFace[] sides = { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST };
+		for (int z = sidewalkWidth; z < chunk.width - sidewalkWidth; z++)
+			for (int x = sidewalkWidth; x < chunk.width - sidewalkWidth; x++)
+				for (BlockFace side : sides)
+					if (pavedAt(chunk, x + side.getModX(), y, z + side.getModZ())) {
+						kerb(chunk, x, y, z, side);
+						break;
+					}
+	}
+
+	/** Whether the road kit's kerb has corner pieces: a stair's {@code shape}. */
+	private boolean kerbTurns() {
+		return kit != null && kit.kerb != null && kit.kerb.getBlockState().hasProperty(
+				net.minecraft.world.level.block.state.properties.BlockStateProperties.STAIRS_SHAPE);
+	}
+
+	private boolean kerbAt(RealBlocks chunk, int x, int y, int z) {
+		return x >= 0 && x < chunk.width && z >= 0 && z < chunk.width && chunk.isType(x, y, z, kit.kerb);
+	}
+
+	/**
+	 * (8.2, worlds stamped 82) The kerb's corners, for a kerb block that has a stair's {@code shape} with a stair's
+	 * meaning, its {@code facing} the pavement side: where a kerb stone has pavement beside it as well as behind
+	 * it, the inner corner toward that side; and on the free road cell diagonal to a pavement's corner, between the
+	 * two kerbs that run from it, the outer corner's post (owner, 2026-12-27: "need inner corner and outer corner
+	 * kerbs"). Within the chunk only: a corner that lies across a chunk's edge keeps its straight stones.
+	 */
+	private void shapeKerbs(RealBlocks chunk, int y) {
+		if (!kerbTurns())
+			return;
+		for (int z = 0; z < chunk.width; z++)
+			for (int x = 0; x < chunk.width; x++) {
+				if (chunk.isType(x, y, z, kit.kerb)) {
+					BlockFace facing = chunk.getFacing(x, y, z);
+					if (facing == null)
+						continue;
+					net.minecraft.core.Direction left = facing.toDirection().getCounterClockWise(),
+							right = facing.toDirection().getClockWise();
+					String shape = pavedAt(chunk, x + left.getStepX(), y, z + left.getStepZ()) ? "inner_left"
+							: pavedAt(chunk, x + right.getStepX(), y, z + right.getStepZ()) ? "inner_right" : null;
+					if (shape != null)
+						chunk.setBlockState(x, y, z, Material.withProperty(kit.kerb.withFacing(facing), "shape", shape));
+				} else if (chunk.isEmpty(x, y, z) && !chunk.isEmpty(x, y - 1, z) && !lidAt(chunk, x, y - 1, z)) {
+					corner: for (int dz = -1; dz <= 1; dz += 2)
+						for (int dx = -1; dx <= 1; dx += 2)
+							if (pavedAt(chunk, x + dx, y, z + dz) && kerbAt(chunk, x + dx, y, z)
+									&& kerbAt(chunk, x, y, z + dz)) {
+								// the post in the corner between the facing side and the side toward the pavement:
+								// counter-clockwise of north is west, of south is east
+								BlockFace facing = dz < 0 ? BlockFace.NORTH : BlockFace.SOUTH;
+								boolean left = dz < 0 ? dx < 0 : dx > 0;
+								chunk.setBlockState(x, y, z, Material.withProperty(kit.kerb.withFacing(facing), "shape",
+										left ? "outer_left" : "outer_right"));
+								break corner;
+							}
+				}
+			}
 	}
 
 	/**
@@ -3058,7 +3191,10 @@ public class RoadLot extends ConnectedLot {
 		if (n == 3) { // the traffic on the stem travels toward the missing arm
 			BlockFace travel = !roads.toEast() ? BlockFace.EAST : !roads.toWest() ? BlockFace.WEST
 					: !roads.toSouth() ? BlockFace.SOUTH : BlockFace.NORTH;
-			signFor(chunk, sign("stop", "", "stop"), travel, true, y, false, left);
+			// (8.2) where the world drives on the left and the road kit has a give-way sign, a T's stem gives way
+			RoadSign stem = stamp82 && left && signKit != null && signKit.sign("give_way") != null
+					? sign("give_way", "", "give_way") : sign("stop", "", "stop");
+			signFor(chunk, stem, travel, true, y, false, left);
 		} else if (n == 1) { // the traffic comes in from the one road
 			BlockFace from = roads.toWest() ? BlockFace.WEST : roads.toEast() ? BlockFace.EAST
 					: roads.toNorth() ? BlockFace.NORTH : BlockFace.SOUTH;
@@ -3073,7 +3209,7 @@ public class RoadLot extends ConnectedLot {
 			BlockFace in = exit.getOppositeFace();
 			signFor(chunk, board, in, true, y, false, left);
 			signFor(chunk, board, exit, false, y, true, left);
-			int highway = rounded(highwaySpeedLimit(generator));
+			int highway = limit(highwaySpeedLimit(generator), 70, 65);
 			signFor(chunk, speedSign(settings, platmap), in, false, y, false, left);
 			signFor(chunk, sign("speed_limit", String.valueOf(highway), "speedlimit_" + highway), exit, true, y, false, left);
 			return;
@@ -3106,7 +3242,7 @@ public class RoadLot extends ConnectedLot {
 				}
 			}
 		} else if (straight && built && here != null
-				&& here.text().equals(String.valueOf(Math.min(rounded(settings.speedLimitUrban), rounded(settings.speedLimitRural))))
+				&& here.text().equals(String.valueOf(Math.min(townLimit(settings), countryLimit(settings))))
 				&& chunkOdds.playOdds(settings.oddsOfSpeedRepeat)) { // repeats in the slower zones only (owner)
 			BlockFace one = roads.toNorth() ? BlockFace.NORTH : BlockFace.WEST; // a repeat pair at one end
 			signFor(chunk, here, one, true, y, false, left);
@@ -3231,9 +3367,29 @@ public class RoadLot extends ConnectedLot {
 		return generator.getSettings().cities.highways().speedLimit();
 	}
 
+	private int townLimit(me.daddychurchill.CityWorld.CityWorldSettings settings) {
+		return limit(settings.speedLimitUrban, 50, 35);
+	}
+
+	private int countryLimit(me.daddychurchill.CityWorld.CityWorldSettings settings) {
+		return limit(settings.speedLimitRural, 30, 25);
+	}
+
+	/**
+	 * The limit a sign shows: the setting's, or for a setting of 0 the usual one of the country the signs are from
+	 * (owner, 2026-12-30: "use whatever US uses"). They are American where the road kit has limits in fives for a world
+	 * that drives on the right, {@code speedlimit_35_us} (City Kit's).
+	 */
+	private int limit(int set, int usual, int american) {
+		boolean fives = usSigns && signKit != null && signKit.sign("speedlimit_35_us") != null;
+		int limit = set > 0 ? set : fives ? american : usual;
+		int five = Math.round(limit / 5f) * 5;
+		return fives && signKit.sign("speedlimit_" + five + "_us") != null ? five : rounded(limit);
+	}
+
 	/** A platmap's speed-limit sign: rural where it is mostly nature (the context ladder's bands), urban otherwise. */
 	private RoadSign speedSign(me.daddychurchill.CityWorld.CityWorldSettings settings, PlatMap platmap) {
-		int limit = rounded(platmap.getNaturePercent() >= 0.40 ? settings.speedLimitRural : settings.speedLimitUrban);
+		int limit = platmap.getNaturePercent() >= 0.40 ? countryLimit(settings) : townLimit(settings);
 		return sign("speed_limit", String.valueOf(limit), "speedlimit_" + limit);
 	}
 
@@ -3245,7 +3401,11 @@ public class RoadLot extends ConnectedLot {
 	}
 
 	private RoadSign sign(String name, String text, String macawsName) {
-		return new RoadSign(name, text, signKit == null ? null : signKit.sign(macawsName));
+		// (8.2) a road kit's sign for a world that drives on the right, where it has one: `<name>_us`
+		Material block = signKit == null ? null : signKit.sign(macawsName);
+		if (signKit != null && usSigns && signKit.sign(macawsName + "_us") != null)
+			block = signKit.sign(macawsName + "_us");
+		return new RoadSign(name, text, block);
 	}
 
 	/** The town's name board (Macaw's has five looks, picked as before so its towns draw the same). */

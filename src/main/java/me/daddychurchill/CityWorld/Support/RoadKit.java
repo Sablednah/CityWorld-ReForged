@@ -36,6 +36,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class RoadKit {
 
     public final Material surface, brokenLine, crosswalk, manhole, kerb, rod;
+    /** (8.2) The block a stop line is painted in ({@code <surface>_stop_line}, or the tag); null: the world's lines. */
+    public final Material stopLine;
     /** The half of a centre line, its stripe on the side its facing names (null: none). */
     public final Material halfLine;
     /** Markings are paint blocks over the surface, and signs are text (Ultimate Car Mod). */
@@ -55,6 +57,7 @@ public final class RoadKit {
             this.crosswalk = piece("car:arrow_zebras"); // one band a cell, across the cell: a stripe of the zebra
             this.manhole = null;
             this.kerb = null;
+            this.stopLine = null;
             this.rod = piece("car:sign_post");
             this.textSignBlock = piece("car:sign");
             this.halfLine = null;
@@ -75,6 +78,7 @@ public final class RoadKit {
             this.brokenLine = named(id, "broken_line");
             this.crosswalk = named(id, "crosswalk");
             this.manhole = named(id, "manhole");
+            this.stopLine = named(id, "stop_line");
             Material step = piece(namespace + ":sidewalk_step");
             this.kerb = step != null ? step : tagged(id, "kerb");
             this.rod = piece(namespace + ":roadsign_rod");

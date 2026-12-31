@@ -1,0 +1,19 @@
+{
+  "kinds": [
+    "trade",
+    "homes"
+  ],
+  "weight": 3,
+  "form": "board",
+  "colors": [
+    "#e6c35c"
+  ],
+  "backgrounds": [
+    "#14110d",
+    "#122a1f",
+    "#1a1a2e",
+    "#3a1016"
+  ],
+  "shadow": true,
+  "lit": "never"
+}

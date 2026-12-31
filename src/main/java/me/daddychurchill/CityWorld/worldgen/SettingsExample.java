@@ -77,6 +77,10 @@ public final class SettingsExample {
             // the keys; "default" serves styles that differ (CityWorldSettingsData.Structures.wideStyle): unset
             if (!entry.equals(SettingsDatapack.DEFAULT_ENTRY))
                 data = data.withStructures(data.structures().resolved(true));
+            // and the damage an Apocalypse has while its file says nothing, so the numbers to turn are there to see
+            if (entry.equals(SettingsDatapack.APOCALYPSE_ENTRY))
+                data = data.withDecay(me.daddychurchill.CityWorld.CityWorldSettings.styleSettings(
+                        me.daddychurchill.CityWorld.CityWorldGenerator.WorldStyle.APOCALYPSE, data).decay());
             return data;
         } catch (IOException | RuntimeException e) {
             CityWorldMod.LOGGER.warn("CityWorld: could not read the shipped settings entry {}", entry, e);

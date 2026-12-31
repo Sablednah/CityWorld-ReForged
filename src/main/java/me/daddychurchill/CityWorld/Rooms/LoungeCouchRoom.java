@@ -44,7 +44,7 @@ public class LoungeCouchRoom extends LoungeRoom {
 		}
 		// MODERN: a little coffee table in front of the couch
 		if (Furniture.modern(generator))
-			Furniture.sideTable(chunk, odds, tx, y, tz);
+			Furniture.sideTable(chunk, odds, tx, y, tz, generator.flatWalls);
 	}
 
 }

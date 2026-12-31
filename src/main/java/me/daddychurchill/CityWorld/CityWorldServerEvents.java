@@ -53,6 +53,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.TrainCouplings.tick(server);
             me.daddychurchill.CityWorld.Support.RailSmoothing.tick(server);
             me.daddychurchill.CityWorld.Support.Substations.tick(server);
+            me.daddychurchill.CityWorld.Support.SignTools.tick(server);
         });
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, isNew) -> {
             // 26.1's Fabric API says whether the chunk is new, as NeoForge's ChunkEvent.Load does
@@ -60,7 +61,11 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.Substations.loaded(level, chunk);
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> me.daddychurchill.CityWorld.Support.Substations.unloaded(level, chunk));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MapMarkers.forgetCityPlan(handler.player.getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            MapMarkers.forgetCityPlan(handler.player.getUUID());
+            me.daddychurchill.CityWorld.Support.SignTools.left(handler.player);
+        });
+        signEvents();
         ServerLifecycleEvents.SERVER_STARTED.register(CityWorldServerEvents::onServerStarted);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             MapMarkers.forgetCityPlan(null);
@@ -69,6 +74,43 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.Substations.clear();
             Platform.server(null);
         });
+    }
+
+    // ---- signs put up by hand (Support/SignTools): hitting one, using one, and what it hangs on being gone. After every
+    // other mod's listener, so that a guard of a claim has said its no; the server's own side only. A block gone from
+    // behind a sign and a piston's push have no event on Fabric: mixin/ServerLevelMixin and PistonBaseBlockMixin ----
+
+    private static void signEvents() {
+        var after = net.minecraft.resources.Identifier.fromNamespaceAndPath("cityworld", "signs");
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, after);
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register(after, (player, level, hand, pos, side) ->
+                player instanceof net.minecraft.server.level.ServerPlayer who && me.daddychurchill.CityWorld.Support.SignTools.hit(who, pos, side)
+                        ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, after);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(after, (player, level, hand, hit) ->
+                player instanceof net.minecraft.server.level.ServerPlayer who
+                        && me.daddychurchill.CityWorld.Support.SignTools.use(who, hand, hit.getBlockPos(), hit.getDirection(), hit.getLocation())
+                        ? net.minecraft.world.InteractionResult.SUCCESS_SERVER : net.minecraft.world.InteractionResult.PASS);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> me.daddychurchill.CityWorld.Support.SignTools.stop());
+    }
+
+    /** Whether no other mod minds a player hitting this entity, as a claim's or a region's guard would. */
+    public static boolean mayHit(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity) {
+        return net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker().interact(player, player.level(),
+                net.minecraft.world.InteractionHand.MAIN_HAND, entity, null) == net.minecraft.world.InteractionResult.PASS;
+    }
+
+    /** The same for using a hand on it. */
+    public static boolean mayUse(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity,
+            net.minecraft.world.InteractionHand hand) {
+        return net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(player, player.level(), hand,
+                entity, null) == net.minecraft.world.InteractionResult.PASS;
+    }
+
+    /** The same for a player setting a block in this cell: Fabric has no event for that, and its guards say no at the use. */
+    public static boolean mayPlace(net.minecraft.world.entity.player.Player player, net.minecraft.server.level.ServerLevel level,
+            net.minecraft.core.BlockPos cell, net.minecraft.core.Direction side) {
+        return true;
     }
 
     private static void onLevelLoad(ServerLevel level) {
@@ -86,6 +128,7 @@ public final class CityWorldServerEvents {
         me.daddychurchill.CityWorld.worldgen.ZoneKinds.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.RoadKinds.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.StationKinds.bind(level.registryAccess());
+        me.daddychurchill.CityWorld.worldgen.SignStyles.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.Airborne.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.RoomFiles.bind(level.registryAccess());
     }

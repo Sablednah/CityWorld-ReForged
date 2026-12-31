@@ -109,6 +109,7 @@ public class SubwayStationLot extends BuildingLot {
                 interchangeRails(chunk, ewY + 1, 1, 11, false, 2);
                 signs(chunk, ewY + 3, "INTERCHANGE", "north - south", "line below");
             }
+            Subway.nameHalls(generator, chunk); // (after the stairs: they stand before part of the walls)
         }
         // panes and bars only join up when told to
         chunk.reconnect(0, 16, stand, stand + 6, 0, 16);
@@ -128,6 +129,12 @@ public class SubwayStationLot extends BuildingLot {
 
     /** The name of the road this station stands beside, or "Subway" in a world without street names. */
     private String stationName(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
+        String own = ownName(generator, platmap, platX, platZ);
+        return own == null ? "Subway" : own;
+    }
+
+    /** The name of the road this station stands beside; null where it has none. */
+    public String ownName(CityWorldGenerator generator, PlatMap platmap, int platX, int platZ) {
         if (generator.getSettings().includeNamedRoads)
             for (int[] d : new int[][] { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }) {
                 int rx = platX + d[0], rz = platZ + d[1];
@@ -136,7 +143,7 @@ public class SubwayStationLot extends BuildingLot {
                     return road.getStreetName(generator, runs[0]);
                 }
             }
-        return "Subway";
+        return null;
     }
 
     /** A road, or the ground of a railway station this station was planned beside (its square, the foot of its stairs). */
@@ -155,7 +162,9 @@ public class SubwayStationLot extends BuildingLot {
      * The hall at street level: a box inset one from the chunk edge (a pavement ring round it, and room
      * for the name on the outside), five high, white tile with a glass band and the line's stripe, brick
      * corners and pillars, a flat roof, a doorway in every road-facing wall (the south one if none), the
-     * name over each door inside and out, lit, with a ticket booth in the middle.
+     * name over each door inside and out, lit, with a ticket booth in the middle. From 8.2 the name outside is in
+     * big letters ({@link me.daddychurchill.CityWorld.Support.BuildingSigns}) wherever that side is to have them, and
+     * the small signs are left off there.
      * <p>One building with a railway station ({@code CountryRailDrawing.wingOf}; the railway of CityWorld's own land,
      * where the two were planned together and the seed deals them so): the hall is built of the station kind's
      * walls, trim, windows and roof, the line's colour over its doors alone, and the railway station's name beside the
@@ -229,6 +238,13 @@ public class SubwayStationLot extends BuildingLot {
                 BlockFace facing = face == 0 ? into : into.getOppositeFace();
                 if (sx < 0 || sx > 15 || sz < 0 || sz > 15)
                     continue; // (a wall on the chunk's edge: its outside is another chunk's)
+                if (face == 1 && me.daddychurchill.CityWorld.Support.BuildingSigns.lettered(generator, platmap, platX, platZ,
+                        into.getOppositeFace().getModX(), into.getOppositeFace().getModZ())) {
+                    if (wing != null) // the railway station's name on the pillar beside the door, at eye height
+                        chunk.setWallSign(sx + 3 * dx, stand + 1, sz + 3 * dz, facing,
+                                me.daddychurchill.CityWorld.Support.PlaceNames.fit(wing.name() == null ? "" : wing.name(), 15), "Station");
+                    continue;
+                }
                 chunk.setWallSign(sx, stand + 3, sz, facing, "SUBWAY", name, "Station");
                 if (face == 1 && wing != null)
                     chunk.setWallSign(sx + dx, stand + 3, sz + dz, facing,

@@ -57,6 +57,11 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
     private static final Identifier ICON =
             Identifier.fromNamespaceAndPath(CityWorldMod.MODID, "textures/gui/city_plan.png");
 
+    private IClientAPI api;
+
+    /** The connection the plan on this client's map came over: another one, and it is some other world's. */
+    private java.lang.ref.WeakReference<Object> drawnFor = new java.lang.ref.WeakReference<>(null);
+
     private BooleanOption cityPlan;
 
     /**
@@ -74,6 +79,17 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
     /** The chunk the mouse is over on the fullscreen map, or {@code Long.MIN_VALUE} for none. */
     private volatile long hovered = Long.MIN_VALUE;
 
+    /**
+     * What the info slot says when it has nothing to say. <b>Never the empty string.</b> JourneyMap asks a slot
+     * whether it is shown only when it lays the minimap out, and takes an empty text for no: on joining a world the
+     * server has not answered yet, so the slot got no place, and stayed away until the settings were opened and closed
+     * (the owner, 2026-12-28; {@code ThemeLabelSource.InfoSlot.isShown}, {@code DisplayVars.positionLabels}).
+     */
+    private static final String BLANK = " ";
+
+    /** The line for where the player stands, kept while the next chunk's is on its way so that it does not blink. */
+    private volatile String standing = BLANK;
+
     @Override
     public String getModId() {
         return CityWorldMod.MODID;
@@ -81,6 +97,7 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
 
     @Override
     public void initialize(final IClientAPI jmClientApi) {
+        this.api = jmClientApi;
         // Every handler is wrapped: these run inside JourneyMap's own event bus, during client setup
         // and while the map screen is open, and an exception there takes the game down with it
         // rather than logging a complaint. The same courtesy the generator extends to map mods.
@@ -169,7 +186,7 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
             return hoveredText();
         } catch (Throwable t) {
             CityWorldMod.LOGGER.debug("CityWorld info slot failed", t);
-            return "";
+            return BLANK;
         }
     }
 
@@ -184,19 +201,25 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
             at = Long.MIN_VALUE;
             hovered = Long.MIN_VALUE;
         }
-        if (at != Long.MIN_VALUE) {
+        boolean pointing = at != Long.MIN_VALUE;
+        if (pointing) {
             chunkX = (int) at;
             chunkZ = (int) (at >> 32);
         } else {
             net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
             if (player == null)
-                return "";
+                return BLANK;
             chunkX = player.blockPosition().getX() >> 4;
             chunkZ = player.blockPosition().getZ() >> 4;
         }
         CityPlanClient.request(chunkX, chunkZ);
         String known = CityPlanClient.infoFor(chunkX, chunkZ);
-        return known == null ? "" : known;
+        if (known == null) // asked, not answered yet
+            return pointing ? BLANK : standing;
+        String line = known.isBlank() ? BLANK : known;
+        if (!pointing)
+            standing = line;
+        return line;
     }
 
     /** Fires as the mouse crosses the fullscreen map; remember which chunk it is over. */
@@ -228,6 +251,7 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
     private void onMapping(MappingEvent event) {
         if (event.getStage() == MappingEvent.Stage.MAPPING_STOPPED) {
             hovered = Long.MIN_VALUE;
+            standing = BLANK;
             CityPlanHud.clearHover();
             CityPlanClient.forget();
             // The server forgets our choices when we leave, so the next world starts from its defaults: say
@@ -236,7 +260,28 @@ public class CityWorldJourneyMapClientPlugin implements IClientPlugin {
             lastSentKeep = MapMarkers.DEFAULT_PLAN_BUDGET;
             return;
         }
+        if (newWorld())
+            return;
         syncIfChanged();
+    }
+
+    /**
+     * Joined another world since the map last drew: whatever plan is still on it is the old world's. JourneyMap does not
+     * take a server's overlays away when the player leaves, so the streets and districts of the last world lay over the
+     * next one (the owner, 2026-12-30: "ghost zones and districts"; both worlds in one session, cities apart in the
+     * second). The server cannot clear them: JourneyMap has by then forgotten which they were. So all of ours go, and the
+     * server is told what this player wants, which has it draw its own afresh.
+     */
+    private boolean newWorld() {
+        Object now = net.minecraft.client.Minecraft.getInstance().getConnection();
+        if (now == null || now == drawnFor.get())
+            return false;
+        drawnFor = new java.lang.ref.WeakReference<>(now);
+        api.removeAll(CityWorldMod.MODID, journeymap.api.v2.client.display.DisplayType.Polygon);
+        lastSent = planOn();
+        lastSentKeep = planKeep();
+        CityPlanClient.setCityPlan(lastSent, lastSentKeep);
+        return true;
     }
 
     /** Flips the option and tells the server, from the toolbar button. */
