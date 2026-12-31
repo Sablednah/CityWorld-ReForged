@@ -10,7 +10,7 @@ import me.daddychurchill.CityWorld.Support.HeightInfo;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 
 /**
- * The railways of CityWorld's own land (8.0; {@code roads.kinds.railways}, off by default, worlds stamped 78 only):
+ * The railways of CityWorld's own land (8.0; {@code roads.kinds.railways}; on by default in a world stamped 82, never in one before 78):
  * where the lines are, which towns have a station and which stations are joined. Vanilla land ("Cities apart") has
  * its own planner, {@link Railways}; this one is for the land that is one great grid of districts.
  *
@@ -76,7 +76,7 @@ public final class CountryRail {
      */
     public static CountryRail of(CityWorldGenerator generator) {
         var settings = generator.getSettings().countryRailways;
-        if (settings == null || !settings.enabled() || !generator.roadKinds || generator.vanillaTerrain
+        if (settings == null || !settings.enabled(generator.flatWalls) || !generator.roadKinds || generator.vanillaTerrain
                 || generator.worldEnvironment != me.daddychurchill.CityWorld.compat.Environment.NORMAL
                 || generator.shapeProvider == null
                 || generator.shapeProvider.getClass() != me.daddychurchill.CityWorld.Plugins.ShapeProvider_Normal.class

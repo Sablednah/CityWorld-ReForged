@@ -4656,8 +4656,11 @@ public final class CityWorldSelfTest {
             if (first != want)
                 fail("railways: a line at y" + ask[0] + " meeting a road at y70 would first try " + first + ", not " + want);
         }
-        if (me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.enabled())
-            fail("railways: on by default");
+        // nobody asked: on in a world made with 8.2, off in one made before; what the settings say stands in both
+        var unasked = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT;
+        if (!unasked.enabled(true) || unasked.enabled(false) || unasked.withEnabled(false).enabled(true)
+                || !unasked.withEnabled(true).enabled(false))
+            fail("railways: not on by default in a world made with 8.2 and off in one made before, or a switch does not stand");
         // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
         var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2, false)
@@ -4669,12 +4672,17 @@ public final class CityWorldSelfTest {
         else if (written.isJsonObject() && written.getAsJsonObject().has("railways")) {
             written.getAsJsonObject().remove("railways");
             var old = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
-            if (old == null || old.railways().enabled())
-                fail("cities without a railways group does not read as railways off");
+            if (old == null || old.railways().asked().isPresent())
+                fail("cities without a railways group reads as if somebody had switched the railways");
             else if (!old.railways().crossings().equals(me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.RailCrossings.DEFAULT))
                 fail("railways without a crossings group does not read as the default crossings: " + old.railways().crossings());
         } else
             fail("cities.railways is not written under that name in the cities group: " + written);
+        // switched off is written down: left out it would read as on
+        var shut = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(unasked.withEnabled(false)))
+                .result().flatMap(j -> codec.parse(com.mojang.serialization.JsonOps.INSTANCE, j).result()).orElse(null);
+        if (shut == null || shut.railways().enabled(true))
+            fail("cities.railways switched off does not survive its codec: " + (shut == null ? null : shut.railways()));
         // cities.riverWalls the same way: the default where it was never written, and its own value back
         if (read != null && read.riverWalls() != me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.RIVER_WALLS)
             fail("cities.riverWalls does not read as its default where it is not asked for: " + read.riverWalls());
@@ -4970,16 +4978,17 @@ public final class CityWorldSelfTest {
     private void checkCountryRail() {
         var data = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.DEFAULT;
         var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryRailways.DEFAULT;
-        if (def.enabled() || data.roads().kinds().railways().enabled())
-            fail("country railways: on by default");
+        if (!data.roads().kinds().railways().enabled(true) || data.roads().kinds().railways().enabled(false))
+            fail("country railways: not on by default in a world made with 8.2 and off in one made before");
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.CountryRailways.CODEC;
         var absent = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).result();
         var asked = codec.parse(com.mojang.serialization.JsonOps.INSTANCE,
                 com.google.gson.JsonParser.parseString("{\"enabled\":true,\"every\":2,\"doubleTrack\":0}")).result();
-        if (absent.isEmpty() || !absent.get().equals(def) || asked.isEmpty() || !asked.get().enabled() || asked.get().every() != 2
+        if (absent.isEmpty() || !absent.get().equals(def) || asked.isEmpty() || !asked.get().enabled(false) || asked.get().every() != 2
                 || asked.get().doubleTrack() != 0 || asked.get().poweredEvery() != def.poweredEvery())
             fail("country railways: the setting through its codec reads " + absent + " when absent and " + asked + " when asked for");
         var withRail = data.withRoads(data.roads().withKinds(data.roads().kinds().withRailways(def.withEnabled(true))));
+        var without = data.withRoads(data.roads().withKinds(data.roads().kinds().withRailways(def.withEnabled(false))));
         java.util.function.BiFunction<me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData, Boolean, CityWorldGenerator> world = (
                 settings, kinds) -> {
             CityWorldGenerator g = new CityWorldGenerator(PLAN_SEED, 256, 63, WorldStyle.MODERN, -64, 320, java.util.Optional.empty(),
@@ -4989,7 +4998,13 @@ public final class CityWorldSelfTest {
             return g;
         };
         if (world.apply(data, true).countryRail != null)
-            fail("country railways: planned with the setting off");
+            fail("country railways: planned in a world made before 8.2 that never asked");
+        for (boolean wanted : new boolean[] { true, false }) {
+            CityWorldGenerator made82 = world.apply(wanted ? data : without, true);
+            made82.flatWalls = true;
+            if ((me.daddychurchill.CityWorld.worldgen.CountryRail.of(made82) != null) != wanted)
+                fail("country railways: a world made with 8.2 " + (wanted ? "has none by default" : "has them switched off"));
+        }
         if (world.apply(withRail, false).countryRail != null)
             fail("country railways: planned in a world made before road kinds");
         CityWorldGenerator one = world.apply(withRail, true), two = world.apply(withRail, true);
