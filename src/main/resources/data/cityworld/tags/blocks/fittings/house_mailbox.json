@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "decocraft:mailbox_black",
+      "required": false
+    },
+    {
+      "id": "decocraft:mailbox_white",
+      "required": false
+    }
+  ]
+}

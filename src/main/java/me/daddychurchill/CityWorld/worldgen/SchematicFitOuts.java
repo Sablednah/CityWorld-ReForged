@@ -34,7 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * schematic's own coordinates as it is stored, before CityWorld turns it to fit its lot:
  * <ul>
  *   <li>a block line's {@code block} is a block state in {@code /setblock} syntax ({@code phoenix:phoenix[facing=east]},
- *       facing as stored). It replaces the block the schematic places there, and turns with the building.</li>
+ *       facing as stored). It replaces the block the schematic places there, or (8.2) stands where the schematic has
+ *       none, and turns with the building.</li>
  *   <li>a frame line hangs an item frame ({@code "glow": true} for a glow frame) in the cell at {@code pos}, on the
  *       wall behind it, facing {@code facing} (as stored), holding {@code item} in {@code /give} syntax
  *       ({@code minecraft:diamond_sword[minecraft:custom_name='"Ed"']}). It is hung after decay, and only if the
@@ -114,16 +115,21 @@ public final class SchematicFitOuts {
      * sidecar's {@code Look:} line takes). A pack's way of keeping one of CityWorld's own schematics, or another
      * pack's, out of its world: a look with every field under glass has no use for the bundled fields of crops
      * (owner, 2026-11-30: "there's some crop schematics as well, those can be switched off for cyberpunk").
+     *
+     * <p>{@code looks} (8.2): the worlds the file's blocks, frames and wrap are for, by their look
+     * ({@code world.look}); empty, any world. In such a world they go over what the other files put in the same cells,
+     * whatever their ids: a neon city's charging posts where another pack stands fuel pumps in the rest.</p>
      */
     public record FitOut(String schematic, Optional<String> requiresMod, List<BlockLine> blocks, List<FrameLine> frames,
-            Optional<Wrap> wrap, List<String> leaveOut) {
+            Optional<Wrap> wrap, List<String> leaveOut, List<String> looks) {
         public static final Codec<FitOut> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("schematic").forGetter(FitOut::schematic),
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(FitOut::requiresMod),
                 BlockLine.CODEC.listOf().optionalFieldOf("blocks", List.of()).forGetter(FitOut::blocks),
                 FrameLine.CODEC.listOf().optionalFieldOf("frames", List.of()).forGetter(FitOut::frames),
                 Wrap.CODEC.optionalFieldOf("wrap").forGetter(FitOut::wrap),
-                Codec.STRING.listOf().optionalFieldOf("leave_out", List.of()).forGetter(FitOut::leaveOut))
+                Codec.STRING.listOf().optionalFieldOf("leave_out", List.of()).forGetter(FitOut::leaveOut),
+                Codec.STRING.listOf().optionalFieldOf("looks", List.of()).forGetter(FitOut::looks))
                 .apply(i, FitOut::new));
     }
 
@@ -145,6 +151,8 @@ public final class SchematicFitOuts {
     }
 
     private static volatile Map<String, Resolved> bySchematic = Map.of();
+    /** The same for a world of a look some file names ({@code looks}): the files for any world with that look's over them. */
+    private static volatile Map<String, Map<String, Resolved>> byLook = Map.of();
     private static volatile Map<String, java.util.Set<String>> leftOut = Map.of();
 
     /**
@@ -173,39 +181,38 @@ public final class SchematicFitOuts {
             Registry<FitOut> registry = access.registryOrThrow(FIT_OUTS);
             List<Map.Entry<ResourceKey<FitOut>, FitOut>> files = new ArrayList<>(registry.entrySet());
             files.sort(Comparator.comparing(e -> e.getKey().location().toString()));
-            Map<String, Map<BlockPos, BlockState>> blocks = new HashMap<>();
-            Map<String, List<Frame>> frames = new HashMap<>();
-            Map<String, Map<BlockPos, Data>> data = new HashMap<>();
-            Map<String, Wrapper> wraps = new HashMap<>();
             Map<String, java.util.Set<String>> outs = new HashMap<>();
+            List<Fitted> any = new ArrayList<>();
+            Map<String, List<Fitted>> theirs = new HashMap<>();
             int skipped = 0;
             for (Map.Entry<ResourceKey<FitOut>, FitOut> e : files) {
-                if (loaded(e.getValue().requiresMod()))
-                    for (String world : e.getValue().leaveOut())
-                        outs.computeIfAbsent(e.getValue().schematic().toLowerCase(java.util.Locale.ROOT),
-                                k -> new java.util.HashSet<>()).add(world.trim().toLowerCase(java.util.Locale.ROOT));
+                FitOut file = e.getValue();
+                String name = file.schematic().toLowerCase(java.util.Locale.ROOT);
+                if (loaded(file.requiresMod()))
+                    for (String world : file.leaveOut())
+                        outs.computeIfAbsent(name, k -> new java.util.HashSet<>())
+                                .add(world.trim().toLowerCase(java.util.Locale.ROOT));
                 List<String> problems = new ArrayList<>();
-                Resolved r = resolve(access, e.getValue(), problems);
-                String name = e.getValue().schematic().toLowerCase(java.util.Locale.ROOT);
-                Map<BlockPos, BlockState> theirs = blocks.computeIfAbsent(name, k -> new HashMap<>());
-                Map<BlockPos, Data> theirData = data.computeIfAbsent(name, k -> new HashMap<>());
-                theirData.keySet().removeAll(r.blocks().keySet()); // a later file's block takes its own data or none
-                theirs.putAll(r.blocks());
-                theirData.putAll(r.data());
-                frames.computeIfAbsent(name, k -> new ArrayList<>()).addAll(r.frames());
-                if (r.wrap() != null)
-                    wraps.put(name, r.wrap()); // a later file's wrap is the one
-                skipped += e.getValue().blocks().size() + e.getValue().frames().size() - r.blocks().size() - r.frames().size();
+                Resolved r = resolve(access, file, problems);
+                if (file.looks().isEmpty())
+                    any.add(new Fitted(name, r));
+                for (String look : file.looks())
+                    theirs.computeIfAbsent(look.trim().toLowerCase(java.util.Locale.ROOT), k -> new ArrayList<>())
+                            .add(new Fitted(name, r));
+                skipped += file.blocks().size() + file.frames().size() - r.blocks().size() - r.frames().size();
                 for (String problem : problems)
                     if (WARNED.add(e.getKey().location() + " " + problem)) // once a game, not once per level
                         CityWorldMod.LOGGER.warn("CityWorld fit-out {}: {}", e.getKey().location(), problem);
             }
-            Map<String, Resolved> resolved = new HashMap<>();
-            for (String name : blocks.keySet())
-                if (!blocks.get(name).isEmpty() || !frames.get(name).isEmpty() || wraps.containsKey(name))
-                    resolved.put(name, new Resolved(Map.copyOf(blocks.get(name)), List.copyOf(frames.get(name)),
-                            Map.copyOf(data.get(name)), wraps.get(name)));
-            bySchematic = Map.copyOf(resolved);
+            Map<String, Resolved> resolved = together(any);
+            Map<String, Map<String, Resolved>> looks = new HashMap<>();
+            theirs.forEach((look, fitted) -> {
+                List<Fitted> both = new ArrayList<>(any);
+                both.addAll(fitted);
+                looks.put(look, together(both));
+            });
+            bySchematic = resolved;
+            byLook = Map.copyOf(looks);
             leftOut = Map.copyOf(outs);
             if (!files.isEmpty() && WARNED.add("summary " + files.size() + " " + resolved.size() + " " + skipped))
                 CityWorldMod.LOGGER.info("CityWorld fit-outs: {} file(s) for {} schematic(s), {} line(s) skipped",
@@ -213,6 +220,35 @@ public final class SchematicFitOuts {
         } catch (RuntimeException e) {
             CityWorldMod.LOGGER.warn("CityWorld fit-outs: could not read the registry: {}", e.toString());
         }
+    }
+
+    /** One file's part, resolved, and the schematic it is for (in lower case). */
+    private record Fitted(String schematic, Resolved part) {
+    }
+
+    /** The files' parts put together by schematic, in the order given: a later part's block wins a shared cell. */
+    private static Map<String, Resolved> together(List<Fitted> files) {
+        Map<String, Map<BlockPos, BlockState>> blocks = new HashMap<>();
+        Map<String, List<Frame>> frames = new HashMap<>();
+        Map<String, Map<BlockPos, Data>> data = new HashMap<>();
+        Map<String, Wrapper> wraps = new HashMap<>();
+        for (Fitted file : files) {
+            Resolved r = file.part();
+            String name = file.schematic();
+            Map<BlockPos, Data> theirData = data.computeIfAbsent(name, k -> new HashMap<>());
+            theirData.keySet().removeAll(r.blocks().keySet()); // a later file's block takes its own data or none
+            blocks.computeIfAbsent(name, k -> new HashMap<>()).putAll(r.blocks());
+            theirData.putAll(r.data());
+            frames.computeIfAbsent(name, k -> new ArrayList<>()).addAll(r.frames());
+            if (r.wrap() != null)
+                wraps.put(name, r.wrap()); // a later file's wrap is the one
+        }
+        Map<String, Resolved> out = new HashMap<>();
+        for (String name : blocks.keySet())
+            if (!blocks.get(name).isEmpty() || !frames.get(name).isEmpty() || wraps.containsKey(name))
+                out.put(name, new Resolved(Map.copyOf(blocks.get(name)), List.copyOf(frames.get(name)),
+                        Map.copyOf(data.get(name)), wraps.get(name)));
+        return Map.copyOf(out);
     }
 
     private static final java.util.Set<String> WARNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -307,18 +343,21 @@ public final class SchematicFitOuts {
     /**
      * The fit-out for a schematic by its name, or {@link Resolved#NONE}. A file whose {@code schematic} ends in
      * {@code *} is for every schematic whose name starts so ({@code statue_*}: every statue built from a skin),
-     * where no file names the schematic itself; the longest such start wins.
+     * where no file names the schematic itself; the longest such start wins. {@code look}: the world's
+     * ({@code world.look}), or null.
      */
-    public static Resolved forSchematic(String name) {
+    public static Resolved forSchematic(String name, String look) {
         if (name == null)
             return Resolved.NONE;
         String key = name.toLowerCase(java.util.Locale.ROOT);
-        Resolved exact = bySchematic.get(key);
+        Map<String, Resolved> all = look == null ? bySchematic
+                : byLook.getOrDefault(look.toLowerCase(java.util.Locale.ROOT), bySchematic);
+        Resolved exact = all.get(key);
         if (exact != null)
             return exact;
         Resolved found = Resolved.NONE;
         int longest = -1;
-        for (Map.Entry<String, Resolved> e : bySchematic.entrySet()) {
+        for (Map.Entry<String, Resolved> e : all.entrySet()) {
             String pattern = e.getKey();
             if (pattern.endsWith("*") && pattern.length() - 1 > longest && key.startsWith(pattern.substring(0, pattern.length() - 1))) {
                 found = e.getValue();

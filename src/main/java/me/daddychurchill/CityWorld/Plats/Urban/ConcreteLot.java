@@ -199,8 +199,13 @@ public class ConcreteLot extends BuildingLot {
 		}
 
 		// it looked so nice for a moment... but the moment has passed
-		if (generator.decaysBuildings())
+		if (generator.decaysBuildings()) {
 			destroyLot(generator, sidewalkLevel, sidewalkLevel + 4);
+			// the art stands well over that, on a base two blocks wide
+			if (generator.flatWalls)
+				destroyFreestanding(generator, chunk, sidewalkLevel + 1,
+						me.daddychurchill.CityWorld.Support.Wreck.topOf(chunk, sidewalkLevel + 1, sidewalkLevel + 16), false);
+		}
 	}
 
 	@Override

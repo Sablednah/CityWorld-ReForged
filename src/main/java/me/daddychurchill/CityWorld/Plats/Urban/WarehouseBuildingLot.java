@@ -21,6 +21,7 @@ public class WarehouseBuildingLot extends IndustrialBuildingLot {
 	private static final RoomProvider contentsChests = new WarehouseWithChests();
 	private static final RoomProvider contentsStacks = new WarehouseWithStacks();
 
+	/** In the order of DepotFitter.Goods. */
 	public enum ContentStyle {
 		RANDOM, BOOKS, BOXES, EMPTY, STACKS, CHESTS
 	}
@@ -32,6 +33,7 @@ public class WarehouseBuildingLot extends IndustrialBuildingLot {
 
 		contentStyle = pickContentStyle();
 		firstFloorHeight = aboveFloorHeight * 2;
+		planned = platmap.generator.flatWalls && platmap.generator.getSettings().interiors.warehouses().planned();
 	}
 
 	private ContentStyle pickContentStyle() {
@@ -57,6 +59,25 @@ public class WarehouseBuildingLot extends IndustrialBuildingLot {
 	@Override
 	public PlatLot newLike(PlatMap platmap, int chunkX, int chunkZ) {
 		return new WarehouseBuildingLot(platmap, chunkX, chunkZ);
+	}
+
+	/** (8.2, worlds stamped 82) Racks in rows with a walk between them, a loading bay and an office: WorkFloors.depot. */
+	private final boolean planned;
+
+	@Override
+	protected boolean plansWork() {
+		return planned;
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator,
+			me.daddychurchill.CityWorld.Support.RealBlocks chunk, me.daddychurchill.CityWorld.Plats.WorkFloors.Site site) {
+		return me.daddychurchill.CityWorld.Plats.WorkFloors.depot(generator, this, chunk, site);
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.DepotFitter.Goods stored() {
+		return me.daddychurchill.CityWorld.Support.DepotFitter.Goods.values()[contentStyle.ordinal()];
 	}
 
 	@Override

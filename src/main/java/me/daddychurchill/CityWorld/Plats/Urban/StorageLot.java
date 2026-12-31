@@ -95,18 +95,39 @@ public class StorageLot extends BuildingLot {
 			Material fluidMat = generator.materialProvider.itemsSelectMaterial_FactoryTanks.getRandomMaterial(chunkOdds,
 					Material.WATER);
 
-			chunk.setCircle(8, 8, 6, groundY, groundY + 2 + chunkOdds.getRandomInt(6), fluidMat, true);
+			var factories = generator.flatWalls ? generator.getSettings().interiors.factories() : null;
+			if (factories != null) {
+				Material chemical = me.daddychurchill.CityWorld.Support.FactoryFitter.chemical(generator,
+						me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(chunkX, chunkZ), factories.chemicals());
+				if (chemical != null)
+					fluidMat = chemical;
+			}
+			int fluidY = groundY + 2 + chunkOdds.getRandomInt(6);
+			if (!generator.flatWalls) // (since 8.2 it is filled once it has been ruined, below)
+				chunk.setCircle(8, 8, 6, groundY, fluidY, fluidMat, true);
 			chunk.setCircle(8, 8, 6, groundY, topY - 3, wallMat);
+			if (factories != null && factories.sightGlass())
+				me.daddychurchill.CityWorld.Support.FactoryFitter.sightGlass(chunk, 8, 8, 6, groundY + 1, topY - 4, wallMat);
 			chunk.setCircle(8, 8, 6, topY - 3, wallMat, true);
 			chunk.setCircle(8, 8, 4, topY - 3, Material.AIR, true);
 			chunk.setCircle(8, 8, 5, topY - 2, wallMat, true);
+			if (generator.flatWalls) {
+				if (buildingsDecay(generator))
+					destroyFreestanding(generator, chunk, groundY, topY - 1, false);
+				me.daddychurchill.CityWorld.Support.Wreck.fill(chunk, 7.5, 7.5, 5, groundY, fluidY, fluidMat);
+			}
 			break;
 		}
 
 		// it looked so nice for a moment... but the moment has passed
-		if (buildingsDecay(generator))
+		if (buildingsDecay(generator) && !(generator.flatWalls && contentType == ContentType.TANK))
 			destroyLot(generator, groundY, groundY + 4);
 		generator.spawnProvider.spawnBeing(generator, chunk, chunkOdds, 7, groundY, 7);
+	}
+
+	@Override
+	public boolean isRuinedAlone() {
+		return contentType == ContentType.TANK;
 	}
 
 	@Override

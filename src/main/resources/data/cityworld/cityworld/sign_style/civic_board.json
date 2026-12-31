@@ -1,0 +1,19 @@
+{
+  "kinds": [
+    "school",
+    "library",
+    "museum",
+    "data"
+  ],
+  "weight": 2,
+  "form": "board",
+  "colors": [
+    "#f4f1e6"
+  ],
+  "backgrounds": [
+    "#17324a",
+    "#4a1a22",
+    "#24402f"
+  ],
+  "lit": "some"
+}

@@ -57,17 +57,88 @@ public final class FurnitureTags {
     public static final TagKey<Block> TOASTER = key("toaster");
     public static final TagKey<Block> CUTTING_BOARD = key("cutting_board");
     public static final TagKey<Block> BIN = key("bin");
+    /** (8.2) A bank of letter boxes in a block of flats' lobby, stood against a wall two high; empty: a chiseled bookshelf. */
+    public static final TagKey<Block> MAILBOX = key("mailbox");
     public static final TagKey<Block> COMPUTER = key("computer");
     public static final TagKey<Block> CRATE = key("crate");
     public static final TagKey<Block> WORKBENCH = key("workbench");
     /** 7.4: a washing machine, stood against a kitchen's free wall now and then. Empty as shipped. */
     public static final TagKey<Block> WASHER = key("washer");
 
+    // 8.2, bathrooms and kitchens fitted out (FitBathroom, FitKitchen). Every one ships EMPTY, and each has a
+    // stand-in of vanilla blocks or is left out.
+    /** A shower, two blocks tall (declare the upper half in the furniture map's {@code layout}); empty: a drain plate
+     *  under a tap and a shower head of vanilla blocks. */
+    public static final TagKey<Block> SHOWER = key("shower");
+    /** A bathroom's basin; empty: the {@link #SINK} pool, then a cauldron. */
+    public static final TagKey<Block> BASIN = key("basin");
+    /** A towel rack, hung on a wall at head height; empty: a white banner. */
+    public static final TagKey<Block> TOWEL_RACK = key("towel_rack");
+    /** A cabinet on the wall in the cell above a basin; empty: an iron trapdoor stood against the wall (a mirror). */
+    public static final TagKey<Block> BATHROOM_CABINET = key("bathroom_cabinet");
+    /** A hood on the wall over the cooker, under the ceiling; empty: an upturned stair. */
+    public static final TagKey<Block> OVEN_HOOD = key("oven_hood");
+    /** A kitchen's wall unit, on the wall over the lower run, under the ceiling; empty: a trapdoor stood against the wall. */
+    public static final TagKey<Block> WALL_UNIT = key("wall_unit");
+    /** Racks on the wall behind the worktop, at the height of what stands on it. No stand-in. */
+    public static final TagKey<Block> SPICE_RACK = key("spice_rack");
+    public static final TagKey<Block> KNIFE_RACK = key("knife_rack");
+    /** A tumble dryer, beside the washer where a kitchen is big enough for both. No stand-in. */
+    public static final TagKey<Block> DRYER = key("dryer");
+    /** Worktop clutter, beside the {@link #TOASTER}, {@link #MICROWAVE} and {@link #CUTTING_BOARD}. No stand-in. */
+    public static final TagKey<Block> KETTLE = key("kettle");
+    public static final TagKey<Block> BLENDER = key("blender");
+    public static final TagKey<Block> JAR = key("jar");
+
     // the Fantasy's Furniture round: beds join a pool (vanilla seeds + modded singles and 2×2
     // doubles), freestanding floor lamps, and wall shelves that something can stand on
     public static final TagKey<Block> BED = key("bed");
     public static final TagKey<Block> FLOOR_LAMP = key("floor_lamp");
     public static final TagKey<Block> SHELF = key("shelf");
+    // 8.2: an office's and a shop's own (Support/OfficeFitter, Support/ShopFloor). Empty as shipped.
+    public static final TagKey<Block> PARTITION = key("partition");
+    public static final TagKey<Block> MEETING_TABLE = key("meeting_table");
+    public static final TagKey<Block> WHITEBOARD = key("whiteboard");
+    public static final TagKey<Block> WATER_COOLER = key("water_cooler");
+    public static final TagKey<Block> PHOTOCOPIER = key("photocopier");
+    /** A telephone on a desk, and the one in the middle of a meeting table. No stand-in. */
+    public static final TagKey<Block> DESK_PHONE = key("desk_phone");
+    public static final TagKey<Block> CONFERENCE_PHONE = key("conference_phone");
+    /** Filing cabinets, side by side against a wall, one high or two; empty: the {@link #CABINET} pool. */
+    public static final TagKey<Block> FILING_CABINET = key("filing_cabinet");
+    /** What makes the coffee where an office has its worktop; empty: a brewing stand. */
+    public static final TagKey<Block> COFFEE_MACHINE = key("coffee_machine");
+    /** A washroom's cubicles: the wall between two, two blocks tall, and the door (a door block); empty: planks or
+     *  quartz, and the building's own door. */
+    public static final TagKey<Block> STALL_PANEL = key("stall_panel");
+    public static final TagKey<Block> STALL_DOOR = key("stall_door");
+    /** Hung on a washroom's wall. No stand-in. */
+    public static final TagKey<Block> HAND_DRYER = key("hand_dryer");
+    /** A packing box in a building to let ({@link FitVacant}): its whole-number states (how many, which way) are
+     *  thrown. No stand-in: crates and barrels do. */
+    public static final TagKey<Block> MOVING_BOX = key("moving_box");
+    public static final TagKey<Block> CHECKOUT = key("checkout");
+    public static final TagKey<Block> GOODS_SHELF = key("goods_shelf");
+    public static final TagKey<Block> PEG_SHELF = key("peg_shelf");
+    public static final TagKey<Block> CLOTHES_RAIL = key("clothes_rail");
+    public static final TagKey<Block> CHILLER = key("chiller");
+    /**
+     * More of what is kept cold in a shop (8.2): an upright freezer (empty: a chiller), a chest freezer one block high, under
+     * a window or in a row on the floor, and a butcher's, fishmonger's or deli's counter with its goods behind glass (a
+     * {@code goods} property of {@code meat}, {@code fish} or {@code dairy} is set to the trade).
+     */
+    public static final TagKey<Block> FREEZER_CABINET = key("freezer_cabinet");
+    public static final TagKey<Block> FREEZER_CHEST = key("freezer_chest");
+    public static final TagKey<Block> SERVE_OVER = key("serve_over");
+    /** What stands in a warehouse: an empty pallet, and one with its load, a block high. */
+    public static final TagKey<Block> PALLET = key("pallet");
+    public static final TagKey<Block> PALLET_LOAD = key("pallet_load");
+    /** A factory's control room: the desk its people sit at, and the switch cabinets, two blocks high. */
+    public static final TagKey<Block> CONTROL_DESK = key("control_desk");
+    public static final TagKey<Block> CONTROL_CABINET = key("control_cabinet");
+    /** A factory's belt, its way the block's facing and its top a full block high; and a machine two blocks high beside it. */
+    public static final TagKey<Block> CONVEYOR = key("conveyor");
+    public static final TagKey<Block> MACHINE = key("factory_machine");
 
     /**
      * The decoration pools — placement classes, not furniture roles. {@code FLOOR_DECOR}
@@ -86,6 +157,9 @@ public final class FurnitureTags {
     public static final TagKey<Block> RUG_DECOR = decorKey("rug");
     /** What sits on an office desk that has no computer — paper stacks, books, a mug. */
     public static final TagKey<Block> DESK_DECOR = decorKey("desk");
+    /** (8.2) What of {@link #DESK_DECOR} never stands on a desk at work: candles (the owner: "candles out of office
+     *  pool i think"). Nothing is picked from it. */
+    public static final TagKey<Block> NOT_AT_WORK = decorKey("not_at_work");
     /**
      * The grim pools — skulls, cobwebs, bone piles, gravestones — drawn on APOCALYPSE alongside the
      * ordinary pools, by the same floor/surface/wall placement split. A gravestone is floor-only;
@@ -169,6 +243,57 @@ public final class FurnitureTags {
             if (footprint(piece).fits(width, depth, height))
                 fitting.add(piece);
         return fitting.isEmpty() ? null : fitting.get(odds.getRandomInt(fitting.size()));
+    }
+
+    /** (8.2) What a desk at work has on it: a piece of {@link #DESK_DECOR} that {@link #NOT_AT_WORK} does not name. */
+    public static Material pickForWork(Odds odds) {
+        List<Material> fitting = new java.util.ArrayList<>();
+        for (Material piece : MaterialTags.resolve(DESK_DECOR))
+            if (footprint(piece).fits(1, 1, 2) && !piece.getBlockState().is(NOT_AT_WORK))
+                fitting.add(piece);
+        return fitting.isEmpty() ? null : fitting.get(odds.getRandomInt(fitting.size()));
+    }
+
+    /**
+     * A random piece for this role in the look of another piece it stands beside: an oak sink among oak units. The look
+     * is what a block's name says besides the words for what it is ({@code oak_kitchen_sink} and
+     * {@code oak_wall_unit}: oak). First the same mod's in the same look, then another mod's in that look, then the same
+     * mod's in any, then any. One throw of the dice, as {@link #pick(TagKey, Odds, int, int, int)}.
+     */
+    public static Material pickLike(TagKey<Block> role, Odds odds, int width, int depth, int height, Material like) {
+        if (like == null)
+            return pick(role, odds, width, depth, height);
+        var name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(like.getBlock());
+        java.util.Set<String> look = look(name.getPath());
+        List<Material> best = new java.util.ArrayList<>();
+        int top = -1;
+        for (Material piece : MaterialTags.resolve(role)) {
+            if (!footprint(piece).fits(width, depth, height))
+                continue;
+            var other = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(piece.getBlock());
+            boolean mod = other.getNamespace().equals(name.getNamespace()), same = look(other.getPath()).equals(look);
+            int rank = same && mod ? 3 : same && !look.isEmpty() ? 2 : mod ? 1 : 0;
+            if (rank > top) {
+                top = rank;
+                best.clear();
+            }
+            if (rank == top)
+                best.add(piece);
+        }
+        return best.isEmpty() ? null : best.get(odds.getRandomInt(best.size()));
+    }
+
+    // what a kitchen's or a bathroom's piece is called, which says nothing of its look
+    private static final java.util.Set<String> PIECE_WORDS = java.util.Set.of("kitchen", "bathroom", "wall", "unit",
+            "counter", "sink", "basin", "cabinet", "cabinetry", "cupboard", "drawer", "drawers", "double", "vertical",
+            "storage", "bottom", "top", "upper", "lower", "raw", "stall", "panel", "door");
+
+    private static java.util.Set<String> look(String path) {
+        java.util.Set<String> words = new java.util.HashSet<>();
+        for (String word : path.split("_"))
+            if (!PIECE_WORDS.contains(word) && !word.isEmpty() && !Character.isDigit(word.charAt(0)))
+                words.add(word);
+        return words;
     }
 
     /** A random piece of EXACTLY this footprint — for a placer that has chosen a shape (a two-wide

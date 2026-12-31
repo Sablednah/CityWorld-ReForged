@@ -76,6 +76,17 @@ public final class WorldLanguages {
         return reference;
     }
 
+    private static volatile Map<String, List<String>> englishLists = Map.of();
+
+    /**
+     * An English list that is data and not code, or null: what buildings are named from ({@code buildingNames.<kind>}
+     * and the lists beside it, 8.2), read off the reference file itself, so a pack's own {@code language/en_us.json}
+     * replaces one. (A language's own is asked for first: {@link WorldText#list}.)
+     */
+    public static List<String> englishList(String key) {
+        return englishLists.get(key);
+    }
+
     /** A language's own words as loaded (for the self-test: a key that is not in {@link #reference} says nothing). */
     public static Map<String, String> wordsOf(String id) {
         Bound found = bound.get(id);
@@ -94,11 +105,13 @@ public final class WorldLanguages {
             Map<String, Map<String, String>> words = new LinkedHashMap<>();
             Map<String, Map<String, List<String>>> lists = new LinkedHashMap<>();
             Map<String, String> english = new LinkedHashMap<>();
+            Map<String, List<String>> englishOwn = new LinkedHashMap<>();
             for (var e : files) {
                 String id = e.getKey().location().getPath().toLowerCase(Locale.ROOT);
                 Language file = e.getValue();
                 if (id.equals(REFERENCE)) {
                     english.putAll(file.words()); // the list of every word, not a language: English is the code's
+                    file.lists().forEach((key, list) -> englishOwn.put(key, List.copyOf(list)));
                     continue;
                 }
                 if (!file.name().isBlank())
@@ -113,6 +126,7 @@ public final class WorldLanguages {
                         new WorldText(id, Map.copyOf(words.get(id)), Map.copyOf(lists.get(id)))));
             bound = Map.copyOf(kept);
             reference = Map.copyOf(english);
+            englishLists = Map.copyOf(englishOwn);
             if (!kept.isEmpty())
                 CityWorldMod.LOGGER.info("CityWorld languages: {}", String.join(", ", new java.util.TreeSet<>(kept.keySet())));
         } catch (RuntimeException e) {

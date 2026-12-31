@@ -56,6 +56,13 @@ public final class Railway {
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> LOCOMOTIVE = entityTag("cityworld:subway/locomotive");
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> CARRIAGE = entityTag("cityworld:subway/carriage");
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> ELECTRIC_LOCOMOTIVE = entityTag("cityworld:subway/electric_locomotive");
+    /**
+     * A railway's own trains (8.2): {@code #cityworld:railway/locomotive} and {@code railway/carriage}, for a pack
+     * whose trains above ground are not the subway's. While the locomotive pool is empty a railway parks what the
+     * subway does, as every railway did before.
+     */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> RAILWAY_LOCOMOTIVE = entityTag("cityworld:railway/locomotive");
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> RAILWAY_CARRIAGE = entityTag("cityworld:railway/carriage");
 
     private static TagKey<net.minecraft.world.entity.EntityType<?>> entityTag(String id) {
         return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(id));
@@ -66,6 +73,30 @@ public final class Railway {
     private static Material first(TagKey<net.minecraft.world.level.block.Block> tag) {
         List<Material> pool = MaterialTags.resolve(tag);
         return pool.isEmpty() ? null : pool.get(0);
+    }
+
+    // ---- the subway's own track and trains ------------------------------------------------------------
+
+    private static final ThreadLocal<Boolean> SUBWAY = ThreadLocal.withInitial(() -> false);
+
+    /**
+     * Runs {@code draw} as the subway's: the track pickers below read the subway's own pools first
+     * ({@code #cityworld:fittings/subway_rail*}), and a parked train comes from the subway's pools and not the
+     * railways'. Everything else that lays track is a railway.
+     */
+    public static void inSubway(Runnable draw) {
+        boolean was = SUBWAY.get();
+        SUBWAY.set(true);
+        try {
+            draw.run();
+        } finally {
+            SUBWAY.set(was);
+        }
+    }
+
+    /** Whether the drawing in hand is the subway's ({@link #inSubway}). */
+    public static boolean subway() {
+        return SUBWAY.get();
     }
 
     // ---- the electric line ---------------------------------------------------------------------------
@@ -108,7 +139,10 @@ public final class Railway {
     // electric pools lack is plain electric track, or for a stop no stop at all; only a buffer stop, at the end of
     // the line, may fall back to the plain one.
 
-    /** Plain track: the pool's, else vanilla rail. A ruin takes its own pool first, an electric line its own. */
+    /**
+     * Plain track: the pool's, else vanilla rail. A ruin takes its own pool first, an electric line its own, and
+     * the subway its own where a pack has given it one.
+     */
     public static Material track(boolean ruined) {
         if (!ruined && electric()) {
             Material e = first(MaterialTags.FITTINGS_RAIL_ELECTRIC);
@@ -116,9 +150,17 @@ public final class Railway {
                 return e;
         }
         Material m = ruined ? first(MaterialTags.FITTINGS_RAIL_RUINED) : null;
+        if (m == null && subway())
+            m = first(MaterialTags.FITTINGS_SUBWAY_RAIL);
         if (m == null)
             m = first(MaterialTags.FITTINGS_RAIL);
         return m == null ? Material.RAIL : m;
+    }
+
+    /** What the rails lie on: the pool's ({@code #cityworld:rail/bed}, a look's copy first), else gravel. */
+    public static Material bed() {
+        Material m = first(MaterialTags.RAIL_BED);
+        return m == null ? Material.GRAVEL : m;
     }
 
     /** A powered length: the pool's, else vanilla powered rail. Laid over a redstone block either way. */
@@ -127,19 +169,26 @@ public final class Railway {
             Material e = first(MaterialTags.FITTINGS_RAIL_ELECTRIC_BOOSTER);
             return e != null ? e : track(false);
         }
-        Material m = first(MaterialTags.FITTINGS_RAIL_BOOSTER);
+        Material m = subway() ? first(MaterialTags.FITTINGS_SUBWAY_RAIL_BOOSTER) : null;
+        if (m == null)
+            m = first(MaterialTags.FITTINGS_RAIL_BOOSTER);
         return m == null ? Material.POWERED_RAIL : m;
     }
 
     /** The end of a dead-end platform track, or null: the vanilla end is an iron block across the rail. */
     public static Material bufferStop() {
         Material e = electric() ? first(MaterialTags.FITTINGS_RAIL_ELECTRIC_BUFFER_STOP) : null;
+        if (e == null && subway())
+            e = first(MaterialTags.FITTINGS_SUBWAY_RAIL_BUFFER_STOP);
         return e != null ? e : first(MaterialTags.FITTINGS_RAIL_BUFFER_STOP);
     }
 
     /** The length of platform track a train waits on, or null (Railcraft's delayed locking track). */
     public static Material platformStop() {
-        return first(electric() ? MaterialTags.FITTINGS_RAIL_ELECTRIC_STOP : MaterialTags.FITTINGS_RAIL_STOP);
+        if (electric())
+            return first(MaterialTags.FITTINGS_RAIL_ELECTRIC_STOP);
+        Material m = subway() ? first(MaterialTags.FITTINGS_SUBWAY_RAIL_STOP) : null;
+        return m != null ? m : first(MaterialTags.FITTINGS_RAIL_STOP);
     }
 
     // ---- Improvement Minecarts -------------------------------------------------------------------
@@ -148,9 +197,39 @@ public final class Railway {
     public static final Material STOP_BLOCK = Material.LAPIS_BLOCK;
     public static final Material TERMINUS_BLOCK = Material.GOLD_BLOCK;
 
-    /** The rail over a stop block: vanilla's, or an electric line's own track (in the mod's rails tag, see above). */
+    /**
+     * (8.2) The block under a station's stop rail and a terminus's: the first of
+     * {@code #cityworld:fittings/rail_stop_marker} / {@code rail_terminus_marker} where a pack names one (a train
+     * mod whose trains stop by the block under the rail), else Improvement Minecarts' lapis and gold. A pack that
+     * names a stop marker has its stops marked without Improvement Minecarts ({@link #marksStops(boolean)}).
+     */
+    public static Material stopBlock() {
+        Material m = first(MaterialTags.FITTINGS_RAIL_STOP_MARKER);
+        return m != null ? m : STOP_BLOCK;
+    }
+
+    public static Material terminusBlock() {
+        Material m = first(MaterialTags.FITTINGS_RAIL_TERMINUS_MARKER);
+        return m != null ? m : TERMINUS_BLOCK;
+    }
+
+    /** Whether a block is a stop's or a terminus's marker, as this world lays them. */
+    public static boolean isStopMarker(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK) || state.is(net.minecraft.world.level.block.Blocks.LAPIS_BLOCK)
+                || state.is(stopBlock().getBlockState().getBlock())
+                || state.is(terminusBlock().getBlockState().getBlock());
+    }
+
+    /**
+     * The rail over a stop block: vanilla's (what Improvement Minecarts reads over its lapis and gold), or an
+     * electric line's own track (in the mod's rails tag, see above), or, where a pack names the marker, the line's
+     * own track: its trains read the marker, and a vanilla rail there was a break in a pack's guideway at every stop.
+     */
     public static Material stopRail() {
-        return electric() ? track(false) : Material.RAIL;
+        if (electric() || first(MaterialTags.FITTINGS_RAIL_STOP_MARKER) != null
+                || first(MaterialTags.FITTINGS_RAIL_TERMINUS_MARKER) != null)
+            return track(false);
+        return Material.RAIL;
     }
 
     private static final java.util.Map<MinecraftServer, Boolean> STOPS =
@@ -172,6 +251,8 @@ public final class Railway {
     public static boolean marksStops(boolean setting) {
         if (!setting)
             return false;
+        if (first(MaterialTags.FITTINGS_RAIL_STOP_MARKER) != null)
+            return true; // (8.2) a pack's own marker: its trains stop by it
         if (me.daddychurchill.CityWorld.platform.Platform.isModLoaded("improvement_minecarts"))
             return true;
         MinecraftServer server = me.daddychurchill.CityWorld.platform.Platform.server();
@@ -188,7 +269,26 @@ public final class Railway {
 
     // ---- parked trains --------------------------------------------------------------------------
 
+    private static final java.util.Map<String, TagKey<net.minecraft.world.entity.EntityType<?>>> LOOK_TAGS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * A train pool as the world in hand sees it: the look's own copy where it names anything
+     * ({@code #cityworld:look/<look>/subway/locomotive}, as a block pool has one), else the pool itself. So a
+     * pack's trains stand in its own worlds only.
+     */
     private static List<net.minecraft.world.entity.EntityType<?>> types(TagKey<net.minecraft.world.entity.EntityType<?>> tag) {
+        String look = MaterialTags.currentLook();
+        if (look != null) {
+            var own = listed(LOOK_TAGS.computeIfAbsent("cityworld:look/" + look + "/" + tag.location().getPath(),
+                    Railway::entityTag));
+            if (!own.isEmpty())
+                return own;
+        }
+        return listed(tag);
+    }
+
+    private static List<net.minecraft.world.entity.EntityType<?>> listed(TagKey<net.minecraft.world.entity.EntityType<?>> tag) {
         List<net.minecraft.world.entity.EntityType<?>> out = new ArrayList<>();
         for (Holder<net.minecraft.world.entity.EntityType<?>> h : BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(tag))
             out.add(h.value());
@@ -198,7 +298,22 @@ public final class Railway {
 
     /** Whether there is a train to park: a locomotive at least (an electric one, on an electric line). */
     public static boolean anyTrain() {
-        return !types(LOCOMOTIVE).isEmpty() || electricTrain();
+        return !locomotives().isEmpty() || electricTrain();
+    }
+
+    /** Whether a railway (not the subway) has train pools of its own in the world in hand. */
+    private static boolean railwayTrains() {
+        return !subway() && !types(RAILWAY_LOCOMOTIVE).isEmpty();
+    }
+
+    /** The locomotives to draw from here: a railway's own where it has any, else the subway's. */
+    private static List<net.minecraft.world.entity.EntityType<?>> locomotives() {
+        return types(railwayTrains() ? RAILWAY_LOCOMOTIVE : LOCOMOTIVE);
+    }
+
+    /** The carriages that go with {@link #locomotives}: of the same pools, so a train is of one make. */
+    private static List<net.minecraft.world.entity.EntityType<?>> carriages() {
+        return types(railwayTrains() ? RAILWAY_CARRIAGE : CARRIAGE);
     }
 
     /** Whether an electric locomotive could be parked here: on an electric line, with one in the pool. */
@@ -225,18 +340,22 @@ public final class Railway {
      * locomotive in the pool, or the chunk is not the one being generated.
      */
     public static boolean parkTrain(LevelAccessor level, int x, int railY, int z, int dx, int dz, int carriages,
-            int room, Odds odds) {
+            int room, Odds odds, boolean stands) {
         var access = level.getChunk(x >> 4, z >> 4);
-        return parkTrain(access, ShiftedRegion.shiftOf(level), x, railY, z, dx, dz, carriages, room, odds);
+        return parkTrain(access, ShiftedRegion.shiftOf(level), x, railY, z, dx, dz, carriages, room, odds, stands);
     }
 
     /**
      * As above, into the chunk being made (its blocks laid at {@code shift} over the coordinates given: a lifted city's,
      * else 0). A carriage standing past the chunk's edge is saved with it and goes to its own chunk when loaded.
+     *
+     * @param stands it has nobody to drive it and stays where it is (a ruined place's: owner, 2026-12-29, "have then in
+     *               stations still - but not moving"). A train that would set off by itself, the City Kit's and
+     *               Cyberpunk's, is told so by the mark it keeps its own mode in; whoever gets in can still drive it.
      */
     public static boolean parkTrain(net.minecraft.world.level.chunk.ChunkAccess access, int shift, int x, int railY, int z,
-            int dx, int dz, int carriages, int room, Odds odds) {
-        List<net.minecraft.world.entity.EntityType<?>> locos = types(LOCOMOTIVE), cars = types(CARRIAGE);
+            int dx, int dz, int carriages, int room, Odds odds, boolean stands) {
+        List<net.minecraft.world.entity.EntityType<?>> locos = locomotives(), cars = carriages();
         // an electric line parks an electric locomotive, alone (it couples nothing of Choo Choo's); with both kinds
         // in the pools a coin picks, so a world with only one kind takes no new draw
         boolean electricLoco = electricTrain() && (locos.isEmpty() || odds.flipCoin());
@@ -289,6 +408,8 @@ public final class Railway {
             engine.putDouble("ForwardZ", dz);
             tag.put("ChooChooEngine", engine);
             tag.putFloat("PassengerNose", (float) Math.toDegrees(Math.atan2(dz, dx)));
+            if (stands)
+                tag.putBoolean("Automatic", false);
             tag.putInt("TwoSeatVersion", 1); // with a nose and no version, Choo Choo takes it for an old one-seat save
                                              // and swaps the carriage for its single cart
             if (ahead != null) {

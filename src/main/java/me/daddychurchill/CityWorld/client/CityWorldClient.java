@@ -51,11 +51,10 @@ public final class CityWorldClient implements ClientModInitializer {
         // skip that confirm when CityWorld is the only reason. See ExperimentalWarningSkip.
         ExperimentalWarningSkip.register();
         onRegisterPresetEditors(PresetEditors::register);
+        registerCreativeTab();
         // Hover text over a map mod's fullscreen map. Inert unless a map mod tells it where the
         // mouse is, so this costs nothing when none is installed.
         CityPlanHud.register();
-        // Frame-rate readout for measuring overlay cost (-Dcityworld.mapstress=true). Dormant otherwise.
-        CityPlanStress.register();
     }
 
     /** Adds CityWorld's plan/technical readout to the F3 debug screen (see {@link CityWorldDebugEntry}). */
@@ -70,6 +69,21 @@ public final class CityWorldClient implements ClientModInitializer {
     /** FABRIC: what NeoForge's RegisterPresetEditorsEvent is to the other lines (see {@link PresetEditors}). */
     private interface Registrar {
         void register(ResourceKey<WorldPreset> key, PresetEditor editor);
+    }
+
+    /**
+     * The blank building sign (8.2) in the creative inventory: in the game's own Functional Blocks tab, after its last
+     * sign, and in the search. It is no item of ours but a paper with data on it ({@code SignTools.item}), so that a
+     * player without the mod can have one; what a tab holds is the client's business, so that player finds it by the
+     * recipe only. Not shown on a server without CityWorld, where it would be nothing but a paper.
+     */
+    private static void registerCreativeTab() {
+        net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
+            if (net.minecraft.client.Minecraft.getInstance().getConnection() != null
+                    && !net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(me.daddychurchill.CityWorld.network.LotInfoRequestPayload.TYPE))
+                return;
+            entries.addAfter(net.minecraft.world.item.Items.WARPED_HANGING_SIGN, me.daddychurchill.CityWorld.Support.SignTools.item(null));
+        });
     }
 
     private static void onRegisterPresetEditors(Registrar event) {
