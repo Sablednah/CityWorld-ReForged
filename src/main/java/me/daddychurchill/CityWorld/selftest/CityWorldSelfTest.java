@@ -3931,7 +3931,9 @@ public final class CityWorldSelfTest {
                 0.5, 0x202020, 0xF0F0F0, false, false, false, false, 0, false, false, "", 0, "");
         List<String> said = new ArrayList<>();
         try {
-            var read = net.minecraft.world.entity.Display.TextDisplay.class.getDeclaredMethod("getText");
+            // (by what it gives, not by name: a Fabric run of the older games has other names)
+            var read = java.util.Arrays.stream(net.minecraft.world.entity.Display.TextDisplay.class.getDeclaredMethods()).filter(m -> m.getParameterCount() == 0
+                    && m.getReturnType() == net.minecraft.network.chat.Component.class).findFirst().orElseThrow(NoSuchMethodException::new);
             read.setAccessible(true);
             for (var data : me.daddychurchill.CityWorld.Support.TextSigns.data(8.5, 200, 8.5, net.minecraft.core.Direction.NORTH, design,
                     design.parts(), 1, "selftest")) {
