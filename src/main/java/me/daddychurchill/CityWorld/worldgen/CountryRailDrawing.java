@@ -285,8 +285,12 @@ public final class CountryRailDrawing {
                 for (CountryRail.Piece piece : new CountryRail.Piece[] { westEast, northSouth })
                     if (piece != null)
                         wear(rail, generator, level, chunk, piece, ruin, CountryTrack.kitsOf(rail, generator, piece, null));
-            // last, a train mod's track (the line, its stations and its crossings are drawn without its rails)
-            for (CountryRail.Piece piece : new CountryRail.Piece[] { westEast, northSouth }) {
+            // last, a train mod's track (the line, its stations and its crossings are drawn without its rails); from a
+            // station's side chunks too, whose sweep lays the station's own platform edge again in the chunks beside
+            for (int axis = 0; axis < 2; axis++) {
+                CountryRail.Piece piece = axis == 1 ? northSouth : westEast;
+                if (piece == null && stationHere[axis])
+                    piece = rail.pieceOn(axis == 1, pos.x + axis, pos.z + 1 - axis);
                 if (piece == null)
                     continue;
                 me.daddychurchill.CityWorld.integration.StraightTrack[] tracks = new me.daddychurchill.CityWorld.integration.StraightTrack[2];
