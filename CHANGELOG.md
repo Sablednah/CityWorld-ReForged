@@ -5,7 +5,7 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
-## Unreleased (8.2.0)
+## 8.2.0 (2026-12-31)
 
 ### Added
 - **Houses have gardens.** A house beside a road now mostly has a garden round it: a plain wooden fence, a hedge
