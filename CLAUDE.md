@@ -115,9 +115,10 @@ roads the long 8.0 account is its first entry.
 
 **He gave the go on 2026-12-31, 00:00:** "work through the issues from the checklist ... start porting it to all the other verisons and commiting/pushing code up. I can check the last few
 issues in morning". Committed and pushed that night: here, `CityWorld-Cyberpunk` and `CityWorld-CityKit` (GitHub, public, `main`; CurseForge project **1921672**, its id and token are set
-in the repo). **The release itself (version bump, tag, upload, announcement) is still his word.** Every CityWorld line passed its self-test and is pushed; City Kit is on twelve
-branches (`../CityWorld-CityKit-worktrees/`), Cyberpunk on the six NeoForge/Forge ones, its Fabric six being made (`../CityWorld-Cyberpunk-worktrees/`; the record of each port:
-`~/.cache/cityworld-82port/{kit,cyber}-*.md`). The account of the port: the end of `HISTORY.md`'s first entry.
+in the repo). **The release itself (version bump, tag, upload, announcement) is still his word.** Every CityWorld line passed its self-test and is pushed; City Kit and Cyberpunk are on twelve
+branches each, pushed (`../CityWorld-CityKit-worktrees/`, `../CityWorld-Cyberpunk-worktrees/`; the record of each port: `~/.cache/cityworld-82port/{kit,cyber}-*.md`; how a change is carried: the kit's `PLAN.md`
+section 20, Cyberpunk's 10). The account of the port: the end of `HISTORY.md`'s first entry. **On the release day:** `~/.cache/cityworld-82port/release/bump.py <date>` (a dry run; `--write` does it) sets the
+versions, the add-ons' need of 8.2, the changelogs and the READMEs on all 36 branches.
 
 **What each round did, his words' whereabouts, what was measured and what was only seen:**
 `HISTORY.md`, first entry, verbatim. **What a player gets:** CHANGELOG "Unreleased (8.2.0)". His asks word for word: memory.

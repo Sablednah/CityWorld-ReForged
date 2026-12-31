@@ -574,6 +574,12 @@ building gets, so a rack leaves it out. Tools: `~/.cache/cityworld-work/shelf_co
 **26.3 writes a block as `{id, properties}`**, not `{Name, Properties}`, in every saved tag. The desk plates' bodies were written the old way there: forty "Failed to decode value"
 lines in the log of a PASSING self-test, and plates with no body until a client showed it. Cured on both 26.3 lines (`DeskPlates`; `StandIns` and `LitematicSchematic` read both
 forms there), and `scripts/selftest.sh` fails on such a line on every line since.
+**What only a client on each version showed (2026-12-31).** Every headless check had passed. City Kit was opened on all twelve and every block and item looked at on the six
+NeoForge/Forge ones: water, ice and glass vanished behind a vehicle's windows on every version (the pass writes depth and the level's own see-through blocks are drawn later: `entityNoOutline`,
+on 26.x `bannerPattern`), light dashes between the van's doors, the cash machine's screen left the world bright on 1.20.1, desk plates without bodies on 26.3. The same cures are in Cyberpunk.
+On Fabric what fails is what NeoForge changes in the GAME, not in a mod: boosters, plants on a mod's soil, a mod's place of work, a ladder under a trapdoor, each without a word in the log.
+**Rigs on Vivo:** `~/dev/CityWorld-82-clients/go-kit.sh` and `cyber/go-cyber.sh` (Fabric), `~/dev/CityWorld-82-nfclients/go.sh` (NeoForge/Forge); camera scripts are made by
+`~/.cache/cityworld-82port/clients/shots_cyber.py` and `nf/shots_nf.py`. Three software-drawn clients at once make each take 25 to 45 minutes: run them one after another.
 
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
