@@ -270,7 +270,7 @@ public final class DeskPlates {
         body.put("Pos", pos);
         body.put("Rotation", floats(facing.toYRot(), 0));
         CompoundTag block = new CompoundTag();
-        block.putString("Name", body(design.style()));
+        block.putString("id", body(design.style())); // (26.3's key; "Name" on the older versions)
         body.put("block_state", block);
         CompoundTag shape = new CompoundTag();
         shape.put("translation", floats(-wide / 2, 0, -DEEP - FACE));

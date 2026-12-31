@@ -148,11 +148,13 @@ final class StandIns {
         for (ListTag palette : palettes)
             for (int i = 0; i < palette.size(); i++) {
                 CompoundTag entry = palette.getCompoundOrEmpty(i);
-                String name = entry.getStringOr("Name", "");
+                // (a file saved by 26.3 writes a state as {id, properties}, an older one as {Name, Properties})
+                String nameKey = entry.contains("id") ? "id" : "Name", propsKey = entry.contains("id") ? "properties" : "Properties";
+                String name = entry.getStringOr(nameKey, "");
                 if (name.isEmpty() || Templates.isAir(name) || exists(blocks, name))
                     continue;
                 String now = name;
-                CompoundTag props = entry.getCompoundOrEmpty("Properties").copy();
+                CompoundTag props = entry.getCompoundOrEmpty(propsKey).copy();
                 boolean drop = false;
                 for (int turn = 0; turn < 4 && !exists(blocks, now); turn++) {
                     String next = null;
@@ -180,11 +182,11 @@ final class StandIns {
                         dropData.add(i);
                 }
                 if (found) {
-                    entry.putString("Name", now);
+                    entry.putString(nameKey, now);
                     if (props.isEmpty())
-                        entry.remove("Properties");
+                        entry.remove(propsKey);
                     else
-                        entry.put("Properties", props);
+                        entry.put(propsKey, props);
                 }
             }
         signs(tag, dataVersion);
