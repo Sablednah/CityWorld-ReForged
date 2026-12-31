@@ -565,6 +565,15 @@ Cyberpunk alone (366 against 363); a Modern one has nothing of Cyberpunk's and t
 **A plain vanilla client** (1.21.11, no loader) joined an 8.2 server, saw the names on the buildings, and hung and wrote a sign by hand.
 **City Kit:** public repo https://github.com/Sablednah/CityWorld-CityKit, CurseForge project 1921672, page `mc-mods/cityworld-citykit`; eight languages.
 Its and Cyberpunk's `.gitignore` had a bare `build/`, which had kept tag folders of that name out of git: fixed in both.
+**What stocked shelves cost a client (2026-12-31).** A vanilla shelf draws each thing on it by itself, through walls, to 64 blocks. In one city (seed -3773886231372079409, chunks
+within nine of 0,0, no mods) the most stocked shelves within four chunks of one place were 490 in a world made by 8.1.0 and 1,835 (4,102 things) in 8.2 as first ported: 994 of
+them in one tower of flats, two thirds of those in the store rooms, whose racks were three shelves high. On an RTX 4060 through WSL (a slow path: read the shares, not the times;
+six pairs, the shelves' drawing off and on in turn) they were 28 % of a frame in that tower's corridor, 12 % in a store room, 31 % from the street. A rack is now a box, a shelf,
+and here and there a second one: 1,131 shelves and 2,495 things at the same place, nothing `FAILED`. **A shelf left EMPTY there is filled later** with what every container of the
+building gets, so a rack leaves it out. Tools: `~/.cache/cityworld-work/shelf_count.py <region dir>`, `~/.cache/cityworld-work/fpsrig/`. Not measured again on a client since.
+**26.3 writes a block as `{id, properties}`**, not `{Name, Properties}`, in every saved tag. The desk plates' bodies were written the old way there: forty "Failed to decode value"
+lines in the log of a PASSING self-test, and plates with no body until a client showed it. Cured on both 26.3 lines (`DeskPlates`; `StandIns` and `LitematicSchematic` read both
+forms there), and `scripts/selftest.sh` fails on such a line on every line since.
 
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 

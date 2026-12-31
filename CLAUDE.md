@@ -160,7 +160,7 @@ branches (`../CityWorld-CityKit-worktrees/`), Cyberpunk on the six NeoForge/Forg
 - **Porting master's source to the lines** is by the tools in `~/.cache/cityworld-roads710/tools/` (`port-rail2.py
   <worktree> --base <old master src> --src <new master src>`, a three-way merge in the line's dialect; `lost-hunks.py`,
   `vsmaster.py`, `verdict2.py <line>`, `probe2.sh`). The bases are saved copies of master's `src`
-  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r26 is e4bac2cc, what every line carries of 8.2**. Run a
+  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r27 is master's `src` as every line carries it in 8.2**. Run a
   second round over uncommitted work with `--ours worktree`. ⚠ The tool's resolvers for `CityWorldRegistries` and
   (Fabric) `CityWorldServerEvents` keep the line's file: a NEW registry and its bind must be added by hand there.
 - **After any port, compare the self-test report's KEYS and `roads.laid` with master's**, not only pass/fail. Port
@@ -409,7 +409,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
   gradle.properties, never a generated `mods.toml`**. On the **1.20.1 Forge** line that template is
   `META-INF/mods.toml` instead, and its schema differs: `mandatory=true/false`, not `type="required"`.
 - Mod id `cityworld`; `@Mod` entrypoint `me.daddychurchill.CityWorld.CityWorldMod`.
-- **⚠ The 1.20.1 Forge line breaks five rules the NeoForge lines let you assume** (full account in
+- **⚠ The 1.20.1 Forge line breaks six rules the NeoForge lines let you assume** (full account in
   PORTING.md "1.20.1 **Forge**"; released as v5.11.0):
   1. **`pack.mcmeta` is MANDATORY.** Forge injects no pack metadata, so without that file Minecraft
      discards the **entire mod datapack** — every tag empty, no world preset, no dimension. NeoForge
@@ -425,6 +425,8 @@ export PATH="$JAVA_HOME/bin:$PATH"
      EULA; the legacyforge path does not, and a clean checkout has no `run/` at all.
   5. **The `@Mod` class needs a no-arg constructor**; FML injects nothing. Get the bus and container
      from `FMLJavaModLoadingContext.get()` / `ModLoadingContext.get()`.
+  6. **CI compiles it against the game's raw jar**, where every constructor argument is named `o`: an anonymous class whose parent takes two arguments
+     compiles here and not there. Before pushing this line: `CI=true ./gradlew compileJava --rerun-tasks`.
 - **⚠ The workflows live ONLY on `master`, deliberately — so no push to a version branch ever runs CI.**
   Every branch used to carry its own copies, cut at different times and never synced, and they had
   drifted badly: `mc26.1` fired on its own pushes while `mc1.20.1` and `mc1.21.1` did not, `mc26.2` and
