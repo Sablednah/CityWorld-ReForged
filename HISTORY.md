@@ -14,6 +14,151 @@ them: the trap notes taken out of `CLAUDE.md`'s "Build & run" the same day (thei
 (the language-support work, written while it was in hand: "uncommitted", "not pushed" and "not on the other lines"
 there all shipped in v8.1.0), and after it the "Not released yet (after 8.0.0)" note, which shipped in 8.1.0 too.
 
+## 8.2.0, City Kit 1.0.0 and Cyberpunk 1.1.0 released, 2026-12-31 (21:59 to 23:10)
+
+His word, 21:59: "ok i'll get the living room screenshot while you get started on release." Order: CityWorld, City Kit, Cyberpunk.
+- **Versions** on all 36 branches by `bump.py` and `commit-bump.sh` (`~/.cache/cityworld-82port/release/`): "Bump to 8.2.0" (master `3757a9a8`), "Bump to 1.0.0; needs CityWorld 8.2" (`29d92270`), "Bump to 1.1.0; needs
+  CityWorld 8.2" (`b69480a8`). Lines pushed first, masters last. CI 53048341535 on `3757a9a8`: 13 of 13.
+- **36 jars** from clean clones on the Linux disk (`build-all2.sh`, three lanes, 13 minutes; a clone from /mnt/d did not finish in 2.5 minutes, from a bare mirror on the Linux disk it takes seconds). Checked on every one:
+  build commit = its branch's bump commit, no `-dirty`, the loader's own metadata file, mapped names (Fabric below 26: `class_`; Forge: SRG), version, need of 8.2 in both add-ons; `scan_jar.sh` 0/0/0 on 36, after 4/1 on each
+  positive. The three 1.21.11 NeoForge jars against the ones he tested, entry by entry: only the version, the needed CityWorld and the build stamp differ (`jarcmp.py`, proved on a planted change).
+- **The three release jars together on one real dedicated server, all twelve lines** (`smoke/smoke.sh`): a new Cyberpunk world each, up to "Done", 0 ERROR lines, 0 `populateLots FAILED`. With CityWorld 8.1.0 both add-ons are refused
+  with "requires cityworld 8.2 or above". **Trap:** NeoForge 26.1 first "passed" with the FABRIC jars in its folder (a loose glob): NeoForge ignores them and starts a vanilla world without an error. The script now asks the saved world
+  whether its generator is `cityworld:city` (26.x keeps that in `data/minecraft/world_gen_settings.dat`). Servers only: no client was opened with these jars; his own play was on the same code (above).
+- **CurseForge**, each jar's loader line read: CityWorld 10783247 to 10783264, City Kit 10783289 to 10783306, Cyberpunk 10783299 to 10783317. The files on GitHub are the checked ones (sha256).
+- **City Kit's page** has a living room, its README a flat with an open kitchen (his pictures of 22:17 and 22:19; `57ce051`).
+
+**Fifth move, 2026-12-31, after 8.2.0 shipped:** `CLAUDE.md`'s "Resume here" of 2026-12-27 to 31, verbatim ("uncommitted", "not released" and "in hand" were true when written).
+
+### As it stood: Resume here (2026-12-27): v8.1.0 is released (language support, twelve jars); next is Cyberpunk, then City Kit
+
+**v8.1.0, 2026-12-27** (owner: "port it over and lets get it released"): the screens and command replies in the
+player's game language, a world's signs and names in the WORLD's language, a new world stamped with its maker's game
+language. Simplified Chinese, Spanish, French, German, Brazilian Portuguese, and the game's joke languages (Pirate
+Speak `en_pt`, Shakespearean `enws`, LOLCAT `lol_us`). The two Fabric Terrarium spawn fixes rode along. Tag `v8.1.0`
+at master `ae502077`; CI 52050518477 green (13 jobs); CurseForge 10641086–10641099 (run 52052865740, each jar's
+loader line read); wiki pushed (Translating page); announcer 52052969997; fleet 19 instances `DEPLOYED-v8.1.0`
+(`CityWork-ReForged` since 2026-12-27 midday, with the City Kit spike jar (Cyberpunk's non-cyber dressing ported in, dashed road line) and Cyberpunk disabled there; the new
+`CyberPunk` instance, its clone, holds the Cyberpunk spike and a CityWorld built WITH the 8.2 hooks,
+`cityworld-8.1.0+mc1.21.11-hooks82.jar`: a fleet deploy without `--only` would put the released jar over it); the pinned message is up in
+`#translations`. The full record, the owner's words and the port's traps are in `HISTORY.md` (first entry) and memory
+`cityworld-language-support`. **Left for the owner:** paste `CURSEFORGE.md` into the page (new section "In your
+language", new "Latest Changes" paragraph).
+
+**How language support works (for the next change to it):**
+- **Screens and command replies:** `Support/Say.tr("English %s", args)` makes the key from the English and sends the
+  English as the fallback. `scripts/gen_lang.py` collects the texts into `assets/cityworld/lang/en_us.json`, says what
+  each language lacks and writes the regional copies; texts it cannot follow go in its `EXTRA`. A Customize row's
+  label is its identity: `Say.english(component)` gives the English back.
+- **What is written into the world:** one file a language, `data/<ns>/cityworld/language/<lang>.json` (registry
+  `cityworld:language`, `worldgen/WorldLanguages`, `Support/WorldText`). Every sign passes one lookup by its English
+  (`SupportBlocks.setSignText`; the railway classes through `WorldText.written()`), so a new fixed sign needs only a
+  line in `scripts/gen_world_lang.py`'s `SIGNS`. `language/en_us.json` is the generated REFERENCE, never a language.
+  Whole-name lists are picked by the English name's hash: no extra draw, the same seed builds the same world.
+- **Which language:** `naming.language`, else the generator's `language` stamp (`client/WorldTypeLock.stampLanguage`
+  on the Create World screen; saved in `level.dat`, on 26.x in `data/minecraft/world_gen_settings.dat`), else English.
+- **Gates:** `gen_lang.py --check`, `gen_world_lang.py --check`, the self-test's `language.*` keys (equal on all
+  twelve lines), English names unchanged (`~/.cache/cityworld-lang/Names.java`, 19,476 names, sha256 e6dc725f...),
+  `scripts/sign_scan.py <region dir> --latin`, `~/.cache/cityworld-lang/lang_check.py <lang>` for a new language
+  (briefs for translating and porting agents are beside it).
+- **Known gaps:** the map tooltips, schematics' own signs, the add-ons' own texts are English; no native speaker has read any language; only 1.21.11 NeoForge and the six Fabric lines
+  were seen on a client (the Fabric rig: `~/dev/CityWorld-addons-fabric/go-lang.sh` and `chain-lang.sh` on Vivo).
+- **Translations arrive** as GitHub issues (label `translation`, form `translation.yml`) and in Discord
+  `#translations` (memory `sablecraft-discord-bot`): a file from there is untrusted, keep only the reference's keys.
+
+**The owner's queue (2026-12-26, his words are in memory):**
+1. **Cyberpunk on current CityWorld**: "make it work on latest cityworld - with roads and railways - and make maglift
+   trains to run in the railways. a new rail that is just regular rail with new model/texture to look like maglift
+   track. And maglift trains to run overground and then same but a monorail track and cyberpunk metro trains for the
+   subway." Repo `/mnt/d/Repos/sable/CityWorld-Cyberpunk` (memory `cityworld-cyberpunk-mod-notes`).
+   **A SPIKE IS BUILT (2026-12-27), UNCOMMITTED in both repos, waiting for his look:** four track blocks, four
+   train entities (driven by the rider, cars coupled), the preset on stamp 78 with railways, three road kinds, a
+   dark viaduct. Its record, what was checked and what was not: the mod's `PLAN.md` section 6p and memory
+   `cityworld-cyberpunk-rails-arc`. **In THIS working tree, uncommitted, for an 8.2.0** (CHANGELOG "Unreleased
+   (8.2.0)", PALETTES.md, CURSEFORGE-CONFIGURATION.md): `#cityworld:fittings/subway_rail*` (the subway's own
+   track; `Railway.inSubway`), `#cityworld:railway/locomotive|carriage` and a look's copy of every train tag
+   (`Railway.types`), `#cityworld:rail/bed`, `roads.kinds.railways.throughTrains` (0 as shipped), and a spawn file's `group`
+   (`worldgen/Spawns.shadowed`: a look's file of a group stands, the group's other files stand aside; proved
+   headless with a gold-block file, 188 in a Modern world and 0 in a Cyberpunk one beside an ungrouped control). Each changes
+   nothing until a pack fills it: master's self-test with them passes, its 278 keys, sixteen railway keys, gravel
+   and rail counts and `roads.laid` equal to 8.1.0's. NOT ported to the eleven lines, NOT released (his call). ⚠ `build/libs` here
+   holds the RELEASED 8.1.0 jar again (a `gradlew jar` overwrites it with a dirty one that `deploy-fleet.sh
+   --version 8.1.0` would then pick: copy it back from `~/.cache/cityworld-released/8.1.0/`).
+2. **CityWorld: City Kit**, a new add-on (client and server) of the blocks, furniture, road materials, signs and
+   vehicles that make a city look like a city: memory `cityworld-client-addon-city-stuff` has his brief word for
+   word. **A SPIKE IS BUILT (2026-12-27), UNCOMMITTED, waiting for his look:** repo
+   `/mnt/d/Repos/sable/CityWorld-CityKit` (1.21.11 NeoForge only): a road, a street light and a sign, six pieces of
+   furniture, a wheeled car and an ATM that reads Standards, all laid by CityWorld from data. Its `PLAN.md` says
+   what is real, what is placeholder, what was checked, and four hooks CityWorld lacks for it.
+   **Since then, to 2026-12-28 02:45, still UNCOMMITTED and nothing ported:** Cyberpunk's non-cyber dressing, sofas
+   with corner pieces, and his feedback round of 2026-12-27 23:50 (memory has his words): a kerb with corner
+   pieces, a stop line, a worn road with potholes for industrial streets, three sloped roofs, wooden stairs and
+   banisters in twelve woods, 36 road signs, a metro and a mainline train with an automatic mode, station marker
+   blocks. `PLAN.md` sections 5 and 6 say what was measured, what was seen on a DEV client (kerbs, crossing, worn
+   road, two roofs, both stair styles, a steel stairwell, trains parked by CityWorld, a train on automatic
+   stopping over a marker) and what was not (road signs close up, the slate roof, anything in HIS game).
+   **Open for him:** the sign set follows `roads.driveOnLeft` (left: UK set and Give Way; right: `_us` set and
+   STOP, on the world's own numbers 30/50, no 25/35/55 signs); marker blocks show between the sleepers; every
+   pitched house roof is one of the three roofs by dice; the lobby floor is an open hall.
+   **In his instances since 02:39:** `CityWork-ReForged` has `cityworld-8.1.0+mc1.21.11-hooks82.jar` (the 8.2
+   working tree of 02:12, `~/.cache/cityworld-cyberpunk/spike/cityworld-8.2-dev-hook.jar`) and the kit jar of
+   01:58 (`~/.cache/cityworld-citykit/jars/`); `CyberPunk` has the same CityWorld jar. His save `New World (198)`
+   was made on the RELEASED jar (stamp 78): the stamp-82 fixes need a new world. The CurseForge app re-downloads
+   the released CityWorld jar into `CityWork-ReForged` now and then (renamed `.disabled` once): two CityWorld
+   jars there stop the game.
+3. **The add-ons' translations** (Terrarium first; Compass, Zoo, Cyberpunk), each its own release. NOT started.
+
+
+Tag `v8.0.0` at master `2ec87996`: railways, road kinds, widths and verges, highways between towns, twelve jars. Every
+line is committed and pushed, and the owner has pasted the CurseForge page. The ids, gates and the release recipe are
+in memory `cityworld-release-and-curseforge`. Nothing is half done.
+
+**Everything dated lives in `HISTORY.md`**: each release's record, each arc's design notes, the owner's words, what
+was measured and the traps each arc paid for. The entries were moved there verbatim from this file (7.4.0 to 8.0.0 on
+2026-12-24, everything earlier on 2026-12-08). Each was true **when written**: "uncommitted" or "not on the lines"
+there has since shipped unless a later entry says otherwise. **Grep it before re-deriving anything**; for railways and
+roads the long 8.0 account is its first entry.
+
+### 8.2.0 in hand: on all twelve lines, tested and pushed; the release waits for his word (2026-12-31)
+
+**He gave the go on 2026-12-31, 00:00:** "work through the issues from the checklist ... start porting it to all the other verisons and commiting/pushing code up. I can check the last few
+issues in morning". Committed and pushed that night: here, `CityWorld-Cyberpunk` and `CityWorld-CityKit` (GitHub, public, `main`; CurseForge project **1921672**, its id and token are set
+in the repo). **The release itself (version bump, tag, upload, announcement) is still his word.** Every CityWorld line passed its self-test and is pushed; City Kit and Cyberpunk are on twelve
+branches each, pushed (`../CityWorld-CityKit-worktrees/`, `../CityWorld-Cyberpunk-worktrees/`; the record of each port: `~/.cache/cityworld-82port/{kit,cyber}-*.md`; how a change is carried: the kit's `PLAN.md`
+section 20, Cyberpunk's 10). The account of the port: the end of `HISTORY.md`'s first entry. **On the release day:** `~/.cache/cityworld-82port/release/bump.py <date>` (a dry run; `--write` does it) sets the
+versions, the add-ons' need of 8.2, the changelogs and the READMEs on all 36 branches.
+
+**What each round did, his words' whereabouts, what was measured and what was only seen:**
+`HISTORY.md`, first entry, verbatim. **What a player gets:** CHANGELOG "Unreleased (8.2.0)". His asks word for word: memory.
+
+- **Where things live.** Flats: `Support/FlatPlan`, `GrandPlan`, `RoomFit`, `Fit*`. Offices, civic buildings, warehouses,
+  factories: `Support/FloorGrid`, `OfficePlan`, `CivicPlan`, `OfficeFitter`, `DepotFitter`, `FactoryFitter`, drawn by
+  `Plats/WorkFloors`; settings `treasures.interiors` (`worldgen/WorkplaceSettings`). Shops: `ShopPlan`, `ShopFloor`,
+  `CornerShop`. Names on buildings and desks: `BuildingNames`, `BuildingSigns`, `SignDesign`, `SignRuins`, `SignTools`,
+  `DeskPlates` (vanilla text displays). Gardens: `Support/Gardens`, `GardenLot`. Ruined railways and highways:
+  `worldgen/RailRuin`, `HighwayRuin`: every answer is a hash of the place, never a dice. A schematic's rooms:
+  `Clipboard/SchematicInterior`, `Support/InteriorPlan`. What stands by itself in a ruin (silos, tanks, monuments): `Support/Wreck`.
+- **Measures, each with a way to prove it on a planted fault:** `scripts/{floor_plan,room_map,office_shop_map}.py`;
+  `~/.cache/cityworld-work/{tools-*,railruin}/`, `stair_walk.py`; `~/.cache/cityworld-citykit/*.py`;
+  `~/.cache/cityworld-interiors/{try.sh,stamp78/pair.sh}` (a world stamped 78 against released 8.1.0: only window, ore and
+  moss dice may differ). **A world for them:** `~/.cache/cityworld-work/railruin/line.sh <side copy> <name> <pack> <level type>
+  "<probe options>"` with `SEED=` (left out it is another world: that cost a comparison). Side copies: `~/.cache/cityworld-work/`
+  `flats` (port 25632, no kit), `offices` (25634, kit), `signs` (25636, kit and Ultimate Car Mod), `~/.cache/cityworld-sidebuild`
+  (25630, no kit: self-tests).
+- **Pictures:** by day on Vivo, `~/dev/CityWorld-jm-rig/run.sh <save> <shots file>` (its script commands `world <save>` opens another
+  world in the same session, `fullmap` JourneyMap's map). A save made by a probe has no spawn area: the first minutes are its
+  generating, so keep `renderDistance` at 5.
+- **What the port needed by hand:** the registry `cityworld:sign_style` and its bind by hand (`SignStyles.bind`), two constants in `TextSigns`
+  (1.20.1, 1.21.1), `ConfiguredFeature` in `RailRuin.grow` on 26.3. The TRACE lines, the "PROBE" warnings and
+  `CityPlanStress` are out of the source since 2026-12-31: `git apply scripts/trace-lines.patch` brings them back for the three map scripts, `-R` takes them out. Cyberpunk's dependency `[7.5,)` becomes `[8.2,)`; the wiki's Examples 26 is still 8.1.0's text.
+- **Issue #17 (floating railways on Terrarium's Earth) is fixed on every line that has Terrarium**, measured and seen at the reporter's own place
+  (memory `cityworld-issues-17-19-create`). It goes out with 8.2, not before (his word, 2026-12-30).
+- **Mainline railways are on by default in a world stamped 82** (2026-12-31): `enabled` is an `Optional`, `enabled(flatWalls())` answers for a world that says nothing. Never move that into the codec's
+  default or the presets: worlds of 8.0 and 8.1 read those from the jar at every load.
+- **What is left before 8.2, City Kit and Cyberpunk go out is on his checklist** (memory `cityworld-82-launch-checklist`): read his ticks first.
+- **Not done:** the registered-sites API (memory); the tunnel's shoulder caps a metro's height at 47 px and `Railway.SPACING` is one
+  number for every pack's cars; a roof kit's slopes against a gable; a single-track line's wide deck end has no wall across it.
+
 ## 8.2.0 in hand, 2026-12-27 to 30: rounds 1 to 20, before any commit
 
 **Fourth move, 2026-12-30:** rounds 1 to 16 as they stood in `CLAUDE.md`, verbatim. "Uncommitted", "in his instances" and "open for
