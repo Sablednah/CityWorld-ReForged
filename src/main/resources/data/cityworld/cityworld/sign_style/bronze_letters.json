@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "civic",
+    "business"
+  ],
+  "weight": 3,
+  "form": "letters",
+  "colors": [
+    "#5b4520",
+    "#7a5a24",
+    "#d6b05a"
+  ],
+  "bold": true,
+  "upper": true,
+  "lit": "never"
+}

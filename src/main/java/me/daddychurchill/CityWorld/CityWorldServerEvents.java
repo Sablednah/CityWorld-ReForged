@@ -86,6 +86,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.worldgen.ZoneKinds.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.RoadKinds.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.StationKinds.bind(level.registryAccess());
+            me.daddychurchill.CityWorld.worldgen.SignStyles.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.Airborne.bind(level.registryAccess());
             me.daddychurchill.CityWorld.worldgen.RoomFiles.bind(level.registryAccess());
         }
@@ -105,6 +106,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.TrainCouplings.tick(event.getServer());
             me.daddychurchill.CityWorld.Support.RailSmoothing.tick(event.getServer());
             me.daddychurchill.CityWorld.Support.Substations.tick(event.getServer());
+            me.daddychurchill.CityWorld.Support.SignTools.tick(event.getServer());
         }
     }
 
@@ -129,6 +131,68 @@ public final class CityWorldServerEvents {
     @SubscribeEvent
     public static void onLoggedOut(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         MapMarkers.forgetCityPlan(event.getEntity().getUUID());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+            me.daddychurchill.CityWorld.Support.SignTools.left(player);
+    }
+
+    // ---- the big signs in a player's hands (8.2, Support/SignTools): last of all listeners, and not where another
+    // mod has said no; the server's own side only, in the server's own levels
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onSignHit(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getAction() == net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START
+                && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && me.daddychurchill.CityWorld.Support.SignTools.hit(player, event.getPos(), event.getFace()))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onSignUse(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player))
+            return;
+        if (me.daddychurchill.CityWorld.Support.SignTools.use(player, event.getHand(), event.getPos(),
+                event.getHitVec().getDirection(), event.getHitVec().getLocation())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS); // (the arm swings)
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onSignWallGone(net.minecraftforge.event.level.BlockEvent.NeighborNotifyEvent event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+            me.daddychurchill.CityWorld.Support.SignTools.gone(level, event.getPos(), event.getState());
+    }
+
+    /** (a piston tells the blocks beside it in a way that the event above does not see) */
+    @SubscribeEvent
+    public static void onSignWallPushed(net.minecraftforge.event.level.PistonEvent.Post event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+            me.daddychurchill.CityWorld.Support.SignTools.moved(level, event.getPos(),
+                    event.getPistonMoveType().isExtend ? event.getDirection() : event.getDirection().getOpposite());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        me.daddychurchill.CityWorld.Support.SignTools.stop();
+    }
+
+    /** Whether no other mod minds a player hitting this entity, as a claim's or a region's guard would. */
+    public static boolean mayHit(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity) {
+        return !net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                new net.minecraftforge.event.entity.player.AttackEntityEvent(player, entity));
+    }
+
+    /** The same for using a hand on it. */
+    public static boolean mayUse(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity,
+            net.minecraft.world.InteractionHand hand) {
+        return net.minecraftforge.common.ForgeHooks.onInteractEntity(player, entity, hand) == null;
+    }
+
+    /** The same for a player setting a block in this cell, against the one behind it. */
+    public static boolean mayPlace(net.minecraft.world.entity.player.Player player, net.minecraft.server.level.ServerLevel level,
+            net.minecraft.core.BlockPos cell, net.minecraft.core.Direction side) {
+        return !net.minecraftforge.event.ForgeEventFactory.onBlockPlace(player,
+                net.minecraftforge.common.util.BlockSnapshot.create(level.dimension(), level, cell), side);
     }
 
     /** Nothing per-player outlives its server: single player opens the next world in the same game. */

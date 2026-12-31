@@ -232,6 +232,13 @@ final class SpawnStructures {
                 return false;
             if (!chunk.isEmpty(at.getX(), at.getY(), at.getZ()))
                 return false;
+            // nor in a street door's way (8.2)
+            if (chunk.isBeforeKeptDoor(at.getX(), at.getY(), at.getZ()))
+                return false;
+            // nothing hangs before the wall a building's name is on (8.2)
+            int off = 1 + back - cell.pos().getZ();
+            if (!standing && chunk.isLettered(at.getX() - face.getStepX() * off, at.getY(), at.getZ() - face.getStepZ() * off))
+                return false;
             // "view": every cell of the piece's front row looks out on open air (a board's panels, not its legs)
             if (view > 0 && cell.pos().getZ() == 0 && !Spawns.clearView(chunk, at.getX(), at.getY(), at.getZ(), face, view))
                 return false;

@@ -1,0 +1,17 @@
+{
+  "kinds": [
+    "business",
+    "works",
+    "civic"
+  ],
+  "weight": 2,
+  "form": "plaque",
+  "colors": [
+    "#12305c",
+    "#1c1c1c"
+  ],
+  "backgrounds": [
+    "#f4f1e6",
+    "#e9edf0"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kinds": [
+    "railway_platform"
+  ],
+  "weight": 1000,
+  "form": "board",
+  "colors": [
+    "#f3ead2"
+  ],
+  "backgrounds": [
+    "#5b1a22",
+    "#1d4030",
+    "#17324a",
+    "#3b2a20"
+  ],
+  "bold": true,
+  "lit": "some",
+  "size": 1.0
+}

@@ -98,6 +98,8 @@ public class BiodomeLot extends IsolatedLot {
 
         buildDome(chunk, y);
         fill(generator, chunk, chunkOdds, y);
+        if (generator.flatWalls && buildingsDecay(generator)) // (until 8.2 not a pane of it was broken in any ruin)
+            destroyFreestanding(generator, chunk, y + 1, y + R + 2, false);
     }
 
     /** A gap-free clear glass hemisphere with a solid base ring and a clean doorway. Uses a midpoint-sphere

@@ -106,5 +106,7 @@ public final class CityWorldRegistries {
         event.dataPackRegistry(RoadKinds.ROADS, RoadKinds.Kind.CODEC);
         // kinds of railway station (StationKinds): platform, canopy, building, forecourt, by city size and biome
         event.dataPackRegistry(StationKinds.STATIONS, StationKinds.Kind.CODEC);
+        // how a building's name is lettered on its wall (SignStyles, 8.2)
+        event.dataPackRegistry(SignStyles.STYLES, SignStyles.Style.CODEC);
     }
 }

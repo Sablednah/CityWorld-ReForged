@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "cityworld.refmap.json",
   "mixins": [
+    "ShapedRecipeMixin",
     "WorldDimensionsMixin"
   ],
   "injectors": { "defaultRequire": 1 }

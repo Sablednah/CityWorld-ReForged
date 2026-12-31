@@ -1,0 +1,20 @@
+{
+  "kinds": [
+    "works"
+  ],
+  "weight": 4,
+  "form": "board",
+  "colors": [
+    "#1a1a1a",
+    "#f7f2df"
+  ],
+  "backgrounds": [
+    "#e8b923",
+    "#1f3b5c",
+    "#7d1f1a",
+    "#2f4a32"
+  ],
+  "bold": true,
+  "upper": true,
+  "lit": "never"
+}

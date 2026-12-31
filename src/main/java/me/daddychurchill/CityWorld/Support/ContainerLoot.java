@@ -65,6 +65,34 @@ public final class ContainerLoot {
     public static final TagKey<Block> NEVER = MaterialTags.key("cityworld:loot/never");
 
     /**
+     * A machine whatever its block is called: anything that cooks as a furnace does, or brews as the stand does, in
+     * any mod. What a building's cupboards hold was put into the slots of an oven (the owner, 2026-12-28: "we need to
+     * stop putting string and stuff in ovens lol - its getting the generic building clutter").
+     */
+    private static boolean isMachine(BlockEntity entity) {
+        return entity instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+                || entity instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+    }
+
+    /**
+     * Where in a home or an office a piece of furniture stands, by the pool it is of (8.2): food in what a kitchen has,
+     * a bathroom's things in its cabinet, washing in the machine and what is kept under a sink. {@code BUILDING} for the
+     * rest.
+     */
+    private static LootLocation placeOf(BlockState state) {
+        if (state.is(FurnitureTags.FRIDGE) || state.is(FurnitureTags.FREEZER) || state.is(FurnitureTags.CHILLER)
+                || state.is(FurnitureTags.FREEZER_CABINET) || state.is(FurnitureTags.FREEZER_CHEST) || state.is(FurnitureTags.SERVE_OVER)
+                || state.is(FurnitureTags.COUNTER) || state.is(FurnitureTags.WALL_UNIT))
+            return LootLocation.FOOD;
+        if (state.is(FurnitureTags.BATHROOM_CABINET))
+            return LootLocation.BATHROOM;
+        if (state.is(FurnitureTags.WASHER) || state.is(FurnitureTags.DRYER) || state.is(FurnitureTags.SINK)
+                || state.is(FurnitureTags.BASIN))
+            return LootLocation.LAUNDRY;
+        return LootLocation.BUILDING;
+    }
+
+    /**
      * Containers that hold ONE thing being prepared, not storage: a cutting board, a skillet. They get a single
      * item of food from the item tag {@code #cityworld:kitchen/food} (two in three; the rest stay bare) instead of
      * the lot's loot table — a house's table put a painting on the chopping board (owner, 2026-10-02).
@@ -132,8 +160,11 @@ public final class ContainerLoot {
                     // a store: a chest a room builder already gave the ordinary table becomes stock too
                     if (own != null && lot.ownLootReplacesTabled() && restock(entity, own, seed))
                         continue;
+                    LootLocation place = lot.defaultLootAt(pos.getY());
+                    if (place == LootLocation.BUILDING && generator.flatWalls)
+                        place = placeOf(entity.getBlockState());
                     assign(level, pos, entity,
-                            own != null ? own : Loot.ref(LootProvider_LootTable.keyFor(generator, loot, lot.lootTierAt(pos.getY()), seed)),
+                            own != null ? own : Loot.ref(LootProvider_LootTable.keyFor(generator, place, lot.lootTierAt(pos.getY()), seed)),
                             seed);
                 } catch (RuntimeException e) {
                     // One container's own code must not cost the rest of the chunk its loot: Refurbished's cutting
@@ -152,7 +183,7 @@ public final class ContainerLoot {
     /** Swaps the table of an unopened chest that already has one. False (and nothing done) for anything else. */
     private static boolean restock(BlockEntity entity, Loot.Ref key, long seed) {
         BlockState state = entity.getBlockState();
-        if (state.is(NEVER) || state.is(FOOD) || isStation(state) || !Loot.isRandomizable(entity)
+        if (state.is(NEVER) || state.is(FOOD) || isStation(state) || isMachine(entity) || !Loot.isRandomizable(entity)
                 || !Loot.hasTable(entity))
             return false;
         Loot.setTable(entity, key, seed);
@@ -215,7 +246,7 @@ public final class ContainerLoot {
     private static boolean assign(WorldGenLevel level, BlockPos pos, BlockEntity entity, Loot.Ref key,
             long seed) {
         BlockState state = entity.getBlockState();
-        if (state.is(NEVER) || isStation(state)) {
+        if (state.is(NEVER) || isStation(state) || isMachine(entity)) {
             NEVER_TAGGED.incrementAndGet();
             return false;
         }
