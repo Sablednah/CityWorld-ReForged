@@ -1,0 +1,19 @@
+{
+  "kinds": [
+    "trade"
+  ],
+  "weight": 5,
+  "form": "board",
+  "colors": [
+    "#f7efd8",
+    "#f2d98a"
+  ],
+  "backgrounds": [
+    "#1f4430",
+    "#6b1f24",
+    "#1d2f4d",
+    "#2b2320",
+    "#50306b"
+  ],
+  "lit": "some"
+}

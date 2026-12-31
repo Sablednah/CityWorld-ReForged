@@ -158,6 +158,14 @@ public final class Clipboard {
      */
     public final java.util.List<int[]> driveways;
 
+    /**
+     * {@code Interior:} sidecar line (8.2): what the inside of a build that is an empty shell is furnished as, by storey
+     * from the ground, the last name for every storey over it ({@code Interior: temple}, {@code Interior: shop, flats}).
+     * The names are those a building kind's floors take, {@code temple}, {@code hotel_rooms}, or a pack's own with room
+     * files for it. Empty: the build is left as it is. {@link SchematicInterior} draws it.
+     */
+    public final java.util.List<String> interior;
+
     private Clipboard(String name, SchematicFamily family, StructureTemplate template, Meta meta) {
         this.name = name;
         this.family = family;
@@ -183,7 +191,24 @@ public final class Clipboard {
         this.loot = meta.loot == null || meta.loot.isBlank() ? null : meta.loot.trim();
         this.noLoot = java.util.List.copyOf(meta.noLoot);
         this.driveways = java.util.List.copyOf(meta.driveways);
+        this.interior = java.util.List.copyOf(meta.interior);
+        for (String use : interior)
+            if (!SchematicInterior.known(use))
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn("Schematic {}: nothing furnishes an interior as \"{}\"", name, use);
     }
+
+    private volatile Templates.Cells cells;
+
+    /** What the build is made of, cell by cell, unturned. */
+    Templates.Cells cells() {
+        Templates.Cells c = cells;
+        if (c == null)
+            cells = c = Templates.cells(template);
+        return c;
+    }
+
+    /** The interior last planned for this build: its chunks are drawn one after another, and read the same plan. */
+    volatile SchematicInterior interiorPlan;
 
     /**
      * The driveway cells on the build's edge once it is placed turned and mirrored: each {@code {x, z}} relative
@@ -459,7 +484,8 @@ public final class Clipboard {
      */
     private net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor fitOut(ServerLevelAccessor level,
             int nwX, int nwZ) {
-        var fitOut = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name);
+        var fitOut = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name,
+                me.daddychurchill.CityWorld.Support.MaterialTags.currentLook());
         var swaps = fitOut.blocks();
         var data = fitOut.data();
         // "wrap" (7.4): this placement stood as the pack's wrapper blocks, each told the block it stands in for. One
@@ -495,6 +521,31 @@ public final class Clipboard {
                                 : me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.placed(own, settings.getMirror(), settings.getRotation()));
             }
 
+            /** (8.2) A line whose position the schematic leaves empty adds its block there; it went for nothing. */
+            @Override
+            public java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> finalizeProcessing(
+                    ServerLevelAccessor world, BlockPos offset, BlockPos pos,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> originals,
+                    java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> processed,
+                    StructurePlaceSettings settings) {
+                if (swaps.isEmpty() || wrap != null)
+                    return processed;
+                java.util.Set<BlockPos> bare = new java.util.HashSet<>(swaps.keySet());
+                for (var raw : originals)
+                    bare.remove(raw.pos());
+                if (bare.isEmpty())
+                    return processed;
+                var out = new java.util.ArrayList<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo>(processed);
+                for (BlockPos at : bare) {
+                    var own = data.get(at);
+                    out.add(new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                            StructureTemplate.calculateRelativePosition(settings, at).offset(offset), swaps.get(at),
+                            own == null ? null : me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.placed(own,
+                                    settings.getMirror(), settings.getRotation())));
+                }
+                return out;
+            }
+
             @Override
             public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor> codec() {
                 return net.minecraft.world.level.levelgen.structure.templatesystem.NopProcessor.MAP_CODEC;
@@ -509,7 +560,8 @@ public final class Clipboard {
      */
     public void hangFrames(ServerLevelAccessor level, int nwX, int groundY, int nwZ,
             int chunkMinX, int chunkMinZ, Rotation rotation, Mirror mirror) {
-        var frames = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name).frames();
+        var frames = me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.forSchematic(name,
+                me.daddychurchill.CityWorld.Support.MaterialTags.currentLook()).frames();
         if (frames.isEmpty())
             return;
         BlockPos origin = template.getZeroPositionWithTransform(new BlockPos(nwX, groundY - groundLevelY, nwZ), mirror, rotation);
@@ -578,6 +630,7 @@ public final class Clipboard {
         String loot = null;
         java.util.List<String> noLoot = new java.util.ArrayList<>();
         final java.util.List<int[]> driveways = new java.util.ArrayList<>();
+        final java.util.List<String> interior = new java.util.ArrayList<>();
 
         /** {@code "south 16-22, east, north 3"}: a side, then an optional block range along it. */
         void addDriveways(String val) {
@@ -648,6 +701,12 @@ public final class Clipboard {
                                         m.looks.add(name.trim().replace("\"", "").replace("'", ""));
                             }
                             case "Driveway", "Driveways" -> m.addDriveways(val);
+                            case "Interior", "Interiors" -> {
+                                for (String use : val.replace("[", "").replace("]", "").split("[,\\s]+"))
+                                    if (!use.isBlank())
+                                        m.interior.add(use.indexOf(':') < 0 ? "cityworld:" + use.toLowerCase(Locale.ROOT)
+                                                : use.toLowerCase(Locale.ROOT));
+                            }
                             default -> { /* ignore unknown keys */ }
                         }
                     } catch (NumberFormatException ignored) {

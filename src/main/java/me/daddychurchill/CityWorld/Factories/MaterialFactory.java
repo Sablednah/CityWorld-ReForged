@@ -21,6 +21,14 @@ public abstract class MaterialFactory {
 	private final Boolean decayed;
 	final Odds odds;
 
+	/**
+	 * Set in a world made with 8.2 or later: what is chosen a cell at a time (the RANDOM rhythm's glass or wall, a
+	 * decayed window's missing pane) comes from the cell's place and not from {@link #odds}. A building's chunks
+	 * share ONE of these with the first chunk's own dice in it, and they are drawn on different threads: the same
+	 * seed gave the same factory other windows from run to run, and moved every later throw of the first chunk's.
+	 */
+	private Long placeSeed;
+
 	private static final double oddsOfDecay = Odds.oddsSomewhatLikely;
 
 	MaterialFactory(Odds odds, boolean decayed) {
@@ -46,6 +54,17 @@ public abstract class MaterialFactory {
 		decayed = other.decayed;
 		verticalStyle = other.verticalStyle;
 		horizontalStyle = other.horizontalStyle;
+		placeSeed = other.placeSeed;
+	}
+
+	/** Chooses by place from here on ({@link #placeSeed}); before any copy of this one is made. */
+	public MaterialFactory byPlace(long worldSeed) {
+		placeSeed = worldSeed;
+		return this;
+	}
+
+	private long place(AbstractBlocks blocks, int x, int y, int z, long salt) {
+		return me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(placeSeed, salt, blocks.getBlockX(x), y, blocks.getBlockZ(z));
 	}
 
 	public boolean isSame(MaterialFactory other) {
@@ -84,7 +103,7 @@ public abstract class MaterialFactory {
 		}
 	}
 
-	Material pickMaterial(Material primary, Material secondary, int i) {
+	Material pickMaterial(AbstractBlocks blocks, int x, int y, int z, Material primary, Material secondary, int i) {
 		switch (horizontalStyle) {
 		case WG:
 			return i % 2 == 0 ? primary : secondary;
@@ -99,11 +118,21 @@ public abstract class MaterialFactory {
 		case GGGG:
 			return secondary;
 		default: // case RANDOM:
+			if (placeSeed != null)
+				return (place(blocks, x, y, z, 0x70616E65L) >>> 63) == 0 ? primary : secondary;
 			return odds.flipCoin() ? primary : secondary;
 		}
 	}
 
 	private void decayMaterial(AbstractBlocks blocks, int x, int y1, int y2, int z) {
+		if (placeSeed != null) {
+			if (!decayed)
+				return;
+			long h = place(blocks, x, y1, z, 0x6465636179L);
+			if ((h >>> 40) / (double) (1 << 24) < oddsOfDecay)
+				blocks.clearBlock(x, y1 + (int) ((h & 0xFFFFFF) % Math.max(1, y2 - y1)), z);
+			return;
+		}
 		if (decayed && odds.playOdds(oddsOfDecay)) {
 			int range = Math.max(1, y2 - y1);
 			blocks.clearBlock(x, y1 + odds.getRandomInt(range), z);

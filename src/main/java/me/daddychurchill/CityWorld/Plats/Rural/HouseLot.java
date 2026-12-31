@@ -53,14 +53,31 @@ public class HouseLot extends IsolatedLot {
 			DataContext context, int platX, int platZ) {
 		// now make a house
 		int atY = generator.streetLevel + 1;
-		int floors = generator.structureOnGroundProvider.generateHouse(generator, chunk, context, chunkOdds, atY, 2);
+		me.daddychurchill.CityWorld.Support.CornerShop shop = shopDownstairs(generator, platmap, platX, platZ);
+		int floors = shop == null
+				? generator.structureOnGroundProvider.generateHouse(generator, chunk, context, chunkOdds, atY, 2)
+				: generator.structureOnGroundProvider.generateHouse(generator, chunk, context, chunkOdds, atY, 2,
+						me.daddychurchill.CityWorld.Plugins.StructureOnGroundProvider.MaxSize, shop);
+
+		// its garden (8.2): a fence or a hedge, a gate and a path to the door, a mailbox by the gate. Only for a
+		// plain house (a flooded or a buried one, a corner shop: none), and no dice of the lot are thrown
+		if (getClass() == HouseLot.class && me.daddychurchill.CityWorld.Support.Gardens.enabled(generator))
+			me.daddychurchill.CityWorld.Support.Gardens.drawHouse(generator, platmap, chunk, this, atY,
+					buildingsDecay(generator));
 
 		// not a happy place?
 		if (buildingsDecay(generator))
 			destroyBuilding(generator, atY, floors);
 		else
 			generateSurface(generator, chunk, false);
-		generator.spawnProvider.spawnFamily(generator, chunk, chunkOdds, 5, atY, 5);
+		generator.spawnProvider.spawnFamily(generator, chunk, chunkOdds, shop == null ? 5 : shop.homeX,
+				shop == null || shop.homeY == 0 ? atY : shop.homeY, shop == null ? 5 : shop.homeZ);
+	}
+
+	/** (8.2) What makes the ground floor of this house a shop; null for a house. */
+	protected me.daddychurchill.CityWorld.Support.CornerShop shopDownstairs(CityWorldGenerator generator, PlatMap platmap,
+			int platX, int platZ) {
+		return null;
 	}
 
 }

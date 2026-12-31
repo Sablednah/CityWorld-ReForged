@@ -7,6 +7,12 @@ import me.daddychurchill.CityWorld.Support.PlatMap;
 public abstract class IndustrialBuildingLot extends FinishedBuildingLot {
 
 	@Override
+	protected boolean stripLit() {
+		return true;
+	}
+
+
+	@Override
 	public me.daddychurchill.CityWorld.Plugins.LootProvider.LootLocation defaultLoot() {
 		return me.daddychurchill.CityWorld.Plugins.LootProvider.LootLocation.WAREHOUSE;
 	}

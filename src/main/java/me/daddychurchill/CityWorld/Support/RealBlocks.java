@@ -26,6 +26,9 @@ import me.daddychurchill.CityWorld.compat.Block;
  */
 public final class RealBlocks extends SupportBlocks {
 
+	/** The desks in this chunk that are to have a name plate, noted as its floors are furnished (8.2). */
+	final java.util.List<DeskPlates.Wanted> deskPlates = new java.util.ArrayList<>();
+
 	public RealBlocks(CityWorldGenerator generator, LevelAccessor world, ChunkPos pos) {
 		super(generator, world);
 

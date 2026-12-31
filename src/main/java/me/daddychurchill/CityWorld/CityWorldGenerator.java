@@ -235,6 +235,9 @@ public class CityWorldGenerator {
      */
     public volatile boolean buildingKinds;
 
+    /** Whether a floor of flats always has walls and rooms: a world made with 8.2 or later. */
+    public volatile boolean flatWalls;
+
     /**
      * Whether this world lays road kinds ({@code worldgen/RoadKinds}): one made with 8.0 or later, unless its
      * settings say otherwise ({@code roads.kinds.enabled}). An older world's roads are half laid in the one road it
@@ -1256,7 +1259,7 @@ public class CityWorldGenerator {
      */
     public void beginDecoration(LevelAccessor level, ChunkPos pos) {
         Odds odds = new Odds(worldSeed + ((long) pos.x() << 32 ^ pos.z()));
-        decayBlocks.set(new WorldBlocks(this, level, odds));
+        decayBlocks.set(new WorldBlocks(this, level, odds, pos));
     }
 
     /** Releases this thread's demolition tool once the chunk's decoration is done. */
@@ -1292,6 +1295,14 @@ public class CityWorldGenerator {
                     intensity);
     }
 
+    /** The holes in a thing that stands by itself: {@code decay.freestanding}'s share of what a building has (8.2). */
+    public void destroyFreestanding(int x1, int x2, int y1, int y2, int z1, int z2, double share) {
+        WorldBlocks blocks = decayBlocks.get();
+        if (blocks != null)
+            blocks.destroyWithin(x1, x2, y1, y2, z1, z2, decayFire(), getSettings().oddsOfDecayFire,
+                    buildingDecayIntensity(), share);
+    }
+
     /**
      * Blows a rough sphere out of the world — how the unfinished/decayed styles chew holes in
      * things. Delegates like {@link #destroyWithin}; a no-op outside the decoration pass.
@@ -1309,7 +1320,7 @@ public class CityWorldGenerator {
     }
 
     /** Burning demolition debris only when the world both keeps fires AND keeps decay-fires (campfires can
-     *  stay while burning rubble is off — APOCALYPSE does exactly that). */
+     *  stay while burning rubble is off — APOCALYPSE does exactly that, unless its settings name the odds). */
     private boolean decayFire() {
         if (ruinedInAnotherStyle(drawingZone())
                 && getSettings().oddsOfDecayFire == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_ODDS_OF_DECAY_FIRE)
@@ -1355,6 +1366,22 @@ public class CityWorldGenerator {
      */
     private boolean ruinedInAnotherStyle(Zone zone) {
         return zone == Zone.RUINED && worldStyle != WorldStyle.APOCALYPSE;
+    }
+
+    /** {@link #buildingDecayIntensity()} of a chunk, for what is drawn with no district on the thread (a railway, 8.2). */
+    public double buildingDecayIntensityAt(int chunkX, int chunkZ) {
+        double set = getSettings().buildingDecayIntensity;
+        return ruinedInAnotherStyle(zoneAt(chunkX, chunkZ))
+                && set == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                        ? CityWorldSettings.APOCALYPSE_BUILDING_DECAY : set;
+    }
+
+    /** {@link #roadDecayIntensity()} of a chunk (8.2). */
+    public double roadDecayIntensityAt(int chunkX, int chunkZ) {
+        double set = getSettings().roadDecayIntensity;
+        return ruinedInAnotherStyle(zoneAt(chunkX, chunkZ))
+                && set == me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Decay.DEFAULT_INTENSITY
+                        ? CityWorldSettings.APOCALYPSE_ROAD_DECAY : set;
     }
 
     /** How hard buildings decay where this thread is drawing ({@code decay.buildingIntensity}; by zone, above). */

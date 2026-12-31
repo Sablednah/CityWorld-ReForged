@@ -101,8 +101,15 @@ public class SiloLot extends BuildingLot {
 			frameMat = other.frameMat;
 			fillMat = other.fillMat;
 			floorMat = other.floorMat;
+			// (it may have taken a lower tank than its own fill was rolled for: that stood out through the roof)
+			fillHeight = Math.min(fillHeight, tankHeight() - 2);
 		}
 		return result;
+	}
+
+	@Override
+	public boolean isRuinedAlone() {
+		return true;
 	}
 
 	private int tankHeight() {
@@ -138,8 +145,15 @@ public class SiloLot extends BuildingLot {
 		ring(chunk, tankBottom, TANK_R, true, tankMat);
 		for (int y = tankBottom + 1; y <= tankTop; y++)
 			ring(chunk, y, TANK_R, false, tankMat);
-		for (int y = tankBottom + 1; y <= tankBottom + fillHeight; y++)
-			ring(chunk, y, TANK_R - 1, true, fillMat);
+		var factories = generator.flatWalls ? generator.getSettings().interiors.factories() : null;
+		// (8.2) some hold one of a pack's chemicals, seen through a strip of glass; a battery of them the same one
+		Material chemical = factories == null ? null
+				: me.daddychurchill.CityWorld.Support.FactoryFitter.chemical(generator, getConnectedKey(), factories.chemicals());
+		if (!generator.flatWalls) // (since 8.2 it is filled once it has been ruined, below)
+			for (int y = tankBottom + 1; y <= tankBottom + fillHeight; y++)
+				ring(chunk, y, TANK_R - 1, true, fillMat);
+		if (chemical != null && factories.sightGlass())
+			sightGlass(chunk, tankBottom + 2, tankTop - 1);
 
 		// the conical roof: stepped rings, each edged with a slab so the slope reads as a slope
 		for (int k = 0; k < 5; k++) {
@@ -199,9 +213,29 @@ public class SiloLot extends BuildingLot {
 		// bars only join up when told to — the cage is drawn cell by cell
 		chunk.reconnect(11, 16, base, tankTop + 3, 0, 6);
 
-		if (buildingsDecay(generator))
+		if (generator.flatWalls) {
+			if (buildingsDecay(generator)) {
+				destroyFreestanding(generator, chunk, base, tankTop + 6, false);
+				chunk.reconnect(11, 16, base, tankTop + 3, 0, 6); // what is left of the cage
+			}
+			me.daddychurchill.CityWorld.Support.Wreck.fill(chunk, CENTRE_X, CENTRE_Z, TANK_R - 1, tankBottom + 1,
+					tankBottom + fillHeight + 1, chemical != null ? chemical : fillMat);
+		} else if (buildingsDecay(generator))
 			destroyLot(generator, base, base + 4);
 		generator.spawnProvider.spawnBeing(generator, chunk, chunkOdds, 7, base, 14);
+	}
+
+	/** A strip of glass up the tank's wall on the west, the south and the east (the stairs are to the north-east). */
+	private void sightGlass(RealBlocks chunk, int y1, int y2) {
+		for (int side = 0; side < 3; side++)
+			for (int k = 0; k < 16; k++) {
+				int x = side == 0 ? k : side == 1 ? 6 : 15 - k, z = side == 1 ? 15 - k : 7;
+				if (dist(x, z) > TANK_R)
+					continue;
+				for (int y = y1; y < y2; y++)
+					chunk.setBlock(x, y, z, Material.GLASS);
+				break;
+			}
 	}
 
 	/** One horizontal ring (or filled disc) of the tank's circle at radius {@code r}. */
