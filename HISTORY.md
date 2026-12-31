@@ -580,6 +580,10 @@ on 26.x `bannerPattern`), light dashes between the van's doors, the cash machine
 On Fabric what fails is what NeoForge changes in the GAME, not in a mod: boosters, plants on a mod's soil, a mod's place of work, a ladder under a trapdoor, each without a word in the log.
 **Rigs on Vivo:** `~/dev/CityWorld-82-clients/go-kit.sh` and `cyber/go-cyber.sh` (Fabric), `~/dev/CityWorld-82-nfclients/go.sh` (NeoForge/Forge); camera scripts are made by
 `~/.cache/cityworld-82port/clients/shots_cyber.py` and `nf/shots_nf.py`. Three software-drawn clients at once make each take 25 to 45 minutes: run them one after another.
+**Finished at 12:24:** Cyberpunk too was opened on all twelve (the five ported NeoForge/Forge ones last, 54 pictures each, no mixin failure), and one game with both add-ons (1.21.1 Fabric).
+Two things in those pictures that are no fault: a statue's hologram stays when a script replaces its plinth with `/setblock` (from about 1.21.5 that command skips a block's clean-up, flag 256; read
+in 1.21.11's bytecode; breaking the plinth runs it), and the chemicals stand as cubes while the server is behind. "Block-attached entity at invalid position" is the script's own item frames.
+**A queue's own check stopped it for an hour:** `go3.sh` refuses while a client of ours runs, the last client took a minute to close, and four runs ended in a second each. Try again, do not skip.
 
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 
