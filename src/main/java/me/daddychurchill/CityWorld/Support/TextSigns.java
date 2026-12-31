@@ -143,6 +143,8 @@ public final class TextSigns {
             data.put("transformation", transformation);
 
             putText(data, part);
+            if (TEXT_IS_JSON) // the same games read this without asking whether it is there, and log an error for each sign
+                data.putString("alignment", "center");
             data.putInt("line_width", 1 << 20); // the lines are ours: never wrapped by the client
             // letters have a ground nobody sees (no opacity at all): the client draws the letters of a display with a
             // ground after every ground, and those of one without before them
