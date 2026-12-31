@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "works"
+  ],
+  "weight": 4,
+  "form": "letters",
+  "colors": [
+    "#f2efe4",
+    "#1f1f1f",
+    "#8c1d18",
+    "#123a5c"
+  ],
+  "bold": true,
+  "upper": true,
+  "lit": "never"
+}

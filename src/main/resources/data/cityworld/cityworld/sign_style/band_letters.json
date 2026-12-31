@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "homes"
+  ],
+  "weight": 4,
+  "form": "letters",
+  "colors": [
+    "#f3ead2",
+    "#3a2f26",
+    "#1d2b38"
+  ],
+  "upper": true,
+  "spacing": 1,
+  "lit": "never"
+}

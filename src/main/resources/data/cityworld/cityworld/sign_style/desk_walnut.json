@@ -1,0 +1,14 @@
+{
+  "kinds": [
+    "executive"
+  ],
+  "weight": 3,
+  "form": "desk",
+  "colors": [
+    "#f3cf72"
+  ],
+  "backgrounds": [
+    "#3b2413"
+  ],
+  "body": "minecraft:gold_block"
+}

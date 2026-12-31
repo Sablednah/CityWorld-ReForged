@@ -50,6 +50,34 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 
 		firstFloorHeight = DataContext.FloorHeight * (chunkOdds.getRandomInt(3) + 3);
 
+		// (8.2, worlds stamped 82) of the yards with a fence three in four have a metal one (cities.lots.metalFences):
+		// it was one in two, and wooden fences stood all over an industrial district (owner, 2026-12-29). By the
+		// yard's place, not the lot's dice, whose next throws stay as they were
+		if (platmap.generator.flatWalls && (wallStyle == WallStyle.METAL_FENCE || wallStyle == WallStyle.WOOD_FENCE))
+			wallStyle = new Odds(me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(platmap.generator.getWorldSeed(),
+					0x59415244L, chunkX, chunkZ)).playOdds(platmap.generator.getSettings().cities.lots().metalFences())
+							? WallStyle.METAL_FENCE : WallStyle.WOOD_FENCE;
+	}
+
+	/** (8.2, worlds stamped 82) What each part of the hall is for: Support/FactoryFitter. Null: as it was before. */
+	private static me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Factories plan(CityWorldGenerator generator) {
+		var set = generator.getSettings().interiors.factories();
+		return generator.flatWalls && set.planned() ? set : null;
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.DepotFitter.Goods stored() {
+		return me.daddychurchill.CityWorld.Support.DepotFitter.Goods.MATERIALS;
+	}
+
+	/** Racks in rows, or on a fenced yard pallets: a warehouse's floor under the walks between the halls. */
+	private void generateStore(CityWorldGenerator generator, RealBlocks chunk, int floorAt, int headroom, int insetNS,
+			int insetWE, Surroundings heights, Material wall) {
+		var site = new me.daddychurchill.CityWorld.Plats.WorkFloors.Site(0, 1, floorAt, headroom, insetNS, insetWE,
+				StairWell.NONE, StairWell.NONE, false, heights, java.util.List.of(), false);
+		var floor = me.daddychurchill.CityWorld.Plats.WorkFloors.store(generator, this, chunk, site, wallStyle != WallStyle.BUILDING);
+		if (floor != null)
+			me.daddychurchill.CityWorld.Plats.WorkFloors.draw(generator, this, chunk, floor, site, wall, Material.of("minecraft:iron_door"));
 	}
 
 	@Override
@@ -208,7 +236,7 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 
 		// factories bypass the standard interior path, so they missed the lighting pass entirely
 		// (playtested: pitch dark halls)
-		lightInterior(chunk, floorAt, floorHeight, insetNS, insetWE);
+		lightInterior(generator, chunk, floorAt, floorHeight, insetNS, insetWE);
 
 		if (singleFloor) {
 			int groundY = generator.structureLevel + 2;
@@ -244,6 +272,27 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 				fluidMat = generator.materialProvider.itemsSelectMaterial_Chemicals.getRandomMaterial(chunkOdds,
 						Material.WATER);
 
+			ContentStyle contentStyle = this.contentStyle;
+			var plan = plan(generator);
+			if (plan != null) {
+				if (wallStyle == WallStyle.BUILDING)
+					contentStyle = switch (me.daddychurchill.CityWorld.Support.FactoryFitter.work(generator, chunkX, chunkZ, heights, plan)) {
+					case CONTROL -> ContentStyle.BUILDING_OFFICE;
+					case LINE -> null;
+					case TANK -> ContentStyle.SIMPLE_TANK;
+					case PIT -> ContentStyle.SIMPLE_PIT;
+					case SMOKESTACK -> ContentStyle.BUILDING_SMOKESTACK;
+					case STORE -> ContentStyle.STACKED_STUFF;
+					};
+				Material chemical = me.daddychurchill.CityWorld.Support.FactoryFitter.chemical(generator, getConnectedKey(), plan.chemicals());
+				if (chemical != null)
+					fluidMat = chemical;
+			}
+			if (contentStyle == null) {
+				if (skyWalks)
+					generateSkyWalkCross(generator, chunk, heights, skywalkAt, roofAt);
+				me.daddychurchill.CityWorld.Support.FactoryFitter.lines(generator, chunk, groundY, getConnectedKey(), heights);
+			} else
 			switch (contentStyle) {
 			case BUILDING_SMOKESTACK:
 				if (skyWalks)
@@ -268,7 +317,10 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 			case STACKED_STUFF:
 				if (skyWalks)
 					generateSkyWalkCross(generator, chunk, heights, skywalkAt, roofAt);
-				generateStuffArea(generator, chunk, heights, groundY, skywalkAt, roofAt);
+				if (plan != null)
+					generateStore(generator, chunk, groundY, skywalkAt - groundY, insetNS, insetWE, heights, materialWall);
+				else
+					generateStuffArea(generator, chunk, heights, groundY, skywalkAt, roofAt);
 				break;
 			case BUNKER_RECALL:
 				if (skyWalks)
@@ -337,7 +389,9 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 		chunk.setWalls(3, 13, groundY + 2, skywalkAt, 3, 13, officeMat);
 		chunk.setBlocks(3, 13, skywalkAt, 3, 13, officeMat);
 		generateOpenings(chunk, groundY);
-		fitControlRoom(generator, chunk, groundY);
+		boolean planned = plan(generator) != null;
+		if (!planned)
+			fitControlRoom(generator, chunk, groundY);
 		generator.spawnProvider.spawnBeing(generator, chunk, chunkOdds, 7, groundY, 7);
 
 		// room for middle floor?
@@ -353,11 +407,16 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 		chunk.setWalls(3, 13, skywalkAt + 3, skywalkAt + 4, 3, 13, officeMat);
 		chunk.setBlocks(3, 13, skywalkAt + 4, 3, 13, officeMat);
 		generateOpenings(chunk, skywalkAt + 1);
-		fitControlRoom(generator, chunk, skywalkAt + 1);
+		if (!planned)
+			fitControlRoom(generator, chunk, skywalkAt + 1);
 		generator.spawnProvider.spawnBeing(generator, chunk, chunkOdds, 7, skywalkAt + 1, 7);
 
 		chunk.setBlocks(5, groundY, skywalkAt + 2, 5, officeMat);
 		chunk.setLadder(5, groundY, skywalkAt + 2, 6, BlockFace.SOUTH); // fixed
+		if (planned) { // after the ladder, whose cells are then taken
+			me.daddychurchill.CityWorld.Support.FactoryFitter.office(generator, chunk, groundY, false);
+			me.daddychurchill.CityWorld.Support.FactoryFitter.office(generator, chunk, skywalkAt + 1, true);
+		}
 	}
 
 	/** The control-room fit for the factory's glass inner office (playtested empty): a console
@@ -500,6 +559,14 @@ public class FactoryBuildingLot extends IndustrialBuildingLot {
 		chunk.setBlocks(10, 12, groundY, bottomOfTank + 1, 4, 6, supportMat);
 		chunk.setBlocks(4, 6, groundY, bottomOfTank + 1, 10, 12, supportMat);
 		chunk.setBlocks(10, 12, groundY, bottomOfTank + 1, 10, 12, supportMat);
+		var plan = plan(generator);
+		if (plan != null) {
+			if (plan.sightGlass())
+				me.daddychurchill.CityWorld.Support.FactoryFitter.sightGlass(chunk, 8, 8, 4, bottomOfTank + 1, topOfTank - 1, wallMat);
+			// the pipe down from it, and the cabinet its pumps are worked from
+			chunk.setBlocks(7, groundY, bottomOfTank - 1, 7, Material.IRON_BARS);
+			me.daddychurchill.CityWorld.Support.FactoryFitter.valves(generator, chunk, 8, groundY, 7, BlockFace.EAST);
+		}
 	}
 
 	private void generatePitArea(CityWorldGenerator generator, RealBlocks chunk, Surroundings heights, int groundY,

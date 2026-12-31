@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "reception",
+    "office"
+  ],
+  "weight": 2,
+  "form": "desk",
+  "colors": [
+    "#1c1c1c"
+  ],
+  "backgrounds": [
+    "#d8dade"
+  ],
+  "body": "minecraft:iron_block"
+}

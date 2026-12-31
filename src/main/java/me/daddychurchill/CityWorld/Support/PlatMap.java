@@ -52,6 +52,9 @@ public class PlatMap {
 	 */
 	public int[] subwayStation;
 
+	/** What its buildings are called, made when the first of its chunks is drawn ({@link BuildingNames#of}). */
+	volatile BuildingNames buildingNames;
+
 	public PlatMap(CityWorldGenerator generator, ShapeProvider shapeProvider, int originX, int originZ) {
 		super();
 
@@ -248,6 +251,8 @@ public class PlatMap {
 			String district = Palettes.enterDistrict(Palettes.districtOf(this));
 			try {
 				platlot.generateBlocks(generator, this, chunk, context, platX, platZ);
+				BuildingSigns.apply(generator, this, chunk, platX, platZ); // its name on the wall, before a pack's pieces
+				DeskPlates.apply(generator, chunk); // and who sits at the desks in it
 				// last, once the lot (and any subclass after it) has drawn everything: what a pack places here
 				me.daddychurchill.CityWorld.worldgen.Spawns.apply(generator, this, platlot, chunk);
 			} finally {
