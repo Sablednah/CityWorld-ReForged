@@ -1,15 +1,17 @@
 package me.daddychurchill.CityWorld.Rooms;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
+import me.daddychurchill.CityWorld.Support.CellFront;
 import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
 import me.daddychurchill.CityWorld.compat.BlockFace;
 import me.daddychurchill.CityWorld.compat.Material;
+import me.daddychurchill.CityWorld.worldgen.RoomFiles;
 
 /**
  * A holding cell: iron bars across the front with an iron door in the middle of them, the building's wall down
- * both sides and behind, a bed along the middle. The door has no lever of its own: a cell is opened by whoever
- * brings one (or breaks in).
+ * both sides and behind, a bed along the middle. A lever beside the door from 8.2 (Support/CellFront); in a world
+ * made before it a cell is opened by whoever brings one (or breaks in).
  */
 public class CellRoom extends FilledRoom {
 
@@ -51,24 +53,34 @@ public class CellRoom extends FilledRoom {
 		switch (sideWithWall) {
 		case SOUTH -> {
 			chunk.setBed(mx, y, z2, mx, mz, Material.GRAY_BED);
-			door(chunk, mx, y, z, BlockFace.NORTH);
+			door(generator, chunk, mx, y, z, BlockFace.NORTH, height, x, x2, materialWall);
 		}
 		case WEST -> {
 			chunk.setBed(x, y, mz, mx, mz, Material.GRAY_BED);
-			door(chunk, x2, y, mz, BlockFace.EAST);
+			door(generator, chunk, x2, y, mz, BlockFace.EAST, height, z, z2, materialWall);
 		}
 		case EAST -> {
 			chunk.setBed(x2, y, mz, mx, mz, Material.GRAY_BED);
-			door(chunk, x, y, mz, BlockFace.WEST);
+			door(generator, chunk, x, y, mz, BlockFace.WEST, height, z, z2, materialWall);
 		}
 		default -> {
 			chunk.setBed(mx, y, z, mx, mz, Material.GRAY_BED);
-			door(chunk, mx, y, z2, BlockFace.SOUTH);
+			door(generator, chunk, mx, y, z2, BlockFace.SOUTH, height, x, x2, materialWall);
 		}
 		}
 	}
 
-	private void door(RealBlocks chunk, int x, int y, int z, BlockFace facing) {
+	private void door(CityWorldGenerator generator, RealBlocks chunk, int x, int y, int z, BlockFace facing, int height, int from,
+			int to, Material wall) {
+		if (generator.flatWalls) {
+			boolean alongZ = facing.getModX() != 0;
+			int line = alongZ ? x : z, door = alongZ ? z : x;
+			CellFront.draw(chunk, CellFront.kit(generator, RoomFiles.mix(chunk.sectionX, chunk.sectionZ)), alongZ, line, from, to,
+					door, facing, y, y + height, k -> chunk.isType(alongZ ? line : k, y, alongZ ? k : line, Material.IRON_BARS));
+			if (generator.getSettings().interiors.civic().cellLevers())
+				CellFront.lever(chunk, alongZ, line, door, facing, y, wall);
+			return;
+		}
 		chunk.setBlocks(x, y, y + 2, z, Material.AIR);
 		chunk.setDoor(x, y, z, Material.of("minecraft:iron_door"), facing);
 		// the bars either side of it (and over it) join up: placed in generation they know no neighbour

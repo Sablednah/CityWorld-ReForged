@@ -127,6 +127,27 @@ public final class SettingsDatapack {
         decay.addProperty("oddsOfPristineRoad", dk.oddsOfPristineRoad());
         dk.vaults().ifPresent(v -> decay.addProperty("vaults", v));
         dk.hiddenSpawners().ifPresent(v -> decay.addProperty("hiddenSpawners", v));
+        if (!dk.railways().equals(CityWorldSettingsData.RailDecay.DEFAULT)) {
+            JsonObject rails = new JsonObject();
+            rails.addProperty("gaps", dk.railways().gaps());
+            rails.addProperty("holes", dk.railways().holes());
+            rails.addProperty("growth", dk.railways().growth());
+            rails.addProperty("trains", dk.railways().trains());
+            rails.addProperty("trees", dk.railways().trees());
+            decay.add("railways", rails);
+        }
+        if (!dk.highways().equals(CityWorldSettingsData.HighwayDecay.DEFAULT)) {
+            JsonObject highways = new JsonObject();
+            highways.addProperty("wear", dk.highways().wear());
+            highways.addProperty("holes", dk.highways().holes());
+            highways.addProperty("growth", dk.highways().growth());
+            highways.addProperty("trees", dk.highways().trees());
+            decay.add("highways", highways);
+        }
+        if (dk.cables() != CityWorldSettingsData.Decay.DEFAULT_CABLES)
+            decay.addProperty("cables", dk.cables());
+        if (dk.freestanding() != CityWorldSettingsData.Decay.DEFAULT_FREESTANDING)
+            decay.addProperty("freestanding", dk.freestanding());
         root.add("decay", decay);
 
         CityWorldSettingsData.Zones zn = d.zones();

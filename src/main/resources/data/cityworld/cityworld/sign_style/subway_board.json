@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "subway"
+  ],
+  "weight": 1000,
+  "form": "board",
+  "colors": [
+    "#f4f4f0"
+  ],
+  "backgrounds": [
+    "line"
+  ],
+  "bold": true,
+  "lit": "always",
+  "size": 0.85
+}

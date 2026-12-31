@@ -2,6 +2,7 @@ package me.daddychurchill.CityWorld.Support;
 
 import java.util.Stack;
 
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
@@ -18,12 +19,34 @@ public final class WorldBlocks extends SupportBlocks {
 
 	private final Odds odds;
 	private final int farthestFall;
+	/**
+	 * A world made with 8.2 or later: what becomes of each block a blast throws up goes by that block's own place and
+	 * not by the next throw of {@link #odds}. A blast reaches into the chunks beside its own, so how many blocks it
+	 * finds depends on which of them is furnished yet; a throw a block moved every later blast of the chunk, and one
+	 * seed gave the same ruin other holes from run to run.
+	 */
+	private final boolean byPlace;
+	private final long worldSeed;
+	private final CityWorldGenerator plan;
+	/** The chunk being drawn, or null for a caller that draws in a world that is finished. */
+	private final ChunkPos home;
+	/** The cells the hole being made has opened, for {@link #drain}. */
+	private final java.util.List<int[]> opened = new java.util.ArrayList<>();
+	private final java.util.Map<Long, Boolean> leftAlone = new java.util.HashMap<>();
 
 	public WorldBlocks(CityWorldGenerator generator, LevelAccessor world, Odds odds) {
+		this(generator, world, odds, null);
+	}
+
+	public WorldBlocks(CityWorldGenerator generator, LevelAccessor world, Odds odds, ChunkPos home) {
 		super(generator, world);
+		this.plan = generator;
+		this.home = home;
 
 		this.odds = odds;
 		this.farthestFall = generator.streetLevel - 6; // just a bit more
+		this.byPlace = generator.flatWalls;
+		this.worldSeed = generator.getWorldSeed();
 	}
 
 	@Override
@@ -51,6 +74,22 @@ public final class WorldBlocks extends SupportBlocks {
 		return world.hasChunk(x >> 4, z >> 4);
 	}
 
+	/**
+	 * Whether a hole made from the chunk being drawn stops at this other chunk (8.2): one with a tank in it
+	 * ({@code PlatLot.isRuinedAlone}). A tank is filled up to its breaks once its own chunk has ruined it, and chunks are
+	 * drawn in any order: a hole that a neighbour made in it afterwards would leave the liquid standing in the gap.
+	 */
+	private boolean isLeftToItself(int chunkX, int chunkZ) {
+		if (!byPlace || home == null || chunkX == home.x() && chunkZ == home.z())
+			return false;
+		if (Math.abs(chunkX - home.x()) > 1 || Math.abs(chunkZ - home.z()) > 1)
+			return false; // (out of reach of writing anyway; its district may not even be planned)
+		return leftAlone.computeIfAbsent(ChunkPos.pack(chunkX, chunkZ), k -> {
+			var lot = plan.getPlatMap(chunkX, chunkZ).getMapLot(chunkX, chunkZ);
+			return lot != null && lot.isRuinedAlone();
+		});
+	}
+
 	@Override
 	public boolean isSurroundedByEmpty(int x, int y, int z) {
 		return isEmpty(x - 1, y, z) && isEmpty(x + 1, y, z) && isEmpty(x, y, z - 1) && isEmpty(x, y, z + 1);
@@ -63,8 +102,14 @@ public final class WorldBlocks extends SupportBlocks {
 
 	public void destroyWithin(int x1, int x2, int y1, int y2, int z1, int z2, boolean withFire, double fireOdds,
 			double intensity) {
+		destroyWithin(x1, x2, y1, y2, z1, z2, withFire, fireOdds, intensity, 1.0);
+	}
+
+	/** As above, with only a {@code share} of the holes, each as big as ever: for what is far thinner than a building. */
+	public void destroyWithin(int x1, int x2, int y1, int y2, int z1, int z2, boolean withFire, double fireOdds,
+			double intensity, double share) {
 		// intensity scales BOTH how many blast spheres (density) and how big each one is (severity)
-		int count = Math.max(1, (int) Math.round((y2 - y1) / (double) DataContext.FloorHeight * intensity));
+		int count = Math.max(1, (int) Math.round((y2 - y1) / (double) DataContext.FloorHeight * intensity * share));
 
 		// now destroy it
 		while (count > 0) {
@@ -89,7 +134,9 @@ public final class WorldBlocks extends SupportBlocks {
 		Stack<debrisItem> debris = new Stack<>();
 
 		// clear out the space
+		opened.clear();
 		desperseSphere(x, y, z, radius, debris);
+		drain();
 
 		// now sprinkle blocks around
 		sprinkleDebris(x, y, z, radius, debris, withFire, fireOdds);
@@ -97,9 +144,13 @@ public final class WorldBlocks extends SupportBlocks {
 
 	private static class debrisItem {
 		final Material oldMaterial;
+		final int x, y, z;
 
-		debrisItem(Block block) {
+		debrisItem(Block block, int x, int y, int z) {
 			oldMaterial = block.getType();
+			this.x = x;
+			this.y = y;
+			this.z = z;
 		}
 	}
 
@@ -108,14 +159,58 @@ public final class WorldBlocks extends SupportBlocks {
 			for (int z = z1; z < z2; z++) {
 				if (!canReach(x, z))
 					continue; // outside the writable region — leave it to the chunk that owns it
+				if (isLeftToItself(x >> 4, z >> 4))
+					continue;
 				Block block = getActualBlock(x, y, z);
 				if (!block.isEmpty()) {
 					if (!isNonstackableBlock(block))
-						debris.push(new debrisItem(block));
+						debris.push(new debrisItem(block, x, y, z));
 					block.setType(Material.AIR);
+					if (byPlace)
+						opened.add(new int[] { x, y, z });
 				}
 			}
 		}
+	}
+
+	/**
+	 * Lets what a tank or a vat held run out of the hole just made in it (8.2), down to the hole: it stood in the gap as if
+	 * the wall were still there (a factory's vats and, until they were filled after their ruin, the silos). A pack's
+	 * chemicals wherever they are; water and lava only over the street and in the chunk being drawn, never a river's.
+	 */
+	private void drain() {
+		java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+		for (int[] at : opened)
+			for (int side = 0; side < 5; side++) {
+				int x = at[0] + (side == 0 ? 1 : side == 1 ? -1 : 0), y = at[1] + (side == 4 ? 1 : 0),
+						z = at[2] + (side == 2 ? 1 : side == 3 ? -1 : 0), floor = y;
+				if (!isHeld(x, y, z))
+					continue;
+				getActualBlock(x, y, z).setType(Material.AIR);
+				todo.add(new int[] { x, y, z });
+				while (!todo.isEmpty()) {
+					int[] wet = todo.poll();
+					for (int way = 0; way < 6; way++) {
+						int nx = wet[0] + (way == 0 ? 1 : way == 1 ? -1 : 0), ny = wet[1] + (way == 4 ? 1 : way == 5 ? -1 : 0),
+								nz = wet[2] + (way == 2 ? 1 : way == 3 ? -1 : 0);
+						if (ny >= floor && isHeld(nx, ny, nz)) {
+							getActualBlock(nx, ny, nz).setType(Material.AIR);
+							todo.add(new int[] { nx, ny, nz });
+						}
+					}
+				}
+			}
+	}
+
+	/** Whether a tank's or a vat's liquid is here, in reach of writing. */
+	private boolean isHeld(int x, int y, int z) {
+		if (home == null || Math.abs((x >> 4) - home.x()) > 1 || Math.abs((z >> 4) - home.z()) > 1 || !canReach(x, z))
+			return false;
+		var state = getActualBlock(x, y, z).getBlockData();
+		if (!(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock))
+			return false;
+		return state.is(MaterialTags.BUILD_CHEMICAL_FLUIDS)
+				|| y > plan.streetLevel + 1 && x >> 4 == home.x() && z >> 4 == home.z();
 	}
 
 	private void disperseCircle(int cx, int cz, int r, int y, Stack<debrisItem> debris) {
@@ -169,6 +264,9 @@ public final class WorldBlocks extends SupportBlocks {
 
 			// grab the next one
 			debrisItem item = debris.pop();
+			Odds odds = byPlace
+					? new Odds(me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(worldSeed, 0x646562726973L, item.x, item.y, item.z))
+					: this.odds;
 
 			// do this one?
 			if (odds.playOdds(Odds.oddsLikely)) {

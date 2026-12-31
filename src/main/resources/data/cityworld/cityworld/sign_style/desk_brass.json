@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "desk"
+  ],
+  "weight": 4,
+  "form": "desk",
+  "colors": [
+    "#2a1f0a"
+  ],
+  "backgrounds": [
+    "#c9a552",
+    "#b8964a"
+  ],
+  "body": "minecraft:dark_oak_planks"
+}

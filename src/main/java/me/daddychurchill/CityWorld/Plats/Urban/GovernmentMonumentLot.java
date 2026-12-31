@@ -206,7 +206,12 @@ public class GovernmentMonumentLot extends ConnectedLot {
 	@Override
 	protected void generateActualBlocks(CityWorldGenerator generator, PlatMap platmap, RealBlocks chunk,
 			DataContext context, int platX, int platZ) {
-		// Don't need anything here
+		// (until 8.2 a monument stood whole in the middle of any ruin)
+		if (generator.flatWalls && buildingsDecay(generator)) {
+			int foot = getSidewalkLevel(generator) + 1;
+			destroyFreestanding(generator, chunk, foot,
+					me.daddychurchill.CityWorld.Support.Wreck.topOf(chunk, foot, getTopY(generator, blockYs, 8, 8) + 24), false);
+		}
 	}
 
 	@Override

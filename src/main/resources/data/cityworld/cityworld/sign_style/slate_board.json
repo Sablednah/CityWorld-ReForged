@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "homes"
+  ],
+  "weight": 3,
+  "form": "board",
+  "colors": [
+    "#efe9d8"
+  ],
+  "backgrounds": [
+    "#2e353c",
+    "#3a3027",
+    "#26382f"
+  ],
+  "lit": "some"
+}

@@ -6,6 +6,7 @@ import me.daddychurchill.CityWorld.compat.BlockFace;
 import me.daddychurchill.CityWorld.CityWorldGenerator;
 import me.daddychurchill.CityWorld.Plugins.LootProvider.LootLocation;
 import me.daddychurchill.CityWorld.Support.Odds;
+import me.daddychurchill.CityWorld.Support.OfficeFitter;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
 
 public class LoungeKitchenetteRoom extends LoungeRoom {
@@ -25,7 +26,7 @@ public class LoungeKitchenetteRoom extends LoungeRoom {
 			chunk.setCauldron(x + 1, y, z + 1, odds);
 			chunk.setBlock(x + 1, y, z + 2, Material.PISTON, BlockFace.UP);
 			if (odds.flipCoin())
-				chunk.setBlock(x + 1, y + 1, z, Material.BREWING_STAND);
+				OfficeFitter.coffee(generator, chunk, x + 1, y + 1, z, BlockFace.EAST);
 			break;
 		case SOUTH:
 			chunk.setBlocks(x + width - 1, x + width, y, y + height, z, z + depth, materialWall);
@@ -33,7 +34,7 @@ public class LoungeKitchenetteRoom extends LoungeRoom {
 			chunk.setCauldron(x + 1, y, z + 1, odds);
 			chunk.setBlock(x + 1, y, z + 2, Material.PISTON, BlockFace.UP);
 			if (odds.flipCoin())
-				chunk.setBlock(x + 1, y + 1, z + 2, Material.BREWING_STAND);
+				OfficeFitter.coffee(generator, chunk, x + 1, y + 1, z + 2, BlockFace.WEST);
 			break;
 		case WEST:
 			chunk.setBlocks(x, x + width, y, y + height, z + depth - 1, z + depth, materialWall);
@@ -41,7 +42,7 @@ public class LoungeKitchenetteRoom extends LoungeRoom {
 			chunk.setCauldron(x + 1, y, z + 1, odds);
 			chunk.setBlock(x + 2, y, z + 1, Material.PISTON, BlockFace.UP);
 			if (odds.flipCoin())
-				chunk.setBlock(x, y + 1, z + 1, Material.BREWING_STAND);
+				OfficeFitter.coffee(generator, chunk, x, y + 1, z + 1, BlockFace.NORTH);
 			break;
 		case EAST:
 			chunk.setBlocks(x, x + width, y, y + height, z, z + 1, materialWall);
@@ -49,7 +50,7 @@ public class LoungeKitchenetteRoom extends LoungeRoom {
 			chunk.setCauldron(x + 1, y, z + 1, odds);
 			chunk.setBlock(x + 2, y, z + 1, Material.PISTON, BlockFace.UP);
 			if (odds.flipCoin())
-				chunk.setBlock(x + 2, y + 1, z + 1, Material.BREWING_STAND);
+				OfficeFitter.coffee(generator, chunk, x + 2, y + 1, z + 1, BlockFace.SOUTH);
 			break;
 		}
 	}

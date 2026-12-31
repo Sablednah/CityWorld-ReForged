@@ -68,7 +68,7 @@ public final class Spawns {
             double odds, int count, int countMax, boolean persistent, int row, int stack, int lift, String run,
             Optional<String> structure, Optional<String> structureBottom, Optional<String> structureTop, int every,
             int fan, int spread, int per, boolean whole, boolean windows, int view, boolean grounded, int pad,
-            Optional<Trail> trail) {
+            Optional<Trail> trail, Optional<String> group) {
 
         private static final Codec<List<String>> LIST = Codec.STRING.listOf();
 
@@ -93,7 +93,7 @@ public final class Spawns {
                 .apply(i, (a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r) ->
                         new Spawn(a, b, c, d, e, f, g, h, j, k, l, m, n, o, q, r, 1, 1, 0, "along", Optional.empty(),
                                 Optional.empty(), Optional.empty(), 0, 1, 0, 0, false, false, 0, false, 0,
-                                Optional.empty())));
+                                Optional.empty(), Optional.empty())));
 
         /** The fields past the sixteenth: how many side by side, and how many rows high. */
         private record Layout(int row, int stack, int lift, String run, Optional<String> structure,
@@ -123,6 +123,7 @@ public final class Spawns {
         }
 
         public static final Codec<Spawn> CODEC = com.mojang.serialization.Codec.mapPair(
+                com.mojang.serialization.Codec.mapPair(
                 com.mojang.serialization.Codec.mapPair(FIELDS, Layout.CODEC)
                 .xmap(p -> p.getFirst().withLayout(p.getSecond()),
                         sp -> com.mojang.datafixers.util.Pair.of(sp, new Layout(sp.row(), sp.stack(), sp.lift(), sp.run(),
@@ -130,20 +131,32 @@ public final class Spawns {
                                 sp.spread(), sp.per(), sp.whole(), sp.windows(), sp.view(), sp.grounded(), sp.pad()))),
                 // (the thirty-third field, 7.6: both record codecs are full)
                 Trail.CODEC.optionalFieldOf("trail"))
-                .xmap(p -> p.getFirst().withTrail(p.getSecond()), sp -> com.mojang.datafixers.util.Pair.of(sp, sp.trail()))
+                .xmap(p -> p.getFirst().withTrail(p.getSecond()), sp -> com.mojang.datafixers.util.Pair.of(sp, sp.trail())),
+                // (the thirty-fourth, 8.2) what kind of thing the file stands, by a name packs agree on: where a
+                // world has a look and a file of the group names that look, the group's other files stand aside
+                Codec.STRING.optionalFieldOf("group"))
+                .xmap(p -> p.getFirst().withGroup(p.getSecond()), sp -> com.mojang.datafixers.util.Pair.of(sp, sp.group()))
                 .codec();
 
         Spawn withLayout(Layout l) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, l.row(), l.stack(), l.lift(), l.run(),
                     l.structure(), l.structureBottom(), l.structureTop(), l.every(), l.fan(), l.spread(), l.per(),
-                    l.whole(), l.windows(), l.view(), l.grounded(), l.pad(), trail);
+                    l.whole(), l.windows(), l.view(), l.grounded(), l.pad(), trail, group);
         }
 
         Spawn withTrail(Optional<Trail> t) {
             return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
                     environments, land, at, odds, count, countMax, persistent, row, stack, lift, run, structure,
-                    structureBottom, structureTop, every, fan, spread, per, whole, windows, view, grounded, pad, t);
+                    structureBottom, structureTop, every, fan, spread, per, whole, windows, view, grounded, pad, t,
+                    group);
+        }
+
+        Spawn withGroup(Optional<String> g) {
+            return new Spawn(requiresMod, entity, vehicle, block, lots, schematics, districts, styles, places,
+                    environments, land, at, odds, count, countMax, persistent, row, stack, lift, run, structure,
+                    structureBottom, structureTop, every, fan, spread, per, whole, windows, view, grounded, pad,
+                    trail, g);
         }
     }
 
@@ -174,13 +187,33 @@ public final class Spawns {
         }
     }
 
-    /** A file, read: its id (the stream's salt), the entity's id and data or the block, already parsed. */
+    /**
+     * A file, read: its id (the stream's salt), the entity's id and data or the block, already parsed. {@code named}:
+     * the block properties the file itself writes ({@code [askew=true]}, {@code [colour=*]}).
+     */
     record Bound(String id, Spawn spawn, String entityId, CompoundTag entityData, BlockState state,
-            CompoundTag blockData, List<String> anyOf, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool,
+            CompoundTag blockData, List<String> anyOf, List<String> named, net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool,
             BlockState trail, BlockState trailEnd) {
     }
 
     private static volatile List<Bound> bound = List.of();
+
+    /**
+     * 8.2, {@code group}: for each group, the looks its files name under {@code styles} (lower case). Two packs
+     * that stand the same kind of thing (cables over a street) give their files one group name; in a world whose
+     * look one of them names, that pack's files stand and the group's other files do not, so a look's dressing
+     * replaces the plain one where a pool's look copy replaces the plain pool. A world with no look, and a group no
+     * file keeps to the world's look, are as they were.
+     */
+    private static volatile java.util.Map<String, java.util.Set<String>> groupLooks = java.util.Map.of();
+
+    /** Whether a file stands aside in this world: a file of its group names the world's look and it does not. */
+    private static boolean shadowed(Spawn s, String look) {
+        if (look == null || s.group().isEmpty() || containsIgnoreCase(s.styles(), look))
+            return false;
+        java.util.Set<String> looks = groupLooks.get(s.group().get());
+        return looks != null && looks.contains(look.toLowerCase(Locale.ROOT));
+    }
 
     /** Reads the registry off a loaded level; a file whose mod is absent is left out quietly, a broken one loudly. */
     public static void bind(RegistryAccess access) {
@@ -200,7 +233,7 @@ public final class Spawns {
                     String entityId = null;
                     CompoundTag entityData = null, blockData = null;
                     BlockState state = null;
-                    List<String> anyOf = new ArrayList<>();
+                    List<String> anyOf = new ArrayList<>(), named = new ArrayList<>();
                     net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> pool = null;
                     if (s.entity().isPresent()) {
                         String text = s.entity().get().trim();
@@ -250,6 +283,9 @@ public final class Spawns {
                                 && !parsed.properties().containsKey(BlockStateProperties.WATERLOGGED))
                             state = state.setValue(BlockStateProperties.WATERLOGGED, false);
                         blockData = parsed.nbt();
+                        for (var prop : parsed.properties().keySet())
+                            named.add(prop.getName());
+                        named.addAll(anyOf);
                         for (String name : anyOf)
                             if (pool == null && state.getBlock().getStateDefinition().getProperty(name) == null)
                                 throw new IllegalArgumentException("block " + text + " has no property '" + name + "'");
@@ -269,12 +305,19 @@ public final class Spawns {
                                 ? dry(BlockStateParser.parseForBlock(blockLookup, s.trail().get().end().get(), true).blockState())
                                 : trail;
                     }
-                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf), pool, trail,
+                    out.add(new Bound(id, s, entityId, entityData, state, blockData, List.copyOf(anyOf), List.copyOf(named), pool, trail,
                             trailEnd));
                 } catch (Exception ex) {
                     problems.add(id + ": " + ex.getMessage());
                 }
             }
+            java.util.Map<String, java.util.Set<String>> looks = new java.util.HashMap<>();
+            for (Bound b : out)
+                if (b.spawn().group().isPresent())
+                    for (String style : b.spawn().styles())
+                        looks.computeIfAbsent(b.spawn().group().get(), g -> new java.util.HashSet<>())
+                                .add(style.toLowerCase(Locale.ROOT));
+            groupLooks = java.util.Map.copyOf(looks);
             bound = List.copyOf(out);
             String report = out.size() + " file(s)" + (problems.isEmpty() ? "" : ", skipped: " + problems);
             if ((!out.isEmpty() || !problems.isEmpty()) && LOGGED.add(report))
@@ -307,9 +350,16 @@ public final class Spawns {
         String place = null, city = null;
         java.util.Map<String, List<int[]>> found = new java.util.HashMap<>(); // the cells, read once per kind of spot
         Scan scan = new Scan(); // and the chunk's walls, read once for every band of them
+        String look = me.daddychurchill.CityWorld.Support.Palettes.lookOf(generator);
         for (Bound b : list) {
             Spawn s = b.spawn();
-            if (!matches(generator, platmap, lot, s))
+            if (shadowed(s, look) || !matches(generator, platmap, lot, s))
+                continue;
+            // 8.2: a block that is a house's mailbox (#cityworld:fittings/house_mailbox) stands at the house's gate
+            // in a world with gardens (Support/Gardens), so the file that scatters it along the pavements rests
+            if (b.state() != null && s.at().equalsIgnoreCase("sidewalk")
+                    && me.daddychurchill.CityWorld.Support.Gardens.enabled(generator)
+                    && b.state().is(me.daddychurchill.CityWorld.Support.MaterialTags.FITTINGS_HOUSE_MAILBOX))
                 continue;
             if (!s.places().isEmpty()) {
                 if (place == null) {
@@ -736,7 +786,12 @@ public final class Spawns {
                 try {
                     // ...or a building that keeps itself plain: the street beside it hangs nothing on its wall
                     PlatMap map = generator.getPlatMap(chunk.sectionX + dx, chunk.sectionZ + dz);
-                    other = map != null && undressed(map.getMapLot(chunk.sectionX + dx, chunk.sectionZ + dz));
+                    PlatLot next = map == null ? null : map.getMapLot(chunk.sectionX + dx, chunk.sectionZ + dz);
+                    other = next != null && (undressed(next)
+                            // ...or a road's bridge, whose side stood over the water like a wall: air conditioners
+                            // and ducts hung along it (8.2, worlds stamped 82; seen in the owner's world, 2026-12-29)
+                            || generator.flatWalls && next instanceof me.daddychurchill.CityWorld.Plats.RoadLot road
+                                    && road.isBridge(generator, chunk.sectionX + dx, chunk.sectionZ + dz));
                 } catch (RuntimeException e) {
                     other = false;
                 }
@@ -748,7 +803,7 @@ public final class Spawns {
     /** A wall behind a cell: full and solid, or (for a file that says {@code windows}) a pane of its glass. */
     private static boolean backing(RealBlocks chunk, int x, int y, int z, me.daddychurchill.CityWorld.compat.BlockFace face,
             boolean windows) {
-        return chunk.isWallBacking(x, y, z, face) || (windows && chunk.isGlass(x, y, z));
+        return chunk.isWallBacking(x, y, z, face) || (windows && chunk.isGlass(x, y, z) && !chunk.isLettered(x, y, z));
     }
 
     private static List<int[]> walls(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, Scan scan, boolean windows) {
@@ -1405,6 +1460,37 @@ public final class Spawns {
         return true;
     }
 
+    /**
+     * 8.2: a piece of several cells is laid out by the furniture map, which knows only the block; what the file itself
+     * says of it ({@code [askew=true]}) is put back on every cell of the piece. Its facing is the way it was turned,
+     * and what tells its cells apart is the map's.
+     */
+    private static void keepNamed(RealBlocks chunk, Bound b, BlockState one, me.daddychurchill.CityWorld.compat.Material piece,
+            int[][] over) {
+        if (b.named().isEmpty())
+            return;
+        var spec = CityWorldDataMaps.furnitureFor(piece);
+        java.util.Set<String> kept = new java.util.HashSet<>(List.of("facing", spec.indexProperty()));
+        for (var cell : spec.cells())
+            kept.addAll(cell.props().keySet());
+        for (int[] c : over) {
+            BlockState there = chunk.getActualBlock(c[0], c[1], c[2]).getBlockData();
+            if (there.getBlock() != one.getBlock())
+                continue;
+            BlockState said = there;
+            for (var prop : one.getProperties())
+                if (b.named().contains(prop.getName()) && !kept.contains(prop.getName()))
+                    said = sameValue(said, one, prop);
+            if (said != there)
+                chunk.getActualBlock(c[0], c[1], c[2]).setBlockData(said, false);
+        }
+    }
+
+    private static <T extends Comparable<T>> BlockState sameValue(BlockState to, BlockState from,
+            net.minecraft.world.level.block.state.properties.Property<T> prop) {
+        return to.setValue(prop, from.getValue(prop));
+    }
+
     /** {@code yaw} is the facing (Minecraft's: 0 south, 90 west, 180 north, 270 east), or -1 for any. */
     private static void place(CityWorldGenerator generator, RealBlocks chunk, Bound b, int x, int y, int z, int yaw,
             Odds odds) {
@@ -1427,6 +1513,9 @@ public final class Spawns {
         // by the region) and no slab was made whole under anything ("billboard truss have 1 block gap", kiosks,
         // food trucks, fire escapes, bins floating on a slab pavement: owner, cities apart, 2026-12-11).
         int shift = ShiftedRegion.shiftOf(chunk.getWorld());
+        // 8.2: a street door is not stood in front of, but by what is meant for one
+        chunk.keepDoorsClear(generator.flatWalls && !b.spawn().at().toLowerCase(Locale.ROOT).startsWith("door")
+                ? generator.streetLevel + 3 : Integer.MIN_VALUE);
         if (b.spawn().structure().isPresent()) {
             // against a wall it is stacked up it; anywhere else it stands on the ground, turned to the spot's heading
             String where = b.spawn().at().toLowerCase(Locale.ROOT);
@@ -1496,7 +1585,7 @@ public final class Spawns {
                 // a far end stands no lower than the file's band begins (or, off a floor, two below the first):
                 // a wire hung at head height is in the way (owner, 2026-11-25: "all overhead")
                 int floor = wallMounted ? generator.streetLevel + band(b.spawn().at().toLowerCase(Locale.ROOT))[0] : y - 2;
-                span(chunk, proto, b, state, x, y, z, face, shift, odds, floor);
+                span(generator, chunk, proto, b, state, x, y, z, face, shift, odds, floor);
                 return;
             }
             var along = across ? face : face.getClockWise();
@@ -1515,7 +1604,8 @@ public final class Spawns {
                     anchored = across && k > 0 && !chunk.isEmpty(cx, y, cz);
                     break;
                 }
-                if (!free(chunk, cx, y, cz) || (tall && (y + 1 > worldTop(chunk) || !free(chunk, cx, y + 1, cz)))) {
+                if (!free(chunk, cx, y, cz) || (tall && (y + 1 > worldTop(chunk) || !free(chunk, cx, y + 1, cz)))
+                        || state.isSolid() && chunk.isBeforeKeptDoor(cx, y, cz)) {
                     anchored = k > 0;
                     break;
                 }
@@ -1652,8 +1742,11 @@ public final class Spawns {
                                 && uncovered(chunk, cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned)
                                 && chunk.setFurniture(cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned)) {
                             wholeUnder(chunk, cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned);
+                            var over = chunk.furnitureCells(cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned);
+                            if (generator.flatWalls)
+                                keepNamed(chunk, b, one, laidOut, over);
                             if (stood == null)
-                                stood = chunk.furnitureCells(cells.get(k)[0], yr, cells.get(k)[1], laidOut, turned);
+                                stood = over;
                             break;
                         }
                     }
@@ -1768,9 +1861,10 @@ public final class Spawns {
      * side of straight) or on this same wall ({@code run: drape}: three or more cells along it, up to {@code row}, and
      * up to {@code spread} up or down), each with a clear line to it. The first bracket's block entity gets
      * {@code cityworld_span} (the first far end) and {@code cityworld_spans} (every one, three ints each); a far
-     * bracket is placed where it falls in this chunk, facing back along its wire (or out from this same wall).
+     * bracket is placed where it falls in this chunk, facing back along its wire (or out from this same wall). Where the
+     * world is a ruin, {@code cityworld_broken} says which of the wires have parted, and where (8.2).
      */
-    private static void span(RealBlocks chunk, ProtoChunk proto, Bound b, BlockState state, int x, int y, int z,
+    private static void span(CityWorldGenerator generator, RealBlocks chunk, ProtoChunk proto, Bound b, BlockState state, int x, int y, int z,
             net.minecraft.core.Direction face, int lift, Odds odds, int floor) {
         if (!chunk.isWallBacking(x - face.getStepX(), y, z - face.getStepZ(),
                 me.daddychurchill.CityWorld.compat.BlockFace.valueOf(face.name())))
@@ -1851,6 +1945,14 @@ public final class Spawns {
         CompoundTag spanTag = new CompoundTag();
         spanTag.putIntArray("cityworld_span", new int[] { all[0], all[1], all[2] });
         spanTag.putIntArray("cityworld_spans", all);
+        // in a ruin some have parted (8.2, decay.cables): one number a wire, 0 for whole, else how far along it broke
+        int[] broken = new int[picked.size()];
+        boolean any = false;
+        for (int i = 0; i < broken.length; i++)
+            any |= (broken[i] = RailRuin.cable(generator, proto.getPos().getMinBlockX() + x, y + lift,
+                    proto.getPos().getMinBlockZ() + z, i)) != 0;
+        if (any)
+            spanTag.putIntArray("cityworld_broken", broken);
         setOne(chunk, proto, b, x, y, z, state, lift, spanTag);
         for (int[] e : picked) {
             int fx = x + e[0], fz = z + e[2];
