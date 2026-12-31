@@ -3961,21 +3961,31 @@ public final class CityWorldSelfTest {
             fail("building signs: a sign of \"Test Street\" says " + said);
     }
 
+    /**
+     * A crafting grid's menu that is nowhere. A class with a constructor of its own, not one written in place: where the game is not
+     * recompiled (CI) every argument of its constructors is named "o", and a class in place takes over both names and does not compile.
+     */
+    private static final class NoMenu extends net.minecraft.world.inventory.AbstractContainerMenu {
+        NoMenu() {
+            super(null, 0);
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int slot) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return true;
+        }
+    }
+
     private static net.minecraft.world.item.ItemStack craftedSign(ServerLevel level) {
         var sign = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_SIGN);
         var ink = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.INK_SAC);
         var none = net.minecraft.world.item.ItemStack.EMPTY;
-        var grid = new net.minecraft.world.inventory.TransientCraftingContainer(new net.minecraft.world.inventory.AbstractContainerMenu(null, 0) {
-            @Override
-            public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player player, int slot) {
-                return net.minecraft.world.item.ItemStack.EMPTY;
-            }
-
-            @Override
-            public boolean stillValid(net.minecraft.world.entity.player.Player player) {
-                return true;
-            }
-        }, 3, 2, net.minecraft.core.NonNullList.of(none, sign, sign, sign, none, ink, none));
+        var grid = new net.minecraft.world.inventory.TransientCraftingContainer(new NoMenu(), 3, 2, net.minecraft.core.NonNullList.of(none, sign, sign, sign, none, ink, none));
         return level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, level)
                 .map(r -> r.assemble(grid, level.registryAccess())).orElse(none);
     }
