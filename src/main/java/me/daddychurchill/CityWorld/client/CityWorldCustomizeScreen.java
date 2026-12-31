@@ -536,7 +536,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // (8.0, owner 2026-12-23: "metro on/off and mainline on/off are features - but track type - stations/stops on/off
         // and parked train chances - are "mods" features": the switch here, the rest under Mod support)
         CycleButton<Boolean> railwaysButton = onOff("Mainline railways",
-                cities.railways().enabled() || roads.kinds().railways().enabled(), v -> setRailways(v, null));
+                railwaysOn(), v -> setRailways(v, null));
         stick(railwaysButton, net.minecraft.client.gui.components.Tooltip.create(Say.tr(
                 "Railways between the cities. On vanilla land (Cities apart, with highways): a line beside each highway, "
                         + "from a station outside one city to a station outside the other, on cuttings, banks, viaducts "
@@ -896,7 +896,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + " goes on between them, through the hills in tunnels and over the water on a bridge."));
         flush(row);
         // a preset with one of the two railway switches on: both, as the Mainline railways row shows
-        setRailways(cities.railways().enabled() || roads.kinds().railways().enabled(), null);
+        setRailways(railwaysOn(), null);
         if (!showAll)
             layOutShort();
         applyLand();
@@ -1513,6 +1513,13 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
      * "Vanilla, cities apart": CityWorld's own underground and terrain, the treasure in places that are not built
      * there, and the dials that shape CityWorld's biomes and wild land. By label, as the style locks are.
      */
+    /** Whether the Mainline railways row is on: where either land's switch is, and where neither says (a new world, 8.2). */
+    private boolean railwaysOn() {
+        var apart = cities.railways().asked();
+        var grid = roads.kinds().railways().asked();
+        return apart.orElse(false) || grid.orElse(false) || apart.isEmpty() && grid.isEmpty();
+    }
+
     /** Railways on or off on both lands (cities.railways and roads.kinds.railways): one row, Mainline railways. */
     private void setRailways(boolean on, Object unused) {
         cities = cities.withRailways(cities.railways().withEnabled(on));
