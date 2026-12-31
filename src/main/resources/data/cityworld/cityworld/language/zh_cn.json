@@ -835,6 +835,474 @@
       "冰淇淋",
       "一碗面",
       "煎饼小摊"
+    ],
+    "buildingNames.apartments": [
+      "{place}公寓",
+      "{place}花园",
+      "{tree}苑",
+      "{surname}家公寓",
+      "{place}小区",
+      "{tree}花园",
+      "{adjective}公寓",
+      "{place}新村",
+      "{street}{n}号",
+      "{tree}公馆",
+      "{place}{tree}苑",
+      "{surname}氏公馆",
+      "{adjective}花园",
+      "{place}华庭",
+      "{tree}里",
+      "{place}名邸"
+    ],
+    "buildingNames.offices": [
+      "{surname}{surname2}事务所",
+      "{surname}氏商行",
+      "{coined}集团",
+      "{coined}公司",
+      "{place}商务楼",
+      "{coined}保险",
+      "{place}银行",
+      "{surname}氏大厦",
+      "{coined}咨询",
+      "{place}办公楼",
+      "{surname}记洋行",
+      "{coined}科技",
+      "{street}{n}号",
+      "{coined}商贸",
+      "{adjective}商务中心",
+      "{place}信用社",
+      "{surname}氏兄弟公司"
+    ],
+    "buildingNames.tower": [
+      "{place}大厦",
+      "{surname}氏大厦",
+      "{coined}大厦",
+      "{coined}总部",
+      "{place}金融中心",
+      "{place}国际中心",
+      "{adjective}大厦",
+      "{coined}国际",
+      "{place}贸易中心",
+      "{tree}大厦",
+      "{adjective}国际中心",
+      "{coined}中心"
+    ],
+    "buildingNames.vacant": [
+      "招租",
+      "出售",
+      "写字楼招租",
+      "旺铺招租",
+      "整栋出售",
+      "{floors}层招租",
+      "{surname}氏地产代理",
+      "已售予{coined}",
+      "租售均可",
+      "空房出租"
+    ],
+    "buildingNames.shop": [
+      "{surname}记{goods}",
+      "老{surname}{goods}",
+      "{place}{goods}",
+      "{adjective}{goods}",
+      "{surname}氏{goods}",
+      "{tree}{goods}",
+      "{given}{goods}",
+      "{adjective}号",
+      "{surname}记",
+      "{place}老{goods}"
+    ],
+    "buildingNames.arcade": [
+      "{place}商场",
+      "{surname}氏百货",
+      "{place}百货大楼",
+      "{adjective}商场",
+      "{place}市集",
+      "{tree}商街",
+      "{place}商业街",
+      "{adjective}百货",
+      "{surname}家大卖场",
+      "{place}购物廊",
+      "{tree}商场"
+    ],
+    "buildingNames.cityhall": [
+      "{place}市政厅",
+      "{place}人民会堂",
+      "{place}市民中心",
+      "{place}区公所",
+      "{place}办事处",
+      "{place}礼堂",
+      "{surname}氏纪念堂",
+      "{place}议事厅",
+      "{given}纪念堂"
+    ],
+    "buildingNames.courthouse": [
+      "{place}法院",
+      "{place}地方法院",
+      "{place}高等法院",
+      "{place}司法大楼",
+      "{place}仲裁院",
+      "{place}巡回法庭",
+      "{surname}氏司法中心"
+    ],
+    "buildingNames.school": [
+      "{place}小学",
+      "{place}中学",
+      "{place}第一中学",
+      "{surname}氏学堂",
+      "{tree}小学",
+      "{place}实验学校",
+      "{place}职业学校",
+      "{adjective}书院",
+      "{given}中学",
+      "{place}学院",
+      "{surname}氏书院"
+    ],
+    "buildingNames.library": [
+      "{place}图书馆",
+      "{surname}氏图书馆",
+      "{place}少年图书馆",
+      "{place}档案馆",
+      "{place}书院",
+      "{tree}阅览室",
+      "{given}图书馆",
+      "{place}藏书楼",
+      "{adjective}图书馆"
+    ],
+    "buildingNames.museum": [
+      "{place}博物馆",
+      "{place}美术馆",
+      "{surname}氏收藏馆",
+      "{place}自然博物馆",
+      "{place}科学馆",
+      "{place}历史博物馆",
+      "{adjective}画廊",
+      "{given}纪念馆",
+      "{surname}氏博物馆",
+      "{place}民俗馆"
+    ],
+    "buildingNames.factory": [
+      "{place}钢铁厂",
+      "{surname}氏机械厂",
+      "{coined}工业",
+      "{place}纺织厂",
+      "{place}啤酒厂",
+      "{surname}氏铁工厂",
+      "{place}印刷厂",
+      "{coined}化工",
+      "{adjective}机械厂",
+      "{place}面粉厂",
+      "{coined}电器厂",
+      "{surname}氏罐头厂",
+      "{place}造纸厂",
+      "{tree}制衣厂"
+    ],
+    "buildingNames.warehouse": [
+      "{place}仓库",
+      "{coined}物流",
+      "{surname}氏货运",
+      "{place}冷库",
+      "{n}号仓库",
+      "{surname}氏搬家公司",
+      "{coined}配送",
+      "{place}粮仓",
+      "{place}货运站",
+      "{adjective}仓储",
+      "{surname}氏批发",
+      "{n}号库房"
+    ],
+    "buildingNames.subway": [
+      "地铁"
+    ],
+    "buildingNames.railway": [
+      "{station}站"
+    ],
+    "buildingTaglines.apartments": [
+      "精装公寓",
+      "建于{year}年",
+      "私人住宅",
+      "客满",
+      "有房出租",
+      "{surname}氏物业"
+    ],
+    "buildingTaglines.offices": [
+      "律师事务所",
+      "会计师事务所",
+      "创办于{year}年",
+      "建筑设计",
+      "总公司",
+      "公证处",
+      "进出口贸易",
+      "保险代理",
+      "工程顾问",
+      "接待处"
+    ],
+    "buildingTaglines.tower": [
+      "总部",
+      "创办于{year}年",
+      "{floors}层写字楼",
+      "国际",
+      "接待处"
+    ],
+    "buildingTaglines.vacant": [
+      "联系人:{surname}先生",
+      "{coined}地产",
+      "代理:{surname}氏",
+      "欢迎垂询"
+    ],
+    "buildingTaglines.shop": [
+      "始于{year}年",
+      "老字号",
+      "天天营业",
+      "货真价实"
+    ],
+    "buildingTaglines.arcade": [
+      "天天营业",
+      "始于{year}年",
+      "{shops}家店铺",
+      "购物休闲"
+    ],
+    "buildingTaglines.cityhall": [
+      "建于{year}年",
+      "为民服务",
+      "议事厅",
+      "登记处"
+    ],
+    "buildingTaglines.courthouse": [
+      "建于{year}年",
+      "第{n}法庭",
+      "公正为民"
+    ],
+    "buildingTaglines.school": [
+      "创办于{year}年",
+      "来访请登记",
+      "好好学习"
+    ],
+    "buildingTaglines.library": [
+      "建于{year}年",
+      "请保持安静",
+      "阅览室",
+      "免费开放"
+    ],
+    "buildingTaglines.museum": [
+      "建于{year}年",
+      "免费参观",
+      "新展开放"
+    ],
+    "buildingTaglines.factory": [
+      "创办于{year}年",
+      "{n}号门",
+      "闲人免进",
+      "收货处",
+      "厂家直销"
+    ],
+    "buildingTaglines.warehouse": [
+      "创办于{year}年",
+      "装卸区",
+      "{n}号门",
+      "只限批发"
+    ],
+    "buildingTaglines.subway": [
+      "{station}站"
+    ],
+    "deskPlates.reception": [
+      "前台"
+    ],
+    "deskPlates.executive": [
+      "首席执行官",
+      "{surname}{given}\n董事",
+      "老板",
+      "{surname}{given}\n总裁",
+      "{surname}{given}\n财务总监",
+      "说了算的人",
+      "{surname}{given}\n董事长",
+      "总经理",
+      "{surname}{given}\n副总裁",
+      "大人物",
+      "{surname}{given}\n合伙人",
+      "大老板",
+      "{surname}{given}\n董事会秘书",
+      "真正的老板",
+      "{surname}{given}",
+      "{surname}{given}\n什么都管"
+    ],
+    "deskPlates.office": [
+      "{surname}{given}",
+      "{surname}{given}\n经理",
+      "会计部",
+      "{surname}{given}\n销售部",
+      "人力资源部",
+      "{surname}{given}\n法务部",
+      "{surname}{given}\n市场部",
+      "薪资核算",
+      "{surname}{given}\n副经理",
+      "信息技术部",
+      "{surname}",
+      "{surname}{given}\n会计部",
+      "本月最佳员工",
+      "{surname}{given}\n采购部",
+      "{surname}{given}\n开会中",
+      "投诉处"
+    ],
+    "deskPlates.mayor": [
+      "市长",
+      "{surname}{given}\n市长",
+      "{surname}市长",
+      "请肃静"
+    ],
+    "deskPlates.judge": [
+      "法官",
+      "{surname}法官",
+      "{surname}{given}\n法官",
+      "肃静"
+    ],
+    "deskPlates.teacher": [
+      "{surname}{given}\n数学",
+      "{surname}{given}\n历史",
+      "科学",
+      "{surname}{given}\n地理",
+      "{surname}{given}\n美术",
+      "音乐",
+      "{surname}{given}\n语文",
+      "请勿奔跑"
+    ],
+    "deskPlates.school": [
+      "校长",
+      "{surname}{given}\n校长",
+      "校务办公室",
+      "{surname}{given}\n副校长",
+      "校医",
+      "后勤",
+      "失物招领"
+    ],
+    "deskPlates.court": [
+      "书记官",
+      "{surname}{given}\n律师",
+      "法院档案",
+      "{surname}{given}\n法警",
+      "陪审团办公室",
+      "{surname}{given}\n检察官",
+      "{surname}{given}\n辩护律师"
+    ],
+    "deskPlates.city_hall": [
+      "市政秘书",
+      "{surname}{given}\n市政秘书",
+      "规划处",
+      "{surname}{given}\n住房处",
+      "许可证",
+      "公园与绿化",
+      "{surname}{given}\n道路处",
+      "税务",
+      "出生与婚姻登记"
+    ],
+    "deskPlates.library": [
+      "图书管理员",
+      "{surname}{given}\n图书管理员",
+      "还书处",
+      "请保持安静"
+    ],
+    "buildingGoods.newsagent": [
+      "报刊",
+      "书报"
+    ],
+    "buildingGoods.greengrocer": [
+      "果蔬",
+      "蔬果店"
+    ],
+    "buildingGoods.fishmonger": [
+      "鱼铺",
+      "海鲜"
+    ],
+    "buildingGoods.butcher": [
+      "肉铺",
+      "鲜肉"
+    ],
+    "buildingGoods.apothecary": [
+      "药房",
+      "药铺"
+    ],
+    "buildingGoods.bookshop": [
+      "书店",
+      "书局"
+    ],
+    "buildingGoods.map_seller": [
+      "地图店",
+      "舆图"
+    ],
+    "buildingGoods.fletcher": [
+      "弓箭铺",
+      "箭坊"
+    ],
+    "buildingGoods.builder_s_merchant": [
+      "建材",
+      "石材"
+    ],
+    "buildingGoods.armourer": [
+      "盔甲铺",
+      "甲坊"
+    ],
+    "buildingGoods.ironmonger": [
+      "五金",
+      "五金店"
+    ],
+    "buildingGoods.weaponsmith": [
+      "兵器铺",
+      "刀剑"
+    ],
+    "buildingGoods.cobbler": [
+      "鞋店",
+      "鞋庄"
+    ],
+    "buildingGoods.draper": [
+      "布庄",
+      "绸缎庄"
+    ],
+    "buildingTenants": [
+      "{surname}{surname2}律师",
+      "{coined}公司",
+      "{surname}医生诊所",
+      "{surname}氏公证",
+      "{coined}旅行社",
+      "{surname}氏牙科",
+      "{surname}氏会计",
+      "{coined}出版社",
+      "{surname}氏侦探社",
+      "{surname}氏琴行",
+      "{surname}氏眼镜",
+      "{place}棋社"
+    ],
+    "buildingTrees": [
+      "桂花",
+      "梧桐",
+      "海棠",
+      "玉兰",
+      "紫荆",
+      "银杏",
+      "翠竹",
+      "香樟",
+      "丁香",
+      "牡丹",
+      "荷花",
+      "杨柳"
+    ],
+    "buildingAdjectives": [
+      "鸿运",
+      "金龙",
+      "永安",
+      "福星",
+      "锦绣",
+      "东方",
+      "盛世",
+      "和平",
+      "长乐",
+      "光明",
+      "华丽",
+      "富贵"
+    ],
+    "buildingQuarters": [
+      "新",
+      "老",
+      "大",
+      "小"
     ]
   }
 }

@@ -7,6 +7,7 @@ import me.daddychurchill.CityWorld.Plats.PlatLot;
 import me.daddychurchill.CityWorld.Plats.RoadLot;
 import me.daddychurchill.CityWorld.Support.AbstractCachedYs;
 import me.daddychurchill.CityWorld.Support.InitialBlocks;
+import me.daddychurchill.CityWorld.Support.MaterialTags;
 import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
@@ -318,8 +319,8 @@ public class MultiStoreyCarParkLot extends ConnectedLot {
         // wrecks instead. Never in the bay that is the way in
         var settings = generator.getSettings();
         boolean real = !ruined && settings.includeVehicles && me.daddychurchill.CityWorld.worldgen.Vehicles.any("car");
+        java.util.Set<Integer> taken = new java.util.HashSet<>();
         if (real) {
-            java.util.Set<Integer> taken = new java.util.HashSet<>();
             for (int slot = 0; slot < settings.carParkVehicles; slot++) {
                 if (!odds.playOdds(settings.oddsOfParkedVehicle))
                     continue;
@@ -334,9 +335,18 @@ public class MultiStoreyCarParkLot extends ConnectedLot {
         } else if (ruined)
             for (int k = 0; k < levels; k++)
                 for (int bay = 0; bay < 4; bay++)
-                    if (!(k == 0 && roadS && bay == 0) && odds.playOdds(0.3))
+                    if (!(k == 0 && roadS && bay == 0) && odds.playOdds(0.3)
+                            && !(generator.flatWalls && ParkingLot.deckCar(chunk, odds, bay * 4 + 1, street + 1 + k * RISE, 14, false, true)))
                         ParkingLot.car(chunk, odds, bay * 4 + 1, street + 1 + k * RISE, BAYS + 1,
                                 ParkingLot.CAR_PAINT[odds.getRandomInt(ParkingLot.CAR_PAINT.length)], true);
+        // (the bays left take cars of blocks where a pack has some, as a car park on the ground does: their own dice)
+        if (!ruined && generator.flatWalls && !MaterialTags.resolve(MaterialTags.FITTINGS_BLOCK_CAR).isEmpty()) {
+            Odds blocks = odds.fork();
+            for (int k = 0; k < levels; k++)
+                for (int bay = 0; bay < 4; bay++)
+                    if (!(k == 0 && roadS && bay == 0) && blocks.playOdds(0.5) && !taken.contains(k * 4 + bay))
+                        ParkingLot.deckCar(chunk, blocks, bay * 4 + 1, street + 1 + k * RISE, 14, false, false);
+        }
         // a sign by the way in on a south road, on the line beside it
         if (openS && roadS)
             chunk.setSignPost(4, street + 1, 13, Material.OAK_SIGN, BlockFace.SOUTH, new String[] { "Car Park", "", "Pay & Display" });

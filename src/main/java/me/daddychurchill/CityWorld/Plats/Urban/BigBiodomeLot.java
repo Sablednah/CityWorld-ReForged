@@ -136,6 +136,8 @@ public class BigBiodomeLot extends IsolatedLot {
         }
 
         fill(generator, chunk, oX, oZ, cX, cZ, y);
+        if (generator.flatWalls && buildingsDecay(generator)) // (until 8.2 not a pane of it was broken in any ruin)
+            destroyFreestanding(generator, chunk, y + 1, y + radius + 2, true);
     }
 
     /** Scatter a little biome flora across this chunk's floor, and spawn the themed mob near the centre. */

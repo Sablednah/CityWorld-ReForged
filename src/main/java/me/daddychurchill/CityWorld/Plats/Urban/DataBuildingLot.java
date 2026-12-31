@@ -87,7 +87,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
         MaterialFactory.VerticalStyle up = pick(MaterialFactory.VerticalStyle.class, k.walls().up(), dice);
         if (across != null || up != null) {
             boolean decay = buildingsDecay(platmap.generator);
-            MaterialFactory main = new OutsideWEWallFactory(chunkOdds, decay, up, across);
+            MaterialFactory main = byPlace(platmap.generator, new OutsideWEWallFactory(chunkOdds, decay, up, across));
             setWallFactories(main, new OutsideWEWallFactory(main));
         }
         WallStyle pattern = pick(WallStyle.class, k.walls().pattern(), dice);
@@ -100,6 +100,113 @@ public class DataBuildingLot extends FinishedBuildingLot {
             needStairsUp = false;
             needStairsDown = false;
         }
+        planned = platmap.generator.flatWalls && k.interior().planned() && !BuildingCatalog.PYRAMID.equals(k.type())
+                && plansAny(platmap.generator);
+        if (planned && hall() == null)
+            windingStairs();
+    }
+
+    // ---- 8.2: the floors of a kind, planned by what its file says they are ----------------------
+
+    /** Whether any floor of this building is planned; its stairs then are the kind a plan can be made round. */
+    private final boolean planned;
+
+    private boolean plansAny(CityWorldGenerator generator) {
+        for (int floor = 0; floor < height; floor++)
+            if (useOf(generator, floor) != FloorUse.ORDINARY)
+                return true;
+        return false;
+    }
+
+    /** The name of the furnisher {@link #rooms(List, int)} picks for a floor; null for none. */
+    private String named(List<String> names, int floor) {
+        List<String> found = new ArrayList<>();
+        for (String name : names)
+            if (furnisher(name) != null)
+                found.add(name);
+        return found.isEmpty() ? null : found.get(Math.floorMod(Long.hashCode(getConnectedKey()) + floor * 31, found.size()));
+    }
+
+    /**
+     * What a floor is by its furnisher's name, as far as the settings have such floors planned at all
+     * ({@code interiors.flats.planned}, {@code .lobbies}, {@code interiors.offices.planned}, {@code interiors.shops.planned},
+     * {@code interiors.civic.planned}).
+     */
+    private FloorUse useOf(CityWorldGenerator generator, int floor) {
+        var in = kind().interior();
+        if (floor == 0 && in.hall().isPresent())
+            return FloorUse.ORDINARY; // (the hall's own plan)
+        String name = floor == 0 ? named(in.ground(), 0) : floor == height - 1 ? named(in.top(), floor) : null;
+        if (name == null)
+            name = named(in.floors(), floor);
+        if (name == null)
+            return FloorUse.ORDINARY;
+        var set = generator.getSettings().interiors;
+        return switch (name) {
+        case "cityworld:flats" -> set.flats().planned() ? FloorUse.FLATS : FloorUse.ORDINARY;
+        case "cityworld:grand_flats" -> set.flats().planned() ? FloorUse.GRAND_FLATS : FloorUse.ORDINARY;
+        case "cityworld:lobby", "cityworld:lounges" -> floor == 0 && height > 1 && set.flats().lobbies() ? FloorUse.LOBBY
+                : floor > 0 && name.equals("cityworld:lounges") && set.civic().planned() ? FloorUse.MESS : FloorUse.ORDINARY;
+        case "cityworld:bunks" -> set.civic().planned() ? FloorUse.BUNKS : FloorUse.ORDINARY;
+        case "cityworld:cells" -> set.civic().planned() ? FloorUse.CELLS : FloorUse.ORDINARY;
+        case "cityworld:civic_offices" -> set.civic().planned() ? FloorUse.CITY_HALL : FloorUse.ORDINARY;
+        case "cityworld:courtrooms" -> set.civic().planned() ? FloorUse.COURT : FloorUse.ORDINARY;
+        case "cityworld:classrooms" -> set.civic().planned() ? FloorUse.SCHOOL : FloorUse.ORDINARY;
+        case "cityworld:library" -> set.civic().planned() ? FloorUse.LIBRARY : FloorUse.ORDINARY;
+        case "cityworld:offices" -> set.offices().planned() ? FloorUse.OFFICES : FloorUse.ORDINARY;
+        case "cityworld:cubicles" -> set.offices().planned() ? FloorUse.CUBICLES : FloorUse.ORDINARY;
+        case "cityworld:shop" -> set.shops().planned() ? FloorUse.SHOP : FloorUse.ORDINARY;
+        default -> FloorUse.ORDINARY;
+        };
+    }
+
+    @Override
+    protected FloorUse floorUse(CityWorldGenerator generator, int floor) {
+        return planned ? useOf(generator, floor) : FloorUse.ORDINARY;
+    }
+
+    @Override
+    protected boolean plansWalls() {
+        return planned;
+    }
+
+    @Override
+    protected boolean officesAbove(CityWorldGenerator generator) {
+        FloorUse over = height > 1 ? floorUse(generator, 1) : FloorUse.ORDINARY;
+        return over != FloorUse.FLATS && over != FloorUse.GRAND_FLATS && over != FloorUse.ORDINARY;
+    }
+
+    @Override
+    protected boolean plansWork() {
+        return switch (floorUse) {
+        case OFFICES, CUBICLES, SHOP, CITY_HALL, COURT, SCHOOL, LIBRARY, BUNKS, MESS, CELLS -> true;
+        default -> false;
+        };
+    }
+
+    @Override
+    protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator, RealBlocks chunk,
+            me.daddychurchill.CityWorld.Plats.WorkFloors.Site site) {
+        var set = generator.getSettings().interiors;
+        if (floorUse == FloorUse.SHOP)
+            return me.daddychurchill.CityWorld.Plats.WorkFloors.shop(generator, this, chunk, site, set.shops(),
+                    site.floor() == 0 ? me.daddychurchill.CityWorld.Support.ShopPlan.Use.SHOP
+                            : me.daddychurchill.CityWorld.Support.ShopPlan.Use.SALES,
+                    false);
+        var civic = switch (floorUse) {
+        case CITY_HALL -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.CITY_HALL;
+        case COURT -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.COURT;
+        case SCHOOL -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.SCHOOL;
+        case LIBRARY -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.LIBRARY;
+        case BUNKS -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.BUNKS;
+        case MESS -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.MESS;
+        case CELLS -> me.daddychurchill.CityWorld.Support.CivicPlan.Use.CELLS;
+        default -> null;
+        };
+        if (civic != null)
+            return me.daddychurchill.CityWorld.Plats.WorkFloors.civic(generator, this, chunk, site, civic);
+        return me.daddychurchill.CityWorld.Plats.WorkFloors.office(generator, this, chunk, site, set.offices(),
+                floorUse == FloorUse.CUBICLES, floorUse == FloorUse.OFFICES);
     }
 
     private Kind kind() {
@@ -155,6 +262,8 @@ public class DataBuildingLot extends FinishedBuildingLot {
         ROOMS.put(p + "cubicles", new me.daddychurchill.CityWorld.Rooms.Populators.OfficeWithCubicles());
         ROOMS.put(p + "lounges", new me.daddychurchill.CityWorld.Rooms.Populators.OfficeWithLounges());
         ROOMS.put(p + "flats", new me.daddychurchill.CityWorld.Rooms.Populators.ApartmentWithFlats());
+        ROOMS.put(p + "grand_flats", new me.daddychurchill.CityWorld.Rooms.Populators.ApartmentWithFlats());
+        ROOMS.put(p + "lobby", new me.daddychurchill.CityWorld.Rooms.Populators.OfficeWithLounges());
         ROOMS.put(p + "civic_offices", new me.daddychurchill.CityWorld.Rooms.Populators.CivicWithOffices());
         ROOMS.put(p + "courtrooms", new me.daddychurchill.CityWorld.Rooms.Populators.CivicWithCourtrooms());
         ROOMS.put(p + "classrooms", new me.daddychurchill.CityWorld.Rooms.Populators.CivicWithClassrooms());
@@ -176,7 +285,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
      * The furnisher a kind names: one of CityWorld's, or (any other name with a namespace) an interior made only of
      * the room files that are {@code for} it. A pyramid's own plans are not furnishers.
      */
-    static RoomProvider furnisher(String name) {
+    public static RoomProvider furnisher(String name) {
         RoomProvider r = ROOMS.get(name);
         if (r == null && name.indexOf(':') > 0 && !PyramidLot.PLANS.contains(name))
             r = me.daddychurchill.CityWorld.Rooms.Populators.FileRooms.of(name);
@@ -582,9 +691,24 @@ public class DataBuildingLot extends FinishedBuildingLot {
         if (hall() != null) {
             needStairsUp = false;
             needStairsDown = false;
+        } else if (planned) { // (a chunk that joined another had given its stairs up: every chunk of homes needs its own)
+            needStairsUp = height > 1;
+            needStairsDown = depth > 0;
         }
         generator.reportLocation(entry.path(), name(generator), chunk);
         super.generateActualBlocks(generator, platmap, chunk, context, platX, platZ);
+    }
+
+    /** The flights of a building with a hall ({@link #drawFlight}) lie on two rows against its back wall. */
+    @Override
+    protected boolean ownFlights(boolean[] solid, boolean[] hall) {
+        if (hall() == null || drawing == null || part != 0 || height < 2)
+            return false;
+        for (int u = 2; u <= 13; u++) {
+            solid[drawing.x(u, 13) * 16 + drawing.z(u, 13)] = solid[drawing.x(u, 12) * 16 + drawing.z(u, 12)] = true;
+            hall[drawing.x(u, 11) * 16 + drawing.z(u, 11)] = true;
+        }
+        return true;
     }
 
     /** The stairs' strip against the back wall, kept clear on every floor of a building with a hall. */
@@ -852,24 +976,17 @@ public class DataBuildingLot extends FinishedBuildingLot {
             if (open)
                 for (int v = 8; v <= 13; v++)
                     chunk.setBlocks(f.x(14, v), y0, top, f.z(14, v), materialWall);
+            // (the bars and the doors: Support/CellFront)
+            var bars = me.daddychurchill.CityWorld.Support.CellFront.kit(generator, getConnectedKey());
             for (int[] cell : new int[][] { { 8, 9, 9 }, { 11, 13, 11 } }) {
-                for (int v = cell[0]; v <= cell[1]; v++)
-                    chunk.setBlocks(f.x(10, v), y0, top, f.z(10, v), Material.IRON_BARS);
-                int door = cell[2];
-                chunk.setBlocks(f.x(10, door), y0, y0 + 2, f.z(10, door), Material.AIR);
-                chunk.setDoor(f.x(10, door), y0, f.z(10, door), IRON_DOOR, f.face(BlockFace.WEST));
+                BlockFace out = f.face(BlockFace.WEST);
+                boolean alongZ = out.getModX() != 0;
+                int a = alongZ ? f.z(10, cell[0]) : f.x(10, cell[0]), b = alongZ ? f.z(10, cell[1]) : f.x(10, cell[1]);
+                me.daddychurchill.CityWorld.Support.CellFront.draw(chunk, bars, alongZ, alongZ ? f.x(10, 0) : f.z(10, 0),
+                        Math.min(a, b), Math.max(a, b), alongZ ? f.z(10, cell[2]) : f.x(10, cell[2]), out, y0, top, k -> true);
                 chunk.setBed(f.x(13, cell[0]), y0, f.z(13, cell[0]), f.x(12, cell[0]), f.z(12, cell[0]), Material.GRAY_BED);
                 chunk.setBlock(f.x(13, cell[1]), y0, f.z(13, cell[1]), Material.CAULDRON);
             }
-            // (bars placed in generation know no neighbour: each stood as a post until these were joined)
-            for (int v = 8; v <= 13; v++)
-                for (int y = y0; y < top; y++)
-                    if (chunk.isType(f.x(10, v), y, f.z(10, v), Material.IRON_BARS))
-                        chunk.reconnect(f.x(10, v), y, f.z(10, v));
-            // ...and run up to their doors, which bars do not do of themselves (Rooms/CellRoom.joinToDoor)
-            for (int[] cell : new int[][] { { 8, 9 }, { 12, 11 } })
-                me.daddychurchill.CityWorld.Rooms.CellRoom.joinToDoor(chunk, f.x(10, cell[0]), y0, f.z(10, cell[0]),
-                        f.x(10, cell[1]), f.z(10, cell[1]));
             chunk.setBlock(f.x(9, 10), y0 + 1, f.z(9, 10), LEVER, f.face(BlockFace.WEST), "face", "wall");
             claim(f, 9, 7, open ? 14 : 13, 13);
             // evidence and the rack, on the left wall behind the counter
@@ -957,7 +1074,7 @@ public class DataBuildingLot extends FinishedBuildingLot {
     // ---- places of worship -------------------------------------------------------------------------------
 
     /** The stairs (or the slab) made of the same stuff as a block, by its name; null when there is none. */
-    private static Material shapeOf(Material block, String shape) {
+    public static Material shapeOf(Material block, String shape) {
         var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block.getBlock());
         String path = id.getPath();
         for (String stem : new String[] { path, path.endsWith("s") ? path.substring(0, path.length() - 1) : null,

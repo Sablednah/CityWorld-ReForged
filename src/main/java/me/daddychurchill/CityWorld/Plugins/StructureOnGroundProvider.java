@@ -323,17 +323,23 @@ public class StructureOnGroundProvider extends Provider {
 		// chunk.setWalls(2, 13, baseY, baseY + ContextData.FloorHeight, 2, 13,
 		// Material.SPRUCE_WOOD);
 		generateColonial(generator, chunk, context, odds, baseY, matFloor, matWall, matCeiling, matRoof, floors,
-				roomWidth, roomWidth, styleRoof, false, false, false);
+				roomWidth, roomWidth, styleRoof, false, false, false, null);
 		return floors;
 	}
 
 	public int generateHouse(CityWorldGenerator generator, RealBlocks chunk, DataContext context, Odds odds, int baseY,
 			int maxFloors, int maxRoomWidth) {
+		return generateHouse(generator, chunk, context, odds, baseY, maxFloors, maxRoomWidth, null);
+	}
+
+	/** (8.2) {@code shop}: the house is one downstairs, and lived in upstairs; null for a house. */
+	public int generateHouse(CityWorldGenerator generator, RealBlocks chunk, DataContext context, Odds odds, int baseY,
+			int maxFloors, int maxRoomWidth, me.daddychurchill.CityWorld.Support.CornerShop shop) {
 
 		// A modern house now and then, in the modern styles: the look that fills the schematic sites (owner,
 		// 2026-09-30) — white and grey boxes, flat roofs, floor-to-ceiling glass, glass railings, often split-level.
 		if (generator.isModernStyle() && odds.playOdds(Odds.oddsSomewhatLikely))
-			return generateModernHouse(generator, chunk, context, odds, baseY, maxFloors, maxRoomWidth);
+			return generateModernHouse(generator, chunk, context, odds, baseY, maxFloors, maxRoomWidth, shop);
 
 		// what are we made of? (deOre swaps plain stone for a decorative stone on MODERN, so the ore pass
 		// doesn't pepper the build with diorite/dirt)
@@ -354,13 +360,13 @@ public class StructureOnGroundProvider extends Provider {
 
 		// a split-level house now and then (Ed's TODO): one wing raised half a floor, under a flat roof — the pitched
 		// roofs grow from one roof plane and made a mess of two (worse with a roof mod's stairs)
-		boolean splitLevel = odds.playOdds(Odds.oddsSomewhatUnlikely);
+		boolean splitLevel = odds.playOdds(Odds.oddsSomewhatUnlikely) && shop == null; // (a shop has one floor)
 		if (splitLevel)
 			styleRoof = HouseRoofStyle.FLAT;
 
 		// draw the house
 		generateColonial(generator, chunk, context, odds, baseY, matFloor, matWall, matCeiling, matRoof, floors,
-				MinSize, maxRoomWidth, styleRoof, true, splitLevel, false);
+				MinSize, maxRoomWidth, styleRoof, shop == null, splitLevel, false, shop);
 		return floors;
 	}
 
@@ -377,7 +383,7 @@ public class StructureOnGroundProvider extends Provider {
 	 * time, so the wings stand at different heights.
 	 */
 	private int generateModernHouse(CityWorldGenerator generator, RealBlocks chunk, DataContext context, Odds odds,
-			int baseY, int maxFloors, int maxRoomWidth) {
+			int baseY, int maxFloors, int maxRoomWidth, me.daddychurchill.CityWorld.Support.CornerShop shop) {
 		Material matWall = MODERN_WALLS[odds.getRandomInt(MODERN_WALLS.length)];
 		Material matFloor = MODERN_FLOORS[odds.getRandomInt(MODERN_FLOORS.length)];
 		Material matRoof = MODERN_ROOFS[odds.getRandomInt(MODERN_ROOFS.length)];
@@ -387,7 +393,7 @@ public class StructureOnGroundProvider extends Provider {
 		Material matCeiling = palette(generator, chunk, PART.HOUSE_CEILING, Material.WHITE_CONCRETE);
 		int floors = odds.getRandomInt(maxFloors) + 1;
 		generateColonial(generator, chunk, context, odds, baseY, matFloor, matWall, matCeiling, matRoof,
-				floors, MinSize, maxRoomWidth, HouseRoofStyle.FLAT, true, odds.flipCoin(), true);
+				floors, MinSize, maxRoomWidth, HouseRoofStyle.FLAT, shop == null, odds.flipCoin() && shop == null, true, shop);
 		return floors;
 	}
 
@@ -399,7 +405,7 @@ public class StructureOnGroundProvider extends Provider {
 	private void generateColonial(CityWorldGenerator generator, RealBlocks chunk, DataContext context, Odds odds,
 			int baseY, Material matFloor, Material matWall, Material matCeiling, Material matRoof, int floors,
 			int minRoomWidth, int maxRoomWidth, HouseRoofStyle styleRoof, boolean allowMissingRooms, boolean splitLevel,
-			boolean modern) {
+			boolean modern, me.daddychurchill.CityWorld.Support.CornerShop shop) {
 
 		Trees trees = new Trees(odds);
 		// the roof block is picked after the rooms are drawn; its dice are set aside now so nothing the rooms
@@ -493,6 +499,19 @@ public class StructureOnGroundProvider extends Provider {
 			roomZ = odds.getRandomInt(2);
 		}
 
+		// a shop is entered from the road
+		if (shop != null) {
+			roomX = shop.front == 2 ? 0 : shop.front == 3 ? 1 : roomX;
+			roomZ = shop.front == 0 ? 0 : shop.front == 1 ? 1 : roomZ;
+			shop.entryX = roomX;
+			shop.entryZ = roomZ;
+			shop.flightAlongX = roomX == roomZ;
+			for (Room[][] storey : rooms)
+				for (Room[] half : storey)
+					for (Room room : half)
+						room.shop = shop;
+		}
+
 		// pick the entry room
 		for (int f = 0; f < floors; f++) {
 
@@ -569,6 +588,24 @@ public class StructureOnGroundProvider extends Provider {
 			}
 		}
 
+		// (8.2) a house that is a shop: all of it shop downstairs. Upstairs a home of four rooms, one leading to the next
+		// round the stairs: they come up into the living room, whose one door is on the side away from the flight
+		// (below, in DrawStyle: no door is cut in the wall it runs along), then the kitchen, the bedroom, its bathroom
+		if (shop != null)
+			for (int f = 0; f < floors; f++) {
+				int ex = shop.entryX, ez = shop.entryZ;
+				boolean alongX = shop.flightAlongX;
+				rooms[f][alongX ? flip(ex) : ex][alongX ? ez : flip(ez)].style = f == 0 ? Room.Style.SHOP : Room.Style.KITCHEN;
+				rooms[f][flip(ex)][flip(ez)].style = f == 0 ? Room.Style.SHOP : Room.Style.BED;
+				rooms[f][alongX ? ex : flip(ex)][alongX ? flip(ez) : ez].style = f == 0 ? Room.Style.SHOP : Room.Style.BATHROOM;
+			}
+
+		boolean[] flight = new boolean[256]; // the stairs' cells, for the rooms they stand in and come up into
+		for (Room[][] storey : rooms)
+			for (Room[] half : storey)
+				for (Room room : half)
+					room.flight = flight;
+
 		// where is the center of the house?
 		int roomOffsetX = chunk.width / 2 + odds.getRandomInt(2) - 1;
 		int roomOffsetZ = chunk.width / 2 + odds.getRandomInt(2) - 1;
@@ -610,6 +647,16 @@ public class StructureOnGroundProvider extends Provider {
 		// standing in a doorway. Now that every door and every furnishing is down, clear whatever blocks
 		// a door's threshold so you can always walk through.
 		clearDoorways(chunk, baseY, floors);
+		if (shop != null) {
+			int[][] walls = new int[4][];
+			for (int k = 0; k < 4; k++) {
+				Room room = rooms[0][k / 2][k % 2];
+				walls[k] = new int[] { room.x1, room.x2, room.z1, room.z2 };
+			}
+			shop.midX = roomOffsetX;
+			shop.midZ = roomOffsetZ;
+			shop.fit(generator, chunk, walls, baseY, baseY + DataContext.FloorHeight - 1, matWall, matInteriorDoor);
+		}
 		if (splitLevel)
 			joinSplitLevels(chunk, rooms, floors, entryColumn, roomOffsetX, roomOffsetZ, matWall, matCeiling, matRoof);
 
@@ -621,6 +668,11 @@ public class StructureOnGroundProvider extends Provider {
 		switch (styleRoof) {
 		case ANGLED:
 		default:
+			// (8.2, worlds stamped 82) a layer keeps a cell only where the one below lies under all EIGHT cells round
+			// it. With the four beside it only, the layers of a house whose wings meet in a corner did not draw back
+			// from that corner: each kept a block more there than the last, a sawtooth down the valley (owner,
+			// 2026-12-29: "messy roof"). Now the two slopes meet in one line of inner corners.
+			boolean corners = generator.flatWalls && generator.isModernStyle();
 
 			// place the roof!
 			for (int y = 0; y < roofHeight; y++) {
@@ -632,12 +684,14 @@ public class StructureOnGroundProvider extends Provider {
 									&& chunk.isOfTypes(x - 1, yAt, z, matRoof, matTrapDoor)
 									&& chunk.isOfTypes(x + 1, yAt, z, matRoof, matTrapDoor)
 									&& chunk.isOfTypes(x, yAt, z - 1, matRoof, matTrapDoor)
-									&& chunk.isOfTypes(x, yAt, z + 1, matRoof, matTrapDoor))
+									&& chunk.isOfTypes(x, yAt, z + 1, matRoof, matTrapDoor)
+									&& (!corners || cornersAre(chunk, x, yAt, z, matRoof, matTrapDoor)))
 								chunk.setBlock(x, yAt + 1, z, matRoof);
 						} else {
 							if (chunk.isType(x, yAt, z, matRoof) && chunk.isType(x - 1, yAt, z, matRoof)
 									&& chunk.isType(x + 1, yAt, z, matRoof) && chunk.isType(x, yAt, z - 1, matRoof)
-									&& chunk.isType(x, yAt, z + 1, matRoof))
+									&& chunk.isType(x, yAt, z + 1, matRoof)
+									&& (!corners || cornersAre(chunk, x, yAt, z, matRoof, matRoof)))
 								chunk.setBlock(x, yAt + 1, z, matRoof);
 						}
 //						if (chunk.isOfTypes(x, yAt, z, matRoof, matTrapDoor) && 
@@ -724,10 +778,14 @@ public class StructureOnGroundProvider extends Provider {
 		// layer instead of a ring of them).
 		// The slope starts at the ceiling layer's own edge, on the wall tops — the owner's hand-fix on
 		// every house: an eave, not a ledge.
-		Material gableWall = matRoof;
-		if (makeAttic && generator.isModernStyle())
-			gableWall = slopeRoof(generator, chunk, roofOdds, matRoof, roofBottom, roofBottom + roofHeight + 1,
+		Material gableWall = matRoof, ridge = null;
+		if (makeAttic && generator.isModernStyle()) {
+			Pitched pitched = slopeRoof(generator, chunk, roofOdds, matRoof, roofBottom, roofBottom + roofHeight + 1,
 					styleRoof == HouseRoofStyle.NORTHSOUTH, styleRoof == HouseRoofStyle.WESTEAST);
+			gableWall = pitched.gable();
+			// (8.2, worlds stamped 82) the wall a lower wing's ridge ends at is kept too: see besideRidge
+			ridge = generator.flatWalls ? pitched.ridge() : null;
+		}
 
 		if (makeAttic) {
 
@@ -752,8 +810,8 @@ public class StructureOnGroundProvider extends Provider {
 							if (chunk.isEmpty(x - 1, yAt, z) || chunk.isEmpty(x + 1, yAt, z)
 									|| chunk.isEmpty(x, yAt, z - 1) || chunk.isEmpty(x, yAt, z + 1))
 								chunk.setBlock(x, yAt, z, matRoof);
-							else if (besideSlope(chunk, x, yAt, z))
-								chunk.setBlock(x, yAt, z, gableWall); // a wall a slope runs against: its wood
+							else if (besideSlope(chunk, x, yAt, z) || besideRidge(chunk, x, yAt, z, ridge))
+								chunk.setBlock(x, yAt, z, gableWall); // a wall a slope or a ridge runs against: its wood
 						}
 					}
 				}
@@ -806,11 +864,11 @@ public class StructureOnGroundProvider extends Provider {
 	 * own height. It runs while the layers are still solid — after the attic pass hollows them, a ring
 	 * block has air on its inside too and reads as a ridge (measured: 6 stairs a layer instead of 35).
 	 */
-	private Material slopeRoof(CityWorldGenerator generator, RealBlocks chunk, Odds odds, Material matRoof, int yFrom,
+	private Pitched slopeRoof(CityWorldGenerator generator, RealBlocks chunk, Odds odds, Material matRoof, int yFrom,
 			int yTo, boolean gableX, boolean gableZ) {
 		Material slope = pickRoofBlock(generator, odds, matRoof);
 		if (slope == null)
-			return matRoof;
+			return new Pitched(matRoof, null);
 		// a roof KIT (7.4): a slope that is not stair-shaped, whose corners and ridge are pieces of their own
 		boolean kit = !slope.getBlock().defaultBlockState().hasProperty(
 				net.minecraft.world.level.block.state.properties.BlockStateProperties.STAIRS_SHAPE);
@@ -873,8 +931,12 @@ public class StructureOnGroundProvider extends Provider {
 						BlockFace alongZ = north ? BlockFace.SOUTH : BlockFace.NORTH;
 						BlockFace alongX = west ? BlockFace.EAST : BlockFace.WEST;
 						BlockFace facing;
+						BlockFace sure = open == 2 && generator.flatWalls
+								? cornerFacing(chunk, roof, x, y, z, alongZ, alongX) : null;
 						if (open == 1)
 							facing = (north || south) ? alongZ : alongX;
+						else if (sure != null)
+							facing = sure;
 						else if (edgeAcross(chunk, roof, x + alongZ.getModX(), y, z + alongZ.getModZ(), true))
 							facing = alongZ;
 						else if (edgeAcross(chunk, roof, x + alongX.getModX(), y, z + alongX.getModZ(), false))
@@ -902,7 +964,31 @@ public class StructureOnGroundProvider extends Provider {
 		}
 		// every cell placed; now let each roof block read its neighbours for corner and ridge shapes
 		chunk.reconnect(1, chunk.width - 1, yFrom, yTo, 1, chunk.width - 1);
-		return gable;
+		return new Pitched(gable, ridge);
+	}
+
+	/** What a pitched roof was made with: the wall of its gables, and the tile along its ridges (null: whole blocks). */
+	private record Pitched(Material gable, Material ridge) {
+	}
+
+	/**
+	 * (8.2) Which way an outer corner faces where that can be told for certain: toward the neighbour that is an edge
+	 * and no corner itself, for that one is sure to run across. Where a wing's top is two blocks wide its two end
+	 * corners took each other for that edge, faced each other and stayed straight, a bare triangle at the end. Four
+	 * corners alone (a top of two by two) face round in a ring. Null where neither holds: the older rule decides.
+	 */
+	private static BlockFace cornerFacing(RealBlocks chunk, boolean[][] roof, int x, int y, int z, BlockFace alongZ,
+			BlockFace alongX) {
+		int zx = x + alongZ.getModX(), zz = z + alongZ.getModZ(), xx = x + alongX.getModX(), xz = z + alongX.getModZ();
+		boolean zEdge = edgeAcross(chunk, roof, zx, y, zz, true), zCorner = zEdge && edgeAcross(chunk, roof, zx, y, zz, false);
+		boolean xEdge = edgeAcross(chunk, roof, xx, y, xz, false), xCorner = xEdge && edgeAcross(chunk, roof, xx, y, xz, true);
+		if (zEdge && !zCorner)
+			return alongZ;
+		if (xEdge && !xCorner)
+			return alongX;
+		if (zCorner && xCorner) // north-west faces east, north-east south, south-east west, south-west north
+			return (alongZ == BlockFace.SOUTH) == (alongX == BlockFace.EAST) ? alongX : alongZ;
+		return null;
 	}
 
 	/** Whether the roof block at (x, z) of this layer is an edge block whose slope runs across the axis of the
@@ -975,6 +1061,12 @@ public class StructureOnGroundProvider extends Provider {
 		return ridge == Material.AIR ? null : ridge;
 	}
 
+	/** Whether the four cells at the corners of this one are roof too (or the attic's hatch). */
+	private static boolean cornersAre(RealBlocks chunk, int x, int y, int z, Material roof, Material hatch) {
+		return chunk.isOfTypes(x - 1, y, z - 1, roof, hatch) && chunk.isOfTypes(x + 1, y, z - 1, roof, hatch)
+				&& chunk.isOfTypes(x - 1, y, z + 1, roof, hatch) && chunk.isOfTypes(x + 1, y, z + 1, roof, hatch);
+	}
+
 	/**
 	 * Tidy one layer of a hip roof over a notched footprint (rooms of different widths). The layers follow the
 	 * L up and the last few come out ragged: a cell hanging off the body of the layer by one side (a spur —
@@ -1043,6 +1135,19 @@ public class StructureOnGroundProvider extends Provider {
 			if (high != null && !high.contains(d.getOppositeFace()))
 				return true;
 		}
+		return false;
+	}
+
+	/**
+	 * Whether a ridge ends at this cell. A ridge tile has air at both its long sides, so a cell of the loft beside one
+	 * is always at its END: the wall of a taller part that a lower wing's roof runs into. The tile is a wedge, and with
+	 * nothing behind it there was a hole over its two slopes (owner, 2026-12-29: "hole in a roof").
+	 */
+	private static boolean besideRidge(RealBlocks chunk, int x, int y, int z, Material ridge) {
+		if (ridge != null)
+			for (BlockFace d : HORIZ)
+				if (chunk.isType(x + d.getModX(), y, z + d.getModZ(), ridge))
+					return true;
 		return false;
 	}
 
@@ -1267,13 +1372,13 @@ public class StructureOnGroundProvider extends Provider {
 	private final static Material materialUnderStairs = Material.BIRCH_PLANKS;
 
 	private final static int MinSize = 4;
-	private final static int MaxSize = 6;
+	public final static int MaxSize = 6;
 	private final static int MissingRoomOdds = 5; // 1/n of the time a room is missing
 
 	// the description of a single room
 	private final static class Room {
 		public enum Style {
-			BED, KITCHEN, DINING, ENTRY, LIVING, BATHROOM
+			BED, KITCHEN, DINING, ENTRY, LIVING, BATHROOM, SHOP
 		}
 
 		int widthX;
@@ -1290,6 +1395,8 @@ public class StructureOnGroundProvider extends Provider {
 		final String railStyle; // classic / harp / smooth, for the pooled railings and balconies
 		int lift; // a split-level house's raised wing stands this much higher (SplitLift)
 		boolean tallWindows; // glass from floor to ceiling (the modern house)
+		me.daddychurchill.CityWorld.Support.CornerShop shop; // the house is a shop downstairs (8.2)
+		boolean[] flight = new boolean[256]; // the house's stairs, chunk x * 16 + z
 
 		Room(boolean aMissing, int aWidthX, int aWidthZ, boolean aWalls, Style aStyle, Material aTrapDoor,
 				Material aDoor, Material aInteriorDoor, Material aWindow, Material aFence, Material aStairs,
@@ -1386,6 +1493,18 @@ public class StructureOnGroundProvider extends Provider {
 				}
 			}
 
+			// a shop's window is on the road, from the floor up; its other walls are whole, for the shelves
+			if (shop != null && floor == 0) {
+				int side = roomSouth ? 1 : 0, wz = roomSouth ? z2 : z1, wx = roomEast ? x2 : x1;
+				chunk.setBlocks(x1 + 1, x2, y1, y2 - 1, wz, wz + 1, matWall);
+				chunk.setBlocks(wx, wx + 1, y1, y2 - 1, z1 + 1, z2, matWall);
+				if (shop.glazed(side))
+					chunk.setBlocks(x1 + 1, x2, y1, y2 - 1, wz, wz + 1, window, BlockFace.EAST, BlockFace.WEST);
+				if (shop.glazed(roomEast ? 3 : 2))
+					chunk.setBlocks(wx, wx + 1, y1, y2 - 1, z1 + 1, z2, window, BlockFace.NORTH, BlockFace.SOUTH);
+				wy1 = y1;
+			}
+
 			if (window != materialGlass)
 				chunk.reconnect(x1, x2 + 1, wy1, y2 - 1, z1, z2 + 1);
 		}
@@ -1439,6 +1558,16 @@ public class StructureOnGroundProvider extends Provider {
 		void drawStairRun(RealBlocks chunk, int cx, int y1, int cz, BlockFace run, BlockFace side) {
 			BlockFace back = side.getOppositeFace(); // the first step faces this way, onto the corner landing
 			int sx = side.getModX(), sz = side.getModZ(), rx = run.getModX(), rz = run.getModZ();
+			if (shop != null) {
+				shop.foot = (cx + 2 * sx) * 16 + cz + 2 * sz;
+				shop.head = (cx + 4 * rx) * 16 + cz + 4 * rz;
+				shop.off = (cx + 4 * rx + sx) * 16 + cz + 4 * rz + sz;
+			}
+			// where it is climbed from, its steps, and where it comes out on the floor above: nothing stands there (8.2)
+			for (int k = 0; k <= 4; k++)
+				flight[(cx + k * rx) * 16 + cz + k * rz] = true;
+			flight[(cx + 4 * rx + sx) * 16 + cz + 4 * rz + sz] = true;
+			flight[(cx + 2 * sx) * 16 + cz + 2 * sz] = true;
 			Material tread = stairs;
 			Material railing = tread == null ? null : MaterialTags.stairPart(tread, "railing");
 			Material platform = tread == null ? null : MaterialTags.stairPart(tread, "platform");
@@ -1514,7 +1643,12 @@ public class StructureOnGroundProvider extends Provider {
 
 			// our bits!
 			switch (style) {
+			case SHOP: // one floor with the rooms beside it: CornerShop opens the walls
+				hallNorth = hallSouth = hallWest = hallEast = false;
+				break;
 			case KITCHEN:
+				if (floor > 0)
+					break; // (the kitchen over a shop: no back door up there)
 
 				// where is the door?
 				if (odds.flipCoin()) {
@@ -1532,7 +1666,15 @@ public class StructureOnGroundProvider extends Provider {
 			case ENTRY:
 
 				// where is the door?
-				if (floor == 0) {
+				if (floor == 0 && shop != null) {
+					doorNorth = shop.front == 0;
+					doorSouth = shop.front == 1;
+					doorWest = shop.front == 2;
+					doorEast = shop.front == 3;
+					shop.doorX = doorWest ? x1 : doorEast ? x2 : roomEast ? x1 + 3 : x2 - 3;
+					shop.doorZ = doorNorth ? z1 : doorSouth ? z2 : roomSouth ? z1 + 3 : z2 - 3;
+					hallNorth = hallSouth = hallWest = hallEast = false;
+				} else if (floor == 0) {
 					if (odds.flipCoin()) {
 						doorNorth = !roomSouth;
 						doorSouth = roomSouth;
@@ -1587,6 +1729,8 @@ public class StructureOnGroundProvider extends Provider {
 
 				// the top floor
 				if (floor == floors - 1) {
+					if (shop != null && floor == 0)
+						shop.ladder = (roomEast ? x1 + 1 : x2 - 1) * 16 + (roomSouth ? z1 + 1 : z2 - 1);
 					if (roomEast) {
 						if (roomSouth) {
 							chunk.setLadder(x1 + 1, y1, y1 + 3, z1 + 1, BlockFace.SOUTH); // fixed
@@ -1679,9 +1823,26 @@ public class StructureOnGroundProvider extends Provider {
 			case BATHROOM -> "bathroom";
 			default -> null;
 			};
+			if (shop != null && floor == 0)
+				return; // fitted out when the walls are open (CornerShop.fit)
+			if (style == Style.BATHROOM)
+				me.daddychurchill.CityWorld.Support.FrostedGlass.frost(generator, chunk, x1, x2, y1, z1, z2, y2 - y1 + 1,
+						chunk.getBlockX(0) * 31L + chunk.getBlockZ(0));
 			if (use != null && me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk, use, x1, x2,
 					y1, z1, z2, y2 - y1 + 1))
 				return;
+			// 8.2: the ways from door to door stay open. The doors of a house's rooms are two cells from where the four
+			// meet: the corner there is kept, and nothing stands where it would shut off any of the floor
+			if (generator.flatWalls) {
+				int nx = roomEast ? x1 + 1 : x2 - 1, nz = roomSouth ? z1 + 1 : z2 - 1, ox = roomEast ? 1 : -1, oz = roomSouth ? 1 : -1;
+				me.daddychurchill.CityWorld.Support.Furniture.keepingWhole((kx, kz) -> kx == nx && (kz == nz || kz == nz + oz)
+						|| kx == nx + ox && kz == nz || kx >= 0 && kx < 16 && kz >= 0 && kz < 16 && flight[kx * 16 + kz],
+						() -> furnish(generator, chunk, odds, y1, floor));
+			} else
+				furnish(generator, chunk, odds, y1, floor);
+		}
+
+		private void furnish(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int y1, int floor) {
 			switch (style) {
 			case KITCHEN:
 				me.daddychurchill.CityWorld.Support.Furniture.kitchen(generator, chunk, odds, x1, x2, y1, z1, z2);
@@ -1697,6 +1858,13 @@ public class StructureOnGroundProvider extends Provider {
 					// the room you walk into: now and then the house has a pet (7.4; by place, no dice)
 					me.daddychurchill.CityWorld.Support.Furniture.pet(generator, chunk, x1 + 1, x2 - 1, y1, z1 + 1,
 							z2 - 1);
+				} else if (shop != null) {
+					// over a shop the stairs come up into the living room; where they arrive is kept
+					int off = shop.off;
+					me.daddychurchill.CityWorld.Support.Furniture.living(generator, chunk, odds, x1, x2, y1, z1, z2);
+					shop.homeX = off / 16;
+					shop.homeY = y1;
+					shop.homeZ = off % 16;
 				} else
 					me.daddychurchill.CityWorld.Support.Furniture.hallway(generator, chunk, odds, x1, x2, y1, z1, z2);
 				break;
@@ -1712,6 +1880,8 @@ public class StructureOnGroundProvider extends Provider {
 				break;
 			case BATHROOM:
 				me.daddychurchill.CityWorld.Support.Furniture.bathroom(generator, chunk, odds, x1, x2, y1, z1, z2);
+				if (generator.flatWalls) // (8.2: it had no light of its own)
+					me.daddychurchill.CityWorld.Support.Furniture.lampIfNone(chunk, x1, x2, y1, z1, z2);
 				break;
 			}
 		}

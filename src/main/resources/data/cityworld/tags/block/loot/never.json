@@ -17,6 +17,10 @@
     "minecraft:soul_campfire",
     "minecraft:beacon",
     "minecraft:enchanting_table",
+    { "id": "#cityworld:furniture/stove", "required": false },
+    { "id": "#cityworld:furniture/microwave", "required": false },
+    { "id": "#cityworld:furniture/toaster", "required": false },
+    { "id": "#cityworld:furniture/coffee_machine", "required": false },
     { "id": "farmersdelight:stove", "required": false },
     { "id": "farmersdelight:cooking_pot", "required": false }
   ]

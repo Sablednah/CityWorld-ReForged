@@ -24,7 +24,32 @@ public class LibraryBuildingLot extends FinishedBuildingLot {
 
 	public LibraryBuildingLot(PlatMap platmap, int chunkX, int chunkZ) {
 		super(platmap, chunkX, chunkZ);
-		// TODO Auto-generated constructor stub
+		planned = platmap.generator.flatWalls && platmap.generator.getSettings().interiors.civic().planned();
+		if (planned)
+			oneSidedStairs();
+	}
+
+	/**
+	 * 8.2: whether a library's floors are planned (Support/CivicPlan): rows of shelves with a walk between them, tables
+	 * to read at, a desk by the door ({@code treasures.interiors.civic.planned}).
+	 */
+	private final boolean planned;
+
+	/** Whether this lot is a library: what a building to let has of this class is its stairs. */
+	protected boolean isLibrary() {
+		return true;
+	}
+
+	@Override
+	protected boolean plansWork() {
+		return planned && isLibrary();
+	}
+
+	@Override
+	protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator, me.daddychurchill.CityWorld.Support.RealBlocks chunk,
+			me.daddychurchill.CityWorld.Plats.WorkFloors.Site site) {
+		return me.daddychurchill.CityWorld.Plats.WorkFloors.civic(generator, this, chunk, site,
+				me.daddychurchill.CityWorld.Support.CivicPlan.Use.LIBRARY);
 	}
 
 	@Override
