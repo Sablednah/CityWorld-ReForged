@@ -584,6 +584,26 @@ On Fabric what fails is what NeoForge changes in the GAME, not in a mod: booster
 Two things in those pictures that are no fault: a statue's hologram stays when a script replaces its plinth with `/setblock` (from about 1.21.5 that command skips a block's clean-up, flag 256; read
 in 1.21.11's bytecode; breaking the plinth runs it), and the chemicals stand as cubes while the server is behind. "Block-attached entity at invalid position" is the script's own item frames.
 **A queue's own check stopped it for an hour:** `go3.sh` refuses while a client of ours runs, the last client took a minute to close, and four runs ended in a second each. Try again, do not skip.
+**Mainline railways are on by default from 8.2 (2026-12-31, after the port).** The owner: "can we have mainline railways default to on for 8.2 worlds". `enabled` of `cities.railways` and
+`roads.kinds.railways` is an `Optional` now (`Railways.asked`, `CountryRailways.asked`), and `enabled(since82)` answers for a world whose settings say nothing: on where the world is stamped 82, off before.
+Not the codec's default and not the presets' files: a world of 8.0 or 8.1 that never opened Customize reads `cityworld:modern` from the jar at every load, and would have grown track at the edge of
+what it had explored. Customize writes `true` or `false` outright, so an Off stays off. A set of settings SAVED by 8.1 with railways off left the field out: used for a new world it now reads On.
+**Seen in worlds** (seed -3773886231372079409, headless): stamp 82 and nothing set, 122 of 126 stretches built on CityWorld's land, and lines on vanilla land; switched off, none on either; stamp 78 and
+nothing set, none on either. Master's self-test PASS, the same 286 keys; car parks, malls and the subway's sample station moved, as ground has gone to the lines.
+**What it costs** (CPU seconds of a headless world, spawn and a sweep, each case run twice): on CityWorld's land, 17 by 17 chunks on Vivo, seed -3773886231372079409 on 1741/1842 against off 1577/1536 (+15%),
+seed 4219184499881406683 on 1580/1668 against off 1629/1553 (+2%), the spawn's time no different beyond noise. On vanilla land ("Cities apart"), 9 by 9 chunks here, on 1294/1416 against off 1162/1301
+(+10%); its first start took 94, 110 and 123 s on against 55, 56 and 66 s off.
+**So the start was mended** (the same evening): `Railways` asked which roads are BUILT of every city in sight, and that judges the cells round the partners' partners; `Highways` had asked it only of the
+pairs whose box reaches the chunk since 8.0, for this very reason. `linesNear` filters by the raw partner's box first now, and `linksTouching` goes through it. The start: 66 and 86 s, 812/1109 CPU
+seconds against 1372/1542/1731. The survey of 15 lines (profiles, stations, crossings, routes passed over) is the same with the planning times masked, on a comparison shown to catch a planted change.
+On CityWorld's land the lines' plans are about 4% of the profile (`CountryRail`), and released 8.1.0 gives the same survey times.
+**The trap:** the first measure (a busy machine, one sweep) was read as "no longer to create a world", from the CityWorld-land runs only. Time the start of BOTH lands.
+
+**Flats without walls, once more** (owner, 2026-12-31, 19:22, a picture of an open floor at -555 70 -1547: "apartments with no walls still? not sure whats happened in here?"): the block had rolled an ATRIUM.
+`OfficeBuildingLot` gave one in five to every office block it did not deal out as flats itself, before it knew that the office mix had rolled flats, and `plansFlats()` answers no to an atrium: such a block kept the old
+grid of cells and furniture on every floor, whether an atrium opened in it or not (here none did: the F3 line said Apartments like any other). A block of flats whose floors are planned has none now; the dice is thrown all
+the same, so nothing after it moves. Measured on his world's seed and settings, his building with the change and without: without, his floor cell for cell; with, a hall, flats and a front door each on all three
+chunks, one walkable whole (530 cells, 0 cut off; before, 63 of 644). Of 180 chunks round it only the building's own planned otherwise (the rest: road blocks of Ultimate Car Mod, which one of the two copies has, and leaves).
 
 ## ▶ Resume here (2026-12-26): v8.0.0 is released; a Fabric fix waits for 8.0.1, after one more change
 

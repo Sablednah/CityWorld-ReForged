@@ -145,6 +145,8 @@ versions, the add-ons' need of 8.2, the changelogs and the READMEs on all 36 bra
   `CityPlanStress` are out of the source since 2026-12-31: `git apply scripts/trace-lines.patch` brings them back for the three map scripts, `-R` takes them out. Cyberpunk's dependency `[7.5,)` becomes `[8.2,)`; the wiki's Examples 26 is still 8.1.0's text.
 - **Issue #17 (floating railways on Terrarium's Earth) is fixed on every line that has Terrarium**, measured and seen at the reporter's own place
   (memory `cityworld-issues-17-19-create`). It goes out with 8.2, not before (his word, 2026-12-30).
+- **Mainline railways are on by default in a world stamped 82** (2026-12-31): `enabled` is an `Optional`, `enabled(flatWalls())` answers for a world that says nothing. Never move that into the codec's
+  default or the presets: worlds of 8.0 and 8.1 read those from the jar at every load.
 - **What is left before 8.2, City Kit and Cyberpunk go out is on his checklist** (memory `cityworld-82-launch-checklist`): read his ticks first.
 - **Not done:** the registered-sites API (memory); the tunnel's shoulder caps a metro's height at 47 px and `Railway.SPACING` is one
   number for every pack's cars; a roof kit's slopes against a gable; a single-track line's wide deck end has no wall across it.
@@ -161,7 +163,7 @@ versions, the add-ons' need of 8.2, the changelogs and the READMEs on all 36 bra
 - **Porting master's source to the lines** is by the tools in `~/.cache/cityworld-roads710/tools/` (`port-rail2.py
   <worktree> --base <old master src> --src <new master src>`, a three-way merge in the line's dialect; `lost-hunks.py`,
   `vsmaster.py`, `verdict2.py <line>`, `probe2.sh`). The bases are saved copies of master's `src`
-  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r27 is master's `src` as every line carries it in 8.2**. Run a
+  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r28 is master's `src` as every line carries it in 8.2** (r27: before the railways' default). Run a
   second round over uncommitted work with `--ours worktree`. ⚠ The tool's resolvers for `CityWorldRegistries` and
   (Fabric) `CityWorldServerEvents` keep the line's file: a NEW registry and its bind must be added by hand there.
 - **After any port, compare the self-test report's KEYS and `roads.laid` with master's**, not only pass/fail. Port

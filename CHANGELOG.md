@@ -40,8 +40,8 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   room behind the front door, bedrooms and a bathroom at the ends, a kitchen or dining room between. Each room is
   furnished as what it is (a pack's `house/kitchen`, `house/bedroom` ... room files are used here too). Players
   had found "residential rooms that just led into each other". In worlds made with 8.2 or later; settings
-  `treasures.interiors.flats` (`planned`, `flatSize`, `roomSize`). A block with rounded corners or an atrium
-  keeps the old grid of rooms; what is left too narrow to live in beside a stairwell is a store room off the hall.
+  `treasures.interiors.flats` (`planned`, `flatSize`, `roomSize`). What is left too narrow to
+  live in beside a stairwell is a store room off the hall. In such a world no block of flats has an atrium.
 - **Studio floors.** Where a floor is too small for flats off a hall (a block one chunk across, the narrow upper
   storeys of a stepped tower) it is one studio: a small lobby at the head of the stairs with the front door in
   its side, the bathroom walled off beside it where there is room, and the rest one open room with a place to
@@ -252,7 +252,16 @@ regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixe
   drive or that keep a timetable, as on 1.21.1. The same settings and the same rows in Customize. Worlds made with 8.2 or
   later: a world made before has lines begun in rails, and keeps them.
 
+### Changed
+- **Mainline railways are on by default.** A world made with 8.2 or later has railways unless **Mainline railways** is
+  turned off in Customize: on CityWorld's own land and, with "Cities apart", between the cities. A world made before
+  keeps none unless it asked for them, as its new chunks would meet a line that stops at the ones already made.
+  `roads.kinds.railways.enabled` and `cities.railways.enabled` say `true` or `false` as before; left out, the version a
+  world was made with answers. A pack that wants none has to say `false`.
+
 ### Fixed
+- **A world of cities apart starts sooner with railways on.** Working out where the lines run looked at far more places
+  for a city than it had to: such a world took nearly twice as long to start as one without railways.
 - **A silo's filling standing out through its roof.** Silos side by side share their height, but each kept the filling
   rolled for a height of its own: one in a lower battery could be filled to over its top, with hay, sand, gravel or a
   pack's chemicals in the air round the cone. New land is right, in any world.

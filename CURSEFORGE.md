@@ -56,7 +56,7 @@ stations, warehouses and factories are planned the same way. **Houses have garde
 back yards. **Buildings have names** on their walls, from carved stone to neon, and three signs and an ink sac make one
 to write, dye and hang yourself. **An Apocalypse is a harder place:** railways and highways have fallen into ruin with
 the woods grown back over them, silos and tanks are broken all the way up, and **Decay amount** in Customize sets how
-bad it gets. Nearly all of this is in worlds made with 8.2: an older world carries on as it was. And our own set of
+bad it gets. **Railways are on from the start** now, with a switch in Customize. Nearly all of this is in worlds made with 8.2: an older world carries on as it was. And our own set of
 blocks for these cities, **City Kit**, is out: see the top of this page.
 
 **In 8.1.0: CityWorld in your language.** The Customize screens and the commands now speak **简体中文, Español,
@@ -78,8 +78,8 @@ and across the sea, with car parks paved like the road they open onto; a datapac
 On 1.20.1 (from 8.2) and on 1.21.1 NeoForge, **Create** or **Minecraft Transit Railway** lays the railways and the subway in its own track, with
 trains to ride or drive; **Improvement Minecarts** gives the stations stops and **Choo Choo** a parked train.
 Customize opens on a short page of the main settings (More options shows the rest), and new chunks generate in
-about 40% less time. Railways start off: turn on **Mainline railways** in Customize. Worlds made before keep their
-roads as they were.
+about 40% less time. Railways are on in a world made with 8.2 or later, and off in one made with 8.0 or 8.1 unless you
+turned on **Mainline railways** in Customize. Worlds made before 8.0 keep their roads as they were.
 
 **New in 7.7.1: CityWorld on Fabric, Terralith on 1.20.1, and a statue of Technoblade.** CityWorld now runs on
 **Fabric** as well, on all six Minecraft versions (1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3): the same
