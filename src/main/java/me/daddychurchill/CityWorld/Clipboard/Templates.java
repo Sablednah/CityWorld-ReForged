@@ -115,6 +115,37 @@ public final class Templates {
         tag.put("blocks", kept);
     }
 
+    /** A template's cells: a palette, and for each cell ({@code (y * sizeZ + z) * sizeX + x}) the entry in it, -1 for air. */
+    public record Cells(java.util.List<net.minecraft.world.level.block.state.BlockState> palette, short[] at) {
+    }
+
+    /** What a template is made of, read as {@link #solidCells} reads it. */
+    public static Cells cells(StructureTemplate template) {
+        int sizeX = template.getSize().getX(), sizeY = template.getSize().getY(), sizeZ = template.getSize().getZ();
+        short[] at = new short[sizeX * sizeY * sizeZ];
+        java.util.Arrays.fill(at, (short) -1);
+        java.util.List<net.minecraft.world.level.block.state.BlockState> states = new java.util.ArrayList<>();
+        CompoundTag tag = template.save(new CompoundTag());
+        ListTag palette = tag.getList("palette").orElse(null);
+        ListTag blocks = tag.getList("blocks").orElse(null);
+        if (palette == null || blocks == null)
+            return new Cells(states, at);
+        for (int i = 0; i < palette.size(); i++)
+            states.add(net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK,
+                    palette.getCompoundOrEmpty(i)));
+        for (int i = 0; i < blocks.size(); i++) {
+            CompoundTag entry = blocks.getCompoundOrEmpty(i);
+            int state = entry.getInt("state").orElse(-1);
+            ListTag pos = entry.getList("pos").orElse(null);
+            if (state < 0 || state >= states.size() || states.get(state).isAir() || pos == null || pos.size() < 3)
+                continue;
+            int x = pos.getIntOr(0, -1), y = pos.getIntOr(1, -1), z = pos.getIntOr(2, -1);
+            if (x >= 0 && x < sizeX && y >= 0 && y < sizeY && z >= 0 && z < sizeZ)
+                at[(y * sizeZ + z) * sizeX + x] = (short) state;
+        }
+        return new Cells(states, at);
+    }
+
     /**
      * Which cells of a template hold a block that is not air, as a bit per cell indexed
      * {@code (y * sizeZ + z) * sizeX + x} — read from the template's own saved form (palette + blocks), the one

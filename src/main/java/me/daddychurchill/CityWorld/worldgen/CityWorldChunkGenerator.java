@@ -182,7 +182,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
      * The stamp a world made now carries ({@link #madeWith}): 78, for 8.0. The first stamp was a bare 7 (7.0 to
      * 7.2); from 7.3 it is major x 10 + minor, so every later one sorts after it.
      */
-    public static final int MADE_WITH = 78;
+    public static final int MADE_WITH = 82;
+
+    /** The first stamp whose apartment floors always have walls and rooms (8.2: {@code OfficeBuildingLot}). */
+    public static final int MADE_WITH_FLAT_WALLS = 82;
 
     /**
      * The first stamp whose roads are laid by kind (8.0, {@link RoadKinds}): by district, tier, look and zone. Also
@@ -280,6 +283,12 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     public boolean roadsByKind() {
         CityWorldChunkGenerator source = twinSource(false);
         return source != null ? source.roadsByKind() : madeWith() >= MADE_WITH_ROAD_KINDS;
+    }
+
+    /** Whether this world's flats are always walled: made with 8.2 or later. A twin answers for its source. */
+    public boolean flatWalls() {
+        CityWorldChunkGenerator source = twinSource(false);
+        return source != null ? source.flatWalls() : madeWith() >= MADE_WITH_FLAT_WALLS;
     }
 
     /** Whether this world plans building kinds from data: made with 7.4 or later. A twin answers for its source. */
@@ -551,6 +560,9 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         local.landBiomes = (x, z) -> landBiome(bound, x, z);
                         local.vanillaLand = vanillaTerrain();
                         local.buildingKinds = buildingKinds();
+                        local.flatWalls = flatWalls();
+                        if (local.flatWalls)
+                            local.getSettings().takeOwnDecay(); // 8.2: an Apocalypse's damage is its settings' to say
                         local.roadKinds = local.getSettings().roadKindsEnabled.orElse(roadsByKind());
                         local.countryRail = CountryRail.of(local); // (null unless roads.kinds.railways is on)
                         local.countryHighways = CountryHighways.of(local); // (after the railway: it keeps off its viaducts)
@@ -1207,7 +1219,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 last = e;
             }
             for (Object[] spot : spots)
-                highwaySign(chunk, kit, link, (int) spot[0], (int) spot[1], (String) spot[2],
+                highwaySign(context, chunk, kit, link, (int) spot[0], (int) spot[1], (String) spot[2],
                         link.halfAt((int) spot[0] * (double) Highways.STEP) + 1, left);
         }
     }
@@ -1216,12 +1228,15 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private static final int STEEP_RISE = 8;
 
     /** One highway sign at a sample, if it falls in this chunk on open kerb (see {@link #drawHighwaySigns}). */
-    private static void highwaySign(ChunkAccess chunk, me.daddychurchill.CityWorld.Support.RoadKit kit, Highways.Link link,
+    private static void highwaySign(CityWorldGenerator context, ChunkAccess chunk, me.daddychurchill.CityWorld.Support.RoadKit kit, Highways.Link link,
             int k, int dir, String name, int side, boolean left) {
         int n = link.x().length;
         if (k < 1 || k >= n - 1 || link.kind()[k] != Highways.Kind.GROUND)
             return;
         Material sign = kit == null ? null : kit.sign(name);
+        // (8.2 kits) a world that drives on the right is shown the kit's `<name>_us` sign where it has one
+        if (kit != null && !left && kit.sign(name + "_us") != null)
+            sign = kit.sign(name + "_us");
         if (sign == null && !PoleSigns.has(name))
             return;
         double tx = (link.x()[k + 1] - link.x()[k - 1]) * dir, tz = (link.z()[k + 1] - link.z()[k - 1]) * dir;
@@ -1237,7 +1252,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         }
         int x = (int) Math.floor(link.x()[k] + sx * side), z = (int) Math.floor(link.z()[k] + sz * side);
         ChunkPos pos = chunk.getPos();
-        if (x < pos.getMinBlockX() || x > pos.getMaxBlockX() || z < pos.getMinBlockZ() || z > pos.getMaxBlockZ())
+        if (x < pos.getMinBlockX() || x > pos.getMaxBlockX() || z < pos.getMinBlockZ() || z > pos.getMaxBlockZ()
+                || HighwayRuin.signGone(context, x, z))
             return;
         // the kerb's top: the first solid block down from just above the deck
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -1282,7 +1298,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
     private void highwayGantry(CityWorldGenerator context, ChunkAccess chunk, Highways.Link link, int k, int dir,
             int toward, int side, boolean left) {
         int n = link.x().length;
-        if (k < 1 || k >= n - 1 || link.kind()[k] != Highways.Kind.GROUND)
+        if (k < 1 || k >= n - 1 || link.kind()[k] != Highways.Kind.GROUND
+                || HighwayRuin.signGone(context, (int) Math.floor(link.x()[k]), (int) Math.floor(link.z()[k])))
             return;
         double tx = (link.x()[k + 1] - link.x()[k - 1]) * dir, tz = (link.z()[k + 1] - link.z()[k - 1]) * dir;
         double l = Math.hypot(tx, tz);
@@ -1437,6 +1454,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        // (8.2) what the years have left of it, by the place: what is gone is not laid again, what grows there stays
+        HighwayRuin ruin = HighwayRuin.of(context, links, reach, pos.x, pos.z);
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++) {
                 int chunkX = pos.x + dx, chunkZ = pos.z + dz;
@@ -1463,7 +1482,7 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                             // stone rim where the kerb was (and the diorite an ore blob then made of that) — is
                             // undone: the deck is laid again
                             BlockState on = level.getBlockState(cursor.set(bx, deck, bz));
-                            if (kind != Highways.Kind.TUNNEL && (on.isAir() || !on.getFluidState().isEmpty()
+                            if (kind != Highways.Kind.TUNNEL && (ruin == null || !ruin.gone(bx, bz)) && (on.isAir() || !on.getFluidState().isEmpty()
                                     || on.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD))) {
                                 // (8.0: the column's own blocks, as it was drawn)
                                 DeckBlocks here = deckKinds == null ? null : deckKinds.at(context, near, bx, bz);
@@ -1487,14 +1506,17 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                                 }
                             }
                             int to = deck + (kerb ? 4 : 5);
+                            // (8.2: in a ruin that is overgrown nobody cuts them back, and they stay)
+                            boolean wild = kind != Highways.Kind.TUNNEL && ruin != null && ruin.overgrown(bx, bz);
                             for (int y = from; y <= to; y++) {
                                 BlockState there = level.getBlockState(cursor.set(bx, y, bz));
-                                if (!there.isAir() && (kit == null || !kit.owns(there)) && !PoleSigns.owns(there))
+                                if (!there.isAir() && !(wild && treePart(there)) && (kit == null || !kit.owns(there)) && !PoleSigns.owns(there)
+                                        && (ruin == null || y > from || !ruin.stays(there, kind, bx, bz)))
                                     level.setBlock(cursor, air, 2);
                             }
                             // and the trees over it, open to the sky: a canopy from beside the road hid it (the
                             // owner's look at a mangrove swamp)
-                            if (kind != Highways.Kind.TUNNEL)
+                            if (kind != Highways.Kind.TUNNEL && !wild)
                                 for (int y = to + 1; y <= Math.min(ceiling - 1, deck + CANOPY_CLEAR); y++)
                                     if (treePart(level.getBlockState(cursor.set(bx, y, bz))))
                                         level.setBlock(cursor, air, 2);
@@ -1511,6 +1533,49 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                         }
                     }
             }
+    }
+
+    /**
+     * (8.2) What is left of the highways in a chunk where roads decay, over the finished road: after its own sweep and
+     * the railways', which lays the rails of a level crossing ({@link HighwayRuin}).
+     */
+    private void wearHighways(CityWorldGenerator context, WorldGenLevel level, ChunkAccess chunk) {
+        ChunkPos pos = chunk.getPos();
+        if (RailRuin.road(context, pos.x, pos.z) == null)
+            return;
+        int reach = highways.halfWidth() + Highways.SIDE + 2;
+        int x0 = pos.getMinBlockX(), z0 = pos.getMinBlockZ();
+        var links = highways.linksTouching(x0 - 16 - reach, z0 - 16 - reach, x0 + 31 + reach, z0 + 31 + reach);
+        if (links.isEmpty())
+            return;
+        HighwayRuin ruin = HighwayRuin.of(context, links, reach, pos.x, pos.z);
+        BlockState pavement = highwayPavement(context), pavementSlab = highwaySlab(pavement);
+        BlockState lines = me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
+                me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
+                context.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1, Material.QUARTZ_BLOCK)).getBlockState();
+        DeckKinds deckKinds = deckKinds(context);
+        int floor = chunk.getMinY(), ceiling = chunk.getMaxY();
+        java.util.List<BlockPos> trees = new java.util.ArrayList<>();
+        for (int bx = x0; bx < x0 + 16; bx++)
+            for (int bz = z0; bz < z0 + 16; bz++) {
+                var near = Highways.nearestDeck(links, bx + 0.5, bz + 0.5, reach);
+                if (near == null)
+                    continue;
+                double deckEdge = near.link().halfAt(near.along()) + 0.5, d = near.distance();
+                if (d > deckEdge + 2)
+                    continue;
+                boolean dual = near.link().dualAt(near.along());
+                int deck = deckY(near, floor, ceiling, pavementSlab != null);
+                DeckBlocks here = deckKinds == null ? null : deckKinds.at(context, near, bx, bz);
+                BlockState line = here == null ? lines : here.lines();
+                boolean step = halfStep(near, floor, ceiling, deck, pavementSlab != null), median = dual && d <= Highways.MEDIAN / 2.0;
+                ruin.wear(level, bx, bz, near, deck, step, deckEdge,
+                        deck + tunnelRoof(d, deckEdge), median, dual && d < MEDIAN_BARRIER,
+                        here == null ? pavement : here.pavement(), here == null ? pavementSlab : here.slab(), line, slabOf(line));
+                ruin.sprout(level, bx, bz, near, deck, step, deckEdge, median, trees);
+            }
+        if (!trees.isEmpty())
+            RailRuin.road(context, pos.x, pos.z).grow(level, trees);
     }
 
     /** How high over a highway's deck the trees are cleared away. */
@@ -3594,6 +3659,10 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                 // under water (the owner's first Earth, 2026-11-23). The road is drawn again over what it left.
                 if (highways != null && earth)
                     drawHighways(context(chunk), chunk, true);
+                // and the railway beside it, whose banks and viaducts went the same way: the track was left hanging
+                // over the mod's ground (GitHub issue #17)
+                if (railways != null && earth)
+                    RailwayDrawing.draw(railways, context(chunk), chunk, true);
             }
         }
     }
@@ -4011,6 +4080,8 @@ public class CityWorldChunkGenerator extends ChunkGenerator {
                     sweepHighways(context, level, chunk);
                 if (railways != null)
                     RailwayDrawing.sweep(railways, context, level, chunk);
+                if (highways != null)
+                    wearHighways(context, level, chunk);
                 return;
             }
             WorldGenLevel raised = ShiftedRegion.of(level, citySites.shift(site));

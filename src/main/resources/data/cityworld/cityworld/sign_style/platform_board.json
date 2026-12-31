@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "platform"
+  ],
+  "weight": 1000,
+  "form": "board",
+  "colors": [
+    "#f4f4f0"
+  ],
+  "backgrounds": [
+    "#1c1c1c",
+    "#17324a"
+  ],
+  "lit": "never",
+  "rounded": "never"
+}

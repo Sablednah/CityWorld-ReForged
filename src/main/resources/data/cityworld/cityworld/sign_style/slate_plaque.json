@@ -1,0 +1,17 @@
+{
+  "kinds": [
+    "business",
+    "homes",
+    "civic"
+  ],
+  "weight": 2,
+  "form": "plaque",
+  "colors": [
+    "#e9e6da"
+  ],
+  "backgrounds": [
+    "#2e3338",
+    "#23282c"
+  ],
+  "rounded": "never"
+}

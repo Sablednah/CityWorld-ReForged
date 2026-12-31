@@ -77,7 +77,7 @@ public final class Furniture {
         List<int[]> open = new ArrayList<>();
         for (int cx = x; cx < x + width; cx++)
             for (int cz = z; cz < z + depth; cz++) {
-                if (!clearFloor(chunk, cx, y, cz))
+                if (!roomFor(chunk, cx, y, cz))
                     continue;
                 (backsSomething(chunk, cx, y, cz) ? corners : open).add(new int[] { cx, cz });
             }
@@ -123,7 +123,7 @@ public final class Furniture {
         case 7:
             // a chandelier — a chain dropping from the ceiling with a lantern hung on the end, if there's
             // a ceiling close enough above to hang it from; otherwise fall through to a floor piece
-            if (chandelier(chunk, odds, x, y, z))
+            if (chandelier(generator, chunk, odds, x, y, z))
                 break;
             floorPiece(chunk, odds, x, y, z, grim);
             break;
@@ -157,7 +157,7 @@ public final class Furniture {
      * vanilla block. Returns false if the cell isn't free so the caller can fall back.
      */
     private static boolean tableLamp(RealBlocks chunk, Odds odds, int x, int y, int z, Material lamp) {
-        if (!clearFloor(chunk, x, y, z))
+        if (!roomFor(chunk, x, y, z))
             return false;
         Material table = FurnitureTags.pick(FurnitureTags.TABLE, odds);
         chunk.setBlock(x, y, z, table != null ? table : TABLE_TOPS[odds.getRandomInt(TABLE_TOPS.length)]);
@@ -442,7 +442,8 @@ public final class Furniture {
      */
     private static boolean wallShelf(RealBlocks chunk, Odds odds, int x, int y, int z, boolean grim) {
         BlockFace out = sturdyWall(chunk, x, y + 1, z);
-        if (out == null || !chunk.isEmpty(x, y + 1, z) || !chunk.isEmpty(x, y + 2, z))
+        if (out == null || !chunk.isEmpty(x, y + 1, z) || !chunk.isEmpty(x, y + 2, z)
+                || FitKitchen.isFridge(chunk, x - out.getModX(), y + 1, z - out.getModZ()))
             return false;
         Material shelf = FurnitureTags.pick(FurnitureTags.SHELF, odds);
         if (shelf != null) {
@@ -497,7 +498,7 @@ public final class Furniture {
 
     /** A chain-and-lantern chandelier hung from a ceiling within ~4 blocks above the floor cell. Returns
      *  false if no ceiling is close enough (a tall/open room) so the caller can place a floor piece instead. */
-    private static boolean chandelier(RealBlocks chunk, Odds odds, int x, int y, int z) {
+    private static boolean chandelier(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x, int y, int z) {
         int ceil = -1;
         for (int cy = y + 3; cy <= y + 5; cy++) // look for a solid ceiling 3..5 above the floor
             if (!chunk.isEmpty(x, cy, z)) {
@@ -507,9 +508,12 @@ public final class Furniture {
         if (ceil < 0)
             return false;
         int chainBottom = Math.max(y + 2, ceil - 2); // at most a couple of links, so the lantern hangs high
+        // (8.2: high enough to walk under. In a room three or four blocks high it hung in your face)
+        if (generator.flatWalls)
+            chainBottom = Math.max(y + 3, chainBottom);
         for (int cy = ceil - 1; cy >= chainBottom; cy--)
             chunk.setBlock(x, cy, z, Material.IRON_CHAIN);
-        int lanternY = Math.max(y + 1, chainBottom - 1); // lantern on the end, never down at the floor
+        int lanternY = Math.max(y + 1, Math.min(ceil, chainBottom) - 1); // lantern on the end, never down at the floor
         chunk.setHangingLantern(x, lanternY, z, odds.flipCoin() ? Material.LANTERN : Material.SOUL_LANTERN);
         return true;
     }
@@ -600,12 +604,17 @@ public final class Furniture {
             Material.SMOOTH_QUARTZ, Material.OAK_PLANKS };
 
     public static void sideTable(RealBlocks chunk, Odds odds, int x, int y, int z) {
-        if (!clearFloor(chunk, x, y, z))
+        sideTable(chunk, odds, x, y, z, false);
+    }
+
+    /** {@link #sideTable}; at work (8.2) it never has a candle on it. */
+    public static void sideTable(RealBlocks chunk, Odds odds, int x, int y, int z, boolean atWork) {
+        if (!roomFor(chunk, x, y, z))
             return;
         // a one-block table with a flush top, so anything set on it sits ON the surface
         chunk.setBlock(x, y, z, TABLE_TOPS[odds.getRandomInt(TABLE_TOPS.length)]);
         if (odds.flipCoin())
-            chunk.setBlock(x, y + 1, z, odds.flipCoin() ? CANDLES[odds.getRandomInt(CANDLES.length)]
+            chunk.setBlock(x, y + 1, z, odds.flipCoin() && !atWork ? CANDLES[odds.getRandomInt(CANDLES.length)]
                     : Material.POTTED_FERN);
     }
 
@@ -616,6 +625,10 @@ public final class Furniture {
     /** A kitchen counter along the north interior wall: cabinet, sink, stove (a smoker on MODERN). */
     public static void kitchen(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
             int z1, int z2) {
+        if (FitKitchen.fits(generator)) { // 8.2: a run of units (below: as it was, for older worlds)
+            FitKitchen.furnish(generator, chunk, odds, x1, x2, y, z1, z2, false);
+            return;
+        }
         int z = z1 + 1;
         Material counter = FurnitureTags.pick(FurnitureTags.COUNTER, odds);
         if (counter != null) {
@@ -700,10 +713,10 @@ public final class Furniture {
         wallDecor(generator, chunk, odds, x1, x2, y, z1, z2); // after the accents: a chandelier's chain is a block, a painting is not
             return;
         }
-        if (clearFloor(chunk, x1 + 1, y, z))
+        if (roomFor(chunk, x1 + 1, y, z))
             chunk.setChest(generator, x1 + 1, y, z, BlockFace.SOUTH, odds, generator.lootProvider,
                     LootProvider.LootLocation.NIGHTSTAND, Material.BARREL);
-        if (clearFloor(chunk, x1 + 2, y, z))
+        if (roomFor(chunk, x1 + 2, y, z))
             chunk.setCauldron(x1 + 2, y, z, odds);
         if (x1 + 3 <= x2 - 1
                 && placeIfClear(chunk, x1 + 3, y, z, modern(generator) ? Material.SMOKER : Material.FURNACE, BlockFace.SOUTH))
@@ -717,7 +730,7 @@ public final class Furniture {
      * (Farmer's Delight's cooking pot and skillet). Only on a cooker with a flat, solid top — a mod's range
      * with a hob moulded in gets nothing stood on it. An empty pool draws no odds.
      */
-    private static void stoveTop(RealBlocks chunk, Odds odds, int x, int y, int z) {
+    static void stoveTop(RealBlocks chunk, Odds odds, int x, int y, int z) {
         if (MaterialTags.resolve(FurnitureTags.STOVE_TOP).isEmpty())
             return;
         Material pot = FurnitureTags.pick(FurnitureTags.STOVE_TOP, odds);
@@ -751,11 +764,11 @@ public final class Furniture {
             // orientation — and the chairs are told which way to LOOK, with FurnitureTags applying
             // whatever rotation that mod's model wants.
             boolean wide = cx + 1 <= x2 - 1;
-            if (clearFloor(chunk, cx, y, cz)) {
+            if (roomFor(chunk, cx, y, cz)) {
                 chunk.setBlock(cx, y, cz, table);
                 chunk.reconnect(cx, y, cz);
             }
-            if (wide && clearFloor(chunk, cx + 1, y, cz)) {
+            if (wide && roomFor(chunk, cx + 1, y, cz)) {
                 chunk.setBlock(cx + 1, y, cz, table);
                 chunk.reconnect(cx + 1, y, cz);
             }
@@ -773,7 +786,7 @@ public final class Furniture {
         wallDecor(generator, chunk, odds, x1, x2, y, z1, z2); // after the accents: a chandelier's chain is a block, a painting is not
             return;
         }
-        if (clearFloor(chunk, cx, y, cz)) {
+        if (roomFor(chunk, cx, y, cz)) {
             // with a dish to serve (decor/feast) the table is an upturned stair — a top the dish can stand
             // on, in the chairs' oak; the post-and-top table is put back if nothing was served after all
             boolean served = false;
@@ -812,10 +825,19 @@ public final class Furniture {
                 placed |= placeFacing(chunk, sx, y, z1 + 1, sofa, BlockFace.SOUTH);
             // a run of sofas that connects safely (declared per block — Fantasy's do, Macaw's
             // corner-shape when reconnected) gets its arms and middles re-derived once it is whole
-            if (placed && FurnitureTags.reconnects(sofa))
+            if (placed && FurnitureTags.reconnects(sofa)) {
+                // (8.2) a sofa that turns a corner as a stair does (City Kit's, Cyberpunk's) is half the time an
+                // L: one more down the west wall, looking across the room. Worlds stamped 82 on; the coin is
+                // tossed only for such a sofa, so no other room's draws move.
+                boolean turned = generator.flatWalls && z1 + 3 <= z2 - 1 && x2 - x1 >= 4
+                        && !chunk.isEmpty(x1 + 1, y, z1 + 1) && chunk.isStairLike(x1 + 1, y, z1 + 1)
+                        && odds.flipCoin() && placeFacing(chunk, x1 + 1, y, z1 + 2, sofa, BlockFace.EAST);
                 for (int sx = x1 + 1; sx <= x2 - 1; sx++)
                     if (!chunk.isEmpty(sx, y, z1 + 1))
                         chunk.reconnect(sx, y, z1 + 1);
+                if (turned)
+                    chunk.reconnect(x1 + 1, y, z1 + 2);
+            }
             if (placed && table != null && z1 + 3 <= z2 - 1)
                 placeFacing(chunk, cx, y, z1 + 3, table, BlockFace.SOUTH);
             if (lamp != null)
@@ -852,6 +874,306 @@ public final class Furniture {
             sideTable(chunk, odds, x1 + 2, y, cz);
         accentRoom(generator, chunk, odds, x1 + 1, y, z1 + 1, x2 - x1 - 1, z2 - z1 - 1);
         wallDecor(generator, chunk, odds, x1, x2, y, z1, z2); // after the accents: a chandelier's chain is a block, a painting is not
+    }
+
+    // ------------------------------------------------------------------ (8.2) the lobby floor of a block of flats
+
+    /** The floor cell {@code k} cells in from the side of a part that {@code side} names, {@code t} along it. */
+    private static int[] inFrom(BlockFace side, int k, int t, int x1, int x2, int z1, int z2) {
+        if (side == BlockFace.NORTH)
+            return new int[] { x1 + 1 + t, z1 + k };
+        if (side == BlockFace.SOUTH)
+            return new int[] { x1 + 1 + t, z2 - k };
+        if (side == BlockFace.WEST)
+            return new int[] { x1 + k, z1 + 1 + t };
+        return new int[] { x2 - k, z1 + 1 + t };
+    }
+
+    /**
+     * A mat inside a street door: the cell itself and the two beside it, where they are floor. Its colour by the
+     * place, so no dice are thrown after the floor is furnished.
+     */
+    public static void doormat(RealBlocks chunk, int x, int y, int z, boolean alongX) {
+        Material mat = ((chunk.getBlockX(x) + chunk.getBlockZ(z)) & 2) == 0 ? Material.GRAY_CARPET
+                : Material.LIGHT_GRAY_CARPET;
+        for (int i = -1; i <= 1; i++) {
+            int cx = alongX ? x + i : x, cz = alongX ? z : z + i;
+            if (cx >= 0 && cx < 16 && cz >= 0 && cz < 16 && chunk.isEmpty(cx, y, cz) && chunk.isSturdyTop(cx, y - 1, cz))
+                chunk.setBlock(cx, y, cz, mat);
+        }
+    }
+
+    /**
+     * (8.2) The part of a lobby floor by a street door: a reception desk across the way in, the clerk's chair
+     * behind it looking at the door, something on the desk, a plant at its end and a bin behind it. {@code toDoor}
+     * is the side of this part the door is on. The desk stands beside the kept way from the door to the stairs,
+     * never in it. False where no desk fits: the part is then a place to wait. {@code building}: the building's own
+     * number, for the plate on the desk.
+     */
+    public static boolean reception(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
+            int z1, int z2, BlockFace toDoor, long building) {
+        boolean alongX = toDoor == BlockFace.NORTH || toDoor == BlockFace.SOUTH;
+        int across = (alongX ? x2 - x1 : z2 - z1) - 1, depth = (alongX ? z2 - z1 : x2 - x1) - 1;
+        if (across < 1)
+            return false;
+        // the widest desk that fits, as near four cells in from the door as the kept ways leave room for: floor in
+        // front of it for whoever calls, and behind it for the chair; along the desk's row, the run nearest the middle
+        int from = -1, width = 0, k = 0;
+        for (int w = across >= 6 ? 3 : across >= 3 ? 2 : 1; w >= 1 && from < 0; w--)
+            for (int in : new int[] { 4, 3, 5, 2, 6 }) {
+                if (in > depth - 1 || from >= 0)
+                    continue;
+                for (int t = 0; t + w <= across; t++) {
+                    boolean free = true;
+                    for (int i = 0; i < w && free; i++) {
+                        int[] c = inFrom(toDoor, in, t + i, x1, x2, z1, z2);
+                        free = clearFloor(chunk, c[0], y, c[1]);
+                    }
+                    int[] seat = inFrom(toDoor, in + 1, t + w / 2, x1, x2, z1, z2);
+                    if (free && clearFloor(chunk, seat[0], y, seat[1])
+                            && (from < 0 || Math.abs(2 * t + w - across) < Math.abs(2 * from + w - across))) {
+                        from = t;
+                        width = w;
+                        k = in;
+                    }
+                }
+            }
+        if (from < 0)
+            return false;
+        // a desk's front is the side it is sat at: away from the door
+        BlockFace behind = toDoor.getOppositeFace();
+        Material desk = FurnitureTags.pick(FurnitureTags.DESK, odds, 1, 1, 2);
+        boolean plain = desk == null;
+        if (plain)
+            desk = modern(generator) ? Material.SMOOTH_QUARTZ : Material.DARK_OAK_PLANKS;
+        int stood = 0;
+        int[] first = null;
+        for (int i = 0; i < width; i++) {
+            int[] c = inFrom(toDoor, k, from + i, x1, x2, z1, z2);
+            boolean took;
+            if (plain) {
+                took = roomFor(chunk, c[0], y, c[1]);
+                if (took)
+                    chunk.setBlock(c[0], y, c[1], desk);
+            } else
+                took = placeFacing(chunk, c[0], y, c[1], desk, behind);
+            if (took) {
+                stood++;
+                if (first == null)
+                    first = c;
+            }
+        }
+        if (stood == 0)
+            return false;
+        if (!plain)
+            for (int i = 0; i < width; i++) {
+                int[] c = inFrom(toDoor, k, from + i, x1, x2, z1, z2);
+                if (!chunk.isEmpty(c[0], y, c[1]))
+                    chunk.reconnect(c[0], y, c[1]);
+            }
+        // on the desk: a screen in a modern world, else what a desk has on it; on a plain desk, the bell to ring
+        if (FurnitureTags.footprint(desk).height() == 1 && chunk.isEmpty(first[0], y + 1, first[1])) {
+            Material top = modern(generator) ? FurnitureTags.pick(FurnitureTags.COMPUTER, odds) : null;
+            if (top == null)
+                top = FurnitureTags.pickForWork(odds);
+            if (top != null)
+                chunk.setFurniture(first[0], y + 1, first[1], top, FurnitureTags.facingFor(top, behind));
+            else if (plain)
+                chunk.setBlock(first[0], y + 1, first[1], Material.BELL);
+            // and at its other end a telephone, where a pack has one
+            Material phone = width > 1 ? FurnitureTags.pick(FurnitureTags.DESK_PHONE, odds, 1, 1, 1) : null;
+            int[] end = inFrom(toDoor, k, from + width - 1, x1, x2, z1, z2);
+            if (phone != null && !chunk.isEmpty(end[0], y, end[1]) && chunk.isEmpty(end[0], y + 1, end[1]))
+                chunk.setFurniture(end[0], y + 1, end[1], phone, FurnitureTags.facingFor(phone, behind));
+        }
+        java.util.List<int[]> run = new java.util.ArrayList<>();
+        for (int i = 0; i < width; i++)
+            run.add(inFrom(toDoor, k, from + i, x1, x2, z1, z2));
+        DeskPlates.want(generator, chunk, "reception", run, y, toDoor, building, 0);
+        int[] seat = inFrom(toDoor, k + 1, from + width / 2, x1, x2, z1, z2);
+        Material chair = FurnitureTags.pick(FurnitureTags.CHAIR, odds);
+        if (chair != null)
+            placeFacing(chunk, seat[0], y, seat[1], chair, toDoor);
+        else
+            // no chair in any pack: the stair a plain couch is made of, its back away from the door
+            placeIfClear(chunk, seat[0], y, seat[1], Material.SPRUCE_STAIRS, behind);
+        // a plant at whichever end of the desk has the floor for it, a bin beside the chair
+        for (int t : new int[] { from - 1, from + width }) {
+            if (t < 0 || t >= across)
+                continue;
+            int[] c = inFrom(toDoor, k, t, x1, x2, z1, z2);
+            if (roomFor(chunk, c[0], y, c[1])) {
+                pottedPlant(chunk, odds, c[0], y, c[1]);
+                break;
+            }
+        }
+        Material bin = FurnitureTags.pick(FurnitureTags.BIN, odds);
+        int binAt = from + width / 2 + (from + width / 2 + 1 < across ? 1 : -1);
+        if (bin != null && binAt >= 0 && binAt < across) {
+            int[] c = inFrom(toDoor, k + 1, binAt, x1, x2, z1, z2);
+            placeFacing(chunk, c[0], y, c[1], bin, toDoor);
+        }
+        ceilingPiece(chunk, odds, (x1 + x2) / 2, y, (z1 + z2) / 2);
+        return true;
+    }
+
+    /**
+     * (8.2) A lobby floor's letter boxes: a bank along the longest stretch of real wall this part has (up to five
+     * boxes wide, two high where the wall goes on up and one under a window; a pack's
+     * {@code #cityworld:furniture/mailbox}, and with none chiseled bookshelves, which look the part), the floor
+     * before them left free, a bin for what nobody wants at its end, and across the part
+     * a place to wait where there is the room. False where the part has no wall for two boxes side by side.
+     */
+    public static boolean mailboxes(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
+            int z1, int z2) {
+        int bestWall = -1, bestFrom = 0, bestLen = 0;
+        for (int wall = 0; wall < 4; wall++) {
+            BlockFace out = intoRoom(wall);
+            int run = 0;
+            for (int t = 1; t <= wallLen(wall, x1, x2, z1, z2); t++) {
+                boolean good = false;
+                if (t < wallLen(wall, x1, x2, z1, z2)) {
+                    int[] s = wallSpot(wall, x1, x2, z1, z2, t);
+                    int bx = s[0] - out.getModX(), bz = s[1] - out.getModZ();
+                    int fx = s[0] + out.getModX(), fz = s[1] + out.getModZ();
+                    good = bx >= 0 && bx < 16 && bz >= 0 && bz < 16 && fx >= 0 && fx < 16 && fz >= 0 && fz < 16
+                            && clearFloor(chunk, s[0], y, s[1]) && chunk.isEmpty(fx, y, fz)
+                            && chunk.isWallBacking(bx, y, bz, out);
+                }
+                if (good)
+                    run++;
+                if (!good || run == 5) {
+                    if (run > bestLen) {
+                        bestWall = wall;
+                        bestLen = run;
+                        bestFrom = (good ? t + 1 : t) - run;
+                    }
+                    run = 0;
+                }
+            }
+        }
+        if (bestLen < 2)
+            return false;
+        BlockFace out = intoRoom(bestWall);
+        Material box = FurnitureTags.pick(FurnitureTags.MAILBOX, odds, 1, 1, 2);
+        boolean plain = box == null;
+        if (plain)
+            box = Material.CHISELED_BOOKSHELF;
+        boolean tall = FurnitureTags.footprint(box).height() > 1;
+        BlockFace facing = FurnitureTags.facingFor(box, out);
+        for (int t = bestFrom; t < bestFrom + bestLen; t++) {
+            int[] s = wallSpot(bestWall, x1, x2, z1, z2, t);
+            // the second row only where the wall goes on up behind it: under a window the bank is one high
+            boolean two = chunk.isEmpty(s[0], y + 1, s[1])
+                    && chunk.isWallBacking(s[0] - out.getModX(), y + 1, s[1] - out.getModZ(), out);
+            if (plain) {
+                chunk.setBlock(s[0], y, s[1], box, facing);
+                if (two)
+                    chunk.setBlock(s[0], y + 1, s[1], box, facing);
+            } else if (chunk.setFurniture(s[0], y, s[1], box, facing) && !tall && two)
+                chunk.setFurniture(s[0], y + 1, s[1], box, facing);
+        }
+        Material bin = FurnitureTags.pick(FurnitureTags.BIN, odds);
+        for (int t : new int[] { bestFrom + bestLen, bestFrom - 1 }) {
+            if (bin == null || t < 1 || t >= wallLen(bestWall, x1, x2, z1, z2))
+                continue;
+            int[] s = wallSpot(bestWall, x1, x2, z1, z2, t);
+            if (placeFacing(chunk, s[0], y, s[1], bin, out))
+                break;
+        }
+        // across the part from the boxes, three cells clear of them: somewhere to sit and open the post
+        int lx1 = x1, lx2 = x2, lz1 = z1, lz2 = z2;
+        if (bestWall == 0)
+            lz1 = z1 + 3;
+        else if (bestWall == 2)
+            lz2 = z2 - 3;
+        else if (bestWall == 1)
+            lx2 = x2 - 3;
+        else
+            lx1 = x1 + 3;
+        if (lx2 - lx1 >= 4 && lz2 - lz1 >= 4)
+            lounge(generator, chunk, odds, lx1, lx2, y, lz1, lz2, false);
+        else
+            ceilingPiece(chunk, odds, (x1 + x2) / 2, y, (z1 + z2) / 2);
+        return true;
+    }
+
+    /**
+     * (8.2) A place to sit and wait on a lobby floor: a sofa of up to three seats with its back to a side of the
+     * part that is the building's own (a wall or a window; a part in the middle of the floor: its north side), a
+     * low table before it, a second sofa facing the first where there is the depth, plants at the ends, a lamp, a
+     * rug. No television and no dining table: nobody lives here.
+     */
+    public static void lounge(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
+            int z1, int z2, boolean atWork) {
+        BlockFace side = BlockFace.NORTH;
+        int most = 0;
+        for (BlockFace s : new BlockFace[] { BlockFace.NORTH, BlockFace.WEST, BlockFace.EAST, BlockFace.SOUTH }) {
+            boolean alongX = s == BlockFace.NORTH || s == BlockFace.SOUTH;
+            int across = (alongX ? x2 - x1 : z2 - z1) - 1, backed = 0;
+            for (int t = 0; t < across; t++) {
+                int[] c = inFrom(s, 0, t, x1, x2, z1, z2);
+                if (c[0] >= 0 && c[0] < 16 && c[1] >= 0 && c[1] < 16
+                        && (chunk.isWallBacking(c[0], y, c[1], s.getOppositeFace()) || chunk.isGlass(c[0], y, c[1])))
+                    backed++;
+            }
+            if (backed > most) {
+                most = backed;
+                side = s;
+            }
+        }
+        boolean alongX = side == BlockFace.NORTH || side == BlockFace.SOUTH;
+        int across = (alongX ? x2 - x1 : z2 - z1) - 1, depth = (alongX ? z2 - z1 : x2 - x1) - 1;
+        if (across < 1 || depth < 1)
+            return;
+        BlockFace out = side.getOppositeFace();
+        int seats = Math.max(1, Math.min(3, across - 2)), t0 = (across - seats) / 2, mid = t0 + seats / 2;
+        Material sofa = FurnitureTags.pick(FurnitureTags.SOFA, odds, 1, 1, 2);
+        int sat = 0;
+        for (int row : new int[] { 1, 5 }) {
+            // the second sofa faces the first over the table, where the part is deep enough to walk round it
+            if (row == 5 && (sat == 0 || depth < 6))
+                break;
+            int here = 0;
+            for (int t = t0; t < t0 + seats; t++) {
+                int[] c = inFrom(side, row, t, x1, x2, z1, z2);
+                BlockFace looks = row == 1 ? out : side;
+                if (sofa != null ? placeFacing(chunk, c[0], y, c[1], sofa, looks)
+                        : placeIfClear(chunk, c[0], y, c[1], Material.SPRUCE_STAIRS, looks.getOppositeFace()))
+                    here++;
+            }
+            if (sofa != null && here > 0 && FurnitureTags.reconnects(sofa))
+                for (int t = t0; t < t0 + seats; t++) {
+                    int[] c = inFrom(side, row, t, x1, x2, z1, z2);
+                    if (!chunk.isEmpty(c[0], y, c[1]))
+                        chunk.reconnect(c[0], y, c[1]);
+                }
+            sat += here;
+        }
+        if (sat > 0 && depth >= 3) {
+            int[] c = inFrom(side, 3, mid, x1, x2, z1, z2);
+            if (modern(generator))
+                rug(chunk, odds, c[0], y, c[1]);
+            Material table = sofa == null ? null : FurnitureTags.pick(FurnitureTags.TABLE, odds);
+            if (table == null)
+                sideTable(chunk, odds, c[0], y, c[1], atWork);
+            else if (placeFacing(chunk, c[0], y, c[1], table, out))
+                chunk.reconnect(c[0], y, c[1]);
+        }
+        // green at one end of the sofa (one: a plant at each end boxed in the corner cell beyond), a lamp in the
+        // far corner
+        for (int t : new int[] { t0 - 1, t0 + seats })
+            if (t >= 0 && t < across) {
+                int[] c = inFrom(side, 1, t, x1, x2, z1, z2);
+                if (roomFor(chunk, c[0], y, c[1])) {
+                    pottedPlant(chunk, odds, c[0], y, c[1]);
+                    break;
+                }
+            }
+        int[] corner = inFrom(side, depth, across - 1, x1, x2, z1, z2);
+        floorLampIfClear(chunk, odds, corner[0], y, corner[1]);
+        ceilingPiece(chunk, odds, (x1 + x2) / 2, y, (z1 + z2) / 2);
+        wallDecor(generator, chunk, odds, x1, x2, y, z1, z2);
     }
 
     /** A row of couch stairs along an interior x-run at fixed z; true if at least two seats landed. */
@@ -891,14 +1213,17 @@ public final class Furniture {
                 new Wall(dN, midX, z1 + 2, BlockFace.SOUTH), new Wall(dS, midX, z2 - 2, BlockFace.NORTH),
                 new Wall(dW, x1 + 2, midZ, BlockFace.EAST), new Wall(dE, x2 - 2, midZ, BlockFace.WEST)));
         tries.sort(java.util.Comparator.comparingInt(Wall::dist));
+        boolean bed = false;
         for (Wall w : tries)
-            if (placeBed(chunk, odds, w.footX(), y, w.footZ(), w.look()))
+            if (bed = placeBed(chunk, odds, w.footX(), y, w.footZ(), w.look()))
                 break;
+        if (!bed && generator.flatWalls)
+            FitBed.place(generator, chunk, x1, x2, y, z1, z2); // 8.2: no middle of a wall is free: where it fits
 
         // a nightstand where it fits — and ONLY where it fits: the chest setter overwrites, and in a
         // narrow room this corner is the bed's own head cell (or a double's second column), which
         // is how the owner found beds missing a block with the building around them intact
-        if (clearFloor(chunk, x1 + 1, y, z1 + 1))
+        if (roomFor(chunk, x1 + 1, y, z1 + 1))
             chunk.setChest(generator, x1 + 1, y, z1 + 1, BlockFace.SOUTH, odds, generator.lootProvider,
                     LootProvider.LootLocation.NIGHTSTAND, Material.BARREL);
 
@@ -973,7 +1298,7 @@ public final class Furniture {
     }
 
     /** A block's collision box in its own cell's terms (a mod's may reach past the cell), or null for none. */
-    private static net.minecraft.world.phys.AABB collisionBox(Material piece) {
+    static net.minecraft.world.phys.AABB collisionBox(Material piece) {
         if (piece == null || piece.getBlock() == null)
             return null;
         var shape = piece.getBlock().defaultBlockState().getCollisionShape(
@@ -1068,6 +1393,34 @@ public final class Furniture {
     }
 
     /**
+     * A lantern under the ceiling of a room with none: at the open cell nearest its middle, as a basin or a tall shower
+     * may stand in the middle itself. No dice: the rooms drawn after it are what they were. The four sides are the walls.
+     */
+    public static void lampIfNone(RealBlocks chunk, int x1, int x2, int y, int z1, int z2) {
+        int bx = -1, by = 0, bz = 0, least = Integer.MAX_VALUE;
+        for (int x = x1 + 1; x < x2; x++)
+            for (int z = z1 + 1; z < z2; z++) {
+                int ceil = y + 2;
+                while (ceil <= y + 5 && chunk.isEmpty(x, ceil, z))
+                    ceil++;
+                if (ceil > y + 5)
+                    continue;
+                var over = chunk.getActualBlock(x, ceil, z).getBlockData().getBlock();
+                if (over instanceof net.minecraft.world.level.block.LanternBlock)
+                    return;
+                int away = Math.abs(2 * x - x1 - x2) + Math.abs(2 * z - z1 - z2);
+                if (ceil < y + 3 || away >= least)
+                    continue; // no headroom under it, or a nearer one is known
+                least = away;
+                bx = x;
+                by = ceil - 1;
+                bz = z;
+            }
+        if (bx >= 0)
+            chunk.setHangingLantern(bx, by, bz, Material.LANTERN);
+    }
+
+    /**
      * A bed from the pool with its FOOT at (x,z) and the sleeper looking {@code look} — the head is
      * behind the anchor, against the wall the caller chose. Vanilla beds, Fantasy's singles and
      * its 2×2 doubles all come out of one pool; the double needs the cell beside the anchor too, so
@@ -1094,6 +1447,10 @@ public final class Furniture {
     /** A little bathroom: a cauldron sink/bath, a quartz "toilet", and a tiled mat. */
     public static void bathroom(CityWorldGenerator generator, RealBlocks chunk, Odds odds, int x1, int x2, int y,
             int z1, int z2) {
+        if (FitBathroom.fits(generator)) { // 8.2: by its size (below: as it was, for older worlds)
+            FitBathroom.furnish(generator, chunk, odds, x1, x2, y, z1, z2, false, false);
+            return;
+        }
         Material bath = FurnitureTags.pick(FurnitureTags.BATH, odds, 1, 2, 1); // baths are two long
         // two deep: a toilet whose cistern is a block of its own (7.4) stands a cell off the wall with it behind
         Material toilet = FurnitureTags.pick(FurnitureTags.TOILET, odds, 1, 2, 2);
@@ -1147,7 +1504,9 @@ public final class Furniture {
         if (clearFloor(chunk, x1 + 1, y, z1 + 1))
             chunk.setCauldron(x1 + 1, y, z1 + 1, odds); // sink/bath
         int tx = x2 - 1;
-        if (z1 + 2 <= z2 - 1 && clearFloor(chunk, tx, y, z1 + 2)) {
+        // (8.2: the cistern's cell is asked about too. It stood in a doorway when the door was in the corner.)
+        if (z1 + 2 <= z2 - 1 && clearFloor(chunk, tx, y, z1 + 2)
+                && (!generator.flatWalls || clearFloor(chunk, tx, y, z1 + 1))) {
             // matches the community build: a 2-tall quartz cistern against the wall, a quartz bowl in front
             // with a flat (closed) birch-trapdoor seat on top, and a birch-button flush on the side of the tank
             // the two base blocks are upside-down stairs facing each other (solid sides meeting), so the
@@ -1158,7 +1517,7 @@ public final class Furniture {
             chunk.setBlock(tx, y + 1, z1 + 2, Material.BIRCH_TRAPDOOR); // flat seat (default state = closed, bottom)
             if (tx - 1 >= x1 && chunk.isEmpty(tx - 1, y + 1, z1 + 1))
                 chunk.setWallButton(tx - 1, y + 1, z1 + 1, Material.BIRCH_BUTTON, BlockFace.WEST); // flush handle
-        } else if (clearFloor(chunk, tx, y, z1 + 1)) {
+        } else if (roomFor(chunk, tx, y, z1 + 1)) {
             // tight room: bowl straight against the wall with a flat seat, no separate cistern
             chunk.setStairUpsideDown(tx, y, z1 + 1, Material.QUARTZ_STAIRS, BlockFace.NORTH);
             chunk.setBlock(tx, y + 1, z1 + 1, Material.BIRCH_TRAPDOOR);
@@ -1237,6 +1596,9 @@ public final class Furniture {
             // the bed contract: the piece's facing IS the direction it extends, front be damned
             if (!clearFloor(chunk, x, y, z))
                 return false;
+            if (KEEP_WHOLE.get() != null && shutsOff(chunk, y,
+                    List.of(new int[] { x, y, z }, new int[] { x + extendDir.getModX(), y, z + extendDir.getModZ() })))
+                return false;
             return chunk.setFurniture(x, y, z, piece, extendDir);
         }
         return placeFacing(chunk, x, y, z, piece, front);
@@ -1250,6 +1612,17 @@ public final class Furniture {
     private static boolean placeIfClear(RealBlocks chunk, int x, int y, int z, Material mat, BlockFace facing) {
         if (!(walkThrough(mat) ? floorFor(chunk, x, y, z) : clearFloor(chunk, x, y, z)))
             return false;
+        if (KEEP_WHOLE.get() != null && !walkThrough(mat)) {
+            List<int[]> stands = new ArrayList<>();
+            for (int[] cell : chunk.furnitureCells(x, y, z, mat, facing))
+                if (cell[1] == y) {
+                    if (!clearFloor(chunk, cell[0], y, cell[2]))
+                        return false;
+                    stands.add(cell);
+                }
+            if (shutsOff(chunk, y, stands))
+                return false;
+        }
         return chunk.setFurniture(x, y, z, mat, facing);
     }
 
@@ -1262,7 +1635,7 @@ public final class Furniture {
             BlockFace.WEST };
 
     private static void floorLampIfClear(RealBlocks chunk, Odds odds, int x, int y, int z) {
-        if (clearFloor(chunk, x, y, z))
+        if (roomFor(chunk, x, y, z))
             floorLamp(chunk, odds, x, y, z);
     }
 
@@ -1341,15 +1714,93 @@ public final class Furniture {
      * usable spot. The door check is why furnishing runs after the walls are drawn: a bed or a
      * wardrobe parked in front of a doorway blocked it (playtested, twice).
      */
-    private static boolean clearFloor(RealBlocks chunk, int x, int y, int z) {
+    static boolean clearFloor(RealBlocks chunk, int x, int y, int z) {
         return chunk.isEmpty(x, y, z) && chunk.isEmpty(x, y + 1, z) && !chunk.isEmpty(x, y - 1, z)
                 && !chunk.isBesideDoor(x, y, z) && !keptClear(x, z);
+    }
+
+    /** {@link #clearFloor} for something that will stand there: in a pass that keeps the floor whole it shuts nothing off. */
+    private static boolean roomFor(RealBlocks chunk, int x, int y, int z) {
+        return clearFloor(chunk, x, y, z)
+                && (KEEP_WHOLE.get() == null || !shutsOff(chunk, y, List.of(new int[] { x, y, z })));
+    }
+
+    /**
+     * (8.2) Whether something standing in these cells would part the floor round them: some of it could no longer be
+     * walked to from the rest, in this chunk. A bed and a bookcase, each with room before it, had between them shut a
+     * bathroom (11 house floors of 31 had such a place, 2026-12-29).
+     */
+    public static boolean shutsOff(RealBlocks chunk, int y, List<int[]> cells) {
+        boolean[] taken = new boolean[256];
+        for (int[] c : cells)
+            if (c[0] >= 0 && c[0] < 16 && c[2] >= 0 && c[2] < 16)
+                taken[c[0] * 16 + c[2]] = true;
+        List<Integer> beside = new ArrayList<>();
+        for (int c = 0; c < 256; c++)
+            if (taken[c])
+                for (int d = 0; d < 4; d++) {
+                    int x = c / 16 + STEP_X[d], z = c % 16 + STEP_Z[d];
+                    if (x >= 0 && x < 16 && z >= 0 && z < 16 && !taken[x * 16 + z] && !beside.contains(x * 16 + z)
+                            && walked(chunk, x, y, z))
+                        beside.add(x * 16 + z);
+                }
+        if (beside.size() < 2)
+            return false;
+        boolean[] seen = taken.clone();
+        int[] stack = new int[256];
+        int n = 1, left = beside.size() - 1;
+        stack[0] = beside.get(0);
+        seen[stack[0]] = true;
+        while (n > 0 && left > 0) {
+            int c = stack[--n];
+            for (int d = 0; d < 4; d++) {
+                int x = c / 16 + STEP_X[d], z = c % 16 + STEP_Z[d];
+                if (x < 0 || x > 15 || z < 0 || z > 15 || seen[x * 16 + z] || !walked(chunk, x, y, z))
+                    continue;
+                seen[x * 16 + z] = true;
+                stack[n++] = x * 16 + z;
+                if (beside.contains(x * 16 + z))
+                    left--;
+            }
+        }
+        return left > 0;
+    }
+
+    private static final int[] STEP_X = { 1, -1, 0, 0 }, STEP_Z = { 0, 0, 1, -1 };
+
+    /** Whether a cell is walked: a door, or nothing in it but what lies flat, with something underfoot. */
+    private static boolean walked(RealBlocks chunk, int x, int y, int z) {
+        if (chunk.isDoor(x, y, z))
+            return true;
+        if (!chunk.isEmpty(x, y + 1, z) || chunk.isEmpty(x, y - 1, z))
+            return false;
+        if (chunk.isEmpty(x, y, z))
+            return true;
+        var shape = chunk.getActualBlock(x, y, z).getBlockData().getCollisionShape(
+                net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
+        return shape.isEmpty() || shape.max(net.minecraft.core.Direction.Axis.Y) < 0.2;
     }
 
     // 7.4 (GitHub issue #11): the cells a lot keeps free while it furnishes — its stairwells and its doorways' way
     // through, which it knows and an emptiness probe cannot see (the cell at the head of a flight is air on a floor,
     // a doorway with no door is a gap in a wall). Set around a furnishing pass by keepingClear; none outside one.
     private static final ThreadLocal<java.util.function.BiPredicate<Integer, Integer>> KEEP_CLEAR = new ThreadLocal<>();
+
+    private static final ThreadLocal<Boolean> KEEP_WHOLE = new ThreadLocal<>();
+
+    /**
+     * As {@link #keepingClear}, and a piece of several blocks is asked about at each of its cells, not only at the one
+     * it is placed by (8.2, planned flats). A bed whose foot was clear lay with its head in the flat's way through, and
+     * was taken out again with nothing in its place: one single room in seven had none (2026-12-28).
+     */
+    public static void keepingWhole(java.util.function.BiPredicate<Integer, Integer> keep, Runnable furnish) {
+        KEEP_WHOLE.set(true);
+        try {
+            keepingClear(keep, furnish);
+        } finally {
+            KEEP_WHOLE.remove();
+        }
+    }
 
     /** Run {@code furnish} with the cells {@code keep} names (chunk x, z) left free by every placer here. */
     public static void keepingClear(java.util.function.BiPredicate<Integer, Integer> keep, Runnable furnish) {
@@ -1363,6 +1814,11 @@ public final class Furniture {
             else
                 KEEP_CLEAR.set(before);
         }
+    }
+
+    /** The cells the furnishing pass running keeps free, or null: for a pass inside it that keeps more ({@link RoomFit}). */
+    static java.util.function.BiPredicate<Integer, Integer> keeping() {
+        return KEEP_CLEAR.get();
     }
 
     /** Whether the furnishing pass running keeps this cell free. */

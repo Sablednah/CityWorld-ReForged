@@ -26,6 +26,7 @@ import me.daddychurchill.CityWorld.Support.Odds;
 import me.daddychurchill.CityWorld.Support.PlatMap;
 import me.daddychurchill.CityWorld.Support.RealBlocks;
 import me.daddychurchill.CityWorld.Support.ShopFitter;
+import me.daddychurchill.CityWorld.Support.ShopFloor;
 import me.daddychurchill.CityWorld.api.ShopTrade;
 import me.daddychurchill.CityWorld.compat.BlockFace;
 import me.daddychurchill.CityWorld.compat.Material;
@@ -368,6 +369,9 @@ public final class ArchUnits {
                     if (!wares.isEmpty()) {
                         Material rack = wares.get(Math.floorMod(bay * 31 + n++, wares.size()));
                         chunk.setFurniture(b.x(m, c), y, b.z(m, c), rack, FurnitureTags.facingFor(rack, into));
+                        // (8.2) one that fills its block carries a second, as in any shop
+                        if (generator.flatWalls && ShopFloor.stacks(rack) && !b.empty(m, c, y) && b.empty(m, c, y + 1))
+                            chunk.setFurniture(b.x(m, c), y + 1, b.z(m, c), rack, FurnitureTags.facingFor(rack, into));
                     } else if (shelf != null) {
                         b.set(m, c, y, shelf, into);
                         if (b.empty(m, c, y + 1))

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:candles",
+    "minecraft:flower_pot",
+    {
+      "id": "fantasyfurniture_decorations:tankards",
+      "required": false
+    }
+  ]
+}

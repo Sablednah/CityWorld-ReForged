@@ -54,7 +54,9 @@ public abstract class LootProvider extends Provider {
         // The radio tower hut's chest: copper and redstone, the spares a radio operator keeps.
         RADIO_TOWER,
         // Cobblemon's buildings (tables conditioned on the mod): a Pokémon Center's supplies, a gym's prize chest.
-        POKECENTER, GYM
+        POKECENTER, GYM,
+        // 8.2: the furniture of a bathroom and of the washing (Support/ContainerLoot.placeOf)
+        BATHROOM, LAUNDRY
     }
 
     public abstract void setLoot(CityWorldGenerator generator, Odds odds, LootLocation lootLocation, Block block);
