@@ -434,6 +434,12 @@ public final class RailCrossingDrawing {
      */
     public static void levelCrossing(ChunkAccess chunk, int x, int y, int z, boolean alongX, int tracks, int spacing,
             int half, BlockState surface, BlockState lines, boolean gates, RailRuin ruin) {
+        levelCrossing(chunk, x, y, z, alongX, tracks, spacing, half, surface, lines, gates, ruin, 0);
+    }
+
+    /** @param kitTracks the tracks (bit 1 the first, 2 the second) a train mod's kit lays: no rail of theirs here */
+    public static void levelCrossing(ChunkAccess chunk, int x, int y, int z, boolean alongX, int tracks, int spacing,
+            int half, BlockState surface, BlockState lines, boolean gates, RailRuin ruin, int kitTracks) {
         int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockState rail = Railway.track(false).getBlockState();
@@ -454,7 +460,7 @@ public final class RailCrossingDrawing {
                     BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
                     if (surface != null && !was.isFaceSturdy(chunk, cursor, net.minecraft.core.Direction.UP))
                         Drawn.set(chunk, cursor, surface);
-                    if (track)
+                    if (track && (kitTracks & (c == 0 ? 1 : 2)) == 0)
                         Drawn.set(chunk, cursor.set(bx, y + 1, bz), rail);
                 } else if (lines != null && Math.abs(a) <= half && (c == -3 || c == far + 3))
                     Drawn.set(chunk, cursor.set(bx, y, bz), lines);

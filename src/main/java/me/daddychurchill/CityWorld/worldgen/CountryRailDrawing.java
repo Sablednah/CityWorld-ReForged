@@ -284,12 +284,26 @@ public final class CountryRailDrawing {
             if (ruin != null)
                 for (CountryRail.Piece piece : new CountryRail.Piece[] { westEast, northSouth })
                     if (piece != null)
-                        wear(rail, generator, level, chunk, piece, ruin);
+                        wear(rail, generator, level, chunk, piece, ruin, CountryTrack.kitsOf(rail, generator, piece, null));
+            // last, a train mod's track (the line, its stations and its crossings are drawn without its rails); from a
+            // station's side chunks too, whose sweep lays the station's own platform edge again in the chunks beside
+            for (int axis = 0; axis < 2; axis++) {
+                CountryRail.Piece piece = axis == 1 ? northSouth : westEast;
+                if (piece == null && stationHere[axis])
+                    piece = rail.pieceOn(axis == 1, pos.x + axis, pos.z + 1 - axis);
+                if (piece == null)
+                    continue;
+                me.daddychurchill.CityWorld.integration.StraightTrack[] tracks = new me.daddychurchill.CityWorld.integration.StraightTrack[2];
+                me.daddychurchill.CityWorld.integration.TrackKit[] kits = CountryTrack.kitsOf(rail, generator, piece, tracks);
+                for (int t = 0; t < 2; t++)
+                    if (kits[t] != null)
+                        kits[t].drawStraight(generator, level, chunk, tracks[t]);
+            }
             // the train mods at a station, over whatever station was drawn
             if (westEast != null && westEast.station())
-                trainMods(generator, level, chunk, westEast);
+                trainMods(rail, generator, level, chunk, westEast);
             if (northSouth != null && northSouth.station())
-                trainMods(generator, level, chunk, northSouth);
+                trainMods(rail, generator, level, chunk, northSouth);
         } catch (RuntimeException e) {
             generator.reportException("CountryRailDrawing.draw FAILED", e);
         } finally {
@@ -786,6 +800,9 @@ public final class CountryRailDrawing {
         boolean ns = piece.northSouth();
         Frame f = new Frame(level, chunk, pos.getMinBlockX(), pos.getMinBlockZ(), ns, new BlockPos.MutableBlockPos());
         int y = generator.streetLevel, up = rail.viaductRise();
+        // a train mod's track where the world's railways are laid in one (cities.railways.track): no rail of that
+        // track here, and the kit lays its own once the line is drawn
+        me.daddychurchill.CityWorld.integration.TrackKit[] kits = CountryTrack.kitsOf(rail, generator, piece, null);
         int lo = TRACK - 1, hi = piece.tracks() == 2 ? TRACK + TWIN + 1 : TRACK + 1;
         PlatLot lot = lotOf(generator, pos.x, pos.z);
         boolean road = street(lot);
@@ -829,7 +846,7 @@ public final class CountryRailDrawing {
             // built with its lot: only the deck and the track are made good (what grew on them since, a hole a ruin made)
             for (int a = 0; a < 16; a++)
                 deck(f, kit, a, y + up, piece.station() ? TRACK : FRONT, piece.station() ? TRACK + (piece.tracks() - 1) * TWIN : BACK);
-            rails(f, rail, piece, w0, y, rises);
+            rails(f, rail, piece, w0, y, rises, kits);
             return;
         }
         boolean[] bore = new boolean[18]; // the sections of this chunk and the one beyond each end, from -1
@@ -867,11 +884,12 @@ public final class CountryRailDrawing {
             int half = 5 - (lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot street ? Math.max(0, street.verge(generator)) : 0);
             RailCrossingDrawing.levelCrossing(chunk, f.minX() + (ns ? TRACK : 8), y, f.minZ() + (ns ? 8 : TRACK), !ns,
                     piece.tracks(), TWIN, Math.max(2, half), null, RailCrossingDrawing.lines(generator), rail.settings().gates(),
-                    RailRuin.at(generator, pos.x, pos.z));
+                    RailRuin.at(generator, pos.x, pos.z),
+                    (kits[0] != null ? 1 : 0) | (kits[1] != null ? 2 : 0));
         }
         if (arches && !blind && !piece.station())
             ArchUnits.draw(rail, generator, lotStage, level, ns, piece.line(), w0, y, y + up, kit);
-        rails(f, rail, piece, w0, y, rises);
+        rails(f, rail, piece, w0, y, rises, kits);
         if (lot instanceof RailLot && !piece.station() && rises[0] == 0 && rises[15] == 0 && ceiling == Integer.MAX_VALUE)
             if (industrial(generator, pos))
                 fences(f, rail, piece, w0, lo, hi, y);
@@ -880,7 +898,8 @@ public final class CountryRailDrawing {
         if (piece.station() && stationPlan(rail, generator, ns, piece.line(), piece.platmap()) == null) {
             int[] at = CountryRail.chunkOf(ns, piece.line(), piece.platmap() * PlatMap.Width);
             String name = me.daddychurchill.CityWorld.Support.PlaceNames.at(generator, at[0], at[1]);
-            drawStation(level, chunk, ns, piece.half(), piece.tracks(), y + rises[0], -1, name, null, viaduct ? kit : null, y);
+            drawStation(level, chunk, ns, piece.half(), piece.tracks(), y + rises[0], -1, name, null, viaduct ? kit : null, y,
+                    kits[0] != null || kits[1] != null);
         }
     }
 
@@ -895,7 +914,9 @@ public final class CountryRailDrawing {
      * cracked and hung with vines, a bore's lamps out. A station's own blocks are not touched: its plan is a ruin's.
      */
     private static void wear(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk,
-            CountryRail.Piece piece, RailRuin ruin) {
+            CountryRail.Piece piece, RailRuin ruin, me.daddychurchill.CityWorld.integration.TrackKit[] kits) {
+        // (a train mod's track stays whole, and nothing grows on its bed: with a gap in it no train of its could run)
+        boolean kit = kits[0] != null || kits[1] != null;
         ChunkPos pos = chunk.getPos();
         boolean ns = piece.northSouth(), station = piece.station();
         Frame f = new Frame(level, chunk, pos.getMinBlockX(), pos.getMinBlockZ(), ns, new BlockPos.MutableBlockPos());
@@ -936,7 +957,7 @@ public final class CountryRailDrawing {
             }
         }
         // a piece out of a viaduct's edge
-        int[] bite = station ? null : ruin.bite(id, pos.x * 31 + pos.z, 16 - 2 * BITE_ROOM - 2);
+        int[] bite = station || kit ? null : ruin.bite(id, pos.x * 31 + pos.z, 16 - 2 * BITE_ROOM - 2);
         if (bite != null) {
             int at = BITE_ROOM + 1 + bite[0], side = bite[1], deep = bite[2], from = edge[side][at];
             boolean fits = from >= 0;
@@ -1005,7 +1026,7 @@ public final class CountryRailDrawing {
                 BlockPos here = f.at(a, c, beds[a]).immutable(), over = here.above();
                 boolean track = (c - TRACK) % TWIN == 0 && c >= TRACK && c <= TRACK + (piece.tracks() - 1) * TWIN;
                 if (on.is(ballast) && !covered[a]) {
-                    boolean bare = !(level.getBlockState(over).getBlock() instanceof BaseRailBlock);
+                    boolean bare = !kit && !(level.getBlockState(over).getBlock() instanceof BaseRailBlock);
                     BlockState soil = ruin.soil(level, here, track && bare);
                     if (soil != null)
                         level.setBlock(here, soil, 2);
@@ -1087,13 +1108,21 @@ public final class CountryRailDrawing {
     }
 
     /** The rails of a chunk on their bed, powered ones on their redstone, and a buffer where a track ends. */
-    private static void rails(Frame f, CountryRail rail, CountryRail.Piece piece, int w0, int y, int[] rises) {
+    private static void rails(Frame f, CountryRail rail, CountryRail.Piece piece, int w0, int y, int[] rises,
+            me.daddychurchill.CityWorld.integration.TrackKit[] kits) {
         boolean ns = piece.northSouth();
         for (int a = 0; a < 16; a++) {
             int w = w0 + a, bed = y + rises[a];
             for (int t = 0; t < piece.tracks(); t++) {
                 int c = TRACK + t * TWIN;
                 int[] laid = laid(piece, t);
+                if (kits[t] != null) {
+                    // a train mod's track: the kit lays it (no rail here, nor a powered rail's redstone), and an iron
+                    // block is its buffer
+                    if (a < laid[0] || a > laid[1])
+                        f.set(a, c, bed + 1, IRON);
+                    continue;
+                }
                 if (a < laid[0] || a > laid[1]) {
                     // the end of the line: a rail mod's buffer stop where its pool has one, else an iron block
                     var stop = Railway.bufferStop();
@@ -1453,12 +1482,22 @@ public final class CountryRailDrawing {
      */
     public static void drawStation(WorldGenLevel level, ChunkAccess chunk, boolean northSouth, int half, int tracks, int level0,
             int townSide, String name, String kind, Kit viaduct, int street) {
+        drawStation(level, chunk, northSouth, half, tracks, level0, townSide, name, kind, viaduct, street, false);
+    }
+
+    /**
+     * @param kit a train mod's track is laid on the line here: the platforms' edges stand a block further from the
+     *            track ({@code StraightTrack.EDGE}, as on the other railway), out of its trains' way
+     */
+    public static void drawStation(WorldGenLevel level, ChunkAccess chunk, boolean northSouth, int half, int tracks, int level0,
+            int townSide, String name, String kind, Kit viaduct, int street, boolean kit) {
         ChunkPos pos = chunk.getPos();
         Frame f = new Frame(level, chunk, pos.getMinBlockX(), pos.getMinBlockZ(), northSouth, new BlockPos.MutableBlockPos());
         int y = level0;
+        int gap = kit ? me.daddychurchill.CityWorld.integration.StraightTrack.EDGE : 1;
         for (int side = 0; side < tracks; side++) {
             // the platform's rows across the chunk, its edge against the track, its back row, and its roof
-            int edge = side == 0 ? TRACK - 1 : TRACK + TWIN + 1, back = side == 0 ? 2 : 14, out = side == 0 ? -1 : 1;
+            int edge = side == 0 ? TRACK - gap : TRACK + TWIN + gap, back = side == 0 ? 2 : 14, out = side == 0 ? -1 : 1;
             for (int a = 0; a < 16; a++) {
                 for (int c = Math.min(edge, back); c <= Math.max(edge, back); c++) {
                     f.set(a, c, y, viaduct == null ? BRICKS : viaduct.brick());
@@ -1499,7 +1538,8 @@ public final class CountryRailDrawing {
      * and, in a world made with 8.2, at the odds {@code roads.kinds.railways.throughTrains} one on each track of a
      * station the line runs on through.
      */
-    private static void trainMods(CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk, CountryRail.Piece piece) {
+    private static void trainMods(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk,
+            CountryRail.Piece piece) {
         var settings = generator.getSettings().cities == null ? null : generator.getSettings().cities.railways();
         if (settings == null)
             return;
@@ -1518,6 +1558,9 @@ public final class CountryRailDrawing {
         RailShape shape = ns ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST;
         boolean stands = RailRuin.stands(generator, pos.x, pos.z); // (a ruin's train goes nowhere by itself)
         for (int t = 0; t < piece.tracks(); t++) {
+            // (on vanilla rails only: a track in a train mod's own track has that mod's stations and trains)
+            if (CountryTrack.kitFor(rail, generator, piece, t, null) != null)
+                continue;
             int c = TRACK + t * TWIN;
             boolean low = t == 0 ? piece.builtLow() : piece.builtLow() && piece.low().twin();
             boolean high = t == 0 ? piece.builtHigh() : piece.builtHigh() && piece.high().twin();

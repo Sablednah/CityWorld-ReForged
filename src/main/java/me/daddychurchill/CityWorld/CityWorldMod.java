@@ -19,6 +19,9 @@ public class CityWorldMod implements ModInitializer {
     public void onInitialize() {
         CityWorldRegistries.register();
         CityWorldServerEvents.register();
+        // Minecraft Transit Railway's rails for the railways between cities, where that mod is installed (the kit
+        // names none of its classes: integration/mtr)
+        me.daddychurchill.CityWorld.integration.TrackKits.register(new me.daddychurchill.CityWorld.integration.mtr.MtrTrack());
         // Networking: the two questions a map mod's client UI asks the server (the city-plan toggle, and "what is
         // planned in this chunk?" for map hover text). Optional: a client without CityWorld connects fine.
         me.daddychurchill.CityWorld.network.CityWorldNetwork.register();

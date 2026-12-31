@@ -4536,7 +4536,7 @@ public final class CityWorldSelfTest {
         var cities = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.DEFAULT;
         var settings = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 24, true, 3, true);
         java.util.List<String> signatures = new java.util.ArrayList<>();
-        int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0;
+        int lines = 0, cells = 0, widest = 0, refused = 0, doubles = 0, sided = 0;
         java.util.Map<String, Integer> kinds = new java.util.TreeMap<>(), crossed = new java.util.TreeMap<>();
         for (int pass = 0; pass < 2; pass++) {
             var sites = new me.daddychurchill.CityWorld.worldgen.CitySites(PLAN_SEED, 64, 63, land,
@@ -4599,6 +4599,18 @@ public final class CityWorldSelfTest {
                     fail(name + ": " + gap + " rails between two powered rails, over the " + settings.poweredEvery() + " asked");
                 if (link.stats().blocking() > 0)
                     fail(name + ": " + link.stats().blocking() + " crossings leave a road less room than the table asks");
+                // a train mod's own track on the line (integration/TrackKit): its layout, which is arithmetic and
+                // needs no mod
+                for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits()) {
+                    String wrong = kit.check(link);
+                    if (wrong != null)
+                        fail(name + " as " + kit.id() + " track: " + wrong);
+                }
+                // its trains' siding in MTR's track (checked with the layout above)
+                var sidingLayout = me.daddychurchill.CityWorld.integration.mtr.MtrLayout.of(link,
+                        me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.Trains.DEFAULT.siding());
+                if (sidingLayout != null && sidingLayout.siding() != null)
+                    sided++;
                 // nothing of a line on a city's ground: its stations stand past the city's last chunk
                 int onCity = 0;
                 for (int i = 0; i < n; i++)
@@ -4688,11 +4700,14 @@ public final class CityWorldSelfTest {
         // the setting survives its codec, in the cities group; and a world that never heard of it reads the default
         var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Cities.CODEC;
         var asked = new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways(true, 16, false, 2, false)
-                .withCrossings(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.RailCrossings(false, false, 10, 32, 50, false));
+                .withCrossings(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.RailCrossings(false, false, 10, 32, 50, false))
+                .withTrack("vanilla");
         var written = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, cities.withRailways(asked)).result().orElse(null);
         var read = written == null ? null : codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
         if (read == null || !asked.equals(read.railways()))
             fail("cities.railways did not survive its codec: " + (read == null ? null : read.railways()));
+        if (!"auto".equals(me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT.track()))
+            fail("cities.railways.track is not automatic by default");
         else if (written.isJsonObject() && written.getAsJsonObject().has("railways")) {
             written.getAsJsonObject().remove("railways");
             var old = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, written).result().orElse(null);
@@ -4720,6 +4735,30 @@ public final class CityWorldSelfTest {
         }
         report.put("railways.check", lines + " lines (" + doubles + " of two tracks), " + refused + " refused, " + cells + " cells " + kinds
                 + "; crossings " + crossed + "; at most " + widest + " rails between powered rails; the same planned twice");
+        checkTrainSettings();
+        report.put("railways.trains", sided + " of " + lines + " lines with a siding for their trains in MTR's track");
+    }
+
+    /** {@code cities.railways.trains}, {@code .mtr} and {@code .create} (8.0) through their codec. */
+    private void checkTrainSettings() {
+        var codec = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.CODEC;
+        var def = me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.DEFAULT;
+        var asked = def.withTrains(new me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.Trains("drive", 52));
+        var json = codec.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, asked).getOrThrow(false, m -> { });
+        var back = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(false, m -> { });
+        if (!back.trains().equals(asked.trains()) || !back.mtr().equals(def.mtr()) || !back.create().equals(def.create()))
+            fail("railways' trains settings did not survive their codec: " + back.trains() + " " + back.mtr() + " " + back.create());
+        var bare = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow(false, m -> { });
+        if (!bare.trains().equals(def.trains()) || !bare.mtr().equals(def.mtr()) || !bare.create().equals(def.create()))
+            fail("railways without trains settings do not read as the defaults: " + bare.trains() + " " + bare.mtr());
+        var bad = new com.google.gson.JsonObject();
+        var trains = new com.google.gson.JsonObject();
+        trains.addProperty("service", "sometimes");
+        bad.add("trains", trains);
+        // (this line's codec library reads an optional field it cannot take as one left out: the default, not a failure)
+        var read = codec.parse(com.mojang.serialization.JsonOps.INSTANCE, bad).result();
+        if (read.isPresent() && !read.get().trains().service().equals(def.trains().service()))
+            fail("railways' trains.service took a value it does not know: " + read.get().trains().service());
     }
 
     /**
@@ -5138,6 +5177,77 @@ public final class CityWorldSelfTest {
         }
         if (bad > 1)
             fail("country railways: " + bad + " faults in all (the first is above)");
+        // a train mod's own track on the lines (integration/TrackKit, worldgen/CountryTrack): each track of each built
+        // segment as each kit lays it (arithmetic: no mod needed), and every block of the lines' tracks laid by one
+        // such track, once
+        int kitTracks = 0, kitWrong = 0, uncovered = 0, twice = 0, kitStops = 0, kitSided = 0;
+        java.util.Map<String, me.daddychurchill.CityWorld.integration.StraightTrack> kitByKey = new java.util.HashMap<>();
+        java.util.Set<String> kitSidedKeys = new java.util.HashSet<>();
+        java.util.Map<String, java.util.List<me.daddychurchill.CityWorld.integration.StraightTrack>> byLine = new java.util.HashMap<>();
+        for (int[] seg : walked) {
+            boolean ns = seg[0] == 1;
+            var s = rail.segmentFrom(ns, seg[1], Math.floorDiv(seg[2], w));
+            for (int t = 0; t < 2; t++) {
+                var track = me.daddychurchill.CityWorld.worldgen.CountryTrack.of(rail, one, ns, seg[1], s, t);
+                if (track == null)
+                    continue;
+                kitTracks++;
+                byLine.computeIfAbsent(seg[0] + ":" + seg[1] + ":" + t, k -> new java.util.ArrayList<>()).add(track);
+                for (var p : track.platforms())
+                    kitStops += (p.stopLow() ? 1 : 0) + (p.stopHigh() ? 1 : 0);
+                for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits()) {
+                    String wrong = kit.checkStraight(track);
+                    if (wrong != null && kitWrong++ < 3)
+                        fail("country railways: " + track.key() + " as " + kit.id() + " track: " + wrong);
+                }
+                var sidingLayout = me.daddychurchill.CityWorld.integration.mtr.MtrLayout.ofStraight(track,
+                        me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Railways.Trains.DEFAULT.siding());
+                if (sidingLayout != null && sidingLayout.siding() != null)
+                    kitSided++;
+                kitByKey.put(track.key(), track);
+                if (sidingLayout != null && sidingLayout.siding() != null)
+                    kitSidedKeys.add(track.key());
+            }
+        }
+        java.util.Map<String, int[]> ends = new java.util.HashMap<>(); // a line's first and last chunk walked
+        for (int[] seg : walked)
+            ends.merge(seg[0] + ":" + seg[1], new int[] { seg[2], seg[3] },
+                    (x, y) -> new int[] { Math.min(x[0], y[0]), Math.max(x[1], y[1]) });
+        for (int[] seg : walked) {
+            boolean ns = seg[0] == 1;
+            int[] end = ends.get(seg[0] + ":" + seg[1]);
+            for (int along = seg[2]; along <= seg[3]; along++) {
+                int[] c = me.daddychurchill.CityWorld.worldgen.CountryRail.chunkOf(ns, seg[1], along);
+                var piece = rail.pieceOn(ns, c[0], c[1]);
+                if (piece == null)
+                    continue;
+                for (int t = 0; t < piece.tracks(); t++) {
+                    int[] laid = me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.laid(piece, t);
+                    var mine = byLine.getOrDefault(seg[0] + ":" + seg[1] + ":" + t, java.util.List.of());
+                    for (int a = laid[0]; a <= laid[1]; a++) {
+                        int at = along * 16 + a, holding = 0;
+                        for (var track : mine)
+                            if (track.railAt(at) != Integer.MIN_VALUE)
+                                holding++;
+                        // (a station at either end of what is walked of a line may be laid by a segment not walked)
+                        if (holding == 0 && along >= end[0] + 2 && along <= end[1] - 2)
+                            uncovered++;
+                        if (holding > 1)
+                            twice++;
+                        if (holding == 1)
+                            for (var track : mine)
+                                if (track.railAt(at) != Integer.MIN_VALUE && track.railAt(at) != one.streetLevel
+                                        + me.daddychurchill.CityWorld.worldgen.CountryRailDrawing.rise(rail, ns, seg[1], at) + 1)
+                                    uncovered++;
+                    }
+                }
+            }
+        }
+        if (kitTracks == 0 || uncovered > 0 || twice > 0)
+            fail("country railways as a kit's tracks: " + kitTracks + " tracks; blocks of the lines no track lays (or at the wrong "
+                    + "height) " + uncovered + ", laid by two " + twice);
+        if (kitWrong > 3)
+            fail("country railways: " + kitWrong + " kit layouts wrong in all (the first three are above)");
         int allowed = Math.max(def.poweredEvery(), 18);
         if (widest > allowed)
             fail("country railways: " + widest + " rails from one powered rail to the next (" + allowed + " at most)");
@@ -5148,7 +5258,20 @@ public final class CityWorldSelfTest {
                 + " of two tracks), " + refused + " not built, " + chunks + " chunks; planned " + Math.min(planned, 6) + " segments: "
                 + lotsRail + " rail lots, " + lotsStreet + " streets crossed, " + lotsWild + " wild, " + lotsRiver
                 + " riverside; bridges over a line " + bridges
-                + "; at most " + widest + " rails between powered rails; the same planned twice");
+                + "; at most " + widest + " rails between powered rails; as a train mod's tracks " + kitTracks + " ("
+                + kitStops + " station stops), sound; the same planned twice");
+        // a run (its stretches end to end through their stations, buffer to buffer: one Create train a track) and how
+        // many of the runs walked have a train in MTR's track somewhere along them
+        java.util.Map<String, Boolean> runs = new java.util.HashMap<>();
+        for (var track : kitByKey.values()) {
+            var t = track;
+            for (int step = 0; step < 512 && !t.bufferLow() && t.low() != null && kitByKey.containsKey(t.low()); step++)
+                t = kitByKey.get(t.low());
+            runs.merge(t.key(), kitSidedKeys.contains(track.key()), Boolean::logicalOr);
+        }
+        long runsSided = runs.values().stream().filter(b -> b).count();
+        report.put("countryrail.trains", kitSided + " of " + kitTracks + " tracks with a siding for their train in MTR's track; "
+                + runs.size() + " runs (one Create train each), " + runsSided + " with an MTR train somewhere along them");
     }
 
     private void checkZones() {
@@ -5506,6 +5629,107 @@ public final class CityWorldSelfTest {
      * climbing the shafts, lights in the ceiling — because a hall that draws nothing looks, from the
      * plan, exactly like one that does.
      */
+    /**
+     * The subway set out for a train mod's track (integration/MetroLine), and each kit's layout of it: every line out of
+     * every station near spawn set out, each track one unbroken run clear of the other, a hall at each end, and each
+     * kit's layout sound (curves kept at both ends and inside their chunk, station blocks on track, rails between nodes,
+     * a platform rail per hall and track). Arithmetic, asked whether or not the mods are installed.
+     */
+    private void checkMetroLayouts(CityWorldGenerator plan, int radius) {
+        java.util.Map<String, me.daddychurchill.CityWorld.Support.Subway.Line> lines = new java.util.TreeMap<>();
+        for (int cx = -radius; cx <= radius; cx++)
+            for (int cz = -radius; cz <= radius; cz++)
+                if (me.daddychurchill.CityWorld.Support.Subway.at(plan, cx, cz).station())
+                    for (var l : me.daddychurchill.CityWorld.Support.Subway.linesAt(plan, cx, cz))
+                        lines.putIfAbsent(l.key(), l);
+        int loops = 0, cells = 0, curves = 0, halls = 0, swept = 0, jogs = 0;
+        double leastApart = Double.MAX_VALUE;
+        java.util.Map<Integer, Integer> radii = new java.util.TreeMap<>();
+        List<String> wrong = new ArrayList<>();
+        for (var l : lines.values()) {
+            var line = me.daddychurchill.CityWorld.integration.MetroLine.of(plan, l);
+            if (line == null) {
+                wrong.add(l.key() + " not set out");
+                continue;
+            }
+            loops += line.loop ? 1 : 0;
+            if (line.swept) {
+                swept++;
+                radii.merge(line.radius, 1, Integer::sum);
+            } else if (!line.loop && line.summary().contains("the plan's jog"))
+                jogs++;
+            halls += line.halls.size();
+            for (var t : line.tracks)
+                for (var c : t) {
+                    cells++;
+                    curves += c.curve() == 1 ? 1 : 0;
+                }
+            String c = line.check();
+            if (c != null)
+                wrong.add(l.key() + ": " + c);
+            if (line.swept && !Double.isNaN(line.leastApart))
+                leastApart = Math.min(leastApart, line.leastApart);
+            for (var kit : me.daddychurchill.CityWorld.integration.TrackKits.kits())
+                if (kit instanceof me.daddychurchill.CityWorld.integration.MetroKit metro) {
+                    String k = metro.checkMetro(line);
+                    if (k != null)
+                        wrong.add(l.key() + " (" + metro.id() + "): " + k);
+                }
+        }
+        // interchange loops set out wide (and the floor under their tracks), and where the subway's Create trains stand:
+        // two lines' trains in one through hall never on the same blocks of a track, every one on its platform
+        int wide = 0, tight = 0, overlaps = 0, offPlatform = 0, spans = 0;
+        double floats = 0;
+        java.util.Map<String, List<int[]>> standing = new java.util.HashMap<>();
+        int carriages = plan.getSettings().subwayTrains == null ? 2 : plan.getSettings().subwayTrains.carriages();
+        for (var l : lines.values()) {
+            var line = me.daddychurchill.CityWorld.integration.MetroLine.of(plan, l);
+            if (line == null)
+                continue;
+            if (line.loop) {
+                if (line.wideLoop) {
+                    wide++;
+                    if (line.check() == null && !Double.isNaN(line.loopFloat))
+                        floats = Math.max(floats, line.loopFloat);
+                } else
+                    tight++;
+                continue;
+            }
+            for (int[] s : line.createTrainSpans(carriages)) {
+                spans++;
+                if (s[6] < 0 || s[6] < s[5] - s[4] + 1)
+                    offPlatform++;
+                String at = s[0] + "," + s[1] + "," + s[2] + "," + s[3];
+                for (int[] o : standing.getOrDefault(at, List.of()))
+                    if (s[4] <= o[5] && o[4] <= s[5])
+                        overlaps++;
+                standing.computeIfAbsent(at, k -> new ArrayList<>()).add(s);
+            }
+        }
+        report.put("subway.metro.loops", wide + " wide loops (the floor at most " + String.format(java.util.Locale.ROOT, "%.2f",
+                floats) + " under the track), " + tight + " tight");
+        report.put("subway.metro.trains", spans + " Create train stops, " + overlaps + " where two lines' trains would stand "
+                + "on the same blocks, " + offPlatform + " longer than their platform");
+        if (overlaps > 0)
+            fail(overlaps + " places where two subway lines' Create trains would stand on the same blocks of a hall");
+        if (offPlatform > 0)
+            fail(offPlatform + " subway Create trains longer than the platform behind their mark");
+        if (spans == 0)
+            fail("no subway line near spawn has a stop for a Create train");
+        report.put("subway.metro", lines.size() + " lines (" + loops + " loops), " + cells + " cells on their tracks, " + curves
+                + " curves, " + halls + " halls; " + (wrong.isEmpty() ? "sound" : wrong.size() + " wrong " + wrong.subList(0,
+                        Math.min(4, wrong.size()))));
+        report.put("subway.metro.bends", swept + " lines in long bends (radius: lines " + radii + "), " + jogs
+                + " keep the plan's jog; the tracks round the bends at least "
+                + (swept == 0 ? "-" : String.format(java.util.Locale.ROOT, "%.2f", leastApart)) + " apart");
+        if (swept == 0)
+            fail("no subway line near spawn set out in long bends for a train mod's track");
+        if (lines.isEmpty())
+            fail("no subway line to set out for a train mod's track near spawn");
+        if (!wrong.isEmpty())
+            fail("the subway set out for a train mod's track: " + wrong.subList(0, Math.min(6, wrong.size())));
+    }
+
     private void checkSubways(MinecraftServer server) {
         ServerLevel level = server.overworld();
         CityWorldGenerator plan = level.getChunkSource().getGenerator() instanceof CityWorldChunkGenerator g
@@ -5606,6 +5830,7 @@ public final class CityWorldSelfTest {
             fail("no subway station planned within " + radius + " chunks of spawn");
         if (mismatches > 0)
             fail(mismatches + " subway tunnel sides open onto rock: " + mismatchSamples);
+        checkMetroLayouts(plan, radius);
 
         int ewRail = me.daddychurchill.CityWorld.Support.Subway.ewFloor(plan) + 1;
         if (firstRamp != null) { // a loop chunk: its two tracks, sloped or level, somewhere between the levels

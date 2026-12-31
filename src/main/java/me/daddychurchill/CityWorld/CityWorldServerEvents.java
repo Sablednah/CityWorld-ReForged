@@ -43,11 +43,13 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.TrainCouplings.tick(server);
             me.daddychurchill.CityWorld.Support.RailSmoothing.tick(server);
             me.daddychurchill.CityWorld.Support.Substations.tick(server);
+            me.daddychurchill.CityWorld.integration.TrackKits.tick(server);
             me.daddychurchill.CityWorld.Support.SignTools.tick(server);
         });
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
             // SPIKE: Fabric's chunk-load event does not say whether the chunk is new; RailSmoothing is told not.
             me.daddychurchill.CityWorld.Support.RailSmoothing.loaded(level, chunk.getPos().x, chunk.getPos().z, false);
+            me.daddychurchill.CityWorld.integration.TrackKits.loaded(level, chunk.getPos().x, chunk.getPos().z);
             me.daddychurchill.CityWorld.Support.Substations.loaded(level, chunk);
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> me.daddychurchill.CityWorld.Support.Substations.unloaded(level, chunk));
@@ -62,6 +64,7 @@ public final class CityWorldServerEvents {
             me.daddychurchill.CityWorld.Support.TrainCouplings.clear();
             me.daddychurchill.CityWorld.Support.RailSmoothing.clear();
             me.daddychurchill.CityWorld.Support.Substations.clear();
+            me.daddychurchill.CityWorld.integration.TrackKits.clear();
             Platform.server(null);
         });
     }
@@ -105,6 +108,7 @@ public final class CityWorldServerEvents {
 
     private static void onLevelLoad(ServerLevel level) {
         me.daddychurchill.CityWorld.worldgen.ReservedSites.bind(level);
+        me.daddychurchill.CityWorld.integration.TrackKits.bind(level);
         me.daddychurchill.CityWorld.worldgen.ZooCatalog.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.SchematicFitOuts.bind(level.registryAccess());
         me.daddychurchill.CityWorld.worldgen.Vehicles.bind(level.registryAccess());
