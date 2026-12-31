@@ -7,6 +7,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -275,9 +276,15 @@ public final class CountryRailDrawing {
                         square(rail, generator, level, chunk, ns, line, p, plan);
                     else
                         landing(rail, generator, level, chunk, ns, line, p, plan);
-                    plan.fill(chunk, false);
+                    plan.fill(chunk, false, generator.streetLevel); // (the ground here is the street's: never the heightmap's word)
                     plan.sweep(generator, level, chunk, false);
                 }
+            // (8.2) what the years have left of it all, where the roads or the buildings are in ruins
+            RailRuin ruin = RailRuin.at(generator, pos.x, pos.z);
+            if (ruin != null)
+                for (CountryRail.Piece piece : new CountryRail.Piece[] { westEast, northSouth })
+                    if (piece != null)
+                        wear(rail, generator, level, chunk, piece, ruin, CountryTrack.kitsOf(rail, generator, piece, null));
             // last, a train mod's track (the line, its stations and its crossings are drawn without its rails)
             for (CountryRail.Piece piece : new CountryRail.Piece[] { westEast, northSouth }) {
                 if (piece == null)
@@ -409,7 +416,9 @@ public final class CountryRailDrawing {
         // against the hall, which is the next lot along (a north-south line's hall is the building: wingOf)
         boolean wing = !ns && taken && CountryRail.joined(platmap, ns) && rail.oneBuilding(ns, line, p);
         // behind the platform: the two rows left of the line's own chunk and, where it was taken, the lot beside it
-        return StationDrawing.plan(generator.getWorldSeed(), kind, place, DOORS, taken ? 18 : 2, taken, rise, wing);
+        return StationDrawing.plan(generator.getWorldSeed(), kind, place, DOORS, taken ? 18 : 2, taken, rise, wing,
+                me.daddychurchill.CityWorld.Support.BuildingSigns.railwayNamed(generator, place),
+                RailRuin.at(generator, at[0], at[1]));
     }
 
     /**
@@ -536,6 +545,9 @@ public final class CountryRailDrawing {
     private static void trim(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkPos centre, int chunkX,
             int chunkZ, CountryRail.Piece piece) {
         boolean ns = piece.northSouth(), station = piece.station();
+        RailRuin years = station ? null : RailRuin.at(generator, chunkX, chunkZ);
+        if (years != null && years.overgrown())
+            return; // (8.2: nobody has cut them back, and nothing has gone by)
         Frame f = new Frame(level, null, chunkX << 4, chunkZ << 4, ns, new BlockPos.MutableBlockPos());
         int track0 = TRACK - 1, track1 = piece.tracks() == 2 ? TRACK + TWIN + 1 : TRACK + 1;
         int lo = station ? track0 : FRONT, hi = station ? track1 : BACK, w0 = (ns ? chunkZ : chunkX) << 4;
@@ -790,6 +802,11 @@ public final class CountryRailDrawing {
         int lo = TRACK - 1, hi = piece.tracks() == 2 ? TRACK + TWIN + 1 : TRACK + 1;
         PlatLot lot = lotOf(generator, pos.x, pos.z);
         boolean road = street(lot);
+        // (8.2, worlds stamped 82) the street is a bridge over water, its deck five blocks over the bed: the line runs
+        // on beneath it, as it does over the water either side. It was given a level crossing, whose headroom took the
+        // roadway out of the bridge (owner, 2026-12-29)
+        boolean beneath = road && generator.flatWalls && lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot bridge
+                && bridge.isBridge(generator, pos.x, pos.z);
         AbstractCachedYs ys = lot == null ? null : lot.getCachedYs();
         int alongChunk = ns ? pos.z : pos.x, w0 = alongChunk << 4, local = Math.floorMod(alongChunk, PlatMap.Width);
         int floor = level.getMinBuildHeight() + 2;
@@ -838,7 +855,9 @@ public final class CountryRailDrawing {
             boolean span = rise > 0 && under != null && meeting == CountryRail.Meeting.HUMP
                     && a >= (under.tracks() == 2 || rise > BRIDGE_RISE ? FRONT : TRACK - 2)
                     && a <= (under.tracks() == 2 || rise > BRIDGE_RISE ? BACK : TRACK + 2);
-            if (road && rise == 0)
+            if (beneath && rise == 0)
+                open(f, ys, a, w, lo, hi, y, floor, y + CLEAR);
+            else if (road && rise == 0)
                 level(f, ys, a, lo, hi, y);
             else if (bore[a + 1])
                 bore(f, a, w, lo, hi, bed, !bore[a] || !bore[a + 2], rise > 0, span,
@@ -857,10 +876,11 @@ public final class CountryRailDrawing {
                 open(f, ys, a, w, lo, hi, y, floor, ceiling);
         }
         // a street on the ground: the level crossing's road markings and furniture, before the rails go across it
-        if (road && rises[0] == 0 && !(ys != null && ys.getMaxHeight() >= y + CLEAR + 1)) {
+        if (road && !beneath && rises[0] == 0 && !(ys != null && ys.getMaxHeight() >= y + CLEAR + 1)) {
             int half = 5 - (lot instanceof me.daddychurchill.CityWorld.Plats.RoadLot street ? Math.max(0, street.verge(generator)) : 0);
             RailCrossingDrawing.levelCrossing(chunk, f.minX() + (ns ? TRACK : 8), y, f.minZ() + (ns ? 8 : TRACK), !ns,
                     piece.tracks(), TWIN, Math.max(2, half), null, RailCrossingDrawing.lines(generator), rail.settings().gates(),
+                    RailRuin.at(generator, pos.x, pos.z),
                     (kits[0] != null ? 1 : 0) | (kits[1] != null ? 2 : 0));
         }
         if (arches && !blind && !piece.station())
@@ -879,6 +899,194 @@ public final class CountryRailDrawing {
         }
     }
 
+    /** How far each side of a hole's middle it can reach along the line, and so how near a chunk's end one is made. */
+    private static final int BITE_ROOM = 3;
+
+    /**
+     * (8.2) What years with nobody to look after it have left of a line's share of a chunk ({@link RailRuin}): the last
+     * thing done to it, over the finished line, because laying the line makes every hole in it good. Rails missing by the
+     * length and none of them powered, the ballast gone to earth and green, parapets and fences down in stretches,
+     * hedges dead or grown out, a piece out of the edge of a viaduct with what fell lying under it, its brick
+     * cracked and hung with vines, a bore's lamps out. A station's own blocks are not touched: its plan is a ruin's.
+     */
+    private static void wear(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk,
+            CountryRail.Piece piece, RailRuin ruin, me.daddychurchill.CityWorld.integration.TrackKit[] kits) {
+        // (a train mod's track stays whole, and nothing grows on its bed: with a gap in it no train of its could run)
+        boolean kit = kits[0] != null || kits[1] != null;
+        ChunkPos pos = chunk.getPos();
+        boolean ns = piece.northSouth(), station = piece.station();
+        Frame f = new Frame(level, chunk, pos.getMinBlockX(), pos.getMinBlockZ(), ns, new BlockPos.MutableBlockPos());
+        StationDrawing.Plan plan = station ? stationPlan(rail, generator, ns, piece.line(), piece.platmap()) : null;
+        int y = generator.streetLevel, w0 = (ns ? pos.z : pos.x) << 4;
+        int lo = TRACK - 1, hi = piece.tracks() == 2 ? TRACK + TWIN + 1 : TRACK + 1;
+        long id = piece.line() * 2L + (ns ? 1 : 0);
+        Block ballast = bed().getBlock();
+        int[] beds = new int[16];
+        boolean[] covered = new boolean[16];
+        int[][] edge = new int[2][16]; // the parapet each side, as a column across the chunk; -1: none there
+        for (int a = 0; a < 16; a++) {
+            beds[a] = y + rise(rail, ns, piece.line(), w0 + a);
+            for (int yy = beds[a] + 3; yy <= beds[a] + CLEAR + 3; yy++)
+                covered[a] |= f.get(a, TRACK, yy).canOcclude();
+            for (int side = 0; side < 2; side++) {
+                edge[side][a] = -1;
+                for (int c = side == 0 ? lo - 1 : hi + 1; !covered[a] && (side == 0 ? c >= FRONT : c <= BACK); c += side == 0 ? -1 : 1)
+                    if (!owned(plan, f, a, c) && upright(f.get(a, c, beds[a] + 1))) {
+                        edge[side][a] = c;
+                        break;
+                    }
+            }
+        }
+        // the track: worn, no longer powered, and a length here and there with a piece of it gone (never at a platform:
+        // a train may be standing there)
+        for (int t = 0; t < piece.tracks(); t++) {
+            int c = TRACK + t * TWIN;
+            for (int a = 0; a < 16; a++) {
+                BlockState there = f.get(a, c, beds[a] + 1);
+                if (!(there.getBlock() instanceof BaseRailBlock) || !there.is(BlockTags.RAILS))
+                    continue;
+                if (f.get(a, c, beds[a]).is(REDSTONE.getBlock()))
+                    f.set(a, c, beds[a], bed());
+                int x = f.at(a, c, beds[a]).getX(), z = f.at(a, c, beds[a]).getZ();
+                f.set(a, c, beds[a] + 1, !station && ruin.gap(id * 2 + t, w0 + a) ? AIR
+                        : withRailShape(Railway.track(ruin.lost(x, beds[a], z, 0.6)).getBlockState(), shape(rail, ns, piece.line(), w0 + a)));
+            }
+        }
+        // a piece out of a viaduct's edge
+        int[] bite = station || kit ? null : ruin.bite(id, pos.x * 31 + pos.z, 16 - 2 * BITE_ROOM - 2);
+        if (bite != null) {
+            int at = BITE_ROOM + 1 + bite[0], side = bite[1], deep = bite[2], from = edge[side][at];
+            boolean fits = from >= 0;
+            for (int a = Math.max(0, at - BITE_ROOM); a <= Math.min(15, at + BITE_ROOM); a++)
+                fits &= edge[side][a] == from && beds[a] == beds[at];
+            if (fits) {
+                BlockState fell = f.get(at, from, beds[at] - 1);
+                for (int a = Math.max(0, at - BITE_ROOM - 1); a <= Math.min(15, at + BITE_ROOM + 1); a++)
+                    for (int e = 0; e <= deep + 1; e++) {
+                        int c = side == 0 ? from + e : from - e;
+                        double away = Math.hypot(a - at, e);
+                        BlockPos here = f.at(a, c, 0).immutable();
+                        if (c < FRONT || c > BACK || !ruin.bitten(away, deep, here.getX(), here.getZ()))
+                            continue;
+                        // (its rim is a ledge: the ballast gone and the brick under it still there)
+                        int bottom = away > deep - 0.8 ? beds[a] : away < 1.2 && deep > 2 ? beds[a] - 2 : beds[a] - 1;
+                        for (int yy = beds[a] + 1; yy >= bottom; yy--)
+                            f.set(a, c, yy, AIR);
+                        BlockState under = f.get(a, c, bottom - 1);
+                        if (!under.isAir() && under.getFluidState().isEmpty() && !under.canSurvive(level, f.at(a, c, bottom - 1)))
+                            f.set(a, c, bottom - 1, AIR); // a lamp that hung from it
+                    }
+                BlockPos mid = f.at(at, from, 0).immutable();
+                ruin.drop(level, mid.getX(), beds[at] - 3, mid.getZ(), 3, 3 + 2 * deep, fell,
+                        p -> BlockPos.getX(p) >> 4 == pos.x && BlockPos.getZ(p) >> 4 == pos.z);
+            }
+        }
+        // the parapets, and through industry the fences each side of the bed
+        for (int side = 0; side < 2; side++) {
+            long mine = id * 8 + side;
+            for (int a = 0; a < 16; a++)
+                if (edge[side][a] >= 0 && ruin.edgeGone(mine, w0 + a) && joins(f.get(a, edge[side][a], beds[a] + 1)))
+                    f.set(a, edge[side][a], beds[a] + 1, AIR);
+            for (int a = 0; a < 16; a++)
+                if (edge[side][a] >= 0)
+                    ends(f, a, edge[side][a], beds[a] + 1, ruin, mine, w0);
+            int c = side == 0 ? 1 : 14;
+            if (beds[0] != y || beds[15] != y || station)
+                continue;
+            for (int a = 0; a < 16; a++) {
+                BlockState there = f.get(a, c, y + 1);
+                BlockPos here = f.at(a, c, y + 1).immutable();
+                if (there == HEDGE) {
+                    int grown = ruin.hedge(here.getX(), here.getZ());
+                    if (grown < 0)
+                        f.set(a, c, y + 1, AIR);
+                    for (int k = 1; k <= grown && f.get(a, c, y + 1 + k).isAir(); k++)
+                        f.set(a, c, y + 1 + k, HEDGE);
+                } else if (joins(there) && ruin.edgeGone(mine + 4, w0 + a))
+                    for (int yy = y + 1; yy <= y + 2; yy++)
+                        if (joins(f.get(a, c, yy)))
+                            f.set(a, c, yy, AIR);
+            }
+            for (int a = 0; a < 16; a++)
+                for (int yy = y + 1; yy <= y + 2; yy++)
+                    if (joins(f.get(a, c, yy)))
+                        ends(f, a, c, yy, ruin, mine + 4, w0);
+        }
+        java.util.List<BlockPos> trees = new java.util.ArrayList<>();
+        for (int a = 0; a < 16; a++)
+            for (int c = FRONT - 1; c <= BACK + 1; c++) {
+                if (owned(plan, f, a, c))
+                    continue;
+                // the bed: earth and what grows in it, but under a hill
+                BlockState on = f.get(a, c, beds[a]);
+                BlockPos here = f.at(a, c, beds[a]).immutable(), over = here.above();
+                boolean track = (c - TRACK) % TWIN == 0 && c >= TRACK && c <= TRACK + (piece.tracks() - 1) * TWIN;
+                if (on.is(ballast) && !covered[a]) {
+                    boolean bare = !kit && !(level.getBlockState(over).getBlock() instanceof BaseRailBlock);
+                    BlockState soil = ruin.soil(level, here, track && bare);
+                    if (soil != null)
+                        level.setBlock(here, soil, 2);
+                    if (bare && !station)
+                        ruin.plant(level, over, soil != null);
+                    if (bare && !station && beds[a] <= y + 1) // (on the ground: not up on its arches)
+                        ruin.sprout(level, over, RailRuin.TREES_ON_BED, trees);
+                }
+                // its bricks, from under the arches to the crown of a bore, and what lights it
+                for (int yy = Math.min(y, beds[a]) - 1; yy <= beds[a] + (covered[a] ? CLEAR + 4 : 1); yy++) {
+                    BlockState s = f.get(a, c, yy);
+                    if (s.isAir() || !s.getFluidState().isEmpty() || s.hasBlockEntity())
+                        continue;
+                    BlockState worn = covered[a] ? ruin.lamp(s, here.getX(), yy, here.getZ()) : s;
+                    if (worn == s)
+                        worn = ruin.aged(s, here.getX(), yy, here.getZ());
+                    if (worn != s)
+                        f.set(a, c, yy, worn);
+                }
+                if (covered[a] && c >= lo && c <= hi && !station) {
+                    if (!track && level.getBlockState(over).isAir() && ruin.lost(here.getX(), beds[a], here.getZ(), 0.07))
+                        level.setBlock(over, ruin.rubble(null, here.getX(), over.getY(), here.getZ()), 2);
+                    for (int yy = beds[a] + 3; yy <= beds[a] + CLEAR + 1; yy++)
+                        if (f.get(a, c, yy).isAir() && f.get(a, c, yy + 1).canOcclude() && ruin.lost(here.getX(), yy, here.getZ(), 0.08))
+                            f.set(a, c, yy, Blocks.COBWEB.defaultBlockState());
+                }
+            }
+        ruin.grow(level, trees);
+        // vines down the faces of a viaduct
+        for (int side = 0; side < 2; side++)
+            for (int a = 0; a < 16; a++) {
+                int c = edge[side][a] + (side == 0 ? -1 : 1);
+                if (edge[side][a] >= 0 && beds[a] >= y + 3 && c >= 0 && c <= 15 && !owned(plan, f, a, c))
+                    ruin.hang(level, f.at(a, c, beds[a]).immutable(), f.across(side == 0 ? 1 : -1));
+            }
+    }
+
+    private static boolean owned(StationDrawing.Plan plan, Frame f, int a, int c) {
+        BlockPos at = f.at(a, c, 0);
+        return plan != null && plan.owns(at.getX(), at.getZ());
+    }
+
+    /** A wall, a fence, a pane: what a parapet is made of but over a street, where it is a plate. */
+    private static boolean joins(BlockState s) {
+        return s.getBlock() instanceof WallBlock || s.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock;
+    }
+
+    private static boolean upright(BlockState s) {
+        return joins(s) || s.canOcclude();
+    }
+
+    /** What is left of a wall or a fence at the end of a gap in it: its arm that way in. */
+    private static void ends(Frame f, int a, int c, int y, RailRuin ruin, long line, int w0) {
+        BlockState s = f.get(a, c, y);
+        if (!joins(s))
+            return;
+        for (int step = -1; step <= 1; step += 2) {
+            boolean open = a + step >= 0 && a + step <= 15 ? !upright(f.get(a + step, c, y)) : ruin.edgeGone(line, w0 + a + step);
+            if (open)
+                s = RailRuin.endAt(s, f.along(step));
+        }
+        f.set(a, c, y, s);
+    }
+
     /** The deck of a stretch of arches made good from {@code from} to {@code to} across: its brick, its ballast, the air over it. */
     private static void deck(Frame f, Kit kit, int a, int bed, int from, int to) {
         for (int c = from; c <= to; c++) {
@@ -889,7 +1097,7 @@ public final class CountryRailDrawing {
                 f.set(a, c, bed + 1, kit.parapet(f.northSouth()));
                 f.clear(a, c, bed + 2, bed + CLEAR + TREE);
             } else {
-                f.set(a, c, bed, GRAVEL);
+                f.set(a, c, bed, bed());
                 f.clear(a, c, bed + 1, bed + CLEAR + TREE);
             }
         }
@@ -962,7 +1170,7 @@ public final class CountryRailDrawing {
                 f.set(a, c, bed + 1, kit.parapet(f.northSouth()));
                 f.clear(a, c, bed + 2, bed + CLEAR + TREE);
             } else {
-                f.set(a, c, bed, GRAVEL);
+                f.set(a, c, bed, bed());
                 f.clear(a, c, bed + 1, bed + CLEAR + TREE);
             }
         }
@@ -989,7 +1197,7 @@ public final class CountryRailDrawing {
                 f.set(a, c, bed + 1, kit.girder());
                 f.clear(a, c, bed + 2, bed + CLEAR + TREE);
             } else {
-                f.set(a, c, bed, GRAVEL);
+                f.set(a, c, bed, bed());
                 f.clear(a, c, bed + 1, bed + CLEAR + TREE);
             }
         }
@@ -1043,7 +1251,7 @@ public final class CountryRailDrawing {
                     for (int yy = y - 1; yy > floor && !f.solid(a, c, yy); yy--)
                         f.set(a, c, yy, STONE);
             }
-            f.set(a, c, y, GRAVEL);
+            f.set(a, c, y, bed());
         }
         // the shoulders, then the sides of a cutting, one up for each block out
         for (int side = -1; side <= 1; side += 2)
@@ -1105,7 +1313,7 @@ public final class CountryRailDrawing {
             int in = Math.min(c - lo, hi - c), drop = Math.max(0, Math.min(low ? 1 : 2, deepest) - in), roof = crown - drop;
             if (!span && !f.solid(a, c, y - 1))
                 f.set(a, c, y - 1, BRICKS);
-            f.set(a, c, y, raised ? BRICKS : GRAVEL);
+            f.set(a, c, y, raised ? BRICKS : bed());
             f.clear(a, c, y + 1, roof - 1);
             if (drop > 0) { // the haunch: an upturned stair, its back to the wall, and brick over it
                 f.set(a, c, roof, STONE_KIT.shoulder(c - lo < hi - c ? toLow : toLow.getOpposite()));
@@ -1148,7 +1356,7 @@ public final class CountryRailDrawing {
             boolean nothing = on.isAir() || !on.getFluidState().isEmpty() || on.canBeReplaced();
             if (!f.solid(a, c, y - 1))
                 f.set(a, c, y - 1, BRICKS);
-            f.set(a, c, y, nothing ? GRAVEL : on.is(Blocks.DIRT_PATH) || on.is(BlockTags.DIRT) ? COARSE : STONE);
+            f.set(a, c, y, nothing ? bed() : on.is(Blocks.DIRT_PATH) || on.is(BlockTags.DIRT) ? COARSE : STONE);
         }
     }
 
@@ -1179,7 +1387,7 @@ public final class CountryRailDrawing {
                 long h = net.minecraft.util.Mth.getSeed(w0 + a, c, piece.line() * 2 + (ns ? 1 : 0)) ^ roll;
                 BlockState on = f.get(a, c, y);
                 if (on.is(BlockTags.DIRT) || on.is(Blocks.DIRT_PATH)) {
-                    f.set(a, c, y, Math.floorMod(h >>> 8, 3) == 0 ? GRAVEL : COARSE);
+                    f.set(a, c, y, Math.floorMod(h >>> 8, 3) == 0 ? bed() : COARSE);
                     for (int yy = y + 1; yy <= y + 2; yy++) {
                         BlockState grown = f.get(a, c, yy);
                         if (!grown.isAir() && grown.canBeReplaced() && grown.getFluidState().isEmpty())
@@ -1322,8 +1530,9 @@ public final class CountryRailDrawing {
      * the middle of the platform (gold three in from the buffers where the track ends here: the train waits, then
      * goes back), and a sign beside that rail on the side away from its platform, whose first line the mod announces;
      * with a train mod that has a train to stand on rails (Choo Choo), at the odds {@code cities.railways.oddsOfTrain},
-     * a train waiting where a track ends here (never on a track that runs on through: it would stand in the way of
-     * every train), facing out of the station, its carriages behind it toward the buffers.
+     * a train waiting where a track ends here, facing out of the station, its carriages behind it toward the buffers;
+     * and, in a world made with 8.2, at the odds {@code roads.kinds.railways.throughTrains} one on each track of a
+     * station the line runs on through.
      */
     private static void trainMods(CountryRail rail, CityWorldGenerator generator, WorldGenLevel level, ChunkAccess chunk,
             CountryRail.Piece piece) {
@@ -1331,7 +1540,8 @@ public final class CountryRailDrawing {
         if (settings == null)
             return;
         boolean stops = Railway.marksStops(settings.stops());
-        boolean trains = settings.oddsOfTrain() > 0 && Railway.anyTrain();
+        double through = generator.flatWalls ? generator.getSettings().countryRailways.throughTrains() : 0;
+        boolean trains = (settings.oddsOfTrain() > 0 || through > 0) && Railway.anyTrain();
         if (!stops && !trains)
             return;
         boolean ns = piece.northSouth();
@@ -1342,6 +1552,7 @@ public final class CountryRailDrawing {
                 me.daddychurchill.CityWorld.Support.PlaceNames.at(generator, at[0], at[1]), 15);
         int carriages = Math.max(0, Math.min(4, generator.getSettings().trainCarriages));
         RailShape shape = ns ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST;
+        boolean stands = RailRuin.stands(generator, pos.x, pos.z); // (a ruin's train goes nowhere by itself)
         for (int t = 0; t < piece.tracks(); t++) {
             // (on vanilla rails only: a track in a train mod's own track has that mod's stations and trains)
             if (CountryTrack.kitFor(rail, generator, piece, t, null) != null)
@@ -1359,14 +1570,14 @@ public final class CountryRailDrawing {
                     y = railAt(generator, f, a, c);
                 }
                 if (y != Integer.MIN_VALUE && a >= 0 && a < 16) {
-                    f.set(a, c, y - 1, (terminus ? Blocks.GOLD_BLOCK : Blocks.LAPIS_BLOCK).defaultBlockState());
+                    f.set(a, c, y - 1, (terminus ? Railway.terminusBlock() : Railway.stopBlock()).getBlockState());
                     f.set(a, c, y, withRailShape(Railway.stopRail().getBlockState(), shape));
                     int sc = t == 0 ? c + 1 : c - 1;
                     if (f.get(a, sc, y).isAir() && f.solid(a, sc, y - 1))
                         sign(f, a, sc, y, ns ? (t == 0 ? 4 : 12) : (t == 0 ? 8 : 0), name, terminus ? "terminus" : "");
                 }
             }
-            if (trains && terminus && piece.half() == (!low ? 0 : 1)) {
+            if (trains && settings.oddsOfTrain() > 0 && terminus && piece.half() == (!low ? 0 : 1)) {
                 me.daddychurchill.CityWorld.Support.Odds odds = new me.daddychurchill.CityWorld.Support.Odds(generator.getWorldSeed()
                         ^ (0x3C6EF372FE94F82BL * piece.line() + 0x1F83D9ABL * piece.platmap() + (ns ? 0x5BE0CD19L : 0) + t));
                 if (!odds.playOdds(settings.oddsOfTrain()))
@@ -1377,9 +1588,40 @@ public final class CountryRailDrawing {
                 if (y == Integer.MIN_VALUE)
                     continue;
                 BlockPos head = f.at(a, c, y).immutable();
-                Railway.parkTrain(chunk, 0, head.getX(), y, head.getZ(), ns ? 0 : sign, ns ? sign : 0, carriages, room, odds);
+                Railway.parkTrain(chunk, 0, head.getX(), y, head.getZ(), ns ? 0 : sign, ns ? sign : 0, carriages, room, odds, stands);
+            }
+            // A station the line runs on through (roads.kinds.railways.throughTrains, 8.2):
+            // a train at the middle of the platform, the first track's facing up the line and the second's down it,
+            // its carriages behind it. Its own draw, apart from the terminus's, so no world's trains move.
+            if (trains && !terminus && through > 0 && piece.half() == (t == 0 ? 1 : 0)) {
+                // (hashed, and the chance read from the hash: seeds a few bits apart give an Odds whose first draws
+                // agree, and at 0.5 both tracks of two stations a line apart all came up empty together)
+                long h = mix64(generator.getWorldSeed() ^ 0x510E527FADE682D1L * piece.line()
+                        ^ mix64(0x9B05688CL * piece.platmap() + (ns ? 0x5BE0CD19L : 0) + t));
+                if ((h >>> 11) * 0x1.0p-53 >= through)
+                    continue;
+                me.daddychurchill.CityWorld.Support.Odds odds = new me.daddychurchill.CityWorld.Support.Odds(h);
+                int room = (int) Math.ceil(Railway.SPACING * carriages);
+                int sign = t == 0 ? 1 : -1, a = t == 0 ? Math.min(room, 15) : 15 - Math.min(room, 15);
+                int y = railAt(generator, f, a, c);
+                if (y == Integer.MIN_VALUE)
+                    continue;
+                BlockPos head = f.at(a, c, y).immutable();
+                Railway.parkTrain(chunk, 0, head.getX(), y, head.getZ(), ns ? 0 : sign, ns ? sign : 0, carriages, room, odds, stands);
             }
         }
+    }
+
+    /** What the rails lie on: gravel, or the bed a pack gives the look ({@code #cityworld:rail/bed}, 8.2). */
+    private static BlockState bed() {
+        return Railway.bed().getBlockState();
+    }
+
+    /** A 64-bit mix (splitmix64's finaliser): neighbouring inputs give unrelated outputs. */
+    private static long mix64(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 
     /** The height of the rail at a column of the line, or {@code Integer.MIN_VALUE}: none there. */

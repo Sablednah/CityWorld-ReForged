@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "business"
+  ],
+  "weight": 3,
+  "form": "letters",
+  "colors": [
+    "#e4e9ee",
+    "#33393f",
+    "#20252a"
+  ],
+  "bold": true,
+  "upper": true,
+  "lit": "some"
+}

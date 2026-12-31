@@ -152,16 +152,17 @@ public final class BuildingCatalog {
      * the {@code layout} of a floor ({@code walls}, {@code columns}, {@code open}).
      */
     public record Interior(Optional<Hall> hall, List<String> ground, List<String> floors, List<String> top,
-            List<String> basement, Optional<String> layout) {
+            List<String> basement, Optional<String> layout, boolean planned) {
         public static final Interior DEFAULT = new Interior(Optional.empty(), List.of(), List.of(), List.of(), List.of(),
-                Optional.empty());
+                Optional.empty(), true);
         public static final Codec<Interior> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Hall.CODEC.optionalFieldOf("hall").forGetter(Interior::hall),
                 Codec.STRING.listOf().optionalFieldOf("ground", List.of()).forGetter(Interior::ground),
                 Codec.STRING.listOf().optionalFieldOf("floors", List.of()).forGetter(Interior::floors),
                 Codec.STRING.listOf().optionalFieldOf("top", List.of()).forGetter(Interior::top),
                 Codec.STRING.listOf().optionalFieldOf("basement", List.of()).forGetter(Interior::basement),
-                Codec.STRING.optionalFieldOf("layout").forGetter(Interior::layout))
+                Codec.STRING.optionalFieldOf("layout").forGetter(Interior::layout),
+                Codec.BOOL.optionalFieldOf("planned", true).forGetter(Interior::planned))
                 .apply(i, Interior::new));
     }
 

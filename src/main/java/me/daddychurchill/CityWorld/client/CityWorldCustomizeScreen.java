@@ -92,10 +92,15 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     private CityWorldSettingsData.Subways.Trains subwayTrains = CityWorldSettingsData.Subways.Trains.DEFAULT; // (the same)
     private double oddsOfPristineBuilding, overgrowthIntensity; // carried through untouched (no picker yet)
     private double overgrowthMoss;
-    // decay group — carried through untouched (the world style sets these; datapack tunes them, no picker yet)
+    // decay group: the two intensities have one row, Decay amount (8.2); the rest is carried through untouched
     private double buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad;
     /** {@code zones}: the mix, the size and what a zone follows. */
     private CityWorldSettingsData.Zones zones = CityWorldSettingsData.Zones.DEFAULT;
+    /** {@code decay.railways} (8.2): no row, carried through as it came. */
+    private CityWorldSettingsData.RailDecay railDecay = CityWorldSettingsData.RailDecay.DEFAULT;
+    private CityWorldSettingsData.HighwayDecay highwayDecay = CityWorldSettingsData.HighwayDecay.DEFAULT;
+    private double brokenCables = CityWorldSettingsData.Decay.DEFAULT_CABLES;
+    private double freestandingDecay = CityWorldSettingsData.Decay.DEFAULT_FREESTANDING;
     /** {@code decay.vaults}, {@code decay.hiddenSpawners}: empty = as the style has it. */
     private java.util.Optional<Boolean> vaults = java.util.Optional.empty(),
             hiddenSpawners = java.util.Optional.empty();
@@ -114,6 +119,21 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     // interiors (7.4): the second pass's share and pets are rungs (Always and Rare are their defaults)
     private Chance clutter = Chance.ALWAYS, pets = Chance.RARE;
     private boolean roomFiles = true;
+    /** Carried through as loaded: the planned flats' settings have no rows here yet. */
+    private CityWorldSettingsData.Flats flats = CityWorldSettingsData.Flats.DEFAULT;
+    /** Carried through as loaded: the strip lights' settings have no rows here. */
+    private CityWorldSettingsData.Lights lights = CityWorldSettingsData.Lights.DEFAULT;
+    // (8.2) and how bathrooms and kitchens are fitted out: kept as they came, like the two above
+    private CityWorldSettingsData.Bathrooms bathrooms = CityWorldSettingsData.Bathrooms.DEFAULT;
+    private CityWorldSettingsData.Kitchens kitchens = CityWorldSettingsData.Kitchens.DEFAULT;
+    private CityWorldSettingsData.Vacant vacant = CityWorldSettingsData.Vacant.DEFAULT;
+    private me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Civic civic = me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Civic.DEFAULT;
+    private me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Warehouses warehouses = me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Warehouses.DEFAULT;
+    private me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Factories factories = me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Factories.DEFAULT;
+    private boolean schematicInteriors = true;
+    /** Carried through as loaded: planned offices' and shops' settings have no rows here. */
+    private me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Offices plannedOffices = me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Offices.DEFAULT;
+    private me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Shops plannedShops = me.daddychurchill.CityWorld.worldgen.WorkplaceSettings.Shops.DEFAULT;
     private int gymLeaderLevel;
     // world
     private TreeStyle treeStyle;
@@ -286,6 +306,10 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         zones = data.zones();
         vaults = dk.vaults();
         hiddenSpawners = dk.hiddenSpawners();
+        railDecay = dk.railways();
+        highwayDecay = dk.highways();
+        brokenCables = dk.cables();
+        freestandingDecay = dk.freestanding();
 
         CityWorldSettingsData.Spawns s = data.spawns();
         spawnBeings = Chance.nearest(s.spawnBeings());
@@ -317,6 +341,17 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         clutter = Chance.nearest(r.interiors().clutter());
         pets = Chance.nearest(r.interiors().pets());
         roomFiles = r.interiors().roomFiles();
+        flats = r.interiors().flats();
+        lights = r.interiors().lights();
+        bathrooms = r.interiors().bathrooms();
+        kitchens = r.interiors().kitchens();
+        vacant = r.interiors().vacant();
+        civic = r.interiors().civic();
+        warehouses = r.interiors().warehouses();
+        factories = r.interiors().factories();
+        schematicInteriors = r.interiors().schematics();
+        plannedOffices = r.interiors().offices();
+        plannedShops = r.interiors().shops();
 
         CityWorldSettingsData.World w = data.world();
         treeStyle = w.treeStyle();
@@ -635,6 +670,12 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         // the buildings
         pair(row, onOff("Buildings", includeBuildings, v -> includeBuildings = v));
         pair(row, onOff("Building interiors", includeBuildingInteriors, v -> includeBuildingInteriors = v));
+        // 8.2: the names in big letters (cities.lots.signs.enabled; owner, 2026-12-28: "a toggle - some people will
+        // hate them"). Part of the cities settings, so a change of style keeps it as it was set
+        pair(row, tip(onOff("Names on buildings", cities.lots().signs().enabled(),
+                v -> cities = cities.withLots(cities.lots().withSigns(cities.lots().signs().withEnabled(v)))),
+                "A building's name in big letters on its wall over the street, so a street says what its buildings are. "
+                        + "Off: no names on the walls; shops keep their small hanging signs. For a new world."));
         pair(row, cycle("Max building floors", FLOOR_CHOICES, nearestFloors(maxBuildingFloors),
                 v -> Component.literal(String.valueOf(v)), v -> maxBuildingFloors = v));
         // one choice for the switch and for which schematics (7.4): off; CityWorld's and yours; yours only; yours
@@ -681,8 +722,15 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
         header(Say.tr("Decay and light"));
         pair(row, onOff("Working lights", includeWorkingLights, v -> includeWorkingLights = v));
         pair(row, onOff("Fires", includeFires, v -> includeFires = v));
-        pair(row, onOff("Decayed roads", includeDecayedRoads, v -> includeDecayedRoads = v));
-        pair(row, onOff("Decayed buildings", includeDecayedBuildings, v -> includeDecayedBuildings = v));
+        pair(row, onOff("Decayed roads", includeDecayedRoads, v -> {
+            includeDecayedRoads = v;
+            applyDecay();
+        }));
+        pair(row, onOff("Decayed buildings", includeDecayedBuildings, v -> {
+            includeDecayedBuildings = v;
+            applyDecay();
+        }));
+        pair(row, decayAmount());
         pair(row, onOff("Decayed nature", includeDecayedNature, v -> includeDecayedNature = v));
         pair(row, onOff("Overgrowth", includeOvergrowth, v -> includeOvergrowth = v));
         pair(row, onOff("Cap vines", capVines, v -> capVines = v));
@@ -695,9 +743,11 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                         + " plants and mossy stone are not changed."));
         // 7.7: zones. "Default" is the setting left alone: no zones, unless an installed pack's zones ask for a
         // share. A mix a preset holds that is none of these is kept as "Custom".
-        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Say::tr,
-                v -> zones = v.equals("Custom") ? zones
-                        : new CityWorldSettingsData.Zones(ZONE_MIXES.get(v), zones.size(), zones.by())),
+        pair(row, tip(cycle("Zones", zoneMixes(zones), zoneMixOf(zones), Say::tr, v -> {
+            zones = v.equals("Custom") ? zones
+                    : new CityWorldSettingsData.Zones(ZONE_MIXES.get(v), zones.size(), zones.by());
+            applyDecay();
+        }),
                 "Deals the world into areas: standing (as built), abandoned (as built, overgrown, nobody home) and"
                         + " ruined (decayed, overgrown, with all that an Apocalypse brings). Default: none, unless a"
                         + " datapack's own zones (themed cities, say) ask to be dealt. Off: none at all. Areas are"
@@ -846,9 +896,12 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 "With Improvement Minecarts, on vanilla track: every platform of the metro gets its stop block and a"
                         + " sign naming the station"));
         pair(row, tip(chance("Mainline parked trains", Chance.nearest(cities.railways().oddsOfTrain()),
-                v -> cities = cities.withRailways(cities.railways().withOddsOfTrain(v.value))),
-                "With a train mod that has trains to stand on rails (Choo Choo), on vanilla track: a mainline station's"
-                        + " odds of a train waiting where its line ends"));
+                v -> { // where a line ends, and along it
+                    cities = cities.withRailways(cities.railways().withOddsOfTrain(v.value));
+                    roads = roads.withKinds(roads.kinds().withRailways(roads.kinds().railways().withThroughTrains(v.value)));
+                }),
+                "With a train mod that has trains to stand on rails (Choo Choo), on vanilla track: a mainline station's odds of a"
+                        + " train waiting at its platforms"));
         pair(row, tip(chance("Metro parked trains", oddsOfTrain, v -> oddsOfTrain = v),
                 "With a train mod that has trains to stand on rails (Choo Choo), on vanilla track: a metro station's"
                         + " odds of a train waiting at a platform"));
@@ -946,7 +999,8 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 treasuresInMines, spawnersInMines, treasuresInBunkers, spawnersInBunkers, treasuresInSewers,
                 spawnersInSewers, treasuresInBuildings, oddsOfTreasureInMines.value, oddsOfTreasureInBunkers.value,
                 oddsOfTreasureInSewers.value, oddsOfTreasureInBuildings.value, oddsOfAlcoveInMines.value,
-                oddsOfFinds.value, new CityWorldSettingsData.Interiors(clutter.value, pets.value, roomFiles));
+                oddsOfFinds.value, new CityWorldSettingsData.Interiors(clutter.value, pets.value, roomFiles, flats, lights,
+                        bathrooms, kitchens, plannedOffices, plannedShops, vacant, civic, warehouses, factories, schematicInteriors));
         CityWorldSettingsData.World world = new CityWorldSettingsData.World(
                 treeStyle, spawnTrees.value, subSurfaceStyle, ruralnessLevel.value, maxBuildingFloors,
                 broadcastSpecialPlaces, announcedLandmarks, useModdedBiomes, wildDecoration, climateWarmth, biomeScale,
@@ -958,7 +1012,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
                 gymLeaderLevel);
         CityWorldSettingsData.Decay decay = new CityWorldSettingsData.Decay(
                 buildingDecayIntensity, roadDecayIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults,
-                hiddenSpawners);
+                hiddenSpawners, railDecay, highwayDecay, brokenCables, freestandingDecay);
         CityWorldSettingsData.Subways subways = new CityWorldSettingsData.Subways(includeSubways, spawnersInSubways,
                 subwayStops, oddsOfTrain.value, trainCarriages, smoothBends, electricSubways, stationCharge, subwayTrack,
                 subwayBendRadius, subwayLoops, subwayTrains);
@@ -1142,11 +1196,14 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     /** Disable + tooltip a widget whose setting the current world style locks, so it reads as "you can't
      *  change this here — the style forces it". */
     private void greyIfLocked(AbstractWidget w, String label) {
-        if (lockedKeys.contains(label)) {
-            w.active = false;
-            stick(w, net.minecraft.client.gui.components.Tooltip
-                    .create(Say.tr("Locked by the %s style", styleLabel(style))));
-        }
+        if (lockedKeys.contains(label))
+            lockedByStyle(w);
+    }
+
+    private void lockedByStyle(AbstractWidget w) {
+        w.active = false;
+        stick(w, net.minecraft.client.gui.components.Tooltip
+                .create(Say.tr("Locked by the %s style", styleLabel(style))));
     }
 
     /** The building heights the picker offers. The setting is a free int in the datapack, so a
@@ -1198,6 +1255,93 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
             case 38 -> Say.tr("about 13%");
             default -> Say.tr("threshold 0.%s", threshold);
         };
+    }
+
+    // ---- how hard decay strikes (8.2; decay.buildingIntensity and decay.roadIntensity in one row) ----
+
+    /**
+     * What the row offers: buildings and roads at once. {@link #AS_IS} is the setting left alone, which is 100% where
+     * Decayed roads or buildings are switched on, and the Apocalypse's own (50%, its roads 40%) in one and in a
+     * ruined zone; so where that is what it means, 1.0 cannot be asked for by number and 110% stands for it.
+     */
+    private record Decay(double buildings, double roads) {
+    }
+
+    private static final Decay AS_IS = new Decay(CityWorldSettingsData.Decay.DEFAULT_INTENSITY,
+            CityWorldSettingsData.Decay.DEFAULT_INTENSITY);
+    private static final List<Decay> DECAY_AMOUNTS = List.of(new Decay(0.25, 0.25), new Decay(0.5, 0.5),
+            new Decay(0.75, 0.75), AS_IS, new Decay(1.5, 1.5), new Decay(2.0, 2.0));
+    private static final List<Decay> GENTLE_DECAY_AMOUNTS = List.of(new Decay(0.25, 0.25), AS_IS,
+            new Decay(0.75, 0.75), new Decay(1.1, 1.1), new Decay(1.5, 1.5), new Decay(2.0, 2.0));
+
+    private CycleButton<Decay> decayAmountRow;
+
+    /** The two intensities as they stand, which may be a preset's own pair. */
+    private Decay decayNow() {
+        return new Decay(buildingDecayIntensity, roadDecayIntensity);
+    }
+
+    /** The choices, and after them the pair the settings hold where it is none of these. */
+    private List<Decay> decayAmounts(List<Decay> choices) {
+        if (choices.contains(decayNow()))
+            return choices;
+        List<Decay> widened = new ArrayList<>(choices);
+        widened.add(decayNow());
+        return widened;
+    }
+
+    /** Whether the world's decay left alone is an Apocalypse's: in one, and where only ruined zones decay. */
+    private boolean gentleDecay() {
+        return style == WorldStyle.APOCALYPSE || !includeDecayedRoads && !includeDecayedBuildings;
+    }
+
+    /** Whether anything in the world decays: a style that decays, one of the two switches, or zones dealt ruined. */
+    private boolean decays() {
+        return style == WorldStyle.APOCALYPSE || style == WorldStyle.DESTROYED || includeDecayedRoads
+                || includeDecayedBuildings || zones.mix().isPresent() && shares(zones.mix().get()).keySet().stream()
+                        .anyMatch(id -> !id.equals("cityworld:standing") && !id.equals("cityworld:abandoned"));
+    }
+
+    private Component decayLabel(Decay v) {
+        if (!decays())
+            return Say.tr("None");
+        if (style == WorldStyle.DESTROYED) // the style's own, whatever the settings say
+            return Component.literal("110%");
+        if (v.equals(AS_IS) && gentleDecay())
+            return Component.literal(percent(me.daddychurchill.CityWorld.CityWorldSettings.APOCALYPSE_BUILDING_DECAY));
+        return Component.literal(v.buildings() == v.roads() ? percent(v.buildings())
+                : percent(v.buildings()) + " / " + percent(v.roads()));
+    }
+
+    private static String percent(double share) {
+        return Math.round(share * 100) + "%";
+    }
+
+    private AbstractWidget decayAmount() {
+        decayAmountRow = CycleButton.<Decay>builder(this::decayLabel)
+                .withValues(this::gentleDecay, decayAmounts(DECAY_AMOUNTS), decayAmounts(GENTLE_DECAY_AMOUNTS)).withInitialValue(decayNow())
+                .create(0, 0, WIDTH, HEIGHT, Say.tr("Decay amount"), (b, v) -> {
+                    buildingDecayIntensity = v.buildings();
+                    roadDecayIntensity = v.roads();
+                    keepTip(b);
+                });
+        decayAmountRow.setValue(decayNow());
+        tip(decayAmountRow, "How much of a decayed building or road has gone: the number and size of the holes. An"
+                + " Apocalypse is 50% unless you change it, any other decayed world 100%. Needs Decayed roads, Decayed"
+                + " buildings or ruined Zones. A settings file can set buildings and roads apart"
+                + " (decay.buildingIntensity, decay.roadIntensity).");
+        if (style == WorldStyle.DESTROYED)
+            lockedByStyle(decayAmountRow);
+        applyDecay();
+        return decayAmountRow;
+    }
+
+    /** The row says None and is greyed while nothing decays, and what it says follows the switches beside it. */
+    private void applyDecay() {
+        if (decayAmountRow == null)
+            return;
+        decayAmountRow.setValue(decayNow()); // (says its label again)
+        decayAmountRow.active = decays() && style != WorldStyle.DESTROYED;
     }
 
     private static final Double[] MOSS_CHOICES = { 0.0, 0.25, 0.5, 0.75, 1.0 };
@@ -1639,7 +1783,7 @@ public class CityWorldCustomizeScreen extends OptionsSubScreen {
     static {
         SHORT.put("World", List.of("Style", "Signs and names", "Land", "Terrain from", "Nether", "End"));
         SHORT.put("Cities", List.of("City spacing", "City size", "Highways", "Buildings", "Building interiors",
-                "Max building floors"));
+                "Names on buildings", "Max building floors"));
         SHORT.put("Land", List.of("Rivers", "Oceans", "Seas", "Caves"));
         SHORT.put("Transport", List.of("Roads", "Road styles", "Mainline railways", "Metro"));
         SHORT.put("Feel", List.of("Decayed buildings", "Overgrowth", "Zones", "Wild animals"));

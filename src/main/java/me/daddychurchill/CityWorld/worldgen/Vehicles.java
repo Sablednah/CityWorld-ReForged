@@ -35,7 +35,8 @@ import net.minecraft.world.level.chunk.ProtoChunk;
  * its origin (so it stands in the middle of a bay), {@code requires_mod} (its pack), and its {@code parts} by slot:
  * IV gives a vehicle loaded from data only the parts its data names — a player's spawn adds the defaults — so a file
  * lists the wheels, seats, engine and the rest, each with the sub names to choose from (one pick per part per vehicle,
- * so the seats match). {@code fuel_capacity} holds a parked vehicle's fuel to its tank. A vehicle's starting
+ * so the seats match). {@code fuel_capacity} holds a parked vehicle's fuel to its tank, and {@code weight} (8.2; 1 when
+ * left out) is how often it is parked beside the others of its kind. A vehicle's starting
  * variables (a crafted car comes with its doors and bonnet open) are left out: a parked car has its doors shut.
  *
  * <p>A vehicle is written as entity data into the chunk being generated ({@link ProtoChunk#addEntity(CompoundTag)}):
@@ -56,7 +57,7 @@ public final class Vehicles {
     }
 
     public record Vehicle(String vehicle, String kind, List<String> paints, double centre, Optional<String> requiresMod,
-            int fuelCapacity, List<Part> parts, Optional<String> data) {
+            int fuelCapacity, List<Part> parts, Optional<String> data, double weight) {
         public static final Codec<Vehicle> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("vehicle").forGetter(Vehicle::vehicle),
                 Codec.STRING.fieldOf("kind").forGetter(Vehicle::kind),
@@ -65,7 +66,8 @@ public final class Vehicles {
                 Codec.STRING.optionalFieldOf("requires_mod").forGetter(Vehicle::requiresMod),
                 Codec.INT.optionalFieldOf("fuel_capacity", 0).forGetter(Vehicle::fuelCapacity),
                 Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(Vehicle::parts),
-                Codec.STRING.optionalFieldOf("data").forGetter(Vehicle::data))
+                Codec.STRING.optionalFieldOf("data").forGetter(Vehicle::data),
+                Codec.doubleRange(0, 1000).optionalFieldOf("weight", 1.0).forGetter(Vehicle::weight))
                 .apply(i, Vehicle::new));
 
         /**
@@ -122,6 +124,23 @@ public final class Vehicles {
         return byKind.containsKey(kind);
     }
 
+    /** One of a kind's vehicles by weight; an even pick, drawn as it always was, while no file gives one. */
+    private static Vehicle pick(List<Vehicle> list, Odds odds) {
+        double all = 0;
+        boolean even = true;
+        for (Vehicle v : list) {
+            all += v.weight();
+            even &= v.weight() == 1;
+        }
+        if (even || all <= 0)
+            return list.get(odds.getRandomInt(list.size()));
+        double at = odds.getRandomDouble() * all;
+        for (Vehicle v : list)
+            if ((at -= v.weight()) < 0)
+                return v;
+        return list.get(list.size() - 1);
+    }
+
     /**
      * Parks a vehicle of that kind, its wheelbase centred on ({@code x}, {@code z}) and its wheels on {@code y} (world
      * coordinates), heading {@code heading} degrees (0 south, 90 east, 180 north, 270 west: IV's yaw), with the brake
@@ -133,7 +152,7 @@ public final class Vehicles {
         List<Vehicle> list = byKind.get(kind);
         if (list == null || list.isEmpty())
             return false;
-        Vehicle v = list.get(odds.getRandomInt(list.size()));
+        Vehicle v = pick(list, odds);
         heading = safeHeading(heading);
         double rad = Math.toRadians(heading);
         // the origin sits `centre` behind the wheelbase's middle: forward is (sin, cos) in IV's yaw; an Ultimate Car

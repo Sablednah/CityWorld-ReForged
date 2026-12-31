@@ -488,7 +488,8 @@ public record CityWorldSettingsData(
      * Road furniture and bridges (Macaw's Roads and Streets, Macaw's Bridges; every pool empty without them, and then
      * nothing is drawn). {@code driveOnLeft}: the side traffic keeps to, which puts every road sign on the driver's
      * side — false the right (most of the world, the US), true the left (the UK). {@code speedLimitUrban} /
-     * {@code speedLimitRural}: a built platmap's limit and a country one's (in tens, 10–120: the signs the mod has),
+     * {@code speedLimitRural}: a built platmap's limit and a country one's (in tens, 10–120: the signs the mod has;
+     * 0: what the signs' country drives at, RoadLot.limit),
      * signed in a pair, back to back across the road, where the limit changes, and repeated as a pair on one
      * straight stretch in {@code oddsOfSpeedRepeat}. {@code skybridges} between the upper floors of two neighbouring
      * towers of at least {@code skybridgeMinFloors}, one pair in {@code oddsOfSkybridge} — survivors' ways about a
@@ -514,14 +515,14 @@ public record CityWorldSettingsData(
                     wildBridgeRegion, vehicles, carParks, Kinds.DEFAULT);
         }
 
-        public static final Roads DEFAULT = new Roads(false, 50, 30, Odds.oddsUnlikely,
+        public static final Roads DEFAULT = new Roads(false, 0, 0, Odds.oddsUnlikely,
                 false, Odds.oddsSomewhatLikely, 6, Odds.oddsSomewhatLikely, true, 8, 48, Odds.oddsLikely, 32, Vehicles.DEFAULT,
                 CarParks.DEFAULT);
 
         public static final Codec<Roads> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("driveOnLeft", false).forGetter(Roads::driveOnLeft),
-                Codec.INT.optionalFieldOf("speedLimitUrban", 50).forGetter(Roads::speedLimitUrban),
-                Codec.INT.optionalFieldOf("speedLimitRural", 30).forGetter(Roads::speedLimitRural),
+                Codec.INT.optionalFieldOf("speedLimitUrban", 0).forGetter(Roads::speedLimitUrban),
+                Codec.INT.optionalFieldOf("speedLimitRural", 0).forGetter(Roads::speedLimitRural),
                 Codec.DOUBLE.optionalFieldOf("oddsOfSpeedRepeat", Odds.oddsUnlikely).forGetter(Roads::oddsOfSpeedRepeat),
                 Codec.BOOL.optionalFieldOf("skybridges", false).forGetter(Roads::skybridges),
                 Codec.DOUBLE.optionalFieldOf("oddsOfSkybridge", Odds.oddsSomewhatLikely).forGetter(Roads::oddsOfSkybridge),
@@ -674,13 +675,17 @@ public record CityWorldSettingsData(
      *                       beside them, a door from one to the other (0: never; the others are told the way by a board)
      * @param oneBuilding    the share of those joined stations whose building and subway hall are one building: the
      *                       station's, in its kind's materials, over both lots, the way down inside its concourse
+     * @param throughTrains  the chance a train stands at a station the line runs on through, on each of its tracks
+     *                       (8.2, in worlds made with it; 0: never. A train may stand where a track ends whatever
+     *                       this says: {@code cities.railways.oddsOfTrain}). The owner, 2026-12-29: "have mainline
+     *                       trains wait at stations along the line too"; until then only a pack that asked had them
      */
     public record CountryRailways(boolean enabled, int every, int stationEvery, int longestRun, int longestViaduct,
             int doubleTrack, int poweredEvery, boolean northSouth, boolean gates, Arches arches, int panelEvery,
-            double joinSubway, double oneBuilding) {
+            double joinSubway, double oneBuilding, double throughTrains) {
 
         public static final CountryRailways DEFAULT = new CountryRailways(false, 4, 4, 24, 640, 5, 24, true, true,
-                Arches.DEFAULT, 6, 0.5, 0.5);
+                Arches.DEFAULT, 6, 0.5, 0.5, Subways.TRAIN_ODDS);
 
         public static final Codec<CountryRailways> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("enabled", false).forGetter(CountryRailways::enabled),
@@ -695,17 +700,23 @@ public record CityWorldSettingsData(
                 Arches.CODEC.optionalFieldOf("arches", Arches.DEFAULT).forGetter(CountryRailways::arches),
                 Codec.intRange(0, 64).optionalFieldOf("panelEvery", 6).forGetter(CountryRailways::panelEvery),
                 Codec.doubleRange(0, 1).optionalFieldOf("joinSubway", 0.5).forGetter(CountryRailways::joinSubway),
-                Codec.doubleRange(0, 1).optionalFieldOf("oneBuilding", 0.5).forGetter(CountryRailways::oneBuilding)
+                Codec.doubleRange(0, 1).optionalFieldOf("oneBuilding", 0.5).forGetter(CountryRailways::oneBuilding),
+                Codec.doubleRange(0, 1).optionalFieldOf("throughTrains", Subways.TRAIN_ODDS).forGetter(CountryRailways::throughTrains)
         ).apply(i, CountryRailways::new));
 
         public CountryRailways withEnabled(boolean v) {
             return new CountryRailways(v, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery, northSouth,
-                    gates, arches, panelEvery, joinSubway, oneBuilding);
+                    gates, arches, panelEvery, joinSubway, oneBuilding, throughTrains);
+        }
+
+        public CountryRailways withThroughTrains(double v) {
+            return new CountryRailways(enabled, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery,
+                    northSouth, gates, arches, panelEvery, joinSubway, oneBuilding, v);
         }
 
         public CountryRailways withArches(Arches v) {
             return new CountryRailways(enabled, every, stationEvery, longestRun, longestViaduct, doubleTrack, poweredEvery,
-                    northSouth, gates, v, panelEvery, joinSubway, oneBuilding);
+                    northSouth, gates, v, panelEvery, joinSubway, oneBuilding, throughTrains);
         }
     }
 
@@ -824,6 +835,169 @@ public record CityWorldSettingsData(
      * a style that IS a terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it.
      */
     /**
+     * The gardens of a neighbourhood's houses ({@code cities.lots.gardens}, 8.2; worlds made with 8.2 or later).
+     * A house beside a road has, by {@code fenced}, a garden round it: a picket fence
+     * ({@code #cityworld:fittings/garden_fence}, empty as shipped), a plain wooden fence or a hedge
+     * ({@code #cityworld:fittings/hedge}), in the shares {@code picket}, {@code fence} and {@code hedge}; a gate
+     * on the road, a path to the front door, and by {@code mailboxes} a mailbox beside the gate when a pack has
+     * one ({@code #cityworld:fittings/house_mailbox}). A lot in the middle of a block, behind the houses, is by
+     * {@code backYards} the back yard of one of them, and by {@code shared} halved between two; a yard's part
+     * has a tree by {@code trees}, and by {@code sandGardens} is a sand garden (the zen garden's palette parts).
+     * {@code steppingStones}: the share of gardens whose way to the door is a pack's thin stepping stones.
+     */
+    public record Gardens(boolean enabled, double fenced, double picket, double fence, double hedge, double backYards,
+            double shared, double mailboxes, double trees, double steppingStones, double sandGardens) {
+        public static final Gardens DEFAULT = new Gardens(true, 0.85, 1.0, 1.0, 1.0, 0.6, 0.3, 0.7, 0.5, 0.3, 0.2);
+        public static final Codec<Gardens> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", true).forGetter(Gardens::enabled),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("fenced", 0.85).forGetter(Gardens::fenced),
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("picket", 1.0).forGetter(Gardens::picket),
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("fence", 1.0).forGetter(Gardens::fence),
+                Codec.doubleRange(0.0, 100.0).optionalFieldOf("hedge", 1.0).forGetter(Gardens::hedge),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("backYards", 0.6).forGetter(Gardens::backYards),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("shared", 0.3).forGetter(Gardens::shared),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("mailboxes", 0.7).forGetter(Gardens::mailboxes),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("trees", 0.5).forGetter(Gardens::trees),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("steppingStones", 0.3).forGetter(Gardens::steppingStones),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("sandGardens", 0.2).forGetter(Gardens::sandGardens))
+                .apply(i, Gardens::new));
+    }
+
+    /**
+     * How big the names on buildings are ({@code cities.lots.signs.sizes}, 8.2). A sign is one of three sizes, a capital
+     * letter {@code small}, {@code normal} or {@code large} blocks tall; {@code kinds} gives the shares of the three for
+     * a kind of building, or for its group ({@code homes}, {@code business}, {@code trade}, {@code works},
+     * {@code civic}), or for {@code any} other. The whole sign, its board included, keeps to {@code widest} of the front
+     * it stands on, to {@code covers} square blocks for each block of that front, to {@code longest} blocks and to
+     * {@code tallest} blocks of height; where it does not fit it is made a size smaller, and at the smallest it may be
+     * set on two lines or its letters be down to {@code least} blocks tall.
+     * {@code boldest} is the largest size that may be bold ({@code none}, {@code small}, {@code normal},
+     * {@code large}): heavy letters of any height read as shouting.
+     *
+     * <p>The numbers are from the owner's own look at four signs (2026-12-28): the one he loved had strokes 0.21 blocks
+     * thick, was a third of its front long and covered 0.5 square blocks for each block of it; three he found too big were
+     * two thirds of theirs and more, in strokes of 0.29 to 0.43, and covered 1.0, 2.0 and 2.2.
+     */
+    public record SignSizes(double small, double normal, double large, java.util.Map<String, SizeShares> kinds, double least,
+            double widest, double covers, double longest, double tallest, String boldest) {
+        /** The shares of the three sizes among some buildings, against each other. */
+        public record SizeShares(double small, double normal, double large) {
+            public static final Codec<SizeShares> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.doubleRange(0.0, 1000.0).optionalFieldOf("small", 0.0).forGetter(SizeShares::small),
+                    Codec.doubleRange(0.0, 1000.0).optionalFieldOf("normal", 0.0).forGetter(SizeShares::normal),
+                    Codec.doubleRange(0.0, 1000.0).optionalFieldOf("large", 0.0).forGetter(SizeShares::large))
+                    .apply(i, SizeShares::new));
+        }
+
+        public static final java.util.Map<String, SizeShares> KINDS = java.util.Map.of(
+                "any", new SizeShares(2, 6, 2),
+                "subway", new SizeShares(1, 0, 0),
+                "homes", new SizeShares(6, 3, 1),
+                "civic", new SizeShares(1, 4, 5),
+                "tower", new SizeShares(1, 4, 5),
+                "offices", new SizeShares(1, 5, 4));
+        public static final SignSizes DEFAULT = new SignSizes(0.75, 1.0, 1.5, KINDS, 0.45, 0.65, 0.65, 24.0, 1.8, "small");
+        public static final Codec<SignSizes> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.1, 8.0).optionalFieldOf("small", 0.75).forGetter(SignSizes::small),
+                Codec.doubleRange(0.1, 8.0).optionalFieldOf("normal", 1.0).forGetter(SignSizes::normal),
+                Codec.doubleRange(0.1, 8.0).optionalFieldOf("large", 1.5).forGetter(SignSizes::large),
+                Codec.unboundedMap(Codec.STRING, SizeShares.CODEC).optionalFieldOf("kinds", KINDS).forGetter(SignSizes::kinds),
+                Codec.doubleRange(0.1, 8.0).optionalFieldOf("least", 0.45).forGetter(SignSizes::least),
+                Codec.doubleRange(0.05, 1.0).optionalFieldOf("widest", 0.65).forGetter(SignSizes::widest),
+                Codec.doubleRange(0.05, 8.0).optionalFieldOf("covers", 0.65).forGetter(SignSizes::covers),
+                Codec.doubleRange(2.0, 32.0).optionalFieldOf("longest", 24.0).forGetter(SignSizes::longest),
+                Codec.doubleRange(0.5, 8.0).optionalFieldOf("tallest", 1.8).forGetter(SignSizes::tallest),
+                Codec.STRING.optionalFieldOf("boldest", "small").forGetter(SignSizes::boldest))
+                .apply(i, SignSizes::new));
+    }
+
+    /**
+     * What is left of the names on buildings in a ruin ({@code cities.lots.signs.ruin}, 8.2): {@code share} of the signs
+     * are still there, none of them lit. {@code letters}: the chance of each letter to be gone, its gap left;
+     * {@code hanging}: of the signs, those with a letter slipped down or hanging by a corner; {@code askew}: those that
+     * hang by one end; {@code boards}: of the boards, those with a corner or an end broken off; {@code faded}: how far
+     * the colours have gone towards the dirt, 0 not at all.
+     */
+    public record SignRuin(double share, double letters, double hanging, double askew, double boards, double faded) {
+        public static final SignRuin DEFAULT = new SignRuin(0.6, 0.2, 0.5, 0.3, 0.7, 0.45);
+        public static final Codec<SignRuin> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("share", 0.6).forGetter(SignRuin::share),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("letters", 0.2).forGetter(SignRuin::letters),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("hanging", 0.5).forGetter(SignRuin::hanging),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("askew", 0.3).forGetter(SignRuin::askew),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boards", 0.7).forGetter(SignRuin::boards),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("faded", 0.45).forGetter(SignRuin::faded))
+                .apply(i, SignRuin::new));
+    }
+
+    /**
+     * The names on buildings ({@code cities.lots.signs}, 8.2; worlds made with 8.2 or later): big lettering flat on
+     * the wall over a street door (Support/BuildingSigns), so a street says what its buildings are. {@code share} of
+     * the buildings get one, or the share {@code shares} gives their kind ({@code apartments}, {@code offices},
+     * {@code tower}, {@code vacant}, {@code shop}, {@code arcade}, {@code cityhall}, {@code courthouse},
+     * {@code school}, {@code library}, {@code museum}, {@code factory}, {@code warehouse}, {@code data} for a
+     * building kind from a datapack). {@code sizes} says how big they are; {@code taglines} of the signs have a small
+     * second line; {@code lit} of those whose style leaves it open shine by night; {@code rounded} of the boards whose
+     * style leaves it open have stepped corners; a building has signs on at most {@code perBuilding} of its faces.
+     * {@code viewRange} is the text display's own (1 is 64 blocks on a client's default settings). {@code plaques} of
+     * the buildings whose styles have one get a small plate by the street door; an office building of
+     * {@code towerStoreys} floors or more is a tower. {@code ruin} is what is left of them in a ruined city, and
+     * {@code byHand} lets players take signs down, put them up and change them (Support/SignTools). {@code desks}: the
+     * little name plates on desks inside (Support/DeskPlates). Each is made of text
+     * displays tagged {@code cityworld.sign}, so a command can find or remove them.
+     */
+    public record Signs(boolean enabled, double share, java.util.Map<String, Double> shares, SignSizes sizes, double taglines,
+            double lit, double rounded, int perBuilding, double viewRange, double plaques, int towerStoreys, SignRuin ruin,
+            boolean byHand, DeskSigns desks) {
+        public static final java.util.Map<String, Double> SHARES = java.util.Map.of("vacant", 0.6, "arcade", 0.8, "subway", 1.0,
+                "platform", 1.0, "railway", 1.0);
+        public static final Signs DEFAULT = new Signs(true, 0.9, SHARES, SignSizes.DEFAULT, 0.4, 0.35, 0.65, 2, 2.0, 0.5, 9,
+                SignRuin.DEFAULT, true, DeskSigns.DEFAULT);
+        public static final Codec<Signs> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", true).forGetter(Signs::enabled),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("share", 0.9).forGetter(Signs::share),
+                Codec.unboundedMap(Codec.STRING, Codec.doubleRange(0.0, 1.0)).optionalFieldOf("shares", SHARES)
+                        .forGetter(Signs::shares),
+                SignSizes.CODEC.optionalFieldOf("sizes", SignSizes.DEFAULT).forGetter(Signs::sizes),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("taglines", 0.4).forGetter(Signs::taglines),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("lit", 0.35).forGetter(Signs::lit),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("rounded", 0.65).forGetter(Signs::rounded),
+                Codec.intRange(1, 4).optionalFieldOf("perBuilding", 2).forGetter(Signs::perBuilding),
+                Codec.doubleRange(0.25, 8.0).optionalFieldOf("viewRange", 2.0).forGetter(Signs::viewRange),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("plaques", 0.5).forGetter(Signs::plaques),
+                Codec.intRange(2, 100).optionalFieldOf("towerStoreys", 9).forGetter(Signs::towerStoreys),
+                SignRuin.CODEC.optionalFieldOf("ruin", SignRuin.DEFAULT).forGetter(Signs::ruin),
+                Codec.BOOL.optionalFieldOf("byHand", true).forGetter(Signs::byHand),
+                DeskSigns.CODEC.optionalFieldOf("desks", DeskSigns.DEFAULT).forGetter(Signs::desks))
+                .apply(i, Signs::new));
+
+        public Signs withEnabled(boolean v) {
+            return new Signs(v, share, shares, sizes, taglines, lit, rounded, perBuilding, viewRange, plaques, towerStoreys, ruin,
+                    byHand, desks);
+        }
+    }
+
+    /**
+     * Name plates on desks ({@code cities.lots.signs.desks}, 8.2; Support/DeskPlates): the share of reception desks, of
+     * the desks in the offices of a bosses' floor ({@code executive}) and of those in other private offices
+     * ({@code office}) that have one. Desks in the open floor have none. {@code boss}: the share of the plates in those
+     * other offices that are a boss's too ("CEO", "The Boss"): few buildings are tall enough for a bosses' floor.
+     */
+    public record DeskSigns(double reception, double executive, double office, double boss) {
+        public static final DeskSigns DEFAULT = new DeskSigns(1.0, 0.9, 0.5, 0.15);
+        public static final Codec<DeskSigns> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("reception", 1.0).forGetter(DeskSigns::reception),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("executive", 0.9).forGetter(DeskSigns::executive),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("office", 0.5).forGetter(DeskSigns::office),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boss", 0.15).forGetter(DeskSigns::boss))
+                .apply(i, DeskSigns::new));
+
+        public double of(String kind) {
+            return kind.equals("reception") ? reception : kind.equals("executive") ? executive : office;
+        }
+    }
+
+    /**
      * Kinds of lot within a district, each the share of its lots that are that kind (7.4, in worlds made with it):
      * {@code greenhouses}, the crop fields that stand under glass (Plats/Rural/FarmLot), and {@code zenGardens},
      * the park chunks laid out as a garden of raked sand and rocks (Plats/Urban/ParkLot); and {@code verticalFarms},
@@ -832,7 +1006,27 @@ public record CityWorldSettingsData(
      */
     public record Lots(double greenhouses, double zenGardens, double verticalFarms, double marketRoundabouts,
             int verticalFarmTiers, double barns, double streetAirships, boolean fallowFields, double roofKits, double utilityPoles,
-            double trafficLights, List<String> utilityPoleDistricts, List<String> trafficLightDistricts) {
+            double trafficLights, List<String> utilityPoleDistricts, List<String> trafficLightDistricts,
+            List<String> towerShapes, Gardens gardens, Signs signs, double metalFences) {
+        /** Of the fenced yards of an industrial district, the share with a metal fence; the rest are wooden (8.2). */
+        public static final double METAL_FENCES = 0.75;
+
+        /** The last of the lots fields, grouped to stay under RecordCodecBuilder's sixteen (flat in the JSON). */
+        private record Tail(Gardens gardens, Signs signs, double metalFences) {
+        }
+
+        private static final com.mojang.serialization.MapCodec<Tail> TAIL = RecordCodecBuilder.mapCodec(i -> i.group(
+                // 8.2: the houses' gardens
+                Gardens.CODEC.optionalFieldOf("gardens", Gardens.DEFAULT).forGetter(Tail::gardens),
+                // 8.2: the names on buildings
+                Signs.CODEC.optionalFieldOf("signs", Signs.DEFAULT).forGetter(Tail::signs),
+                // 8.2: of the fenced yards of an industrial district, the share with a metal fence
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("metalFences", METAL_FENCES).forGetter(Tail::metalFences)
+        ).apply(i, Tail::new));
+
+        /** The ways a tall building may step as it rises, as shipped: all four ({@code towerShapes}, 8.2). */
+        public static final List<String> TOWER_SHAPES = List.of("big_to_small", "small_to_big", "undulate_in",
+                "undulate_out");
         /** The districts with overhead lines as shipped: the lower-built ones (a downtown buries its cables). */
         public static final List<String> POLE_DISTRICTS = List.of("neighborhood", "farm", "lowrise", "industrial",
                 "construction", "outland");
@@ -840,7 +1034,7 @@ public record CityWorldSettingsData(
         public static final List<String> SIGNAL_DISTRICTS = List.of("highrise", "midrise", "lowrise", "industrial",
                 "municipal", "construction", "shopping");
         public static final Lots DEFAULT = new Lots(0.1, 0.06, 0.25, 0.0, 5, 0.0, 0.0, true, 1.0 / 3, 0.7, 0.6,
-                POLE_DISTRICTS, SIGNAL_DISTRICTS);
+                POLE_DISTRICTS, SIGNAL_DISTRICTS, TOWER_SHAPES, Gardens.DEFAULT, Signs.DEFAULT, METAL_FENCES);
         public static final Codec<Lots> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("greenhouses", 0.1).forGetter(Lots::greenhouses),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("zenGardens", 0.06).forGetter(Lots::zenGardens),
@@ -868,8 +1062,25 @@ public record CityWorldSettingsData(
                     Codec.doubleRange(0.0, 1.0).optionalFieldOf("trafficLights", 0.6).forGetter(Lots::trafficLights),
                 // which districts have them: by name, as cities.districtMix names them
                 Codec.STRING.listOf().optionalFieldOf("utilityPoleDistricts", POLE_DISTRICTS).forGetter(Lots::utilityPoleDistricts),
-                Codec.STRING.listOf().optionalFieldOf("trafficLightDistricts", SIGNAL_DISTRICTS).forGetter(Lots::trafficLightDistricts))
-                .apply(i, Lots::new));
+                Codec.STRING.listOf().optionalFieldOf("trafficLightDistricts", SIGNAL_DISTRICTS).forGetter(Lots::trafficLightDistricts),
+                // 8.2: the ways an ordinary tall building may step as it rises (a building kind's own walls.taper
+                // is its own affair). A tower that rolls a shape left out takes the first that is listed, in the
+                // order big_to_small, undulate_in, small_to_big, undulate_out, and stands straight when none is:
+                // ["big_to_small", "undulate_in"] is a city with no tower wider at its top than at its foot.
+                Codec.STRING.listOf().optionalFieldOf("towerShapes", TOWER_SHAPES).forGetter(Lots::towerShapes),
+                TAIL.forGetter(l -> new Tail(l.gardens, l.signs, l.metalFences)))
+                .apply(i, (greenhouses, zenGardens, verticalFarms, marketRoundabouts, verticalFarmTiers, barns, streetAirships,
+                        fallowFields, roofKits, utilityPoles, trafficLights, utilityPoleDistricts, trafficLightDistricts,
+                        towerShapes, tail) -> new Lots(greenhouses, zenGardens, verticalFarms, marketRoundabouts,
+                                verticalFarmTiers, barns, streetAirships, fallowFields, roofKits, utilityPoles, trafficLights,
+                                utilityPoleDistricts, trafficLightDistricts, towerShapes, tail.gardens(), tail.signs(),
+                                tail.metalFences())));
+
+        public Lots withSigns(Signs v) {
+            return new Lots(greenhouses, zenGardens, verticalFarms, marketRoundabouts, verticalFarmTiers, barns,
+                    streetAirships, fallowFields, roofKits, utilityPoles, trafficLights, utilityPoleDistricts,
+                    trafficLightDistricts, towerShapes, gardens, v, metalFences);
+        }
     }
 
     public record Cities(boolean vanillaTerrain, int spacing, int districts, int districtsVariance, int levelRange,
@@ -915,6 +1126,12 @@ public record CityWorldSettingsData(
             return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
                     rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, lots,
                     settledLargest, v, riverWalls, riverQuays);
+        }
+
+        public Cities withLots(Lots v) {
+            return new Cities(vanillaTerrain, spacing, districts, districtsVariance, levelRange, maxWater, minNear,
+                    rivers, oceans, highways, districtMix, districtGrain, districtRuin, marketStreets, boulevards, v,
+                    settledLargest, railways, riverWalls, riverQuays);
         }
 
         /** The default of {@code riverWalls}: the least drop from a city's ground to its river that is walled. */
@@ -1063,7 +1280,7 @@ public record CityWorldSettingsData(
      * ground and banked up on lower to {@code fillMax} deep, bridged over water ({@code clearance} above the sea) and
      * deeper drops, and through a tunnel where the ground stands more than {@code tunnel} above it. Like the oceans, off in any world made before 7.0 whatever this says (the generator's
      * {@code made_with} stamp). {@code speedLimit}: the sign where a city's street becomes the highway (in tens, 10–120:
-     * the road mod's signs). {@code surface}: the deck's block where no road mod gives the street one (a block with a
+     * the road mod's signs; 0 as the streets' limits). {@code surface}: the deck's block where no road mod gives the street one (a block with a
      * slab, so the climbs match it: cobbled deepslate; the street's own terracotta has no slab, and deepslate steps on
      * it stood out — the owner's look). With Macaw's Roads the deck is its asphalt and its slab whatever this says.
      * {@code underwater} (7.5): the chance a long crossing of deep water goes under it in a glass tube rather than over
@@ -1075,7 +1292,7 @@ public record CityWorldSettingsData(
             boolean merge) {
 
         public static final String DEFAULT_SURFACE = "minecraft:cobbled_deepslate";
-        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 70, 3, DEFAULT_SURFACE, 0.5, 6, 3, 4, true, true);
+        public static final Highways DEFAULT = new Highways(true, 9, 0.1, 8, 5, 12, 0, 3, DEFAULT_SURFACE, 0.5, 6, 3, 4, true, true);
         public static final Highways OFF = DEFAULT.withEnabled(false);
 
         public static final Codec<Highways> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -1085,7 +1302,7 @@ public record CityWorldSettingsData(
                 Codec.intRange(0, 32).optionalFieldOf("fillMax", 8).forGetter(Highways::fillMax),
                 Codec.intRange(1, 32).optionalFieldOf("clearance", 5).forGetter(Highways::clearance),
                 Codec.intRange(8, 128).optionalFieldOf("tunnel", 12).forGetter(Highways::tunnel),
-                Codec.intRange(10, 120).optionalFieldOf("speedLimit", 70).forGetter(Highways::speedLimit),
+                Codec.intRange(0, 120).optionalFieldOf("speedLimit", 0).forGetter(Highways::speedLimit),
                 Codec.intRange(1, 6).optionalFieldOf("reach", 3).forGetter(Highways::reach),
                 Codec.STRING.optionalFieldOf("surface", DEFAULT_SURFACE).forGetter(Highways::surface),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("underwater", 0.5).forGetter(Highways::underwater),
@@ -1556,15 +1773,36 @@ public record CityWorldSettingsData(
      * the road counterpart of {@code oddsOfPristineBuilding}.
      *
      * <p>The world styles set their own intensity: APOCALYPSE is a slow, gentle decay that nature reclaims
-     * (low intensity, no fire); DESTROYED is heavy nuke/invasion damage (high intensity, fire on).
+     * (low intensity, no fire); DESTROYED is heavy nuke/invasion damage (high intensity, fire on). In an APOCALYPSE
+     * made with 8.2 or later that is only where these are left at their defaults ({@code CityWorldSettings.takeOwnDecay}).
      *
      * <p>{@code vaults} and {@code hiddenSpawners} (7.7) are what only an Apocalypse had, as switches: the vaults
      * under the wild hills, and the zombie spawners hidden in buildings' cellars. Each is left out to have it as the
      * style would ({@code CityWorldGenerator.hasVaults}, {@code hidesSpawners}), or true or false to say so.
+     *
+     * <p>{@code railways} (8.2) is what becomes of the railways on the ground and up on their arches where roads and
+     * buildings decay ({@code worldgen/RailRuin}), and {@code highways} (8.2) of the highways between cities on vanilla
+     * land where roads do ({@code worldgen/HighwayRuin}); those on CityWorld's own land are streets, and decay as one.
+     * {@code cables} (8.2) is the share of the cables a pack strings over the streets that hang broken there, their ends
+     * loose ({@code worldgen/Spawns}: {@code cityworld_broken} in the bracket's data, for the pack's renderer to draw).
+     * {@code freestanding} (8.2) is how hard what stands by itself is hit (silos, tanks, gasometers, domes, monuments:
+     * {@code Support/Wreck}), as a share of the holes a building as tall gets; the same number would leave nothing of them.
      */
     public record Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire,
             double oddsOfPristineRoad, java.util.Optional<Boolean> vaults,
-            java.util.Optional<Boolean> hiddenSpawners) {
+            java.util.Optional<Boolean> hiddenSpawners, RailDecay railways, HighwayDecay highways, double cables,
+            double freestanding) {
+
+        /** The share of the cables strung over a ruined street that have parted. */
+        public static final double DEFAULT_CABLES = 0.4;
+        /** The holes in a silo or a monument, as a share of what a building as tall gets. */
+        public static final double DEFAULT_FREESTANDING = 0.5;
+
+        public Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire, double oddsOfPristineRoad,
+                java.util.Optional<Boolean> vaults, java.util.Optional<Boolean> hiddenSpawners) {
+            this(buildingIntensity, roadIntensity, oddsOfDecayFire, oddsOfPristineRoad, vaults, hiddenSpawners, RailDecay.DEFAULT,
+                    HighwayDecay.DEFAULT, DEFAULT_CABLES, DEFAULT_FREESTANDING);
+        }
 
         public Decay(double buildingIntensity, double roadIntensity, double oddsOfDecayFire, double oddsOfPristineRoad) {
             this(buildingIntensity, roadIntensity, oddsOfDecayFire, oddsOfPristineRoad, java.util.Optional.empty(),
@@ -1585,8 +1823,58 @@ public record CityWorldSettingsData(
                 Codec.DOUBLE.optionalFieldOf("oddsOfDecayFire", DEFAULT_ODDS_OF_DECAY_FIRE).forGetter(Decay::oddsOfDecayFire),
                 Codec.DOUBLE.optionalFieldOf("oddsOfPristineRoad", 0.0).forGetter(Decay::oddsOfPristineRoad),
                 Codec.BOOL.optionalFieldOf("vaults").forGetter(Decay::vaults),
-                Codec.BOOL.optionalFieldOf("hiddenSpawners").forGetter(Decay::hiddenSpawners)
+                Codec.BOOL.optionalFieldOf("hiddenSpawners").forGetter(Decay::hiddenSpawners),
+                RailDecay.CODEC.optionalFieldOf("railways", RailDecay.DEFAULT).forGetter(Decay::railways),
+                HighwayDecay.CODEC.optionalFieldOf("highways", HighwayDecay.DEFAULT).forGetter(Decay::highways),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("cables", DEFAULT_CABLES).forGetter(Decay::cables),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("freestanding", DEFAULT_FREESTANDING).forGetter(Decay::freestanding)
         ).apply(i, Decay::new));
+    }
+
+    /**
+     * {@code decay.railways} (8.2): a railway where nobody has looked after it. Each is a share at an intensity of 1
+     * and goes up and down with {@code roadIntensity} (the track) or {@code buildingIntensity} (what is built).
+     *
+     * @param gaps    the share of a track's lengths of eight rails that have a piece missing
+     * @param holes   how much of what is built has gone: a piece out of a viaduct's edge, a station's roof and glass,
+     *                parapets, fences, the posts of a level crossing (0: all of it stands)
+     * @param growth  the share of the track's bed that has turned to earth, grass and moss, where the world overgrows; over 0
+     *                the trees have closed over the line too (nothing goes by to keep them back)
+     * @param trains  whether a train standing in a ruined place may run by itself, as one in a living city does; off,
+     *                it stands where it was left until somebody drives it
+     * @param trees   how thickly trees have come up on the bed and beside it, where the world overgrows (0: none)
+     */
+    public record RailDecay(double gaps, double holes, double growth, boolean trains, double trees) {
+        public static final RailDecay DEFAULT = new RailDecay(0.6, 0.5, 0.4, false, 1.0);
+        public static final Codec<RailDecay> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("gaps", 0.6).forGetter(RailDecay::gaps),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("holes", 0.5).forGetter(RailDecay::holes),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("growth", 0.4).forGetter(RailDecay::growth),
+                Codec.BOOL.optionalFieldOf("trains", false).forGetter(RailDecay::trains),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("trees", 1.0).forGetter(RailDecay::trees)
+        ).apply(i, RailDecay::new));
+    }
+
+    /**
+     * {@code decay.highways} (8.2): a highway between cities apart where nobody has looked after it. Each is a share at a
+     * {@code roadIntensity} of 1, and goes up and down with it (but {@code growth}, which goes by whether the world
+     * overgrows). {@code decay.oddsOfPristineRoad} spares that share of it, a stretch at a time.
+     *
+     * @param wear   the share of the surface broken up: cobbles, gravel, a pothole; and how far its lines have faded
+     * @param holes  how much of what is built has gone: a piece out of a bridge's side, railings, the barrier down the
+     *               middle, a tunnel's lining and lamps, the signs (0: all of it stands)
+     * @param growth the share of the surface that has come up in earth, grass and moss
+     * @param trees  how thickly trees have come up at its edges, down its middle and now and then in a lane, where the world
+     *               overgrows (0: none); 1 is about seven to each 16 blocks of a wide road through a wood
+     */
+    public record HighwayDecay(double wear, double holes, double growth, double trees) {
+        public static final HighwayDecay DEFAULT = new HighwayDecay(0.5, 0.6, 0.25, 1.0);
+        public static final Codec<HighwayDecay> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("wear", 0.5).forGetter(HighwayDecay::wear),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("holes", 0.6).forGetter(HighwayDecay::holes),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("growth", 0.25).forGetter(HighwayDecay::growth),
+                Codec.doubleRange(0.0, 4.0).optionalFieldOf("trees", 1.0).forGetter(HighwayDecay::trees)
+        ).apply(i, HighwayDecay::new));
     }
 
     /**
@@ -1714,14 +2002,164 @@ public record CityWorldSettingsData(
      * {@code #cityworld:decor/pet} (empty as shipped). {@code roomFiles}: whether {@code cityworld:room} files are
      * offered (RoomFiles).
      */
-    public record Interiors(double clutter, double pets, boolean roomFiles) {
+    public record Interiors(double clutter, double pets, boolean roomFiles, Flats flats, Lights lights,
+            Bathrooms bathrooms, Kitchens kitchens, WorkplaceSettings.Offices offices, WorkplaceSettings.Shops shops,
+            Vacant vacant, WorkplaceSettings.Civic civic, WorkplaceSettings.Warehouses warehouses,
+            WorkplaceSettings.Factories factories, boolean schematics) {
         public static final double PETS = 1.0 / 8.0;
-        public static final Interiors DEFAULT = new Interiors(1.0, PETS, true);
+        public static final Interiors DEFAULT = new Interiors(1.0, PETS, true, Flats.DEFAULT, Lights.DEFAULT,
+                Bathrooms.DEFAULT, Kitchens.DEFAULT, WorkplaceSettings.Offices.DEFAULT, WorkplaceSettings.Shops.DEFAULT,
+                Vacant.DEFAULT, WorkplaceSettings.Civic.DEFAULT, WorkplaceSettings.Warehouses.DEFAULT,
+                WorkplaceSettings.Factories.DEFAULT, true);
         public static final Codec<Interiors> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("clutter", 1.0).forGetter(Interiors::clutter),
                 Codec.doubleRange(0.0, 1.0).optionalFieldOf("pets", PETS).forGetter(Interiors::pets),
-                Codec.BOOL.optionalFieldOf("roomFiles", true).forGetter(Interiors::roomFiles)
+                Codec.BOOL.optionalFieldOf("roomFiles", true).forGetter(Interiors::roomFiles),
+                Flats.CODEC.optionalFieldOf("flats", Flats.DEFAULT).forGetter(Interiors::flats),
+                Lights.CODEC.optionalFieldOf("lights", Lights.DEFAULT).forGetter(Interiors::lights),
+                Bathrooms.CODEC.optionalFieldOf("bathrooms", Bathrooms.DEFAULT).forGetter(Interiors::bathrooms),
+                Kitchens.CODEC.optionalFieldOf("kitchens", Kitchens.DEFAULT).forGetter(Interiors::kitchens),
+                WorkplaceSettings.Offices.CODEC.optionalFieldOf("offices", WorkplaceSettings.Offices.DEFAULT).forGetter(Interiors::offices),
+                WorkplaceSettings.Shops.CODEC.optionalFieldOf("shops", WorkplaceSettings.Shops.DEFAULT).forGetter(Interiors::shops),
+                Vacant.CODEC.optionalFieldOf("vacant", Vacant.DEFAULT).forGetter(Interiors::vacant),
+                WorkplaceSettings.Civic.CODEC.optionalFieldOf("civic", WorkplaceSettings.Civic.DEFAULT).forGetter(Interiors::civic),
+                WorkplaceSettings.Warehouses.CODEC.optionalFieldOf("warehouses", WorkplaceSettings.Warehouses.DEFAULT).forGetter(Interiors::warehouses),
+                WorkplaceSettings.Factories.CODEC.optionalFieldOf("factories", WorkplaceSettings.Factories.DEFAULT).forGetter(Interiors::factories),
+                Codec.BOOL.optionalFieldOf("schematics", true).forGetter(Interiors::schematics)
         ).apply(i, Interiors::new));
+    }
+
+    /**
+     * The floors of a building to let (8.2, in worlds made with it; Support/FitVacant): open and mostly bare, with
+     * somebody's move going on. {@code bare}: off, they are furnished as before 8.2, with the odds and ends of any
+     * floor. {@code busy}: the share of floors with anything on them at all, for each chunk of the building (half as
+     * many again on the ground floor); {@code heaps}: the most heaps of boxes or furniture on one; {@code decorators}:
+     * the chance that one of them is the decorators' corner; {@code loot}: the share of the boxes that hold the
+     * storage shed's loot (the other containers hold what the building's do).
+     */
+    public record Vacant(boolean bare, double busy, int heaps, double decorators, double loot) {
+        public static final Vacant DEFAULT = new Vacant(true, 0.5, 3, 0.2, 0.1);
+        public static final Codec<Vacant> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("bare", true).forGetter(Vacant::bare),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("busy", 0.5).forGetter(Vacant::busy),
+                Codec.intRange(0, 8).optionalFieldOf("heaps", 3).forGetter(Vacant::heaps),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("decorators", 0.2).forGetter(Vacant::decorators),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("loot", 0.1).forGetter(Vacant::loot)
+        ).apply(i, Vacant::new));
+    }
+
+    /**
+     * A bathroom by its size (8.2, in worlds made with it; Support/FitBathroom). {@code fitted}: off, bathrooms are
+     * furnished as before 8.2. A bathroom always has a toilet and a basin where there is room; one whose floor is
+     * under {@code bath} cells has a shower, from {@code bath} a bath in its place, from {@code both} a bath and a
+     * shower. {@code cabinet}: the chance of a cabinet on the wall in the cell above the basin; {@code towelRack}:
+     * of a towel rack on a free piece of wall; {@code laundry}: of a washing machine in a bathroom that has a bath,
+     * where the home's kitchen has none ({@code #cityworld:furniture/washer}, empty as shipped: then none).
+     * {@code frosted}: its windows, and those of an office's washroom, are of frosted glass (Support/FrostedGlass).
+     */
+    public record Bathrooms(boolean fitted, int bath, int both, double cabinet, double towelRack, double laundry,
+            boolean frosted) {
+        public static final Bathrooms DEFAULT = new Bathrooms(true, 12, 20, 0.85, 0.85, 0.5, true);
+        public static final Codec<Bathrooms> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("fitted", true).forGetter(Bathrooms::fitted),
+                Codec.intRange(1, 256).optionalFieldOf("bath", 12).forGetter(Bathrooms::bath),
+                Codec.intRange(1, 256).optionalFieldOf("both", 20).forGetter(Bathrooms::both),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("cabinet", 0.85).forGetter(Bathrooms::cabinet),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("towelRack", 0.85).forGetter(Bathrooms::towelRack),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("laundry", 0.5).forGetter(Bathrooms::laundry),
+                Codec.BOOL.optionalFieldOf("frosted", true).forGetter(Bathrooms::frosted)
+        ).apply(i, Bathrooms::new));
+    }
+
+    /**
+     * A kitchen as a run of units (8.2, in worlds made with it; Support/FitKitchen). {@code fitted}: off, kitchens
+     * are furnished as before 8.2. {@code hood}: the chance of a hood on the wall over the cooker. {@code wallUnits}:
+     * the share of the run's cells with a wall unit over them; {@code shelves}: the share of the rest with a shelf;
+     * {@code racks}: the chance, for each cell of worktop, of a spice or knife rack on the wall behind it;
+     * {@code clutter}: the chance, for each cell of worktop left bare, of a small appliance or a jar on it (never on
+     * the sink or the cooker). {@code laundry}: the floor, in cells, from which a kitchen has a washing machine and
+     * a dryer; {@code corner}: the floor from which its run turns the corner onto a second wall; {@code shared}: the
+     * longest run, in cells, in a room that is lived in too (a studio, a living room with no kitchen beside it).
+     */
+    public record Kitchens(boolean fitted, double hood, double wallUnits, double shelves, double racks, double clutter,
+            int laundry, int corner, int shared) {
+        public static final Kitchens DEFAULT = new Kitchens(true, 0.6, 0.6, 0.5, 0.25, 0.35, 20, 24, 5);
+        public static final Codec<Kitchens> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("fitted", true).forGetter(Kitchens::fitted),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("hood", 0.6).forGetter(Kitchens::hood),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("wallUnits", 0.6).forGetter(Kitchens::wallUnits),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("shelves", 0.5).forGetter(Kitchens::shelves),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("racks", 0.25).forGetter(Kitchens::racks),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("clutter", 0.35).forGetter(Kitchens::clutter),
+                Codec.intRange(1, 256).optionalFieldOf("laundry", 20).forGetter(Kitchens::laundry),
+                Codec.intRange(1, 256).optionalFieldOf("corner", 24).forGetter(Kitchens::corner),
+                Codec.intRange(2, 14).optionalFieldOf("shared", 5).forGetter(Kitchens::shared)
+        ).apply(i, Kitchens::new));
+    }
+
+    /**
+     * Strip lights (8.2), for a pack that has them ({@code #cityworld:light/strip}, and a broken one in
+     * {@code #cityworld:light/strip_broken}; both empty as shipped, and then none of this is read).
+     * {@code strips}: the share of the floors of offices, shops and works lit by strips on the ceiling in place of
+     * hanging lights, in worlds made with 8.2. {@code flickering}: the share of those strips that are the broken
+     * one. {@code subwayFlickering}: the same for the strips along a subway's walls, which stand where the end
+     * rods did (in a ruined subway two in five are gone and two in five broken, whatever this says).
+     */
+    public record Lights(double strips, double flickering, double subwayFlickering) {
+        public static final Lights DEFAULT = new Lights(0.8, 0.06, 0.04);
+        public static final Codec<Lights> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("strips", 0.8).forGetter(Lights::strips),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("flickering", 0.06).forGetter(Lights::flickering),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("subwayFlickering", 0.04).forGetter(Lights::subwayFlickering)
+        ).apply(i, Lights::new));
+    }
+
+    /**
+     * A floor of flats, planned (8.2, in worlds made with it; Support/FlatPlan): a hall from the stairs, flats with
+     * one front door each, rooms that open only into their own flat. {@code planned}: off, such a floor is laid on
+     * the grid every other floor has. {@code flatSize}: the floor, in blocks, above which a flat is cut in two.
+     * {@code roomSize}: about the floor one room has (a flat has its floor over this many rooms, five at most).
+     * {@code studios}: a block of one chunk, and a storey too narrow for a hall with flats off it, is a studio: one
+     * open room round the stairwell, a lobby and a bathroom its only walls, and the block's stairs are the kind
+     * entered and left at one end. Off, such floors keep the grid and the stairs are of any kind.
+     * {@code lobbies}: the block's ground floor is one open lobby, the stairs standing in it, a clear way from
+     * each street door to them, places to sit and to eat. Off, it keeps the grid of lounges.
+     * {@code storage}: what a floor too small even for a studio is. {@code bathroomFrom}: the floor from which a
+     * flat has a bathroom: one of three rooms or more has a room for it, a smaller one a small one set in it.
+     */
+    public record Flats(boolean planned, int flatSize, int roomSize, boolean studios, boolean lobbies, Storage storage,
+            int bathroomFrom) {
+        public static final Flats DEFAULT = new Flats(true, 90, 26, true, true, Storage.DEFAULT, 20);
+        public static final Codec<Flats> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("planned", true).forGetter(Flats::planned),
+                Codec.intRange(30, 250).optionalFieldOf("flatSize", 90).forGetter(Flats::flatSize),
+                Codec.intRange(9, 80).optionalFieldOf("roomSize", 26).forGetter(Flats::roomSize),
+                Codec.BOOL.optionalFieldOf("studios", true).forGetter(Flats::studios),
+                Codec.BOOL.optionalFieldOf("lobbies", true).forGetter(Flats::lobbies),
+                Storage.CODEC.optionalFieldOf("storage", Storage.DEFAULT).forGetter(Flats::storage),
+                Codec.intRange(0, 256).optionalFieldOf("bathroomFrom", 20).forGetter(Flats::bathroomFrom)
+        ).apply(i, Flats::new));
+    }
+
+    /**
+     * The storage floors of a block of flats (8.2; Support/FitStore): a storey that stands alone (no other chunk of
+     * the building beside it) and is too small to live on, because no studio can be planned there or its one room
+     * would have under {@code studioSize} cells of floor. {@code floors}: the share of such storeys that are storage;
+     * the rest keep what they had, the grid. {@code fill}: how much of the wall is filled with boxes and racks, here
+     * and in the store rooms off a floor's hall; {@code loot}: the share of those boxes and shelves that hold the
+     * storage shed's loot. {@code caretaker}: the chance that the lowest storage floor of a building has a
+     * caretaker's corner; {@code boiler}: that its top floor, when that is one, has the boiler.
+     */
+    public record Storage(double floors, int studioSize, double fill, double loot, double caretaker, double boiler) {
+        public static final Storage DEFAULT = new Storage(1.0, 30, 0.8, 0.2, 1.0, 1.0);
+        public static final Codec<Storage> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("floors", 1.0).forGetter(Storage::floors),
+                Codec.intRange(0, 256).optionalFieldOf("studioSize", 30).forGetter(Storage::studioSize),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("fill", 0.8).forGetter(Storage::fill),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("loot", 0.2).forGetter(Storage::loot),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("caretaker", 1.0).forGetter(Storage::caretaker),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("boiler", 1.0).forGetter(Storage::boiler)
+        ).apply(i, Storage::new));
     }
 
     // --- trees, ground cover, floating subsurface, ruralness, building height -------------------

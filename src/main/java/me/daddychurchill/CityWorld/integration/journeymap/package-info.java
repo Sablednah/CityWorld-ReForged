@@ -71,8 +71,6 @@
  *       lot kinds were found reporting their class names to players).
  *   <li>{@code -Dcityworld.mapradius=N} — widens the sweep so a stationary player can be handed
  *       hundreds of overlays at once.
- *   <li>{@code -Dcityworld.mapstress=true} — client-side frame rate and frame time, every five
- *       seconds.
  *   <li>Drop JourneyMap's jar in {@code run/mods/} (it JarJars the API and common-networking, so one
  *       jar is the whole dev dependency) and run {@code ./gradlew runClient}, or
  *       {@code runClient -PcwJoin=127.0.0.1:25599} to join the dev server. <b>Only a real client
@@ -105,6 +103,9 @@
  *       {@code GuiGraphicsExtractor} that exists only as a runtime mixin, so it cannot be compiled
  *       against. Drawing on NeoForge's own {@code ScreenEvent.Render.Post} needs none of them and
  *       works for any map mod that reports the hovered chunk.
+ *   <li><b>An info slot must never answer with an empty text.</b> The minimap asks a slot whether it is shown
+ *       only when it is laid out, and "" is a no: a slot that waits for the server's first answer got no
+ *       place, and came up only once the settings had been opened and closed. Answer with a space.</li>
  *   <li><b>Re-showing an overlay id is not free.</b> A platmap's plan never changes, so overlays are
  *       sent once per player and never re-sent; that also avoids a client accumulating two overlays
  *       for one square.

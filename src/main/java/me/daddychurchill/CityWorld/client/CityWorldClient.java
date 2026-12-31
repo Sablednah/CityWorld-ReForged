@@ -52,11 +52,10 @@ public final class CityWorldClient {
         ExperimentalWarningSkip.register();
         modEventBus.addListener(CityWorldClient::onRegisterPresetEditors);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CityWorldClient::onDebugText);
+        modEventBus.addListener(CityWorldClient::onBuildCreativeTab);
         // Hover text over a map mod's fullscreen map. Inert unless a map mod tells it where the
         // mouse is, so this costs nothing when none is installed.
         CityPlanHud.register();
-        // Frame-rate readout for measuring overlay cost (-Dcityworld.mapstress=true). Dormant otherwise.
-        CityPlanStress.register();
     }
 
     /** Adds CityWorld's plan/technical readout to the F3 debug screen (see {@link CityWorldDebugEntry}). */
@@ -65,6 +64,27 @@ public final class CityWorldClient {
     private static void onDebugText(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.DebugText event) {
         if (Minecraft.getInstance().getDebugOverlay().showDebugScreen())
             DEBUG_ENTRY.display(event.getLeft());
+    }
+
+    /**
+     * The blank building sign (8.2) in the creative inventory: in the game's own Functional Blocks tab, after its last
+     * sign, and in the search. It is no item of ours but a paper with data on it ({@code SignTools.item}), so that a
+     * player without the mod can have one; what a tab holds is the client's business, so that player finds it by the
+     * recipe only. Not shown on a server without CityWorld, where it would be nothing but a paper.
+     */
+    private static void onBuildCreativeTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+        if (!event.getTabKey().equals(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS))
+            return;
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        if (connection != null && !connection.hasChannel(me.daddychurchill.CityWorld.network.LotInfoRequestPayload.TYPE))
+            return;
+        var sign = me.daddychurchill.CityWorld.Support.SignTools.item(null);
+        var after = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WARPED_HANGING_SIGN);
+        var both = net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS;
+        if (event.getParentEntries().contains(after) && event.getSearchEntries().contains(after))
+            event.insertAfter(after, sign, both);
+        else // (another mod has moved the signs)
+            event.accept(sign, both);
     }
 
     private static void onRegisterPresetEditors(RegisterPresetEditorsEvent event) {

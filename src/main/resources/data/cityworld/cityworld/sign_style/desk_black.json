@@ -1,0 +1,15 @@
+{
+  "kinds": [
+    "desk"
+  ],
+  "weight": 3,
+  "form": "desk",
+  "colors": [
+    "#f4f4f0"
+  ],
+  "backgrounds": [
+    "#1c1c1c",
+    "#17324a"
+  ],
+  "body": "minecraft:polished_blackstone"
+}

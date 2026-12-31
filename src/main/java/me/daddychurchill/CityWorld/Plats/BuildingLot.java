@@ -27,6 +27,12 @@ public abstract class BuildingLot extends ConnectedLot {
 	final double neighborsHaveSimilarRoundedOdds;
 	protected int height; // floors up
 	protected int depth; // floors down
+
+	/** How many floors it has above the ground (for its name: Support/BuildingNames). */
+	public final int storeys() {
+		return height;
+	}
+
 	protected int aboveFloorHeight;
 	protected final int basementFloorHeight;
 	protected boolean needStairsUp;
@@ -44,7 +50,7 @@ public abstract class BuildingLot extends ConnectedLot {
 		STUDIO_A, CROSSED, LANDING, CORNER
 	}
 
-	private final StairStyle stairStyle;
+	private StairStyle stairStyle; // as rolled, unless oneSidedStairs() says otherwise
 	private final StairFacing stairDirection;
 
 	public enum StairWell {
@@ -268,7 +274,7 @@ public abstract class BuildingLot extends ConnectedLot {
 	}
 
 	private void claimFlight(RealBlocks chunk, int stairLength, StairWell where) {
-		StairAt at = new StairAt(chunk, stairLength, where);
+		StairAt at = new StairAt(chunk, wellLength(stairLength), where);
 		// The REAL footprint, measured from the drawing code: nothing ever places beyond
 		// at.X+3 / at.Z+4 — tall floors switchback within it. Claiming stairLength (= floor
 		// height) swallowed entire double-height lobbies: the empty School ground floor, while
@@ -277,6 +283,149 @@ public abstract class BuildingLot extends ConnectedLot {
 			for (int z = at.Z - 1; z <= at.Z + 5; z++)
 				if (x >= 0 && x < 16 && z >= 0 && z < 16)
 					stairClaim[x * 16 + z] = keepOut[x * 16 + z] = true;
+	}
+
+	/**
+	 * 8.2: this lot's flights are the kind that turn back on a landing, entered and left at the same end, whatever
+	 * was rolled (the roll is still made: no draw is added or lost). A studio floor has its lobby at that end.
+	 */
+	protected final void oneSidedStairs() {
+		stairStyle = StairStyle.LANDING;
+	}
+
+	/**
+	 * 8.2: as {@link #oneSidedStairs}, on floors of any height: the same four by four well, the flight going round in it
+	 * (see {@link #drawWinder}) where a floor is not four high. A straight flight of six or eight runs out through both
+	 * ends of a floor's middle, and no home, lobby or office can be planned round it (building kinds from data, whose
+	 * ground floors are tall).
+	 */
+	protected final void windingStairs() {
+		oneSidedStairs();
+		winding = true;
+	}
+
+	private boolean winding;
+
+	/** How long a flight's well is: a winding one stands in four cells whatever it climbs. */
+	private int wellLength(int floorHeight) {
+		return winding ? 4 : floorHeight;
+	}
+
+	/** What each turn round a winding well climbs, of a flight {@code floorHeight} high: four, five or six at a time. */
+	private static int[] turns(int floorHeight) {
+		int many = Math.max(1, (floorHeight + 5) / 6), left = floorHeight;
+		int[] turns = new int[many];
+		for (int i = 0; i < many; i++) {
+			turns[i] = left / (many - i);
+			left -= turns[i];
+		}
+		return turns;
+	}
+
+	/**
+	 * A flight round and round its well, in at the mouth and out over it: up one side, across the back, down the
+	 * other. A turn of four has a landing across the back, one of five a step in half of it, one of six two steps
+	 * there. Seven is a step before the mouth and a turn of six. Where it goes round more than once a pane of glass
+	 * over the mouth keeps one from walking off it half way up.
+	 */
+	private void drawWinder(CityWorldGenerator generator, RealBlocks chunk, StairAt at, int y1, int floorHeight,
+			Material stairMaterial, Material platformMaterial) {
+		// the side the flight starts on, as the four-high ones do: the floor above has its own flight's foot there
+		int from = stairDirection == StairFacing.NORTH || stairDirection == StairFacing.EAST ? 1 : 2, to = 3 - from;
+		BlockFace in = switch (stairDirection) {
+		case NORTH -> BlockFace.SOUTH;
+		case SOUTH -> BlockFace.NORTH;
+		case WEST -> BlockFace.EAST;
+		case EAST -> BlockFace.WEST;
+		};
+		boolean alongX = stairDirection == StairFacing.NORTH || stairDirection == StairFacing.SOUTH;
+		BlockFace across = alongX ? to > from ? BlockFace.EAST : BlockFace.WEST : to > from ? BlockFace.SOUTH : BlockFace.NORTH;
+		int y = y1, left = floorHeight;
+		if (floorHeight == 7) {
+			winderStep(chunk, at, from, 0, y, stairMaterial, in);
+			winderBlock(chunk, at, from, -1, y, platformMaterial);
+			y++;
+			left--;
+		}
+		for (int climb : turns(left)) {
+			int h = y;
+			winderStep(chunk, at, from, -1, h++, stairMaterial, in);
+			winderStep(chunk, at, from, -2, h++, stairMaterial, in);
+			if (climb >= 6)
+				winderStep(chunk, at, from, -3, h++, stairMaterial, in);
+			else
+				winderBlock(chunk, at, from, -3, h - 1, platformMaterial);
+			if (climb >= 5)
+				winderStep(chunk, at, to, -3, h++, stairMaterial, across);
+			else
+				winderBlock(chunk, at, to, -3, h - 1, platformMaterial);
+			winderStep(chunk, at, to, -2, h++, stairMaterial, in.getOppositeFace());
+			winderStep(chunk, at, to, -1, h++, stairMaterial, in.getOppositeFace());
+			y += climb;
+		}
+		if (floorHeight > 7)
+			for (int a = 1; a <= 2; a++) {
+				int[] c = winderCell(at, a, 0);
+				for (int gy = y1 + 3; gy < y1 + floorHeight - 1; gy++)
+					if (c[0] >= 0 && c[0] < 16 && c[1] >= 0 && c[1] < 16 && chunk.isEmpty(c[0], gy, c[1]))
+						chunk.setBlock(c[0], gy, c[1], Material.GLASS);
+			}
+	}
+
+	/** A cell of the well by where it lies from its mouth: {@code a} across it, {@code b} out from it (FlatPlan's way). */
+	private int[] winderCell(StairAt at, int a, int b) {
+		return switch (stairDirection) {
+		case NORTH -> new int[] { at.X + a, at.Z - 1 - b };
+		case SOUTH -> new int[] { at.X + a, at.Z + 4 + b };
+		case WEST -> new int[] { at.X - 1 - b, at.Z + a };
+		case EAST -> new int[] { at.X + 4 + b, at.Z + a };
+		};
+	}
+
+	private void winderStep(RealBlocks chunk, StairAt at, int a, int b, int y, Material material, BlockFace up) {
+		int[] c = winderCell(at, a, b);
+		if (c[0] >= 0 && c[0] < 16 && c[1] >= 0 && c[1] < 16)
+			chunk.setBlock(c[0], y, c[1], material, up);
+	}
+
+	private void winderBlock(RealBlocks chunk, StairAt at, int a, int b, int y, Material material) {
+		int[] c = winderCell(at, a, b);
+		if (c[0] >= 0 && c[0] < 16 && c[1] >= 0 && c[1] < 16)
+			chunk.setBlock(c[0], y, c[1], material);
+	}
+
+	/**
+	 * Where a one-ended stairwell stands on a floor and which way its mouth faces: {corner x, corner z, 0 north / 1
+	 * south / 2 west / 3 east}, the four by four cells from that corner. Null when the flight up from this floor
+	 * ({@code floorHeight}) or, when {@code arriving}, the one that came up from the floor below is not of that
+	 * kind (only a flight four high turns on a landing: a taller one runs straight and uses both its ends, unless this
+	 * lot's are {@link #windingStairs}).
+	 */
+	protected final int[] stairMouth(RealBlocks chunk, int floorHeight, StairWell where, boolean arriving) {
+		if (where == StairWell.NONE || stairStyle != StairStyle.LANDING || floorHeight != 4 && !winding)
+			return null;
+		if (arriving && flightWhere != StairWell.NONE && (flightLength != 4 && !winding || flightWhere != where))
+			return null;
+		StairAt at = new StairAt(chunk, wellLength(floorHeight), where);
+		return new int[] { at.X, at.Z, stairDirection.ordinal() };
+	}
+
+	/**
+	 * Marks the cells of this floor's flights themselves, without the ring round them (8.2, for a planned floor:
+	 * no door opens onto a flight). The same flights {@link #claimStairs} claims.
+	 */
+	protected final void stairCore(RealBlocks chunk, int stairLength, StairWell where, boolean arriving,
+			boolean[] into) {
+		for (int pass = 0; pass < 2; pass++) {
+			StairWell well = pass == 0 ? where : arriving ? flightWhere : StairWell.NONE;
+			if (well == StairWell.NONE)
+				continue;
+			StairAt at = new StairAt(chunk, wellLength(pass == 0 ? stairLength : flightLength), well);
+			for (int x = at.X; x <= at.X + 3; x++)
+				for (int z = at.Z; z <= at.Z + 4; z++)
+					if (x >= 0 && x < 16 && z >= 0 && z < 16)
+						into[x * 16 + z] = true;
+		}
 	}
 
 	/** Whether this cell is claimed: a stairwell (footprint plus the approach ring), a doorway, or a room placed. */
@@ -303,6 +452,12 @@ public abstract class BuildingLot extends ConnectedLot {
 							net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
 							.getAxis() == net.minecraft.core.Direction.Axis.X);
 			}
+	}
+
+	/** One cell nothing may stand in (8.2: the way through a planned flat). */
+	protected final void keepCellClear(int x, int z) {
+		if (x >= 0 && x < 16 && z >= 0 && z < 16)
+			keepOut[x * 16 + z] = true;
 	}
 
 	/** A doorway's way through: the door's own cell and the cell each side of it, across its wall (7.4). */
@@ -397,7 +552,11 @@ public abstract class BuildingLot extends ConnectedLot {
 			Material stairMaterial, Material platformMaterial) {
 		flightLength = floorHeight; // arrives on the floor above (claimStairs ... arriving)
 		flightWhere = where;
-		StairAt at = new StairAt(chunk, floorHeight, where);
+		StairAt at = new StairAt(chunk, wellLength(floorHeight), where);
+		if (winding && floorHeight != 4) {
+			drawWinder(generator, chunk, at, y1, floorHeight, stairMaterial, platformMaterial);
+			return;
+		}
 		switch (stairStyle) {
 		case CROSSED:
 			if (floorHeight == 4) {
@@ -562,7 +721,7 @@ public abstract class BuildingLot extends ConnectedLot {
 
 	protected void drawStairsWalls(CityWorldGenerator generator, RealBlocks chunk, int y1, int floorHeight,
 			StairWell where, Material wallMaterial, boolean isTopFloor, boolean isBottomFloor) {
-		StairAt at = new StairAt(chunk, floorHeight, where);
+		StairAt at = new StairAt(chunk, wellLength(floorHeight), where);
 		int y2 = y1 + floorHeight - 1;
 		int yClear = y2 + (isTopFloor ? 0 : 1);
 		switch (stairStyle) {
@@ -599,7 +758,7 @@ public abstract class BuildingLot extends ConnectedLot {
 			}
 			break;
 		case LANDING:
-			if (floorHeight == 4) {
+			if (floorHeight == 4 || winding) {
 				switch (stairDirection) {
 				case NORTH:
 					emptyBlocks(generator, chunk, at.X + 1, at.X + 3, y1, yClear, at.Z, at.Z + 3);

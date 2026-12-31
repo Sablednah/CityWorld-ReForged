@@ -77,6 +77,16 @@ public final class Subway {
     public static final Material DEAD_LIGHT = Material.COPPER_BULB;
     public static final Material[] LINE_COLOURS = { Material.LIGHT_BLUE_CONCRETE, Material.RED_CONCRETE,
             Material.LIME_CONCRETE, Material.ORANGE_CONCRETE, Material.PURPLE_CONCRETE, Material.YELLOW_CONCRETE };
+    /** The same as colours, for a sign's board: each block's own texture, averaged. */
+    private static final int[] LINE_RGB = { 0x2489C7, 0x8E2121, 0x5EA919, 0xE06101, 0x64209C, 0xF1AF16 };
+
+    /** What colour a line's stripe is; -1 for a block that is no line's. */
+    static int rgbOf(Material stripe) {
+        for (int i = 0; i < LINE_COLOURS.length; i++)
+            if (LINE_COLOURS[i] == stripe)
+                return LINE_RGB[i];
+        return -1;
+    }
 
     // ---- what is where -------------------------------------------------------------------------
 
@@ -894,7 +904,8 @@ public final class Subway {
         boolean kit = me.daddychurchill.CityWorld.integration.MetroKits.of(generator) != null;
         if (!kit) {
             // an electric line (Railcraft) lays every piece from the electric pools: see Railway
-            Railway.electrified(Railway.electricLine(generator), () -> draw(generator, lot, chunk, odds));
+            // and the subway's own track and trains, where a pack gives it any (Railway.inSubway)
+            Railway.inSubway(() -> Railway.electrified(Railway.electricLine(generator), () -> draw(generator, lot, chunk, odds)));
             return;
         }
         KIT.set(true);
@@ -976,6 +987,31 @@ public final class Subway {
             else
                 tunnel(generator, chunk, odds, nsFloor(generator), piece.nsMask(), ruined);
         }
+        nameHalls(generator, chunk);
+    }
+
+    /**
+     * The station's name on the walls of the platforms in this chunk, in big letters (8.2). The station's own lot
+     * calls it once its stairs are cut; a platform chunk beside it is named with the rest of its hall.
+     */
+    public static void nameHalls(CityWorldGenerator generator, RealBlocks chunk) {
+        if (!BuildingSigns.enabled(generator))
+            return;
+        Piece piece = at(generator, chunk.sectionX, chunk.sectionZ);
+        if (!piece.station() && !piece.ewPlatform() && !piece.nsPlatform())
+            return;
+        PlatMap platmap = generator.getPlatMap(chunk.sectionX, chunk.sectionZ);
+        int[] own = stationOf(platmap);
+        if (own == null || !(platmap.getMapLot(own[0], own[1]) instanceof SubwayStationLot station))
+            return;
+        String name = station.ownName(generator, platmap, own[0] - platmap.originX, own[1] - platmap.originZ);
+        if (name == null)
+            return; // a world without street names: there is nothing to tell this station from the next by
+        int line = rgbOf(station.lineColour());
+        if (piece.station() || piece.ewPlatform())
+            BuildingSigns.platform(generator, chunk, ewFloor(generator), true, name, line, own);
+        if (piece.station() ? piece.nsMask() != 0 : piece.nsPlatform())
+            BuildingSigns.platform(generator, chunk, nsFloor(generator), false, name, line, own);
     }
 
     /**
@@ -1032,7 +1068,7 @@ public final class Subway {
             for (int x = 0; x < 16; x++)
                 for (int z = 0; z < 16; z++) {
                     if (at[x][z])
-                        chunk.setBlock(x, y, z, slab ? (dy == 0 ? BED : SHELL) : Material.AIR);
+                        chunk.setBlock(x, y, z, slab ? (dy == 0 ? Railway.bed() : SHELL) : Material.AIR);
                     else if (nextToInside(at, x, z, 1))
                         chunk.setBlock(x, y, z, slab ? SHELL : TILE);
                     else if (nextToInside(at, x, z, 2))
@@ -1059,7 +1095,7 @@ public final class Subway {
         // the conduit: a rod along each wall at head height, the length of a straight (a train mod's track: in the
         // arch's shoulders over each track, clear of a car's side)
         if (mask == (W | E) || mask == (N | S))
-            rods(chunk, KIT.get() ? floorY + KIT_TOP + 1 : floorY + 3, mask == (W | E), KIT.get() ? KIT_TRACKS : new int[] { 5, 10 });
+            rods(generator, chunk, KIT.get() ? floorY + KIT_TOP + 1 : floorY + 3, mask == (W | E), ruined, KIT.get() ? KIT_TRACKS : new int[] { 5, 10 });
         if (!KIT.get())
             rails(chunk, odds, floorY, mask, ruined);
         if (ruined)
@@ -1167,7 +1203,7 @@ public final class Subway {
                     if (in[x][k][z])
                         chunk.setBlock(x, y, z, Material.AIR);
                     else if (k + 1 < ny && in[x][k + 1][z])
-                        chunk.setBlock(x, y, z, BED);
+                        chunk.setBlock(x, y, z, Railway.bed());
                     else if (k > 0 && in[x][k - 1][z])
                         chunk.setBlock(x, y, z, SHELL);
                     else if (near(in, x, k, z, 1, 0))
@@ -1231,13 +1267,43 @@ public final class Subway {
         return false;
     }
 
-    /** End rods laid end to end along the full chunk at {@code y}, on the two across lines given, pointing along. */
-    static void rods(RealBlocks chunk, int y, boolean alongX, int... acrossLines) {
+    /**
+     * End rods laid end to end along the full chunk at {@code y}, on the two across lines given, pointing along.
+     * (8.2) With a pack's strip light ({@code #cityworld:light/strip}) the line is of those, each mounted on the wall
+     * it runs beside (else on the ceiling); now and then one is the broken, flickering one
+     * ({@code #cityworld:light/strip_broken}, settings {@code treasures.interiors.lights.subwayFlickering}), and in a
+     * ruined subway two in five are gone and two in five broken. Which is which is the place's, no dice thrown.
+     */
+    static void rods(CityWorldGenerator generator, RealBlocks chunk, int y, boolean alongX, boolean ruined,
+            int... acrossLines) {
+        java.util.List<Material> strips = MaterialTags.resolve(MaterialTags.LIGHT_STRIP);
+        java.util.List<Material> broken = MaterialTags.resolve(MaterialTags.LIGHT_STRIP_BROKEN);
+        double flicker = generator.getSettings().interiors.lights().subwayFlickering();
         for (int across : acrossLines)
             for (int along = 0; along < 16; along++) {
                 int x = alongX ? along : across, z = alongX ? across : along;
-                if (chunk.isEmpty(x, y, z))
+                if (!chunk.isEmpty(x, y, z))
+                    continue;
+                if (strips.isEmpty()) {
                     chunk.setBlock(x, y, z, ROD, alongX ? BlockFace.EAST : BlockFace.SOUTH);
+                    continue;
+                }
+                long h = me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x57219L, chunk.getBlockX(x), y, chunk.getBlockZ(z));
+                double roll = (h >>> 11) * 0x1.0p-53;
+                boolean dead = ruined ? roll >= 0.2 && roll < 0.6 : roll < flicker;
+                if (ruined && roll >= 0.6 || dead && broken.isEmpty() && ruined)
+                    continue; // gone
+                java.util.List<Material> pool = dead && !broken.isEmpty() ? broken : strips;
+                Material strip = pool.get((int) Math.floorMod(h >>> 3, (long) pool.size()));
+                // the wall it runs beside: the side the line is nearer
+                int sx = alongX ? 0 : across < 8 ? -1 : 1, sz = alongX ? across < 8 ? -1 : 1 : 0;
+                boolean onWall = x + sx >= 0 && x + sx < 16 && z + sz >= 0 && z + sz < 16 && !chunk.isEmpty(x + sx, y, z + sz);
+                net.minecraft.core.Direction out = alongX ? (sz < 0 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH)
+                        : (sx < 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST);
+                chunk.setBlockState(x, y, z, onWall
+                        ? MaterialTags.mounted(strip, net.minecraft.world.level.block.state.properties.AttachFace.WALL, out)
+                        : MaterialTags.mounted(strip, net.minecraft.world.level.block.state.properties.AttachFace.CEILING,
+                                alongX ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.SOUTH));
             }
     }
 
@@ -1452,6 +1518,28 @@ public final class Subway {
         }
     }
 
+    /** A column block joined to its neighbour on one side, where it is the kind that joins (a wall, a pane, a fence). */
+    private static net.minecraft.world.level.block.state.BlockState joined(net.minecraft.world.level.block.state.BlockState column, net.minecraft.core.Direction side) {
+        String name = side.getSerializedName();
+        for (net.minecraft.world.level.block.state.properties.Property<?> p : column.getProperties()) {
+            if (!p.getName().equals(name))
+                continue;
+            if (p instanceof net.minecraft.world.level.block.state.properties.BooleanProperty b)
+                return column.setValue(b, true);
+            if (p instanceof net.minecraft.world.level.block.state.properties.EnumProperty<?> e)
+                return joinedTall(column, e);
+        }
+        return column;
+    }
+
+    private static <T extends Enum<T> & net.minecraft.util.StringRepresentable> net.minecraft.world.level.block.state.BlockState joinedTall(net.minecraft.world.level.block.state.BlockState column,
+            net.minecraft.world.level.block.state.properties.EnumProperty<T> side) {
+        for (T value : side.getPossibleValues())
+            if (value.getSerializedName().equals("tall"))
+                return column.setValue(side, value);
+        return column;
+    }
+
     /**
      * A station hall, or the widened platform chunk beside one: the bed with its two tracks down the
      * middle, a platform either side a block above it with a yellow edge, tiled walls with the line's
@@ -1480,7 +1568,7 @@ public final class Subway {
                 }
                 boolean kit = KIT.get();
                 boolean bed = kit ? across >= 4 && across <= 11 : across >= 6 && across <= 9;
-                chunk.setBlock(x, floorY, z, bed ? BED : PLATFORM);
+                chunk.setBlock(x, floorY, z, bed ? Railway.bed() : PLATFORM);
                 chunk.setBlocks(x, floorY + 1, ceilY, z, Material.AIR);
                 if (!bed)
                     chunk.setBlock(x, floorY + 1, z, (kit ? across == 3 || across == 12 : across == 5 || across == 10) ? EDGE : PLATFORM);
@@ -1504,10 +1592,28 @@ public final class Subway {
                     chunk.setBlocks(x, floorY + 1, ceilY, z, HALL_WALL);
             }
         }
-        // pillars between the tracks, and lights over the bed and both platforms
+        // pillars between the tracks, and lights over the bed and both platforms. From 8.2 a pillar is a plinth the
+        // height of the platform and a thin column above it (#cityworld:fittings/subway_pillar: a wall block as
+        // shipped): a full block there stands 8 px from each track's middle, and a pack's train that is wider
+        // than its rail above the platform passed through it. An empty pool is the full pillar, as before.
+        java.util.List<Material> thinPool = generator.flatWalls ? MaterialTags.resolve(MaterialTags.FITTINGS_SUBWAY_PILLAR) : java.util.List.of();
+        Material thin = thinPool.isEmpty() ? null : thinPool.get(0);
         for (int along = 2; along < 16 && !KIT.get(); along += 5)
-            for (int across = 7; across <= 8; across++)
-                chunk.setBlocks(alongX ? along : across, floorY + 1, ceilY, alongX ? across : along, RING);
+            for (int across = 7; across <= 8; across++) {
+                int x = alongX ? along : across, z = alongX ? across : along;
+                if (thin == null) {
+                    chunk.setBlocks(x, floorY + 1, ceilY, z, RING);
+                    continue;
+                }
+                chunk.setBlock(x, floorY + 1, z, RING);
+                // the pair's two columns joined to each other, across the hall and never toward a track
+                net.minecraft.world.level.block.state.BlockState column = thin.getBlockState();
+                net.minecraft.core.Direction mate = alongX ? (across == 7 ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH)
+                        : (across == 7 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST);
+                column = joined(column, mate);
+                for (int y = floorY + 2; y < ceilY; y++)
+                    chunk.setBlockState(x, y, z, column);
+            }
         Material battery = stationName != null && !KIT.get() ? Railway.battery() : null;
         if (battery != null) // the substation: a battery at the foot of the middle pillars, one against each track
             for (int across = 7; across <= 8; across++)
@@ -1521,7 +1627,7 @@ public final class Subway {
         for (int along : new int[] { 5, 6, 9, 10 })
             for (int across : new int[] { 1, 14 })
                 chunk.setBlock(alongX ? along : across, floorY + 2, alongX ? across : along, Material.SMOOTH_STONE_SLAB);
-        rods(chunk, floorY + 5, alongX, 1, 14);
+        rods(generator, chunk, floorY + 5, alongX, ruined, 1, 14);
         if (!KIT.get())
             rails(chunk, odds, floorY, negSide | posSide, ruined && odds.playOdds(0.5), ruined);
         Material buffer = KIT.get() ? null : Railway.bufferStop();
@@ -1563,7 +1669,8 @@ public final class Subway {
             int room = towardPos ? head - 1 : 14 - head; // track behind the locomotive, inside this hall
             int x = chunk.getBlockX(alongX ? head : line), z = chunk.getBlockZ(alongX ? line : head);
             Railway.parkTrain(chunk.getWorld(), x, floorY + 1, z, alongX ? step : 0, alongX ? 0 : step,
-                    generator.getSettings().trainCarriages, room, odds);
+                    generator.getSettings().trainCarriages, room, odds,
+                    me.daddychurchill.CityWorld.worldgen.RailRuin.stands(generator, x >> 4, z >> 4));
         }
     }
 
@@ -1600,7 +1707,7 @@ public final class Subway {
             int x = alongX ? along : line, z = alongX ? line : along;
             RailShape shape = alongX ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH;
             if (im) {
-                chunk.setBlock(x, floorY, z, terminus ? Railway.TERMINUS_BLOCK : Railway.STOP_BLOCK);
+                chunk.setBlock(x, floorY, z, terminus ? Railway.terminusBlock() : Railway.stopBlock());
                 chunk.setBlock(x, floorY + 1, z, Railway.stopRail(), shape, false);
                 int gap = line == 6 ? 7 : 8; // between the tracks, beside this one
                 int sx = alongX ? along : gap, sz = alongX ? gap : along;
