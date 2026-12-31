@@ -175,6 +175,13 @@ public final class RailCrossingDrawing {
 
     /** The block a stop line is painted in: the world's street lines (a pack's palette, else the style's own). */
     static BlockState lines(CityWorldGenerator context) {
+        // (8.2) a road kit's own stop-line block, where the world's road is the kit's and no pack palette names one
+        if (context.flatWalls && me.daddychurchill.CityWorld.Support.Palettes.poolFor(context,
+                me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES).isEmpty()) {
+            me.daddychurchill.CityWorld.Support.RoadKit kit = me.daddychurchill.CityWorld.Support.RoadKit.forWorld(context);
+            if (kit != null && kit.stopLine != null)
+                return kit.stopLine.getBlockState();
+        }
         return me.daddychurchill.CityWorld.Support.Palettes.pickWorld(context,
                 me.daddychurchill.CityWorld.Support.Palettes.Part.STREET_LINES,
                 context.materialProvider.itemsMaterialListFor_Roads.getNthMaterial(1,
@@ -188,9 +195,10 @@ public final class RailCrossingDrawing {
      * track: a cart passes, and so does a car.
      *
      * @param gates {@code cities.railways.crossings.gates}: off, only a lamp on a post at each corner
+     * @param ruin  what the years have left of it (8.2), or null
      */
     static void furnish(Railways railways, ChunkAccess chunk, BlockPos.MutableBlockPos cursor, Railways.Link link,
-            int minX, int minZ, boolean gates) {
+            int minX, int minZ, boolean gates, RailRuin ruin) {
         for (Crossings.Crossing c : link.stats().made().list()) {
             if (c.way() != Crossings.Way.LEVEL)
                 continue;
@@ -202,15 +210,16 @@ public final class RailCrossingDrawing {
                     continue;
                 int bx = corner[0], bz = corner[1], y = corner[2];
                 if (gates) {
-                    stand(chunk, cursor, bx, y, bz, minX, minZ, POST, RED, WHITE, RED, LAMP);
+                    stand(chunk, cursor, bx, y, bz, minX, minZ, ruin, POST, RED, WHITE, RED, LAMP);
                     // the sign of this approach: a block further from the track, facing the traffic that comes to it
-                    if (corner[5] != 0 && inChunk(corner[6], corner[7], minX, minZ)) {
+                    if (corner[5] != 0 && inChunk(corner[6], corner[7], minX, minZ)
+                            && (ruin == null || !ruin.lost(corner[6], y, corner[7], 0.4))) {
                         solidify(chunk, cursor, corner[6], y, corner[7]);
                         sign(chunk, new BlockPos(corner[6], y + 1, corner[7]), corner[3], corner[4], "Level crossing", "",
                                 "Look out", "for trains");
                     }
                 } else
-                    stand(chunk, cursor, bx, y, bz, minX, minZ, POST, POST, LAMP);
+                    stand(chunk, cursor, bx, y, bz, minX, minZ, ruin, POST, POST, LAMP);
             }
         }
     }
@@ -312,7 +321,28 @@ public final class RailCrossingDrawing {
      * road is half a block higher there (a slab on it) the line's own slab in its place.
      */
     static void stopLine(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int y, int bz, BlockState line) {
-        chunk.setBlockState(cursor.set(bx, y, bz), line);
+        // (8.2) a road kit's stop line is the one of the surface it is painted on: a road kind of another surface
+        // of the same mod (worn asphalt on industry's roads) has its own, found by the surface's name, a damaged
+        // or marked piece of it by the name it begins with (worn_asphalt_pothole -> worn_asphalt_stop_line)
+        var kitLine = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(line.getBlock());
+        if (kitLine.getPath().endsWith("_stop_line")) {
+            var here = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getKey(chunk.getBlockState(cursor.set(bx, y, bz)).getBlock());
+            String stem = here.getPath();
+            while (here.getNamespace().equals(kitLine.getNamespace())) {
+                var own = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(here.getNamespace(), stem + "_stop_line"));
+                if (own.isPresent()) {
+                    line = own.get().defaultBlockState();
+                    break;
+                }
+                int cut = stem.lastIndexOf('_');
+                if (cut < 0)
+                    break;
+                stem = stem.substring(0, cut);
+            }
+        }
+        Drawn.set(chunk, cursor.set(bx, y, bz), line);
         if (chunk.getBlockState(cursor.set(bx, y + 1, bz)).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
             var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(line.getBlock());
             String path = id.getPath();
@@ -322,7 +352,7 @@ public final class RailCrossingDrawing {
                         : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(
                                 net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(), name));
                 if (slab.isPresent()) {
-                    chunk.setBlockState(cursor, slab.get().defaultBlockState());
+                    Drawn.set(chunk, cursor, slab.get().defaultBlockState());
                     break;
                 }
             }
@@ -335,18 +365,20 @@ public final class RailCrossingDrawing {
 
     /** A column of blocks standing on the block at {@code y}, which is made whole under it. */
     private static void stand(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int y, int bz, int minX, int minZ,
-            BlockState... blocks) {
+            RailRuin ruin, BlockState... blocks) {
         if (!inChunk(bx, bz, minX, minZ))
             return;
         solidify(chunk, cursor, bx, y, bz);
-        for (int k = 0; k < blocks.length; k++)
-            chunk.setBlockState(cursor.set(bx, y + 1 + k, bz), blocks[k]);
+        // (where nobody looks after it: snapped off short, gone, or whole with its lamp out)
+        int tall = ruin == null ? blocks.length : ruin.post(bx, bz, blocks.length);
+        for (int k = 0; k < tall; k++)
+            Drawn.set(chunk, cursor.set(bx, y + 1 + k, bz), ruin == null ? blocks[k] : ruin.lamp(blocks[k], bx, y + 1 + k, bz));
     }
 
     private static void solidify(ChunkAccess chunk, BlockPos.MutableBlockPos cursor, int bx, int y, int bz) {
         BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
         if (was.isAir() || !was.getFluidState().isEmpty() || was.canBeReplaced())
-            chunk.setBlockState(cursor, STONE);
+            Drawn.set(chunk, cursor, STONE);
     }
 
     /** An oak sign standing at {@code pos}, read from the side {@code (ox, oz)} points to; the same text both faces. */
@@ -354,7 +386,19 @@ public final class RailCrossingDrawing {
         // a sign's rotation: 0 faces south, 4 west, 8 north, 12 east
         int rotation = oz > 0 ? 0 : ox < 0 ? 4 : oz < 0 ? 8 : 12;
         BlockState state = Blocks.OAK_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, rotation);
-        chunk.setBlockState(pos, state);
+        // on a street's pavement the sign stands ON it, not in a hole in it (owner's screenshot, 2026-12-27: "level
+        // crossing sign too low")
+        BlockState here = chunk.getBlockState(pos);
+        if (!here.isAir() && here.getFluidState().isEmpty() && !here.canBeReplaced()
+                && chunk.getBlockState(pos.above()).isAir()) {
+            // (a slab pavement gets a whole stone under the sign, as a lamp post's base is: no sign floats)
+            if (here.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                    && here.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)
+                            == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM)
+                Drawn.set(chunk, pos, Blocks.SMOOTH_STONE.defaultBlockState());
+            pos = pos.above();
+        }
+        Drawn.set(chunk, pos, state);
         if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk)
             return;
         SignBlockEntity sign = new SignBlockEntity(pos, state);
@@ -386,9 +430,10 @@ public final class RailCrossingDrawing {
      * @param surface the street's surface, laid under the rails where there is none; null to leave what is there
      * @param lines   the block of the stop lines; null for none
      * @param gates   barriers and signs as well as lamps
+     * @param ruin    what the years have left of its posts, lamps and signs (8.2), or null
      */
     public static void levelCrossing(ChunkAccess chunk, int x, int y, int z, boolean alongX, int tracks, int spacing,
-            int half, BlockState surface, BlockState lines, boolean gates) {
+            int half, BlockState surface, BlockState lines, boolean gates, RailRuin ruin) {
         int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockState rail = Railway.track(false).getBlockState();
@@ -405,14 +450,14 @@ public final class RailCrossingDrawing {
                 boolean track = c == 0 || tracks > 1 && c == far;
                 if (c >= -1 && c <= far + 1) {
                     for (int yy = y + 1; yy <= y + 5; yy++)
-                        chunk.setBlockState(cursor.set(bx, yy, bz), AIR);
+                        Drawn.set(chunk, cursor.set(bx, yy, bz), AIR);
                     BlockState was = chunk.getBlockState(cursor.set(bx, y, bz));
                     if (surface != null && !was.isFaceSturdy(chunk, cursor, net.minecraft.core.Direction.UP))
-                        chunk.setBlockState(cursor, surface);
+                        Drawn.set(chunk, cursor, surface);
                     if (track)
-                        chunk.setBlockState(cursor.set(bx, y + 1, bz), rail);
+                        Drawn.set(chunk, cursor.set(bx, y + 1, bz), rail);
                 } else if (lines != null && Math.abs(a) <= half && (c == -3 || c == far + 3))
-                    chunk.setBlockState(cursor.set(bx, y, bz), lines);
+                    Drawn.set(chunk, cursor.set(bx, y, bz), lines);
             }
         for (int end = -1; end <= 1; end += 2)
             for (int side = -1; side <= 1; side += 2) {
@@ -420,12 +465,12 @@ public final class RailCrossingDrawing {
                 int a = end * (half + 2), c = side < 0 ? -3 : far + 3;
                 int bx = x + a * ax + c * cx, bz = z + a * az + c * cz;
                 if (!gates) {
-                    stand(chunk, cursor, bx, y, bz, minX, minZ, POST, POST, LAMP);
+                    stand(chunk, cursor, bx, y, bz, minX, minZ, ruin, POST, POST, LAMP);
                     continue;
                 }
-                stand(chunk, cursor, bx, y, bz, minX, minZ, POST, RED, WHITE, RED, LAMP);
+                stand(chunk, cursor, bx, y, bz, minX, minZ, ruin, POST, RED, WHITE, RED, LAMP);
                 int sx = bx + side * cx, sz = bz + side * cz;
-                if (side == end && inChunk(sx, sz, minX, minZ)) {
+                if (side == end && inChunk(sx, sz, minX, minZ) && (ruin == null || !ruin.lost(sx, y, sz, 0.4))) {
                     solidify(chunk, cursor, sx, y, sz);
                     sign(chunk, new BlockPos(sx, y + 1, sz), side * cx, side * cz, "Level crossing", "", "Look out", "for trains");
                 }

@@ -203,8 +203,13 @@ public class GasometerLot extends IsolatedLot {
 
 		chunk.reconnect(0, 16, base - 1, base + frameHeight + 2, 0, 16);
 
-		if (buildingsDecay(generator))
-			destroyLot(generator, base, base + 4);
+		if (buildingsDecay(generator)) {
+			if (generator.flatWalls) {
+				destroyFreestanding(generator, chunk, base, base + frameHeight + 4, true);
+				chunk.reconnect(0, 16, base + 1, base + frameHeight + 2, 0, 16); // what is left of the rails
+			} else
+				destroyLot(generator, base, base + 4);
+		}
 	}
 
 	/** One lift of the bell: a hollow cylinder of radius {@code r} from y1 up to y2, with a rib of the

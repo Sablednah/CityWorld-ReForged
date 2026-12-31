@@ -1,0 +1,20 @@
+{
+  "kinds": [
+    "trade",
+    "works"
+  ],
+  "weight": 2,
+  "form": "board",
+  "colors": [
+    "#a3161a",
+    "#12407a",
+    "#1c1c1c"
+  ],
+  "backgrounds": [
+    "#f4f1e6",
+    "#ecd9a0"
+  ],
+  "bold": true,
+  "lit": "never",
+  "rounded": "always"
+}

@@ -51,6 +51,11 @@ public class ClipboardLot extends IsolatedLot {
 
 	private final Clipboard clip;
 
+	@Override
+	protected boolean laysTiles() {
+		return false;
+	}
+
 	/**
 	 * Per-schematic loot: the sidecar's {@code Loot:} if set, else {@code cityworld:chests/schematic/<name>}
 	 * — a datapack ships that file and every chest in the build draws from it (a table that wants the
@@ -151,6 +156,9 @@ public class ClipboardLot extends IsolatedLot {
 
 		clip.pasteChunk(level, nwX, surfaceLevel(generator), nwZ,
 				chunk.getOriginX(), chunk.getOriginZ(), rotation, mirror, level.getRandom());
+
+		// a shell its sidecar names an interior for is furnished (8.2), before the water, the sand or the ruin gets to it
+		SchematicInterior.draw(generator, chunk, clip, nwX, surfaceLevel(generator) - clip.groundLevelY, nwZ, rotation, mirror);
 
 		// A build that asked to announce itself does so once — from the footprint's NW chunk, since every
 		// chunk of a multi-chunk building runs this. Uses the .yml Title if it set one, so a bare

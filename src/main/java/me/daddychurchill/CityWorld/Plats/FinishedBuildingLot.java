@@ -33,7 +33,7 @@ import me.daddychurchill.CityWorld.Support.SurroundingFloors;
 import me.daddychurchill.CityWorld.Support.Surroundings;
 import me.daddychurchill.CityWorld.Support.Trees;
 
-public abstract class FinishedBuildingLot extends BuildingLot {
+public abstract class FinishedBuildingLot extends BuildingLot implements me.daddychurchill.CityWorld.Support.PlannedShop {
 
 	protected Material wallMaterial;
 	protected Material foundationMaterial;
@@ -122,7 +122,37 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		STRAIGHT, BIGTOSMALL, SMALLTOBIG, UNDULATEIN, UNDULATEOUT
 	} // combinations like SmallToUndulating
 
+	/** The order a shape the world's settings leave out is replaced in: the plain stepped tower first. */
+	private static final InsetStyle[] SHAPE_ORDER = { InsetStyle.BIGTOSMALL, InsetStyle.UNDULATEIN,
+			InsetStyle.SMALLTOBIG, InsetStyle.UNDULATEOUT };
+
+	private static String shapeName(InsetStyle style) {
+		return switch (style) {
+		case BIGTOSMALL -> "big_to_small";
+		case SMALLTOBIG -> "small_to_big";
+		case UNDULATEIN -> "undulate_in";
+		case UNDULATEOUT -> "undulate_out";
+		case STRAIGHT -> "straight";
+		};
+	}
+
+	/**
+	 * 8.2, {@code cities.lots.towerShapes}: the shape a tower rolled if the world allows it, else the first it does
+	 * allow, else straight. Applied after the roll, so the dice are thrown as they always were and a world with
+	 * every shape listed (as shipped) builds what it built before. For a player who wanted no towers wider at the
+	 * top than at the foot (2026-12-27).
+	 */
+	private static InsetStyle allowedShape(java.util.List<String> allowed, InsetStyle rolled) {
+		if (rolled == InsetStyle.STRAIGHT || allowed.contains(shapeName(rolled)))
+			return rolled;
+		for (InsetStyle style : SHAPE_ORDER)
+			if (allowed.contains(shapeName(style)))
+				return style;
+		return InsetStyle.STRAIGHT;
+	}
+
 	protected InsetStyle insetStyle;
+	private java.util.List<String> towerShapes;
 	protected int insetInsetMidAt;
 	protected int insetInsetHighAt;
 	protected boolean outsetEffects;
@@ -131,8 +161,15 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	protected int firstFloorHeight;
 	protected int otherFloorHeight;
 
+	/** Whether the building has stairs in the chunk to the north or the west of this one too (Plats/WorkFloors.civic). */
+	boolean stairsBefore;
+
 	@Override
 	public PlatLot validateLot(PlatMap platmap, int platX, int platZ) {
+		for (int[] d : new int[][] { { -1, 0 }, { 0, -1 } })
+			stairsBefore |= platmap.inBounds(platX + d[0], platZ + d[1])
+					&& platmap.getLot(platX + d[0], platZ + d[1]) instanceof FinishedBuildingLot next && isConnected(next)
+					&& next.needStairsUp;
 
 		// get connected lots
 		SurroundingFloors neighborFloors = getNeighboringFloorCounts(platmap, platX, platZ);
@@ -154,6 +191,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		return null;
 	}
 
+	/** The platmap this lot is being made in, while its options are worked out (the constructor); null after. */
+	private PlatMap optionsFor;
+
 	protected FinishedBuildingLot(PlatMap platmap, int chunkX, int chunkZ) {
 		super(platmap, chunkX, chunkZ);
 
@@ -161,24 +201,35 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 
 		loadMaterials(platmap);
 
-		// calculate the defaults
-		calculateOptions(context);
+		// calculate the defaults (towerShapes is read by it: set first, a field set after would still be null)
+		towerShapes = platmap.generator.getSettings().cities.lots().towerShapes();
+		optionsFor = platmap;
+		try {
+			calculateOptions(context);
+		} finally {
+			optionsFor = null;
+		}
 		glassMaterial = Palettes.pick(platmap.generator, Palettes.Part.BUILDING_WINDOW, Palettes.districtOf(platmap), chunkX, chunkZ,
 				glassMaterial);
 
-		wallsWE = new OutsideWEWallFactory(chunkOdds, buildingsDecay(platmap.generator));
+		wallsWE = byPlace(platmap.generator, new OutsideWEWallFactory(chunkOdds, buildingsDecay(platmap.generator)));
 		wallsNS = new OutsideNSWallFactory(wallsWE);
 		wallsCurved = new CurvedWallFactory(wallsWE);
 
-		wallsWEAlt = new OutsideWEWallFactory(chunkOdds, buildingsDecay(platmap.generator));
+		wallsWEAlt = byPlace(platmap.generator, new OutsideWEWallFactory(chunkOdds, buildingsDecay(platmap.generator)));
 		wallsNSAlt = new OutsideNSWallFactory(wallsWEAlt);
 		wallsCurvedAlt = new CurvedWallFactory(wallsWEAlt);
 		wallStyle = pickWallStyle();
 
-		wallsInterior = new InteriorWallFactory(chunkOdds, buildingsDecay(platmap.generator));
+		wallsInterior = byPlace(platmap.generator, new InteriorWallFactory(chunkOdds, buildingsDecay(platmap.generator)));
 
 		// final validation
 		validateOptions();
+	}
+
+	/** A wall pattern as this world draws one: in a world made with 8.2 a cell at a time by its place, not by shared dice. */
+	protected static MaterialFactory byPlace(CityWorldGenerator generator, MaterialFactory walls) {
+		return generator.flatWalls ? walls.byPlace(generator.getWorldSeed()) : walls;
 	}
 
 	/** The outside walls' rhythm, given rather than rolled (a building kind's): the main bays and the alternate. */
@@ -272,7 +323,7 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				insetStyle = InsetStyle.UNDULATEIN; // 12.5%
 			else
 				insetStyle = InsetStyle.UNDULATEOUT; // 12.5%
-
+			insetStyle = allowedShape(towerShapes, insetStyle);
 		}
 		outsetEffects = chunkOdds.playOdds(Odds.oddsSomewhatLikely);
 		outsetEffectDivisor = chunkOdds.getRandomInt(1, 5);
@@ -289,7 +340,24 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// a pooled tread (Macaw's) takes the stairwell, with its own platform for the landings and turns —
 		// the owner's hand edit of an office stairwell: "a swap of step for stair blocks, and platforms
 		// instead of wood blocks for landings" (2026-09-18)
-		Material tread = MaterialTags.pick(MaterialTags.FITTINGS_STAIRS, chunkOdds, null);
+		// (8.2) a stairwell's own pool first, for a pack whose house stairs (a wooden flight with banisters) are
+		// not what a tower's stairwell wants; empty, as shipped, the one pool serves both as before
+		// (8.2, worlds made with it) picked as the lot will be drawn, in the world's look and its district's copy
+		// of the pool: the options are worked out when the lot is made, with neither on the thread, so a pack's
+		// #cityworld:district/industrial/fittings/stairwell (a steel flight for a factory) was read by nothing
+		boolean asDrawn = optionsFor != null && optionsFor.generator.flatWalls;
+		String lookBefore = asDrawn ? MaterialTags.enterLook(optionsFor.generator) : null;
+		String districtBefore = asDrawn ? Palettes.enterDistrict(Palettes.districtOf(optionsFor)) : null;
+		Material tread;
+		try {
+			tread = MaterialTags.pick(MaterialTags.resolve(MaterialTags.FITTINGS_STAIRWELL).isEmpty()
+					? MaterialTags.FITTINGS_STAIRS : MaterialTags.FITTINGS_STAIRWELL, chunkOdds, null);
+		} finally {
+			if (asDrawn) {
+				MaterialTags.exitLook(lookBefore);
+				Palettes.exitDistrict(districtBefore);
+			}
+		}
 		if (tread != null) {
 			stairMaterial = tread;
 			Material platform = MaterialTags.stairPart(tread, "platform");
@@ -439,6 +507,14 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	 */
 	protected int levelY(CityWorldGenerator generator, int n) {
 		return generator.streetLevel + aboveFloorHeight * n + 2;
+	}
+
+	/**
+	 * Flights a subclass draws itself, for a planned floor (Plats/WorkFloors): {@code solid} the cells they take,
+	 * {@code hall} floor kept clear before them. Whether there are any in this chunk.
+	 */
+	protected boolean ownFlights(boolean[] solid, boolean[] hall) {
+		return false;
 	}
 
 	/** Cells a subclass keeps clear of rooms and furniture on this floor, claimed after the stairwell's. */
@@ -975,6 +1051,12 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		StairWell stairLocation = getStairWellLocation(allowRounded, neighborFloors);
 		if (!needStairsUp)
 			stairLocation = StairWell.NONE;
+		// a neighbour that plans its floors of flats draws the wall between us on its own west and north edge
+		if (plansWalls()) {
+			PlatLot[][] around = getNeighborPlatLots(platmap, platX, platZ, true);
+			flatsEast = around[2][1] instanceof FinishedBuildingLot lot && lot.plansWalls();
+			flatsSouth = around[1][2] instanceof FinishedBuildingLot lot && lot.plansWalls();
+		}
 		// An atrium takes a corner room, and the default stairwell of a 2x2 building's chunk leans into that same corner:
 		// the stairs go to the middle of the chunk instead, clear of the void and its railing whichever corner it takes,
 		// and inside the walls at any inset. (The far corner ran up the outside of an inset building; the middle of the
@@ -1181,7 +1263,9 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			Material materialStairWall, Material materialPlatform, boolean drawStairWall, boolean drawStairs,
 			boolean topFloor, boolean singleFloor, Surroundings heights) {
 
-		drawInteriorParts(generator, chunk, context, getFloorsInteriorStyle(floor), rooms, floor, floorAt, floorHeight,
+		// (a building to let is a shell from wall to wall: no rooms of walls with nothing in them)
+		drawInteriorParts(generator, chunk, context, vacantBare(generator) ? InteriorStyle.COLUMNS_ONLY
+				: getFloorsInteriorStyle(floor), rooms, floor, floorAt, floorHeight,
 				insetNS, insetWE, allowRounded, materialWall, materialGlass, stairLocation, materialStair,
 				materialStairWall, materialPlatform, drawStairWall, drawStairs, topFloor, singleFloor, heights);
 	}
@@ -1200,6 +1284,59 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// with the height drawStairs is given (the floor's height less one put the claim a cell off), and the head of
 		// the flight that comes up from the floor below, which the top floor has no flight of its own to cover
 		claimStairs(chunk, aboveFloorHeight, drawStairs ? stairLocation : StairWell.NONE, drawStairWall);
+		// a floor of flats is planned whole, from the stairs' claim as it stands now (8.2: Support/FlatPlan).
+		// A chunk with no neighbour of its building on this floor, and a floor set in by three or more (a tapered
+		// tower's narrow storeys: beside a hall there, only strips two cells deep are left), is a studio: one open
+		// room round the stairs. The inset is the whole building's on a floor, so its chunks agree.
+		flatPlan = null;
+		curved = null;
+		floorUse = style == InteriorStyle.EMPTY ? FloorUse.ORDINARY : floorUse(generator, floor);
+		if (floor <= 0)
+			storageFloors = 0;
+		if (floorUse == FloorUse.FLATS || floorUse == FloorUse.GRAND_FLATS || floorUse == FloorUse.LOBBY) {
+			// a building kind from data (8.2), its floors planned by what the kind says they are
+			StairWell up = drawStairs ? stairLocation : StairWell.NONE,
+					here = drawStairs || drawStairWall ? stairLocation : StairWell.NONE;
+			if (allowRounded)
+				curved = WorkFloors.outside(this, chunk, new WorkFloors.Site(floor, height, floorAt, floorHeight, insetNS,
+						insetWE, here, up, drawStairWall, heights, List.of(), true));
+			if (floorUse == FloorUse.GRAND_FLATS)
+				flatPlan = planGrand(generator, chunk, floor, insetNS, insetWE, drawStairWall, heights, here);
+			if (flatPlan == null)
+				flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE, up, drawStairWall, heights, here,
+						floorUse == FloorUse.LOBBY || insetNS > 2 || insetWE > 2 || !heights.toNorth() && !heights.toSouth()
+								&& !heights.toWest() && !heights.toEast(), floorUse == FloorUse.LOBBY);
+		} else if (floor >= 1 && style == InteriorStyle.WALLS_OFFICES && !allowRounded && plansFlats()) {
+			boolean studio = insetNS > 2 || insetWE > 2 || !heights.toNorth() && !heights.toSouth()
+					&& !heights.toWest() && !heights.toEast();
+			if (!studio || plansStudios())
+				flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE,
+						drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights,
+						drawStairs || drawStairWall ? stairLocation : StairWell.NONE, studio, false);
+		} else if (floor == 0 && height == 1 && style == InteriorStyle.WALLS_OFFICES && !allowRounded && plansFlats()) {
+			// a block of one storey has nowhere else to live (the owner, 2026-12-28: "all lobby no apartment"): its
+			// flats are on the ground, off what lies inside the street doors. One chunk with stairs in its middle has
+			// no floor for a hall and flats too: it is one home, its street doors the way in
+			boolean stairsHere = drawStairs || drawStairWall;
+			if (stairsHere && plansStudios() && !heights.toNorth() && !heights.toSouth() && !heights.toWest()
+					&& !heights.toEast())
+				flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE,
+						drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights, stairLocation, true, false);
+			if (flatPlan == null)
+				flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE,
+						drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights,
+						stairsHere ? stairLocation : StairWell.NONE, false, false);
+		} else if (floor == 0 && style == InteriorStyle.WALLS_OFFICES && !allowRounded && plansFlats()
+				&& plansLobbies())
+			// and its ground floor is the lobby: open, the stairs standing in it
+			flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE,
+					drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights,
+					drawStairs || drawStairWall ? stairLocation : StairWell.NONE, true, true);
+		if (flatPlan != null && flatPlan.storage) {
+			storageFloors++;
+			storageOnTop = topFloor;
+		}
+		// (the probe's record of what each floor of flats was planned as: scripts/room_map.py reads it)
 		// and so does an atrium's void, with the railing round it
 		List<int[]> atria = atriumCorners(heights);
 		for (int[] at : atria) // the corner room it replaces, walls and all
@@ -1209,6 +1346,42 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// columns, a strip past a wall that the floor above does not cover (the owner's 1.21.1 look, 2026-12-06: "room
 		// items leaking outside the buildings ... sometimes theres a pillar in the corner - so more building is outside")
 		claimOpenSky(chunk, floorAt, floorHeight);
+		// 8.2: an office's and a shop's floors are planned whole too, whatever style the building rolled but EMPTY
+		// (Plats/WorkFloors); an office's way in is a lobby as a block of flats' is
+		workPlan = null;
+		WorkFloors.Site site = null;
+		if (floorUse == FloorUse.LOBBY && flatPlan != null) {
+			site = new WorkFloors.Site(floor, height, floorAt, floorHeight, insetNS, insetWE,
+					drawStairs || drawStairWall ? stairLocation : StairWell.NONE,
+					drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights, atria, allowRounded);
+			if (officesAbove(generator)) {
+				WorkFloors.officeLobby(this, chunk, flatPlan, site);
+				claimOpenSky(chunk, floorAt, floorHeight);
+			}
+		}
+		if (flatPlan == null && style != InteriorStyle.EMPTY && plansWork()) {
+			site = new WorkFloors.Site(floor, height, floorAt, floorHeight, insetNS, insetWE,
+					drawStairs || drawStairWall ? stairLocation : StairWell.NONE,
+					drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights, atria,
+					allowRounded);
+			if (atria.isEmpty() && worksLobby(floor, heights)) {
+				flatsEast = flatsSouth = true; // no wall toward the chunks beside it
+				flatPlan = planFlats(generator, chunk, floor, insetNS, insetWE,
+						drawStairs ? stairLocation : StairWell.NONE, drawStairWall, heights,
+						drawStairs || drawStairWall ? stairLocation : StairWell.NONE, true, true);
+				if (flatPlan != null) {
+					WorkFloors.officeLobby(this, chunk, flatPlan, site);
+					claimOpenSky(chunk, floorAt, floorHeight);
+				}
+			}
+			if (flatPlan == null)
+				workPlan = planWork(generator, chunk, site);
+			workLights = workPlan == null ? null : WorkFloors.lights(workPlan);
+			if (workPlan instanceof me.daddychurchill.CityWorld.Support.ShopPlan shop && floor == 0) {
+				shopFloor = shop;
+				shopFloorAt = floorAt;
+			}
+		}
 
 		// calculate initial door state
 		DoorStyle drawInteriorDoors = DoorStyle.NONE;
@@ -1221,6 +1394,13 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			drawNarrowInteriors = false;
 
 		// let's do it!
+		if (flatPlan != null) {
+			drawFlats(generator, chunk, flatPlan, floor, floorAt, floorHeight, materialWall);
+			if (site != null)
+				WorkFloors.lobbyDrawn(this, chunk, flatPlan, site);
+		} else if (workPlan != null)
+			WorkFloors.draw(generator, this, chunk, workPlan, site, materialWall, interiorDoorMaterial);
+		else
 		switch (style) {
 		case EMPTY:
 			break;
@@ -1279,8 +1459,10 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// light the floor — interiors were pitch dark (playtested by night vision). Lights HANG in
 		// the air below the ceiling because the ceiling block is the next floor's floor. EMPTY
 		// style stays dark on purpose: those are the derelict shells.
-		if (style != InteriorStyle.EMPTY)
-			lightInterior(chunk, floorAt, aboveFloorHeight, insetNS, insetWE);
+		if (flatPlan != null)
+			lightFlats(chunk, flatPlan, floorAt, aboveFloorHeight);
+		else if (style != InteriorStyle.EMPTY)
+			lightInterior(generator, chunk, floorAt, aboveFloorHeight, insetNS, insetWE);
 
 		// more stairs and such
 		if (drawStairs) {
@@ -1294,10 +1476,6 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		if (!atria.isEmpty())
 			clearHalfDoors(chunk, floorAt);
 
-		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
-			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
-					"TRACE drawInteriorParts {} floor={} style={} floorAt={} drawStairs={} stairLoc={}",
-					getClass().getSimpleName(), floor, style, floorAt, drawStairs, stairLocation);
 		// the coverage sweep runs AFTER the stairs so bare-floor detection sees them
 		// _ONLY styles too: per-floor style resolution hands some floors of furnished buildings a
 		// roomless style, which playtested as broken-empty stair strips, not intentional bareness
@@ -1305,19 +1483,709 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// was cut after the sweep had already stood a chest or a lamp where you step in
 		drawExteriorDoors(generator, chunk, context, floor, floorAt, floorHeight, insetNS, insetWE, allowRounded,
 				materialWall, materialGlass, stairLocation, heights);
+		if (flatPlan != null && floor == 0)
+			drawDoormats(chunk, flatPlan, floorAt);
 		// a sign over the way out, inside, where a mod has one (7.4; never in a ruin, nothing rolled)
 		if (floor == 0 && style != InteriorStyle.EMPTY && !buildingsDecay(generator))
 			me.daddychurchill.CityWorld.Support.Furniture.exitSigns(chunk, floorAt);
 
 		keepDoorsClear(chunk, floorAt);
-		if (style != InteriorStyle.EMPTY && style != InteriorStyle.RANDOM)
+		if (workPlan != null)
+			WorkFloors.dress(generator, this, chunk, workPlan, site);
+		else if (style != InteriorStyle.EMPTY && style != InteriorStyle.RANDOM)
 			me.daddychurchill.CityWorld.Support.Furniture.keepingClear(this::isKeptClear,
 					() -> sweepBareFloor(generator, chunk, rooms, floor, floorAt, floorHeight, insetNS, insetWE,
 							materialWall, materialGlass, heights));
+		if (site != null && flatPlan != null)
+			WorkFloors.lobbyDressed(this, chunk, flatPlan, site);
 
 		// vacant buildings advertise (owner request): a FOR SALE sign beside the front door
 		if (floor == 0 && "Vacant".equals(getInteriorDescription()))
 			placeForSaleSign(chunk, floorAt, insetNS, insetWE);
+	}
+
+	/** Whether this is a building to let whose floors are open and all but bare (8.2, Support/FitVacant). */
+	protected final boolean vacantBare(CityWorldGenerator generator) {
+		return generator.flatWalls && generator.getSettings().interiors.vacant().bare()
+				&& "Vacant".equals(getInteriorDescription());
+	}
+
+	// ---- 8.2: an office's or a shop's floor, planned (WorkFloors) ---------------------------------------------
+
+	// the floor being drawn, when it is planned, and where its lights hang; a store's ground floor, for ShopFitter
+	private me.daddychurchill.CityWorld.Support.FloorGrid workPlan;
+
+	/**
+	 * Whether a machine stood by itself (a cash machine) would be in the way on the floor just drawn, where that was
+	 * planned: inside one of its rooms (one stood before the judge's bench), in the way of a chair or a desk, or where
+	 * it parts the floor.
+	 */
+	protected final boolean inTheWay(RealBlocks chunk, int x, int y, int z) {
+		return workPlan != null && (workPlan.beside(x, z)
+				|| me.daddychurchill.CityWorld.Support.Furniture.shutsOff(chunk, y, java.util.List.of(new int[] { x, y, z })));
+	}
+	private int[][] workLights;
+	private me.daddychurchill.CityWorld.Support.ShopPlan shopFloor;
+	private int shopFloorAt;
+
+	/** Whether this lot's floors are planned as an office's or a shop's ({@link #planWork}). */
+	protected boolean plansWork() {
+		return false;
+	}
+
+	/** Whether this chunk's floor is a lobby, as a block of flats' ground floor is. */
+	protected boolean worksLobby(int floor, Surroundings heights) {
+		return false;
+	}
+
+	/** The plan of one floor of this chunk, or null: it is laid on the grid. */
+	protected me.daddychurchill.CityWorld.Support.FloorGrid planWork(CityWorldGenerator generator, RealBlocks chunk,
+			WorkFloors.Site site) {
+		return null;
+	}
+
+	/** What a warehouse keeps on its racks. */
+	protected me.daddychurchill.CityWorld.Support.DepotFitter.Goods stored() {
+		return me.daddychurchill.CityWorld.Support.DepotFitter.Goods.MIXED;
+	}
+
+	/** A store's ground floor as it was planned; null where it was not. */
+	public me.daddychurchill.CityWorld.Support.ShopPlan shopFloor() {
+		return shopFloor;
+	}
+
+	public int shopFloorAt() {
+		return shopFloorAt;
+	}
+
+	// ---- 8.2: a floor of flats, planned (Support/FlatPlan) ----------------------------------------------------
+
+	/** Whether this lot's floors above the ground are planned as flats: an apartment block's (OfficeBuildingLot). */
+	protected boolean plansFlats() {
+		return false;
+	}
+
+	/** What a floor is planned as in a building kind from data (8.2); {@code ORDINARY}: as the lot's own class says. */
+	protected enum FloorUse {
+		ORDINARY, FLATS, GRAND_FLATS, LOBBY, OFFICES, CUBICLES, SHOP, CITY_HALL, COURT, SCHOOL, LIBRARY, BUNKS, MESS, CELLS
+	}
+
+	/** What this lot's kind says a floor is. */
+	protected FloorUse floorUse(CityWorldGenerator generator, int floor) {
+		return FloorUse.ORDINARY;
+	}
+
+	/** Whether this lot draws the walls between it and the chunks of its building to the west and the north. */
+	protected boolean plansWalls() {
+		return plansFlats();
+	}
+
+	/** Whether the lobby being drawn is an office building's, which has no letter boxes. */
+	protected boolean officesAbove(CityWorldGenerator generator) {
+		return false;
+	}
+
+	/** The use of the floor being drawn. */
+	protected FloorUse floorUse = FloorUse.ORDINARY;
+	// the cells inside the outer lines of the floor being drawn that lie outside its rounded corners; null: none has any
+	private boolean[] curved;
+
+	/** The corners of an L (FlatPlan.innerCorners), and whatever a rounded corner cuts off. */
+	private boolean[] outerCells(int insetNS, int insetWE, Surroundings heights) {
+		boolean[] out = me.daddychurchill.CityWorld.Support.FlatPlan.innerCorners(insetWE, insetNS, heights.toNorth(),
+				heights.toSouth(), heights.toWest(), heights.toEast(), heights.toNorthWest(), heights.toNorthEast(),
+				heights.toSouthWest(), heights.toSouthEast());
+		for (int c = 0; curved != null && c < 256; c++)
+			out[c] |= curved[c];
+		return out;
+	}
+
+	// a tower's homes lie over each other: one plan serves a dozen floors of one shape
+	private final java.util.Map<String, me.daddychurchill.CityWorld.Support.FlatPlan> grandPlans = new java.util.HashMap<>();
+
+	/**
+	 * A floor that is one large home a chunk (Support/GrandPlan): its own stairs and landing, walls to the homes in the
+	 * chunks beside it. Null where the chunk has no stairs of its own, or no room for one.
+	 */
+	private me.daddychurchill.CityWorld.Support.FlatPlan planGrand(CityWorldGenerator generator, RealBlocks chunk,
+			int floor, int insetNS, int insetWE, boolean arriving, Surroundings heights, StairWell well) {
+		int[] mouth = well == StairWell.NONE ? null : stairMouth(chunk, aboveFloorHeight, well, arriving);
+		if (mouth == null)
+			return null;
+		boolean n = heights.toNorth(), s = heights.toSouth(), w = heights.toWest(), e = heights.toEast();
+		int x1 = w ? 0 : insetWE + 1, x2 = 15 - (e ? 0 : insetWE + 1), z1 = n ? 0 : insetNS + 1,
+				z2 = 15 - (s ? 0 : insetNS + 1);
+		boolean[] outer = outerCells(insetNS, insetWE, heights);
+		me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Flats set = generator.getSettings().interiors.flats();
+		String key = x1 + " " + x2 + " " + z1 + " " + z2 + " " + n + s + w + e + java.util.Arrays.toString(mouth) + floor / 12
+				+ java.util.Arrays.hashCode(outer);
+		me.daddychurchill.CityWorld.Support.FlatPlan plan = grandPlans.computeIfAbsent(key, k -> me.daddychurchill.CityWorld.Support.FlatPlan
+				.of(new me.daddychurchill.CityWorld.Support.FlatPlan.Shape(x1, x2, z1, z2, false, false, false, false, n,
+						s && !flatsSouth, w, e && !flatsEast, outer, null, null,
+						me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x6772616E64L,
+								chunk.getBlockX(0), floor / 12, chunk.getBlockZ(0)),
+						set.flatSize(), set.roomSize(), set.bathroomFrom(),
+						new me.daddychurchill.CityWorld.Support.FlatPlan.Stairs(mouth[0], mouth[1], mouth[2]), false, false, null,
+						true)));
+		if (plan != null) {
+			claimStairs(chunk, aboveFloorHeight, StairWell.NONE); // walled in by the plan, as a studio's are
+			flatLobby = new boolean[256];
+		}
+		return plan;
+	}
+
+	/** Whether its ground floor is an open lobby ({@code interiors.flats.lobbies}). */
+	protected boolean plansLobbies() {
+		return false;
+	}
+
+	/** Whether its floors too small for flats off a hall are studios ({@code interiors.flats.studios}). */
+	protected boolean plansStudios() {
+		return false;
+	}
+
+	// whether the neighbour there plans its floors too, and so draws the wall between us
+	private boolean flatsEast, flatsSouth;
+	// the floor being drawn, when it is planned
+	private me.daddychurchill.CityWorld.Support.FlatPlan flatPlan;
+	private boolean[] flatLobby;
+	// the storage floors drawn so far (the lowest has the caretaker's corner), and whether this one is the top floor
+	private int storageFloors;
+	private boolean storageOnTop;
+
+	/**
+	 * This chunk's part of a floor of flats. The hall runs to every neighbour west and east, and north or south
+	 * only at the west end of each stretch two rows of the building share, which each chunk can tell from the eight
+	 * round it and which the chunk on the other side of that edge works out the same way.
+	 */
+	private me.daddychurchill.CityWorld.Support.FlatPlan planFlats(CityWorldGenerator generator, RealBlocks chunk,
+			int floor, int insetNS, int insetWE, StairWell stairs, boolean arriving, Surroundings heights,
+			StairWell well, boolean studio, boolean lobbyFloor) {
+		me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Flats set = generator.getSettings().interiors.flats();
+		if (studio)
+			return planStudio(generator, chunk, floor, insetNS, insetWE, arriving, heights, well, set, lobbyFloor);
+		boolean[] lobby = new boolean[256], core = new boolean[256];
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				lobby[x * 16 + z] = isStairClaimed(x, z);
+		stairCore(chunk, aboveFloorHeight, stairs, arriving, core);
+		flatLobby = lobby;
+		boolean n = heights.toNorth(), s = heights.toSouth(), w = heights.toWest(), e = heights.toEast();
+		int x1 = w ? 0 : insetWE + 1, x2 = 15 - (e ? 0 : insetWE + 1), z1 = n ? 0 : insetNS + 1,
+				z2 = 15 - (s ? 0 : insetNS + 1);
+		return me.daddychurchill.CityWorld.Support.FlatPlan.of(new me.daddychurchill.CityWorld.Support.FlatPlan.Shape(
+				x1, x2, z1, z2, n && !(w && heights.toNorthWest()), s && !(w && heights.toSouthWest()), w, e, n,
+				s && !flatsSouth, w,
+				e && !flatsEast,
+				outerCells(insetNS, insetWE, heights), lobby, core,
+				me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x666C617473L,
+						chunk.getBlockX(0), floor, chunk.getBlockZ(0)),
+				set.flatSize(), set.roomSize(), set.bathroomFrom(), null, false, false,
+				floor == 0 ? streetDoors(x1, x2, z1, z2, n, s, w, e) : null));
+	}
+
+	/**
+	 * The cell inside each street door of a ground floor (north, south, west, east; the middle of the three cells
+	 * drawExteriorDoors cuts), -1 for none. Only the doors that will be cut (doExteriorDoor: a chunk of even x has its
+	 * doors west and east, one of odd x north and south): the first cut of this took every open side for a door, kept
+	 * ways to blank walls and would have turned a lobby's desk to one (found 2026-12-28, before any release).
+	 */
+	private int[] streetDoors(int x1, int x2, int z1, int z2, boolean n, boolean s, boolean w, boolean e) {
+		boolean doorsWE = getChunkX() % 2 == 0;
+		if (curved != null) // a building with rounded corners has its doors at them
+			return WorkFloors.roundedDoors(doorsWE, x1, x2, z1, z2, n, s, w, e);
+		return new int[] { n || doorsWE ? -1 : 6 * 16 + z1, s || doorsWE ? -1 : 9 * 16 + z2,
+				w || !doorsWE ? -1 : x1 * 16 + 9, e || !doorsWE ? -1 : x2 * 16 + 6 };
+	}
+
+	/**
+	 * A studio floor: one open room round the stairwell, a lobby at the stairs' mouth, a bathroom beside it. Null
+	 * (the floor keeps the grid) where the stairs here are not the one-ended kind, or the floor is too small.
+	 */
+	private me.daddychurchill.CityWorld.Support.FlatPlan planStudio(CityWorldGenerator generator, RealBlocks chunk,
+			int floor, int insetNS, int insetWE, boolean arriving, Surroundings heights, StairWell well,
+			me.daddychurchill.CityWorld.worldgen.CityWorldSettingsData.Flats set, boolean lobby) {
+		int[] mouth = null;
+		if (well != StairWell.NONE) {
+			mouth = stairMouth(chunk, aboveFloorHeight, well, arriving);
+			if (mouth == null)
+				return null;
+		}
+		boolean n = heights.toNorth(), s = heights.toSouth(), w = heights.toWest(), e = heights.toEast();
+		int x1 = w ? 0 : insetWE + 1, x2 = 15 - (e ? 0 : insetWE + 1), z1 = n ? 0 : insetNS + 1,
+				z2 = 15 - (s ? 0 : insetNS + 1);
+		int[] entrances = lobby || floor == 0 ? streetDoors(x1, x2, z1, z2, n, s, w, e) : null;
+		// the chunks of one building stand open to each other on such a floor: a wall only toward a neighbour
+		// that does not plan its floors
+		me.daddychurchill.CityWorld.Support.FlatPlan.Shape shape = new me.daddychurchill.CityWorld.Support.FlatPlan.Shape(
+				x1, x2, z1, z2, false, false,
+						false, false, false, s && !flatsSouth, false, e && !flatsEast,
+						outerCells(insetNS, insetWE, heights), null, null,
+						me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x73747564696FL,
+								chunk.getBlockX(0), floor, chunk.getBlockZ(0)),
+						set.flatSize(), set.roomSize(), set.bathroomFrom(),
+						mouth == null ? null
+								: new me.daddychurchill.CityWorld.Support.FlatPlan.Stairs(mouth[0], mouth[1], mouth[2]),
+						true, lobby, entrances);
+		me.daddychurchill.CityWorld.Support.FlatPlan plan = me.daddychurchill.CityWorld.Support.FlatPlan.of(shape);
+		// a storey that stands alone and is too small to live on is the building's storage. Not one with another
+		// chunk of the building beside it: a narrow strip there is the way from the stairs into that chunk's loft
+		if (!lobby && floor > 0 && !n && !s && !w && !e && (plan == null || plan.rooms.get(0).cells < set.storage().studioSize())
+				&& me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(
+						generator.getWorldSeed(), 0x73746F7265L, chunk.getBlockX(0), floor, chunk.getBlockZ(0)))
+						< set.storage().floors()) {
+			me.daddychurchill.CityWorld.Support.FlatPlan store = me.daddychurchill.CityWorld.Support.FlatPlan.storage(shape);
+			if (store != null)
+				plan = store;
+		}
+		if (plan == null && !lobby && floor > 0 && (n || s || w || e))
+			plan = me.daddychurchill.CityWorld.Support.FlatPlan.landing(shape);
+		if (plan != null) {
+			// the stairwell is walled in by the plan: its claim is the plan's hall, not the ring round the flights
+			claimStairs(chunk, aboveFloorHeight, StairWell.NONE);
+			flatLobby = new boolean[256];
+			// one reception desk a block, not one a street door: each chunk plans alone, so the desk is the chunk's
+			// with none of its building to the north or the west (a rectangle has one such, an L or a U two)
+			if (lobby && (n || w)) {
+				plan.deskDoor = -1;
+				for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+					if (room.zones != null)
+						for (me.daddychurchill.CityWorld.Support.FlatPlan.Room zone : room.zones)
+							if (zone.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.RECEPTION)
+								zone.role = me.daddychurchill.CityWorld.Support.FlatPlan.Role.LOUNGE;
+			}
+		}
+		return plan;
+	}
+
+	/** The plan's walls and doorways, then each room furnished as what it is. */
+	private void drawFlats(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, int floor, int y1, int floorHeight,
+			Material materialWall) {
+		int y2 = y1 + floorHeight;
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++) {
+				byte kind = plan.kind[x * 16 + z];
+				if (kind == me.daddychurchill.CityWorld.Support.FlatPlan.WALL)
+					chunk.setBlocks(x, y1, y2, z, materialWall);
+				else if (kind == me.daddychurchill.CityWorld.Support.FlatPlan.HALL) {
+					claimRect(x, z, x, z); // the hall is walked, not furnished
+					keepCellClear(x, z);
+				}
+			}
+		for (me.daddychurchill.CityWorld.Support.FlatPlan.Door door : plan.doors) {
+			keepDoorwayClear(door.x(), door.z(), door.alongZ());
+			me.daddychurchill.CityWorld.Support.FlatPlan.Role into = plan.rooms.get(door.room()).role;
+			// a kitchen or a dining room stands open to the room before it; every other room has a door
+			if (!door.front() && (into == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN
+					|| into == me.daddychurchill.CityWorld.Support.FlatPlan.Role.DINING))
+				chunk.clearBlocks(door.x(), y1, y1 + 2, door.z());
+			else
+				chunk.setDoor(door.x(), y1, door.z(), interiorDoorMaterial,
+						door.alongZ() ? BlockFace.WEST_NORTH_WEST : BlockFace.NORTH_NORTH_WEST);
+		}
+		// the way through each flat, door to door, is kept clear by everything that furnishes
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++)
+				if (plan.way[x * 16 + z])
+					keepCellClear(x, z);
+		if (!generator.getSettings().includeBuildingInteriors)
+			return;
+		// on their own dice: the furnishers read the floor as they go (see PlatLot.withForkedDice)
+		withForkedDice(() -> me.daddychurchill.CityWorld.Support.Furniture.keepingWhole(this::isKeptClear, () -> {
+			boolean[] kitchens = new boolean[plan.units];
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+				kitchens[room.unit] |= room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN;
+			kitchenCorners(generator, chunk, plan, kitchens, y1, floorHeight);
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+				if (room.zones == null)
+					furnishFlatRoom(generator, chunk, plan, room, kitchens[room.unit], y1, floorHeight);
+				else {
+					// a studio: each part of its floor furnished as what it is, nothing between them
+					// (a lobby floor has no kitchen and wants none: its places to sit are not given a kitchen end)
+					boolean kitchen = plan.lobbyFloor;
+					kitchen |= plan.isGrand() && kitchens[room.unit]; // a great room with the kitchen off it
+					for (me.daddychurchill.CityWorld.Support.FlatPlan.Room zone : room.zones)
+						kitchen |= zone.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN;
+					for (me.daddychurchill.CityWorld.Support.FlatPlan.Room zone : room.zones)
+						furnishFlatRoom(generator, chunk, plan, zone, kitchen, y1, floorHeight);
+				}
+		}));
+		clearFlatWays(chunk, plan, y1);
+	}
+
+	/** A block's ground floor: a mat inside each street door that was cut (a door, not a ruin's hole). After the doors. */
+	private void drawDoormats(RealBlocks chunk, me.daddychurchill.CityWorld.Support.FlatPlan plan, int y) {
+		if (plan.entrances() == null)
+			return;
+		for (int side = 0; side < plan.entrances().length; side++) {
+			int at = plan.entrances()[side];
+			if (at >= 0 && at < 256 && chunk.isBesideDoor(at / 16, y, at % 16))
+				me.daddychurchill.CityWorld.Support.Furniture.doormat(chunk, at / 16, y, at % 16, side < 2);
+		}
+	}
+
+	/** A thin piece on a wall, five pixels deep at most: a towel rack, a cabinet door. */
+	private static boolean onTheWall(net.minecraft.world.phys.shapes.VoxelShape shape) {
+		var box = shape.bounds();
+		return box.getXsize() <= 5.0 / 16 && (box.minX <= 0.01 || box.maxX >= 0.99)
+				|| box.getZsize() <= 5.0 / 16 && (box.minZ <= 0.01 || box.maxZ >= 0.99);
+	}
+
+	/**
+	 * Whatever was stood in a flat's way through all the same is taken out again: a furnisher that places a piece
+	 * of several cells may only have asked about one of them. A bed goes whole. Returns the cells cleared.
+	 */
+	private int clearFlatWays(RealBlocks chunk, me.daddychurchill.CityWorld.Support.FlatPlan plan, int y) {
+		int cleared = 0;
+		for (int x = 0; x < 16; x++)
+			for (int z = 0; z < 16; z++) {
+				if (!plan.way[x * 16 + z] || plan.kind[x * 16 + z] != me.daddychurchill.CityWorld.Support.FlatPlan.ROOM)
+					continue;
+				boolean blocked = false;
+				for (int dy = 0; dy <= 1; dy++) {
+					var state = chunk.getActualBlock(x, y + dy, z).getBlockData();
+					var shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+							net.minecraft.core.BlockPos.ZERO);
+					if (shape.isEmpty() || dy == 0 && shape.max(net.minecraft.core.Direction.Axis.Y) <= 0.2)
+						continue; // air, a carpet, a plate
+					if (dy == 1 && onTheWall(shape))
+						continue; // a towel rack: one walks past it
+					blocked = true;
+					if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+						var facing = state.getValue(net.minecraft.world.level.block.BedBlock.FACING);
+						if (state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+								== net.minecraft.world.level.block.state.properties.BedPart.HEAD)
+							facing = facing.getOpposite();
+						int ox = x + facing.getStepX(), oz = z + facing.getStepZ();
+						if (ox >= 0 && ox < 16 && oz >= 0 && oz < 16)
+							chunk.clearBlocks(ox, y, y + 2, oz);
+					}
+				}
+				if (blocked) {
+					chunk.clearBlocks(x, y, y + 2, z);
+					cleared++;
+				}
+			}
+		return cleared;
+	}
+
+	/**
+	 * One room of a flat, as a house's rooms are furnished: a room file of that use where a pack has one
+	 * ({@code house/kitchen} ...), else CityWorld's own. The bounds given are the room's walls. A flat with no
+	 * kitchen of its own has one along the first wall of its living room, where that room is long enough for both.
+	 */
+	private void furnishFlatRoom(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, me.daddychurchill.CityWorld.Support.FlatPlan.Room room,
+			boolean flatHasKitchen, int y, int height) {
+		int x1 = room.x1 - 1, x2 = room.x2 + 1, z1 = room.z1 - 1, z2 = room.z2 + 1;
+		if (room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.STORE) {
+			// a store room off the hall, or a whole storey of storage (its top one with the boiler, its lowest with
+			// the caretaker's corner)
+			var set = generator.getSettings().interiors.flats().storage();
+			long where = me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x73746F636BL,
+					chunk.getBlockX(0), chunk.getBlockZ(0));
+			keepFitted(room, me.daddychurchill.CityWorld.Support.FitStore.furnish(generator, chunk, x1, x2, y, z1, z2,
+					!plan.storage,
+					plan.storage && storageFloors == 1
+							&& me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(where) < set.caretaker(),
+					plan.storage && storageOnTop
+							&& me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(~where) < set.boiler()));
+			// and nothing more: the later pass would hang its shelf on a stack of boxes
+			for (int x = Math.max(0, room.x1); x <= Math.min(15, room.x2); x++)
+				for (int z = Math.max(0, room.z1); z <= Math.min(15, room.z2); z++)
+					keepCellClear(x, z);
+			return;
+		}
+		if (plan.isGrand() && room.role != me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN
+				&& room.role != me.daddychurchill.CityWorld.Support.FlatPlan.Role.BATHROOM) {
+			furnishGrand(generator, chunk, plan, room, y, height);
+			return;
+		}
+		boolean sleeps = room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.STUDIO;
+		me.daddychurchill.CityWorld.Support.FitKitchen.Corner fitted = kitchenCorner.get(room);
+		if (fitted != null) {
+			x1 = fitted.x1();
+			x2 = fitted.x2();
+			z1 = fitted.z1();
+			z2 = fitted.z2();
+		} else if (!me.daddychurchill.CityWorld.Support.FitKitchen.fits(generator) // (it had its own in kitchenCorners)
+				&& (sleeps || room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.LIVING && !flatHasKitchen)) {
+			// the kitchen end: four cells of the room's length, counter against the wall
+			if (x2 - x1 >= 9) {
+				furnishAs(generator, chunk, "kitchen", x1, x1 + 4, y, z1, z2, height);
+				x1 += 3;
+			} else if (z2 - z1 >= 9) {
+				furnishAs(generator, chunk, "kitchen", x1, x2, y, z1, z1 + 3, height);
+				z1 += 2;
+			}
+		}
+		if (room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.RECEPTION
+				|| room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.MAIL
+				|| room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.LOUNGE) {
+			furnishLobby(generator, chunk, plan, room, x1, x2, y, z1, z2, height);
+			return;
+		}
+		// a bathroom or a kitchen fitted out as one (Support/Fit*), unless a room file has it
+		boolean bathroom = room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.BATHROOM,
+				cooks = room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN;
+		if (bathroom)
+			me.daddychurchill.CityWorld.Support.FrostedGlass.frost(generator, chunk, x1, x2, y, z1, z2, height, getConnectedKey());
+		if (bathroom && me.daddychurchill.CityWorld.Support.FitBathroom.fits(generator)
+				|| cooks && me.daddychurchill.CityWorld.Support.FitKitchen.fits(generator)) {
+			if (me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk,
+					bathroom ? "bathroom" : "kitchen", x1, x2, y, z1, z2, height))
+				return;
+			// a flat's walls may be the neighbour chunk's to draw; a loft's parts stand open to each other
+			keepFitted(room, bathroom
+					? me.daddychurchill.CityWorld.Support.FitBathroom.furnish(generator, chunk, chunkOdds, x1, x2, y, z1,
+							z2, !plan.studio, !laundryInKitchen(generator, plan, room.unit))
+					: me.daddychurchill.CityWorld.Support.FitKitchen.furnish(generator, chunk, chunkOdds, x1, x2, y, z1,
+							z2, !plan.studio));
+			return;
+		}
+		furnishAs(generator, chunk, switch (room.role) {
+		case STUDIO, BEDROOM -> "bedroom";
+		case LIVING -> "living";
+		case KITCHEN -> "kitchen";
+		case DINING -> "dining";
+		case BATHROOM -> "bathroom";
+		case STORE, RECEPTION, MAIL, LOUNGE, STUDY, WARDROBE, FOYER -> throw new IllegalStateException();
+		}, x1, x2, y, z1, z2, height);
+	}
+
+	/** A room of a large home (Support/FitGrand), or a pack's room file for that use where it has one. */
+	private void furnishGrand(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, me.daddychurchill.CityWorld.Support.FlatPlan.Room room,
+			int y, int height) {
+		int x1 = room.x1 - 1, x2 = room.x2 + 1, z1 = room.z1 - 1, z2 = room.z2 + 1;
+		me.daddychurchill.CityWorld.Support.FitKitchen.Corner fitted = kitchenCorner.get(room);
+		if (fitted != null) {
+			x1 = fitted.x1();
+			x2 = fitted.x2();
+			z1 = fitted.z1();
+			z2 = fitted.z2();
+		}
+		String use = switch (room.role) {
+		case BEDROOM -> "bedroom";
+		case LIVING -> "living";
+		case DINING -> "dining";
+		case STUDY -> "study";
+		default -> null;
+		};
+		if (use != null && me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk, use, x1, x2, y, z1,
+				z2, height))
+			return;
+		boolean best = room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.BEDROOM;
+		for (me.daddychurchill.CityWorld.Support.FlatPlan.Room other : plan.rooms)
+			best &= other.unit != room.unit || other.role != room.role || other.cells <= room.cells;
+		keepFitted(room, me.daddychurchill.CityWorld.Support.FitGrand.furnish(generator, chunk, chunkOdds, room.role, best,
+				room.unit, x1, x2, y, z1, z2));
+	}
+
+	// the rooms that are lived in and cooked in, and what their kitchens leave of them
+	private final java.util.Map<me.daddychurchill.CityWorld.Support.FlatPlan.Room, me.daddychurchill.CityWorld.Support.FitKitchen.Corner> kitchenCorner = new java.util.IdentityHashMap<>();
+
+	/**
+	 * Every home a kitchen (8.2): one with no room for it has a run of units along a wall of the room it lives in,
+	 * put there before anything else, so that the bed and the sofa take what is left. In a home of several rooms its
+	 * living room, then any other but a bedroom; on an open floor, the part by the front door first, any other after.
+	 */
+	private void kitchenCorners(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, boolean[] kitchens, int y, int height) {
+		kitchenCorner.clear();
+		if (plan.lobbyFloor || plan.storage || !me.daddychurchill.CityWorld.Support.FitKitchen.fits(generator))
+			return;
+		for (int unit = 0; unit < plan.units; unit++) {
+			List<me.daddychurchill.CityWorld.Support.FlatPlan.Room> places = new ArrayList<>(), others = new ArrayList<>();
+			boolean has = kitchens[unit], door = !plan.studio;
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+				if (room.unit == unit)
+					for (me.daddychurchill.CityWorld.Support.FlatPlan.Room part : room.zones == null ? List.of(room) : room.zones) {
+						has |= part.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN;
+						switch (part.role) {
+						case STUDIO, LIVING -> places.add(part);
+						case DINING -> others.add(0, part);
+						case BEDROOM -> {
+							if (plan.studio)
+								others.add(part);
+						}
+						default -> {
+						}
+						}
+					}
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Door way : plan.doors)
+				door |= way.front();
+			// a floor entered from the chunk beside it is more of that chunk's home, which has its kitchen there
+			if (has || !door)
+				continue;
+			places.addAll(others);
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : places) {
+				int x1 = room.x1 - 1, x2 = room.x2 + 1, z1 = room.z1 - 1, z2 = room.z2 + 1;
+				// a pack's kitchen, where it has a file of one: four cells of the room's length, as it always had
+				if (x2 - x1 >= 9 && me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk,
+						"kitchen", x1, x1 + 4, y, z1, z2, height)) {
+					kitchenCorner.put(room, new me.daddychurchill.CityWorld.Support.FitKitchen.Corner(x1 + 3, x2, z1, z2,
+							new boolean[256]));
+					break;
+				}
+				me.daddychurchill.CityWorld.Support.FitKitchen.Corner corner = me.daddychurchill.CityWorld.Support.FitKitchen
+						.corner(generator, chunk, x1, x2, y, z1, z2, !plan.studio,
+								room.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.STUDIO);
+				if (corner == null)
+					continue;
+				kitchenCorner.put(room, corner);
+				for (int c = 0; c < 256; c++)
+					if (corner.keep()[c])
+						keepCellClear(c / 16, c % 16);
+				break;
+			}
+		}
+	}
+
+	/** Whether this home has a kitchen big enough for the washing machine (which then is not in the bathroom). */
+	private static boolean laundryInKitchen(CityWorldGenerator generator,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, int unit) {
+		for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+			if (room.unit == unit)
+				for (me.daddychurchill.CityWorld.Support.FlatPlan.Room part : room.zones == null ? List.of(room) : room.zones)
+					if (part.role == me.daddychurchill.CityWorld.Support.FlatPlan.Role.KITCHEN
+							&& part.cells >= generator.getSettings().interiors.kitchens().laundry())
+						return true;
+		return false;
+	}
+
+	/**
+	 * A room fitted out by Support/Fit*: nothing the later passes stand about (a side table, a lamp) goes in it, and
+	 * the cells its pieces are used from stay clear.
+	 */
+	private void keepFitted(me.daddychurchill.CityWorld.Support.FlatPlan.Room room, boolean[] keep) {
+		claimRect(room.x1, room.z1, room.x2, room.z2);
+		for (int c = 0; c < 256; c++)
+			if (keep[c])
+				keepCellClear(c / 16, c % 16);
+	}
+
+	private static final BlockFace[] DOOR_SIDES = { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST };
+
+	/**
+	 * A part of a lobby floor: a pack's room file for it where there is one ({@code lobby/reception},
+	 * {@code lobby/mail}, {@code lobby/lounge}; they weigh as one of CityWorld's own does), else CityWorld's. A part
+	 * whose desk or letter boxes do not fit is a place to wait.
+	 */
+	private void furnishLobby(CityWorldGenerator generator, RealBlocks chunk,
+			me.daddychurchill.CityWorld.Support.FlatPlan plan, me.daddychurchill.CityWorld.Support.FlatPlan.Room room,
+			int x1, int x2, int y, int z1, int z2, int height) {
+		String use = switch (room.role) {
+		case RECEPTION -> "reception";
+		case MAIL -> "mail";
+		default -> "lounge";
+		};
+		// a file stands against a real wall of the part, if it has one
+		List<BlockFace> walls = new ArrayList<>();
+		int mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+		if (z1 >= 0 && chunk.isWallBacking(mx, y, z1, BlockFace.SOUTH))
+			walls.add(BlockFace.NORTH);
+		if (z2 <= 15 && chunk.isWallBacking(mx, y, z2, BlockFace.NORTH))
+			walls.add(BlockFace.SOUTH);
+		if (x1 >= 0 && chunk.isWallBacking(x1, y, mz, BlockFace.EAST))
+			walls.add(BlockFace.WEST);
+		if (x2 <= 15 && chunk.isWallBacking(x2, y, mz, BlockFace.WEST))
+			walls.add(BlockFace.EAST);
+		if (!walls.isEmpty() && me.daddychurchill.CityWorld.worldgen.RoomFiles.drawNamedRoom(generator, chunk,
+				List.of("lobby", "lobby/" + use), 1, x1 + 1, x2 - 1, y, z1 + 1, z2 - 1, height, walls,
+				chunk.getBlockX(x1), chunk.getBlockZ(z1), (cx, cz) -> isKeptClear(cx, cz)))
+			return;
+		me.daddychurchill.CityWorld.Support.Odds odds = chunkOdds;
+		boolean done = switch (room.role) {
+		case RECEPTION -> plan.deskDoor >= 0 && me.daddychurchill.CityWorld.Support.Furniture.reception(generator,
+				chunk, odds, x1, x2, y, z1, z2, DOOR_SIDES[plan.deskDoor], getConnectedKey());
+		case MAIL -> me.daddychurchill.CityWorld.Support.Furniture.mailboxes(generator, chunk, odds, x1, x2, y, z1, z2);
+		default -> false;
+		};
+		if (!done)
+			me.daddychurchill.CityWorld.Support.Furniture.lounge(generator, chunk, odds, x1, x2, y, z1, z2,
+					plansWork());
+	}
+
+	private void furnishAs(CityWorldGenerator generator, RealBlocks chunk, String use, int x1, int x2, int y, int z1,
+			int z2, int height) {
+		if (me.daddychurchill.CityWorld.worldgen.RoomFiles.drawHouseRoom(generator, chunk, use, x1, x2, y, z1, z2,
+				height))
+			return;
+		switch (use) {
+		case "kitchen" -> me.daddychurchill.CityWorld.Support.Furniture.kitchen(generator, chunk, chunkOdds, x1, x2, y, z1, z2);
+		case "dining" -> me.daddychurchill.CityWorld.Support.Furniture.dining(generator, chunk, chunkOdds, x1, x2, y, z1, z2);
+		case "living" -> me.daddychurchill.CityWorld.Support.Furniture.living(generator, chunk, chunkOdds, x1, x2, y, z1, z2);
+		case "bathroom" -> me.daddychurchill.CityWorld.Support.Furniture.bathroom(generator, chunk, chunkOdds, x1, x2, y, z1, z2);
+		default -> me.daddychurchill.CityWorld.Support.Furniture.bedroom(generator, chunk, chunkOdds, x1, x2, y, z1, z2);
+		}
+	}
+
+	/** A light in the middle of each room, and along the hall (never over the stairs). */
+	private void lightFlats(RealBlocks chunk, me.daddychurchill.CityWorld.Support.FlatPlan plan, int floorAt,
+			int floorHeight) {
+		Material light = me.daddychurchill.CityWorld.Support.FurnitureTags
+				.pick(me.daddychurchill.CityWorld.Support.FurnitureTags.HANGING_LIGHT, chunkOdds);
+		if (light == null)
+			return;
+		if (plan.storage) {
+			for (int at : plan.lamps)
+				hangLight(chunk, at / 16, at % 16, floorAt, floorHeight, light);
+			return;
+		}
+		for (me.daddychurchill.CityWorld.Support.FlatPlan.Room room : plan.rooms)
+			for (me.daddychurchill.CityWorld.Support.FlatPlan.Room lit : room.zones == null ? List.of(room) : room.zones)
+				lightRoom(chunk, lit, floorAt, floorHeight, light);
+		if (plan.studio) {
+			if (plan.lobbyAt >= 0)
+				hangLight(chunk, plan.lobbyAt / 16, plan.lobbyAt % 16, floorAt, floorHeight, light);
+			return;
+		}
+		for (int[] p : new int[][] { { 7, 7 }, { 2, 7 }, { 13, 7 }, { 7, 2 }, { 7, 13 } })
+			if (plan.kind[p[0] * 16 + p[1]] == me.daddychurchill.CityWorld.Support.FlatPlan.HALL
+					&& !flatLobby[p[0] * 16 + p[1]])
+				hangLight(chunk, p[0], p[1], floorAt, floorHeight, light);
+		for (int at : plan.lamps) // the landings by the windows
+			hangLight(chunk, at / 16, at % 16, floorAt, floorHeight, light);
+		if (plan.entrances() != null) // and inside each street door of a block of one storey
+			for (int side = 0; side < 4; side++) {
+				int at = plan.entrances()[side];
+				if (at >= 0)
+					hangLight(chunk, at / 16 + (side == 2 ? 1 : side == 3 ? -1 : 0), at % 16 + (side == 0 ? 1 : side == 1 ? -1 : 0),
+							floorAt, floorHeight, light);
+			}
+	}
+
+	/** A lamp in the middle of a room, or as near it as it can hang: a small bathroom has its shower in the middle. */
+	private void lightRoom(RealBlocks chunk, me.daddychurchill.CityWorld.Support.FlatPlan.Room room, int floorAt,
+			int floorHeight, Material light) {
+		int mx = (room.x1 + room.x2) / 2, mz = (room.z1 + room.z2) / 2;
+		for (int away = 0; away <= room.x2 - room.x1 + room.z2 - room.z1; away++)
+			for (int x = room.x1; x <= room.x2; x++)
+				for (int z = room.z1; z <= room.z2; z++)
+					if (Math.abs(x - mx) + Math.abs(z - mz) == away && hangLight(chunk, x, z, floorAt, floorHeight, light))
+						return;
+	}
+
+	/** True when a lamp hangs there now, or did already. */
+	private boolean hangLight(RealBlocks chunk, int x, int z, int floorAt, int floorHeight, Material light) {
+		int ceil = -1;
+		for (int cy = floorAt + 2; cy <= floorAt + floorHeight; cy++)
+			if (!chunk.isEmpty(x, cy, z)) {
+				ceil = cy;
+				break;
+			}
+		// a ceiling with clear air under it, as lightInterior asks
+		if (ceil < 0 || !chunk.isEmpty(x, ceil - 1, z) || !chunk.isEmpty(x, ceil - 2, z))
+			return false;
+		// what the room's furnisher hung there is no ceiling: a second lamp under it hangs in one's face
+		var over = chunk.getActualBlock(x, ceil, z).getBlockData().getBlock();
+		if (over instanceof net.minecraft.world.level.block.LanternBlock
+				|| over instanceof net.minecraft.world.level.block.ChainBlock)
+			return true;
+		chunk.setHangingLantern(x, ceil - 1, z, light);
+		return true;
 	}
 
 	/** Find the ground-floor door and hang a FOR SALE sign on the wall beside it, facing the
@@ -1355,24 +2223,53 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	 * Each position scans up for its own ceiling and skips outdoors/inset positions that find none.
 	 */
 	protected void lightInterior(RealBlocks chunk, int floorAt, int floorHeight, int insetNS, int insetWE) {
+		lightInterior(null, chunk, floorAt, floorHeight, insetNS, insetWE);
+	}
+
+	/**
+	 * (8.2) Whether this lot's floors may be lit by strip lights on the ceiling where a pack has one
+	 * ({@code #cityworld:light/strip}, settings {@code treasures.interiors.lights}): offices, shops and works.
+	 */
+	protected boolean stripLit() {
+		return false;
+	}
+
+	/**
+	 * As {@link #lightInterior(RealBlocks, int, int, int, int)}; with the generator, a floor of a lot that is
+	 * {@link #stripLit()} in a world made with 8.2 may take a pack's strip lights in place of the hanging ones:
+	 * two end to end at each place, all of a floor running one way, some the broken one. Which floors, which way
+	 * and which are broken is the place's: the dice are thrown exactly as for hanging lights.
+	 */
+	protected void lightInterior(CityWorldGenerator generator, RealBlocks chunk, int floorAt, int floorHeight,
+			int insetNS, int insetWE) {
 		me.daddychurchill.CityWorld.compat.Material light = me.daddychurchill.CityWorld.Support.FurnitureTags
 				.pick(me.daddychurchill.CityWorld.Support.FurnitureTags.HANGING_LIGHT, chunkOdds);
 		if (light == null)
 			return; // the pool ships vanilla seeds; empty means the tag was discarded whole
-		for (int[] p : new int[][] { { 3, 3 }, { 3, 12 }, { 12, 3 }, { 12, 12 }, { 7, 7 } }) {
-			if (!chunkOdds.playOdds(0.75))
+		java.util.List<Material> strips = generator != null && generator.flatWalls && stripLit()
+				? MaterialTags.resolve(MaterialTags.LIGHT_STRIP) : java.util.List.of();
+		java.util.List<Material> broken = strips.isEmpty() ? strips : MaterialTags.resolve(MaterialTags.LIGHT_STRIP_BROKEN);
+		long floorMix = strips.isEmpty() ? 0 : me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(),
+				0x571F1L, chunk.sectionX, floorAt, chunk.sectionZ);
+		var lights = strips.isEmpty() ? null : generator.getSettings().interiors.lights();
+		boolean inStrips = lights != null && (floorMix >>> 11) * 0x1.0p-53 < lights.strips();
+		boolean stripsAlongX = (floorMix & 1) == 0;
+		double flickering = lights == null ? 0 : buildingsDecay(generator) ? Math.max(0.5, lights.flickering()) : lights.flickering();
+		boolean planned = workPlan != null; // a planned floor has its own places, every one lit
+		for (int[] p : planned ? workLights : new int[][] { { 3, 3 }, { 3, 12 }, { 12, 3 }, { 12, 12 }, { 7, 7 } }) {
+			if (!planned && !chunkOdds.playOdds(0.75))
 				continue;
 			// inside THIS floor's walls: a floor set back further than the fixed positions found the
 			// underside of the wider floor above as its "ceiling" and hung its lights on the outside of
 			// the building (owner's screenshots, 2026-09-18 — a chandelier under an overhang)
-			if (p[0] <= insetWE || p[0] >= chunk.width - 1 - insetWE || p[1] <= insetNS
-					|| p[1] >= chunk.width - 1 - insetNS)
+			if (!planned && (p[0] <= insetWE || p[0] >= chunk.width - 1 - insetWE || p[1] <= insetNS
+					|| p[1] >= chunk.width - 1 - insetNS))
 				continue;
 			// never over the stairwell: this runs BEFORE the stairs are drawn, so the ceiling it
 			// finds there is about to be cut away and the light left hanging over the treads
 			// (owner's chandelier-over-the-stairs, seed -3729467216436926281, block 23 68 -169);
 			// the centre position IS a CENTER stairwell, and the claim already knows
-			if (isStairClaimed(p[0], p[1]))
+			if (!planned && isStairClaimed(p[0], p[1]))
 				continue;
 			int ceil = -1;
 			for (int cy = floorAt + 2; cy <= floorAt + floorHeight; cy++)
@@ -1383,6 +2280,23 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			// need a ceiling with clear air under it — never light the inside of a wall or a shelf
 			if (ceil < 0 || !chunk.isEmpty(p[0], ceil - 1, p[1]) || !chunk.isEmpty(p[0], ceil - 2, p[1]))
 				continue;
+			if (inStrips) {
+				for (int k = 0; k < 2; k++) {
+					int x = p[0] + (stripsAlongX ? k : 0), z = p[1] + (stripsAlongX ? 0 : k);
+					// the second of the pair only under the same ceiling, in clear air, off the stairs
+					if (k == 1 && (x >= chunk.width - (planned ? 0 : 1 + insetWE) || z >= chunk.width - (planned ? 0 : 1 + insetNS)
+							|| isStairClaimed(x, z)
+							|| chunk.isEmpty(x, ceil, z) || !chunk.isEmpty(x, ceil - 1, z)))
+						continue;
+					long h = me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(generator.getWorldSeed(), 0x571F2L,
+							chunk.getBlockX(x), ceil, chunk.getBlockZ(z));
+					java.util.List<Material> pool = !broken.isEmpty() && (h >>> 11) * 0x1.0p-53 < flickering ? broken : strips;
+					chunk.setBlockState(x, ceil - 1, z, MaterialTags.mounted(pool.get((int) Math.floorMod(h >>> 3, (long) pool.size())),
+							net.minecraft.world.level.block.state.properties.AttachFace.CEILING,
+							stripsAlongX ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.SOUTH));
+				}
+				continue;
+			}
 			chunk.setHangingLantern(p[0], ceil - 1, p[1], light);
 		}
 	}
@@ -1501,10 +2415,11 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				chunk.setBlock(x, floorAt, railZ, Material.GLASS_PANE, BlockFace.EAST, BlockFace.WEST);
 			// what is left of the room's walls runs from the railing's corner to the middle of the chunk; where
 			// such a stub is unbroken, a doorway through its middle lets the gallery behind it be reached
+			// (not on a planned floor: what stands there is a room of the plan's, with a door of its own)
 			int midX = east ? 9 : 6, midZ = south ? 9 : 6;
-			if (solidRun(chunk, midX - 1, floorAt, railZ, 1, 0))
+			if (workPlan == null && solidRun(chunk, midX - 1, floorAt, railZ, 1, 0))
 				chunk.setBlocks(midX, floorAt, floorAt + 2, railZ, Material.AIR);
-			if (solidRun(chunk, railX, floorAt, midZ - 1, 0, 1))
+			if (workPlan == null && solidRun(chunk, railX, floorAt, midZ - 1, 0, 1))
 				chunk.setBlocks(railX, floorAt, floorAt + 2, midZ, Material.AIR);
 		}
 		if (topFloor)
@@ -1986,6 +2901,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			Surroundings heights) {
 		if (!generator.getSettings().includeBuildingInteriors)
 			return;
+		if (flatPlan != null && flatPlan.storage)
+			return; // no one's home: no lamp, picture or cat among the boxes
 		// Per-side insets: a side facing a NEIGHBOUR chunk has no wall there, so no inset — the
 		// symmetric version left bare bands along chunk seams and ate both halves of one-chunk
 		// municipal strips (owner's diagnosis: ".5 + .5 == no stuff")
@@ -2000,7 +2917,8 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 		// every standability check. Sample the interior and use the level where cells actually
 		// ARE standable, trying y1 upward.
 		int y1cal = y1;
-		calibrate: for (int dy = 0; dy <= 2; dy++) {
+		// (a planned floor is where the plan was drawn: units and boxes all round it read as a floor one or two up)
+		calibrate: for (int dy = 0; dy <= 2 && flatPlan == null; dy++) {
 			int standable = 0, sampled = 0;
 			for (int cx = ix1; cx <= ix2; cx += 3)
 				for (int cz = iz1; cz <= iz2; cz += 3) {
@@ -2014,14 +2932,19 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 			}
 		}
 		final int yf = y1cal;
-		if (me.daddychurchill.CityWorld.Support.ChunkProbe.tracing())
-			me.daddychurchill.CityWorld.CityWorldMod.LOGGER.warn(
-					"TRACE sweep {} floor={} y1={} yf={} x[{}..{}] z[{}..{}] rooms={}",
-					getClass().getSimpleName(), floor, y1, yf, ix1, ix2, iz1, iz2,
-					rooms.getClass().getSimpleName());
+		if (vacantBare(generator)) {
+			// a building to let (8.2): not a floor's odds and ends, but a move going on here and there
+			me.daddychurchill.CityWorld.Support.Furniture.keepingClear(this::isStairClaimed,
+					() -> me.daddychurchill.CityWorld.Support.FitVacant.furnish(generator, chunk, floor,
+							heights.toWest() ? -1 : insetWE, heights.toEast() ? 16 : 15 - insetWE, yf,
+							heights.toNorth() ? -1 : insetNS, heights.toSouth() ? 16 : 15 - insetNS));
+			return;
+		}
 		// two passes, the second offset by 2: the CROSSED stair footprint can clip every cell of
 		// one alignment while a whole bare strip sits between them (playtested)
-		for (int pass = 0; pass < 2; pass++)
+		// (not on a planned floor of flats: each of its rooms was furnished as what it is, and a bed nook rolled
+		// for a bare corner of a kitchen is the muddle the plan is there to end)
+		for (int pass = 0; pass < 2 && flatPlan == null; pass++)
 		for (int cx = ix1 + pass * 2; cx + roomWidth - 1 <= ix2; cx += roomWidth + 1)
 			for (int cz = iz1 + pass * 2; cz + roomDepth - 1 <= iz2; cz += roomDepth + 1) {
 				if (!chunkOdds.playOdds(0.8) || !bareFloor(chunk, cx, yf, cz) || !clutters(generator, chunk, cx, yf, cz))
@@ -2046,9 +2969,11 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 						bare = !isStairClaimed(cx + dx, cz + dz) && chunk.isEmpty(cx + dx, yf, cz + dz)
 								&& chunk.isEmpty(cx + dx, yf + 1, cz + dz)
 								&& !chunk.isEmpty(cx + dx, yf - 1, cz + dz);
-				if (!bare || !clutters(generator, chunk, cx, yf, cz))
+				if (!bare || !clutters(generator, chunk, cx, yf, cz)
+						|| partsFloor(generator, chunk, yf, new int[] { cx, yf, cz }, new int[] { cx + 1, yf, cz + 1 }))
 					continue;
-				me.daddychurchill.CityWorld.Support.Furniture.sideTable(chunk, chunkOdds, cx, yf, cz);
+				me.daddychurchill.CityWorld.Support.Furniture.sideTable(chunk, chunkOdds, cx, yf, cz,
+						generator.flatWalls && plansWork());
 				Material chair = me.daddychurchill.CityWorld.Support.FurnitureTags
 						.pick(me.daddychurchill.CityWorld.Support.FurnitureTags.CHAIR, chunkOdds);
 				if (chair != null)
@@ -2066,11 +2991,13 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 				if (!chunkOdds.playOdds(0.08) || isStairClaimed(cx, cz))
 					continue;
 				if (!chunk.isEmpty(cx, yf, cz) || !chunk.isEmpty(cx, yf + 1, cz)
-						|| chunk.isEmpty(cx, yf - 1, cz) || !clutters(generator, chunk, cx, yf, cz))
+						|| chunk.isEmpty(cx, yf - 1, cz) || !clutters(generator, chunk, cx, yf, cz)
+						|| partsFloor(generator, chunk, yf, new int[] { cx, yf, cz }))
 					continue;
 				switch (chunkOdds.getRandomInt(3)) {
 				case 0 -> me.daddychurchill.CityWorld.Support.Furniture.pottedPlant(chunk, chunkOdds, cx, yf, cz);
-				case 1 -> me.daddychurchill.CityWorld.Support.Furniture.sideTable(chunk, chunkOdds, cx, yf, cz);
+				case 1 -> me.daddychurchill.CityWorld.Support.Furniture.sideTable(chunk, chunkOdds, cx, yf, cz,
+						generator.flatWalls && plansWork());
 				default -> me.daddychurchill.CityWorld.Support.Furniture.floorLamp(chunk, chunkOdds, cx, yf, cz);
 				}
 			}
@@ -2093,12 +3020,18 @@ public abstract class FinishedBuildingLot extends BuildingLot {
 	 * Whether the second pass dresses this place, by {@code treasures.interiors.clutter} (7.4): decided from the seed
 	 * and the place, never the dice, so at 1 (as shipped) nothing changes.
 	 */
-	private static boolean clutters(CityWorldGenerator generator, RealBlocks chunk, int x, int y, int z) {
+	static boolean clutters(CityWorldGenerator generator, RealBlocks chunk, int x, int y, int z) {
 		double share = generator.getSettings().interiors.clutter();
 		if (share >= 1)
 			return true;
 		return me.daddychurchill.CityWorld.worldgen.RoomFiles.unit(me.daddychurchill.CityWorld.worldgen.RoomFiles.mix(
 				generator.getWorldSeed(), 0x636C75L, chunk.getBlockX(x), y, chunk.getBlockZ(z))) < share;
+	}
+
+	/** Whether the second pass would shut off some of the floor with a piece here (8.2; an older world is not asked). */
+	private static boolean partsFloor(CityWorldGenerator generator, RealBlocks chunk, int y, int[]... cells) {
+		return generator.flatWalls
+				&& me.daddychurchill.CityWorld.Support.Furniture.shutsOff(chunk, y, java.util.List.of(cells));
 	}
 
 	/** Whether a roomWidth x roomDepth footprint is entirely empty standing room on solid floor. */

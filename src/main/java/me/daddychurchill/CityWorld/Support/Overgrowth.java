@@ -298,6 +298,11 @@ public final class Overgrowth {
         return to.hasProperty(p) ? to.setValue(p, from.getValue(p)) : to;
     }
 
+    /** One plant of the kinds that creep over a roof or, {@code thin}, a road: for a ruined railway's bed ({@code RailRuin}). */
+    public static void plant(ServerLevelAccessor level, BlockPos pos, boolean thin, Odds odds, double moss) {
+        placeTopPlant(level, pos, thin, odds, moss);
+    }
+
     /** Drop a surface plant onto {@code pos}, preferring what can actually live on the block below it. */
     private static void placeTopPlant(ServerLevelAccessor level, BlockPos pos, boolean road, Odds odds, double moss) {
         // Weighted pool. Carpets/litter sit on any solid top; the leafy plants only take on soil, so
@@ -440,7 +445,7 @@ public final class Overgrowth {
      *  {@code len} blocks, stopping where the wall or the air runs out. The odd string is glow lichen. When
      *  {@code cap} is set, the cell just below the string gets a glow lichen (if a wall backs it) so live
      *  vine growth can't extend it later — a lit tip that caps the string. */
-    private static void hangVineString(ServerLevelAccessor level, int wx, int y, int wz, Direction dir, int len,
+    public static void hangVineString(ServerLevelAccessor level, int wx, int y, int wz, Direction dir, int len,
             Odds odds, boolean cap) {
         boolean lichen = odds.playOdds(0.12);
         int bottom = y + 1; // one above the top; becomes the last placed row

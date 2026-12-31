@@ -1,0 +1,20 @@
+{
+  "kinds": [
+    "business",
+    "arcade"
+  ],
+  "weight": 3,
+  "district_weights": {
+    "highrise": 6,
+    "neighborhood": 0,
+    "farm": 0
+  },
+  "form": "letters",
+  "colors": [
+    "#ffffff",
+    "#bfe6ff",
+    "#ffe9b0"
+  ],
+  "bold": true,
+  "lit": "always"
+}

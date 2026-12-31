@@ -227,11 +227,48 @@ public class ParkingLot extends IsolatedLot {
             return false;
         boolean north = z0 < 8;
         int front = north ? z0 : z0 + 3, edge = north ? 0 : 15;
+        // 8.2: a pack's car that keeps a cell clear on each side of it did not fit the bay beside a verge, for the
+        // plants there: they are cut under it, as they are under its nose below
+        if (chunk.madeFlatWalls() && x0 + 3 == 16)
+            for (int[] c : chunk.furnitureCells(x0 + 1, stand, front, model, north ? BlockFace.NORTH : BlockFace.SOUTH))
+                if (c[0] == 15 && c[2] >= 0 && c[2] < 16)
+                    chunk.clearBlocks(15, 16, stand, stand + 2, c[2], c[2] + 1);
         if (!chunk.setFurniture(x0 + 1, stand, front, model, north ? BlockFace.NORTH : BlockFace.SOUTH))
             return false;
         // the nose over the edge cell, up to its roof: no verge plant (an azalea, a tree's leaves) through the bumper
         chunk.clearBlocks(x0, x0 + 3, stand, stand + 3, edge, edge + 1);
         return true;
+    }
+
+    /**
+     * The same on a deck of a multi-storey car park (8.2), whose rows end at a parapet, or at the lane of a ramp: the
+     * car's front block one cell in from the row's head ({@code head}, the row its nose is to stay in), nothing cleared
+     * before it.
+     */
+    static boolean deckCar(RealBlocks chunk, Odds odds, int x0, int stand, int head, boolean north, boolean ruined) {
+        Material model = MaterialTags.pick(ruined ? MaterialTags.FITTINGS_BLOCK_CAR_WRECK : MaterialTags.FITTINGS_BLOCK_CAR,
+                odds, null);
+        if (model == null)
+            return false;
+        BlockFace way = north ? BlockFace.NORTH : BlockFace.SOUTH;
+        int front = north ? head + 1 : head - 1;
+        // the bay at the deck's open side: its rail stands on the very edge of the cell the car keeps clear beside it,
+        // and the car does not reach it. The rail is taken away while the car is stood, and put back
+        java.util.Map<int[], net.minecraft.world.level.block.state.BlockState> rails = new java.util.LinkedHashMap<>();
+        if (x0 + 3 == 16)
+            for (int[] c : chunk.furnitureCells(x0 + 1, stand, front, model, way)) {
+                if (c[0] != 15 || !chunk.insideXYZ(c[0], c[1], c[2]))
+                    continue;
+                var there = chunk.getActualBlock(c[0], c[1], c[2]);
+                if (there.getBlockData().getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock) {
+                    rails.put(c, there.getBlockData());
+                    there.setBlockData(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), false);
+                }
+            }
+        boolean stood = chunk.setFurniture(x0 + 1, stand, front, model, way);
+        for (var rail : rails.entrySet())
+            chunk.getActualBlock(rail.getKey()[0], rail.getKey()[1], rail.getKey()[2]).setBlockData(rail.getValue(), false);
+        return stood;
     }
 
     /** A little car, two wide and four long: body, glass cabin, dark wheels. Rusted and doorless in a ruin. */
