@@ -22,7 +22,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Resume here (2027-01-01): v8.2.1 and City Kit 1.0.1 are released, a day after 8.2.0 (planned rooms, gardens, names, ruins), City Kit 1.0.0 and Cyberpunk 1.1.0
+## ▶ Resume here (2027-01-01): v8.3.0 (DragN's Valiant Vehicles) is released, with City Kit 1.0.1 and Cyberpunk 1.1.0; 8.2.0 (planned rooms, gardens, names, ruins) was the day before
 
 **2026-12-31, on his word** ("get started on release"): **CityWorld v8.2.0**, tag at master `3757a9a8`, CI 53048341535 (13 jobs), CurseForge 10783247 to 10783264 (run
 53050882542, each jar's loader line read). **CityWorld: City Kit v1.0.0** (`29d92270`; CurseForge project 1921672, 10783289 to 10783306, run 53051026729) and **CityWorld: Cyberpunk
@@ -30,13 +30,13 @@ v1.1.0** (`b69480a8`; 10783299 to 10783317, run 53051042865), twelve jars each, 
 Every line of all three is committed and pushed; the released jars are in `~/.cache/cityworld-released/{8.2.0,citykit-1.0.0,cyberpunk-1.1.0}/`. The full record is `HISTORY.md`'s first entry.
 
 **Left for him:** the announcer's Facebook and Instagram token is new since 2027-01-01 (v8.2.0, v8.2.1, Cyberpunk v1.1.0 and City Kit v1.0.1 went out there the same day; v8.1.0 is skipped there, on his word); paste the three `CURSEFORGE.md` into their pages, gallery pictures from the two `screenshots/` folders; a reply on issue #20 (a text was
-given to him, with the C2ME setting that helps until he updates) and closing it; a line on #17 and #19 that 8.2 is out.
+given to him, with the C2ME setting that helps until he updates) and closing it; a line on #17 and #19 that 8.2 is out; a reply on #18 that 8.3.0 has the cars.
 
 **2027-01-01, on his word:** **CityWorld v8.2.1**, tag at master `5a85a686` (8.2.0 and the cure for issue #20 only: a bee made while a chunk is generated read the live world's random, and C2ME then lost the chunk, on Minecraft 1.20.1 and
 1.21.1; `SpawnProvider.readsTheWorldsRandom`, self-test key `spawn.reads_world_random`), and **City Kit v1.0.1** (`73d587b`: out of a car beside it, icons inside their slots). Its page is public and it is announced. HISTORY.md's first entry.
 
-**⏳ Waiting on him: the cars of issue #18** (DragN's Valiant Vehicles parked, its trailers on farms; spawn files' `"at": "clearing:WxL"`). Done and tested, NOT on any pushed branch: local branches `cars-<line>` (the top commit of each) and
-`cars-master` (`8b799d42`, and its docs in `8733a22c`: PALETTES, CURSEFORGE, CHANGELOG). A 1.20.1 Forge jar with them is in his instance `1.20.1  Forge`. On his OK: cherry-pick onto every line for 8.3, by explicit sha.
+**The same evening, on his word** ("ok cars are working - release them"): **CityWorld v8.3.0**, tag at master `b89b6033`: issue #18's cars (DragN's Valiant Vehicles parked, its trailers on farms, Minecraft 1.20.1) and spawn files'
+`"at": "clearing:WxL"`. On all twelve lines; the local `cars-*` branches are spent. HISTORY.md's first entry.
 
 **Next, none of it started:**
 1. **Cyberpunk's hover car** should have the kit's old fault (out of it onto its roof; read in the code, not seen): the cure is the kit's `CarEntity.getDismountLocationForPassenger`.
@@ -106,7 +106,7 @@ written**: "uncommitted" or "not on the lines" there has since shipped unless a 
 - **Porting master's source to the lines** is by the tools in `~/.cache/cityworld-roads710/tools/` (`port-rail2.py
   <worktree> --base <old master src> --src <new master src>`, a three-way merge in the line's dialect; `lost-hunks.py`,
   `vsmaster.py`, `verdict2.py <line>`, `probe2.sh`). The bases are saved copies of master's `src`
-  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r28 is master's `src` as every line carries it in 8.2** (r27: before the railways' default). Run a
+  (`~/.cache/cityworld-base-rN/src`): r25 is master's `src` as released in 8.1.0; **r29 is master's `src` as every line carries it in 8.3**, r28 in 8.2 (r27: before the railways' default). Run a
   second round over uncommitted work with `--ours worktree`. ⚠ The tool's resolvers for `CityWorldRegistries` and
   (Fabric) `CityWorldServerEvents` keep the line's file: a NEW registry and its bind must be added by hand there.
 - **After any port, compare the self-test report's KEYS and `roads.laid` with master's**, not only pass/fail. Port

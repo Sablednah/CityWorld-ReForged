@@ -14,6 +14,18 @@ them: the trap notes taken out of `CLAUDE.md`'s "Build & run" the same day (thei
 (the language-support work, written while it was in hand: "uncommitted", "not pushed" and "not on the other lines"
 there all shipped in v8.1.0), and after it the "Not released yet (after 8.0.0)" note, which shipped in 8.1.0 too.
 
+## 8.3.0 released, 2027-01-01 (17:55 to 18:32): DragN's Valiant Vehicles
+
+His word, after looking at the cars in his 1.20.1 Forge instance: "ok cars are working - release them". 8.3.0 and not 8.2.2: it adds a mod and a thing for pack makers.
+- **What is in it:** 8.2.1, the cars of issue #18 (the commit of each `cars-<line>` branch, cherry-picked by sha; the same patch on every line) and their docs. The mod exists for Minecraft 1.20.1 only, so the other eleven jars gain only
+  `"at": "clearing:WxL"` and the **Parked vehicles** switch for spawn files.
+- **Gates:** each line's tree is the one whose self-test passed the night before (12 of 12), but for `gradle.properties`; the 1.20.1 Forge jar is the one he tried, but for version and stamp; against 8.2.1 each jar has twelve data files more and
+  `Spawns*`, version and stamp changed; scan 0/0/0 on 12 jars after 4/1 on three positives; `smoke.sh` with City Kit 1.0.1 and Cyberpunk 1.1.0 on a real server of every line: 12 of 12 up, 0 ERROR lines; CI 53177750457 on `b89b6033`: 12 of 12, and "Same seed, same city".
+- **Shas:** master `b89b6033`, 1.20.1 `583d1eaa`, 1.21.1 `3b79e929`, 26.1 `7fcb4671`, 26.2 `4db8f67f`, 26.3 `e51572fc`, Fabric 1.20.1 `3840848a`, 1.21.1 `ecc89e56`, 1.21.11 `1ea1caa2`, 26.1 `e426476a`, 26.2 `4cb134b4`, 26.3 `f3846c63`.
+- **CurseForge:** 10804489 to 10804505 (run 53180594853), each jar's loader line read; the files on GitHub are the checked ones (sha256). Wiki pushed (Building-Palettes, Configuring-CityWorld). Fleet: 20 instances `DEPLOYED-v8.3.0`, his `1.20.1  Forge` among them.
+- **Announced:** all seven networks (run 53180868315), Facebook and Instagram again with them. The pictures rotate since this day (memory `release-announcer`).
+- **Tools:** `~/.cache/cityworld-82port/release/{check830.sh,gh830.sh,smoke830.sh,notes-830.md}`, `~/.cache/cityworld-83port/land830.sh`.
+
 ## 8.2.1 and City Kit 1.0.1 released, 2027-01-01 (13:41 to 14:12)
 
 His word, asked whether to release and whether the cars of issue #18 should go in: "yeah get 8.2.1/1.0.1vout whilst i check the cars". Read as: without the cars, which wait for what he says of them.
