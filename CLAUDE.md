@@ -22,19 +22,27 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 | Licence | **GPL-3.0-only** (see below — non-negotiable) |
 | Branch | work happens on `master` (the `neoforge-port` branch was merged into it and deleted) |
 
-## ▶ Resume here (2026-12-31): v8.2.0 is released (planned rooms, gardens, names, ruins; twelve jars), with City Kit 1.0.0 and Cyberpunk 1.1.0
+## ▶ Resume here (2027-01-01): v8.2.1 and City Kit 1.0.1 are released, a day after 8.2.0 (planned rooms, gardens, names, ruins), City Kit 1.0.0 and Cyberpunk 1.1.0
 
 **2026-12-31, on his word** ("get started on release"): **CityWorld v8.2.0**, tag at master `3757a9a8`, CI 53048341535 (13 jobs), CurseForge 10783247 to 10783264 (run
 53050882542, each jar's loader line read). **CityWorld: City Kit v1.0.0** (`29d92270`; CurseForge project 1921672, 10783289 to 10783306, run 53051026729) and **CityWorld: Cyberpunk
-v1.1.0** (`b69480a8`; 10783299 to 10783317, run 53051042865), twelve jars each, both needing CityWorld 8.2. Wiki pushed. Announced: CityWorld (run 53051117002) and Cyberpunk (53051571709) on Bluesky, Mastodon, Tumblr, Threads and Discord; **Facebook and Instagram refused both** (the Page token is dead: "changed their password or Facebook has changed the session"). **City Kit is NOT announced:** its CurseForge page answers 404 until a moderator passes the new project. Fleet: 20 instances `DEPLOYED-v8.2.0`; `CityWork-ReForged` also has City Kit 1.0.0, `CyberPunk` Cyberpunk 1.1.0; no test jar is left in either.
+v1.1.0** (`b69480a8`; 10783299 to 10783317, run 53051042865), twelve jars each, both needing CityWorld 8.2. Wiki pushed. Announced: CityWorld (run 53051117002) and Cyberpunk (53051571709) on Bluesky, Mastodon, Tumblr, Threads and Discord; **Facebook and Instagram refused both** (the Page token is dead: "changed their password or Facebook has changed the session"). Fleet: 20 instances `DEPLOYED-v8.2.0`; `CityWork-ReForged` also has City Kit 1.0.0, `CyberPunk` Cyberpunk 1.1.0; no test jar is left in either.
 Every line of all three is committed and pushed; the released jars are in `~/.cache/cityworld-released/{8.2.0,citykit-1.0.0,cyberpunk-1.1.0}/`. The full record is `HISTORY.md`'s first entry.
 
-**Left for him:** a new Facebook Page token for the announcer (memory `release-announcer`; then the two failed networks are retried by its schedule or by the same dispatch); City Kit's moderation, and when its page is up: `gh workflow run announce.yml -R Sablednah/release-announcer -f repo=Sablednah/CityWorld-CityKit -f tag=v1.0.0 -f dry_run=false` (it is in `projects.json` since tonight), and the CurseForge links to it in CityWorld's and Cyberpunk's `CURSEFORGE.md` work from then on (the two release texts say GitHub); paste the three `CURSEFORGE.md` into their pages, gallery pictures from the two `screenshots/` folders; he answered issues #17 and #19 on the morning of the release (both still open): a line there that 8.2 is out, and closing them, is his.
+**Left for him:** a new Facebook Page token for the announcer (memory `release-announcer`; then, for each of `CityWorld-ReForged` v8.2.0 and v8.2.1, `CityWorld-Cyberpunk` v1.1.0 and `CityWorld-CityKit` v1.0.1: `gh workflow run announce.yml -R
+Sablednah/release-announcer -f repo=Sablednah/<repo> -f tag=<tag> -f dry_run=false -f only=facebook,instagram`); paste the three `CURSEFORGE.md` into their pages, gallery pictures from the two `screenshots/` folders; a reply on issue #20 (a text was
+given to him, with the C2ME setting that helps until he updates) and closing it; a line on #17 and #19 that 8.2 is out.
+
+**2027-01-01, on his word:** **CityWorld v8.2.1**, tag at master `5a85a686` (8.2.0 and the cure for issue #20 only: a bee made while a chunk is generated read the live world's random, and C2ME then lost the chunk, on Minecraft 1.20.1 and
+1.21.1; `SpawnProvider.readsTheWorldsRandom`, self-test key `spawn.reads_world_random`), and **City Kit v1.0.1** (`73d587b`: out of a car beside it, icons inside their slots). Its page is public and it is announced. HISTORY.md's first entry.
+
+**⏳ Waiting on him: the cars of issue #18** (DragN's Valiant Vehicles parked, its trailers on farms; spawn files' `"at": "clearing:WxL"`). Done and tested, NOT on any pushed branch: local branches `cars-<line>` (the top commit of each) and
+`cars-master` (`8b799d42`, and its docs in `8733a22c`: PALETTES, CURSEFORGE, CHANGELOG). A 1.20.1 Forge jar with them is in his instance `1.20.1  Forge`. On his OK: cherry-pick onto every line for 8.3, by explicit sha.
 
 **Next, none of it started:**
-1. **City Kit 1.0.1:** getting out of a car puts the rider on its roof; big item icons are cut at the slot's edge on 1.21.11 and later (`"oversized_in_gui": true`).
+1. **Cyberpunk's hover car** should have the kit's old fault (out of it onto its roof; read in the code, not seen): the cure is the kit's `CarEntity.getDismountLocationForPassenger`.
 2. **The add-ons' translations** (Terrarium first; Compass, Zoo, Cyberpunk), each its own release.
-3. **The registered-sites API** (memory `cityworld-registered-sites-api`), issue #18, and the "After launch" rows of his checklist (memory `cityworld-82-launch-checklist`).
+3. **The registered-sites API** (memory `cityworld-registered-sites-api`), and the "After launch" rows of his checklist (memory `cityworld-82-launch-checklist`).
 
 **How language support works (for the next change to it):**
 - **Screens and command replies:** `Support/Say.tr("English %s", args)` makes the key from the English and sends the

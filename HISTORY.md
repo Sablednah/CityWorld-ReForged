@@ -14,6 +14,50 @@ them: the trap notes taken out of `CLAUDE.md`'s "Build & run" the same day (thei
 (the language-support work, written while it was in hand: "uncommitted", "not pushed" and "not on the other lines"
 there all shipped in v8.1.0), and after it the "Not released yet (after 8.0.0)" note, which shipped in 8.1.0 too.
 
+## 8.2.1 and City Kit 1.0.1 released, 2027-01-01 (13:41 to 14:12)
+
+His word, asked whether to release and whether the cars of issue #18 should go in: "yeah get 8.2.1/1.0.1vout whilst i check the cars". Read as: without the cars, which wait for what he says of them.
+- **8.2.1 is 8.2.0 and the bee, nothing else.** Against the 8.2.0 jars, entry by entry, on all twelve: `SpawnProvider`, the self-test, the version and the stamp. The cars' commits were moved to local branches `cars-master` and `cars-<line>` (one commit on
+  each line, two with the docs on master), to be cherry-picked when he has looked; a 1.20.1 Forge jar with them is in his instance `1.20.1  Forge`.
+- **City Kit 1.0.1** against the jars tried in a client (`~/.cache/cityworld-citykit/jars101/`): version and stamp only.
+- **Gates:** the twelve self-tests of the night before on the same code with the cars; the bee test again on the 8.2.1 jar's own classes (76 bees, no refusal, no hole); scan 0/0/0 on 24 jars after 4/1 on three positives; `smoke.sh` with both new jars and Cyberpunk
+  1.1.0 on a real server of every line: 12 of 12 up, 0 ERROR lines; CI 53147224142 on `5a85a686`: 12 of 12.
+- **Shas:** CityWorld master `5a85a686`, 1.20.1 `58c94ad7`, 1.21.1 `1fb01fa7`, 26.1 `29669c91`, 26.2 `3aaeb6bc`, 26.3 `b4654324`, Fabric `ba1ada2f`, `c643f568`, `275c130c`, `988f3eeb`, `208b2201`, `42ee4986`. City Kit main `73d587b`.
+- **CurseForge:** CityWorld 10798050 to 10798066 (run 53149543826), City Kit 10797983 to 10797998 (run 53149245931), each jar's loader line read; the files on GitHub are the checked ones (sha256). Wiki: nothing to publish. Fleet: 19 instances `DEPLOYED-v8.2.1`,
+  `CityWork-ReForged` with City Kit 1.0.1.
+- **Announced:** 8.2.1 (run 53149591722) and City Kit 1.0.1 (run 53149901927; with a text of its own, as its first post ever: its page was passed by the morning) on Bluesky, Mastodon, Tumblr and Discord; Threads took the second at the second try; Facebook and Instagram refused both (the same dead
+  token).
+- **Traps:** the Fabric half of `smoke.sh` needs Cyberpunk's Fabric checkouts in `release/clones/` and says only an empty "Done" without them (read "world made by CityWorld: 1", not the error count). `build-all2.sh` copies every jar in `build/libs`: clear
+  the old ones, and move the last release's out of `release/jars/`, before a build. A kit release whose page was hidden is marked "seeded" by the announcer and is never posted by itself.
+
+## After 8.2.0: the kit's two faults, issue #18, and what was behind issue #20, 2027-01-01 (00:10 to 02:00; nothing released then)
+
+His word: "can you do those two little fixed for city kit - and issue #18 the car mod - i think it just needs cars adding to the pool - tho it does have some trailers that might need a little work to spawn - those can go on
+farms. also can you decode #20? I think they have a bad chunk for some reaosn".
+
+- **City Kit** (twelve branches, still 1.0.0): its `PLAN.md` section 21.
+- **Issue #18, DragN's Valiant Vehicles** (1.20.1 Forge, needs GeckoLib): nine vehicle files and three spawn files for farms. New for any pack: a spawn file's `"at": "clearing:WxL"` (`worldgen/Spawns`), and a spawn file with a `vehicle`
+  places none when `roads.vehicles.enabled` is off. Parked with a nobody as `owner`: the mod fails when a vehicle with no owner is hit. Not in Apocalypse. Counted on a real server (seed 8675309), then looked at in a real 1.20.1
+  client on Vivo: a horse trailer and a pickup on a farm's grass (539 65 594), cars in their bays. No livestock trailer in a picture: none stood at the places looked at.
+- **Issue #20** (8.1.0, 1.21.1, "Apocalypse / Vanilla", C2ME, LARION): a long and friendly text with ONE fault in it, a square hole in a city with C2ME. Cause found, on Minecraft 1.20.1 and 1.21.1 only (read in the bytecode of all six; the newer bees dropped it): `Bee`'s constructor makes two goals that read `Level.random`, the live
+  world's, on the generating thread; C2ME puts a source there that refuses any thread but its owner. The chunk is then lost ("Error upgrading chunk [x, z] to minecraft:features") and a full save never ends. Bees are made in a flower
+  forest biodome and a zoo's bee pen, never in ruined districts, so in an Apocalypse world only in an abandoned one; the marker in the reporter's picture says "Biodome: FLOWER_FOREST". **Very likely their hole, not proven:** their log is
+  not known. Their log would say "ThreadLocalRandom accessed from a different thread".
+  - **Measured on real NeoForge 1.21.1 servers** with test jars in which every biodome is a flower forest with a bee: 8.1.0 with C2ME 0.4.0-alpha.0.124: 18 refusals, chunks lost, the save hangs, in a Modern world and in an Apocalypse
+    world of abandoned districts; without C2ME none; the cured one with C2ME none, 76 bees. The damaged world opened with the cured jar: the lost chunks are made, 59 bees. Unmodified 8.1.0 with C2ME over 3,267 chunks of ruined city on
+    each kind of land, and with LARION over 15,876 chunks: nothing lost, so no second cause was met.
+  - **The cure:** `SpawnProvider.placeByData` writes a bee into the chunk as data, as cars are; the same rolls, so nothing after it moves. Any other mob that is refused (a zoo takes another mod's animal) goes the same way after one
+    refusal: proved with a jar whose bee rule answers no. The two household villagers now go through `finalizeGenerated` too, which holds the villager types' lock.
+  - **The check:** the self-test makes one of every mob on the server thread and watches whether the level's random moved: `spawn.reads_world_random`. It answered "none of 89" on 1.21.11, which was read as a blind detector and was the truth: that is how the "every version" in the first draft was caught.
+    It now rolls once itself and fails when it does not see that. **And it must run on the server thread:** beside it, the
+    server's own rolls were taken for a mob's, and 1.21.1 blamed a camel, a piglin, a vindicator, other ones each run.
+  - **Traps:** `/cityfind` needs a player, so a console test needs its own finder; the first flower-forest run had no bees at all (ruined worlds have no animals), so count the bees before believing "no fault".
+- Tools: `~/.cache/cityworld-i20/`, `~/.cache/cityworld-valiant/`; the eleven lines were ported in clones on the Linux disk, `~/.cache/cityworld-83port/` (`port.sh`, `build.sh`, `lane.sh`).
+- **Trap of the clones:** they had none of the lines' usual test mods (`run/mods`, on 1.21.1 Fabric `run/devmods`). 1.21.1 then plans as master does (c4b95b7c / fd6df8c0): its "own" hashes f29cd995 / fa29df71 come from its mods,
+  not from its code. Compare with a line's LATEST report (`~/.cache/cityworld-82port/reports-rails/`): `reports-82/` is from before the railways' default and differs in `roads.laid`.
+- **Self-tests, 03:45 to 05:46, on the code as committed, each line with its usual test mods:** twelve of twelve pass, 0 `populateLots FAILED`; against each line's last 8.2.0 report the plan hashes and `roads.laid` are the same, no key is gone, and
+  the one new key is `spawn.reads_world_random`: `[minecraft:bee]` on the four lines of 1.20.1 and 1.21.1, `[]` on the other eight. Servers only, but for the 1.20.1 Forge client above.
+
 ## 8.2.0, City Kit 1.0.0 and Cyberpunk 1.1.0 released, 2026-12-31 (21:59 to 23:10)
 
 His word, 21:59: "ok i'll get the living room screenshot while you get started on release." Order: CityWorld, City Kit, Cyberpunk.
