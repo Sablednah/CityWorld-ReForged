@@ -55,7 +55,8 @@ import net.minecraft.world.level.chunk.ProtoChunk;
  * is kept (no despawning) unless {@code persistent} is false or its own data says otherwise.
  *
  * <p>Each file rolls on its own stream from the world seed, the chunk and its id, so adding or removing a file never
- * moves anything else. Nothing ships in this registry: an untouched world draws exactly what it drew before.
+ * moves anything else. What CityWorld ships here is for other mods (Decocraft, Yuushya, DragN's Valiant Vehicles): a
+ * world without them draws exactly what it drew before.
  */
 public final class Spawns {
 
@@ -408,8 +409,15 @@ public final class Spawns {
                             : placedSpots(generator, lot, chunk, s.at(), scan, glassToo(s.at(), s.windows()))));
             if (s.grounded())
                 spots.removeIf(p -> hangs(generator, chunk, scan, s.at(), p));
-            for (int k = 0; k < n && !spots.isEmpty(); k++) {
+            int[] clearing = clearing(s.at());
+            for (int k = 0; k < n; k++) {
+                if (clearing != null)
+                    spots.removeIf(p -> taken(scan, p, clearing));
+                if (spots.isEmpty())
+                    break;
                 int[] p = spots.remove(odds.getRandomInt(spots.size()));
+                if (clearing != null)
+                    take(chunk, scan, p, clearing);
                 place(generator, chunk, b, p[0], p[1], p[2], p.length > 3 ? p[3] : -1, odds);
             }
         }
@@ -701,6 +709,7 @@ public final class Spawns {
  * <li>{@code market} — a cell on the roadway of a street that is a market ({@link #marketRoll}): the file's
      * {@code odds} is the share of streets, and {@code count} is per chunk of such a street;</li>
      * <li>{@code roof} — an open-air cell at least 8 blocks above the street.</li>
+     * <li>{@code clearing:WxL} (8.3) — the middle of a level, open patch of ground that size ({@link #clearings}).</li>
      * </ul>
      * The wall must stand in the same chunk as the cell (a wall flush with its chunk's edge has its outside in the
      * next chunk, which is not searched), and be a wall a thing can hang on: a full block, not glass.
@@ -720,6 +729,8 @@ public final class Spawns {
         private List<int[]> walls, wallsAndWindows;
         private Boolean bridge;
         private final Boolean[] foreign = new Boolean[4];
+        /** The cells of this chunk a thing on a clearing has been given: an entity is seen by no other file. */
+        private final boolean[] taken = new boolean[16 * 16];
 
         Scan() {
             java.util.Arrays.fill(tops, Integer.MIN_VALUE);
@@ -1076,10 +1087,92 @@ public final class Spawns {
         return placedSpots(generator, lot, chunk, at, scan, false);
     }
 
+    /** How wide and how long a clearing {@code at: clearing:3x7} asks for, or null for any other kind of spot. */
+    private static int[] clearing(String at) {
+        String kind = at.toLowerCase(Locale.ROOT);
+        if (!kind.equals("clearing") && !kind.startsWith("clearing:"))
+            return null;
+        int[] size = { 3, 7 };
+        if (kind.startsWith("clearing:"))
+            try {
+                String[] sides = kind.substring(9).split("x");
+                for (int i = 0; i < 2; i++)
+                    size[i] = Math.max(1, Math.min(16, Integer.parseInt(sides[i].trim())));
+            } catch (RuntimeException e) {
+                return new int[] { 3, 7 };
+            }
+        return size;
+    }
+
+    /** A clearing's cells: its middle is the spot, and its length lies the way the spot heads. */
+    private static int[] clearingCells(int[] spot, int[] size) {
+        boolean alongZ = spot[3] % 180 == 0;
+        int wide = alongZ ? size[0] : size[1], deep = alongZ ? size[1] : size[0];
+        int x = spot[0] - wide / 2, z = spot[2] - deep / 2;
+        return new int[] { x, z, x + wide, z + deep };
+    }
+
+    private static boolean taken(Scan scan, int[] spot, int[] size) {
+        int[] c = clearingCells(spot, size);
+        for (int x = c[0]; x < c[2]; x++)
+            for (int z = c[1]; z < c[3]; z++)
+                if (scan.taken[x * 16 + z])
+                    return true;
+        return false;
+    }
+
+    /** Gives a clearing to what is about to stand on it, and clears the growth there. */
+    private static void take(RealBlocks chunk, Scan scan, int[] spot, int[] size) {
+        int[] c = clearingCells(spot, size);
+        for (int x = c[0]; x < c[2]; x++)
+            for (int z = c[1]; z < c[3]; z++) {
+                scan.taken[x * 16 + z] = true;
+                for (int up = CLEARING_ROOM - 1; up >= 0; up--) // (from the top: a tall plant's upper half first)
+                    uncover(chunk, x, spot[1] + up, z);
+            }
+    }
+
+    /** How high a clearing is clear, in blocks. */
+    private static final int CLEARING_ROOM = 4;
+
+    /**
+     * {@code at: clearing:WxL}: every place in the chunk where a thing W wide and L long stands level on whole blocks at the
+     * ground's height, under the open sky, with nothing in its way but growth ({@link #COVER}): a trailer in a
+     * paddock. The spot is its middle and the yaw lies along it, either way round.
+     */
+    private static List<int[]> clearings(CityWorldGenerator generator, RealBlocks chunk, int[] size) {
+        int street = generator.streetLevel, high = worldTop(chunk) - 1;
+        int[] ground = new int[16 * 16];
+        for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                int top = high;
+                while (top > street - 1 && free(chunk, x, top, z))
+                    top--;
+                ground[x * 16 + z] = top >= street - 1 && top <= street + 1 && chunk.isSturdyTop(x, top, z) ? top : Integer.MIN_VALUE;
+            }
+        List<int[]> out = new ArrayList<>();
+        for (int yaw = 0; yaw < 360; yaw += 90)
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++) {
+                    int y = ground[x * 16 + z];
+                    int[] spot = { x, y + 1, z, yaw }, c = clearingCells(spot, size);
+                    boolean level = y != Integer.MIN_VALUE && c[0] >= 0 && c[1] >= 0 && c[2] <= 16 && c[3] <= 16;
+                    for (int cx = c[0]; cx < c[2] && level; cx++)
+                        for (int cz = c[1]; cz < c[3] && level; cz++)
+                            level = ground[cx * 16 + cz] == y;
+                    if (level)
+                        out.add(spot);
+                }
+        return out;
+    }
+
     /** {@code windows}: a facade band's wall may be glass (7.4: a screen over a tower's windows). */
     static List<int[]> placedSpots(CityWorldGenerator generator, PlatLot lot, RealBlocks chunk, String at, Scan scan,
             boolean windows) {
         String kind = at.toLowerCase(Locale.ROOT);
+        int[] clearing = clearing(at);
+        if (clearing != null)
+            return clearings(generator, chunk, clearing);
         int street = generator.streetLevel;
         // a roundabout's middle is a monument, not a building: nothing is hung on it or stood round it (but a
         // market in the middle of one is dressed by the market files)
@@ -1497,6 +1590,8 @@ public final class Spawns {
         double wx = chunk.getBlockX(x) + 0.5, wz = chunk.getBlockZ(z) + 0.5;
         int heading = yaw < 0 ? odds.getRandomInt(4) * 90 : yaw;
         if (b.spawn().vehicle().isPresent()) {
+            if (!generator.getSettings().includeVehicles)
+                return; // (roads.vehicles.enabled: none anywhere)
             // a vehicle's heading runs the other way round (forward is (sin, cos)): east is 90 there, 270 here
             Vehicles.park(chunk.getWorld(), b.spawn().vehicle().get(), wx, y, wz, (360 - heading) % 360,
                     generator.getSettings().vehicleFuelFor(odds), odds);
