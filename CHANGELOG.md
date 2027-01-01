@@ -5,6 +5,16 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 8.2.1 (2027-01-01)
+
+### Fixed
+- **With C2ME, a square hole in a city where bees should be** (issue #20). Making a bee reads the live world's random
+  numbers, which C2ME refuses to a generating thread: the chunk of a flower forest biodome or of a zoo's bee pen was lost,
+  with its neighbours, and the world could not be saved in full afterwards. Bees are now put in the way the cars are,
+  and so is any other animal that is refused like that (a zoo takes another mod's animals). A chunk that was lost is
+  made again when it is next loaded. On Minecraft 1.20.1 and 1.21.1, in 8.2.0 and older; the bee of newer versions does not
+  do it.
+
 ## 8.2.0 (2026-12-31)
 
 ### Added
