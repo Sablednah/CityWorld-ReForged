@@ -29,7 +29,7 @@ verified API notes, and what to do next. Start at its "Resume here" section.
 v1.1.0** (`b69480a8`; 10783299 to 10783317, run 53051042865), twelve jars each, both needing CityWorld 8.2. Wiki pushed. Announced: CityWorld (run 53051117002) and Cyberpunk (53051571709) on Bluesky, Mastodon, Tumblr, Threads and Discord; Facebook and Instagram had both on 2027-01-01 (a dead token until then). Fleet: 20 instances `DEPLOYED-v8.2.0`; `CityWork-ReForged` also has City Kit 1.0.0, `CyberPunk` Cyberpunk 1.1.0; no test jar is left in either.
 Every line of all three is committed and pushed; the released jars are in `~/.cache/cityworld-released/{8.2.0,citykit-1.0.0,cyberpunk-1.1.0}/`. The full record is `HISTORY.md`'s first entry.
 
-**Left for him:** the announcer's Facebook and Instagram token is new since 2027-01-01 (v8.2.0, v8.2.1, Cyberpunk v1.1.0 and City Kit v1.0.1 went out there the same day; v8.1.0 never did, his call); paste the three `CURSEFORGE.md` into their pages, gallery pictures from the two `screenshots/` folders; a reply on issue #20 (a text was
+**Left for him:** the announcer's Facebook and Instagram token is new since 2027-01-01 (v8.2.0, v8.2.1, Cyberpunk v1.1.0 and City Kit v1.0.1 went out there the same day; v8.1.0 is skipped there, on his word); paste the three `CURSEFORGE.md` into their pages, gallery pictures from the two `screenshots/` folders; a reply on issue #20 (a text was
 given to him, with the C2ME setting that helps until he updates) and closing it; a line on #17 and #19 that 8.2 is out.
 
 **2027-01-01, on his word:** **CityWorld v8.2.1**, tag at master `5a85a686` (8.2.0 and the cure for issue #20 only: a bee made while a chunk is generated read the live world's random, and C2ME then lost the chunk, on Minecraft 1.20.1 and
