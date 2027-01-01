@@ -1,0 +1,11 @@
+{
+  "requires_mod": "dragnvehicles",
+  "vehicle": "dragnvehicles:livestock_trailer",
+  "kind": "livestock_trailer",
+  "paints": [
+    "0",
+    "7",
+    "15"
+  ],
+  "data": "{color:{paint}b}"
+}
