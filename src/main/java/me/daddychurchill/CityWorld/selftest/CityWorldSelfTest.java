@@ -3861,6 +3861,55 @@ public final class CityWorldSelfTest {
         } catch (Exception e) {
             fail("spawns: " + e);
         }
+        // no mob CityWorld builds on a generating thread may roll the live level's random source while it is made: under
+        // C2ME that loses the chunk (issue #20, the bee). One of each is made here and the source is looked at before and
+        // after; whoever moved it must be one that is written as data instead. On the server thread, or its own rolls in
+        // between are taken for the mob's (1.21.1 blamed a camel and a piglin). Another mod's mob is only reported: none is
+        // placed but in a zoo that names it, and there a refusal is caught.
+        server.submit(() -> {
+            ServerLevel over = server.overworld();
+            java.util.List<String> moved = new java.util.ArrayList<>(), unsafe = new java.util.ArrayList<>();
+            int made = 0;
+            try {
+                java.lang.reflect.Field seed = null;
+                for (var f : over.getRandom().getClass().getDeclaredFields())
+                    if (f.getType() == java.util.concurrent.atomic.AtomicLong.class)
+                        seed = f;
+                seed.setAccessible(true);
+                var state = (java.util.concurrent.atomic.AtomicLong) seed.get(over.getRandom());
+                // one roll first: a check that cannot see a roll would say "none" for ever (since 1.21.11 none is the truth)
+                long untouched = state.get();
+                over.getRandom().nextInt();
+                if (state.get() == untouched)
+                    fail("spawns: a roll of the world's random was not seen, so no mob's would be");
+                for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+                    long before = state.get();
+                    net.minecraft.world.entity.Entity one = null;
+                    try {
+                        one = type.create(over);
+                    } catch (RuntimeException e) {
+                        // (a mod's entity that cannot be made out of nothing)
+                    }
+                    if (!(one instanceof net.minecraft.world.entity.Mob))
+                        continue;
+                    made++;
+                    if (state.get() == before)
+                        continue;
+                    String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+                    moved.add(id);
+                    if (id.startsWith("minecraft:") && !me.daddychurchill.CityWorld.Plugins.SpawnProvider.readsTheWorldsRandom(type))
+                        unsafe.add(id);
+                }
+                report.put("spawn.reads_world_random", moved + " of " + made + " mobs");
+            } catch (Exception e) {
+                fail("spawns: could not look at the level's random source: " + e);
+            }
+            if (made < 60)
+                fail("spawns: only " + made + " kinds of mob could be made");
+            if (!unsafe.isEmpty())
+                fail("spawns: made on a generating thread these roll the live level's random source, and C2ME drops the"
+                        + " chunk: " + unsafe + " (SpawnProvider.readsTheWorldsRandom)");
+        }).join();
         // place names (the town signs, JourneyMap's tooltips, CityWorldAPI.placeName): one per district, the same
         // every time it is asked, and the API agrees
         {
