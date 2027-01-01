@@ -1,0 +1,14 @@
+{
+  "requires_mod": "dragnvehicles",
+  "vehicle": "dragnvehicles:truck",
+  "kind": "farm_truck",
+  "paints": [
+    "0",
+    "14",
+    "13",
+    "12",
+    "7",
+    "11"
+  ],
+  "data": "{color:{paint}b,owner:[I;0,0,0,0]}"
+}
