@@ -1,0 +1,22 @@
+{
+  "requires_mod": "dragnvehicles",
+  "vehicle": "horse_trailer",
+  "lots": [
+    "FarmLot"
+  ],
+  "styles": [
+    "modern",
+    "classic",
+    "floating",
+    "flooded",
+    "snowdunes",
+    "sanddunes",
+    "astral",
+    "maze",
+    "sparse",
+    "destroyed"
+  ],
+  "at": "clearing:3x7",
+  "odds": 0.08,
+  "count": 1
+}
