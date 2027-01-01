@@ -84,34 +84,7 @@ Customize opens on a short page of the main settings (More options shows the res
 about 40% less time. Railways are on in a world made with 8.2 or later, and off in one made with 8.0 or 8.1 unless you
 turned on **Mainline railways** in Customize. Worlds made before 8.0 keep their roads as they were.
 
-**New in 7.7.1: CityWorld on Fabric, Terralith on 1.20.1, and a statue of Technoblade.** CityWorld now runs on
-**Fabric** as well, on all six Minecraft versions (1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3): the same
-generator, the same cities from the same seed, Customize, F3, JourneyMap, commands and permissions. Download the
-file marked **(Fabric)** and install **Fabric API** beside it. On 1.20.1, **Terralith** no longer turns a CityWorld
-world into a plain Terralith one, and its biomes now reach CityWorld's land, as they already did from 1.21 on; a
-biome pack's biomes are no longer sometimes dropped in single player. And a **statue of Technoblade** now stands
-among CityWorld's own, in his memory.
-
-**New in 7.7.0: zones, whole real-world cities, and fewer endermen in the Nether.** A world can now be dealt
-into **zones**: areas that stand as built, lie **abandoned** (overgrown, nobody home) or lie in **ruin** (an
-Apocalypse's decay, its wrecks and its cellar spawners), whole districts at a time, or one city each on vanilla land.
-Set **Zones** and **Zone size** in Customize. A datapack can add zones of its own that give each area its own look,
-so every palette, room and building made for a look can be used by place: earth, fire and water cities, or elf,
-dwarf and orc lands. **Vaults** and **Cellar spawners** can now be switched on in any world. With the **Terrarium**
-add-on, a real city is no longer cut to its spacing (London is 16 districts across, set by **Biggest real city**),
-and the Earth's rivers run through its cities under bridges. And endermen no longer pile up in the ruined Nether:
-its farms grow nether wart rather than mushrooms, and warped forest is as rare as in vanilla's Nether.
-
-**New in 7.6.0: thirteen furniture mods, and an Apocalypse that looks like one.** Install **Another Furniture**,
-**Handcrafted**, **Unusual Furniture**, **Urban Decor**, **Whimsy Deco**, **Cluttered**, **Create: Interiors**,
-**Dusty Decorations**, **[Let's Do] Furniture**, **CobbleFurnies**, **Decocraft** or **Valhelsia Furniture** and its
-chairs, sofas, kitchens, bathrooms, lamps and clutter are in the rooms, its tills and goods in the shops, and its
-mailboxes, vending machines and air conditioners on the streets, walls and roofs (each on the Minecraft versions the
-mod has a build for: most are 1.20.1 and 1.21.1). **Doomsday Decoration** does the same and, in an Apocalypse
-world, much more: wrecked cars and road blocks across the streets, boarded windows, remains where they fell with
-trails of blood, a research laboratory after the outbreak, and its beds and instruments in the hospitals. A ruin's
-drawers now hold **notes from before**, a dozen written books. New chunks also generate faster in a busy pack, and
-a city on vanilla land no longer has its billboards and kiosks a block in the air.
+Everything older is in the [changelog](https://github.com/Sablednah/CityWorld-ReForged/blob/master/CHANGELOG.md).
 
 ## What you get
 
@@ -236,6 +209,11 @@ road tunnel, four to eight levels deep, darker and more overrun floor by floor, 
 and an armoury on the way. The vault keeps its own power. Survivors' bridges join the upper floors of neighbouring
 towers (with Macaw's Bridges, rope ones too), and a hidden zombie spawner or two waits in the dark.
 **Destroyed** is the same with heavier war-zone damage and fires.
+
+**Or only part of the world in ruins.** **Zones** in Customize deals a world into areas that stand as built, lie
+**abandoned** (overgrown, nobody home) or lie in **ruin**, whole districts at a time, or one city each on vanilla
+land; **Zone size** sets how big they are, and a datapack can add zones with a look of their own. **Vaults** and
+**Cellar spawners** can be switched on in any world.
 
 ![An Apocalypse street](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/apocalypse-street.jpg)
 
@@ -497,8 +475,8 @@ Minecraft version (and, for Fabric, the word `fabric`) is in the filename, so th
 | 26.3 | **Fabric** Loader 0.16+ and **Fabric API** | 25 | `cityworld-<version>+mc26.3-fabric.jar` |
 
 **On Fabric** everything CityWorld itself does is there, with its permissions through the Fabric permissions API
-(LuckPerms works). The four datapack add-ons below work on Fabric from their 1.1.0 files; the **Terrarium** add-on
-does not (Terrarium is not on Fabric).
+(LuckPerms works). The four datapack add-ons below work on Fabric from their 1.1.0 files, and so does the
+**Terrarium** add-on, which has Fabric files of its own from 1.1.0.
 
 **A given seed builds the same city on all six, and the same city every time.** The layout — terrain, roads,
 districts, which building stands where — is identical across versions, and each part of a chunk's decoration rolls
