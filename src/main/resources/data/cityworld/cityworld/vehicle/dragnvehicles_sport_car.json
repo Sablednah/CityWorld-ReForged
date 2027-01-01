@@ -1,0 +1,16 @@
+{
+  "requires_mod": "dragnvehicles",
+  "vehicle": "dragnvehicles:sport_car",
+  "kind": "car",
+  "paints": [
+    "14",
+    "4",
+    "15",
+    "0",
+    "11",
+    "1",
+    "5"
+  ],
+  "data": "{color:{paint}b,owner:[I;0,0,0,0]}",
+  "weight": 0.5
+}
