@@ -144,7 +144,7 @@ generated city, more ground than all of Greater London and two and a half New Yo
   behind them; quays, slips, harbours, beaches and lighthouses by district; and (7.0) rare deep oceans thirty
   blocks deep with vanilla's ocean biomes, monuments, shipwrecks and oil rigs.
 - **Roads** — named streets, lane lines, crossings, signs on the driving side (Macaw's Roads and Streets),
-  surface and multi-storey **car parks** (7.0), and with Immersive Vehicles or Ultimate Car Mod real cars at the
+  surface and multi-storey **car parks** (7.0), and with Immersive Vehicles, Ultimate Car Mod or DragN's Valiant Vehicles real cars at the
   kerbs and in the bays and pumps at the gas stations. Every town and district has a name.
 - **Cities in a vanilla world** — pick *Land — Vanilla, cities apart* and the terrain is vanilla's with a CityWorld
   city every so often, joined (7.0) by highways that climb in half-block steps, tunnel through ridges and bridge

@@ -580,7 +580,7 @@ Every pool here is empty unless the road and bridge mods fill it (`#cityworld:fi
 | `wildBridgeSpan` | `48` | The longest bridge, in blocks; a valley wider than this gets none. The shortest is a chunk. |
 | `wildBridgeRegion` | `32` | The size of a bridge region, in chunks square. A region has at most one wild rope bridge, wholly inside it: its seed orders its chunk rows and columns, and the bridge is the first span along the first of them that has one. |
 | `oddsOfWildBridge` | `0.5` | The chance a region has its bridge (1 in 2). At the defaults a mountain range shows one, maybe two. |
-| `vehicles` | see below | Immersive Vehicles' and Ultimate Car Mod's parked vehicles (7.0). **Parked vehicles** in Customize. |
+| `vehicles` | see below | Immersive Vehicles' and Ultimate Car Mod's parked vehicles (7.0), and DragN's Valiant Vehicles' (8.3). **Parked vehicles** in Customize. |
 | `carParks` | see below | Car parks as buildings of their own (7.0). **Car parks** in Customize. |
 
 `vehicles` is a group of its own. Every parked vehicle costs the client frames (a car park with a bay in two filled

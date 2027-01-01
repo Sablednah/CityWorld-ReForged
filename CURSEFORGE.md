@@ -49,7 +49,10 @@ out for the server.
 
 ## Latest Changes and New Features
 
-**New in 8.2.0: buildings with real rooms.** An apartment block has a hall on each floor, front doors, and homes
+**New in 8.3.0: more cars.** On Minecraft 1.20.1, with **DragN's Valiant Vehicles** installed, its cars, pickups and
+motorcycles are parked around the city and its horse and livestock trailers stand on the farms.
+
+**In 8.2.0: buildings with real rooms.** An apartment block has a hall on each floor, front doors, and homes
 behind them with fitted kitchens and bathrooms. Offices have cubicles, private offices, meeting rooms and washrooms;
 shops have tills and rows of goods laid out by trade; and city halls, courts, schools, libraries, police and fire
 stations, warehouses and factories are planned the same way. **Houses have gardens**, with fences, hedges, gates and
@@ -289,7 +292,7 @@ Ultimate Car Mod's road wins and Macaw's picture signs stand wherever Macaw's ha
 
 ![Lane lines and lamp posts down a boulevard at dusk](https://raw.githubusercontent.com/Sablednah/CityWorld-ReForged/master/screengrabs/cityworld-lamp-lit-boulevard-at-dusk.jpg)
 
-**Cars.** With **Immersive Vehicles** (and its Official Content Pack) or **Ultimate Car Mod**, drivable vehicles
+**Cars.** With **Immersive Vehicles** (and its Official Content Pack), **Ultimate Car Mod** or, on 1.20.1, **DragN's Valiant Vehicles**, drivable vehicles
 stand in the car parks and at the kerbs with the brake on, a charged battery and fuel in the tank — few, because
 every one costs the client frames — and the gas stations' pump islands get the mod's pumps. Road signs go on IV's
 poles when a sign pack is installed, with the town's name on its boards and gantries naming the city ahead on the
@@ -527,6 +530,7 @@ with none installed nothing changes.
 | **Macaw's Roads and Streets, Paths and Pavings, Bridges** | Street and highway surfaces, markings and road signs; park and farm paths; rope bridges in the wild and between ruined towers. |
 | **Immersive Vehicles** (+ Official Content / Signs packs) | Drivable cars in the car parks and at the kerbs, fuel pumps at the gas stations, road signs on its poles. |
 | **Ultimate Car Mod** | Its asphalt roads and text signs, its cars parked in the city, its gas stations with free bio diesel, canola on the farms, its fluids in the industrial tanks. Pairs well with Macaw's Roads and Streets. |
+| **DragN's Valiant Vehicles** | Its cars, pickups and motorcycles parked in the city, its horse and livestock trailers on the farms (Minecraft 1.20.1). |
 | **Biomes O' Plenty** / **TerraBlender** | Its biomes generate in the overworld, the ruined Nether and the End, with their own ground blocks. |
 | **Terralith**, **Dreamwoods**, **Regions Unexplored** and other datapack / Lithostitched biome mods | Their biomes and terrain reach CityWorld's land and vanilla land. |
 | **Terrarium Expanded** (1.21.1, 1.21.11) | Cities and highways on its real Earth: pick it as **Terrain from** in Customize. Highways bridge its raised lakes and rivers at their real level. With the **CityWorld: Terrarium Compatibility** add-on, the cities are the real world's, with their real names. |

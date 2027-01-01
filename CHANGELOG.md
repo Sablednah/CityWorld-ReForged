@@ -5,6 +5,19 @@ All notable changes to the modern port of CityWorld — NeoForge, and MinecraftF
 Settings and terrain changes only affect **newly generated chunks** — existing chunks never
 regenerate, so a fresh world (or unexplored land) is needed to see worldgen fixes.
 
+## 8.3.0 (2027-01-01)
+
+### Added
+- **DragN's Valiant Vehicles** (Minecraft 1.20.1, issue #18): its cars, SUVs, pickups, classics, sports cars and motorcycles
+  are parked in the car parks and at the kerb, and its horse and livestock trailers, with a pickup now and then, stand on
+  the farms. Nothing to set up; see "DragN's Valiant Vehicles" in PALETTES.md for the files. Only in newly made land. Not
+  in Apocalypse worlds, whose cars are wrecks.
+- **For pack makers: `"at": "clearing:3x7"`** in a spawn file finds a clear, level patch of ground that wide and that
+  long, and stands the thing in the middle of it heading along it.
+
+### Fixed
+- A spawn file that names a `vehicle` places none in a world with **Parked vehicles** off (`roads.vehicles.enabled: false`).
+
 ## 8.2.1 (2027-01-01)
 
 ### Fixed
