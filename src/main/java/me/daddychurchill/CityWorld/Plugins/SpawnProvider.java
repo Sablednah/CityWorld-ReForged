@@ -2,6 +2,9 @@ package me.daddychurchill.CityWorld.Plugins;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +20,8 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraftforge.event.ForgeEventFactory;
 
 import me.daddychurchill.CityWorld.CityWorldGenerator;
@@ -366,8 +371,7 @@ public class SpawnProvider extends Provider {
         if (!(being instanceof Villager villager))
             return;
         villager.moveTo(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(villager, server, server.getCurrentDifficultyAt(villager.blockPosition()),
-                RESIDENT, null, null);
+        finalizeGenerated(villager, server, RESIDENT);
         villager.setBaby(child);
         if (surname != null) {
             villager.setCustomName(Component.literal(generator.odonymProvider.fullName(generator,
@@ -405,8 +409,7 @@ public class SpawnProvider extends Provider {
         if (!(being instanceof Villager villager))
             return;
         villager.moveTo(at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5, 0.0F, 0.0F);
-        ForgeEventFactory.onFinalizeSpawn(villager, server, server.getCurrentDifficultyAt(villager.blockPosition()),
-                RESIDENT, null, null);
+        finalizeGenerated(villager, server, RESIDENT);
         employ(server.getLevel(), villager, new ResourceLocation("cleric"));
         if (generator.getSettings().nameVillagers) {
             villager.setCustomName(Component.literal(generator.odonymProvider.doctorName(generator,
@@ -569,7 +572,21 @@ public class SpawnProvider extends Provider {
         // villagers (and their zombies) are residents of what we build; everything else just generated here
         MobSpawnType reason = entity == EntityType.VILLAGER || entity == EntityType.ZOMBIE_VILLAGER ? RESIDENT
                 : MobSpawnType.CHUNK_GENERATION;
-        Entity being = entity.getType().create(server.getLevel());
+        if (readsTheWorldsRandom(entity.getType()) || NOT_HERE.contains(entity.getType())) {
+            placeByData(server, odds, at, entity, zoo);
+            return;
+        }
+        Entity being;
+        try {
+            being = entity.getType().create(server.getLevel());
+        } catch (RuntimeException e) {
+            // another mod's mob that does what the bee does, without the bee's tag: a zoo takes any animal by its id
+            if (NOT_HERE.add(entity.getType()))
+                me.daddychurchill.CityWorld.CityWorldMod.LOGGER.info("CityWorld: {} cannot be made while a chunk is generated ({}); it is placed as data instead",
+                        entity.getType(), String.valueOf(e.getMessage()).lines().findFirst().orElse(""));
+            placeByData(server, odds, at, entity, zoo);
+            return;
+        }
         if (being == null)
             return;
 
@@ -620,6 +637,54 @@ public class SpawnProvider extends Provider {
         }
 
         server.addFreshEntityWithPassengers(being);
+    }
+
+    /**
+     * Whether building one of these rolls the LIVE level's random source: on Minecraft 1.20.1 and 1.21.1 a bee's
+     * constructor does, twice (its "go to the hive" and "go to a known flower" goals); from 1.21.11 on no mob of the
+     * game does (the self-test makes one of each and looks: {@code spawn.reads_world_random}). That source belongs to the server thread and we are on
+     * a generating one. C2ME refuses such a read, so the chunk was lost, and a full save then waited for it for ever:
+     * a square hole in the city where a flower forest biodome or a zoo's bees should be (measured 2027-01-01 with
+     * C2ME 0.4.0-alpha.0.124, 8.1.0 against this; the picture of issue #20 is such a place). Without C2ME the two
+     * threads can meet in it, which the game answers by stopping ("Accessing LegacyRandomSource from multiple
+     * threads"). The tag is the game's own; another mod's bee is covered when its mod put it there.
+     */
+    public static boolean readsTheWorldsRandom(net.minecraft.world.entity.EntityType<?> type) {
+        return type.builtInRegistryHolder().is(net.minecraft.tags.EntityTypeTags.BEEHIVE_INHABITORS);
+    }
+
+    /** The kinds of mob that refused to be made on a generating thread: named in the log once, and not asked again. */
+    private static final java.util.Set<net.minecraft.world.entity.EntityType<?>> NOT_HERE =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Writes the mob into the chunk as data, as the vehicles are (see {@code worldgen/Spawns}): the game builds it on
+     * the server thread when the chunk is ready. It takes the same rolls from {@code odds} as {@link #placeEntity}, so
+     * what is drawn after it in the chunk does not change.
+     */
+    private void placeByData(ServerLevelAccessor server, Odds odds, Location at, EntityType entity, ZooSpawn zoo) {
+        CompoundTag data = new CompoundTag();
+        if (zoo != null) {
+            if (zoo.babyChance() > 0 && odds.getRandomDouble() < zoo.babyChance())
+                data.putInt("Age", net.minecraft.world.entity.AgeableMob.BABY_START_AGE);
+            data.putBoolean("PersistenceRequired", true);
+        }
+        var velocity = odds.getRandomVelocity();
+        var chunk = server.getChunk(at.getBlockX() >> 4, at.getBlockZ() >> 4);
+        if (!(chunk instanceof ProtoChunk proto) || chunk instanceof ImposterProtoChunk)
+            return; // (a chunk that is finished already drops what is written to it)
+        data.putString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        data.put("Pos", doubles(at.getBlockX() + 0.5,
+                at.getBlockY() + me.daddychurchill.CityWorld.worldgen.ShiftedRegion.shiftOf(server), at.getBlockZ() + 0.5));
+        data.put("Motion", doubles(velocity.x, velocity.y, velocity.z));
+        proto.addEntity(data);
+    }
+
+    private static ListTag doubles(double... values) {
+        ListTag list = new ListTag();
+        for (double value : values)
+            list.add(DoubleTag.valueOf(value));
+        return list;
     }
 
     /**
